@@ -1,3 +1,6 @@
 <%= turbo_stream.append ChatMessage::FEED_TARGET, partial: "game_rooms/chat_line", locals: { line: @chat_message } %>
 <%= turbo_stream.replace GameRoomDiceHelper::RESULT_ID, partial: "game_rooms/panels/dice_result",
                                                         locals: { line: @chat_message } %>
+<%# The big die, for who rolled only (decision of 28 November) %>
+<%= turbo_stream.update GameRoomDiceAnimationHelper::STAGE_ID, partial: "game_rooms/dice_roll_animation",
+                                                               locals: { line: @chat_message } %>

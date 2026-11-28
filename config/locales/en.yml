@@ -1470,6 +1470,8 @@ en:
       dice:
         bonus: "Bonus"
         count: "Number of dice"
+        critical_failure: "Critical failure"
+        critical_success: "Critical success"
         die: "Die"
         die_name: "d%{sides}"
         hidden: "Hidden roll"
