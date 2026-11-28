@@ -308,6 +308,7 @@ fr:
           unknown_encounters_parameter: "Le budget des rencontres : le réglage « %{parameter} » est inconnu"
           duplicate_rule_sheet: "Deux fiches de règles ont la même clé : %{key}"
           invalid_rule_sheet_entries: "La fiche de règles « %{sheet} » : il faut des entrées, chacune avec un titre et un texte de %{count} caractères au plus"
+          invalid_rule_sheet_players: "La fiche de règles « %{sheet} » : « players » vaut true ou false"
           invalid_rule_sheet_key: "La fiche de règles « %{key} » : sa clé doit être en minuscules, chiffres et tirets bas, une lettre d'abord"
           invalid_rule_sheet_label: "La fiche de règles « %{key} » : il faut un libellé de %{count} caractères au plus, sur une ligne"
           invalid_rule_sheets: "Les fiches de règles : il faut une liste de fiches, chacune avec sa clé, son libellé et ses entrées"

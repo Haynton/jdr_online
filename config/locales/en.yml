@@ -337,6 +337,7 @@ en:
           unknown_encounters_parameter: "The encounter budget: the setting “%{parameter}” is unknown"
           duplicate_rule_sheet: "Two rule sheets have the same key: %{key}"
           invalid_rule_sheet_entries: "The rule sheet “%{sheet}”: it needs entries, each with a title and a text of %{count} characters at most"
+          invalid_rule_sheet_players: "The rule sheet “%{sheet}”: “players” is true or false"
           invalid_rule_sheet_key: "The rule sheet “%{key}”: its key must be lowercase letters, digits and underscores, a letter first"
           invalid_rule_sheet_label: "The rule sheet “%{key}”: it needs a label of %{count} characters at most, on one line"
           invalid_rule_sheets: "The rule sheets: they must be a list of sheets, each with its key, its label and its entries"
