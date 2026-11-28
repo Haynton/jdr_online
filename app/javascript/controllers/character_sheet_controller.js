@@ -9,7 +9,7 @@ import { modifierOf } from "modifier_rules"
 // on the server: changing one means changing the other. Nothing here is sent: the server stores only what was typed.
 // It also applies the effects of an option picked in a list (the class ticks its saving throws, offers its skills).
 // A step of the creation shows only some fields: the others are read from what the server gives (sheet: the values
-// saved, effects: the effects of each list, calculated: its modifiers and computed values)
+// saved, effects: the effects of each list, calculated: its modifiers and computed values, and the hit dice rolled)
 export default class extends Controller {
   static targets = ["score", "modifier", "computed", "bonus", "effectChoice", "bonusRow", "skillChoices", "abilityBonus",
     "bonusNote"]
@@ -28,6 +28,7 @@ export default class extends Controller {
     this.modifierTargets.forEach((output) => { output.textContent = formatBonus(modifiers[output.dataset.ability]) })
     this.bonusNoteTargets.forEach((note) => this.writeBonusNote(note))
     this.computedTargets.forEach((output) => { output.textContent = formatComputed(computedValues[output.dataset.key]) })
+    this.sendHeroNumbers(computedValues)
     this.bonusTargets.forEach((output) => { output.textContent = formatBonus(this.bonusOf(output, modifiers)) })
     this.showSkillChoices()
   }
@@ -179,6 +180,16 @@ export default class extends Controller {
     return parseInteger(input?.value)
   }
 
+  // The numbers of the band of the hero, outside the form (hidden outputs data-hero-number): written there by
+  // hero_numbers_controller.js. Nothing yet (a Constitution not placed) leaves the band as it is
+  sendHeroNumbers(computedValues) {
+    const heroKeys = this.computedTargets.filter((output) => output.dataset.heroNumber !== undefined)
+      .map((output) => output.dataset.key)
+    const values = Object.fromEntries(heroKeys.filter((key) => computedValues[key] !== null && computedValues[key] !== undefined)
+      .map((key) => [key, formatComputed(computedValues[key])]))
+    this.dispatch("computed", { target: window, detail: { values } })
+  }
+
   // Each computed field by its rule (app/javascript/computed_rules), as in CharacterSheets::Calculator
   computedValues(modifiers) {
     const reader = this.sheetReader(modifiers)
@@ -194,7 +205,8 @@ export default class extends Controller {
       typedLevel: (levelKey) => this.typedLevel(levelKey),
       thresholdOfLevel: (levelKey) => this.thresholdOfLevel(levelKey),
       classEffects: (listKey) => this.classEffects(listKey),
-      proficiency: (proficiencyKey) => this.proficiencyOf(proficiencyKey)
+      proficiency: (proficiencyKey) => this.proficiencyOf(proficiencyKey),
+      hitPointRolls: () => this.calculatedValue.hit_point_rolls ?? null
     }
   }
 

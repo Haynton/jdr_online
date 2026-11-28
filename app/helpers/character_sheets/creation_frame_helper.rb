@@ -40,13 +40,28 @@ module CharacterSheets
       choices.presence || t("game_tables.character_steps.frame.table", name: character.game_table.name)
     end
 
-    # The numbers of the character in the band, [[short label, text]]: the boxes of the steps with nothing to fill in
-    # (the combat: hit points, armour class, initiative...), worked out by the template. "—" until what they read is
+    # The numbers of the character in the band, [[short label, text, key]]: the boxes of the steps with nothing to fill
+    # in (the combat: hit points, armour class, initiative...), worked out by the template. "—" until what they read is
     # picked. They change with the choices
     def creation_hero_numbers(character, computed)
+      creation_hero_fields(character).map do |field|
+        [field["abbreviation"] || field["label"], summary_value(character, field, computed), field["key"]]
+      end
+    end
+
+    def creation_hero_fields(character)
       worked_out_steps = character.creation_steps.summary_blocks.select(&:summary_only)
-      fields = worked_out_steps.flat_map(&:fields).select { |field| summary_group(field) == :boxes }
-      fields.map { |field| [field["abbreviation"] || field["label"], summary_value(character, field, computed)] }
+      worked_out_steps.flat_map(&:fields).select { |field| summary_group(field) == :boxes }
+    end
+
+    # The numbers of the band that the page works out while the player types (their rule has a JavaScript twin: the hit
+    # points follow the Constitution placed), each a hidden output of the form: character_sheet_controller.js computes
+    # them with the others, then hero_numbers_controller.js writes them in the band, outside the form
+    def creation_hero_live_outputs(character)
+      safe_join(creation_hero_fields(character).filter_map do |field|
+        data = computed_value_data(field)
+        tag.output(hidden: true, data: data.merge(hero_number: true)) if data.any?
+      end)
     end
 
     # The errors that stop a step or the creation, one floating message each: a field of the sheet named by its label

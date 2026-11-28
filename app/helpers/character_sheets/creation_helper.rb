@@ -34,7 +34,7 @@ module CharacterSheets
         character_sheet_sheet_value: character.sheet.to_json,
         character_sheet_effects_value: choice_effects(character.sheet_fields).to_json,
         character_sheet_refinements_value: choice_refinements(character.sheet_fields).to_json,
-        character_sheet_calculated_value: computed.to_json }
+        character_sheet_calculated_value: computed.merge(hit_point_rolls: character.kept_hit_point_rolls).to_json }
     end
 
     # The fields drawn by the sections of a step page: not those marked summary_only (the save DC and the attack of the
