@@ -14,7 +14,7 @@ module CharacterSheets
 
     def class_levels(multiclass_levels)
       ClassLevels.new(fields: FIELDS, sheet: { "class" => "Guerrier", "subclass" => "Champion", "species" => "Nain" },
-                      total_level: 5, multiclass_levels: multiclass_levels, class_list_key: "class")
+                      total_level: 5, multiclass: { levels: multiclass_levels }, class_list_key: "class")
     end
 
     test "a character of one class has its level in it, with the effects of its subclass" do

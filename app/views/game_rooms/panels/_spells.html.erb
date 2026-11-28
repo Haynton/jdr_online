@@ -7,7 +7,7 @@
     in the window of the room (GameTables::SpellChoicesController: whenever the player likes, said in the chat) %>
 <% character = game_room.own_character %>
 <% spell_stats = own_quick_stats(character, character.computed_sheet_values, keys: PlayerSheetPanelsHelper::SPELL_STAT_FIELD_KEYS) %>
-<% slots = CharacterSheets::SpellSlots.new(character).call %>
+<% pools = character.spell_slot_pools %>
 <div class="flex flex-col gap-5">
   <% if own_spells_changeable?(character) %>
     <%= link_to edit_game_table_spell_choice_path(game_room.game_table), class: button_classes(:secondary, full_width: true),
@@ -16,7 +16,7 @@
       <%= t(".change") %>
     <% end %>
   <% end %>
-  <% if spell_stats.any? || slots %>
+  <% if spell_stats.any? || pools.any? || class_spell_stats(character).any? %>
     <div class="flex flex-col gap-4 border-b border-line pb-4" data-controller="fighter-card">
       <% if spell_stats.any? %>
         <dl class="flex flex-wrap gap-2 text-center">
@@ -25,7 +25,8 @@
           <% end %>
         </dl>
       <% end %>
-      <% if slots %>
+      <%= render "game_rooms/class_spell_stats", character: character %>
+      <% pools.each do |slots| %>
         <%= render "game_rooms/spell_slots", slots: slots, character: character %>
       <% end %>
     </div>

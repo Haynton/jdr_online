@@ -66,13 +66,21 @@ module CharacterSheets
       end
     end
 
-    # The effects of the class taken at a level of the character (multiclassing): another class its own effects, its
-    # first class those of class_effects
+    # The effects of the class taken at a level of the character (multiclassing): another class its own effects with
+    # those of the subclass picked for it, its first class those of class_effects
     def level_class_effects(list_key, level)
       option = @play_state.multiclass_levels.to_h[level.to_s]
       return class_effects(list_key) if option.blank? || option == @sheet[list_key]
 
-      field(list_key)&.dig("effects", option) || {}
+      subclass = @play_state.multiclass_subclasses.to_h[option].to_s
+      refining_list_keys(list_key).reduce(field(list_key)&.dig("effects", option) || {}) do |effects, key|
+        effects.merge(field(key)&.dig("effects", subclass) || {})
+      end
+    end
+
+    # The effects that give the unarmored defense: those of the class the character keeps it from, or of its class
+    def unarmored_effects(list_key)
+      @play_state.unarmored_effects || class_effects(list_key)
     end
 
     # The whole number typed in number_key, 0 without that field or a number

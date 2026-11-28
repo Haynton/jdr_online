@@ -2,13 +2,17 @@
     Spells step of the creation (search, filters, counts, the details of each spell), in the window of the room (the
     frame of the sheet, game_rooms/_sheet_dialog), a title bar and its cross, the list that scrolls, Cancel and Save
     at its foot. Opened directly or without JavaScript, a page with « Retour à la partie » %>
+<% spell_choices = @spell_choices || @character.spell_choices %>
+<% spell_classes = @spell_classes || [spell_choices] %>
 <% title = t(".title") %>
 <% subtitle = t(".subtitle", name: @character.name) %>
 <% form = capture do %>
   <%= form_with url: game_table_spell_choice_path(@game_table), method: :patch,
                 class: character_sheet_in_dialog? ? "flex min-h-0 flex-1 flex-col" : "flex flex-1 flex-col" do %>
+    <%= hidden_field_tag :class_option, spell_choices.class_option, id: nil %>
     <div class="<%= character_sheet_in_dialog? ? "min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-8" : "contents" %>">
-      <%= render "game_tables/character_steps/spell_choices", character: @character, compact: true,
+      <%= render "game_tables/spell_choices/class_tabs", character: @character, spell_classes: spell_classes, current: spell_choices if spell_classes.size > 1 %>
+      <%= render "game_tables/character_steps/spell_choices", character: @character, compact: true, spell_choices: spell_choices,
                                                              details_dialog_id: "spell-choice-details-dialog" %>
       <%= render "game_tables/spell_choices/spellbook_copy", character: @character if @character.spellbook_of_class.any? %>
     </div>

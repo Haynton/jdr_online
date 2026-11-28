@@ -91,7 +91,7 @@ module PlayerSheetPanelsHelper
   # « Changer mes sorts »: a character whose class has spells to choose (GameTables::SpellChoicesController checks
   # the same)
   def own_spells_changeable?(character)
-    character.complete? && character.spell_choices.groups.any?
+    character.complete? && character.spell_choices_by_class.any? { |choices| choices.groups.any? }
   end
 
   # Everything else the summary sheet shows, by section, in the groups of the summary sheet (the panel « Détails »):

@@ -1,0 +1,26 @@
+<%# The class a player's character that multiclasses keeps its unarmored defense from (CharacterUnarmoredDefense,
+    decision of 28 November: the SRD allows only one way of working out the armour class at a time), shown only when
+    two of its classes give one, in the panel « Ma fiche ». Saved as soon as it changes (auto_submit_controller.js; a
+    button without JavaScript), the new armour class sent to the whole table %>
+<% options = character.unarmored_defense_sources.map do |entry|
+     [FieldTypes.of(character.class_levels.class_field).summary_text(entry.option, character.class_levels.class_field), entry.option]
+   end %>
+<%= form_with url: game_table_character_vital_unarmored_defense_path(game_table, character), method: :patch,
+              class: "flex flex-col gap-1.5", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do %>
+  <label for="character-<%= character.id %>-unarmored-defense" class="text-xs font-semibold tracking-wider text-muted uppercase">
+    <%= t("game_rooms.vitals.unarmored_defense.title") %>
+  </label>
+  <div class="flex items-center gap-2">
+    <div class="relative min-w-0 flex-1">
+      <%= select_tag :option, options_for_select(options, character.unarmored_defense_source&.option),
+                     id: "character-#{character.id}-unarmored-defense",
+                     class: "#{SimpleFormFieldClasses::INPUT} #{CollectionSelectInput::SELECT_CLASSES}",
+                     aria: { describedby: "character-#{character.id}-unarmored-defense-help" } %>
+      <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
+    </div>
+    <noscript><%= submit_tag t("game_rooms.vitals.unarmored_defense.save"), class: button_classes(:secondary) %></noscript>
+  </div>
+  <p id="character-<%= character.id %>-unarmored-defense-help" class="text-xs text-muted">
+    <%= t("game_rooms.vitals.unarmored_defense.help") %>
+  </p>
+<% end %>

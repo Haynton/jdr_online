@@ -9,10 +9,12 @@ module CharacterSheets
     # which only bounds the spells written at creation and at the levels gained
     COPIED = "copied".freeze
 
-    def initialize(character)
+    def initialize(character, spell_choices: character.spell_choices)
       @character = character
-      @spell_choices = character.spell_choices
+      @spell_choices = spell_choices
     end
+
+    attr_reader :spell_choices
 
     def settings
       @spell_choices.spellcasting["spellbook"]
@@ -90,7 +92,9 @@ module CharacterSheets
     private
 
     def prepared_outside
-      @character.spells.to_a.select { |spell| group.keys.include?(spell["key"]) && !include?(spell["key"]) }
+      @spell_choices.own_spells(@character.spells).select do |spell|
+        group.keys.include?(spell["key"]) && !include?(spell["key"])
+      end
     end
   end
 end

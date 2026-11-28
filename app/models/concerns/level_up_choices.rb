@@ -36,19 +36,20 @@ module LevelUpChoices
     [(hit_die / 2) + 1 + modifier, 1].max
   end
 
-  # The list that depends on another and is asked from this level, still empty (the subclass at level 3); only for a
-  # level taken in its first class, read at its level in that class (the subclass of another class comes later)
+  # The list that depends on another and is asked from this level, still empty (the subclass at level 3), read at its
+  # level in the class it takes this level in: on the sheet for its first class, in multiclass_subclasses for another
+  # one (multiclassing, decision of 28 November: the Wizard taken at level 5 picks its tradition at its level 3)
   def subclass_field
-    return if other_class?
+    return @subclass_field if defined?(@subclass_field)
 
-    @subclass_field ||= character.sheet_fields.find do |field|
-      field["type"] == "choice" && field["from_level"] && character.sheet[field["key"]].blank? &&
-        FieldTypes.of(field).asked_on?(field, sheet_at_class_level)
+    @subclass_field = character.sheet_fields.find do |field|
+      field["type"] == "choice" && field["from_level"] && subclass_still_empty?(field) &&
+        FieldTypes.of(field).asked_on?(field, sheet_of_chosen_class)
     end
   end
 
   def subclass_options
-    FieldTypes.of(subclass_field).sheet_list_choices(subclass_field, sheet_at_class_level)
+    FieldTypes.of(subclass_field).sheet_list_choices(subclass_field, sheet_of_chosen_class)
   end
 
   # The improvement of its class when it gives a feat at this level (its levels, its epic levels: 19), nil otherwise
@@ -92,9 +93,10 @@ module LevelUpChoices
   # given (those sent for another subclass are left out)
   def future_character(for_subclass = subclass)
     future = character.dup
-    picked_subclass = subclass_field && for_subclass.present? ? { subclass_field["key"] => for_subclass } : {}
-    future.sheet = sheet_at_level.merge(picked_subclass)
+    picked = subclass_field && for_subclass.present? ? { subclass_field["key"] => for_subclass } : {}
+    future.sheet = other_class? ? sheet_at_level : sheet_at_level.merge(picked)
     future.multiclass_levels = future_multiclass_levels
+    future.multiclass_subclasses = future_multiclass_subclasses(for_subclass)
     given = future.class_choice_groups.groups.map(&:key)
     future.class_choices = character.class_choices.to_h.merge(class_choices.to_h.slice(*given))
     future

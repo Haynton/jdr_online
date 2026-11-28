@@ -1,0 +1,12 @@
+<%# One tab per class of a character that multiclasses into several classes that cast spells (decision of 28 November,
+    SRD 5.2.1: each class prepares its spells as if it were the only one): a link that opens the list of that class in
+    the same window (its frame); the class shown is aria-current, its spells are saved alone %>
+<nav class="mb-6 flex gap-6 border-b border-line" aria-label="<%= t("game_tables.spell_choices.edit.classes") %>">
+  <% spell_classes.each do |choices| %>
+    <% shown = choices.class_option == current.class_option %>
+    <%= link_to class_name_of(character, choices.class_option),
+                edit_game_table_spell_choice_path(params[:game_table_id], class_option: choices.class_option),
+                aria: { current: (shown ? "page" : nil) },
+                class: "-mb-px border-b-2 border-transparent pb-2 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:border-brass aria-[current=page]:text-ink" %>
+  <% end %>
+</nav>

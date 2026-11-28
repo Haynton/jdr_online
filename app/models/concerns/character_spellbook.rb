@@ -10,17 +10,33 @@ module CharacterSpellbook
   end
 
   # A copy of each spell chosen (decision: the catalog changing never changes a character), and of those its options
-  # always prepare and its feats give. A key not offered stays as a bare key, refused by CharacterSpellsValidator
-  def choose_spells(spell_keys)
-    choices = spell_choices
+  # always prepare and its feats give. A key not offered stays as a bare key, refused by CharacterSpellsValidator.
+  # With multiclassing, the spells of one class only (class_option: a class after the first one), those of the others
+  # kept
+  def choose_spells(spell_keys, class_option: nil)
+    choices = spell_choices_of(class_option)
     chosen_spells = spell_keys.to_a.compact_blank.uniq.map do |spell_key|
-      choices.copy_of(spell_key) || { "key" => spell_key }
+      choices.copy_of(spell_key) || { "key" => spell_key }.merge(choices.mark)
     end
-    self.spells = chosen_spells + choices.always_prepared.copies + feat_spells.copies
+    others = spells.to_a - choices.own_spells(spells)
+    given = choices.other_class? ? [] : feat_spells.copies
+    self.spells = others + chosen_spells + choices.always_prepared_copies + given
   end
 
+  # The spells a class of the character offers (its first class by default)
+  def spell_choices_of(class_option)
+    class_option.present? ? CharacterSheets::SpellChoices.new(self, class_option: class_option) : spell_choices
+  end
+
+  # Every class of the character that casts spells (CharacterSheets::SpellChoices.all_of)
+  def spell_choices_by_class
+    CharacterSheets::SpellChoices.all_of(self)
+  end
+
+  # The book of the class that has one, its first class or another (multiclassing)
   def spellbook_of_class
-    CharacterSheets::Spellbook.new(self)
+    with_book = spell_choices_by_class.find { |choices| choices.spellcasting["spellbook"].present? }
+    CharacterSheets::Spellbook.new(self, spell_choices: with_book || spell_choices)
   end
 
   # The spells written in its spellbook, for a class that has one (a copy of each); nothing for another class

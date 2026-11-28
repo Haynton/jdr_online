@@ -1,0 +1,18 @@
+<%# The save DC and the spell attack of each class of a character that multiclasses into two classes that cast spells
+    (PlayerSheetPanelsHelper#class_spell_stats, SRD 5.2.1: each spell is cast with the ability of its class), one line
+    per class, at the top of the panel « Sorts »; nothing for a character of one such class %>
+<% stats = class_spell_stats(character) %>
+<% if stats.any? %>
+  <% dc_label, attack_label = class_spell_stat_labels(character) %>
+  <dl class="flex flex-col gap-1 text-xs">
+    <% stats.each do |class_name, dc, attack| %>
+      <div class="flex flex-wrap items-baseline gap-x-2">
+        <dt class="font-semibold text-ink"><%= class_name %></dt>
+        <dd class="text-muted tabular-nums">
+          <%= t("game_rooms.panels.spells.class_stats", dc_label: dc_label, dc: dc, attack_label: attack_label,
+                                                        attack: format_bonus(attack)) %>
+        </dd>
+      </div>
+    <% end %>
+  </dl>
+<% end %>

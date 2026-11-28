@@ -65,6 +65,11 @@
     </section>
   <% end %>
 
+  <%# The class it keeps its unarmored defense from, when two of its classes give one (multiclassing) %>
+  <% if character.chooses_unarmored_defense? %>
+    <%= render "game_rooms/vitals/unarmored_defense", character: character, game_table: game_room.game_table %>
+  <% end %>
+
   <%# The fighting style and the weapon masteries, changed in the window of the room (decision of 26 November) %>
   <% if character.weapon_mastery_choices.offered? %>
     <%= link_to edit_game_table_weapon_mastery_choice_path(game_room.game_table), class: button_classes(:secondary, full_width: true),

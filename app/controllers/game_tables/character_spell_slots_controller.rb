@@ -11,15 +11,20 @@ module GameTables
     def update
       spell_level = params[:level].to_i
       spent = params[:resource_change] == "spend"
-      return head(:unprocessable_content) if @character.change_spell_slot(spell_level, spent ? 1 : -1)
+      return head(:unprocessable_content) if @character.change_spell_slot(spell_level, spent ? 1 : -1, pool: pool)
 
       save_and_share { record_slot_spent(spell_level) if spent }
     end
 
     private
 
+    # A pool of its own (multiclassing: the pact slots beside the others), nil for the first one
+    def pool
+      params[:pool].presence
+    end
+
     def record_slot_spent(spell_level)
-      slots = @character.spell_slots
+      slots = CharacterSheets::SpellSlots.new(@character).find(pool)
       total = slots.total(spell_level)
       ChatMessage.record_event(@game_table, :spell_slot_spent, game_master_only: true, character: @character.name,
                                                                level: spell_level, total: total,

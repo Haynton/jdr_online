@@ -103,6 +103,7 @@ Rails.application.routes.draw do
         post :hit_die, on: :member
         resources :resources, only: :update, param: :key, controller: "character_resources"
         resources :spell_slots, only: :update, param: :level, controller: "character_spell_slots"
+        resource :unarmored_defense, only: :update
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
       resources :chat_messages, only: :create

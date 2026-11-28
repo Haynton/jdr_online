@@ -2,7 +2,8 @@
 # (decision of 26 November: whenever they like, within the numbers of their class and their level, which
 # CharacterSpellsValidator checks; each change is written in the chat, so that the game master sees it). The list is
 # the one of the Spells step of the creation (game_tables/character_steps/_spell_choices), in the window of the room.
-# Only a player accepted at the table, with a complete character who has spells to choose; anyone else gets a 404
+# Only a player accepted at the table, with a complete character who has spells to choose; anyone else gets a 404.
+# With multiclassing, one class at a time (class_option, a tab per class that casts spells): its spells only
 module GameTables
   class SpellChoicesController < ApplicationController
     include VariesOnTurboFrame
@@ -16,7 +17,8 @@ module GameTables
     # (too many spells in a group), the list comes back with its errors
     def update
       spells_before = chosen_spell_names
-      @character.choose_spells(spell_keys_params)
+      class_option = @spell_choices.class_option if @spell_choices.other_class?
+      @character.choose_spells(spell_keys_params, class_option: class_option)
       return render(:edit, status: :unprocessable_content) unless @character.save
 
       record_change(spells_before)
@@ -29,7 +31,12 @@ module GameTables
       participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
       @game_table = participation.game_table
       @character = participation.character
-      raise ActiveRecord::RecordNotFound unless @character&.complete? && @character.spell_choices.groups.any?
+      raise ActiveRecord::RecordNotFound unless @character&.complete?
+
+      @spell_classes = @character.spell_choices_by_class.select { |choices| choices.groups.any? }
+      @spell_choices = @spell_classes.find { |choices| choices.class_option == params[:class_option] } ||
+                       @spell_classes.first
+      raise ActiveRecord::RecordNotFound unless @spell_choices
     end
 
     def spell_keys_params

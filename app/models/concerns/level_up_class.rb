@@ -57,12 +57,35 @@ module LevelUpClass
     first.nil? || chosen_class.blank? || chosen_class == first ? levels : levels.merge(level.to_s => chosen_class)
   end
 
+  # The subclasses picked for its other classes once this level is taken
+  def future_multiclass_subclasses(for_subclass = subclass)
+    subclasses = character.multiclass_subclasses.to_h
+    return subclasses unless other_class? && subclass_field && for_subclass.present?
+
+    subclasses.merge(chosen_class => for_subclass)
+  end
+
   private
+
+  # Its subclass is still to pick: for its first class on the sheet, for another one in multiclass_subclasses
+  def subclass_still_empty?(field)
+    return character.sheet[field["key"]].blank? unless other_class?
+
+    field["options_from"] == class_list_field&.dig("key") && character.multiclass_subclasses.to_h[chosen_class].blank?
+  end
+
+  # The sheet a subclass is asked on: at its level in its first class, or as if the class it takes were its own
+  def sheet_of_chosen_class
+    return sheet_at_class_level unless other_class?
+
+    level = level_field ? { level_field["key"] => class_level } : {}
+    sheet_at_level.merge(class_list_field["key"] => chosen_class, **level)
+  end
 
   def future_class_levels
     @future_class_levels ||= CharacterSheets::ClassLevels.new(
       fields: character.sheet_fields, sheet: sheet_at_level, total_level: level,
-      multiclass_levels: future_multiclass_levels,
+      multiclass: { levels: future_multiclass_levels, subclasses: character.multiclass_subclasses },
       class_list_key: game_table.multiclassing_rule&.dig("class_from")
     )
   end
