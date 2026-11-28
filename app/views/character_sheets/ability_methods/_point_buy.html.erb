@@ -3,13 +3,19 @@
     a "+" and a "−" (decision: tools like the tokens, instead of a "−" and a "+" on each card): the player holds one,
     then touches the cards to raise or lower their score by one, between the lowest and the highest cost, within the
     points (ability_tokens_controller.js). The server refuses more points than allowed (AbilityMethods::PointBuy), its
-    message under the count %>
+    message under the count. The count keeps the width of its longest text (all the points spent, hidden in the same
+    cell): "0 points" then "27 points" moved the tray, centred (decision of 28 November) %>
 <% too_many_points = character.errors[:ability_scores].first %>
 <div class="flex items-center gap-2">
-  <%= tag.p point_buy_status(character, ability_method), role: "status",
-            class: "text-sm font-semibold text-ink tabular-nums data-invalid:text-error-ink",
-            data: { point_buy_target: "status",
-                    invalid: ("" if points_spent(character, ability_method) > ability_method["points"]) } %>
+  <div class="grid text-right text-sm font-semibold tabular-nums">
+    <%= tag.p point_buy_status(character, ability_method), role: "status",
+              class: "col-start-1 row-start-1 text-ink data-invalid:text-error-ink",
+              data: { point_buy_target: "status",
+                      invalid: ("" if points_spent(character, ability_method) > ability_method["points"]) } %>
+    <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+      <%= t("game_tables.characters.new.points_spent", spent: ability_method["points"], points: ability_method["points"]) %>
+    </span>
+  </div>
   <span class="ml-1 flex items-center gap-1">
     <% { 1 => "+", -1 => "−" }.each do |step, sign| %>
       <button type="button" class="<%= CharacterSheets::AbilityCardsHelper::TOKEN_CLASSES %>" aria-pressed="false"

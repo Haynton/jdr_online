@@ -45,6 +45,7 @@ module CharacterSheets
     FOLLOWING_NUMBER_CLASSES = %w[
       inline-flex h-9 items-center rounded-full border border-brass/40 bg-surface px-1 has-aria-invalid:border-error-ink
       has-aria-invalid:bg-error-bg [&_input]:h-8 [&_input]:w-10 [&_input]:border-0 [&_input]:bg-transparent
+      [&_button]:size-7 [&_button]:rounded-full
     ].join(" ").freeze
 
     # The fields under the deck: [lists, numbers] on their ornate line, the others as on any page

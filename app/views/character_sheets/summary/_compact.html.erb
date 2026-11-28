@@ -29,8 +29,6 @@
       <% end %>
     </dl>
   </header>
-  <%# The hit dice rolled for the levels after the first (rolled on the abilities step) %>
-  <%= render "character_sheets/summary/hit_dice", character: character, read_only: true %>
 
   <div class="my-6 flex items-center gap-3" aria-hidden="true">
     <span class="h-px flex-1 bg-brass/40"></span>
@@ -38,7 +36,7 @@
     <span class="h-px flex-1 bg-brass/40"></span>
   </div>
 
-  <div class="grid gap-x-10 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_minmax(0,24rem)]">
+  <div class="grid gap-x-10 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_minmax(0,24rem)] xl:grid-rows-[auto_1fr]">
     <% abilities = compact_abilities(character) %>
     <% if abilities.any? %>
       <section class="flex min-w-0 flex-col gap-1.5" aria-labelledby="compact-abilities">
