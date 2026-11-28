@@ -49,16 +49,22 @@ module CharacterSheets
       fields.map { |field| [field["abbreviation"] || field["label"], summary_value(character, field, computed)] }
     end
 
-    # The errors that stop a step or the creation, for the floating message: a field of the sheet named by its label in
-    # the template (« Équipement de la classe : choisissez… »), not by its key
+    # The errors that stop a step or the creation, one floating message each: a field of the sheet named by its label
+    # in the template (« Équipement de la classe : choisissez… »), not by its key; a message several fields share (the
+    # skills still to pick) said once, without them; an error with no name of its own (the scores) its sentence alone
     def character_error_messages(character)
+      shared = character.errors.map(&:message).tally.select { |_message, count| count > 1 }.keys
       labels = character.sheet_fields.to_h { |field| ["sheet.#{field['key']}", field["label"]] }
-      character.errors.map do |error|
-        label = labels[error.attribute.to_s]
-        next error.full_message unless label
+      character.errors.map { |error| character_error_message(error, labels, shared) }.uniq
+    end
 
-        t("game_tables.character_steps.frame.field_error", label: label, message: error.message)
-      end.uniq
+    def character_error_message(error, labels, shared)
+      label = labels[error.attribute.to_s]
+      return error.message.upcase_first if shared.include?(error.message) && label
+      return t("game_tables.character_steps.frame.field_error", label: label, message: error.message) if label
+      return error.full_message if I18n.exists?("activerecord.attributes.character.#{error.attribute}")
+
+      error.message.upcase_first
     end
 
     # The step after this one, said beside Continue

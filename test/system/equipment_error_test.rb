@@ -24,7 +24,7 @@ class EquipmentErrorTest < ApplicationSystemTestCase
     visit "/game_tables/#{@game_table.id}/character/steps/equipment"
     find("button[type=submit], input[type=submit]", match: :first).click
 
-    assert_selector "[data-controller=toast] li", text: /un objet au choix reste à choisir/
+    assert_selector "[data-controller=toast] p", text: /un objet au choix reste à choisir/
     assert_selector "fieldset[aria-invalid=true] legend"
     select "Luth", from: find("select[name$='[picks][a][1]']")[:id]
 

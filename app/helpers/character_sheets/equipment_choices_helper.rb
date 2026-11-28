@@ -35,6 +35,7 @@ module CharacterSheets
     PICK_CLASSES = %w[
       max-w-48 cursor-pointer appearance-none truncate rounded-md border-0 bg-transparent py-1 pr-5 pl-2 text-right
       text-sm font-semibold text-brass hover:bg-surface focus:bg-surface-raised focus:outline-none
+      aria-invalid:bg-error-bg aria-invalid:text-error-ink
     ].join(" ").freeze
     ITEM_MARKER_CLASSES = "size-[7px] justify-self-center rotate-45 rounded-[1px] bg-brass".freeze
 

@@ -64,7 +64,7 @@ class AbilityMethodsIntegrationTest < ActionDispatch::IntegrationTest
 
     send_scores({ strength: 15, dexterity: 15, constitution: 8 })
     assert_response :unprocessable_content
-    assert_select "p", text: "15 est déjà placé sur une autre caractéristique", count: 2
+    assert_select "p.text-error-ink", text: "15 est déjà placé sur une autre caractéristique", count: 2
 
     send_scores({ strength: 15, dexterity: 12, constitution: 8 })
     assert_equal({ "strength" => 15, "dexterity" => 12, "constitution" => 8 }, character.ability_scores)
@@ -98,15 +98,24 @@ class AbilityMethodsIntegrationTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "à choisir parmi 15, 12, 8"
   end
 
+  test "going on with a score still to place is refused, said once in a floating message" do
+    pick("standard_array")
+    sign_in @player
+    send_scores({ strength: 15, dexterity: 12 })
+
+    assert_response :unprocessable_content
+    assert_select "[data-controller=toast] p", text: "Placez un score sur chaque caractéristique."
+  end
+
   test "a draft saved in the background keeps its scores from before when the new ones break the way" do
     pick("standard_array")
     sign_in @player
-    send_scores({ strength: 15 })
+    send_scores({ strength: 15, dexterity: 12, constitution: 8 })
     patch draft_game_table_character_step_path(@game_table, "sheet"),
-          params: { character: { name: "Lia", sheet: { strength: "15", dexterity: "15" } } }
+          params: { character: { name: "Lia", sheet: { strength: "15", dexterity: "15", constitution: "8" } } }
 
     assert_response :no_content
-    assert_equal({ "strength" => 15 }, character.ability_scores)
+    assert_equal({ "strength" => 15, "dexterity" => 12, "constitution" => 8 }, character.ability_scores)
     assert_equal "Lia", character.name
   end
 
@@ -162,8 +171,8 @@ class AbilityMethodsIntegrationTest < ActionDispatch::IntegrationTest
     sign_in @player
     get game_table_character_step_path(@game_table, "sheet")
     assert_select "p", text: /Touchez le rond d'une caractéristique et tapez votre score/
-    send_scores({ strength: 3, dexterity: 18 })
-    assert_equal({ "strength" => 3, "dexterity" => 18 }, character.ability_scores)
+    send_scores({ strength: 3, dexterity: 18, constitution: 10 })
+    assert_equal({ "strength" => 3, "dexterity" => 18, "constitution" => 10 }, character.ability_scores)
   end
 
   private

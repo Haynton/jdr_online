@@ -28,9 +28,11 @@ module CharacterStartingEquipment
     CharacterSheets::StartingEquipment.new(self).missing_choices.each do |field, reason|
       errors.add(:"sheet.#{field['key']}", reason)
     end
-    magic_item_places.reject { |place| starting_magic_items.to_h[place.key].present? }.each do |place|
-      errors.add(:starting_magic_items, :not_picked, rarity: magic_item_rarity_label(place.rarity))
-    end
+    missing = magic_item_places.reject { |place| starting_magic_items.to_h[place.key].present? }
+    return if missing.empty?
+
+    places = missing.group_by(&:rarity).map { |rarity, held| "#{magic_item_rarity_label(rarity)} (#{held.size})" }
+    errors.add(:starting_magic_items, :places_missing, places: places.to_sentence)
   end
 
   def starting_magic_items_offered

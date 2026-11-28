@@ -47,6 +47,7 @@
                                                         (choice.picks[position.to_s] if equipment_option_chosen?(choice, option))),
                                  include_blank: t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.choose_prompt"), id: pick_id,
                                  class: CharacterSheets::EquipmentChoicesHelper::PICK_CLASSES,
+                                 aria: { invalid: (true if error && choice.picks[position.to_s].blank?) },
                                  data: { controller: "pointer-pick", clear_error_target: "pick",
                                          action: "pointerdown->pointer-pick#remember change->pointer-pick#release blur->pointer-pick#forget" } %>
                   <%= render "shared/icons/chevron_down", css_class: "pointer-events-none absolute right-0 size-3.5 text-brass" %>

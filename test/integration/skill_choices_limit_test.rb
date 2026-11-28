@@ -88,6 +88,7 @@ class SkillChoicesLimitTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "p.text-error-ink", text: /il manque 1 compétence à choisir/
+    assert_select "[data-controller=toast] p", text: "Il manque 1 compétence à choisir", count: 1
   end
 
   test "a draft saved in the background keeps the skills being picked" do

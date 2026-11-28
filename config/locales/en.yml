@@ -258,6 +258,7 @@ en:
                 other: "“%{group}”: %{count} at most"
             starting_magic_items:
               not_picked: "need the item of rarity “%{rarity}”"
+              places_missing: "are still to pick: %{places}"
               enchanted_too_often: "put more magic on “%{item}” than the starting equipment holds"
             feats:
               cantrips: "include cantrips to review: pick as many as the feat gives, in its list"
@@ -271,8 +272,12 @@ en:
               spell_list: "ask a spell list of the feat"
               spell_known: "count a spell already known elsewhere: pick another one"
             fighting_style:
+              not_picked: "to pick"
               not_offered: "is not offered by your class at this level"
             weapon_masteries:
+              too_few:
+                one: "%{count} still to pick"
+                other: "%{count} still to pick"
               not_offered: "include a weapon your class does not offer"
               too_many:
                 one: "%{count} at most"
@@ -284,6 +289,8 @@ en:
             hit_point_rolls:
               not_rolled: "Roll your hit dice before finishing."
             ability_scores:
+              scores_missing: "Place a score on every ability."
+              bonus_left: "Place every bonus of your background."
               roll_first: "Roll the dice: your scores are picked among the results."
               too_many_points:
                 one: "Take off 1 point to continue."

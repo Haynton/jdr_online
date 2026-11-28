@@ -6,6 +6,10 @@ module CharacterWeaponMasteries
   extend ActiveSupport::Concern
 
   included do
+    # Set by the step of the weapons (CreationStepBehaviors::ChoosesWeaponMasteries#fill): what is still to pick is
+    # refused there when the player goes on
+    attr_accessor :checks_weapon_masteries
+
     validates_with CharacterWeaponMasteriesValidator
   end
 

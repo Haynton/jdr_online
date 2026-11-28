@@ -229,6 +229,7 @@ fr:
                 other: "« %{group} » : %{count} au plus"
             starting_magic_items:
               not_picked: "demandent l'objet de rareté « %{rarity} »"
+              places_missing: "restent à choisir : %{places}"
               enchanted_too_often: "posent plus de magie sur « %{item} » que l'équipement de départ n'en compte"
             feats:
               cantrips: "comptent des sorts mineurs à revoir : choisissez-en autant que le don en donne, dans sa liste"
@@ -242,8 +243,12 @@ fr:
               spell_list: "demandent une liste de sorts du don"
               spell_known: "comptent un sort déjà connu par ailleurs : choisissez-en un autre"
             fighting_style:
+              not_picked: "à choisir"
               not_offered: "n'est pas proposé par votre classe à ce niveau"
             weapon_masteries:
+              too_few:
+                one: "il en manque %{count} à choisir"
+                other: "il en manque %{count} à choisir"
               not_offered: "comptent une arme que votre classe ne propose pas"
               too_many:
                 one: "%{count} au plus"
@@ -255,6 +260,8 @@ fr:
             hit_point_rolls:
               not_rolled: "Lancez vos dés de vie avant de terminer."
             ability_scores:
+              scores_missing: "Placez un score sur chaque caractéristique."
+              bonus_left: "Placez tous les bonus de votre historique."
               roll_first: "Lancez les dés : vos scores se choisissent parmi les résultats."
               too_many_points:
                 one: "Retirez 1 point pour continuer."

@@ -15,7 +15,7 @@
                                                      computed: @computed_sheet_values || @character.computed_sheet_values %>
       <%= render "game_tables/character_steps/rail", character: @character, step: @step %>
       <main class="flex min-h-0 min-w-0 flex-col md:col-start-2 md:row-start-2">
-        <%= render "shared/flashes" %>
+        <%= render "shared/flashes", errors: (character_error_messages(@character) if @character&.errors&.any?) %>
         <%= yield %>
       </main>
     </div>
