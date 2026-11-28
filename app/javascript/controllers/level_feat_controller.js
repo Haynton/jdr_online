@@ -5,7 +5,8 @@ import { modifierOf } from "modifier_rules"
 // the abilities step: ability_tokens_controller.js ticks the +0 | +1 | +2 of each card): on each card, its score and its
 // modifier with its points, in gold once raised, « dont +2 ce niveau » under it, or that one point raises its modifier
 // (an odd score the feat may raise); on the tab of the level, the feat picked and its points, its diamond in gold once
-// every point is placed. Display only: the server checks the points (LevelUpFeat)
+// every point is placed, the message of the server about the points hidden then. Display only: the server checks the
+// points (LevelUpFeat)
 export default class extends Controller {
   static targets = ["feat", "card", "score", "modifier", "note"]
   static values = { level: Number, texts: Object }
@@ -51,7 +52,11 @@ export default class extends Controller {
       .map((card) => `${card.querySelector("span").textContent.trim()} +${this.pointsOn(card)}`)
     if (summary && name) summary.textContent = [name, ...points].join(" · ")
     const total = Number(picked?.dataset.points || 0)
-    mark?.toggleAttribute("data-complete", total === 0 || placed === total)
+    const complete = total === 0 || placed === total
+    mark?.toggleAttribute("data-complete", complete)
+    // The message of the server (« Répartissez exactement 2 points. ») goes once every point is placed, and comes back
+    // if one is taken away: it stayed after the points were right
+    this.element.querySelectorAll("[id$='_ability_increases_error']").forEach((error) => { error.hidden = complete })
   }
 }
 
