@@ -93,6 +93,19 @@ class WizardSpellbookTest < ActionDispatch::IntegrationTest
     assert_equal 9, @character.reload.spellbook.size
   end
 
+  test "a class changed to the wizard drops the spells prepared before and the masteries it does not give" do
+    @character.update_columns(sheet: @character.sheet.merge("class" => "Guerrier"), weapon_masteries: %w[longswords],
+                              spells: [{ "key" => "detect-magic", "name" => "Détection de la magie", "level" => 1 }])
+    class_step = @character.creation_steps.find("class")
+
+    @character.fill_step(class_step, sheet_values: { "class" => "Magicien" })
+
+    assert_empty @character.spells.pluck("key") & %w[detect-magic]
+    assert_empty @character.weapon_masteries
+    @character.validate
+    assert_empty @character.errors[:spells] + @character.errors[:weapon_masteries]
+  end
+
   private
 
   def send_spells_as_saved

@@ -29,9 +29,15 @@ module CharacterSpellbook
     self.spellbook = book.any? ? book.copies_of(spellbook_keys) : []
   end
 
-  # A class changed drops the spells its book can no longer hold, and the whole book of a class without one
+  # A class changed drops the spells its book can no longer hold, and the whole book of a class without one. A class
+  # with a book prepares only from it: the spells prepared for the class before (a wizard after a cleric), not in the
+  # book, go too, else the step of the class could not go on (decision of 28 November); the player picks again at the
+  # step of the spells
   def keep_offered_spellbook
     book = spellbook_of_class
     self.spellbook = book.any? ? spellbook.select { |spell| book.group.keys.include?(spell["key"]) } : []
+    return unless book.any?
+
+    self.spells = spells.to_a.reject { |spell| book.group.keys.include?(spell["key"]) && !book.include?(spell["key"]) }
   end
 end
