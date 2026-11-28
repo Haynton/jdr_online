@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { closeStepErrors } from "step_errors"
 
 // The error the server wrote over a block (an item of your choice still to pick, a magic item still to choose) goes
 // away as soon as what it asks is done, without waiting for Continue (decision of 28 November). On each change, the
@@ -22,7 +23,6 @@ export default class extends Controller {
   closeStepError() {
     if (document.querySelector("main [aria-invalid=true]")) return
 
-    document.querySelectorAll("[data-controller~=toast][data-toast-duration-value='0'] [data-toast-target=closeButton]")
-      .forEach((button) => button.click())
+    closeStepErrors()
   }
 }

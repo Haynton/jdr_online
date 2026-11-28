@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { closeStepErrors } from "step_errors"
 
 // The kinds of boxes whose cards go in the hand (for a wizard, the packet of its book, not that of its spells prepared)
 const IN_HAND = ["pick", "prepared", "cantrips", "spell", "book"]
@@ -29,6 +30,23 @@ export default class extends Controller {
     this.fadeTakenElsewhere()
     this.element.querySelectorAll("[data-part-count]").forEach((count) => { count.textContent = this.partCountOf(count.dataset.partCount) })
     this.fillPackets()
+    if (this.allPicked()) closeStepErrors()
+  }
+
+  // Every part has its spells, and the book its own (as many as allowed, or all those offered when fewer: for the spells
+  // prepared from a book, those written in it), as CharacterSpellsValidator#validate_all_picked: the floating errors of
+  // the step have nothing left to say
+  allPicked() {
+    const partsFull = this.statusTargets.every((status) => {
+      const boxes = this.boxes(status.dataset.row, status.dataset.countFor)
+      const offered = boxes.filter((box) => !box.closest("li").hasAttribute("data-not-written")).length
+      return boxes.filter((box) => box.checked).length === Math.min(Number(status.dataset.allowed), offered)
+    })
+    const booksFull = this.bookStatusTargets.every((status) => {
+      const books = this.boxes(status.dataset.row, "book")
+      return books.filter((box) => box.checked).length === Math.min(Number(status.dataset.allowed), books.length)
+    })
+    return partsFull && booksFull
   }
 
   refreshCount(status) {

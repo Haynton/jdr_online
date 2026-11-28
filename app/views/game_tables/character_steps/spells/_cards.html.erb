@@ -13,14 +13,6 @@
 <% all_spells = rows.flat_map(&:spells) %>
 <%= tag.div class: "mx-auto flex w-full max-w-[1240px] min-w-0 flex-col gap-2", data: { controller: "spell-hand spell-card-dialog", action: "change->spell-hand#refresh resize@window->spell-hand#fillPackets",
                 spell_hand_remove_template: t("#{CharacterSheets::SpellCardsHelper::SCOPE}.remove", name: "__NAME__") } do %>
-  <% if (messages = character.errors.messages_for(:spells)).any? %>
-    <div class="<%= toast_stack_classes %>">
-      <% messages.each do |message| %>
-        <%= render "shared/toast", variant: :error, message: message %>
-      <% end %>
-    </div>
-  <% end %>
-  <%= render "game_tables/character_steps/feats/errors", character: character %>
   <%# An empty value per list: unticking every card still sends it %>
   <%= hidden_field_tag "character[spell_keys][]", "", id: nil %>
   <% if rows.any?(&:book) %>

@@ -11,7 +11,6 @@
 <%# On its own step (CreationStepBehaviors::ChoosesSpeciesFeat): the title and the introduction of the step say what
     it is, the section only says where the feat comes from %>
 <section class="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6" data-controller="choice-blocks">
-  <%= render "game_tables/character_steps/feats/errors", character: character %>
   <h2 class="text-xs font-semibold text-brass">
     <span class="sr-only"><%= t("game_tables.character_steps.species_feat.title") %> ·</span>
     <%= t("game_tables.character_steps.feat_spells.chosen_through_species", option: character.feat_origin("source" => CharacterFeats::SPECIES_SOURCE)) %>

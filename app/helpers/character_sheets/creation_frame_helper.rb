@@ -77,9 +77,19 @@ module CharacterSheets
       label = labels[error.attribute.to_s]
       return error.message.upcase_first if shared.include?(error.message) && label
       return t("game_tables.character_steps.frame.field_error", label: label, message: error.message) if label
-      return error.full_message if I18n.exists?("activerecord.attributes.character.#{error.attribute}")
+      return error.full_message if partial_sentence?(error) && named_attribute?(error)
 
       error.message.upcase_first
+    end
+
+    # A message that needs its attribute before it (« comptent des sorts… » after « Vos dons »), not one already a
+    # sentence (« Il manque 6 sorts… », which « Sorts » before it only repeated)
+    def partial_sentence?(error)
+      !error.message.match?(/\A[[:upper:]]/)
+    end
+
+    def named_attribute?(error)
+      I18n.exists?("activerecord.attributes.character.#{error.attribute}")
     end
 
     # The step after this one, said beside Continue

@@ -3,11 +3,10 @@
     (sent as character[feat_spells]); then the origin feat the species lets pick (the human, sent as
     character[species_feat], game_tables/character_steps/feats/_species); the feats of the levels it starts above have their
     own step (game_tables/character_steps/feats/_levels). Kept by CreationStepBehaviors::ChoosesOriginFeats,
-    checked by CharacterFeatSpellsValidator, its errors floating above the page (_feat_errors) %>
+    checked by CharacterFeatSpellsValidator, its errors floating above the page (with the others of the step, layouts/character_creation) %>
 <% feat = character.background_feat %>
 <% given = character.origin_feat_spells %>
 <div class="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-12">
-  <%= render "game_tables/character_steps/feats/errors", character: character %>
   <% if feat %>
     <section class="flex min-w-0 flex-col gap-4">
       <%# The feat itself on one line: its name, then what gives it; its summary under it (no box, decision) %>
