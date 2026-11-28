@@ -12,7 +12,7 @@ import { modifierOf } from "modifier_rules"
 // saved, effects: the effects of each list, calculated: its modifiers and computed values)
 export default class extends Controller {
   static targets = ["score", "modifier", "computed", "bonus", "effectChoice", "bonusRow", "skillChoices", "abilityBonus",
-    "finalScore", "bonusNote"]
+    "bonusNote"]
   static values = { levelThresholds: Array, sheet: Object, effects: Object, calculated: Object, refinements: Object }
 
   connect() {
@@ -26,7 +26,6 @@ export default class extends Controller {
     const computedValues = this.computedValues(modifiers)
 
     this.modifierTargets.forEach((output) => { output.textContent = formatBonus(modifiers[output.dataset.ability]) })
-    this.finalScoreTargets.forEach((output) => { output.textContent = this.finalScore(output.dataset.ability) ?? "—" })
     this.bonusNoteTargets.forEach((note) => this.writeBonusNote(note))
     this.computedTargets.forEach((output) => { output.textContent = formatComputed(computedValues[output.dataset.key]) })
     this.bonusTargets.forEach((output) => { output.textContent = formatBonus(this.bonusOf(output, modifiers)) })

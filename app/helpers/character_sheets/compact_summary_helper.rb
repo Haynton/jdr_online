@@ -24,16 +24,14 @@ module CharacterSheets
 
     # The abilities with the bonus of the section that has one per ability (the saving throws), nil without one
     def compact_abilities(character)
-      ability_fields = character.sheet_fields.select { |field| field["type"] == "ability" }
-      _section, saves = own_tile_bonus_section(own_bonus_sections(character), ability_fields)
-      ability_fields.map { |field| [field, saves.to_h[field["key"]]] }
+      _section, saves = own_tile_bonus_section(own_bonus_sections(character), character.game_table.ability_fields)
+      character.game_table.ability_fields.map { |field| [field, saves.to_h[field["key"]]] }
     end
 
     # The other sections of bonuses (the skills), by the section of the template
     def compact_skill_sections(character)
-      ability_fields = character.sheet_fields.select { |field| field["type"] == "ability" }
       sections = own_bonus_sections(character)
-      save_section, = own_tile_bonus_section(sections, ability_fields)
+      save_section, = own_tile_bonus_section(sections, character.game_table.ability_fields)
       sections.except(save_section)
     end
 

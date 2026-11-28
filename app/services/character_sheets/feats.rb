@@ -10,7 +10,6 @@ module CharacterSheets
     # The categories a feat may come from at a level that improves the abilities; and at an epic level, the epic boons
     COMMON_CATEGORIES = %w[origin general fighting_style].freeze
     EPIC_CATEGORY = "epic_boon".freeze
-    ORIGIN_CATEGORY = "origin".freeze
 
     def initialize(character)
       @character = character

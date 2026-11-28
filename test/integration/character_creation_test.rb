@@ -321,7 +321,6 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
 
     get sheet_step_path
     assert_select "[role=radiogroup][aria-label=?] input[type=radio]", "Bonus de l'historique sur Force", count: 2
-    assert_select "[data-ability-bonus-total-value='2'][data-ability-bonus-max-per-ability-value='1']"
     # The rule of this template: +1 on two abilities, two tokens of +1 and no other spread to switch to
     assert_select "button[data-kind=bonus]", count: 2
     assert_select "[data-ability-tokens-max-per-ability-value='1']"

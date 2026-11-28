@@ -25,11 +25,6 @@ module CharacterSheets
       character.ability_method_in_use&.dig("type")
     end
 
-    def ability_results_placed?(character)
-      type = ability_method_type(character)
-      type.present? && AbilityMethods.find(type).places_results?
-    end
-
     # What the controllers of the guide need: where the server rolls and the texts it writes, or the values of the
     # array; the costs and the points of a point buy
     def ability_method_data(character)

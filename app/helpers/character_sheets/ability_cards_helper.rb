@@ -61,9 +61,9 @@ module CharacterSheets
       ability_method_type(character) == AbilityMethods::PointBuy::KEY
     end
 
-    # The data of the section: the controllers of the way (roll, point buy), of the bonus, and of the tokens
+    # The data of the section: the controllers of the way (roll, point buy) and of the tokens
     def ability_cards_section_data(character, bonus_field)
-      section_data = abilities_section_data(character, bonus_field)
+      section_data = abilities_section_data(character)
       tokens_data = ability_tokens_data(character, bonus_field)
       controllers = [section_data[:controller], tokens_data[:controller]].compact_blank.join(" ")
       section_data.merge(tokens_data, controller: controllers)

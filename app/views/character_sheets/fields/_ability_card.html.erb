@@ -45,9 +45,7 @@
             <%= radio_button_tag ability_bonus_input_name(bonus_field, field["key"]), bonus,
                                  placed_ability_bonus(character, bonus_field, field["key"]) == bonus,
                                  id: nil, class: "sr-only",
-                                 data: { ability_bonus_target: "choice", character_sheet_target: "abilityBonus",
-                                         ability: field["key"], bonus: bonus,
-                                         action: "ability-bonus#update" } %>
+                                 data: { character_sheet_target: "abilityBonus", ability: field["key"], bonus: bonus } %>
             +<%= bonus %>
           </label>
         <% end %>

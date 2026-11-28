@@ -29,10 +29,6 @@ module CharacterSheets
       sections.size == 2 && sections.all? { |_section, fields| sheet_section_layout(fields) == :rows }
     end
 
-    def creation_card_classes(extra = nil)
-      [CARD_CLASSES, extra].compact.join(" ")
-    end
-
     def rail_diamond_classes(state)
       RAIL_DIAMOND_CLASSES.fetch(state)
     end
