@@ -1,7 +1,8 @@
 # Checks the skills ticked on a character being made when its table limits them (GameTable#limit_skill_choices):
 # no more than the options picked offer (the class: 3 for a ranger), and only among those they offer, the skills
 # another option gives staying ticked (the background). Only on the step that asks the skills, while the character is
-# made (Character#checks_skill_choices). Errors go on each skill refused, so that a draft saved in the background keeps
+# made (Character#checks_skill_choices); too few, when the player goes on (Continue, the summary:
+# Character#checks_skill_count). Errors go on each skill refused, so that a draft saved in the background keeps
 # its skills from before (Character#save_draft_step)
 class CharacterSkillChoicesValidator < ActiveModel::Validator
   def validate(character)
@@ -12,6 +13,7 @@ class CharacterSkillChoicesValidator < ActiveModel::Validator
 
     add_not_offered_errors(character, choices)
     add_too_many_errors(character, choices) || add_not_fitting_errors(character, choices)
+    add_too_few_errors(character, choices) if character.checks_skill_count
   end
 
   private
@@ -38,6 +40,18 @@ class CharacterSkillChoicesValidator < ActiveModel::Validator
     return if choices.fit_offers?
 
     add_to_chosen(character, choices, :skills_not_fitting, offers: choices.offers_text)
+  end
+
+  # Fewer than allowed (decision of 28 November: the rules ask for the number the class gives), only when the player
+  # goes on (Continue, the summary: checks_skill_count), never on a draft saved in the background, which would untick
+  # the skills being picked. On the skills still offered, said once under the counter
+  def add_too_few_errors(character, choices)
+    missing = choices.missing_count
+    return unless missing.positive?
+
+    (choices.offered_keys - choices.chosen_keys).each do |key|
+      character.errors.add(:"sheet.#{key}", :too_few_skills, count: missing)
+    end
   end
 
   def add_to_chosen(character, choices, type, **options)

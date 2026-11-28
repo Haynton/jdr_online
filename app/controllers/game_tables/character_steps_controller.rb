@@ -29,6 +29,7 @@ module GameTables
 
       @character.choose_ability_method(step_params[:ability_method])
       @character.fill_step(@step, sheet_values: step_params[:sheet], name: step_params[:name], **behavior_choices)
+      @character.checks_skill_count = params[:go_to].blank?
       next_step = @character.creation_steps.after(@step)
       @character.reach_creation_step(next_step.key) if params[:go_to].blank?
       return render_step_again unless @character.save
@@ -73,11 +74,21 @@ module GameTables
 
     # For screen readers only: on screen, the page of the table follows
     def complete_character
+      return send_back_to_skills unless @character.skill_choices_still_fit?
+
       @character.complete_creation
       return render_step_again unless @character.save
 
       redirect_to game_table_path(@game_table),
                   flash: { screen_reader_notice: t(".created", name: @character.name) }
+    end
+
+    # The skills no longer fit (a class changed after their step) or wait to be picked: back to their step, its counter
+    # saying what is wrong
+    def send_back_to_skills
+      skill_keys = @character.skill_choices.skill_keys
+      step = @character.creation_steps.all.find { |candidate| candidate.field_keys.intersect?(skill_keys) }
+      redirect_to game_table_character_step_path(@game_table, step&.key || @step.key), alert: t(".skills_to_pick")
     end
 
     # The step named in go_to (one not reached leads back to the current one, set_step), "My tables" for Later,

@@ -175,6 +175,9 @@ en:
           one: "too much expertise: %{count} at most"
           other: "too much expertise: %{count} at most"
         skills_not_fitting: "these skills do not fit the lists of your choices (%{offers}): each offers its own"
+        too_few_skills:
+          one: "%{count} skill still to pick"
+          other: "%{count} skills still to pick"
         too_many_skills:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
@@ -1994,6 +1997,7 @@ en:
         answer_yes: "Yes"
         unnamed: "Unnamed character"
       update:
+        skills_to_pick: "Your skills do not fit your choices: pick them before you finish."
         created: "%{name} is ready. Welcome to the table!"
     characters:
       new:

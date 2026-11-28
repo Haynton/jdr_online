@@ -59,6 +59,11 @@ module CharacterSheets
       chosen_keys.size > allowed_count
     end
 
+    # How many are still to pick: as many as allowed, or as the list holds when it holds fewer (0 once all are picked)
+    def missing_count
+      [[allowed_count, offered_keys.size].min - chosen_keys.size, 0].max
+    end
+
     # Whether the skills chosen share out between the options picked, each taking its own in its list (a human ranger:
     # 3 of the list of the ranger, 1 of every skill; two skills outside the list of the ranger do not fit)
     def fit_offers?
