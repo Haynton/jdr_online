@@ -1573,6 +1573,8 @@ en:
       video:
         call: "Camera, microphone and sound"
         description: "Camera, microphone and sound of the video call of the game."
+        dice_sound: "Dice sound"
+        dice_sound_hint: "A rattle of dice when you roll, heard by you alone. Kept on this device."
         shown: "Show the cameras"
         shown_hint: "The cameras of the table, at the top right. Kept on this device."
         size: "Size of the cameras"

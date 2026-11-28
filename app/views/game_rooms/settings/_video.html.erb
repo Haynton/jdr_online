@@ -1,7 +1,8 @@
 <%# The video and the sound of the game, in the window of the settings, laid out like the display: one line per
     setting. The cameras (game_rooms/_video): shown or not, and their size, kept in this browser like the buttons of
     their island (video_settings_controller.js, the lines rendered hidden and shown by it: without JavaScript there
-    is nothing to set). The call itself (camera, microphone, sound) comes with Jitsi %>
+    is nothing to set). The sound of the dice of a roll, on or off, kept in this browser too
+    (dice_sound_setting_controller.js). The call itself (camera, microphone, sound) comes with Jitsi %>
 <div class="<%= settings_group_lines_classes %>" data-controller="video-settings"
      data-action="game-room-video:change@window->video-settings#refresh switch:change->video-settings#showCameras">
   <div hidden class="<%= setting_line_classes %>" data-video-settings-target="line">
@@ -29,6 +30,15 @@
         </button>
       <% end %>
     </div>
+  </div>
+
+  <div hidden class="<%= setting_line_classes %>" data-controller="dice-sound-setting"
+       data-action="switch:change->dice-sound-setting#change">
+    <div class="min-w-0">
+      <p id="game-room-dice-sound-label" class="text-sm font-semibold text-ink"><%= t(".dice_sound") %></p>
+      <p class="mt-1 text-sm text-muted"><%= t(".dice_sound_hint") %></p>
+    </div>
+    <%= render "shared/switch", labelled_by: "game-room-dice-sound-label", checked: true %>
   </div>
 
   <div class="<%= setting_line_classes %>">

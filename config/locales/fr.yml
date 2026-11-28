@@ -1544,6 +1544,8 @@ fr:
       video:
         call: "Caméra, micro et son"
         description: "Caméra, micro et son de la visio de la partie."
+        dice_sound: "Son des dés"
+        dice_sound_hint: "Un bruit de dés quand vous lancez, entendu par vous seul. Gardé sur cet appareil."
         shown: "Afficher les caméras"
         shown_hint: "Les caméras de la table, en haut à droite. Gardé sur cet appareil."
         size: "Taille des caméras"
