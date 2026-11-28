@@ -24,13 +24,15 @@ export default class extends Controller {
     if (this.hasPartButtonTarget) this.showPart(this.partButtonTargets[0].dataset.row)
   }
 
-  refresh() {
+  // event: a change the player made. Only then do the floating errors close once every spell is picked: on load, the
+  // server may have refused the step for something else (a spell known twice) that the counts do not show
+  refresh(event) {
     this.bookStatusTargets.forEach((status) => this.refreshBook(status))
     this.statusTargets.forEach((status) => this.refreshCount(status))
     this.fadeTakenElsewhere()
     this.element.querySelectorAll("[data-part-count]").forEach((count) => { count.textContent = this.partCountOf(count.dataset.partCount) })
     this.fillPackets()
-    if (this.allPicked()) closeStepErrors()
+    if (event && this.allPicked()) closeStepErrors()
   }
 
   // Every part has its spells, and the book its own (as many as allowed, or all those offered when fewer: for the spells

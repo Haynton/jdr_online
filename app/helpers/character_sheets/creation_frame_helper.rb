@@ -82,10 +82,11 @@ module CharacterSheets
       error.message.upcase_first
     end
 
-    # A message that needs its attribute before it (« comptent des sorts… » after « Vos dons »), not one already a
-    # sentence (« Il manque 6 sorts… », which « Sorts » before it only repeated)
+    # A message that needs its attribute before it, starting with a small letter (« comptent des sorts… » after « Vos
+    # dons »), not one already a sentence (« Il manque 6 sorts… », « 1 spell still to choose… »), which « Sorts » before
+    # it only repeated
     def partial_sentence?(error)
-      !error.message.match?(/\A[[:upper:]]/)
+      error.message.match?(/\A[[:lower:]]/)
     end
 
     def named_attribute?(error)
