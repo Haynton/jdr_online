@@ -14,7 +14,7 @@
   <%= render "shared/details_dialog" %>
   <div class="<%= side_by_side ? "grid w-full items-start gap-10 @5xl:grid-cols-2 @5xl:gap-8" : "contents" %>">
     <% card_fields.each do |field| %>
-      <%= render "character_sheets/sections/option_cards_list",
+      <%= render option_cards_list_partial(field),
                  character: character, field: field, all_fields: all_fields, computed: computed,
                  side_by_side: side_by_side, following_fields: option_card_following_fields(fields, field) %>
     <% end %>

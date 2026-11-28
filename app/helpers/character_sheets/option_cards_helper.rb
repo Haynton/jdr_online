@@ -28,6 +28,15 @@ module CharacterSheets
     SHEET_LABEL_COLUMN_CLASSES = { alone: "grid-cols-[9rem_minmax(0,1fr)] sm:grid-cols-[12rem_minmax(0,1fr)]",
                                    side_by_side: "grid-cols-[9rem_minmax(0,1fr)]" }.freeze
 
+    # How a list with icons is drawn: as small cards with the option picked explained under them, or as tall cards of
+    # a deck, each opening its sheet (cards: "tall", the class)
+    LIST_PARTIALS = { "tall" => "character_sheets/sections/option_deck" }.freeze
+    DEFAULT_LIST_PARTIAL = "character_sheets/sections/option_cards_list".freeze
+
+    def option_cards_list_partial(field)
+      LIST_PARTIALS.fetch(field["cards"], DEFAULT_LIST_PARTIAL)
+    end
+
     # The lists of the section drawn as cards: those with icons
     def option_card_fields(fields)
       fields.select { |field| field["icons"] }

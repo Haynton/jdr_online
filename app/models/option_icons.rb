@@ -1,7 +1,7 @@
 # The icons an option of a list may show on its card (a list declares them: icons, { option => key }): the emblems of
 # the classes, of the backgrounds, of the species, and of the feats (character_fields.feats, icon). Chosen among the
-# icons of the app (shared/icons, Lucide), by a key the template writes; the page draws the partial of the key
-# (CharacterSheets::OptionCardsHelper). A new icon: its partial, its line
+# icons of the app (shared/icons, Lucide) or the runes of the classes (character_sheets/runes), by a key the template
+# writes; the page draws the partial of the key (CharacterSheets::OptionCardsHelper). A new icon: its partial, its line
 module OptionIcons
   PARTIALS = {
     "axe" => "shared/icons/axe", "book_open" => "shared/icons/book_open", "castle" => "shared/icons/castle",
@@ -15,7 +15,14 @@ module OptionIcons
     "target" => "shared/icons/target",
     "trending_up" => "shared/icons/trending_up",
     "user_round" => "shared/icons/user_round", "venetian_mask" => "shared/icons/venetian_mask",
-    "wand_sparkles" => "shared/icons/wand_sparkles", "wind" => "shared/icons/wind"
+    "wand_sparkles" => "shared/icons/wand_sparkles", "wind" => "shared/icons/wind",
+    # The runes of the classes, drawn for us (decision of 28 November, the class cards in Art Deco): lines of one width
+    "rune_barbarian" => "character_sheets/runes/barbarian", "rune_bard" => "character_sheets/runes/bard",
+    "rune_cleric" => "character_sheets/runes/cleric", "rune_druid" => "character_sheets/runes/druid",
+    "rune_fighter" => "character_sheets/runes/fighter", "rune_monk" => "character_sheets/runes/monk",
+    "rune_paladin" => "character_sheets/runes/paladin", "rune_ranger" => "character_sheets/runes/ranger",
+    "rune_rogue" => "character_sheets/runes/rogue", "rune_sorcerer" => "character_sheets/runes/sorcerer",
+    "rune_warlock" => "character_sheets/runes/warlock", "rune_wizard" => "character_sheets/runes/wizard"
   }.freeze
 
   def self.keys

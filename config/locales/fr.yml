@@ -413,6 +413,10 @@ fr:
   magic_items:
     attunement: "lien"
   character_sheets:
+    option_deck:
+      choose: "Choisir"
+      level: "Niveau"
+      see_sheet: "Voir la fiche"
     ability_cards:
       bonus_on: "Bonus de l'historique sur %{label}"
       bonus_token: "Bonus +1"
@@ -1100,6 +1104,11 @@ fr:
       bonus_from:
         hint: "Le nombre ajouté à la fin du calcul (un bonus donné par le MJ en jeu)."
         label: "Champ du bonus"
+      cards:
+        hint: "Hautes : des cartes de jeu, chacune avec sa devise et « Voir la fiche » dessous."
+        label: "Cartes"
+        values:
+          tall: "Hautes"
       class_from:
         hint: "La liste dont l'option choisie donne le dé de vie et les sorts."
         label: "Champ de la classe"

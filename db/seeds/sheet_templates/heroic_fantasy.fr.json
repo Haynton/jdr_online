@@ -183,7 +183,8 @@
         "min_level": 1, "max_level_from": "max_spell_level", "count_from": "prepared", "changes_from": "prepared_changes" }
     ],
     "fields": [
-      { "key": "class", "label": "Classe", "type": "choice", "section": "Classe", "icons": {"Barbare": "flame", "Barde": "crown", "Clerc": "sun", "Druide": "moon", "Ensorceleur": "sparkles", "Guerrier": "swords", "Magicien": "wand_sparkles", "Moine": "hand", "Occultiste": "skull", "Paladin": "shield", "Rôdeur": "eye", "Roublard": "ghost"},
+      { "key": "class", "label": "Classe", "type": "choice", "section": "Classe", "icons": {"Barbare": "rune_barbarian", "Barde": "rune_bard", "Clerc": "rune_cleric", "Druide": "rune_druid", "Ensorceleur": "rune_sorcerer", "Guerrier": "rune_fighter", "Magicien": "rune_wizard", "Moine": "rune_monk", "Occultiste": "rune_warlock", "Paladin": "rune_paladin", "Rôdeur": "rune_ranger", "Roublard": "rune_rogue"}, "cards": "tall",
+        "taglines": {"Barbare": "Rage et endurance", "Barde": "Musique et soutien", "Clerc": "Soins et foi", "Druide": "Nature et métamorphose", "Ensorceleur": "Magie innée", "Guerrier": "Armes et armures", "Magicien": "Grimoire et savoir", "Moine": "Mains nues et vitesse", "Occultiste": "Pacte et invocations", "Paladin": "Serment et protection", "Rôdeur": "Pistage et chasse", "Roublard": "Discrétion et précision"},
         "required": true, "visible_to_others": true,
         "options": ["Barbare", "Barde", "Clerc", "Druide", "Ensorceleur", "Guerrier", "Magicien", "Moine", "Occultiste", "Paladin", "Rôdeur", "Roublard"],
         "descriptions": {

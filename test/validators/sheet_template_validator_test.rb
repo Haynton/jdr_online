@@ -78,6 +78,17 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
                  :unknown_option
   end
 
+  test "a list drawn as tall cards gives a tagline to its own options, and a rune of a class is an icon" do
+    tall = build_template do |fields|
+      field(fields, "class").merge!("icons" => { "Guerrier" => "rune_fighter" }, "cards" => "tall",
+                                    "taglines" => { "Guerrier" => "Armes et armures" })
+    end
+    assert_predicate tall, :valid?
+    assert_error build_template { |fields| field(fields, "class")["cards"] = "huge" }, :unknown_parameter_value
+    assert_error build_template { |fields| field(fields, "class")["taglines"] = { "Mage" => "Arcanes" } },
+                 :unknown_option
+  end
+
   test "each setting holds a value of its kind, of its list, and a minimum under its maximum" do
     template = build_template do |fields|
       field(fields, "level")["max"] = "vingt"

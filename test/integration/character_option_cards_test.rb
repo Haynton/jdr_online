@@ -54,6 +54,25 @@ class CharacterOptionCardsTest < ActionDispatch::IntegrationTest
     assert_select "fieldset:has(legend:contains('Peuple')) + section select#character_sheet_clan"
   end
 
+  test "a list of tall cards draws a deck: each card with its tagline, « Voir la fiche » opening what it brings" do
+    snapshot = @game_table.template_snapshot.deep_dup
+    class_field = snapshot["character_fields"]["fields"].find { |field| field["key"] == "class" }
+    class_field.merge!("cards" => "tall", "icons" => { "Mage" => "rune_wizard", "Prêtre" => "rune_cleric",
+                                                       "Guerrier" => "rune_fighter" },
+                       "taglines" => { "Mage" => "Grimoire et savoir" })
+    @game_table.update!(template_snapshot: snapshot)
+
+    get game_table_character_step_path(@game_table, "class")
+
+    assert_select "label.group\\/deck input[type=radio][name='character[sheet][class]']", count: 3
+    assert_select "label.group\\/deck", text: /Grimoire et savoir/
+    assert_select "button[data-details-dialog-target=opener][data-details-dialog-name-param=Mage]" \
+                  "[data-details-dialog-summary-param='Grimoire et savoir']", text: /Voir la fiche/
+    assert_select "details [data-details-dialog-content]", text: /Un érudit des arcanes/
+    assert_select "dialog#details-dialog"
+    assert_select "[data-described-choices-target=option]", count: 0
+  end
+
   test "the card picked is the class saved" do
     patch game_table_character_step_path(@game_table, "class"), params: { character: { sheet: { class: "Guerrier" } } }
 

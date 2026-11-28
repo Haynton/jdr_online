@@ -183,7 +183,8 @@
         "min_level": 1, "max_level_from": "max_spell_level", "count_from": "prepared", "changes_from": "prepared_changes" }
     ],
     "fields": [
-      { "key": "class", "label": "Class", "type": "choice", "section": "Class", "icons": {"Barbarian": "flame", "Bard": "crown", "Cleric": "sun", "Druid": "moon", "Sorcerer": "sparkles", "Fighter": "swords", "Wizard": "wand_sparkles", "Monk": "hand", "Warlock": "skull", "Paladin": "shield", "Ranger": "eye", "Rogue": "ghost"},
+      { "key": "class", "label": "Class", "type": "choice", "section": "Class", "icons": {"Barbarian": "rune_barbarian", "Bard": "rune_bard", "Cleric": "rune_cleric", "Druid": "rune_druid", "Sorcerer": "rune_sorcerer", "Fighter": "rune_fighter", "Wizard": "rune_wizard", "Monk": "rune_monk", "Warlock": "rune_warlock", "Paladin": "rune_paladin", "Ranger": "rune_ranger", "Rogue": "rune_rogue"}, "cards": "tall",
+        "taglines": {"Barbarian": "Rage and endurance", "Bard": "Music and support", "Cleric": "Healing and faith", "Druid": "Nature and shapes", "Sorcerer": "Inborn magic", "Fighter": "Weapons and armour", "Wizard": "Spellbook and lore", "Monk": "Bare hands and speed", "Warlock": "Pact and invocations", "Paladin": "Oath and protection", "Ranger": "Tracking and hunting", "Rogue": "Stealth and precision"},
         "required": true, "visible_to_others": true,
         "options": ["Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk", "Paladin", "Ranger", "Rogue", "Sorcerer", "Warlock", "Wizard"],
         "descriptions": {

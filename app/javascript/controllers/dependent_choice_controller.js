@@ -46,13 +46,15 @@ export default class extends Controller {
     return (Number.isNaN(typedLevel) ? 1 : typedLevel) >= this.fromLevelValue
   }
 
-  // The list rebuilt only when what it offers changes (not at each key typed elsewhere), the blank option first
+  // The list rebuilt only when what it offers changes (not at each key typed elsewhere), the blank option first, with
+  // its text kept (« Choisir » under the deck of the classes)
   offer(select, options) {
     const shownOptions = [...select.options].map(({ value }) => value).filter(Boolean)
     if (shownOptions.join("\n") === options.join("\n")) return
 
     const pickedOption = select.value
-    select.replaceChildren(new Option("", ""), ...options.map((option) => new Option(option, option)))
+    const blankText = [...select.options].find(({ value }) => value === "")?.text ?? ""
+    select.replaceChildren(new Option(blankText, ""), ...options.map((option) => new Option(option, option)))
     select.value = options.includes(pickedOption) ? pickedOption : ""
     if (select.value !== pickedOption) select.dispatchEvent(new Event("change", { bubbles: true }))
   }

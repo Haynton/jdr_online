@@ -1,0 +1,58 @@
+# A list with icons drawn as tall cards of a deck (cards: "tall", the class; character_sheets/sections/_option_deck,
+# decision of 28 November, prototype « Art déco 4 »): the cards, their rune, name and tagline, « Voir la fiche » under
+# each, and what the window shows of the option
+module CharacterSheets
+  module OptionDeckHelper
+    # The cards: six by line on a wide screen, four, then three on a phone; the height of a card follows the height of
+    # the screen (two lines of cards, the title, the band of the hero and the bar of the buttons hold in it down to
+    # 1280 × 720), its width follows its height
+    DECK_CLASSES = %w[
+      grid grid-cols-[repeat(3,auto)] justify-center gap-3 sm:grid-cols-[repeat(4,auto)] sm:gap-x-5
+      lg:grid-cols-[repeat(6,auto)] lg:gap-x-7
+    ].join(" ").freeze
+    CARD_CLASSES = %w[
+      group/deck relative block aspect-[2/3] h-[clamp(8rem,calc((100dvh-30rem)/2),15.5rem)] cursor-pointer
+      [container-type:size] rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4
+      has-focus-visible:outline-focus-ring
+    ].join(" ").freeze
+    EMBLEM_CLASSES = "absolute top-[38%] left-1/2 aspect-square w-[46cqw] -translate-1/2 text-brass".freeze
+    NAME_CLASSES = %w[
+      absolute inset-x-[8%] top-[67%] text-center text-[clamp(9px,8.4cqw,14px)] font-extrabold tracking-[0.12em]
+      whitespace-nowrap text-ink uppercase
+    ].join(" ").freeze
+    TAGLINE_CLASSES = %w[
+      absolute inset-x-[12%] top-[76%] text-center text-[clamp(8px,6.4cqw,11px)] leading-tight text-muted
+      group-has-checked/deck:text-primary-soft-ink
+    ].join(" ").freeze
+    # « Voir la fiche »: shown with JavaScript only (scripted), the native details under the card without it
+    SEE_CLASSES = %w[
+      hidden h-6 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs font-semibold text-link
+      underline-offset-3 hover:underline scripted:inline-flex
+    ].join(" ").freeze
+
+    # The list that depends on the deck (the subclass): a quiet pill on the surface, a thin gold line around it, its
+    # chevron inside, of one width whatever the option (decision of 28 November: an underlined word looked like a
+    # field left empty, the toned gold shone too much, a width that followed the text moved the line)
+    FOLLOWING_SELECT_CLASSES = %w[
+      h-9 w-72 max-w-full cursor-pointer appearance-none truncate rounded-full border border-brass/40 bg-surface py-1
+      pr-9 pl-4 text-sm font-semibold text-ink hover:border-brass/80 focus:outline-none focus-visible:outline-2
+      focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-invalid:border-error-ink
+    ].join(" ").freeze
+
+    # The fields under the deck: the lists on their ornate line, the others as on any page
+    def option_deck_following(fields)
+      fields.partition { |field| FieldTypes.of(field).list_choices(field) }
+    end
+
+    def option_deck_icon(field, option)
+      partial = OptionIcons.partial(field.dig("icons", option))
+      partial && render(partial, css_class: "size-full")
+    end
+
+    # The rows of the two columns of the features in the window: half of those shown (read from top to bottom)
+    def option_deck_feature_rows(character, field, features)
+      shown = features.count { |feature| !feature_hidden?(character, field, feature) }
+      [(shown / 2.0).ceil, 1].max
+    end
+  end
+end

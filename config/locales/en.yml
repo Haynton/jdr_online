@@ -442,6 +442,10 @@ en:
   magic_items:
     attunement: "attunement"
   character_sheets:
+    option_deck:
+      choose: "Choose"
+      level: "Level"
+      see_sheet: "See the sheet"
     ability_cards:
       bonus_on: "Background bonus on %{label}"
       bonus_token: "Bonus +1"
@@ -1129,6 +1133,11 @@ en:
       bonus_from:
         hint: "The number added at the end of the calculation (a bonus given by the game master in play)."
         label: "Field of the bonus"
+      cards:
+        hint: "Tall: cards of a deck, each with its motto and a link to its sheet under it."
+        label: "Cards"
+        values:
+          tall: "Tall"
       class_from:
         hint: "The list whose option picked gives the hit die and the spells."
         label: "Class field"

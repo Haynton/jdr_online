@@ -5,13 +5,14 @@ module FieldTypes
   # it has options to offer, and its value goes when the other list or the level no longer offer it. With labels, a name
   # for each option, the option is a key the rules read (the training an item needs: "simple-weapons") and the page
   # shows its name ("Armes courantes"). With icons, an emblem for each option (OptionIcons): the list is drawn as cards
-  # (the class, character_sheets/sections/_option_cards). With a grid, the options are the cells of a table of two
-  # axes, picked by one choice on each axis (the alignment: its order, then its morals), each with its meaning
-  # (character_sheets/fields/_grid_choice)
+  # (the class, character_sheets/sections/_option_cards); with cards: "tall", as tall cards of a deck, each with its
+  # tagline (taglines, a few words), « Voir la fiche » under it opening what it brings (the class). With a grid, the
+  # options are the cells of a table of two axes, picked by one choice on each axis (the alignment: its order, then
+  # its morals), each with its meaning (character_sheets/fields/_grid_choice)
   class Choice < Base
     KEY = "choice".freeze
     OWN_PARAMETERS = %w[
-      options labels descriptions effects icons grid options_from options_by from_level level_from
+      options labels descriptions effects icons cards taglines grid options_from options_by from_level level_from
     ].freeze
     REQUIRED_PARAMETERS = %w[options].freeze
     REFERENCES = { "options_from" => "choice", "level_from" => "number" }.freeze

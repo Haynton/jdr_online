@@ -36,6 +36,9 @@ module FieldParameters
     "options_by" => :fixed,
     # An emblem for each option of a list, among the icons of the app (OptionIcons): the list is drawn as cards
     "icons" => :fixed,
+    # How the cards of a list with icons are drawn: tall, as the cards of a deck (the class), with a tagline for each
+    # option (a few words under its name)
+    "cards" => :choice, "taglines" => :fixed,
     # The options of a list drawn as a table of two axes (the alignment), with their meanings (FieldTypes::Choice)
     "grid" => :fixed,
     # Shown only for some values of a list of the same part: { "field" => "category", "values" => [...] } (the damage
@@ -66,7 +69,7 @@ module FieldParameters
   # (back to its maximum, or switched off)
   CHOICES = {
     "column" => -> { %w[aside] }, "from_table" => -> { %w[starting_level] },
-    "on_rest" => -> { %w[reset_to_max turn_off] },
+    "on_rest" => -> { %w[reset_to_max turn_off] }, "cards" => -> { %w[tall] },
     "modifier" => -> { ModifierRules.keys }, "rule" => -> { ComputedRules.keys }
   }.freeze
 
