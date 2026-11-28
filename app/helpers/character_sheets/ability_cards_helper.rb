@@ -61,6 +61,11 @@ module CharacterSheets
       ability_method_type(character) == AbilityMethods::PointBuy::KEY
     end
 
+    # The step that asks the scores, where the hit dice are rolled (the roll comes back to it)
+    def abilities_step_key(character)
+      character.creation_steps.all.find { |step| step.fields.any? { |field| field["type"] == "ability" } }&.key
+    end
+
     # The data of the section: the controllers of the way (roll, point buy) and of the tokens
     def ability_cards_section_data(character, bonus_field)
       section_data = abilities_section_data(character)

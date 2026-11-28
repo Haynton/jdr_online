@@ -1,13 +1,13 @@
 require "test_helper"
 
 # The hit points of the levels after the first: the way the table picks (or leaves to the player), the hit dice rolled
-# once on the summary of the character, and a roll the table imposes required to finish it
+# once on the step of the abilities (back to it), and a roll the table imposes required to go on and to finish
 class HitDiceRollTest < ActionDispatch::IntegrationTest
   FIELDS = [
     { "key" => "class", "label" => "Classe", "type" => "choice", "section" => "Personnage", "options" => ["Guerrier"],
       "effects" => { "Guerrier" => { "hit_die" => 10 } } },
     { "key" => "constitution", "label" => "Constitution", "type" => "ability", "modifier" => "half_above_ten",
-      "section" => "Personnage" },
+      "section" => "Caractéristiques" },
     { "key" => "level", "label" => "Niveau", "type" => "number", "min" => 1, "max" => 20, "section" => "Combat" },
     { "key" => "max_hp", "label" => "Points de vie", "type" => "computed", "rule" => "hit_points_by_level",
       "class_from" => "class", "level_from" => "level", "based_on" => "constitution", "section" => "Combat" },
@@ -32,7 +32,7 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
   end
 
   test "with the average, nothing to roll: the hit points count it" do
-    get summary_path
+    get sheet_path
 
     assert_select "button", text: /Lancer les dés de vie/, count: 0
     assert_equal "28", max_hit_points
@@ -40,12 +40,13 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
 
   test "left to the player, the average counts until they roll once; the rolls stay" do
     @game_table.update!(hit_point_method_choice: "player_choice")
-    get summary_path
+    get sheet_path
     assert_select "p", text: /comptent la moyenne/
-    assert_select "form[action=?] button", game_table_hit_dice_roll_path(@game_table), text: /Lancer les dés de vie/
+    assert_select "button[formaction=?]", game_table_hit_dice_roll_path(@game_table, step: "sheet"),
+                  text: /Lancer les dés de vie/
 
-    post game_table_hit_dice_roll_path(@game_table)
-    assert_redirected_to summary_path
+    post game_table_hit_dice_roll_path(@game_table, step: "sheet")
+    assert_redirected_to sheet_path
     rolls = @character.reload.hit_point_rolls
     assert_equal [10, 2], [rolls["sides"], rolls["results"].size]
     assert_equal "roll", @character.hit_point_method
@@ -60,9 +61,12 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
     @game_table.update!(hit_point_method_choice: "roll")
     assert_nil max_hit_points
 
+    patch sheet_path, params: { character: { name: "Aldric", sheet: { class: "Guerrier", constitution: "14", level: "3" } } }
+    assert_response :unprocessable_content
+    assert_select "[data-controller=toast] p", text: "Lancez vos dés de vie avant de continuer."
+
     patch summary_path
     assert_response :unprocessable_content
-    assert_select "p", text: "Lancez vos dés de vie avant de terminer."
     assert_predicate @character.reload, :draft?
 
     post game_table_hit_dice_roll_path(@game_table)
@@ -81,6 +85,10 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def sheet_path
+    game_table_character_step_path(@game_table, "sheet")
+  end
 
   def summary_path
     game_table_character_step_path(@game_table, "summary")

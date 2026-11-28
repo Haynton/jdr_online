@@ -257,7 +257,7 @@ fr:
               content_type: "L'image doit être en PNG, JPEG ou WebP."
               too_big: "L'image ne doit pas dépasser %{count} Mo."
             hit_point_rolls:
-              not_rolled: "Lancez vos dés de vie avant de terminer."
+              not_rolled: "Lancez vos dés de vie avant de continuer."
             ability_scores:
               scores_missing: "Placez un score sur chaque caractéristique."
               bonus_left: "Placez tous les bonus de votre historique."
@@ -2065,7 +2065,7 @@ fr:
           may_roll: "Les points de vie des niveaux suivants comptent la moyenne. Vous pouvez plutôt lancer vos dés de vie (%{dice}) : un seul lancer, gardé."
           roll: "Lancer les dés de vie"
           rolled: "Dés de vie lancés (%{dice}) : %{results}."
-          to_roll: "Lancez vos dés de vie des niveaux suivants (%{dice}) avant de terminer : un seul lancer, gardé."
+          to_roll: "Lancez vos dés de vie des niveaux suivants (%{dice}) : un seul lancer, gardé."
         answer_no: "Non"
         answer_yes: "Oui"
         unnamed: "Personnage sans nom"

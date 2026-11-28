@@ -29,8 +29,8 @@
       <% end %>
     </dl>
   </header>
-  <%# The hit dice to roll for the levels after the first, when the table leaves the roll to the player or imposes it %>
-  <%= render "character_sheets/summary/hit_dice", character: character %>
+  <%# The hit dice rolled for the levels after the first (rolled on the abilities step) %>
+  <%= render "character_sheets/summary/hit_dice", character: character, read_only: true %>
 
   <div class="my-6 flex items-center gap-3" aria-hidden="true">
     <span class="h-px flex-1 bg-brass/40"></span>

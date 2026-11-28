@@ -286,7 +286,7 @@ en:
               content_type: "The picture must be a PNG, JPEG or WebP."
               too_big: "The picture must not exceed %{count} MB."
             hit_point_rolls:
-              not_rolled: "Roll your hit dice before finishing."
+              not_rolled: "Roll your hit dice before going on."
             ability_scores:
               scores_missing: "Place a score on every ability."
               bonus_left: "Place every bonus of your background."
@@ -2094,7 +2094,7 @@ en:
           may_roll: "The hit points of the next levels count the average. You may roll your hit dice instead (%{dice}): one roll only, kept."
           roll: "Roll the hit dice"
           rolled: "Hit dice rolled (%{dice}): %{results}."
-          to_roll: "Roll your hit dice of the next levels (%{dice}) before finishing: one roll only, kept."
+          to_roll: "Roll your hit dice of the next levels (%{dice}): one roll only, kept."
         answer_no: "No"
         answer_yes: "Yes"
         unnamed: "Unnamed character"
