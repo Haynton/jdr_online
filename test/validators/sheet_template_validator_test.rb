@@ -374,6 +374,19 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_predicate template, :valid?
   end
 
+  test "multiclassing names the class list, and each class says what it asks" do
+    template = build_template
+    template.character_fields["multiclassing"] = { "class_from" => "class", "label" => "Multiclassage", "help" => "13." }
+    assert_predicate template, :valid?
+
+    template.character_fields["multiclassing"]["class_from"] = "level"
+    assert_error template, :invalid_multiclassing
+    template = build_template { |fields| fields.first["effects"]["Guerrier"]["multiclass"] = { "requires" => { "abilities" => ["luck"], "minimum" => 13 } } }
+    assert_error template, :wrong_effect_target
+    template = build_template { |fields| fields.first["effects"]["Guerrier"]["multiclass"] = { "requires" => { "minimum" => 13 } } }
+    assert_error template, :unknown_effect_value
+  end
+
   test "a sentient item declares its abilities and the tables of its traits" do
     assert_predicate with_sentient_items(sentient_items), :valid?
 
