@@ -1,7 +1,9 @@
 <%# What a complete character carries (« Mes personnages »): the lines of its inventory (copies of the catalog made at
     the end of its creation, InventoryItem), each with how many and its damage or armour class, its description at
     hand (in a window, summary/_entry_details), then the values of the game kept in the same sections (the gold).
-    A character made before the inventory existed has none: the block says so %>
+    A character made before the inventory existed has none: the block says so. item_tools: the sheet seen by the game
+    master in the game room, who reads every curse and persona and acts on them (summary/_item_tools) %>
+<% item_tools = local_assigns[:item_tools] %>
 <% items = character.inventory_items.sort_by(&:name) %>
 <% play_fields = summary_play_fields(character, step) %>
 <h3 class="mt-5 text-sm font-semibold text-ink"><%= t("character_sheets.summary.inventory.title") %></h3>
@@ -12,11 +14,16 @@
     <% items.each do |item| %>
       <li>
         <%= render layout: "character_sheets/summary/entry_details",
-                   locals: { title: item.name, subtitle: inventory_item_detail(item), description: item.description } do %>
+                   locals: { title: item.name, subtitle: inventory_item_detail(item),
+                             description: item.description,
+                             details: inventory_item_details(item, game_master: item_tools) } do %>
           <span class="text-ink"><%= inventory_item_text(item) %></span>
           <% if (detail = inventory_item_detail(item)) %>
             <span class="text-xs text-muted"><%= detail %></span>
           <% end %>
+        <% end %>
+        <% if item_tools %>
+          <%= render "character_sheets/summary/item_tools", item: item %>
         <% end %>
       </li>
     <% end %>

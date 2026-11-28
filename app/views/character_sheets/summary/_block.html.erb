@@ -61,7 +61,7 @@
       <% end %>
     <% end %>
     <% step.behaviors.select(&:summary_partial).each do |behavior| %>
-      <%= render behavior.summary_partial, character: character, step: step %>
+      <%= render behavior.summary_partial, character: character, step: step, item_tools: local_assigns[:item_tools] %>
     <% end %>
     <%# Under the hit points worked out by their rule: the hit dice of the levels after the first %>
     <% if step.fields.any? { |field| field["rule"] == ComputedRules::HitPointsByLevel::KEY } %>

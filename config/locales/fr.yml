@@ -5,12 +5,22 @@ fr:
   # The form objects (app/models/player_invitation.rb): ActiveModel, not ActiveRecord
   activemodel:
     attributes:
+      item_sentience:
+        abilities: "Caractéristiques"
+        traits: "Traits"
+        notes: "Notes"
       friend_request:
         username: "Pseudo de votre ami"
       player_invitation:
         username: "Inviter un joueur par son pseudo"
     errors:
       models:
+        item_sentience:
+          attributes:
+            abilities:
+              out_of_range: "doivent toutes aller de %{minimum} à %{maximum}"
+            traits:
+              not_on_table: "« %{trait} » : choisissez une entrée de sa table"
         level_up:
           attributes:
             hit_point_choice:
@@ -331,6 +341,13 @@ fr:
           invalid_level_table: "%{part} › %{field} › %{option} : la table « %{table} » des sorts doit donner un nombre pour chacun des 20 niveaux"
           invalid_spellbook: "%{part} › %{field} › %{option} : le grimoire doit avoir un libellé, un nombre de sorts au départ et par niveau, et le groupe de sorts qui y prépare"
           invalid_attunement: "le nombre d'objets liés à la fois (attunement) doit être un nombre entier d'au moins 1"
+          invalid_curse_field: "la valeur qui garde la malédiction d'un objet (curse_from) doit être un champ texte des objets : %{key}"
+          invalid_sentient_items: "Les objets conscients : il faut un libellé, une aide courte s'il y en a, les catégories jamais conscientes, des caractéristiques et des traits"
+          invalid_sentient_abilities: "Les caractéristiques d'un objet conscient : il faut leurs clés et leurs dés (nombre, faces, meilleurs gardés)"
+          unknown_sentient_ability: "Les caractéristiques d'un objet conscient citent un champ qui n'est pas une caractéristique de la fiche : %{key}"
+          invalid_sentient_trait: "Le trait « %{trait} » d'un objet conscient : il faut une clé, un libellé, un dé et ses entrées"
+          invalid_sentient_trait_entries: "Le trait « %{trait} » d'un objet conscient : chaque entrée a un libellé et va plus loin sur le dé que la précédente, la dernière jusqu'à sa dernière face"
+          duplicate_sentient_trait: "Deux traits d'un objet conscient ont la même clé : %{key}"
           invalid_grid: "la longueur d'une case (grid) doit être un nombre positif, avec son unité en %{count} caractères au plus"
           invalid_slot_table: "%{part} › %{field} › %{option} : la table « %{table} » des emplacements de sorts doit donner, pour chacun des 20 niveaux, une liste de nombres entiers positifs ou nuls"
           invalid_parameter_value: "%{part} › %{field} : le réglage « %{parameter} » doit être %{expected}"
@@ -416,6 +433,24 @@ fr:
     features:
       group: "%{list} · %{option}"
     summary:
+      item_details:
+        curse: "Malédiction"
+        curse_hidden: "Cachée au joueur"
+        curse_revealed: "Révélée au joueur"
+        curse_lifted: "Levée"
+        sentience_shown: "Montré au joueur"
+        sentience_hidden: "Caché au joueur"
+      item_tools:
+        cursed: "Maudit"
+        reveal: "Révéler"
+        reveal_named: "Révéler la malédiction de %{name}"
+        lift: "Lever la malédiction"
+        lift_named: "Lever la malédiction de %{name}"
+        lift_confirm: "Lever la malédiction de « %{name} » ? Son porteur pourra s'en séparer."
+        make_sentient: "Rendre conscient"
+        make_sentient_named: "Rendre %{name} conscient"
+        change_sentience: "Modifier la conscience"
+        change_sentience_named: "Modifier la conscience de %{name}"
       weapon_attacks:
         title: "Attaques"
       inventory:
@@ -1612,6 +1647,19 @@ fr:
       unfold: "Déplier les caméras"
       you: "Vous"
   game_tables:
+    item_sentiences:
+      edit:
+        subtitle: "%{item}, porté par %{character}"
+      form:
+        abilities: "Caractéristiques"
+        notes: "Notes"
+        notes_hint: "Son nom, ses langues, ce que vise son but (« les morts-vivants »)…"
+        shown: "Montrer au joueur"
+        save: "Enregistrer"
+        roll: "Tirer au hasard"
+        back: "Retour à la fiche"
+        remove: "Retirer la conscience"
+        remove_confirm: "Retirer la conscience de « %{name} » ? Sa personnalité sera effacée."
     item_gifts:
       create:
         given:
@@ -1741,6 +1789,7 @@ fr:
       create:
         not_enough: "Pas assez d'or pour copier ce sort."
     inventory_items:
+      held_by_curse: "Une force vous empêche de vous séparer de « %{name} »."
       update:
         too_many_attuned:
           one: "Déjà %{count} objet lié : retirez-en un d'abord."

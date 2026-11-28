@@ -106,8 +106,19 @@ module TemplateCopy
   # How many magic items a character may be attuned to at a time (character_fields.attunement: limit, Attunable), read
   # in the template as it is now like the conditions; nil for no limit
   def attunement_limit
-    declared = sheet_template&.character_fields.to_h["attunement"]
-    (declared || template_snapshot.to_h.dig("character_fields", "attunement")).to_h["limit"]
+    attunement_declaration["limit"]
+  end
+
+  # The value of an item that holds its curse (character_fields.attunement: curse_from, Cursable); nil without curses
+  def curse_field
+    attunement_declaration["curse_from"]
+  end
+
+  # What a sentient magic item has (character_fields.sentient_items: its abilities, the tables of its traits), read in
+  # the template as it is now like the conditions; nil without it
+  def sentient_items
+    declared = sheet_template&.character_fields.to_h["sentient_items"]
+    declared || template_snapshot.to_h.dig("character_fields", "sentient_items")
   end
 
   # The length of a cell of the maps and its unit (character_fields.grid: { "cell_length" => 1.5, "unit" => "m" }),
@@ -127,5 +138,12 @@ module TemplateCopy
   # The levels of the template copied into the table, with the experience and the proficiency bonus of each
   def level_thresholds
     template_snapshot.to_h["level_thresholds"] || []
+  end
+
+  private
+
+  def attunement_declaration
+    declared = sheet_template&.character_fields.to_h["attunement"]
+    (declared || template_snapshot.to_h.dig("character_fields", "attunement")).to_h
   end
 end

@@ -5,6 +5,8 @@
 class InventoryItem < ApplicationRecord
   include Equippable
   include Attunable
+  include Cursable
+  include Sentient
 
   # Same limit as the name column in the database
   NAME_MAX_LENGTH = 60

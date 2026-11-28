@@ -1,0 +1,44 @@
+<%# The details of an item of the inventory, in the window of the details (InventoryItemDetailsHelper): its
+    description, then its curse and its persona when they are shown to this reader; for the game master, where its
+    curse stands and whether its persona is shown to the player %>
+<div class="flex flex-col gap-4 text-sm text-ink">
+  <% if item.description.present? %>
+    <p class="whitespace-pre-line leading-relaxed"><%= item.description %></p>
+  <% end %>
+  <% if curse %>
+    <section>
+      <h4 class="text-xs font-semibold tracking-wider text-error-ink uppercase"><%= t(".curse") %></h4>
+      <% if game_master %>
+        <p class="mt-0.5 text-xs text-muted"><%= curse_state_text(item) %></p>
+      <% end %>
+      <p class="mt-1 whitespace-pre-line leading-relaxed <%= "line-through text-muted" if item.curse_lifted %>"><%= curse %></p>
+    </section>
+  <% end %>
+  <% if sentience %>
+    <section>
+      <h4 class="text-xs font-semibold tracking-wider text-brass uppercase"><%= item.character.game_table.sentient_items.to_h["label"] %></h4>
+      <% if game_master %>
+        <p class="mt-0.5 text-xs text-muted"><%= t(sentience["shown"] ? ".sentience_shown" : ".sentience_hidden") %></p>
+      <% end %>
+      <dl class="mt-2 grid grid-cols-3 gap-2">
+        <% sentient_ability_lines(item, sentience).each do |label, value| %>
+          <div class="rounded-md bg-field px-2 py-1.5 text-center">
+            <dt class="truncate text-[11px] font-semibold tracking-wider text-muted uppercase"><%= label %></dt>
+            <dd class="font-bold tabular-nums"><%= value %></dd>
+          </div>
+        <% end %>
+      </dl>
+      <dl class="mt-3 flex flex-col gap-2">
+        <% sentient_trait_lines(item, sentience).each do |label, value, help| %>
+          <div>
+            <dt class="text-xs text-muted"><%= label %></dt>
+            <dd><span class="font-medium"><%= value %></span><% if help %><span class="text-muted"> · <%= help %></span><% end %></dd>
+          </div>
+        <% end %>
+      </dl>
+      <% if sentience["notes"].present? %>
+        <p class="mt-3 whitespace-pre-line leading-relaxed"><%= sentience["notes"] %></p>
+      <% end %>
+    </section>
+  <% end %>
+</div>
