@@ -2,7 +2,8 @@ require "test_helper"
 
 # The panel « Rencontre » of the game master (EncounterBudget, SRD 5.2.1): the budget of each difficulty for the
 # finished characters of the players, and the experience points of the NPCs of the table and of its bestiary, by
-# their challenge rating; and its rule sheets. A player never gets them
+# their challenge rating; and its rule sheets. A player never gets the calculator, and reads only the rule sheets
+# shown to the players
 class GameRoomEncounterTest < ActionDispatch::IntegrationTest
   setup do
     template_file = Rails.root.join("db/seeds/sheet_templates/heroic_fantasy.fr.json")
@@ -48,17 +49,23 @@ class GameRoomEncounterTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-encounter", count: 0
   end
 
-  test "the game master reads the rule sheets of the template, a player never" do
+  test "the game master reads every rule sheet of the template, a player only those shown to the players" do
     sign_in @game_master
     get game_table_path(@game_table)
     assert_select "#game-room-panel-rules" do
       assert_select "h3", text: "Environnement"
+      assert_select "h3", text: "Glossaire"
       assert_select "summary", text: "Froid extrême"
       assert_select "li[data-search-name*=?]", "froid extreme"
     end
 
     sign_in @players.first
     get game_table_path(@game_table)
-    assert_select "#game-room-panel-rules", count: 0
+    assert_select "#game-room-panel-rules" do
+      assert_select "h3", text: "Jouer"
+      assert_select "summary", text: "Allonge et attaque d'opportunité"
+      assert_select "h3", text: "Environnement", count: 0
+      assert_select "h3", text: "Pièges", count: 0
+    end
   end
 end

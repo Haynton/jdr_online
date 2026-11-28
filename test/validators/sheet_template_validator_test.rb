@@ -346,6 +346,8 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :unknown_rule_sheet_parameter
     assert_error template, :invalid_rule_sheet_entries
     assert_error with_rule_sheets({ "travel" => "x" }), :invalid_rule_sheets
+    assert_predicate with_rule_sheets([travel.merge("players" => true)]), :valid?
+    assert_error with_rule_sheets([travel.merge("players" => "oui")]), :invalid_rule_sheet_players
   end
 
   test "the price lists have a unique key, a label and lines with a label, a price and a short note" do
