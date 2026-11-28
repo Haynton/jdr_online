@@ -36,9 +36,8 @@
     <p class="text-sm text-muted"><%= t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.none") %></p>
   <% else %>
     <%# The search by name (Anthony's request), then what the player wants to do (one intent at a time, « Tout »
-        first): both together filter the cards. Shown by the controller %>
-    <div class="-mt-2 mb-4 hidden min-w-0 scripted:flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:-mt-5"
-         data-spell-hand-target="tools">
+        first): both together filter the cards. Only with JavaScript (scripted:) %>
+    <div class="-mt-2 mb-4 hidden min-w-0 scripted:flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:-mt-5">
       <div class="relative w-full shrink-0 sm:w-56">
         <%= label_tag "spell_search", t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.search"), class: "sr-only" %>
         <%= render "shared/icons/search", css_class: "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" %>

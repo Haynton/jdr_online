@@ -16,7 +16,7 @@ const PACKET_CARD_SCALE = 0.55
 // (_spell_hand_cards), one packet per part under the row, unfolded with a click; a click on a card puts it back. The search and the intents filter the cards. An aid:
 // the server checks the spells chosen. The tools and the hand are shown by CSS when JavaScript runs (scripted:)
 export default class extends Controller {
-  static targets = ["status", "bookStatus", "card", "tools", "search", "intent", "empty", "mark", "partButton", "partCards", "hand"]
+  static targets = ["status", "bookStatus", "card", "search", "intent", "empty", "mark", "partButton", "partCards", "hand"]
 
   connect() {
     this.refresh()
