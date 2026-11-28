@@ -29,7 +29,7 @@
       <p class="text-xs leading-4 text-muted lg:min-h-8 xl:min-h-4"><%= row.hint %></p>
       <%# Its counts, the spells taken, its levels, the arrows: one line above its cards %>
       <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap">
-        <%= render "game_tables/character_steps/spell_counters", row: row %>
+        <%= render "game_tables/character_steps/spells/counters", row: row %>
         <div class="ml-auto flex shrink-0 items-center gap-3">
           <% if levels.any? %>
             <div class="no-scrollbar flex min-w-0 gap-1 overflow-x-auto" role="group" aria-label="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.levels") %>">
@@ -40,16 +40,16 @@
               <% end %>
             </div>
           <% end %>
-          <%= render "game_tables/character_steps/spell_row_arrows" %>
+          <%= render "game_tables/character_steps/spells/row_arrows" %>
         </div>
       </div>
       <ul class="<%= CharacterSheets::SpellCardsHelper::CARD_ROW_CLASSES %>" data-card-row-target="row"
           data-action="scroll->card-row#toggleButtons scroll->spell-hand#followRow">
         <% row.spells.each do |spell| %>
-          <%= render "game_tables/character_steps/spell_card", character: character, spell: spell, row: row,
+          <%= render "game_tables/character_steps/spells/card", character: character, spell: spell, row: row,
                                                                browse_field: browse_field %>
         <% end %>
-        <%= render "game_tables/character_steps/spell_row_empty", row: row %>
+        <%= render "game_tables/character_steps/spells/row_empty", row: row %>
       </ul>
     <% end %>
   <% end %>

@@ -16,7 +16,7 @@
   <div class="relative flex aspect-[7/12] max-h-[calc(100dvh-3rem)] w-full flex-col overflow-hidden rounded-[18px] border border-line bg-surface text-ink [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)]"
        data-spell-card-dialog-target="face">
     <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
-    <%= render "game_tables/character_steps/spell_card_corners", size: "size-4.5", inset: :big %>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
     <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> absolute top-4 right-4 z-10"
             aria-label="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.close") %>"
             title="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.close") %>" data-action="spell-card-dialog#close">

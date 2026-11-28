@@ -6,7 +6,7 @@ module CreationStepBehaviors
     KEY = "chooses_spells".freeze
 
     def form_partial
-      "game_tables/character_steps/spell_choices"
+      "game_tables/character_steps/spells/choices"
     end
 
     def summary_partial

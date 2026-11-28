@@ -64,7 +64,7 @@
         <%= t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.details") %>
       </summary>
       <div class="mt-2">
-        <div data-details-dialog-content><%= render "game_tables/character_steps/spell_details", spell: spell %></div>
+        <div data-details-dialog-content><%= render "game_tables/character_steps/spells/details", spell: spell %></div>
       </div>
     </details>
     <% if (tags = spell_tags(spell)).any? %>

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The big card of a spell at the Spells step (game_tables/character_steps/_spell_card_dialog): « Lire la carte » copies
+// The big card of a spell at the Spells step (game_tables/character_steps/spells/_card_dialog): « Lire la carte » copies
 // the face of its card (its <template data-spell-card-big>) into the window, with the tone of its school, and the
 // button at the foot ticks or unticks the box of the card, which the hand follows (spell_hand_controller.js, on
 // change). A native <dialog>: Escape closes it; the focus goes back to the link, without a ring after a click

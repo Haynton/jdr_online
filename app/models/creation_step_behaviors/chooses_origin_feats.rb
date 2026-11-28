@@ -7,7 +7,7 @@ module CreationStepBehaviors
     KEY = "chooses_origin_feats".freeze
 
     def form_partial
-      "game_tables/character_steps/origin_feats"
+      "game_tables/character_steps/feats/origin"
     end
 
     def summary_partial

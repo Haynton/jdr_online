@@ -7,7 +7,7 @@ const CARD_WIDTH = 164
 const CARD_HEIGHT = 200
 const PACKET_CARD_SCALE = 0.55
 
-// The spells at the Spells step (game_tables/character_steps/_spell_cards, _spell_quest). Each part counts its cards
+// The spells at the Spells step (game_tables/character_steps/spells/_cards, _spell_quest). Each part counts its cards
 // picked, one count per kind of spell it asks (data-count-for: pick, prepared, cantrips, spell: « 2 à choisir »,
 // « Main pleine », in red past the number allowed) and, once a count is reached, disables the other boxes of that kind
 // (their card fades, data-faded) until one is taken back; a spell picked in a part fades in the others (a spell known

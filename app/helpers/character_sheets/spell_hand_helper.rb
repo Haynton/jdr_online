@@ -1,4 +1,4 @@
-# The hand of the Spells step (game_tables/character_steps/_spell_hand_cards): one packet of cards per part, unfolded
+# The hand of the Spells step (game_tables/character_steps/spells/_hand_cards): one packet of cards per part, unfolded
 # on its own line with a click
 module CharacterSheets
   module CharacterSheets::SpellHandHelper

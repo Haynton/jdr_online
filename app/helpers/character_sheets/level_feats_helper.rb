@@ -1,4 +1,4 @@
-# The step « Dons des niveaux » (game_tables/character_steps/_level_feats): the feats of the levels a character starts
+# The step « Dons des niveaux » (game_tables/character_steps/feats/_levels): the feats of the levels a character starts
 # above, one level per tab, the feats as tiles with their emblem (the look of the classes), the points of a feat that
 # raises the abilities as tokens placed on the six cards of the abilities step (ability_tokens_controller.js). The form
 # sends what the window of a level gained sends (CreationFeat: feat_key, ability_increases, skills, spells)

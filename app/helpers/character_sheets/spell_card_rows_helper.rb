@@ -1,4 +1,4 @@
-# The rows of cards of the Spells step (game_tables/character_steps/_spell_cards): the spells always prepared, those of
+# The rows of cards of the Spells step (game_tables/character_steps/spells/_cards): the spells always prepared, those of
 # each group of the class (the cantrips, the prepared spells, the spellbook of a wizard), then one per feat of its
 # origin that gives spells (Magic Initiate, decision of 28 November: CharacterFeatSpellPicks). The first row of the
 # class stays on top; the others share the row under it, one at a time, chosen by their names (decision: the page

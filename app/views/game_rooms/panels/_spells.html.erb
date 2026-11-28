@@ -39,7 +39,7 @@
             <% entry = summary_spell_entry(spell) %>
             <%= render layout: "character_sheets/summary/entry_details",
                        locals: { title: entry.name, subtitle: spell_summary_line(entry), description: entry.description,
-                                 details: render("game_tables/character_steps/spell_details", spell: entry) } do %>
+                                 details: render("game_tables/character_steps/spells/details", spell: entry) } do %>
               <span class="text-ink"><%= spell["name"] %></span>
               <span class="text-xs text-muted"><%= spell.dig("properties", "school") %></span>
             <% end %>

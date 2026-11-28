@@ -7,7 +7,7 @@
   <p class="text-sm text-muted">
     <%= t("game_tables.character_steps.feat_spells.list_hint", count: settings["cantrips"].to_i + settings["level_one"].to_i) %>
   </p>
-  <%= render "game_tables/character_steps/feat_spell_picks", character: level_up.character, list: card.list, settings: settings,
+  <%= render "game_tables/character_steps/feats/spell_picks", character: level_up.character, list: card.list, settings: settings,
                                                              field_name: "#{level_up.form_name}[feat_spells][by_list][#{card.list}]",
                                                              picks: picks, known: level_up.known_spells %>
   <%= render "game_tables/level_ups/error", level_up: level_up, attribute: :feat_spells %>

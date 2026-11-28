@@ -92,7 +92,7 @@
           <% if card.list %>
             <div class="lg:col-span-2">
             <%# Its ability only: its spells are picked at the Spells step (decision of 28 November, as the origin feats) %>
-            <%= render "game_tables/character_steps/feat_spell_picks", character: level_feat.character, with_spells: false, list: card.list,
+            <%= render "game_tables/character_steps/feats/spell_picks", character: level_feat.character, with_spells: false, list: card.list,
                                                                        settings: level_feat.spell_settings(feat),
                                                                        field_name: "#{level_feat.form_name}[feat_spells][by_list][#{card.list}]",
                                                                        picks: (level_feat.feat_key == card.value ? level_feat.feat_spell_picks.to_h : {}),
@@ -100,7 +100,7 @@
             </div>
           <% end %>
           <% if level_feat.increase_settings(feat) %>
-            <%= render "game_tables/character_steps/level_feat_points", level_feat: level_feat, feat: feat, card_value: card.value %>
+            <%= render "game_tables/character_steps/feats/level_points", level_feat: level_feat, feat: feat, card_value: card.value %>
           <% end %>
         <% end %>
       <% end %>

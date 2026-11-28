@@ -8,7 +8,7 @@
   <%= form_with url: game_table_spell_choice_path(@game_table), method: :patch,
                 class: character_sheet_in_dialog? ? "flex min-h-0 flex-1 flex-col" : "flex flex-1 flex-col" do %>
     <div class="<%= character_sheet_in_dialog? ? "min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-8" : "contents" %>">
-      <%= render "game_tables/character_steps/spell_choices", character: @character, compact: true,
+      <%= render "game_tables/character_steps/spells/choices", character: @character, compact: true,
                                                              details_dialog_id: "spell-choice-details-dialog" %>
       <%= render "game_tables/spell_choices/spellbook_copy", character: @character if @character.spellbook_of_class.any? %>
     </div>

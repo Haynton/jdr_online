@@ -20,7 +20,7 @@
       <% end %>
     </div>
   <% end %>
-  <%= render "game_tables/character_steps/feat_errors", character: character %>
+  <%= render "game_tables/character_steps/feats/errors", character: character %>
   <%# An empty value per list: unticking every card still sends it %>
   <%= hidden_field_tag "character[spell_keys][]", "", id: nil %>
   <% if rows.any?(&:book) %>
@@ -67,9 +67,9 @@
 
     <%# Trial of 28 November: the list of what to pick on the left, one row of cards on the right (_spell_quest). The
         strip and the hand before it: _spell_card_row, _spell_card_strip, _spell_hand %>
-    <%= render "game_tables/character_steps/spell_quest", character: character, rows: rows, browse_field: browse_field %>
+    <%= render "game_tables/character_steps/spells/quest", character: character, rows: rows, browse_field: browse_field %>
     <%# The hand: one packet per part, under the row of cards %>
-    <%= render "game_tables/character_steps/spell_hand_cards", rows: rows %>
+    <%= render "game_tables/character_steps/spells/hand_cards", rows: rows %>
   <% end %>
-  <%= render "game_tables/character_steps/spell_card_dialog" %>
+  <%= render "game_tables/character_steps/spells/card_dialog" %>
 <% end %>

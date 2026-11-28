@@ -17,7 +17,7 @@
   <%# Slightly smaller, the stepped corners of the spell cards in gold inside it (decision of 28 November: a reminder of
       the Art Deco of the class cards), full gold once it holds a score %>
   <div class="relative flex h-[clamp(6.75rem,15vh,8.5rem)] w-full flex-col items-center justify-center rounded-[10px] border border-line pb-3 transition-colors [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)] group-data-locked/card:opacity-35 has-[input:not(:placeholder-shown)]:border-chosen-line has-[input:not(:placeholder-shown)]:bg-primary-soft has-[input:not(:placeholder-shown)]:[--line-art:var(--color-brass)]">
-    <%= render "game_tables/character_steps/spell_card_corners", size: "size-3", inset: :small %>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-3", inset: :small %>
     <button type="button" disabled class="absolute inset-0 rounded-[10px] enabled:cursor-pointer enabled:hover:border enabled:hover:border-brass"
             data-action="ability-tokens#place"
             aria-label="<%= t("character_sheets.ability_cards.place_on", label: field["label"]) %>"></button>

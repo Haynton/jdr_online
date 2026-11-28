@@ -1,7 +1,7 @@
 # A player changes the spells of their character during the game, from the panel « Sorts » of the game room
 # (decision of 26 November: whenever they like, within the numbers of their class and their level, which
 # CharacterSpellsValidator checks; each change is written in the chat, so that the game master sees it). The list is
-# the one of the Spells step of the creation (game_tables/character_steps/_spell_choices), in the window of the room.
+# the one of the Spells step of the creation (game_tables/character_steps/spells/_choices), in the window of the room.
 # Only a player accepted at the table, with a complete character who has spells to choose; anyone else gets a 404
 module GameTables
   class SpellChoicesController < ApplicationController

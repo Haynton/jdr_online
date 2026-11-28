@@ -86,7 +86,7 @@
                   </label>
                 <% end %>
                 <template data-spell-preview-target="details">
-                  <%= render "game_tables/character_steps/feat_spell_reading", spell: spell, known_source: known_source %>
+                  <%= render "game_tables/character_steps/feats/spell_reading", spell: spell, known_source: known_source %>
                 </template>
               </li>
             <% end %>
@@ -96,7 +96,7 @@
     </div>
     <div class="max-h-80 min-h-0 overflow-y-auto p-5 lg:max-h-none lg:p-6" aria-live="polite" data-spell-preview-target="panel">
       <% if first_spell %>
-        <%= render "game_tables/character_steps/feat_spell_reading", spell: first_spell, known_source: known[first_spell.key] %>
+        <%= render "game_tables/character_steps/feats/spell_reading", spell: first_spell, known_source: known[first_spell.key] %>
       <% else %>
         <p class="text-sm text-muted"><%= t("game_tables.character_steps.feat_spells.preview_hint") %></p>
       <% end %>

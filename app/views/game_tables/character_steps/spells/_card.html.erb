@@ -1,4 +1,4 @@
-<%# One spell card (game_tables/character_steps/_spell_cards), in the spirit of Art Deco (decision, after the trials
+<%# One spell card (game_tables/character_steps/spells/_cards), in the spirit of Art Deco (decision, after the trials
     of the prototype): a thin inner frame in the tone of its school, stepped corners doubled, a small fan of rays above
     its school in small capitals, its name centred, three marks at its foot (casting, range, duration, each whole), C
     and R under the top left corner, the diamond of the pick well above the bottom edge. Picked, its lines turn gold.
@@ -16,7 +16,7 @@
     <%= check_box_tag box_name, spell.key, checked, id: box_id, disabled: box_name.nil?, class: "sr-only",
                       data: { card_box: true, count_for: count_for } %>
     <span class="pointer-events-none absolute inset-1.5 rounded-[10px] border border-(--line-art)" aria-hidden="true"></span>
-    <%= render "game_tables/character_steps/spell_card_corners", size: "size-3.5", inset: :small %>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :small %>
     <% tags = spell_tags(spell) %>
     <% if tags.any? %>
       <span class="absolute top-6 left-3.5 flex flex-col gap-[3px]">
@@ -28,7 +28,7 @@
     <% if (level = spell_card_level(spell, row.group)) %>
       <span class="<%= CharacterSheets::SpellCardsHelper::TAG_CLASSES %> absolute top-6 right-3.5"><%= level %></span>
     <% end %>
-    <%= render "game_tables/character_steps/spell_card_fan", css_class: "mt-2.5 w-10" %>
+    <%= render "game_tables/character_steps/spells/card_fan", css_class: "mt-2.5 w-10" %>
     <span class="mt-1.5 text-[9.5px] font-bold tracking-[0.14em] text-(--tone) uppercase group-has-checked/face:text-primary-soft-ink"><%= spell.properties["school"] %></span>
     <span class="mt-1.5 line-clamp-2 w-full text-sm leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(spell) %></span>
     <% if known_as.present? %>
@@ -62,7 +62,7 @@
   </div>
   <template data-spell-card-big>
     <div class="flex flex-col items-center px-6.5 pt-7 pb-5 text-center">
-      <%= render "game_tables/character_steps/spell_card_fan", css_class: "w-16" %>
+      <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-16" %>
       <span class="mt-2.5 text-[11px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= spell_card_kind(spell) %></span>
       <h3 id="spell-card-title" class="mt-2.5 w-full text-2xl leading-tight font-extrabold text-balance wrap-anywhere"><%= spell_card_name(spell) %></h3>
       <span class="mt-5 flex justify-center gap-5">
@@ -83,7 +83,7 @@
       <% end %>
     </div>
     <div class="min-h-0 flex-1 overflow-y-auto px-6.5 pt-3 pb-4" tabindex="0">
-      <%= render "game_tables/character_steps/spell_details", spell: spell %>
+      <%= render "game_tables/character_steps/spells/details", spell: spell %>
     </div>
   </template>
 <% end %>
