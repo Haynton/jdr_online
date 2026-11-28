@@ -34,5 +34,14 @@ module CreationStepBehaviors
 
     # On the other steps: what it drops that the character no longer gets (a class changed)
     def keep_offered(_character); end
+
+    private
+
+    # The level of the sheet when the players choose it, the table's otherwise
+    def level_of(game_table, sheet)
+      field = game_table.character_sheet_fields.find { |candidate| candidate["from_table"] == "starting_level" }
+      typed = field && sheet.to_h[field["key"]]
+      typed.is_a?(Integer) ? typed : game_table.starting_level
+    end
   end
 end

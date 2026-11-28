@@ -1801,10 +1801,8 @@ fr:
         step_number: "Étape %{number} : %{label}"
         table: "Pour la table « %{name} »"
       class_choices:
-        count:
-          one: "Choisissez-en 1."
-          other: "Choisissez-en %{count}."
         min_level: "Niveau %{level}"
+        picked_of_html: "%{picked} sur %{count}"
         requires: "Demande %{option}"
       species_feat:
         hint: "Votre espèce vous laisse choisir un don d'origine, et ce qu'il demande."

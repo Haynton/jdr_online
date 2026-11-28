@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The groups of choices of a class in the screens: the step of the skills of a warlock offers its invocations, and
+# The groups of choices of a class in the screens: a step of their own offers the invocations of a warlock, and
 # « Changer mes choix de classe » in the game room changes them, written in the chat; a class without choices, a 404
 class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
   setup do
@@ -15,15 +15,31 @@ class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
     @participation = @game_table.participations.create!(user: @player, role: :player)
   end
 
-  test "the step of the skills offers the invocations of a warlock, with their level and the pact they need" do
-    @participation.create_character!(game_table: @game_table, kind: :pc, status: :draft, creation_step: "skills",
+  test "a step of their own offers the invocations of a warlock, each read beside them; not the skills" do
+    @participation.create_character!(game_table: @game_table, kind: :pc, status: :draft, creation_step: "class_choices",
                                       sheet: { "class" => "Occultiste", "level" => 2 })
+    sign_in @player
+    get game_table_character_step_path(@game_table, "class_choices")
+
+    assert_select "legend", text: /Invocations occultes/
+    assert_select "legend [data-class-choice-group-target=count]", text: /0 sur 3/
+    assert_select "input[type=checkbox][name='character[class_choices][eldritch_invocations][]'][value=?]", "devils-sight"
+    assert_select "input[value=?]", "thirsting-blade", count: 0
+    assert_select "[data-class-choice-group-target=reading][data-shown=true]", count: 1
+    assert_select "[data-class-choice-group-target=reading][data-option=devils-sight] h3", text: /Vision du diable/
+
+    get game_table_character_step_path(@game_table, "skills")
+    assert_select "input[name^='character[class_choices]']", count: 0
+  end
+
+  test "a class without choices at its level has no step of them" do
+    @participation.create_character!(game_table: @game_table, kind: :pc, status: :draft, creation_step: "summary",
+                                      sheet: { "class" => "Guerrier", "level" => 2 })
     sign_in @player
     get game_table_character_step_path(@game_table, "skills")
 
-    assert_select "legend", text: "Invocations occultes"
-    assert_select "input[type=checkbox][name='character[class_choices][eldritch_invocations][]'][value=?]", "devils-sight"
-    assert_select "input[value=?]", "thirsting-blade", count: 0
+    assert_select "a[href=?]", game_table_character_step_path(@game_table, "weapons")
+    assert_select "a[href=?]", game_table_character_step_path(@game_table, "class_choices"), count: 0
   end
 
   test "a player changes their invocations in the room, written in the chat; more than the level gives is refused" do
@@ -52,7 +68,7 @@ class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
     get new_game_table_level_up_path(@game_table)
 
     assert_select "[data-choice-blocks-target=block][data-choice-value=Chasseur][hidden]" do
-      assert_select "legend", text: "Proie du chasseur"
+      assert_select "legend", text: /Proie du chasseur/
     end
 
     post game_table_level_up_path(@game_table), params: { level_up: {

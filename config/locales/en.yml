@@ -1830,10 +1830,8 @@ en:
         step_number: "Step %{number}: %{label}"
         table: "For the table “%{name}”"
       class_choices:
-        count:
-          one: "Pick 1."
-          other: "Pick %{count}."
         min_level: "Level %{level}"
+        picked_of_html: "%{picked} of %{count}"
         requires: "Requires %{option}"
       species_feat:
         hint: "Your species lets you pick an origin feat, and what it asks."
