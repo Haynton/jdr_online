@@ -271,6 +271,7 @@ Construits une fois, réutilisés partout. On les voit tous, dans les deux thèm
 - `git add` fichier par fichier, jamais `git add .` sans avoir vérifié `git status`
 - Fusion d'une PR par un commit de fusion classique (« Create a merge commit »), **pas de « Squash and merge »** ni de « Rebase and merge » (décision validée par le référent) : l'historique garde les petits commits de la branche
 - Pas d'approbation obligatoire d'un autre membre pour fusionner une PR (décision de l'équipe)
+- **Une PR ne se fusionne que la CI au vert** (décision du 28 novembre, après une fusion faite avant la fin des tests) : la protection de `main` exige les trois contrôles `lint`, `test` et `claude_md_owner` (« Require status checks to pass before merging »), aussi pour l'administrateur et pour une fusion automatique. La branche n'a pas à être à jour avec `main` (`strict: false`, décision : sinon chaque fusion obligerait à remettre les autres branches à jour). Un nouveau job de la CI qui doit bloquer une fusion s'ajoute aussi à la protection
 - **Interdits** : commit ou push direct sur `main`, `git push --force`, `git reset --hard`, réécriture d'un historique déjà poussé
 - Toujours demander avant de commiter ou de pousser
 
@@ -297,7 +298,7 @@ Fait, sur `main`, avant le premier envoi sur GitHub :
 - Bootstrap, Font Awesome et les feuilles de style Le Wagon retirés. Les vues Devise copiées dans `app/views/devise` par le template ont été supprimées (voir plus bas les vues regénérées avec `devise-i18n`)
 - Tailwind v4 installé (`tailwindcss-rails` 4.7, `tailwindcss-ruby` 4.3)
 - Barre de navigation et messages flash réécrits en Tailwind
-- Dépôt public `github.com/Haynton/jdr_online`. `main` protégée par une règle classique (Settings › Branches › Branch protection rules, pas par un « ruleset ») : Pull Request obligatoire, sans approbation requise (décision), règles appliquées aussi à l'administrateur (`enforce_admins`), push forcé et suppression interdits, branches supprimées automatiquement après fusion. Testé : un push direct sur `main` est refusé. Julien (`JmainguyM`) est collaborateur du dépôt
+- Dépôt public `github.com/Haynton/jdr_online`. `main` protégée par une règle classique (Settings › Branches › Branch protection rules, pas par un « ruleset ») : Pull Request obligatoire, sans approbation requise (décision), règles appliquées aussi à l'administrateur (`enforce_admins`), push forcé et suppression interdits, contrôles de la CI obligatoires (`lint`, `test`, `claude_md_owner`, depuis le 28 novembre, voir Git), branches supprimées automatiquement après fusion. Testé : un push direct sur `main` est refusé. Julien (`JmainguyM`) est collaborateur du dépôt
 - Plus aucun commit direct sur `main` : tout passe par une branche et une Pull Request
 
 Fait dans `chore/p1-i18n-setup` :
