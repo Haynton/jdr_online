@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // away as soon as what it asks is done, without waiting for Continue (decision of 28 November). On each change, the
 // lists to fill (pick targets) that the page shows: a list filled loses its aria-invalid (its label stops being red),
 // and once none is empty, the messages are hidden and the block is no longer invalid. A list of an option not shown
-// (a panel hidden by CSS) does not count. The server checks again on Continue
+// (a panel hidden by CSS) does not count. Once nothing in the page is invalid any more, the floating error of the step
+// that stays (a toast of duration 0) closes too. The server checks again on Continue
 export default class extends Controller {
   static targets = ["message", "pick"]
 
@@ -15,5 +16,12 @@ export default class extends Controller {
 
     this.messageTargets.forEach((message) => { message.hidden = true })
     this.element.removeAttribute("aria-invalid")
+    this.closeStepError()
+  }
+
+  closeStepError() {
+    if (document.querySelector("main [aria-invalid=true]")) return
+
+    document.querySelector("[data-controller~=toast][data-toast-duration-value='0'] [data-toast-target=closeButton]")?.click()
   }
 }

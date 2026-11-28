@@ -62,7 +62,7 @@ class CharacterEquipmentTest < ActionDispatch::IntegrationTest
     patch equipment_step_path, params: { character: { sheet: { name: "" } } }
 
     assert_response :unprocessable_content
-    assert_select "p.text-error-ink", text: /à choisir : les objets ou l'or/
+    assert_select "p.text-error-ink", text: /choisissez les objets ou l'or/
   end
 
   test "going on with an item of your choice still to pick is refused, the draft in the background keeps the option" do
@@ -85,7 +85,8 @@ class CharacterEquipmentTest < ActionDispatch::IntegrationTest
     patch game_table_character_step_path(@game_table, "summary")
 
     assert_response :unprocessable_content
-    assert_select "p", text: /Équipement de la classe à choisir : les objets ou l.or/
+    assert_select "[data-controller=toast][data-toast-duration-value='0'] li",
+                  text: /Équipement de la classe : choisissez les objets ou l.or/
     assert_predicate character, :draft?
   end
 

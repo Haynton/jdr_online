@@ -67,16 +67,6 @@ module CharacterSheets
       values
     end
 
-    # The errors that stop the creation, a field of the sheet named by its label in the template (« Équipement de la
-    # classe à choisir… »), not by its key
-    def compact_error_messages(character)
-      labels = character.sheet_fields.to_h { |field| ["sheet.#{field['key']}", field["label"]] }
-      character.errors.map do |error|
-        label = labels[error.attribute.to_s]
-        label ? "#{label} #{error.message}" : error.full_message
-      end
-    end
-
     # The fighting style picked, nil without one
     def compact_fighting_style(character)
       character.weapon_mastery_choices.fighting_styles.find { |style| style.key == character.fighting_style }

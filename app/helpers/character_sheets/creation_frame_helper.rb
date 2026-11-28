@@ -49,6 +49,18 @@ module CharacterSheets
       fields.map { |field| [field["abbreviation"] || field["label"], summary_value(character, field, computed)] }
     end
 
+    # The errors that stop a step or the creation, for the floating message: a field of the sheet named by its label in
+    # the template (« Équipement de la classe : choisissez… »), not by its key
+    def character_error_messages(character)
+      labels = character.sheet_fields.to_h { |field| ["sheet.#{field['key']}", field["label"]] }
+      character.errors.map do |error|
+        label = labels[error.attribute.to_s]
+        next error.full_message unless label
+
+        t("game_tables.character_steps.frame.field_error", label: label, message: error.message)
+      end.uniq
+    end
+
     # The step after this one, said beside Continue
     def creation_next_step_label(character, step)
       next_step = character.creation_steps.after(step)

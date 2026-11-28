@@ -6,7 +6,8 @@
 <%= tag.fieldset class: "group min-w-0", aria: { invalid: (true if error) },
                  data: { controller: "clear-error", action: "change->clear-error#check" } do %>
   <%# The legend floats: its margin, not the one of the switch under it (lost against a float) %>
-  <legend class="<%= CharacterSheets::WeaponMasteryChoicesHelper::TITLE_CLASSES %> mb-3"><%= equipment_source_title(choice, character.sheet_fields) %></legend>
+  <%# Red while the block waits for a choice (its message in the floating error, clear_error_controller.js lifts both) %>
+  <legend class="<%= CharacterSheets::WeaponMasteryChoicesHelper::TITLE_CLASSES %> mb-3 group-aria-invalid:text-error-ink"><%= equipment_source_title(choice, character.sheet_fields) %></legend>
   <%# The options as tabs, a gold line under the one picked (decision, after a trial of cards). A single option
       (the rule of the table keeps only the items, or only the gold): nothing to pick, the radio stays checked
       and hidden, still sent, and still showing its panel %>

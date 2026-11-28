@@ -11,16 +11,6 @@
 <% title_classes = CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>
 <% row_classes = CharacterSheets::CompactSummaryHelper::ROW_CLASSES %>
 
-<% if character.errors.any? %>
-  <div class="mx-auto mb-6 w-full max-w-6xl">
-    <%= render layout: "shared/message", locals: { variant: :error } do %>
-      <% compact_error_messages(character).each do |message| %>
-        <p class="first-letter:uppercase"><%= message %></p>
-      <% end %>
-    <% end %>
-  </div>
-<% end %>
-
 <article class="mx-auto w-full max-w-6xl">
   <header class="flex flex-wrap items-center gap-x-6 gap-y-4 lg:flex-nowrap">
     <%= render "characters/avatar", character: character, css_class: "size-20 shrink-0" %>

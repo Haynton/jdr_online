@@ -159,7 +159,7 @@ fr:
         too_few_skills:
           one: "il manque %{count} compétence à choisir"
           other: "il manque %{count} compétences à choisir"
-        equipment_not_chosen: "à choisir : les objets ou l'or"
+        equipment_not_chosen: "choisissez les objets ou l'or"
         equipment_pick_missing: "un objet au choix reste à choisir"
         too_many_skills:
           one: "trop de compétences cochées : %{count} au plus parmi celles proposées"
@@ -1894,6 +1894,7 @@ fr:
         name_hint: "Vous pourrez le changer plus tard."
       frame:
         back: "Mes tables"
+        field_error: "%{label} : %{message}"
         next: "Ensuite : %{step}"
         steps: "Étapes de la création"
         step_number: "Étape %{number} : %{label}"

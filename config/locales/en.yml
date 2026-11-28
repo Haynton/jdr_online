@@ -188,7 +188,7 @@ en:
         too_few_skills:
           one: "%{count} skill still to pick"
           other: "%{count} skills still to pick"
-        equipment_not_chosen: "to choose: the items or the gold"
+        equipment_not_chosen: "choose the items or the gold"
         equipment_pick_missing: "an item of your choice is still to pick"
         too_many_skills:
           one: "too many skills ticked: %{count} at most among those offered"
@@ -1923,6 +1923,7 @@ en:
         name_hint: "You can change it later."
       frame:
         back: "My tables"
+        field_error: "%{label}: %{message}"
         next: "Next: %{step}"
         steps: "Steps of the creation"
         step_number: "Step %{number}: %{label}"

@@ -5,7 +5,15 @@
     the player types (character_sheet_controller.js), and the server works them out the same way (@computed_sheet_values).
     The summary is a compact sheet on one screen (character_sheets/summary/_compact).
     relative: a box hidden in a card (sr-only, absolute) stays in this area, never past it %>
-<div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+<%# The errors of the step after a Continue refused: in a floating message that stays until it is closed, never pushing
+    the page (decision of 28 November); in the page, what is to fix stays red, and the lines of error under the fields
+    and the blocks are kept for screen readers only ([&_p.text-error-ink]:sr-only) %>
+<% if @character.errors.any? %>
+  <div class="<%= toast_stack_classes %>">
+    <%= render "shared/toast", variant: :error, messages: character_error_messages(@character), duration: 0 %>
+  </div>
+<% end %>
+<div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto [&_p.text-error-ink]:sr-only">
   <div class="@container flex min-h-full flex-1 flex-col px-4 pt-6 sm:px-8">
     <%= render "game_tables/character_steps/title", title: character_step_label(@step), lede: @step.intro %>
     <% if @step.summary? %>

@@ -1,6 +1,7 @@
 require "application_system_test_case"
 
-# The error over a block of the starting equipment goes away as soon as what it asks is done (clear_error_controller.js)
+# The error of a block of the starting equipment: said in a floating message that stays, the block red, which goes
+# away as soon as what it asks is done (clear_error_controller.js)
 class EquipmentErrorTest < ApplicationSystemTestCase
   setup do
     game_master = User.create!(email: "julien@example.com", username: "Julien", password: TEST_PASSWORD)
@@ -23,9 +24,12 @@ class EquipmentErrorTest < ApplicationSystemTestCase
     visit "/game_tables/#{@game_table.id}/character/steps/equipment"
     find("button[type=submit], input[type=submit]", match: :first).click
 
-    assert_selector "p[data-clear-error-target=message]", text: "un objet au choix reste à choisir"
+    assert_selector "[data-controller=toast] li", text: /un objet au choix reste à choisir/
+    assert_selector "fieldset[aria-invalid=true] legend"
     select "Luth", from: find("select[name$='[picks][a][1]']")[:id]
 
-    assert_no_selector "p[data-clear-error-target=message]", text: "un objet au choix reste à choisir"
+    assert_no_selector "fieldset[aria-invalid=true]"
+    assert_no_selector "[data-controller=toast]"
+    assert_selector "p[data-clear-error-target=message][hidden]", visible: :hidden
   end
 end
