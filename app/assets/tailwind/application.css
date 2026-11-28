@@ -19,7 +19,7 @@
    set before the page is painted (side_nav_preload.js) and toggled by side_nav_controller.js */
 @custom-variant nav-expanded (&:where(.nav-expanded, .nav-expanded *));
 /* Only when the browser runs JavaScript, from the first paint: a control drawn by a Stimulus controller replaces its
-   fallback without the fallback flashing first (the alignment, character_sheets/fields/_grid_choice) */
+   fallback without the fallback flashing first */
 @custom-variant scripted (@media (scripting: enabled));
 
 /* Keyboard focus of every element, in the theme gold instead of the browser blue: links, logo, buttons...

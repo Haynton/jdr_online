@@ -9,7 +9,7 @@
     <div class="max-w-sm"><%= lead %></div>
   <% end %>
   <% if bands[:choices].any? %>
-    <div class="grid gap-x-16 gap-y-2 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+    <div class="grid gap-x-16 gap-y-2 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
       <% bands[:choices].each do |field| %>
         <div class="min-w-0 <%= "max-w-xs" if sheet_flow_group(field) == :lists && !field["grid"] %>">
           <%= render sheet_field_partial(field),
