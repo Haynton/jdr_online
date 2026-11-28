@@ -152,7 +152,6 @@ en:
         level_feats: "Feats at higher levels"
         origin_feats: "Origin feats"
         limit_skill_choices: "Limit skills to the class choice"
-        players_change_given_choices: "Players may change what their choices give"
         players_choose_level: "Players choose their level"
         starting_level: "Starting level"
       participation:
@@ -2339,7 +2338,6 @@ en:
         level_feats_hint: "At levels 4, 8, 12… a player may take a feat instead of the ability score improvement, and an epic boon at level 19. Off: the improvement only."
         origin_feats_hint: "The background gives its feat (Magic Initiate for the Acolyte…), the Human picks one. Characters already made keep theirs."
         limit_skill_choices_hint: "A player ticks no more skills than their class offers, and only among them. Off: the number is only a guide."
-        players_change_given_choices_hint: "The saving throws of the class, the skills of the background or of a feat are ticked for them. On: the player may untick them (house rule)."
         players_choose_level_hint: "The starting level is then offered to them, and they may change it on the first page of their character."
         player_choice: "Player's choice"
         starting_level_hint: "Your players' characters start at this level."

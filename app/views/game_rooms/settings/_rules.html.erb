@@ -35,8 +35,6 @@
     <% if game_table.asks_skill_choices? %>
       <%= render "game_tables/settings/switch", form: form, attribute: :limit_skill_choices,
                                                  hint: t("game_tables.settings.edit.limit_skill_choices_hint") %>
-      <%= render "game_tables/settings/switch", form: form, attribute: :players_change_given_choices,
-                                                 hint: t("game_tables.settings.edit.players_change_given_choices_hint") %>
     <% end %>
     <% if game_table.asks_feats? %>
       <% %i[origin_feats level_feats].each do |attribute| %>

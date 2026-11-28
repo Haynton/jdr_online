@@ -65,7 +65,7 @@ module CharacterSheets
       return :choice if choices.skill_keys.include?(field["key"])
       return :free unless choices.givable_keys.include?(field["key"])
 
-      character.game_table.players_change_given_choices ? :free : :off
+      :off
     end
 
     # Offered by the options picked (saved): the controller keeps it up to date when the option is on the same page

@@ -154,18 +154,12 @@ class FeatsTest < ActiveSupport::TestCase
     assert_equal ["ability-score-improvement"], LevelUp.new(character: character).offered_feats.map(&:key)
   end
 
-  test "what an option gives stays ticked, unless the table lets the players change it" do
+  test "what an option gives stays ticked" do
     character = build_character("class" => "Barbare", "background" => "Soldat", "level" => 1)
     character.update_columns(sheet: character.sheet.merge("strength_save" => false, "intimidation" => false))
     character.keep_given_ticked
     assert_equal [true, true], character.sheet.values_at("strength_save", "intimidation")
     assert character.given_locked?("intimidation")
-
-    @game_table.update!(players_change_given_choices: true)
-    character.update_columns(sheet: character.sheet.merge("intimidation" => false))
-    character.reload.keep_given_ticked
-    assert_equal false, character.sheet["intimidation"]
-    assert_not character.given_locked?("intimidation")
   end
 
   test "Magic Initiate is one card per list, the list taken greyed, and the card picked gives its list" do

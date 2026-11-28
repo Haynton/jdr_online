@@ -123,7 +123,6 @@ fr:
         level_feats: "Dons aux niveaux supérieurs"
         origin_feats: "Dons d'origine"
         limit_skill_choices: "Limiter les compétences au choix de la classe"
-        players_change_given_choices: "Les joueurs peuvent changer ce que donnent leurs choix"
         players_choose_level: "Les joueurs choisissent leur niveau"
         starting_level: "Niveau de départ"
       participation:
@@ -2310,7 +2309,6 @@ fr:
         level_feats_hint: "Aux niveaux 4, 8, 12… un joueur peut prendre un don au lieu de l'amélioration de caractéristique, et une faveur épique au niveau 19. Éteint : l'amélioration seulement."
         origin_feats_hint: "L'historique donne son don (Initié à la magie pour l'Acolyte…), l'Humain en choisit un. Les personnages déjà créés gardent les leurs."
         limit_skill_choices_hint: "Un joueur ne coche pas plus de compétences que sa classe n'en propose, et seulement parmi elles. Éteint : le nombre reste une aide."
-        players_change_given_choices_hint: "Les sauvegardes de la classe, les compétences de l'historique ou d'un don sont cochées d'office. Allumé : le joueur peut les décocher (règle maison)."
         players_choose_level_hint: "Le niveau de départ leur est alors proposé, et ils peuvent le changer sur la première page de leur personnage."
         player_choice: "Au choix du joueur"
         starting_level_hint: "Les personnages de vos joueurs commencent à ce niveau."

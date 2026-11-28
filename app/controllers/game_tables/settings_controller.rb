@@ -35,7 +35,7 @@ module GameTables
                                            :hit_point_method_choice, :starting_equipment_method_choice,
                                            :higher_level_equipment_method_choice,
                                            :limit_skill_choices, :origin_feats, :level_feats,
-                                           :ability_scores_typed, :ability_rerolls, :players_change_given_choices)
+                                           :ability_scores_typed, :ability_rerolls)
     end
   end
 end
