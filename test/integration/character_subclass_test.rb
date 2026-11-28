@@ -87,8 +87,8 @@ class CharacterSubclassTest < ActionDispatch::IntegrationTest
 
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
     follow_redirect!
-    assert_select "h3", text: "Sorts toujours préparés"
-    assert_select "dd", text: "Domaine de la Vie"
+    assert_select "p", text: "Sorts toujours préparés"
+    assert_select "header p", text: /Domaine de la Vie/
   end
 
   private

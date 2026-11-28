@@ -57,10 +57,10 @@ class CharacterSpellsTest < ActionDispatch::IntegrationTest
 
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
     follow_redirect!
-    assert_select "h3", text: "Sorts mineurs"
-    assert_select "h3", text: "Sorts préparés de niveau 1"
+    assert_select "p", text: "Sorts mineurs"
+    assert_select "p", text: "Sorts préparés de niveau 1"
     assert_select "li", text: /Projectile magique/
-    assert_select "h3#spell-slots-title", text: "Emplacements de sorts"
+    assert_select "h4#spell-slots-title", text: "Emplacements de sorts"
     assert_select "section[aria-labelledby=spell-slots-title] dd", text: "2"
     assert_select "p", text: "Rendus après un repos long."
   end
@@ -95,10 +95,11 @@ class CharacterSpellsTest < ActionDispatch::IntegrationTest
 
   private
 
-  # The class, then the equipment step, which comes before the spells
+  # The class, then the equipment step, which comes before the spells: the gold, the option with nothing to pick
   def choose_class(option)
     patch game_table_character_step_path(@game_table, "class"), params: { character: { sheet: { class: option } } }
-    patch game_table_character_step_path(@game_table, "equipment"), params: { character: { sheet: {} } }
+    patch game_table_character_step_path(@game_table, "equipment"),
+          params: { character: { sheet: { class_equipment: { option: "b" } } } }
   end
 
   def spells_step_path

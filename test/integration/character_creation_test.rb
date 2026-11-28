@@ -171,8 +171,8 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "h2#summary_sheet", text: "Aldric"
-    assert_select "dd", text: "Mage"
-    assert_select "div.rounded-lg", text: /Force\s+12/
+    assert_select "header p", text: /Mage/
+    assert_select "dd", text: "12"
     patch game_table_character_step_path(@game_table, "summary")
     assert_predicate character.reload, :complete?
     assert_redirected_to game_table_path(@game_table)
@@ -254,7 +254,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     patch sheet_step_path, params: { character: { name: "Aldric", sheet: { languages: ["", "Elfique"] } } }
     assert_equal ["Elfique"], @participation.reload.character.sheet["languages"]
     follow_redirect!
-    assert_select "dd", text: "Commun et Elfique"
+    assert_select "header p", text: /Commun et Elfique/
   end
 
   test "the abilities a background raises take +0, +1 or +2, spread as the rules say, never past the maximum" do
@@ -438,7 +438,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     patch game_table_character_step_path(@game_table, "spells"), params: { character: { sheet: {} } }
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Aldric" } }
     follow_redirect!
-    assert_select "dt", text: "Niveau", count: 1
+    assert_select "header p", text: /niveau 5/, count: 1
   end
 
   test "the form of a step saves itself in the background" do

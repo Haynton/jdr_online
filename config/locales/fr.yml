@@ -416,6 +416,24 @@ fr:
   magic_items:
     attunement: "lien"
   character_sheets:
+    compact_summary:
+      level: "niveau %{level}"
+      save: "Sauv."
+      spells: "Sorts"
+      feats: "Dons"
+      equipment: "Équipement"
+      worn: "Équipé"
+      carried: "Et"
+      feat_count: "%{name} (×%{count})"
+      items:
+        one: "%{count} objet"
+        other: "%{count} objets"
+      magic_items:
+        one: "%{count} objet magique"
+        other: "%{count} objets magiques"
+      gold:
+        one: "%{count} po"
+        other: "%{count} po"
     option_deck:
       choose: "Choisir"
       level: "Niveau"

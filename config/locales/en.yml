@@ -445,6 +445,24 @@ en:
   magic_items:
     attunement: "attunement"
   character_sheets:
+    compact_summary:
+      level: "level %{level}"
+      save: "Save"
+      spells: "Spells"
+      feats: "Feats"
+      equipment: "Equipment"
+      worn: "Worn"
+      carried: "Also"
+      feat_count: "%{name} (×%{count})"
+      items:
+        one: "%{count} item"
+        other: "%{count} items"
+      magic_items:
+        one: "%{count} magic item"
+        other: "%{count} magic items"
+      gold:
+        one: "%{count} gp"
+        other: "%{count} gp"
     option_deck:
       choose: "Choose"
       level: "Level"

@@ -1,0 +1,205 @@
+<%# The last step of the creation, a compact character sheet on one screen (CharacterSheets::CompactSummaryHelper,
+    decision of 28 November): no frame, no « Modifier » per block (the rail leads back to the steps). On top, the
+    picture, the name, the options that shape the character and the key numbers (those of the band of the hero, larger,
+    without a frame: decision); a gold rule with a diamond; then the abilities with their saving throws, the skills on
+    two columns, the attacks, the spells, the feats and the equipment. Three columns from 1280 px, two from 1024 px (the
+    third under them, its blocks side by side), one on a phone. Then « Créer mon personnage », at the bottom of the
+    screen. The full sheet (character_sheets/summary/_sheet) stays for « Mes personnages » and the game room %>
+<% computed = character.computed_sheet_values %>
+<% other_values = compact_other_values(character, computed) %>
+<% scope = CharacterSheets::CompactSummaryHelper::SCOPE %>
+<% title_classes = CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>
+<% row_classes = CharacterSheets::CompactSummaryHelper::ROW_CLASSES %>
+
+<% if character.errors.any? %>
+  <div class="mx-auto mb-6 w-full max-w-6xl">
+    <%= render layout: "shared/message", locals: { variant: :error } do %>
+      <% compact_error_messages(character).each do |message| %>
+        <p class="first-letter:uppercase"><%= message %></p>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<article class="mx-auto w-full max-w-6xl">
+  <header class="flex flex-wrap items-center gap-x-6 gap-y-4 lg:flex-nowrap">
+    <%= render "characters/avatar", character: character, css_class: "size-20 shrink-0" %>
+    <div class="min-w-0 lg:flex-1">
+      <h2 id="summary_sheet" class="text-3xl font-extrabold text-ink"><%= character_display_name(character) %></h2>
+      <% compact_identity_lines(character).each_with_index do |line, index| %>
+        <p class="<%= index.zero? ? "mt-1 font-semibold text-ink" : "text-muted" %> text-sm"><%= line %></p>
+      <% end %>
+    </div>
+    <dl class="grid shrink-0 grid-cols-3 gap-y-3 sm:grid-cols-6 lg:self-end">
+      <% creation_hero_numbers(character, computed).each do |label, value| %>
+        <div class="flex w-20 flex-col-reverse items-center">
+          <dt class="text-[9px] font-bold tracking-[0.1em] text-muted uppercase"><%= label %></dt>
+          <dd class="text-2xl leading-tight font-extrabold text-ink tabular-nums"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </header>
+  <%# The hit dice to roll for the levels after the first, when the table leaves the roll to the player or imposes it %>
+  <%= render "character_sheets/summary/hit_dice", character: character %>
+
+  <div class="my-6 flex items-center gap-3" aria-hidden="true">
+    <span class="h-px flex-1 bg-brass/40"></span>
+    <span class="size-2 rotate-45 rounded-[1px] border border-brass"></span>
+    <span class="h-px flex-1 bg-brass/40"></span>
+  </div>
+
+  <div class="grid gap-x-10 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_minmax(0,24rem)]">
+    <% abilities = compact_abilities(character) %>
+    <% if abilities.any? %>
+      <section class="flex min-w-0 flex-col gap-1.5" aria-labelledby="compact-abilities">
+        <h3 id="compact-abilities" class="<%= title_classes %>"><%= abilities.first.first["section"] %></h3>
+        <ul class="flex flex-col">
+          <% abilities.each do |field, save| %>
+            <li class="grid grid-cols-[2.25rem_2.75rem_1fr_auto] items-center gap-2 border-b border-line h-[42px]">
+              <span class="text-[11px] font-bold tracking-widest text-muted" title="<%= field["label"] %>"><%= field["abbreviation"] || field["label"] %></span>
+              <span class="text-[22px] leading-none font-extrabold text-ink tabular-nums">
+                <span class="sr-only"><%= field["label"] %>, <%= t("game_tables.characters.new.modifier") %></span>
+                <%= format_bonus(computed[:modifiers][field["key"]]) %>
+              </span>
+              <span class="relative grid size-8 place-items-center before:absolute before:inset-[5px] before:rotate-45 before:rounded-[5px] before:border before:border-line before:bg-surface">
+                <span class="relative text-xs font-bold text-ink tabular-nums"><%= computed[:scores]&.dig(field["key"]) || summary_value(character, field, computed) %></span>
+              </span>
+              <% if save %>
+                <% proficient = summary_proficient?(character, save) %>
+                <span class="flex items-center gap-1.5 text-xs <%= proficient ? "font-semibold text-ink" : "text-muted" %>">
+                  <span class="<%= compact_diamond_classes(proficient) %>" aria-hidden="true"></span>
+                  <span><span aria-hidden="true"><%= t("#{scope}.save") %></span><span class="sr-only"><%= save["label"] %></span>
+                    <b class="tabular-nums"><%= format_bonus(computed[:values][save["key"]]) %></b></span>
+                  <% if proficient %><span class="sr-only"><%= t("game_tables.characters.new.proficient") %></span><% end %>
+                </span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% compact_skill_sections(character).each do |section, fields| %>
+      <section class="flex min-w-0 flex-col gap-1.5" aria-label="<%= section %>">
+        <h3 class="<%= title_classes %>" aria-hidden="true"><%= section %></h3>
+        <ul class="grid min-w-0 sm:grid-flow-col sm:gap-x-6" style="<%= compact_skill_rows_style(fields) %>">
+          <% fields.each do |field| %>
+            <% proficient = summary_proficient?(character, field) %>
+            <li class="<%= row_classes %> <%= proficient ? "font-semibold text-ink" : "text-ink/80" %>">
+              <span class="<%= compact_diamond_classes(proficient) %>" aria-hidden="true"></span>
+              <span class="truncate"><%= field["label"] %></span>
+              <span class="text-[10px] font-semibold text-muted"><%= sheet_ability_abbreviation(character.sheet_fields, field["based_on"]) %></span>
+              <% if summary_expertise?(character, field) %>
+                <span class="sr-only"><%= t("game_tables.characters.new.expertise") %></span>
+              <% elsif proficient %>
+                <span class="sr-only"><%= t("game_tables.characters.new.proficient") %></span>
+              <% end %>
+              <span class="ml-auto tabular-nums <%= "text-brass" if proficient %>"><%= format_bonus(computed[:values][field["key"]]) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <%# The attacks and the spells on the right, over two rows from 1280 px; the feats, the equipment and the values
+        shown nowhere else under the abilities and the skills (decision: the space under them stayed empty) %>
+    <div class="flex min-w-0 flex-col gap-5 lg:col-span-2 lg:grid lg:grid-cols-2 lg:gap-x-10 xl:col-span-1 xl:row-span-2 xl:flex">
+      <% attacks = CharacterSheets::WeaponAttacks.new(character).call %>
+      <% style = compact_fighting_style(character) %>
+      <% if attacks.any? || style %>
+        <section class="flex min-w-0 flex-col gap-1.5" aria-labelledby="compact-attacks">
+          <h3 id="compact-attacks" class="<%= title_classes %>"><%= t("character_sheets.summary.weapon_attacks.title") %></h3>
+          <ul class="flex flex-col">
+            <% attacks.each do |attack| %>
+              <li class="grid h-7 grid-cols-[minmax(0,1fr)_auto_8.5rem] items-center gap-3 border-b border-line text-[13px]">
+                <span class="truncate font-semibold text-ink"><%= attack["name"] %></span>
+                <span class="rounded-full bg-primary-soft px-2 text-xs font-bold text-primary-soft-ink tabular-nums"><%= format_bonus(attack["to_hit"].to_i) %></span>
+                <span class="truncate text-muted"><%= attack["damage"] %></span>
+              </li>
+            <% end %>
+          </ul>
+          <% if style %>
+            <p class="text-xs text-muted"><span class="font-semibold text-ink"><%= style.label %></span> · <%= style.help %></p>
+          <% end %>
+        </section>
+      <% end %>
+
+      <% spell_groups = summary_spell_groups(character) %>
+      <% if spell_groups.any? || other_values.key?(:spells) %>
+        <section class="flex min-w-0 flex-col gap-4" aria-labelledby="compact-spells">
+          <h3 id="compact-spells" class="<%= title_classes %>"><%= compact_spells_step(character)&.label || t("#{scope}.spells") %></h3>
+          <% if other_values.key?(:spells) %>
+            <%= render "character_sheets/summary/compact_values", values: other_values[:spells] %>
+          <% end %>
+          <% if (slots = character_spell_slots(character)) %>
+            <section class="flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-labelledby="spell-slots-title">
+              <h4 id="spell-slots-title" class="text-xs font-semibold text-ink"><%= slots.label %></h4>
+              <dl class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                <% slots.counts.each do |spell_level, count| %>
+                  <div class="flex gap-1">
+                    <dt class="text-muted"><%= t("game_tables.character_steps.spell_choices.level", level: spell_level) %></dt>
+                    <dd class="font-bold text-ink tabular-nums"><%= count %></dd>
+                  </div>
+                <% end %>
+              </dl>
+              <% if slots.help.present? %>
+                <p class="w-full text-xs text-muted"><%= slots.help %></p>
+              <% end %>
+            </section>
+          <% end %>
+          <% spell_groups.each do |title, spells| %>
+            <div class="flex flex-col gap-2">
+              <p class="text-xs font-semibold text-ink"><%= title %></p>
+              <ul class="flex flex-wrap gap-2">
+                <% spells.each do |spell| %>
+                  <li class="inline-flex h-6 items-center gap-1.5 rounded-[8px] border border-line pr-2 pl-1.5 text-[11.5px] text-ink">
+                    <span class="size-[7px] rotate-45 rounded-[1px] border border-brass" aria-hidden="true"></span><%= spell["name"] %>
+                  </li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+
+    </div>
+
+    <div class="grid min-w-0 content-start gap-5 sm:grid-cols-2 sm:gap-x-10 lg:col-span-2 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <% other_values.except(:spells).each do |section, values| %>
+        <section class="flex min-w-0 flex-col gap-1.5" aria-label="<%= section %>">
+          <h3 class="<%= title_classes %>" aria-hidden="true"><%= section %></h3>
+          <%= render "character_sheets/summary/compact_values", values: values %>
+        </section>
+      <% end %>
+
+      <% feat_names = compact_feat_names(character) %>
+      <% if feat_names.any? %>
+        <section class="flex min-w-0 flex-col gap-1.5" aria-labelledby="compact-feats">
+          <h3 id="compact-feats" class="<%= title_classes %>"><%= t("#{scope}.feats") %></h3>
+          <p class="text-[13px] leading-snug text-muted"><%= feat_names.join(", ") %></p>
+        </section>
+      <% end %>
+
+      <% worn, rest = compact_equipment(character) %>
+      <% if worn.any? || rest.any? %>
+        <section class="flex min-w-0 flex-col gap-1.5" aria-labelledby="compact-equipment">
+          <h3 id="compact-equipment" class="<%= title_classes %>"><%= t("#{scope}.equipment") %></h3>
+          <% if worn.any? %>
+            <p class="text-[13px] leading-snug"><span class="font-semibold text-ink"><%= t("#{scope}.worn") %></span> <span class="text-muted"><%= worn.join(", ") %></span></p>
+          <% end %>
+          <% if rest.any? %>
+            <p class="text-[13px] leading-snug"><span class="font-semibold text-ink"><%= t("#{scope}.carried") %></span> <span class="text-muted"><%= rest.join(", ") %></span></p>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  </div>
+</article>
+
+<%= form_with url: game_table_character_step_path(character.game_table, CharacterCreationSteps::SUMMARY),
+              method: :patch, class: "mt-auto" do %>
+  <% summary_step = character.creation_steps.find(CharacterCreationSteps::SUMMARY) %>
+  <%= render layout: "game_tables/character_steps/actions", locals: { character: character, step: summary_step } do %>
+    <%= button_tag t("game_tables.character_steps.show.submit"), type: :submit, class: button_classes(:primary) %>
+  <% end %>
+<% end %>
