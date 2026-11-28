@@ -48,12 +48,13 @@ class CharacterSpellsTest < ActionDispatch::IntegrationTest
 
   test "the spells chosen are copied into the character and shown on the summary" do
     choose_class("Mage")
-    patch spells_step_path, params: { character: { spell_keys: ["", "fire-bolt", "light", "magic-missile"] } }
+    patch spells_step_path, params: { character: { spell_keys: ["", "fire-bolt", "light", "magic-missile", "shield"] } }
 
     spells = character.spells
-    assert_equal %w[fire-bolt light magic-missile], spells.pluck("key")
-    assert_equal "Projectile magique", spells.last["name"]
-    assert_equal "Évocation", spells.last.dig("properties", "school")
+    assert_equal %w[fire-bolt light magic-missile shield], spells.pluck("key")
+    missile = spells.find { |spell| spell["key"] == "magic-missile" }
+    assert_equal "Projectile magique", missile["name"]
+    assert_equal "Évocation", missile.dig("properties", "school")
 
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
     follow_redirect!
@@ -77,17 +78,30 @@ class CharacterSpellsTest < ActionDispatch::IntegrationTest
     assert_empty character.spells
   end
 
+  test "going on with spells still to pick is refused; leaving the step saves them" do
+    choose_class("Mage")
+    patch spells_step_path, params: { character: { spell_keys: %w[fire-bolt light magic-missile] } }
+
+    assert_response :unprocessable_content
+    assert_select "[role=alert]", text: /Il manque 1 sort dans «[[:space:]]Sorts préparés[[:space:]]»\./
+    assert_empty character.spells
+
+    patch spells_step_path, params: { go_to: "equipment", character: { spell_keys: %w[fire-bolt light magic-missile] } }
+    assert_equal %w[fire-bolt light magic-missile], character.spells.pluck("key")
+  end
+
   test "unticking every spell empties the list" do
     choose_class("Mage")
-    patch spells_step_path, params: { character: { spell_keys: %w[fire-bolt] } }
-    patch spells_step_path, params: { character: { spell_keys: [""] } }
+    patch spells_step_path, params: { go_to: "equipment", character: { spell_keys: %w[fire-bolt] } }
+    assert_equal %w[fire-bolt], character.spells.pluck("key")
+    patch spells_step_path, params: { go_to: "equipment", character: { spell_keys: [""] } }
 
     assert_empty character.spells
   end
 
   test "changing the class keeps only the spells the new one offers" do
     choose_class("Mage")
-    patch spells_step_path, params: { character: { spell_keys: %w[light magic-missile] } }
+    patch spells_step_path, params: { go_to: "class", character: { spell_keys: %w[light magic-missile] } }
     choose_class("Prêtre")
 
     assert_equal %w[light], character.spells.pluck("key")

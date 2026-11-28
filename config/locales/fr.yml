@@ -273,6 +273,9 @@ fr:
             spells:
               spell_not_offered: "Un sort choisi n'est pas proposé à votre classe et à votre niveau."
               too_many_spells: "Trop de sorts choisis dans « %{group} » : %{count} au plus."
+              too_few_spells:
+                one: "Il manque 1 sort dans « %{group} »."
+                other: "Il manque %{count} sorts dans « %{group} »."
               prepared_outside_spellbook: "Un sort préparé n'est pas dans votre %{label} : cochez-le d'abord dans le %{label}."
               spellbook_not_offered: "Un sort du grimoire n'est pas proposé à votre classe et à votre niveau."
               spellbook_too_full: "Trop de sorts dans « %{label} » : %{count} au plus."

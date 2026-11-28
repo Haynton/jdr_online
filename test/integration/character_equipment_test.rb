@@ -104,7 +104,8 @@ class CharacterEquipmentTest < ActionDispatch::IntegrationTest
     patch equipment_step_path, params: { character: { sheet: { class_equipment: {
       option: "a", picks: { a: { "1" => "lute" } }
     } } } }
-    patch game_table_character_step_path(@game_table, "spells"), params: { character: { spell_keys: [""] } }
+    patch game_table_character_step_path(@game_table, "spells"),
+          params: { character: { spell_keys: %w[fire-bolt light magic-missile shield] } }
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
     patch game_table_character_step_path(@game_table, "summary")
 

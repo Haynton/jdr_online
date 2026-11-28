@@ -12,6 +12,8 @@ module CharacterStepChecks
     attr_accessor :going_on
     # Set by the step that asks the name
     attr_accessor :checks_name
+    # Set by the step that chooses the spells: going on, every group must be full (CharacterSpellsValidator)
+    attr_accessor :checks_spell_picks
 
     # The step that asks the name refuses to go on without it (decision of 28 November); a draft saved meanwhile waits
     validates :name, presence: true, if: -> { draft? && going_on && checks_name }

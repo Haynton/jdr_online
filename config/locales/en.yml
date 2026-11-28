@@ -302,6 +302,9 @@ en:
             spells:
               spell_not_offered: "A spell chosen is not offered to your class and level."
               too_many_spells: "Too many spells chosen in “%{group}”: %{count} at most."
+              too_few_spells:
+                one: "1 spell still to choose in “%{group}”."
+                other: "%{count} spells still to choose in “%{group}”."
               prepared_outside_spellbook: "A spell prepared is not in your %{label}: tick it in the %{label} first."
               spellbook_not_offered: "A spell of the spellbook is not offered to your class and level."
               spellbook_too_full: "Too many spells in “%{label}”: %{count} at most."
