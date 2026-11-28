@@ -76,6 +76,23 @@ class TableSettingsStepTest < ActionDispatch::IntegrationTest
     assert_not @game_table.reload.limit_skill_choices
   end
 
+  test "a template with multiclassing asks it, off by default, in the words of the template, and saves it" do
+    get edit_game_table_settings_path(@game_table)
+    assert_select "#game_table_multiclassing", count: 0
+
+    class_field = { "key" => "class", "label" => "Classe", "type" => "choice", "section" => "Identité",
+                    "options" => ["Guerrier"], "effects" => { "Guerrier" => { "hit_die" => 10 } } }
+    @levelled.update!(character_fields: { "fields" => LEVELLED_FIELDS + [class_field],
+                                          "multiclassing" => { "class_from" => "class", "label" => "Multiclassage",
+                                                               "help" => "Une autre classe au passage d'un niveau." } })
+    get edit_game_table_settings_path(@game_table)
+    assert_select "label[for=game_table_multiclassing]", text: "Multiclassage"
+    assert_select "input[type=checkbox][role=switch]#game_table_multiclassing:not([checked])"
+
+    patch game_table_settings_path(@game_table), params: { game_table: { starting_level: "1", multiclassing: "1" } }
+    assert @game_table.reload.multiclassing
+  end
+
   test "a template without skills to pick does not ask whether they are limited" do
     get edit_game_table_settings_path(@game_table)
 

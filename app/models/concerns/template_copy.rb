@@ -121,6 +121,14 @@ module TemplateCopy
     declared || template_snapshot.to_h.dig("character_fields", "sentient_items")
   end
 
+  # How the template lets a character take levels in other classes (character_fields.multiclassing: the class list,
+  # class_from; the label and help of the setting of the table), read in the template as it is now like the conditions;
+  # nil without it. Each class says what it asks and gives in its effect multiclass (ChoiceEffects::Multiclass)
+  def multiclassing_rule
+    declared = sheet_template&.character_fields.to_h["multiclassing"]
+    declared || template_snapshot.to_h.dig("character_fields", "multiclassing")
+  end
+
   # The length of a cell of the maps and its unit (character_fields.grid: { "cell_length" => 1.5, "unit" => "m" }),
   # read in the template as it is now like the conditions; {} when it says nothing
   def grid

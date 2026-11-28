@@ -1,6 +1,7 @@
 # The expertise a character may pick at its level (ChoiceEffects::ExpertiseChoices of the options it picked: the class):
 # how many, and among which skills (those of the entries reached that name some, or any skill it is proficient in).
-# Read by the step of the skills (the box « Expertise » of a row) and checked by CharacterSkillChoicesValidator
+# Read by the step of the skills (the box « Expertise » of a row) and checked by CharacterSkillChoicesValidator. With
+# multiclassing, each class at its own level (CharacterSheets::ClassLevels)
 module CharacterSheets
   class ExpertiseChoices
     def initialize(character)
@@ -33,12 +34,13 @@ module CharacterSheets
     private
 
     def reached_entries
-      @reached_entries ||= declared_entries.select { |entry| entry["level"].to_i <= @level }
+      @reached_entries ||= declared_entries.select { |entry, level| entry["level"].to_i <= level }.map(&:first)
     end
 
+    # [entry, level]: the entries of every option picked, at the level it is read at
     def declared_entries
-      @character.sheet_fields.select { |field| field["type"] == "choice" && field["effects"] }.flat_map do |field|
-        Array(field.dig("effects", @character.sheet[field["key"]].to_s, "expertise_choices"))
+      @character.class_levels.option_levels.flat_map do |effects, level|
+        Array(effects.to_h["expertise_choices"]).map { |entry| [entry, level || @level] }
       end
     end
   end

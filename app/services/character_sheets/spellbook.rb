@@ -31,7 +31,7 @@ module CharacterSheets
     end
 
     # How many spells it holds at that level: start, then per_level more for each level after the first
-    def size(level = @spell_choices.level)
+    def size(level = @spell_choices.class_level)
       settings["start"].to_i + (settings["per_level"].to_i * (level - 1))
     end
 

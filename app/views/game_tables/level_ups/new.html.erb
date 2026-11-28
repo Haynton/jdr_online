@@ -1,7 +1,7 @@
 <%# The level the game master gave a player's character (LevelUp, GameTables::LevelUpsController), in the window of
     the room (the frame of the sheet): the features of that level, then only the choices it asks (hit points, subclass,
     ability improvement, skills of the subclass, expertise, a spell of a feat to replace, options of the groups of
-    choices of the class), each with
+    choices of the class), each with; first, with multiclassing, the class the level is taken in (_class_option). Each
     its error under it. What a subclass brings (its skills, its choices) shows as soon as it is picked in the list
     (choice_blocks_controller.js); the new spells and weapon masteries afterwards, in their own windows. Opened directly or without JavaScript, a page with « Retour à la partie » %>
 <% title = t(".title", level: @level_up.level) %>
@@ -12,6 +12,9 @@
     <div class="<%= character_sheet_in_dialog? ? "min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-8" : "contents" %>">
       <div class="flex flex-col gap-8" data-controller="details-dialog">
         <%= render "shared/details_dialog", id: "level-up-details" %>
+        <% if @character.multiclass_options.size > 1 %>
+          <%= render "game_tables/level_ups/class_option", level_up: @level_up %>
+        <% end %>
         <% features = level_up_features(@level_up) %>
         <% if features.any? %>
           <section>
@@ -24,6 +27,9 @@
           </section>
         <% end %>
         <%= render "game_tables/level_ups/hit_points", level_up: @level_up %>
+        <% if @level_up.multiclass_skill_count.positive? %>
+          <%= render "game_tables/level_ups/multiclass_skills", level_up: @level_up %>
+        <% end %>
         <% if @level_up.subclass_field %>
           <div class="flex flex-col gap-8" data-controller="choice-blocks">
             <%= render "game_tables/level_ups/subclass", level_up: @level_up %>

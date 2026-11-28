@@ -23,6 +23,12 @@ fr:
               not_on_table: "« %{trait} » : choisissez une entrée de sa table"
         level_up:
           attributes:
+            class_option:
+              inclusion: "Choisissez une classe que votre personnage peut prendre."
+            multiclass_skill_keys:
+              not_picked:
+                one: "Choisissez 1 compétence de votre nouvelle classe."
+                other: "Choisissez %{count} compétences de votre nouvelle classe."
             hit_point_choice:
               inclusion: "Choisissez comment gagner vos points de vie."
             subclass:
@@ -343,6 +349,7 @@ fr:
           invalid_spellbook: "%{part} › %{field} › %{option} : le grimoire doit avoir un libellé, un nombre de sorts au départ et par niveau, et le groupe de sorts qui y prépare"
           invalid_attunement: "le nombre d'objets liés à la fois (attunement) doit être un nombre entier d'au moins 1"
           invalid_curse_field: "la valeur qui garde la malédiction d'un objet (curse_from) doit être un champ texte des objets : %{key}"
+          invalid_multiclassing: "Le multiclassage : il faut la liste des classes (class_from), un libellé et une aide courte"
           invalid_sentient_items: "Les objets conscients : il faut un libellé, une aide courte s'il y en a, les catégories jamais conscientes, des caractéristiques et des traits"
           invalid_sentient_abilities: "Les caractéristiques d'un objet conscient : il faut leurs clés et leurs dés (nombre, faces, meilleurs gardés)"
           unknown_sentient_ability: "Les caractéristiques d'un objet conscient citent un champ qui n'est pas une caractéristique de la fiche : %{key}"
@@ -1725,6 +1732,17 @@ fr:
     rules:
       former_roll: "Lancer de dés"
     level_ups:
+      class_option:
+        level: "%{name} %{level} → %{next}"
+        new_class: "%{name} · nouvelle classe"
+        requires: "Demande %{minimum} en %{abilities}"
+        and: " et en "
+        or: " ou en "
+      multiclass_skills:
+        title: "Compétence de la nouvelle classe"
+        rule:
+          one: "Choisissez 1 compétence que vous ne maîtrisez pas encore."
+          other: "Choisissez %{count} compétences que vous ne maîtrisez pas encore."
       new:
         back: "Retour à la partie"
         close: "Fermer"

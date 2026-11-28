@@ -60,6 +60,11 @@ module TableRules
     feats.any?
   end
 
+  # The template lets a character take levels in other classes (TemplateCopy#multiclassing_rule) and has levels
+  def asks_multiclassing?
+    multiclassing_rule.present? && asks_starting_level?
+  end
+
   def ability_methods
     return [] if ability_fields.empty?
 

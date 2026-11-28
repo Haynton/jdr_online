@@ -1,11 +1,14 @@
 # What the level a player's character reaches asks (LevelUp): the ways to gain its hit points, the list asked from
 # that level (the subclass), the ability improvement and the expertise its class gives then. Each read in what the
-# template declares: the rule of the hit points (its class list and its ability), the effects of the class
+# template declares: the rule of the hit points (its class list and its ability), the effects of the class. With
+# multiclassing (decision of 28 November), the level is taken in the class picked (class_option): its hit die, and
+# its improvements and expertise at its own level in that class (CharacterSheets::ClassLevels)
 module LevelUpChoices
   extend ActiveSupport::Concern
 
   included do
     include LevelUpSubclassChoices
+    include LevelUpClass
   end
 
   HIT_POINT_CHOICES = %w[average roll].freeze
@@ -22,9 +25,9 @@ module LevelUpChoices
     [rolls&.rolls_dice? ? "roll" : "average"]
   end
 
-  # The hit die of its class, nil for a template without the rule of the hit points
+  # The hit die of the class it takes this level in, nil for a template without the rule of the hit points
   def hit_die
-    hit_point_field && reader.class_effects(hit_point_field["class_from"])["hit_die"]
+    hit_point_field && class_effects["hit_die"]
   end
 
   # The points the average gives: half the die plus one, plus the modifier the rule reads (Constitution), at least 1
@@ -33,22 +36,25 @@ module LevelUpChoices
     [(hit_die / 2) + 1 + modifier, 1].max
   end
 
-  # The list that depends on another and is asked from this level, still empty (the subclass at level 3)
+  # The list that depends on another and is asked from this level, still empty (the subclass at level 3); only for a
+  # level taken in its first class, read at its level in that class (the subclass of another class comes later)
   def subclass_field
+    return if other_class?
+
     @subclass_field ||= character.sheet_fields.find do |field|
       field["type"] == "choice" && field["from_level"] && character.sheet[field["key"]].blank? &&
-        FieldTypes.of(field).asked_on?(field, sheet_at_level)
+        FieldTypes.of(field).asked_on?(field, sheet_at_class_level)
     end
   end
 
   def subclass_options
-    FieldTypes.of(subclass_field).sheet_list_choices(subclass_field, sheet_at_level)
+    FieldTypes.of(subclass_field).sheet_list_choices(subclass_field, sheet_at_class_level)
   end
 
   # The improvement of its class when it gives a feat at this level (its levels, its epic levels: 19), nil otherwise
   def improvement
     declared = class_effects["ability_score_improvement"]
-    declared if (declared.to_h["levels"].to_a + declared.to_h["epic_levels"].to_a).include?(level)
+    declared if (declared.to_h["levels"].to_a + declared.to_h["epic_levels"].to_a).include?(class_level)
   end
 
   def ability_fields
@@ -88,6 +94,7 @@ module LevelUpChoices
     future = character.dup
     picked_subclass = subclass_field && for_subclass.present? ? { subclass_field["key"] => for_subclass } : {}
     future.sheet = sheet_at_level.merge(picked_subclass)
+    future.multiclass_levels = future_multiclass_levels
     given = future.class_choice_groups.groups.map(&:key)
     future.class_choices = character.class_choices.to_h.merge(class_choices.to_h.slice(*given))
     future
@@ -104,13 +111,13 @@ module LevelUpChoices
 
   private
 
-  def reader
-    @reader ||= CharacterSheets::SheetReader.new(fields: character.sheet_fields, sheet: sheet_at_level,
-                                                 level_thresholds: [], modifiers: {})
-  end
-
+  # The effects of the class it takes this level in (with its subclass for its first class)
   def class_effects
-    hit_point_field ? reader.class_effects(hit_point_field["class_from"]) : {}
+    return {} unless hit_point_field || future_class_levels.first_option
+    return future_class_levels.effects_of(chosen_class) if future_class_levels.first_option
+
+    CharacterSheets::SheetReader.new(fields: character.sheet_fields, sheet: sheet_at_level, level_thresholds: [],
+                                     modifiers: {}).class_effects(hit_point_field["class_from"])
   end
 
   def sheet_at_level
@@ -122,7 +129,7 @@ module LevelUpChoices
   end
 
   def expertise_entries
-    class_effects["expertise_choices"].to_a.select { |entry| entry.is_a?(Hash) && entry["level"] == level }
+    class_effects["expertise_choices"].to_a.select { |entry| entry.is_a?(Hash) && entry["level"] == class_level }
   end
 
   def proficient_only?(key)

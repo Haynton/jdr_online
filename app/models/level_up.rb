@@ -3,8 +3,10 @@
 # (the way of the table, or the player's when the table leaves it to them); its subclass when the level reaches it; at a
 # level that improves the abilities, a feat (LevelUpFeat: the improvement by default); the expertise its class gives at
 # that level; a spell of a feat replaced, if the player wants (LevelUpFeatSpellSwaps). The new spells and weapon
-# masteries are picked afterwards, in « Changer mes sorts » and « Changer mes maîtrises ». A form object, its errors
-# under each choice; CharacterSheets::LevelUpApplier makes the change
+# masteries are picked afterwards, in « Changer mes sorts » and « Changer mes maîtrises ». With multiclassing
+# (decision of 28 November), the class the level is taken in (class_option: its own classes, or another whose
+# prerequisites it meets, CharacterSheets::MulticlassOptions), and the skill a new class gives
+# (multiclass_skill_keys). A form object, its errors under each choice; CharacterSheets::LevelUpApplier makes the change
 class LevelUp
   include ActiveModel::Model
   include LevelUpChoices
@@ -13,21 +15,23 @@ class LevelUp
   include LevelUpSpellbook
 
   attr_reader :character, :level, :expertise_keys, :class_choices, :skill_keys
-  attr_accessor :hit_point_choice, :subclass
+  attr_accessor :hit_point_choice, :subclass, :class_option
 
+  validate :class_option_offered
   validate :hit_point_choice_offered
   validate :subclass_offered, if: :subclass_field
   validate :expertise_allowed, if: -> { expertise_count.positive? }
   validate :class_choices_picked, if: -> { class_choice_groups_to_pick.any? }
   validate :skills_picked, if: -> { skill_count.positive? }
+  validate :multiclass_skills_picked, if: -> { multiclass_skill_count.positive? }
 
   def initialize(character:, **attributes)
     @character = character
     @level = character.level_up_to
     @ability_increases = {}
+    @class_choices = {}
     @feat_skill_keys = []
     @expertise_keys = []
-    @class_choices = {}
     @skill_keys = []
     super(**attributes)
     self.hit_point_choice ||= hit_point_choices.first
@@ -56,9 +60,23 @@ class LevelUp
     @skill_keys = Array(keys).compact_blank.uniq
   end
 
-  # The skills to tick: those of the subclass picked only (another one's, sent without JavaScript, are left out)
+  def multiclass_skill_keys
+    @multiclass_skill_keys || []
+  end
+
+  def multiclass_skill_keys=(keys)
+    @multiclass_skill_keys = Array(keys).compact_blank.uniq
+  end
+
+  # The skills to tick: those of the subclass picked only (another one's, sent without JavaScript, are left out), and
+  # those of a class it takes for the first time
   def chosen_skill_keys
-    skill_count.positive? ? skill_keys : []
+    (skill_count.positive? ? skill_keys : []) + (multiclass_skill_count.positive? ? multiclass_skill_keys : [])
+  end
+
+  # Its improvements are read at its level in the class it takes this level in
+  def improvement_level
+    class_level
   end
 
   def save
@@ -68,6 +86,19 @@ class LevelUp
   end
 
   private
+
+  def class_option_offered
+    return if class_option.blank? || CharacterSheets::MulticlassOptions.new(character).allowed?(class_option)
+
+    errors.add(:class_option, :inclusion)
+  end
+
+  def multiclass_skills_picked
+    candidates = multiclass_skill_candidates.pluck("key")
+    return if multiclass_skill_keys.size == multiclass_skill_count && (multiclass_skill_keys - candidates).empty?
+
+    errors.add(:multiclass_skill_keys, :not_picked, count: multiclass_skill_count)
+  end
 
   def hit_point_choice_offered
     return if hit_point_choices.empty? || hit_point_choices.include?(hit_point_choice)

@@ -60,6 +60,11 @@
                 <%= render "game_tables/settings/switch", form: form, attribute: attribute, hint: t(".#{attribute}_hint") %>
               <% end %>
             <% end %>
+            <% if @game_table.asks_multiclassing? %>
+              <%= render "game_tables/settings/switch", form: form, attribute: :multiclassing,
+                                                         label: @game_table.multiclassing_rule["label"],
+                                                         hint: @game_table.multiclassing_rule["help"] %>
+            <% end %>
           </div>
         </section>
       <% end %>

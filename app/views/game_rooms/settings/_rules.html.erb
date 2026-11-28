@@ -44,6 +44,11 @@
                                                    hint: t("game_tables.settings.edit.#{attribute}_hint") %>
       <% end %>
     <% end %>
+    <% if game_table.asks_multiclassing? %>
+      <%= render "game_tables/settings/switch", form: form, attribute: :multiclassing,
+                                                 label: game_table.multiclassing_rule["label"],
+                                                 hint: game_table.multiclassing_rule["help"] %>
+    <% end %>
   </div>
   <div class="mt-4 flex justify-end">
     <%= form.button :submit, t(".save"), class: button_classes(:secondary) %>

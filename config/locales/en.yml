@@ -52,6 +52,12 @@ en:
               not_on_table: "“%{trait}”: pick an entry of its table"
         level_up:
           attributes:
+            class_option:
+              inclusion: "Pick a class your character may take."
+            multiclass_skill_keys:
+              not_picked:
+                one: "Pick 1 skill of your new class."
+                other: "Pick %{count} skills of your new class."
             hit_point_choice:
               inclusion: "Choose how to gain your hit points."
             subclass:
@@ -372,6 +378,7 @@ en:
           invalid_spellbook: "%{part} › %{field} › %{option}: the spellbook needs a label, a number of spells at start and per level, and the group of spells that prepares from it"
           invalid_attunement: "the number of items attuned at a time (attunement) must be a whole number of at least 1"
           invalid_curse_field: "the value that holds the curse of an item (curse_from) must be a text field of the items: %{key}"
+          invalid_multiclassing: "Multiclassing: it needs the class list (class_from), a label and a short help"
           invalid_sentient_items: "The sentient items: they need a label, a short help if any, the categories never sentient, abilities and traits"
           invalid_sentient_abilities: "The abilities of a sentient item: they need their keys and their dice (number, faces, highest kept)"
           unknown_sentient_ability: "The abilities of a sentient item name a field that is not an ability of the sheet: %{key}"
@@ -1754,6 +1761,17 @@ en:
     rules:
       former_roll: "Dice roll"
     level_ups:
+      class_option:
+        level: "%{name} %{level} → %{next}"
+        new_class: "%{name} · new class"
+        requires: "Needs %{minimum} in %{abilities}"
+        and: " and "
+        or: " or "
+      multiclass_skills:
+        title: "Skill of the new class"
+        rule:
+          one: "Pick 1 skill you aren't proficient in yet."
+          other: "Pick %{count} skills you aren't proficient in yet."
       new:
         back: "Back to the game"
         close: "Close"
