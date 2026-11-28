@@ -40,6 +40,7 @@
       <%= render "game_rooms/chat", game_room: @game_room %>
       <%= render "game_rooms/settings_dialog", game_room: @game_room %>
       <%= render "shared/details_dialog" unless @game_room.game_master? %>
+      <%= dice_roll_stage %>
     </div>
 
     <%= render "game_rooms/sheet_dialog" %>

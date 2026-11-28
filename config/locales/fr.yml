@@ -1441,6 +1441,8 @@ fr:
       dice:
         bonus: "Bonus"
         count: "Nombre de dés"
+        critical_failure: "Échec critique"
+        critical_success: "Réussite critique"
         die: "Dé"
         die_name: "d%{sides}"
         hidden: "Jet caché"

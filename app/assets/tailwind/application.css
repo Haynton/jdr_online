@@ -102,6 +102,56 @@
   }
 }
 
+/* The dice of a roll in the game room (game_rooms/_dice_roll_animation), two movements played together, each in one
+   piece (decision of 28 November: a single animation with several steps jerked):
+   - animate-dice-drop drops a die from above the card: it speeds up as it falls, squashes a little where it lands,
+     bounces twice, lower each time, then rests (on the box around the die, from its bottom edge);
+   - animate-dice-spin turns it a turn and a half, slowing down to a stop (on the die itself).
+   Used with motion-safe:, so nothing moves for those who ask for less */
+@theme {
+  --animate-dice-drop: dice-drop 1100ms linear both;
+  --animate-dice-spin: dice-spin 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes dice-drop {
+    0% {
+      opacity: 0;
+      transform: translateY(-160%);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    12% {
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(0) scale(1.06, 0.9);
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    68% {
+      transform: translateY(-22%) scale(1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    82% {
+      transform: translateY(0) scale(1.03, 0.96);
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    91% {
+      transform: translateY(-6%) scale(1);
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes dice-spin {
+    from {
+      transform: rotate(-540deg);
+    }
+    to {
+      transform: rotate(0);
+    }
+  }
+}
+
 /* Both edges of a row that scrolls sideways fade out over --row-edge. Eased rather than linear, over 1.25 times the
    padding of the row (decision: discreet; 64 px was too wide): a linear fade over the padding alone ended
    in a hard edge, mostly in the light theme */
