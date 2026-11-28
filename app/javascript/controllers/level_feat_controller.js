@@ -43,7 +43,9 @@ export default class extends Controller {
     const mark = document.querySelector(`[data-level-feat-mark="${this.levelValue}"]`)
     const picked = this.featTargets.find((feat) => feat.checked)
     const name = picked?.closest("label")?.textContent.trim()
-    const shownCards = this.cardTargets.filter((card) => !card.closest("[hidden]"))
+    // The cards of the feat picked (its block of choices shown), whether the panel of the level is shown or not: the
+    // tabs hide the other levels, whose points count all the same
+    const shownCards = this.cardTargets.filter((card) => !card.closest("[data-choice-blocks-target]")?.hidden)
     const placed = shownCards.reduce((total, card) => total + this.pointsOn(card), 0)
     const points = shownCards.filter((card) => this.pointsOn(card) > 0)
       .map((card) => `${card.querySelector("span").textContent.trim()} +${this.pointsOn(card)}`)

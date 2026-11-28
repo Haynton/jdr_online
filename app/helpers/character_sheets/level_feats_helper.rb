@@ -5,6 +5,17 @@
 module CharacterSheets
   module LevelFeatsHelper
     SCOPE = "game_tables.character_steps.level_feats".freeze
+    # The line of a category: the line of a property of mastery, its name a little wider (« Don de style de combat »)
+    FEAT_LINE_CLASSES = %w[
+      grid grid-cols-1 items-center gap-x-4 gap-y-1 rounded-lg px-2 py-0.5 transition-colors hover:bg-surface
+      sm:grid-cols-[11.5rem_minmax(0,1fr)]
+    ].join(" ").freeze
+
+    # A feat on the line of its category: the chip of a kind of weapon
+    # (text-[13px], px-2: the six origin feats of a fighter hold on one line)
+    FEAT_CHIP_CLASSES = WeaponMasteryChoicesHelper::CHIP_CLASSES.sub("text-sm ", "text-[13px] ")
+                                                                .sub("px-2.5", "px-2").freeze
+
     # The emblem of a feat the template names none for
     DEFAULT_FEAT_ICON = "scroll_text".freeze
 
@@ -14,6 +25,12 @@ module CharacterSheets
       level_feat.feat_cards.each_with_index.sort_by { |card, index| [-card.feat.min_level, index] }.map(&:first)
     end
 
+    # The feats of a level by category, in the order they come (the epic boons first, then the feats of the levels, the
+    # origin feats, the fighting styles): [[category, cards]]
+    def level_feat_cards_by_category(level_feat, cards)
+      cards.group_by { |card| level_feat.feat_list.category_label(card.feat) }.to_a
+    end
+
     # The tab shown first: the first level with an error, else the first one
     def level_feat_selected_index(level_feats)
       level_feats.index { |level_feat| level_feat.errors.any? } || 0
@@ -21,9 +38,11 @@ module CharacterSheets
 
     # « Amélioration de caractéristique · SAG +2 », under the level of its tab
     def level_feat_summary(level_feat)
-      points = level_feat.ability_increases.to_h.select { |_key, value| value.to_i.positive? }.map do |key, value|
-        field = level_feat.ability_fields.find { |candidate| candidate["key"] == key }
-        "#{field&.dig('abbreviation') || key} +#{value}"
+      increases = level_feat.ability_increases.to_h
+      # In the order of the cards, as level_feat_controller.js writes it once the page is drawn
+      points = level_feat.ability_fields.filter_map do |field|
+        value = increases[field["key"]].to_i
+        "#{field['abbreviation'] || field['key']} +#{value}" if value.positive?
       end
       [level_feat.feat&.name, *points].compact.join(" · ")
     end
@@ -53,6 +72,15 @@ module CharacterSheets
     # later ones), 10 when it has none yet
     def level_feat_score_before(level_feat, field)
       level_feat.score_of(field) || 10
+    end
+
+    # What a card says under its score when the page opens, as level_feat_controller.js writes it after: the points of
+    # this level, or that one point raises its modifier (an odd score the feat may raise); gain: the second, in muted
+    def level_feat_card_note(before, placed, raised)
+      return [t("#{SCOPE}.placed", points: placed), false] if placed.positive?
+      return [t("#{SCOPE}.gain"), true] if raised && before.odd?
+
+      ["", true]
     end
 
     def level_feat_modifier(field, score)
