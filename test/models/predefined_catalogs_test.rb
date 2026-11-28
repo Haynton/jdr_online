@@ -45,6 +45,16 @@ class PredefinedCatalogsTest < ActiveSupport::TestCase
                  spells_by_level)
   end
 
+  test "the heroic fantasy has the 100 trinkets of the SRD 5.2.1, and its cursed items keep their curse apart" do
+    %w[fr en].each do |language|
+      items = read_json(Rails.root.join("db/seeds/catalogs/heroic_fantasy_items.#{language}.json"))["entries"]
+      assert_equal 100, items.count { |item| item["key"].start_with?("trinket-") }
+      magic = read_json(Rails.root.join("db/seeds/catalogs/heroic_fantasy_magic.#{language}.json"))["entries"]
+      assert_equal %w[armor-of-vulnerability berserker-axe demon-armor shield-of-missile-attraction],
+                   magic.select { |item| item.dig("properties", "curse") }.pluck("key")
+    end
+  end
+
   test "the heroic fantasy has the creatures of the SRD 5.2.1, the same in both languages" do
     bestiaries = %w[en fr].map do |locale|
       read_json(Rails.root.join("db/seeds/catalogs/heroic_fantasy_monsters.#{locale}.json"))["entries"]

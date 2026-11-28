@@ -363,6 +363,32 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_price_lists({ "inn" => "5 pa" }), :invalid_price_lists
   end
 
+  test "the curse of an item is held by a text field of the items" do
+    template = build_template
+    template.character_fields["attunement"] = { "limit" => 3, "curse_from" => "group" }
+    assert_error template, :invalid_curse_field
+    template.item_fields["fields"] << { "key" => "curse", "label" => "Malédiction", "type" => "text" }
+    template.character_fields["attunement"]["curse_from"] = "curse"
+    assert_predicate template, :valid?
+  end
+
+  test "a sentient item declares its abilities and the tables of its traits" do
+    assert_predicate with_sentient_items(sentient_items), :valid?
+
+    template = with_sentient_items(sentient_items.merge(
+      "abilities" => { "keys" => ["luck"], "dice" => 4, "sides" => 6, "keep_highest" => 3 },
+      "traits" => [{ "key" => "purpose", "label" => "But", "die" => 10, "entries" => [{ "up_to" => 9, "label" => "Fléau" }] },
+                   { "key" => "purpose", "label" => "But", "die" => 4, "entries" => [{ "up_to" => 4, "label" => "Fléau" }] }]
+    ))
+    assert_error template, :unknown_sentient_ability
+    assert_error template, :invalid_sentient_trait_entries
+    assert_error template, :duplicate_sentient_trait
+    assert_error with_sentient_items(sentient_items.merge("abilities" => { "keys" => ["strength"], "dice" => 2,
+                                                                           "sides" => 6, "keep_highest" => 3 })),
+                 :invalid_sentient_abilities
+    assert_error with_sentient_items(sentient_items.merge("color" => "gold")), :invalid_sentient_items
+  end
+
   test "the dice declare their modes, the die they apply to and their initiative" do
     assert_predicate with_dice_rolls(DICE_ROLLS), :valid?
     assert_predicate with_dice_rolls({ "initiative" => { "label" => "Initiative", "sides" => 20 } }), :valid?
@@ -501,6 +527,18 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
 
   def with_grid(grid)
     build_template.tap { |template| template.character_fields["grid"] = grid }
+  end
+
+  def with_sentient_items(declaration)
+    build_template.tap { |template| template.character_fields["sentient_items"] = declaration }
+  end
+
+  def sentient_items
+    { "label" => "Objet conscient", "excluded_categories" => ["Potion"],
+      "abilities" => { "keys" => ["strength"], "dice" => 4, "sides" => 6, "keep_highest" => 3 },
+      "traits" => [{ "key" => "purpose", "label" => "But", "die" => 2,
+                     "entries" => [{ "up_to" => 1, "label" => "Fléau", "help" => "Il veut détruire." },
+                                   { "up_to" => 2, "label" => "Templier" }] }] }
   end
 
   def with_price_lists(lists)

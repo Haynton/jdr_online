@@ -6,7 +6,8 @@
 <li class="flex items-center gap-3">
   <div class="min-w-0 flex-1">
     <%= render layout: "character_sheets/summary/entry_details",
-               locals: { title: item.name, subtitle: inventory_item_detail(item), description: item.description } do %>
+               locals: { title: item.name, subtitle: inventory_item_detail(item),
+                           description: item.description, details: inventory_item_details(item) } do %>
       <span class="min-w-0">
         <span class="block text-ink"><%= inventory_item_text(item) %></span>
         <% if (detail = inventory_item_detail(item)) %>

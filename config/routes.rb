@@ -78,7 +78,11 @@ Rails.application.routes.draw do
       resource :item_gift, only: :create
       resource :money_gift, only: :create
       # A player takes one of an item out of their inventory, from the game room (the last one removes its line)
-      resources :inventory_items, only: %i[update destroy]
+      resources :inventory_items, only: %i[update destroy] do
+        # The game master reveals the curse of an item a player carries, or lifts it; makes it sentient (its persona)
+        resource :curse, only: %i[update destroy], controller: "item_curses"
+        resource :sentience, only: %i[edit update destroy], controller: "item_sentiences"
+      end
       # A player takes an amount out of a value kept with their inventory (gold pieces spent), from the game room
       resources :inventory_values, only: :update, param: :key
       resource :purse, only: :update
