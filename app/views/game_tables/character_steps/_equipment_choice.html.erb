@@ -29,7 +29,7 @@
           <%= t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.gold_purpose") %>
         </p>
       <% else %>
-        <ul>
+        <%= tag.ul class: equipment_item_list_classes(option) do %>
           <% option["items"].each_with_index do |line, position| %>
             <% if line["choose"] %>
               <% pick_id = "#{equipment_option_id(choice, option)}_pick_#{position}" %>
@@ -57,9 +57,9 @@
               </li>
             <% end %>
           <% end %>
-        </ul>
+        <% end %>
         <% if (gold_text = equipment_gold_text(option)) %>
-          <p class="mt-3 pl-3 text-sm font-semibold text-brass"><%= gold_text %></p>
+          <p class="mt-2 pl-3 text-sm font-semibold text-brass"><%= gold_text %></p>
         <% end %>
       <% end %>
     </div>

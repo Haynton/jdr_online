@@ -4,7 +4,7 @@
     sent as character[starting_magic_items][<place>]. Nothing at level 1, or with the normal equipment only.
     Drawn as the lines of the equipment above it (decision of 28 November: a grid of grey fields broke the page): its
     title in small capitals and its gold beside it, the places two by two, the rarity small above its pick in gold, in
-    the right column of the equipment, under the background. A place left empty after Continue is written in red, said once above %>
+    the whole width of the equipment, under both lists, five by line from 1280 px. A place left empty after Continue is written in red, said once above %>
 <% tier = character.higher_level_equipment_tier %>
 <% if tier %>
   <% places = character.magic_item_places %>
@@ -24,11 +24,11 @@
     <% if places.any? %>
       <%# Two by two, the rarity small above its pick in gold (decision of 28 November: one per line, the ten items of a
           level 20 went past the screen) %>
-      <ul class="mt-2 grid grid-cols-2 gap-x-6">
+      <ul class="mt-2 grid grid-cols-2 gap-x-5 xl:grid-cols-5">
         <% places.each do |place| %>
           <% select_id = "starting-magic-item-#{place.key}" %>
           <% empty = missing && picked[place.key].blank? %>
-          <li class="flex min-w-0 flex-col border-b border-line py-1.5">
+          <li class="flex min-w-0 flex-col border-b border-line py-1">
             <%= label_tag select_id, magic_item_place_label(character, place, places), class: "truncate text-[11px] #{empty ? 'text-error-ink' : 'text-muted'}" %>
             <div class="relative flex min-w-0 items-center">
               <%= select_tag "character[starting_magic_items][#{place.key}]", magic_item_options(character, place),
@@ -39,7 +39,7 @@
           </li>
         <% end %>
       </ul>
-      <p class="mt-2 text-[11px] leading-4 text-muted"><%= t("#{CharacterSheets::MagicItemChoicesHelper::SCOPE}.enchantment_hint") %></p>
+      <p class="mt-1.5 text-[11px] leading-4 text-muted"><%= t("#{CharacterSheets::MagicItemChoicesHelper::SCOPE}.enchantment_hint") %></p>
     <% end %>
   </section>
 <% end %>

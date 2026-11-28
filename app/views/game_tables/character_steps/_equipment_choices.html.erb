@@ -9,24 +9,25 @@
     (equipment_total_controller.js). Without a class or a background yet, a sentence sends back to the first steps %>
 <% starting_equipment = CharacterSheets::StartingEquipment.new(character) %>
 <% choices = starting_equipment.choices %>
-<div class="mx-auto w-full max-w-5xl" data-controller="equipment-total" data-action="change->equipment-total#count"
+<div class="mx-auto w-full max-w-6xl" data-controller="equipment-total" data-action="change->equipment-total#count"
      data-equipment-total-template-value="<%= t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.total", count: "__GOLD__") %>">
   <%# The gold to start with, under the sentence of the step (decision of 28 November: at the foot, it pushed the
       page of a level 20 past the screen) %>
   <% if choices.any? %>
-    <p class="-mt-2 mb-3 text-center text-sm text-muted" aria-live="polite">
+    <p class="-mt-2 mb-2 text-center text-sm text-muted" aria-live="polite">
       <span data-equipment-total-target="total"><%= t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.total", count: equipment_starting_gold(choices)) %></span>
     </p>
   <% end %>
-  <%# Two columns from 1024 px: the first list on the left (the class, the longest), the others on the right with the
-      magic items of a character above level 1 under them (decision of 28 November: under both lists, they went past
-      the screen) %>
-  <div class="grid items-start gap-10 lg:grid-cols-2">
+  <%# Two columns from 1024 px: the first list on the left (the class, the longest), wider, its items on two columns
+      of their own when they are many (the eighteen items of a rogue); the others on the right; the magic items of a
+      character above level 1 under both, on the whole width (decision of 28 November: under the background, the ten
+      magic items of a level 20 went past the screen) %>
+  <div class="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
     <% if choices.empty? %>
       <p class="text-sm text-muted"><%= t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.pick_first") %></p>
     <% end %>
     <% if choices.any? %>
-      <div class="flex min-w-0 flex-col gap-10">
+      <div class="flex min-w-0 flex-col gap-6">
         <%= render "game_tables/character_steps/equipment_choice", character: character, choice: choices.first, starting_equipment: starting_equipment %>
       </div>
     <% end %>
@@ -34,7 +35,9 @@
       <% choices.drop(1).each do |choice| %>
         <%= render "game_tables/character_steps/equipment_choice", character: character, choice: choice, starting_equipment: starting_equipment %>
       <% end %>
-      <%= render "game_tables/character_steps/magic_item_choices", character: character %>
     </div>
+    <%# Under both lists, on the whole width (decision of 28 November: in the column of the class, the names of the
+        magic items were cut); no higher for it, the column of the class being the tallest %>
+    <div class="min-w-0 lg:col-span-2"><%= render "game_tables/character_steps/magic_item_choices", character: character %></div>
   </div>
 </div>
