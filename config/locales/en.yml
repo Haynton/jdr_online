@@ -492,6 +492,23 @@ en:
       minimum_password_length:
         one: "%{count} character minimum"
         other: "%{count} characters minimum"
+  errors:
+    show:
+      bad_request:
+        text: "Your browser sent a request we cannot read. Head back home and try again."
+        title: "That request made no sense"
+      eyebrow: "Error %{status}"
+      fumble: "Fumble!"
+      home: "Back to home"
+      not_found:
+        text: "It does not exist, or not anymore, or it is not open to you. Check the address, or head back home."
+        title: "This page cannot be found"
+      server_error:
+        text: "Something went wrong on our side. Try again in a moment."
+        title: "The server tripped"
+      unprocessable:
+        text: "The page may have expired. Reload it, then try again."
+        title: "This action could not go through"
   invitations:
     invalid:
       back: "Back to the home page"

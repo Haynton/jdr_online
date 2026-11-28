@@ -5,6 +5,11 @@ Rails.application.routes.draw do
     sessions: "users/sessions"
   }
   root to: "pages#home"
+
+  # The error pages (ErrorsController), shown by Rails for any error once config.exceptions_app points here
+  ErrorsController::PAGES.each_key do |status|
+    match status.to_s, to: "errors#show", via: :all, defaults: { status: status }
+  end
   get "legal", to: "legal_notices#show", as: :legal_notice
   resources :game_tables, only: %i[index new create show edit destroy] do
     # The steps of the creation of a draft (app/controllers/game_tables/). The first one of a new table is

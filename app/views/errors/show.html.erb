@@ -1,0 +1,15 @@
+<%# An error page (ErrorsController): the d20 that rolls a 1 (shared/_dice_roll_card, kept on the page), then the code
+    of the error in gold, what went wrong and a way back home. The card is decoration: the title says it in words %>
+<% content_for :title, t(".#{@page}.title") %>
+<div class="flex flex-col items-center text-center">
+  <div aria-hidden="true">
+    <%= render "shared/dice_roll_card", roll: ErrorsController::FUMBLE, stays: true, shows_total: false,
+                                           critical_label: t(".fumble") %>
+  </div>
+
+  <p class="mt-10 text-xs font-semibold tracking-wider text-brass uppercase"><%= t(".eyebrow", status: @status) %></p>
+  <h1 class="mt-3 text-[28px] leading-tight font-extrabold text-ink"><%= t(".#{@page}.title") %></h1>
+  <p class="mt-3 text-muted"><%= t(".#{@page}.text") %></p>
+
+  <%= link_to t(".home"), root_path, class: "#{button_classes(:primary)} mt-8" %>
+</div>
