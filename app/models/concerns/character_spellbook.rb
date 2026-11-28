@@ -36,8 +36,13 @@ module CharacterSpellbook
   def keep_offered_spellbook
     book = spellbook_of_class
     self.spellbook = book.any? ? spellbook.select { |spell| book.group.keys.include?(spell["key"]) } : []
-    return unless book.any?
+    drop_prepared_outside_spellbook
+  end
 
-    self.spells = spells.to_a.reject { |spell| book.group.keys.include?(spell["key"]) && !book.include?(spell["key"]) }
+  # A spell taken out of the book is no longer prepared (decision of 28 November: unticking the book undoes what was
+  # prepared from it, on the page as on the server, never a refusal)
+  def drop_prepared_outside_spellbook
+    book = spellbook_of_class
+    self.spells = spells.to_a - book.prepared_outside if book.any?
   end
 end

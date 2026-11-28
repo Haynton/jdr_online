@@ -54,6 +54,20 @@ module CharacterSheets
       groups.flat_map { |_kind, spells, _count| spells.to_a }.find { |spell| picked_keys.include?(spell.key) }
     end
 
+    # « Donné par votre historique (Sage). Vos 3 sorts viennent d'une même liste… »: where the feat comes from, and when
+    # its spells change
+    def feat_spell_row_hint(character, deck)
+      count = deck.settings["cantrips"].to_i + deck.settings["level_one"].to_i
+      [feat_spell_row_origin(character, deck),
+       t("game_tables.character_steps.feat_spells.list_hint", count: count)].join(". ")
+    end
+
+    def feat_card_box(row, spell)
+      kind = spell.level.zero? ? "cantrips" : "spell"
+      name = "character[feat_spell_picks][#{row.feat.source}][#{kind}][]"
+      [name, kind, Array(row.feat.picks[kind]).include?(spell.key)]
+    end
+
     # « Donné par votre historique (Sage) », « Choisi grâce à votre espèce (Humain) », « Pris au niveau 4 »
     def feat_spell_row_origin(character, deck)
       scope = "game_tables.character_steps.feat_spells"

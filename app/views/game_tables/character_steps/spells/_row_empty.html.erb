@@ -3,3 +3,10 @@
 <li hidden class="flex h-[224px] shrink-0 items-center px-4 text-sm text-muted" data-spell-hand-target="empty" data-row="<%= row.key %>">
   <%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.no_match") %>
 </li>
+<%# The row of the spells prepared from a book that holds none yet: the book comes first (spell_hand_controller.js
+    shows it while the book is empty) %>
+<% if row.from_book %>
+  <%= tag.li t("#{CharacterSheets::SpellCardsHelper::SCOPE}.book_empty", label: row.from_book.label),
+             hidden: row.from_book.keys.any?, class: "flex h-[224px] shrink-0 items-center px-4 text-sm text-muted",
+             data: { book_empty: row.key } %>
+<% end %>

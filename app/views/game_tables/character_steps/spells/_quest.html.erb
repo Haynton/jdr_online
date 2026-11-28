@@ -11,8 +11,8 @@
       <button type="button" aria-pressed="<%= position.zero? %>" class="<%= CharacterSheets::SpellCardsHelper::PART_PILL_CLASSES %>"
               data-spell-hand-target="partButton" data-row="<%= row.key %>" data-action="spell-hand#select">
         <span><%= row.title %></span>
-        <% if row.counters.any? %>
-          <span class="tabular-nums text-brass" data-part-count="<%= row.key %>"><%= spell_row_count(row) %></span>
+        <% if row.counters.any? || row.book %>
+          <span class="tabular-nums text-brass" data-part-count="<%= row.key %>"><%= spell_part_count(row) %></span>
         <% end %>
       </button>
     <% end %>
@@ -29,7 +29,7 @@
       <p class="text-xs leading-4 text-muted lg:min-h-8 xl:min-h-4"><%= row.hint %></p>
       <%# Its counts, the spells taken, its levels, the arrows: one line above its cards %>
       <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap">
-        <%= render "game_tables/character_steps/spells/counters", row: row %>
+        <%= render "game_tables/character_steps/spells/counters", row: row, character: character %>
         <div class="ml-auto flex shrink-0 items-center gap-3">
           <% if levels.any? %>
             <div class="no-scrollbar flex min-w-0 gap-1 overflow-x-auto" role="group" aria-label="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.levels") %>">

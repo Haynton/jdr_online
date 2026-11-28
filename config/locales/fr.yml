@@ -1997,7 +1997,7 @@ fr:
         subtitle: "Votre personnage pour la table « %{name} »."
       spell_cards:
         all: "Tout"
-        book: "%{label} : %{chosen} sur %{allowed}"
+        book: "%{label} : %{chosen}/%{allowed} dont %{prepared}/%{prepared_allowed} préparés"
         cantrip: "Sort mineur"
         cantrips_short: "Mineurs"
         close: "Fermer la carte"
@@ -2019,6 +2019,7 @@ fr:
           range: "Portée"
         next: "Sorts suivants"
         no_match: "Aucun sort de ce groupe pour cette intention."
+        book_empty: "Écrivez d'abord des sorts dans votre %{label} : vous préparez vos sorts parmi eux."
         over: "Trop de sorts : %{chosen} sur %{allowed}"
         previous: "Sorts précédents"
         read: "Lire la carte"

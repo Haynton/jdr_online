@@ -16,6 +16,7 @@ module CreationStepBehaviors
     def fill(character, spell_keys: nil, spellbook_keys: nil, feat_spell_picks: nil, **)
       character.choose_spellbook(spellbook_keys)
       character.choose_spells(spell_keys)
+      character.drop_prepared_outside_spellbook
       character.checks_feat_spell_picks = true
       character.choose_feat_spell_picks(feat_spell_picks)
     end

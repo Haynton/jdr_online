@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The kinds of boxes whose cards go in the hand (not the spellbook: its spells prepared do)
-const IN_HAND = ["pick", "prepared", "cantrips", "spell"]
+// The kinds of boxes whose cards go in the hand (for a wizard, the packet of its book, not that of its spells prepared)
+const IN_HAND = ["pick", "prepared", "cantrips", "spell", "book"]
 // A card of the rows (w-41, 200 px high), made small in a pile and in its fan
 const CARD_WIDTH = 164
 const CARD_HEIGHT = 200
@@ -27,7 +27,7 @@ export default class extends Controller {
     this.bookStatusTargets.forEach((status) => this.refreshBook(status))
     this.statusTargets.forEach((status) => this.refreshCount(status))
     this.fadeTakenElsewhere()
-    this.element.querySelectorAll("[data-part-count]").forEach((count) => { count.textContent = this.countOf(count.dataset.partCount) })
+    this.element.querySelectorAll("[data-part-count]").forEach((count) => { count.textContent = this.partCountOf(count.dataset.partCount) })
     this.fillPackets()
   }
 
@@ -36,26 +36,44 @@ export default class extends Controller {
     const allowed = Number(status.dataset.allowed)
     const picks = this.boxes(row, countFor)
     const chosen = picks.filter((box) => box.checked).length
-    this.limit(picks, chosen >= allowed, { fade: countFor !== "prepared" })
+    this.limit(picks, chosen >= allowed, { fade: true })
     this.writeStatus(status, chosen, allowed)
   }
 
-  // The spellbook: its cards fade once it is full; « Préparé » only on a spell written in it
+  // The spellbook: its cards fade once it is full. In the row of the spells prepared from it (its own tab), only the
+  // spells written in it show; one taken out of the book is no longer prepared
   refreshBook(status) {
-    const books = this.boxes(status.dataset.row, "book")
+    const { row, preparedRow } = status.dataset
+    const books = this.boxes(row, "book")
     const written = books.filter((box) => box.checked).length
     const allowed = Number(status.dataset.allowed)
     this.limit(books, written >= allowed, { fade: true })
-    status.textContent = status.dataset.template.replace("__CHOSEN__", written).replace("__ALLOWED__", allowed)
-    status.toggleAttribute("data-invalid", written > allowed)
-    this.boxes(status.dataset.row, "prepared").forEach((prepared) => {
-      const inBook = prepared.closest("li").querySelector("[data-card-box]").checked
+    const writtenKeys = books.filter((box) => box.checked).map((box) => box.value)
+    const preparedBoxes = this.boxes(preparedRow, "prepared")
+    preparedBoxes.forEach((prepared) => {
+      const inBook = writtenKeys.includes(prepared.value)
       if (!inBook) prepared.checked = false
       prepared.disabled = !inBook
+      prepared.closest("li").toggleAttribute("data-not-written", !inBook)
     })
+    const bookEmpty = this.element.querySelector(`[data-book-empty="${preparedRow}"]`)
+    if (bookEmpty) bookEmpty.hidden = writtenKeys.length > 0
+    const preparedStatus = this.statusTargets.find((other) => other.dataset.row === preparedRow && other.dataset.countFor === "prepared")
+    status.textContent = status.dataset.template.replace("__CHOSEN__", written).replace("__ALLOWED__", allowed)
+      .replace("__PREPARED__", preparedBoxes.filter((box) => box.checked).length)
+      .replace("__PREPARED_ALLOWED__", preparedStatus?.dataset.allowed ?? 0)
+    status.toggleAttribute("data-invalid", written > allowed)
   }
 
-  // A full count disables its boxes not ticked; « Préparé » keeps what refreshBook decided (not in the book)
+  // The count of a tab: that of the part, or, for the book of a wizard, the spells written in it
+  partCountOf(row) {
+    const book = this.bookStatusTargets.find((status) => status.dataset.row === row)
+    if (!book) return this.countOf(row)
+
+    return `${this.boxes(row, "book").filter((box) => box.checked).length}/${book.dataset.allowed}`
+  }
+
+  // A full count disables its boxes not ticked; a spell prepared keeps what refreshBook decided (not in the book)
   limit(boxes, full, { fade }) {
     boxes.forEach((box) => {
       const blocked = full && !box.checked
@@ -65,9 +83,10 @@ export default class extends Controller {
     })
   }
 
-  // A spell ticked in a part (or given: always prepared) is disabled and faded in the other parts
+  // A spell ticked in a part (or given: always prepared) is disabled and faded in the other parts; the book apart: a
+  // spell written in it is the one its next tab prepares
   fadeTakenElsewhere() {
-    const cardBoxes = [...this.element.querySelectorAll("[data-card-box]")]
+    const cardBoxes = [...this.element.querySelectorAll("[data-card-box]")].filter((box) => box.dataset.countFor !== "book")
     cardBoxes.filter((box) => !box.checked && box.dataset.countFor).forEach((box) => {
       const row = box.closest("li").dataset.row
       const taken = cardBoxes.some((other) => other.checked && other.value === box.value && other.closest("li").dataset.row !== row)
@@ -112,7 +131,7 @@ export default class extends Controller {
         .filter((box) => IN_HAND.includes(box.dataset.countFor))
       const open = this.openPacket === row && picked.length > 0
       packet.toggleAttribute("data-open", open)
-      packet.querySelector("[data-packet-count]").textContent = this.countOf(row)
+      packet.querySelector("[data-packet-count]").textContent = this.partCountOf(row)
       packet.querySelector("button[aria-expanded]").setAttribute("aria-expanded", String(open))
       const cards = packet.querySelector("[data-packet-cards]")
       cards.hidden = Boolean(this.openPacket) && !open

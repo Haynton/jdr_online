@@ -2026,7 +2026,7 @@ en:
         subtitle: "Your character for the table “%{name}”."
       spell_cards:
         all: "All"
-        book: "%{label}: %{chosen} of %{allowed}"
+        book: "%{label}: %{chosen}/%{allowed}, %{prepared}/%{prepared_allowed} of them prepared"
         cantrip: "Cantrip"
         cantrips_short: "Cantrips"
         close: "Close the card"
@@ -2048,6 +2048,7 @@ en:
           range: "Range"
         next: "Next spells"
         no_match: "No spell of this group for this intent."
+        book_empty: "Write spells in your %{label} first: you prepare your spells among them."
         over: "Too many spells: %{chosen} of %{allowed}"
         previous: "Previous spells"
         read: "Read the card"

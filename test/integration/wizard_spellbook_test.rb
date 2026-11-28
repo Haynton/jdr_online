@@ -21,9 +21,17 @@ class WizardSpellbookTest < ActionDispatch::IntegrationTest
   test "the wizard writes 6 spells in its spellbook and prepares 4 of them" do
     sign_in @player
     get game_table_character_step_path(@game_table, "spells")
-    assert_select "input[name='character[spellbook_keys][]'][value=?]", "magic-missile"
-    assert_select "input[name='character[spell_keys][]'][data-prepared-box][value=?]", "magic-missile"
-    assert_select "span[data-spell-hand-target=bookStatus]", text: "Grimoire : 0 sur 6"
+    # Two tabs: the book, where the spells are written, then the spells prepared among them (hidden until written)
+    assert_select "button[data-spell-hand-target=partButton]", text: /Grimoire\s*0\/6/
+    assert_select "button[data-spell-hand-target=partButton]", text: /Sorts préparés\s*0\/4/
+    assert_select "input[name='character[spellbook_keys][]'][data-count-for=book][value=?]", "magic-missile"
+    assert_select "li[data-not-written] input[name='character[spell_keys][]'][data-count-for=prepared][value=?]",
+                  "magic-missile"
+    assert_select "li[data-book-empty]", text: /Écrivez d'abord des sorts dans votre Grimoire/
+    # In the hand, the packet of the book, not that of the spells prepared
+    assert_select "[data-packet=prepared_book]"
+    assert_select "[data-packet=prepared]", count: 0
+    assert_select "span[data-spell-hand-target=bookStatus]", text: "Grimoire : 0/6 dont 0/4 préparés"
 
     send_spells(book: BOOK, prepared: BOOK.first(4))
     @character.reload
@@ -31,11 +39,12 @@ class WizardSpellbookTest < ActionDispatch::IntegrationTest
     assert_equal (BOOK.first(4) + %w[light fire-bolt mage-hand]).sort, @character.spells.pluck("key").sort
   end
 
-  test "a spell prepared outside the book, or a seventh spell in it, is refused" do
+  test "a spell taken out of the book is no longer prepared, and a seventh spell in it is refused" do
     sign_in @player
-    send_spells(book: BOOK.first(5), prepared: %w[magic-missile burning-hands])
-    assert_response :unprocessable_content
-    assert_select "p", text: /n'est pas dans votre Grimoire/
+    send_spells(book: BOOK.first(5), prepared: %w[magic-missile burning-hands], go_to: "details")
+    assert_redirected_to game_table_character_step_path(@game_table, "details")
+    prepared = @character.reload.spells.reject { |spell| spell["level"].zero? }.pluck("key")
+    assert_equal ["magic-missile"], prepared
 
     send_spells(book: BOOK + %w[burning-hands], prepared: BOOK.first(2))
     assert_response :unprocessable_content
@@ -93,6 +102,16 @@ class WizardSpellbookTest < ActionDispatch::IntegrationTest
     assert_equal 9, @character.reload.spellbook.size
   end
 
+  test "a wizard spell a feat gives does not have to be in the book" do
+    @character.choose_spellbook(BOOK)
+    @character.choose_spells(%w[light fire-bolt mage-hand] + BOOK.first(4))
+    @character.spells += [{ "key" => "floating-disk", "name" => "Disque flottant", "level" => 1,
+                            CharacterSheets::FeatSpells::MARK => "magic-initiate~wizard" }]
+
+    @character.validate
+    assert_empty @character.errors[:spells]
+  end
+
   test "a class changed to the wizard drops the spells prepared before and the masteries it does not give" do
     @character.update_columns(sheet: @character.sheet.merge("class" => "Guerrier"), weapon_masteries: %w[longswords],
                               spells: [{ "key" => "detect-magic", "name" => "Détection de la magie", "level" => 1 }])
@@ -114,8 +133,10 @@ class WizardSpellbookTest < ActionDispatch::IntegrationTest
     @character.save!(validate: false)
   end
 
-  def send_spells(book:, prepared:)
+  # go_to: leave the step for another (the band, Back) instead of going on with Continue: saved, nothing missing refused
+  def send_spells(book:, prepared:, go_to: nil)
     patch game_table_character_step_path(@game_table, "spells"),
-          params: { character: { spellbook_keys: book, spell_keys: %w[light fire-bolt mage-hand] + prepared } }
+          params: { go_to: go_to, character: { spellbook_keys: book,
+                                               spell_keys: %w[light fire-bolt mage-hand] + prepared } }.compact
   end
 end

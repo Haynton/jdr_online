@@ -4,19 +4,21 @@
     face), a dashed place while it is empty. A click on a packet unfolds it on its own line, its cards side by side, the
     other packets kept to their name and count (the page holds in the screen), and its part chosen above (the tab and
     its row of cards); a click on a card puts it back (its box
-    unticked), a click on its name folds it. Shown only when JavaScript runs, from the first paint (scripted:). rows: the SpellCardRows %>
+    unticked), a click on its name folds it. For a wizard, the packet of its book (the spells written in it) instead
+    of that of the spells prepared from it (decision of 28 November). Shown only when JavaScript runs, from the first
+    paint (scripted:). rows: the SpellCardRows %>
 <%= tag.section class: "hidden min-w-0 flex-col scripted:flex gap-2 border-t border-line pt-4",
                 data: { spell_hand_target: "hand", packet_card_classes: CharacterSheets::SpellHandHelper::PACKET_CARD_CLASSES },
                 aria: { labelledby: "spell_hand_title" } do %>
   <h2 id="spell_hand_title" class="text-[11px] font-bold tracking-[0.12em] text-muted uppercase"><%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.hand") %></h2>
   <div class="flex min-w-0 flex-wrap items-end gap-x-7 gap-y-3">
-    <% rows.reject { |row| row.counters.empty? }.each do |row| %>
+    <% spell_hand_rows(rows).each do |row| %>
       <%= tag.div class: "flex min-w-0 flex-col gap-2 data-open:order-last data-open:basis-full", data: { packet: row.key } do %>
         <div class="flex items-center gap-2">
           <button type="button" class="<%= CharacterSheets::SpellHandHelper::PACKET_NAME_CLASSES %>" aria-expanded="false"
                   data-action="spell-hand#togglePacket" data-row="<%= row.key %>">
             <%= row.title %>
-            <span class="text-brass tabular-nums" data-packet-count><%= spell_row_count(row) %></span>
+            <span class="text-brass tabular-nums" data-packet-count><%= spell_part_count(row) %></span>
           </button>
         </div>
         <%# Its cards: a button that unfolds it while folded, each card a button that puts it back once unfolded %>

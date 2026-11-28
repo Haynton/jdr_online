@@ -16,7 +16,7 @@ module CharacterSheets
     # name of « Lire la carte » (sr-only, absolute) stays in its row, which clips it (it widened the page sideways)
     CARD_PLACE_CLASSES = "group/card relative flex w-41 shrink-0 snap-start flex-col items-center gap-0.5 " \
                          "motion-safe:transition motion-safe:duration-150 hover:-translate-y-1 " \
-                         "data-faded:opacity-40 data-faded:hover:translate-y-0".freeze
+                         "data-faded:opacity-40 data-faded:hover:translate-y-0 data-not-written:hidden".freeze
     # Its lines in the tone of its school at 55 %, gold once picked (--line-art, read by the frame and the corners)
     CARD_CLASSES = "group/face relative flex h-[200px] w-full cursor-pointer flex-col items-center overflow-hidden " \
                    "rounded-[14px] border border-line bg-surface px-3.5 pt-3.5 text-center text-ink " \
