@@ -31,8 +31,9 @@
     <span class="hidden text-xs font-normal text-muted group-has-[input[value='1']:checked]/skill:text-current @sm:block"><%= sheet_ability_abbreviation(all_fields, field["based_on"]) %></span>
   <% end %>
   <% if expertise_box %>
-    <%# Shown only once the skill is ticked (or already in expertise), on the line, left of the ability %>
-    <label class="absolute top-1/2 right-14 hidden -translate-y-1/2 cursor-pointer items-center gap-1.5 text-xs text-primary-soft-ink group-has-[input[value='1']:checked]/skill:flex group-has-[input[value='2']:checked]/skill:flex"
+    <%# Shown only once the skill is ticked (or already in expertise), on the line, left of the ability; faded once the
+        expertise the class gives is all picked (skill_rows_controller.js disables the box) %>
+    <label class="absolute top-1/2 right-14 hidden -translate-y-1/2 cursor-pointer has-disabled:cursor-not-allowed has-disabled:opacity-50 items-center gap-1.5 text-xs text-primary-soft-ink group-has-[input[value='1']:checked]/skill:flex group-has-[input[value='2']:checked]/skill:flex"
            title="<%= t("game_tables.characters.new.expertise_hint") %>">
       <%= expertise_box %>
       <span aria-hidden="true"><%= t("game_tables.characters.new.expertise") %></span>

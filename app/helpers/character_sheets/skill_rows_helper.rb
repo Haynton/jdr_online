@@ -106,7 +106,8 @@ module CharacterSheets
     # What the skills controller needs: whether the table limits them (then the others fade)
     def skill_rows_data(character)
       { controller: "skill-rows", action: "change->skill-rows#refresh",
-        skill_rows_limited_value: character.game_table.limit_skill_choices.present? }
+        skill_rows_limited_value: character.game_table.limit_skill_choices.present?,
+        skill_rows_expertise_allowed_value: CharacterSheets::ExpertiseChoices.new(character).allowed_count }
     end
   end
 end
