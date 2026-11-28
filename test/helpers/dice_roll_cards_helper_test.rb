@@ -1,7 +1,7 @@
 require "test_helper"
 
 # The big die of a roll: which dice count, what makes the total, and when a d20 lights up
-class GameRoomDiceAnimationHelperTest < ActionView::TestCase
+class DiceRollCardsHelperTest < ActionView::TestCase
   include DieShapesHelper
 
   test "with advantage, the die kept counts and the other one dims" do
@@ -36,6 +36,14 @@ class GameRoomDiceAnimationHelperTest < ActionView::TestCase
     assert_nil roll_critical(roll_line(dice: [1], kept: [1], bonus: 0, sides: 6))
   end
 
+  test "each die falls its own way, and the card waits for the latest one before showing the total" do
+    assert_not_equal die_motion_style(0), die_motion_style(1)
+    assert_equal 1100, roll_animation_data(roll_line(dice: [7], kept: [7], bonus: 0, sides: 20), stays: false)[
+      :dice_roll_animation_settle_after_value]
+    assert_equal 1100 + 130, roll_animation_data(roll_line(dice: [1, 2, 3, 4], kept: [1, 2, 3, 4], bonus: 0, sides: 6),
+                                                 stays: false)[:dice_roll_animation_settle_after_value]
+  end
+
   test "a d100 is drawn as a d10" do
     assert_equal die_shape(10), die_shape(100)
   end
@@ -43,7 +51,6 @@ class GameRoomDiceAnimationHelperTest < ActionView::TestCase
   private
 
   def roll_line(dice:, kept:, bonus:, sides:)
-    ChatMessage.new(event_params: { "dice" => dice, "kept" => kept, "bonus" => bonus, "sides" => sides,
-                                    "total" => kept.sum + bonus })
+    { "dice" => dice, "kept" => kept, "bonus" => bonus, "sides" => sides, "total" => kept.sum + bonus }
   end
 end

@@ -1,0 +1,37 @@
+<%# One die of the card of a roll (shared/_dice_roll_card, DieShapesHelper), three boxes for three movements played
+    together: it falls and bounces (dice-drop), tips over in depth then settles flat (dice-tilt) and turns on itself
+    (dice-spin), each its own way (die_motion_style). The drawing: the outline filled, the faces turned away from the
+    light and the sheen inside it, the facets, then the outline drawn and the number on top.
+    shape: DieShapesHelper::DIE_SHAPES; die: its value and whether it counts; critical: :success, :failure or nil;
+    index: its place in the card; size_class: its size %>
+<% drawing_id = die_drawing_id %>
+<% outline = die_outline_path(shape[:outline]) %>
+<div class="<%= size_class %> <%= DiceRollCardsHelper::THROWN_AWAY_DIE_CLASSES unless die[:kept] %> origin-bottom motion-safe:animate-dice-drop"
+     style="<%= die_motion_style(index) %>">
+  <div class="size-full motion-safe:animate-dice-tilt" style="<%= die_delay_style(index) %>">
+    <svg viewBox="0 0 100 100" class="size-full overflow-visible motion-safe:animate-dice-spin" style="<%= die_delay_style(index) %>">
+      <defs>
+        <linearGradient id="<%= drawing_id %>-light" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-opacity="0.7" style="stop-color: var(--color-surface)"></stop>
+          <stop offset="0.55" stop-opacity="0" style="stop-color: var(--color-surface)"></stop>
+          <stop offset="1" stop-opacity="0.22" style="stop-color: var(--color-brass)"></stop>
+        </linearGradient>
+        <clipPath id="<%= drawing_id %>-outline"><path d="<%= outline %>"></path></clipPath>
+      </defs>
+      <path d="<%= outline %>" class="fill-page transition-[fill] duration-300 <%= die_fill_classes(critical, die[:kept]) %>"></path>
+      <g clip-path="url(#<%= drawing_id %>-outline)">
+        <% shape[:faces].each do |points, shade| %>
+          <polygon points="<%= points %>" class="<%= DieShapesHelper::FACE_SHADE_CLASSES.fetch(shade) %>"></polygon>
+        <% end %>
+        <path d="<%= outline %>" fill="url(#<%= drawing_id %>-light)"></path>
+      </g>
+      <% shape[:facets].each do |facet| %>
+        <polyline points="<%= die_facet_points(facet, shape[:outline]) %>" stroke-width="1" stroke-linejoin="round" class="fill-none stroke-brass/25"></polyline>
+      <% end %>
+      <path d="<%= outline %>" stroke-width="3" stroke-linejoin="round" class="fill-none stroke-brass transition-[stroke] duration-300 <%= die_stroke_classes(critical, die[:kept]) %>"></path>
+      <text x="50" y="<%= shape[:number_y] %>" text-anchor="middle" dominant-baseline="central"
+            class="fill-ink text-[28px] font-extrabold tabular-nums"
+            data-dice-roll-animation-target="face" data-final="<%= die[:value] %>"><%= die[:value] %></text>
+    </svg>
+  </div>
+</div>

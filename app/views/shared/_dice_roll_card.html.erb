@@ -1,0 +1,35 @@
+<%# The card of a roll (DiceRollCardsHelper): its dice fall, bounce and spin, stop on the faces of the server, then the
+    total shows under them, in the same card (Anthony's request, 28 November). Played by
+    dice_roll_animation_controller.js, which sets data-settled once the dice stop, then data-leaving unless it stays.
+    roll: what the roll keeps for it (DiceRolls::Animation.params); stays: kept on the page once the dice stop (the
+    error pages); critical_label: the words of a natural 20 or 1, when the page has its own; shows_total: false when
+    the die says it all (a single d20 on the error pages) %>
+<% stays = local_assigns.fetch(:stays, false) %>
+<% shows_total = local_assigns.fetch(:shows_total, true) %>
+<% critical = roll_critical(roll) %>
+<% shape = die_shape(roll["sides"]) %>
+<div class="<%= DiceRollCardsHelper::CARD_CLASSES %> <%= roll_card_critical_classes(critical) %> group/roll flex min-w-56 flex-col items-center gap-4 px-8 py-6 transition-[opacity,border-color] duration-300 data-leaving:opacity-0 motion-safe:animate-fade-in"
+     <%= tag.attributes(data: roll_animation_data(roll, stays:)) %>>
+  <div class="flex max-w-md flex-wrap items-center justify-center gap-3">
+    <% rolled_dice_shown(roll).each_with_index do |die, index| %>
+      <%= render "shared/die", shape:, die:, critical:, index:, size_class: rolled_die_size_class(roll) %>
+    <% end %>
+  </div>
+
+  <%# Its place kept while the dice spin: the card never changes size %>
+  <div class="text-center opacity-0 transition-opacity duration-300 group-data-settled/roll:opacity-100">
+    <% if critical %>
+      <p class="<%= DiceRollCardsHelper::CRITICAL_LABEL_CLASSES.fetch(critical) %> text-xs font-semibold tracking-wider uppercase">
+        <%= local_assigns[:critical_label] || t(DiceRollCardsHelper::CRITICAL_LABEL_KEYS.fetch(critical)) %>
+      </p>
+    <% end %>
+    <% if shows_total %>
+      <p class="flex items-baseline justify-center gap-3">
+        <% if roll_has_sum?(roll) %>
+          <span class="text-sm text-muted tabular-nums"><%= roll_sum_expression(roll) %> =</span>
+        <% end %>
+        <span class="text-4xl font-extrabold text-ink tabular-nums"><%= roll["total"] %></span>
+      </p>
+    <% end %>
+  </div>
+</div>
