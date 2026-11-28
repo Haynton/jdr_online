@@ -10,6 +10,7 @@ class Character < ApplicationRecord
   include CharacterSkillChoices
   include CharacterOptionSkills
   include CharacterDraftSaving
+  include CharacterStepChecks
   include CharacterSpellbook
   include CharacterHitPoints
   include CharacterHigherLevelEquipment
@@ -59,13 +60,6 @@ class Character < ApplicationRecord
   validates_with CharacterSheetValidator
   validates_with CharacterSpellsValidator
 
-  # The fields that must be filled in the step being saved ("required": the class, the species...),
-  # checked by CharacterSheetValidator
-  attr_accessor :required_sheet_fields
-  # Set when the player goes on (Continue on a step, the summary), never by a draft saved in the background: only then
-  # is what is still missing refused (skills to pick, equipment to choose), never what the player is picking
-  attr_accessor :going_on
-
   # The fields of its sheet in the template copied into the table: the player sheet, or the sheet of an NPC
   def sheet_fields
     pc? ? game_table.character_sheet_fields : game_table.npc_sheet_fields
@@ -87,9 +81,7 @@ class Character < ApplicationRecord
     keep_feat_skills_ticked
     keep_given_ticked if pc?
     self.name = name if step.asks_name
-    self.required_sheet_fields = step.required_fields
-    self.checks_ability_method = step.fields.any? { |field| field["type"] == "ability" }
-    self.checks_skill_choices = step.field_keys.intersect?(skill_choices.skill_keys)
+    note_checks_of(step)
     fill_behaviors(step, **choices)
   end
 

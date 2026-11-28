@@ -52,7 +52,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     ]
     @game_table.update!(template_snapshot: { "character_fields" => { "fields" => fields } })
     sign_in @player
-    patch sheet_step_path, params: { character: { name: "", sheet: { dexterity: "15" } } }
+    patch sheet_step_path, params: { character: { name: "Aldric", sheet: { dexterity: "15" } } }
     get sheet_step_path
 
     assert_select "fieldset:first-of-type .lg\\:grid-cols-2" do
@@ -140,7 +140,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     @game_table.update!(template_snapshot: { "level_thresholds" => level_thresholds,
                                              "character_fields" => { "fields" => fields } })
     sign_in @player
-    patch sheet_step_path, params: { character: { name: "", sheet: { strength: "14", athletics: "1" } } }
+    patch sheet_step_path, params: { character: { name: "Aldric", sheet: { strength: "14", athletics: "1" } } }
     get sheet_step_path
 
     assert_select "form[data-controller~=character-sheet]"
@@ -178,9 +178,15 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     assert_redirected_to game_table_path(@game_table)
   end
 
-  test "the summary refuses a character without a name and says so" do
+  test "the step that asks the name refuses to go on without it, and so does the summary" do
     sign_in @player
     patch sheet_step_path, params: { character: { name: "", sheet: { class: "Mage" } } }
+    assert_response :unprocessable_content
+    assert_select "[data-controller=toast] p", text: /Nom/
+
+    patch draft_game_table_character_step_path(@game_table, "sheet"),
+          params: { character: { name: "", sheet: { class: "Mage" } } }
+    @participation.reload.character.update_columns(creation_step: "summary")
     patch game_table_character_step_path(@game_table, "summary")
 
     assert_response :unprocessable_content
