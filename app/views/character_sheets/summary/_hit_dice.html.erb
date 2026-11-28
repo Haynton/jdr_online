@@ -1,9 +1,9 @@
 <%# The hit dice of the levels after the first (Character#hit_dice_to_roll, CharacterHitPoints): rolled, the dice kept;
     not yet, "Roll the hit dice" (the server rolls once). Imposed by the table, the button stands out (attention: the
     step does not go on without it); left to the player, the average counts until they roll.
-    On the abilities step (decision of 28 November: the hit points follow the Constitution, set there), inside its form:
-    the button sends to the roll by formaction (no form in a form), back to that step (step:). Elsewhere (the sheet of
-    « Mes personnages », the summary) read_only: the dice kept only, nothing to roll %>
+    On the abilities step (decision of 28 November: the hit points follow the Constitution, set there), a button of its
+    form (roll_hit_dice: GameTables::CharacterStepsController#roll_hit_dice saves the step, then rolls). Elsewhere (the
+    sheet of « Mes personnages », the summary) read_only: the dice kept only, nothing to roll %>
 <% dice = character.hit_dice_to_roll %>
 <% rolls = character.kept_hit_point_rolls %>
 <% scope = "game_tables.character_steps.summary.hit_dice" %>
@@ -16,8 +16,7 @@
       <p class="text-muted">
         <%= t(imposed ? "#{scope}.to_roll" : "#{scope}.may_roll", dice: "#{dice[:count]}d#{dice[:sides]}") %>
       </p>
-      <%= button_tag type: :submit, formaction: game_table_hit_dice_roll_path(character.game_table, step: local_assigns[:step]),
-                     formmethod: :post, formnovalidate: true,
+      <%= button_tag type: :submit, name: "roll_hit_dice", value: "1", formnovalidate: true,
                      class: "mt-3 #{button_classes(imposed ? :attention : :secondary)}" do %>
         <%= render "shared/icons/dices" %>
         <%= t("#{scope}.roll") %>

@@ -1788,9 +1788,6 @@ fr:
       window:
         close: "Fermer la carte"
         new: "Importer depuis « Mes cartes »"
-    hit_dice_rolls:
-      create:
-        rolled: "Dés de vie lancés : %{results}."
     rules:
       former_roll: "Lancer de dés"
     level_ups:
@@ -2070,6 +2067,7 @@ fr:
         answer_yes: "Oui"
         unnamed: "Personnage sans nom"
       update:
+        hit_dice_rolled: "Dés de vie lancés : %{results}."
         skills_to_pick: "Vos compétences ne correspondent pas à vos choix : choisissez-les avant de terminer."
         created: "%{name} est prêt(e). Bienvenue à la table !"
     characters:

@@ -42,17 +42,16 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
     @game_table.update!(hit_point_method_choice: "player_choice")
     get sheet_path
     assert_select "p", text: /comptent la moyenne/
-    assert_select "button[formaction=?]", game_table_hit_dice_roll_path(@game_table, step: "sheet"),
-                  text: /Lancer les dés de vie/
+    assert_select "button[name=roll_hit_dice]", text: /Lancer les dés de vie/
 
-    post game_table_hit_dice_roll_path(@game_table, step: "sheet")
+    roll_from_the_step
     assert_redirected_to sheet_path
     rolls = @character.reload.hit_point_rolls
     assert_equal [10, 2], [rolls["sides"], rolls["results"].size]
     assert_equal "roll", @character.hit_point_method
     assert_equal (12 + rolls["results"].sum { |roll| roll + 2 }).to_s, max_hit_points
 
-    post game_table_hit_dice_roll_path(@game_table)
+    roll_from_the_step
     assert_response :not_found
     assert_equal rolls, @character.reload.hit_point_rolls
   end
@@ -69,10 +68,19 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_predicate @character.reload, :draft?
 
-    post game_table_hit_dice_roll_path(@game_table)
+    roll_from_the_step
     patch summary_path
     assert_predicate @character.reload, :complete?
     assert_equal @character.sheet["hp"]["max"].to_s, max_hit_points
+  end
+
+  test "the roll keeps first what the page holds: the hit points read the Constitution just placed" do
+    @game_table.update!(hit_point_method_choice: "player_choice")
+    patch sheet_path, params: { roll_hit_dice: "1",
+                                character: { name: "Aldric", sheet: { class: "Guerrier", constitution: "18", level: "3" } } }
+
+    assert_equal 18, @character.reload.sheet["constitution"]
+    assert_equal (14 + @character.hit_point_rolls["results"].sum { |roll| roll + 4 }).to_s, max_hit_points
   end
 
   test "a roll holds while the class and the level stay" do
@@ -85,6 +93,12 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # The button of the step: what the page holds is saved, then the server rolls
+  def roll_from_the_step
+    patch sheet_path, params: { roll_hit_dice: "1",
+                                character: { name: "Aldric", sheet: { class: "Guerrier", constitution: "14", level: "3" } } }
+  end
 
   def sheet_path
     game_table_character_step_path(@game_table, "sheet")

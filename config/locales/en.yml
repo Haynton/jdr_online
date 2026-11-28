@@ -1817,9 +1817,6 @@ en:
       window:
         close: "Close the map"
         new: "Import from “My maps”"
-    hit_dice_rolls:
-      create:
-        rolled: "Hit dice rolled: %{results}."
     rules:
       former_roll: "Dice roll"
     level_ups:
@@ -2099,6 +2096,7 @@ en:
         answer_yes: "Yes"
         unnamed: "Unnamed character"
       update:
+        hit_dice_rolled: "Hit dice rolled: %{results}."
         skills_to_pick: "Your skills do not fit your choices: pick them before you finish."
         created: "%{name} is ready. Welcome to the table!"
     characters:

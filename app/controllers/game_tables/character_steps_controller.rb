@@ -26,6 +26,7 @@ module GameTables
     # between the steps never loses what was typed), then go where they point (go_to), without reaching the next step
     def update
       return complete_character if @step.summary?
+      return roll_hit_dice if params[:roll_hit_dice].present?
 
       @character.choose_ability_method(step_params[:ability_method])
       @character.fill_step(@step, sheet_values: step_params[:sheet], name: step_params[:name], **behavior_choices)
@@ -110,6 +111,23 @@ module GameTables
                                           sheet: {}, class_choices: {}, feat_spells: {}, species_feat: {},
                                           feat_spell_picks: {}, level_feats: {}, starting_magic_items: {},
                                           option_skills: {})
+    end
+
+    # "Roll the hit dice" on the abilities step (a button of its form, decision of 28 November): what the page holds is
+    # saved first, as a draft (the scores just placed: the hit points read the Constitution), then the server rolls the
+    # hit die of the class once a level after the first and keeps the results (Character#roll_hit_dice), back to the
+    # step. One roll only: anything else (rolled already, nothing to roll, another way) gets a 404
+    def roll_hit_dice
+      @character.choose_ability_method(step_params[:ability_method])
+      @character.save_draft_step(@step, sheet_values: step_params[:sheet], name: step_params[:name], **behavior_choices)
+      return head :not_found unless @character.may_roll_hit_dice?
+
+      @character.roll_hit_dice
+      @character.save!(validate: false)
+      # For screen readers only: the hit points and their dice show on the step
+      results = @character.hit_point_rolls["results"].to_sentence
+      redirect_to game_table_character_step_path(@game_table, @step.key),
+                  flash: { screen_reader_notice: t(".hit_dice_rolled", results: results) }
     end
 
     # What the behaviors of the step get beside the sheet (CreationStepBehaviors: the spells, the style, the masteries)
