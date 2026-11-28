@@ -1,4 +1,5 @@
-<%# A list with icons drawn as tall cards of a deck (cards: "tall": the class; decision of 28 November, prototype
+<%# A list with icons drawn as tall cards of a deck (cards: "tall": the class, the background, the species; decision
+    of 28 November, prototype
     « Art déco 4 »), in place of character_sheets/sections/_option_cards_list. Each card holds its rune, its name and
     its tagline, in the frame of character_sheets/sections/_deck_card_frame; a click on it picks it (a real radio
     button, sent with the form). « Voir la fiche » under it opens what the option brings in the window of the page
@@ -11,32 +12,36 @@
     <legend class="sr-only"><%= field["label"] %></legend>
     <%= option_cards_mirror(character, field) %>
     <div class="<%= CharacterSheets::OptionDeckHelper::DECK_CLASSES %>">
-      <% FieldTypes.of(field).sheet_list_choices(field, character.sheet).each do |label, option| %>
-        <% tagline = field.dig("taglines", option) %>
-        <div class="flex min-w-0 flex-col items-center gap-1">
-          <label class="<%= CharacterSheets::OptionDeckHelper::CARD_CLASSES %>">
-            <%= radio_button_tag sheet_field_name(field), option, character.sheet[field["key"]] == option,
-                                 id: nil, class: "sr-only",
-                                 data: { action: "option-cards#pick", field_key: field["key"] } %>
-            <%= render "character_sheets/sections/deck_card_frame" %>
-            <span class="<%= CharacterSheets::OptionDeckHelper::EMBLEM_CLASSES %>"><%= option_deck_icon(field, option) %></span>
-            <span class="<%= CharacterSheets::OptionDeckHelper::NAME_CLASSES %>"><%= label %></span>
-            <% if tagline %>
-              <span class="<%= CharacterSheets::OptionDeckHelper::TAGLINE_CLASSES %>"><%= tagline %></span>
-            <% end %>
-          </label>
-          <button type="button" class="<%= CharacterSheets::OptionDeckHelper::SEE_CLASSES %>" aria-haspopup="dialog"
-                  data-details-dialog-target="opener" data-action="details-dialog#open"
-                  data-details-dialog-name-param="<%= label %>" data-details-dialog-summary-param="<%= tagline %>">
-            <%= t("character_sheets.option_deck.see_sheet") %><span class="sr-only"> : <%= label %></span>
-          </button>
-          <details class="w-full scripted:hidden" data-details-dialog-target="fold">
-            <summary class="cursor-pointer text-center text-xs font-semibold text-link"><%= t("character_sheets.option_deck.see_sheet") %></summary>
-            <div data-details-dialog-content>
-              <%= render "character_sheets/sections/option_deck_sheet",
-                         character: character, field: field, option: option, all_fields: all_fields %>
+      <% option_deck_rows(FieldTypes.of(field).sheet_list_choices(field, character.sheet)).each do |row| %>
+        <div class="<%= CharacterSheets::OptionDeckHelper::DECK_ROW_CLASSES %>">
+          <% row.each do |label, option| %>
+            <% tagline = field.dig("taglines", option) %>
+            <div class="flex min-w-0 flex-col items-center gap-1">
+              <label class="<%= CharacterSheets::OptionDeckHelper::CARD_CLASSES %>">
+                <%= radio_button_tag sheet_field_name(field), option, character.sheet[field["key"]] == option,
+                                     id: nil, class: "sr-only",
+                                     data: { action: "option-cards#pick", field_key: field["key"] } %>
+                <%= render "character_sheets/sections/deck_card_frame" %>
+                <span class="<%= CharacterSheets::OptionDeckHelper::EMBLEM_CLASSES %>"><%= option_deck_icon(field, option) %></span>
+                <span class="<%= CharacterSheets::OptionDeckHelper::NAME_CLASSES %>"><%= label %></span>
+                <% if tagline %>
+                  <span class="<%= CharacterSheets::OptionDeckHelper::TAGLINE_CLASSES %>"><%= tagline %></span>
+                <% end %>
+              </label>
+              <button type="button" class="<%= CharacterSheets::OptionDeckHelper::SEE_CLASSES %>" aria-haspopup="dialog"
+                      data-details-dialog-target="opener" data-action="details-dialog#open"
+                      data-details-dialog-name-param="<%= label %>" data-details-dialog-summary-param="<%= tagline %>">
+                <%= t("character_sheets.option_deck.see_sheet") %><span class="sr-only"> : <%= label %></span>
+              </button>
+              <details class="w-full scripted:hidden" data-details-dialog-target="fold">
+                <summary class="cursor-pointer text-center text-xs font-semibold text-link"><%= t("character_sheets.option_deck.see_sheet") %></summary>
+                <div data-details-dialog-content>
+                  <%= render "character_sheets/sections/option_deck_sheet",
+                             character: character, field: field, option: option, all_fields: all_fields %>
+                </div>
+              </details>
             </div>
-          </details>
+          <% end %>
         </div>
       <% end %>
     </div>

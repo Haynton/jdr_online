@@ -1,15 +1,17 @@
-# A list with icons drawn as tall cards of a deck (cards: "tall", the class; character_sheets/sections/_option_deck,
+# A list with icons drawn as tall cards of a deck (cards: "tall": the class, the background, the species;
+# character_sheets/sections/_option_deck,
 # decision of 28 November, prototype « Art déco 4 »): the cards, their rune, name and tagline, « Voir la fiche » under
 # each, and what the window shows of the option
 module CharacterSheets
   module OptionDeckHelper
-    # The cards: six by line on a wide screen, four, then three on a phone; the height of a card follows the height of
-    # the screen (two lines of cards, the title, the band of the hero and the bar of the buttons hold in it down to
-    # 1280 × 720), its width follows its height
-    DECK_CLASSES = %w[
-      grid grid-cols-[repeat(3,auto)] justify-center gap-3 sm:grid-cols-[repeat(4,auto)] sm:gap-x-5
-      lg:grid-cols-[repeat(6,auto)] lg:gap-x-7
-    ].join(" ").freeze
+    # The cards in rows of the same length, centred, six at most (decision of 28 November: 12 classes in two rows of
+    # six, 9 species in five and four, 4 backgrounds in one row; a grid of six columns left 9 species as six and three,
+    # on the left); a row wraps on a narrow screen. The height of a card follows the height of the screen (two rows of
+    # cards, the title, the band of the hero and the bar of the buttons hold in it down to 1280 × 720), its width its
+    # height
+    MAX_CARDS_PER_ROW = 6
+    DECK_CLASSES = "flex flex-col items-center gap-3".freeze
+    DECK_ROW_CLASSES = "flex flex-wrap justify-center gap-3 sm:gap-x-5 lg:gap-x-7".freeze
     CARD_CLASSES = %w[
       group/deck relative block aspect-[2/3] h-[clamp(8rem,calc((100dvh-30rem)/2),15.5rem)] cursor-pointer
       [container-type:size] rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-4
@@ -56,6 +58,14 @@ module CharacterSheets
         type.flow_group(field) == :boxes && type.stored?
       end
       [lists, numbers, rest]
+    end
+
+    # The options in rows as even as can be: 12 in [6, 6], 9 in [5, 4], 4 in [4]
+    def option_deck_rows(choices)
+      return [] if choices.empty?
+
+      rows = (choices.size.to_f / MAX_CARDS_PER_ROW).ceil
+      choices.each_slice((choices.size.to_f / rows).ceil).to_a
     end
 
     def option_deck_icon(field, option)
