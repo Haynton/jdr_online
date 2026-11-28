@@ -1564,6 +1564,10 @@ en:
       display:
         chat_shown: "Show the chat"
         chat_shown_hint: "Off, the chat of the game leaves the room. Kept on this device."
+        dice_animation: "Dice animation"
+        dice_animation_hint: "Off, no die rolls in the middle of the room when you roll: the result stays in the panel and the chat. Kept on this device."
+        dice_sound: "Dice sound"
+        dice_sound_hint: "The sound of a die falling on the table when you roll, heard by you alone. Without the animation, no sound either. Kept on this device."
         toolbar_hover: "Unfold the bar on hover"
         toolbar_hover_hint: "The bar of tools shows the name of each tool when the mouse passes over it. Off, only with the keyboard. Kept on this device."
       participants:
@@ -1573,8 +1577,6 @@ en:
       video:
         call: "Camera, microphone and sound"
         description: "Camera, microphone and sound of the video call of the game."
-        dice_sound: "Dice sound"
-        dice_sound_hint: "A rattle of dice when you roll, heard by you alone. Kept on this device."
         shown: "Show the cameras"
         shown_hint: "The cameras of the table, at the top right. Kept on this device."
         size: "Size of the cameras"

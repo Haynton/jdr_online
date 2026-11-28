@@ -71,6 +71,18 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert(broadcasts.none? { |broadcast| broadcast["target"] == "dice-roll-stage" })
   end
 
+  test "each player may turn the dice animation off, or only their sound, in the display of the settings" do
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-settings-section-display" do
+      assert_select "[data-controller=dice-animation-setting] #game-room-dice-animation-label", "Animation des dés"
+      assert_select "[data-controller=dice-sound-setting] #game-room-dice-sound-label", "Son des dés"
+    end
+    assert_select "#game-room-settings-section-video #game-room-dice-sound-label", count: 0
+  end
+
   test "advantage keeps one die: the other one dims, and a natural 20 lights up" do
     @game_table.sheet_template.character_fields["dice_rolls"] = { "modes" => [ADVANTAGE] }
     @game_table.sheet_template.save!

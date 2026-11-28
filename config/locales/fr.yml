@@ -1535,6 +1535,10 @@ fr:
       display:
         chat_shown: "Afficher le chat"
         chat_shown_hint: "Éteint, le chat de la partie disparaît de la salle. Gardé sur cet appareil."
+        dice_animation: "Animation des dés"
+        dice_animation_hint: "Éteinte, plus de dé qui roule au milieu de la salle quand vous lancez : le résultat reste dans le panneau et le chat. Gardé sur cet appareil."
+        dice_sound: "Son des dés"
+        dice_sound_hint: "Le bruit d'un dé qui tombe sur la table quand vous lancez, entendu par vous seul. Sans l'animation, pas de son non plus. Gardé sur cet appareil."
         toolbar_hover: "Déplier la barre au survol"
         toolbar_hover_hint: "La barre d'outils montre le nom de chaque outil quand la souris passe dessus. Éteint, seulement au clavier. Gardé sur cet appareil."
       participants:
@@ -1544,8 +1548,6 @@ fr:
       video:
         call: "Caméra, micro et son"
         description: "Caméra, micro et son de la visio de la partie."
-        dice_sound: "Son des dés"
-        dice_sound_hint: "Un bruit de dés quand vous lancez, entendu par vous seul. Gardé sur cet appareil."
         shown: "Afficher les caméras"
         shown_hint: "Les caméras de la table, en haut à droite. Gardé sur cet appareil."
         size: "Taille des caméras"
