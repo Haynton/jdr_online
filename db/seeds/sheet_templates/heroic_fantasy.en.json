@@ -413,7 +413,7 @@
   },
   "item_fields": {
     "fields": [
-      {"key": "category", "filter": true, "label": "Category", "section": "General", "listed": true, "type": "choice", "options": ["Weapon", "Armor", "Shield", "Ammunition", "Tool", "Musical instrument", "Gaming set", "Spellcasting focus", "Holy symbol", "Equipment pack", "Gear", "Mount", "Tack", "Vehicle", "Food and drink", "Poison", "Potion", "Treasure", "Wondrous item", "Ring", "Wand", "Staff", "Rod", "Scroll"]},
+      {"key": "category", "filter": true, "label": "Category", "section": "General", "listed": true, "type": "choice", "options": ["Weapon", "Armor", "Shield", "Ammunition", "Tool", "Musical instrument", "Gaming set", "Spellcasting focus", "Holy symbol", "Equipment pack", "Gear", "Mount", "Tack", "Vehicle", "Food and drink", "Poison", "Potion", "Treasure", "Trinket", "Wondrous item", "Ring", "Wand", "Staff", "Rod", "Scroll"]},
       {"key": "damage", "label": "Damage", "section": "Weapon", "shown_with": {"field": "category", "values": ["Weapon"]}, "type": "text"},
       {"key": "weapon_properties", "label": "Properties", "section": "Weapon", "shown_with": {"field": "category", "values": ["Weapon"]}, "type": "text"},
       {"key": "armor_class", "label": "Armor class", "section": "Protection", "shown_with": {"field": "category", "values": ["Armor", "Shield"]}, "type": "text"},

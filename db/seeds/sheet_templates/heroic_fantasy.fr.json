@@ -413,7 +413,7 @@
   },
   "item_fields": {
     "fields": [
-      {"key": "category", "filter": true, "label": "Catégorie", "section": "Général", "listed": true, "type": "choice", "options": ["Arme", "Armure", "Bouclier", "Munitions", "Outil", "Instrument de musique", "Jeu", "Focaliseur", "Symbole sacré", "Sac d'équipement", "Équipement", "Monture", "Harnachement", "Véhicule", "Nourriture et boisson", "Poison", "Potion", "Trésor", "Objet merveilleux", "Anneau", "Baguette", "Bâton", "Sceptre", "Parchemin"]},
+      {"key": "category", "filter": true, "label": "Catégorie", "section": "Général", "listed": true, "type": "choice", "options": ["Arme", "Armure", "Bouclier", "Munitions", "Outil", "Instrument de musique", "Jeu", "Focaliseur", "Symbole sacré", "Sac d'équipement", "Équipement", "Monture", "Harnachement", "Véhicule", "Nourriture et boisson", "Poison", "Potion", "Trésor", "Bibelot", "Objet merveilleux", "Anneau", "Baguette", "Bâton", "Sceptre", "Parchemin"]},
       {"key": "damage", "label": "Dégâts", "section": "Arme", "shown_with": {"field": "category", "values": ["Arme"]}, "type": "text"},
       {"key": "weapon_properties", "label": "Propriétés", "section": "Arme", "shown_with": {"field": "category", "values": ["Arme"]}, "type": "text"},
       {"key": "armor_class", "label": "Classe d'armure", "section": "Protection", "shown_with": {"field": "category", "values": ["Armure", "Bouclier"]}, "type": "text"},
