@@ -7,7 +7,7 @@
 <% drawing_id = die_drawing_id %>
 <% outline = die_outline_path(shape[:outline]) %>
 <div class="<%= size_class %> <%= DiceRollCardsHelper::THROWN_AWAY_DIE_CLASSES unless die[:kept] %> origin-bottom motion-safe:animate-dice-drop"
-     style="<%= die_motion_style(index) %>">
+     style="<%= die_motion_style(index) %>" data-dice-roll-animation-target="die" data-delay="<%= die_delay(index) %>">
   <div class="size-full motion-safe:animate-dice-tilt" style="<%= die_delay_style(index) %>">
     <svg viewBox="0 0 100 100" class="size-full overflow-visible motion-safe:animate-dice-spin" style="<%= die_delay_style(index) %>">
       <defs>
@@ -29,9 +29,14 @@
         <polyline points="<%= die_facet_points(facet, shape[:outline]) %>" stroke-width="1" stroke-linejoin="round" class="fill-none stroke-brass/25"></polyline>
       <% end %>
       <path d="<%= outline %>" stroke-width="3" stroke-linejoin="round" class="fill-none stroke-brass transition-[stroke] duration-300 <%= die_stroke_classes(critical, die[:kept]) %>"></path>
-      <text x="50" y="<%= shape[:number_y] %>" text-anchor="middle" dominant-baseline="central"
-            class="fill-ink text-[28px] font-extrabold tabular-nums"
-            data-dice-roll-animation-target="face" data-final="<%= die[:value] %>"><%= die[:value] %></text>
+      <%# The number engraved: a light edge below and to the right, a dark edge above and to the left (the light comes
+          from the top left), then the number itself; the three change together %>
+      <g class="origin-center [transform-box:fill-box]" data-dice-roll-animation-target="face" data-final="<%= die[:value] %>">
+        <% DieShapesHelper::ENGRAVING.each do |engraving| %>
+          <text x="<%= 50 + engraving[:shift] %>" y="<%= shape[:number_y] + engraving[:shift] %>" text-anchor="middle"
+                dominant-baseline="central" class="<%= engraving[:classes] %> text-[28px] font-extrabold tabular-nums"><%= die[:value] %></text>
+        <% end %>
+      </g>
     </svg>
   </div>
 </div>

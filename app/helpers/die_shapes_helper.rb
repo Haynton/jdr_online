@@ -29,6 +29,13 @@ module DieShapesHelper
   }.freeze
   # How far from each corner the outline starts to round it, in the box of 100
   CORNER_ROUNDING = 9
+  # The number engraved in the die, drawn three times: a light edge below and to the right, a dark edge above and to
+  # the left, then the number itself (in the box of 100, shift: how far from the number)
+  ENGRAVING = [
+    { shift: 0.9, classes: "fill-surface" },
+    { shift: -0.7, classes: "fill-brass/35" },
+    { shift: 0, classes: "fill-ink" }
+  ].freeze
   # A face turned away from the light, over the die: the gold of the dice, a little, then more
   FACE_SHADE_CLASSES = { 1 => "fill-brass/10", 2 => "fill-brass/20" }.freeze
 
