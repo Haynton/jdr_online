@@ -279,6 +279,15 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :invalid_class_slots_label
   end
 
+  test "the multiclass table gives a list of whole numbers for each of the 20 levels" do
+    template = build_template
+    template.character_fields["spell_slots"]["multiclass_table"] = Array.new(20) { [2] }
+    assert_predicate template, :valid?
+
+    template.character_fields["spell_slots"]["multiclass_table"] = [[2]]
+    assert_error template, :invalid_multiclass_slot_table
+  end
+
   test "a template without spell slots needs no slot table" do
     template = build_template(spell_slots: nil) { |fields| class_effects(fields)["spellcasting"].delete("slots") }
 
@@ -385,6 +394,11 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :wrong_effect_target
     template = build_template { |fields| fields.first["effects"]["Guerrier"]["multiclass"] = { "requires" => { "minimum" => 13 } } }
     assert_error template, :unknown_effect_value
+    requires = { "abilities" => ["strength"], "minimum" => 13 }
+    template = build_template { |fields| fields.first["effects"]["Guerrier"]["multiclass"] = { "requires" => requires, "caster_level_divisor" => 0 } }
+    assert_error template, :unknown_effect_value
+    template = build_template { |fields| fields.first["effects"]["Guerrier"]["multiclass"] = { "requires" => requires, "caster_level_divisor" => 2 } }
+    assert_predicate template, :valid?
   end
 
   test "a sentient item declares its abilities and the tables of its traits" do
