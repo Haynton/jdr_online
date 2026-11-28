@@ -37,11 +37,24 @@ module CharacterSheets
       h-9 w-72 max-w-full cursor-pointer appearance-none truncate rounded-full border border-brass/40 bg-surface py-1
       pr-9 pl-4 text-sm font-semibold text-ink hover:border-brass/80 focus:outline-none focus-visible:outline-2
       focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-invalid:border-error-ink
+      aria-invalid:bg-error-bg
     ].join(" ").freeze
 
-    # The fields under the deck: the lists on their ornate line, the others as on any page
+    # A number on the ornate line (the level the players choose, decision of 28 November: in a box of its own under the
+    # line it went past the screen), the pill of the list with its "−" and "+"
+    FOLLOWING_NUMBER_CLASSES = %w[
+      inline-flex h-9 items-center rounded-full border border-brass/40 bg-surface px-1 has-aria-invalid:border-error-ink
+      has-aria-invalid:bg-error-bg [&_input]:h-8 [&_input]:w-10 [&_input]:border-0 [&_input]:bg-transparent
+    ].join(" ").freeze
+
+    # The fields under the deck: [lists, numbers] on their ornate line, the others as on any page
     def option_deck_following(fields)
-      fields.partition { |field| FieldTypes.of(field).list_choices(field) }
+      lists, others = fields.partition { |field| FieldTypes.of(field).list_choices(field) }
+      numbers, rest = others.partition do |field|
+        type = FieldTypes.of(field)
+        type.flow_group(field) == :boxes && type.stored?
+      end
+      [lists, numbers, rest]
     end
 
     def option_deck_icon(field, option)

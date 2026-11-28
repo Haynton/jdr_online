@@ -1,24 +1,20 @@
-<%# A list that depends on the deck (the subclass of the class picked, from level 3), under the cards
-    (character_sheets/sections/_option_deck): a line between two gold rules, its name in small gold capitals, its list
-    as a quiet pill of one width with its chevron. Hidden while the sheet does not ask it, followed on the page by
-    dependent_choice_controller.js (CharacterSheets::DependentChoicesHelper) %>
+<%# A list that depends on the deck (the subclass of the class picked, from level 3), on the ornate line under the cards
+    (character_sheets/sections/_option_deck): its name in small gold capitals, its list as a quiet pill of one width
+    with its chevron. Hidden while the sheet does not ask it, followed on the page by dependent_choice_controller.js
+    (CharacterSheets::DependentChoicesHelper) %>
 <% error = sheet_field_error(character, field) %>
-<%= tag.div class: "flex w-full max-w-xl flex-col items-center gap-1", hidden: !sheet_field_asked?(character, field),
+<%= tag.div class: "flex min-w-0 items-center gap-3", hidden: !sheet_field_asked?(character, field),
             data: sheet_dependent_choice_data(character, field) do %>
-  <div class="flex w-full items-center gap-4">
-    <span class="h-px flex-1 bg-brass/40" aria-hidden="true"></span>
-    <label for="<%= sheet_field_id(field) %>" class="shrink-0 text-[11px] font-bold tracking-widest text-brass uppercase"><%= field["label"] %></label>
-    <span class="relative inline-flex min-w-0 shrink items-center">
-      <%= select_tag sheet_field_name(field),
-                     options_for_select(FieldTypes.of(field).sheet_list_choices(field, character.sheet),
-                                        sheet_field_value(character, field)),
-                     sheet_control_options(character, field).merge(class: CharacterSheets::OptionDeckHelper::FOLLOWING_SELECT_CLASSES,
-                                                                   include_blank: t("character_sheets.option_deck.choose"),
-                                                                   data: sheet_choice_effects_data(field)) %>
-      <%= render "shared/icons/chevron_down", css_class: "pointer-events-none absolute right-3.5 size-4 text-brass" %>
-    </span>
-    <span class="h-px flex-1 bg-brass/40" aria-hidden="true"></span>
-  </div>
+  <label for="<%= sheet_field_id(field) %>" class="shrink-0 text-[11px] font-bold tracking-widest text-brass uppercase"><%= field["label"] %></label>
+  <span class="relative inline-flex min-w-0 shrink items-center">
+    <%= select_tag sheet_field_name(field),
+                   options_for_select(FieldTypes.of(field).sheet_list_choices(field, character.sheet),
+                                      sheet_field_value(character, field)),
+                   sheet_control_options(character, field).merge(class: CharacterSheets::OptionDeckHelper::FOLLOWING_SELECT_CLASSES,
+                                                                 include_blank: t("character_sheets.option_deck.choose"),
+                                                                 data: sheet_choice_effects_data(field)) %>
+    <%= render "shared/icons/chevron_down", css_class: "pointer-events-none absolute right-3.5 size-4 text-brass" %>
+  </span>
   <% if error %>
     <p id="<%= sheet_field_id(field) %>_error" class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>
   <% end %>

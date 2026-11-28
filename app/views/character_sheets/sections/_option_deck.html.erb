@@ -44,11 +44,23 @@
       <p class="mt-2 text-center text-sm text-error-ink" role="alert"><%= error %></p>
     <% end %>
   </fieldset>
-  <%# The lists that depend on it (the subclass) on a line of their own between two rules, their name in gold capitals
-      and their list as a word with its chevron (decision: a field of a form under the deck stood apart from it) %>
-  <% following_lists, other_fields = option_deck_following(following_fields) %>
-  <% following_lists.each do |following| %>
-    <%= render "character_sheets/sections/option_deck_following", character: character, field: following %>
+  <%# The lists that depend on it (the subclass) and the numbers (the level the players choose) on one line between two
+      rules, their name in gold capitals, their control as a pill (decision: a field of a form under the deck stood
+      apart from it, and a second line went past the screen) %>
+  <% following_lists, following_numbers, other_fields = option_deck_following(following_fields) %>
+  <% if following_lists.any? || following_numbers.any? %>
+    <div class="flex w-full max-w-3xl items-center gap-4">
+      <span class="h-px flex-1 bg-brass/40" aria-hidden="true"></span>
+      <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        <% following_lists.each do |following| %>
+          <%= render "character_sheets/sections/option_deck_following", character: character, field: following %>
+        <% end %>
+        <% following_numbers.each do |number| %>
+          <%= render "character_sheets/sections/option_deck_number", character: character, field: number %>
+        <% end %>
+      </div>
+      <span class="h-px flex-1 bg-brass/40" aria-hidden="true"></span>
+    </div>
   <% end %>
   <% if other_fields.any? %>
     <div class="w-full max-w-sm">
