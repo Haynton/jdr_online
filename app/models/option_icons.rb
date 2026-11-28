@@ -6,17 +6,13 @@
 module OptionIcons
   PARTIALS = {
     "axe" => "shared/icons/axe", "book_open" => "shared/icons/book_open", "castle" => "shared/icons/castle",
-    "church" => "shared/icons/church", "cog" => "shared/icons/cog", "crown" => "shared/icons/crown",
-    "dices" => "shared/icons/dices", "eye" => "shared/icons/eye", "flame" => "shared/icons/flame",
-    "footprints" => "shared/icons/footprints", "ghost" => "shared/icons/ghost", "hand" => "shared/icons/hand",
+    "crown" => "shared/icons/crown", "dices" => "shared/icons/dices", "eye" => "shared/icons/eye",
+    "flame" => "shared/icons/flame", "ghost" => "shared/icons/ghost", "hand" => "shared/icons/hand",
     "leaf" => "shared/icons/leaf", "moon" => "shared/icons/moon", "moon_star" => "shared/icons/moon_star",
-    "mountain" => "shared/icons/mountain", "pickaxe" => "shared/icons/pickaxe",
-    "scroll_text" => "shared/icons/scroll_text", "shield" => "shared/icons/shield", "skull" => "shared/icons/skull",
-    "sparkles" => "shared/icons/sparkles", "sun" => "shared/icons/sun", "swords" => "shared/icons/swords",
-    "target" => "shared/icons/target",
-    "trending_up" => "shared/icons/trending_up",
-    "user_round" => "shared/icons/user_round", "venetian_mask" => "shared/icons/venetian_mask",
-    "wand_sparkles" => "shared/icons/wand_sparkles", "wind" => "shared/icons/wind",
+    "pickaxe" => "shared/icons/pickaxe", "scroll_text" => "shared/icons/scroll_text", "shield" => "shared/icons/shield",
+    "skull" => "shared/icons/skull", "sparkles" => "shared/icons/sparkles", "sun" => "shared/icons/sun",
+    "swords" => "shared/icons/swords", "target" => "shared/icons/target", "trending_up" => "shared/icons/trending_up",
+    "venetian_mask" => "shared/icons/venetian_mask", "wand_sparkles" => "shared/icons/wand_sparkles",
     # The runes of the classes, drawn for us (decision of 28 November, the class cards in Art Deco): lines of one width
     "rune_barbarian" => "character_sheets/runes/barbarian", "rune_bard" => "character_sheets/runes/bard",
     "rune_cleric" => "character_sheets/runes/cleric", "rune_druid" => "character_sheets/runes/druid",
