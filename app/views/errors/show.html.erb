@@ -3,7 +3,7 @@
 <% content_for :title, t(".#{@page}.title") %>
 <div class="flex flex-col items-center text-center">
   <div aria-hidden="true">
-    <%= render "shared/dice_roll_card", roll: ErrorsController::FUMBLE, stays: true, shows_total: false,
+    <%= render "shared/dice_roll_card", roll: ErrorsController::FUMBLE, stays: true, shows_total: false, sound: false,
                                            critical_label: t(".fumble") %>
   </div>
 

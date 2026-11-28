@@ -31,6 +31,8 @@ module DiceRollCardsHelper
   ].freeze
   # How long the dice take to stop, before the latest one starts (the same in dice_roll_animation_controller.js)
   ROLL_DURATION = 1100
+  # A real die thrown on a table, recorded by Anthony (dice_sound.js)
+  SOUND = "die_thrown_on_table.m4a"
   # The border of the card follows
   CRITICAL_CARD_CLASSES = {
     success: "data-settled:border-brass",
@@ -94,10 +96,11 @@ module DiceRollCardsHelper
     { CRITICAL_SIDES => :success, 1 => :failure }[kept.first]
   end
 
-  # stays: the card stays on the page once the dice stop, instead of fading away
-  def roll_animation_data(roll, stays:)
+  # stays: the card stays on the page once the dice stop, instead of fading away; sound: the dice sound as they land
+  def roll_animation_data(roll, stays:, sound:)
     { controller: "dice-roll-animation", dice_roll_animation_sides_value: roll["sides"],
-      dice_roll_animation_stays_value: stays, dice_roll_animation_settle_after_value: roll_settle_after(roll) }
+      dice_roll_animation_stays_value: stays, dice_roll_animation_sound_url_value: (asset_path(SOUND) if sound),
+      dice_roll_animation_settle_after_value: roll_settle_after(roll) }
   end
 
   # The die at this place in the card falls in its own way, through CSS variables the keyframes read, and starts
@@ -111,7 +114,12 @@ module DiceRollCardsHelper
   # On each of the three boxes of a die: a delay inside the shared animation (@theme) would be worked out once for
   # the whole page, not for each die
   def die_delay_style(index)
-    "animation-delay: #{DIE_MOTIONS[index % DIE_MOTIONS.size][:delay]}ms"
+    "animation-delay: #{die_delay(index)}ms"
+  end
+
+  # How much later the die at this place starts, in milliseconds (and knocks: dice_roll_animation_controller.js)
+  def die_delay(index)
+    DIE_MOTIONS[index % DIE_MOTIONS.size][:delay]
   end
 
   def die_fill_classes(critical, kept)
@@ -126,6 +134,6 @@ module DiceRollCardsHelper
 
   # The dice stop once the latest one has rolled
   def roll_settle_after(roll)
-    ROLL_DURATION + rolled_dice_shown(roll).each_index.map { |index| DIE_MOTIONS[index % DIE_MOTIONS.size][:delay] }.max
+    ROLL_DURATION + rolled_dice_shown(roll).each_index.map { |index| die_delay(index) }.max
   end
 end
