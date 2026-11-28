@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The weapon masteries grouped by property, the groups shared between three columns of about the same height
+# The weapon masteries grouped by property, one line each in the order of the properties
 module CharacterSheets
   class WeaponMasteryChoicesHelperTest < ActionView::TestCase
     include CharacterSheets::WeaponMasteryChoicesHelper
@@ -13,17 +13,12 @@ module CharacterSheets
       assert_equal [["Coup", "Court.", kinds]], weapon_kinds_by_mastery(kinds)
     end
 
-    test "a long group gets a column of its own, the short ones share the others in their order" do
-      long_rule = "Une longue règle. " * 20
-      kinds = [Kind.new(key: "a", label: "Arcs", mastery: "Alpha", rule: "Court."),
-               Kind.new(key: "b", label: "Bâtons", mastery: "Bravo", rule: long_rule),
-               Kind.new(key: "c", label: "Cimeterres", mastery: "Charlie", rule: "Court."),
-               Kind.new(key: "d", label: "Dagues", mastery: "Delta", rule: "Court.")]
-      properties = weapon_kinds_by_mastery(kinds).map(&:first)
+    test "the properties come in their order, without accents" do
+      kinds = [Kind.new(key: "b", label: "Bâtons", mastery: "Sape", rule: "Court."),
+               Kind.new(key: "a", label: "Arcs", mastery: "Écorchure", rule: "Court."),
+               Kind.new(key: "c", label: "Cimeterres", mastery: "Coup double", rule: "Court.")]
 
-      assert_equal "Bravo", properties.first
-      assert_equal %w[Alpha Charlie Delta], properties.drop(1).sort
-      assert_equal kinds.size, properties.size
+      assert_equal ["Coup double", "Écorchure", "Sape"], weapon_kinds_by_mastery(kinds).map(&:first)
     end
   end
 end

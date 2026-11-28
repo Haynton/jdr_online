@@ -1,9 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A group of class choices (game_tables/character_steps/_class_choices): the option hovered, focused or just picked is
-// read under the tiles (all are in the page, one shown: the box keeps its height), and the count of the options
-// picked follows the boxes, in red beyond what the level allows. The server checks it again
-// (CharacterClassChoicesValidator)
+// Choices read under their tiles (the class choices, the fighting style and the weapon masteries): the option hovered,
+// focused or just picked is read in the box under them (all are in the page, one shown: the box keeps its height),
+// and, when the group counts what it picks, its count follows the boxes, in red beyond what is allowed. The server
+// checks it again
 export default class extends Controller {
   static targets = ["count", "reading"]
   static values = { allowed: Number }
@@ -15,8 +15,9 @@ export default class extends Controller {
   }
 
   picked({ target: box }) {
-    const tile = box.closest("label")
+    const tile = box.closest("[data-option]")
     if (tile) this.read({ currentTarget: tile })
+    if (!this.hasCountTarget) return
 
     const pickedCount = this.element.querySelectorAll("input:checked").length
     this.countTarget.querySelector("[data-picked]").textContent = pickedCount

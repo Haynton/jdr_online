@@ -1843,12 +1843,11 @@ fr:
           one: "Sort de niveau 1 (1)"
           other: "Sorts de niveau 1 (%{count})"
       weapon_mastery_choices:
-        masteries_count:
-          one: "Choisissez %{count} sorte d'arme · %{chosen} sur %{count}"
-          other: "Choisissez %{count} sortes d'armes · %{chosen} sur %{count}"
+        mastery_note: "Propriété de maîtrise"
         masteries: "Maîtrises d'armes"
+        masteries_hint: "Une ligne par propriété : cochez %{count} sortes d'armes, chacune donne la sienne à vos attaques. Survolez une ligne pour lire sa règle."
+        masteries_picked: "%{chosen} sur %{count}"
         style: "Style de combat"
-        style_hint: "Choisissez un style : il s'applique à toutes vos attaques ou à votre défense."
       band_label: "Étapes de votre personnage"
       level_feats:
         feat_legend: "Don du niveau %{level}"

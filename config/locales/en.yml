@@ -1872,12 +1872,11 @@ en:
           one: "Level 1 spell (1)"
           other: "Level 1 spells (%{count})"
       weapon_mastery_choices:
-        masteries_count:
-          one: "Pick %{count} kind of weapon · %{chosen} of %{count}"
-          other: "Pick %{count} kinds of weapons · %{chosen} of %{count}"
+        mastery_note: "Mastery property"
         masteries: "Weapon masteries"
+        masteries_hint: "One line per property: tick %{count} kinds of weapons, each gives its own to your attacks. Hover over a line to read its rule."
+        masteries_picked: "%{chosen} of %{count}"
         style: "Fighting style"
-        style_hint: "Pick a style: it applies to all your attacks or to your defense."
       band_label: "Steps of your character"
       level_feats:
         feat_legend: "Feat of level %{level}"

@@ -22,11 +22,11 @@ class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
     get game_table_character_step_path(@game_table, "class_choices")
 
     assert_select "legend", text: /Invocations occultes/
-    assert_select "legend [data-class-choice-group-target=count]", text: /0 sur 3/
+    assert_select "legend [data-choice-reading-target=count]", text: /0 sur 3/
     assert_select "input[type=checkbox][name='character[class_choices][eldritch_invocations][]'][value=?]", "devils-sight"
     assert_select "input[value=?]", "thirsting-blade", count: 0
-    assert_select "[data-class-choice-group-target=reading][data-shown=true]", count: 1
-    assert_select "[data-class-choice-group-target=reading][data-option=devils-sight] h3", text: /Vision du diable/
+    assert_select "[data-choice-reading-target=reading][data-shown=true]", count: 1
+    assert_select "[data-choice-reading-target=reading][data-option=devils-sight]", text: /Vision du diable/
 
     get game_table_character_step_path(@game_table, "skills")
     assert_select "input[name^='character[class_choices]']", count: 0

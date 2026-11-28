@@ -12,7 +12,7 @@ module CharacterSheets
     }.freeze
     # The option read, under the tiles, of their width (contain: its long text does not widen the group, the tiles
     # give it its width)
-    READING_CLASSES = "grid w-full rounded-xl border border-line bg-surface px-5 py-4 [contain:inline-size]".freeze
+    READING_CLASSES = "grid w-full rounded-xl border border-line bg-surface px-5 py-3.5 [contain:inline-size]".freeze
     # A tile: a border, the toned gold once picked, as the cards of the creation
     TILE_CLASSES = %w[
       group/tile flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3

@@ -32,48 +32,55 @@ module CharacterSheets
       has-disabled:opacity-45 has-disabled:hover:border-line has-disabled:hover:bg-transparent
     ].join(" ").freeze
 
-    # The measures of balanced_mastery_groups, in characters and pixels of a column of 360 px
-    MASTERY_COLUMNS = 3
-    TITLE_HEIGHT = 20
-    RULE_CHARACTERS_PER_LINE = 58
-    RULE_LINE_HEIGHT = 17
-    CHIP_CHARACTERS = 6
-    CHIP_CHARACTERS_PER_LINE = 42
-    CHIP_LINE_HEIGHT = 38
+    # A kind of weapon on the line of its property: lower and smaller, eight of them hold on one line
+    MASTERY_CHIP_CLASSES = CHIP_CLASSES.sub("h-8 ", "h-7 ").sub("text-sm ", "text-[13px] ").freeze
+
+    # The styles on one line from a wide screen, no more columns than styles (decision: four styles in five columns
+    # stood off the middle)
+    STYLE_COLUMNS = {
+      1 => "lg:grid-cols-[13.5rem]", 2 => "lg:grid-cols-[repeat(2,13.5rem)]", 3 => "lg:grid-cols-[repeat(3,13.5rem)]",
+      4 => "lg:grid-cols-[repeat(4,13.5rem)]", 5 => "lg:grid-cols-[repeat(4,13.5rem)] xl:grid-cols-[repeat(5,13.5rem)]"
+    }.freeze
+
+    def weapon_style_tiles_classes(styles)
+      columns = STYLE_COLUMNS.fetch(styles.size.clamp(1, 5))
+      "clear-left grid grid-cols-1 justify-center gap-1.5 pt-3 sm:grid-cols-2 #{columns}"
+    end
+
+    # The title of a group of the step of the weapons, centered in gold capitals, as the class choices
+    GROUP_TITLE_CLASSES = "float-left w-full text-center text-xs font-bold tracking-widest text-brass uppercase".freeze
+
+    # A property of mastery: its name in gold, then the kinds of weapons that give it (decision of 28 November: one
+    # line each, its rule read in the box under them)
+    MASTERY_LINE_CLASSES = %w[
+      grid grid-cols-1 items-center gap-x-4 gap-y-1 rounded-lg px-2 py-0.5 transition-colors hover:bg-surface
+      sm:grid-cols-[9rem_minmax(0,1fr)]
+    ].join(" ").freeze
 
     def weapon_mastery_card_classes
       CARD_CLASSES
     end
 
     # The kinds of weapons by the property they give, its rule said once (decision: on each card, the eight rules
-    # repeated made a list of thirty cards): [[property, rule, kinds]], in the order of the properties, then laid out
-    # so that the columns of the page come out even (balanced_mastery_groups)
+    # repeated made a list of thirty cards): [[property, rule, kinds]], in the order of the properties
     def weapon_kinds_by_mastery(kinds)
-      groups = kinds.group_by { |kind| [kind.mastery, kind.rule] }
-                    .sort_by { |(mastery, _rule), _kinds| I18n.transliterate(mastery.to_s).downcase }
-                    .map { |(mastery, rule), grouped| [mastery, rule, grouped] }
-      balanced_mastery_groups(groups)
+      kinds.group_by { |kind| [kind.mastery, kind.rule] }
+           .sort_by { |(mastery, _rule), _kinds| I18n.transliterate(mastery.to_s).downcase }
+           .map { |(mastery, rule), grouped| [mastery, rule, grouped] }
     end
 
-    private
+    # What the box under the choices reads when the page opens: the style picked, else the property of the first kind
+    # picked, else the first style, else the first property
+    def weapon_choice_read_key(character, styles, groups)
+      picked_style = styles.find { |style| style.key == character.fighting_style }
+      return "style-#{picked_style.key}" if picked_style
 
-    # The page fills its three columns one after the other (CSS columns): the groups are shared between three piles of
-    # about the same height, the tallest first, each pile kept in the order of the properties, then one pile after the
-    # other (decision: a long rule beside short ones left a column much longer than the others)
-    def balanced_mastery_groups(groups, columns: MASTERY_COLUMNS)
-      piles = Array.new(columns) { [] }
-      groups.sort_by { |group| -mastery_group_height(group) }.each do |group|
-        piles.min_by { |pile| pile.sum { |placed| mastery_group_height(placed) } } << group
-      end
-      piles.flat_map { |pile| pile.sort_by { |group| groups.index(group) } }
-    end
+      picked_keys = character.weapon_masteries.to_a
+      picked_group = groups.index { |_mastery, _rule, kinds| kinds.any? { |kind| picked_keys.include?(kind.key) } }
+      return "mastery-#{picked_group}" if picked_group
+      return "style-#{styles.first.key}" if styles.any?
 
-    # About the height of a group in a column of 360 px: its title, the lines of its rule, the lines of its weapons
-    def mastery_group_height(group)
-      _mastery, rule, kinds = group
-      rule_lines = (rule.to_s.length / RULE_CHARACTERS_PER_LINE.to_f).ceil
-      weapon_lines = (kinds.sum { |kind| kind.label.length + CHIP_CHARACTERS } / CHIP_CHARACTERS_PER_LINE.to_f).ceil
-      TITLE_HEIGHT + (rule_lines * RULE_LINE_HEIGHT) + (weapon_lines * CHIP_LINE_HEIGHT)
+      "mastery-0"
     end
   end
 end
