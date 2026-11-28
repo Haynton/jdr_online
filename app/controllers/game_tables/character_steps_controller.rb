@@ -29,7 +29,7 @@ module GameTables
 
       @character.choose_ability_method(step_params[:ability_method])
       @character.fill_step(@step, sheet_values: step_params[:sheet], name: step_params[:name], **behavior_choices)
-      @character.checks_skill_count = params[:go_to].blank?
+      @character.going_on = params[:go_to].blank?
       next_step = @character.creation_steps.after(@step)
       @character.reach_creation_step(next_step.key) if params[:go_to].blank?
       return render_step_again unless @character.save

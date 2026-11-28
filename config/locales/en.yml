@@ -178,6 +178,8 @@ en:
         too_few_skills:
           one: "%{count} skill still to pick"
           other: "%{count} skills still to pick"
+        equipment_not_chosen: "to choose: the items or the gold"
+        equipment_pick_missing: "an item of your choice is still to pick"
         too_many_skills:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
@@ -246,6 +248,7 @@ en:
                 other: "“%{group}”: %{count} at most"
             starting_magic_items:
               not_picked: "need the item of rarity “%{rarity}”"
+              enchanted_too_often: "put more magic on “%{item}” than the starting equipment holds"
             feats:
               cantrips: "include cantrips to review: pick as many as the feat gives, in its list"
               skills:

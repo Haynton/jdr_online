@@ -109,7 +109,23 @@ module CharacterSheets
       end
     end
 
+    # What is still to choose, [field, reason]: an option (the items or the gold) for each list that offers some, and
+    # each item « of your choice » of the option chosen
+    def missing_choices
+      choices.filter_map do |choice|
+        option = choice.chosen_option
+        next [choice.field, :equipment_not_chosen] unless option
+        next [choice.field, :equipment_pick_missing] unless all_picked?(option, choice.picks)
+      end
+    end
+
     private
+
+    def all_picked?(option, picks)
+      option["items"].to_a.each_with_index.all? do |line, position|
+        !line["choose"] || pick_allowed?(option, position, picks[position.to_s])
+      end
+    end
 
     def pick_allowed?(option, position, key)
       line = option["items"].to_a[position.to_i]

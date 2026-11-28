@@ -57,6 +57,38 @@ class CharacterEquipmentTest < ActionDispatch::IntegrationTest
     assert_nil character.sheet["class_equipment"]
   end
 
+  test "going on without the items or the gold picked is refused, with a message under the block" do
+    choose_class("Mage")
+    patch equipment_step_path, params: { character: { sheet: { name: "" } } }
+
+    assert_response :unprocessable_content
+    assert_select "p.text-error-ink", text: /à choisir : les objets ou l'or/
+  end
+
+  test "going on with an item of your choice still to pick is refused, the draft in the background keeps the option" do
+    choose_class("Mage")
+    patch draft_game_table_character_step_path(@game_table, "equipment"),
+          params: { character: { sheet: { class_equipment: { option: "a" } } } }
+    assert_equal "a", character.sheet.dig("class_equipment", "option")
+
+    patch equipment_step_path, params: { character: { sheet: { class_equipment: { option: "a" } } } }
+
+    assert_response :unprocessable_content
+    assert_select "p.text-error-ink", text: /un objet au choix reste à choisir/
+  end
+
+  test "the summary refuses a character whose equipment is no longer chosen" do
+    choose_class("Mage")
+    patch equipment_step_path, params: { character: { sheet: { class_equipment: { option: "b" } } } }
+    character.update_columns(sheet: character.sheet.except("class_equipment"), creation_step: "summary")
+    patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
+    patch game_table_character_step_path(@game_table, "summary")
+
+    assert_response :unprocessable_content
+    assert_select "p", text: /Équipement de la classe à choisir : les objets ou l.or/
+    assert_predicate character, :draft?
+  end
+
   test "the complete character carries its starting equipment and its gold" do
     choose_class("Mage")
     patch equipment_step_path, params: { character: { sheet: { class_equipment: {

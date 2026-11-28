@@ -7,8 +7,6 @@ module CharacterSkillChoices
     # Set by a step that asks the skills (fill_step): only there are they checked, so that a class changed on another
     # step never stops that step
     attr_accessor :checks_skill_choices
-    # Set when the player goes on (Continue on that step, the summary): the skills must then all be picked
-    attr_accessor :checks_skill_count
 
     validates_with CharacterSkillChoicesValidator
     validates_with CharacterExpertiseValidator
@@ -18,11 +16,11 @@ module CharacterSkillChoices
   # on their step, and again when the character is completed (a class changed after that step let other skills through,
   # and the summary did not check them)
   def skill_choices_still_fit?
-    self.checks_skill_choices = self.checks_skill_count = true
+    self.checks_skill_choices = self.going_on = true
     [CharacterSkillChoicesValidator, CharacterExpertiseValidator].each { |validator| validator.new.validate(self) }
     errors.none? { |error| error.attribute.to_s.start_with?("sheet.") }
   ensure
-    self.checks_skill_choices = self.checks_skill_count = false
+    self.checks_skill_choices = self.going_on = false
   end
 
   def skill_choices

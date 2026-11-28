@@ -13,6 +13,7 @@ class Character < ApplicationRecord
   include CharacterSpellbook
   include CharacterHitPoints
   include CharacterHigherLevelEquipment
+  include CharacterStartingEquipment
   include CharacterInPlay
   include PlacedOnMaps
   include CharacterDescription
@@ -61,6 +62,9 @@ class Character < ApplicationRecord
   # The fields that must be filled in the step being saved ("required": the class, the species...),
   # checked by CharacterSheetValidator
   attr_accessor :required_sheet_fields
+  # Set when the player goes on (Continue on a step, the summary), never by a draft saved in the background: only then
+  # is what is still missing refused (skills to pick, equipment to choose), never what the player is picking
+  attr_accessor :going_on
 
   # The fields of its sheet in the template copied into the table: the player sheet, or the sheet of an NPC
   def sheet_fields

@@ -149,6 +149,8 @@ fr:
         too_few_skills:
           one: "il manque %{count} compétence à choisir"
           other: "il manque %{count} compétences à choisir"
+        equipment_not_chosen: "à choisir : les objets ou l'or"
+        equipment_pick_missing: "un objet au choix reste à choisir"
         too_many_skills:
           one: "trop de compétences cochées : %{count} au plus parmi celles proposées"
           other: "trop de compétences cochées : %{count} au plus parmi celles proposées"
@@ -217,6 +219,7 @@ fr:
                 other: "« %{group} » : %{count} au plus"
             starting_magic_items:
               not_picked: "demandent l'objet de rareté « %{rarity} »"
+              enchanted_too_often: "posent plus de magie sur « %{item} » que l'équipement de départ n'en compte"
             feats:
               cantrips: "comptent des sorts mineurs à revoir : choisissez-en autant que le don en donne, dans sa liste"
               skills:
