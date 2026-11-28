@@ -56,6 +56,45 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the big die rolls for who rolled only, and stops on the faces the server rolled" do
+    sign_in @player
+
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) { roll(count: 2, sides: 8, bonus: 3) }
+
+    line = @game_table.chat_messages.last
+    assert_equal [8, line.event_params["dice"], 3], line.event_params.values_at("sides", "kept", "bonus")
+    assert_select "turbo-stream[action=update][target=dice-roll-stage]" do
+      assert_select "template [data-dice-roll-animation-sound-url-value*=die_thrown_on_table]"
+      faces = css_select("template [data-dice-roll-animation-target=face]").map { |face| face["data-final"].to_i }
+      assert_equal line.event_params["dice"], faces
+    end
+    assert(broadcasts.none? { |broadcast| broadcast["target"] == "dice-roll-stage" })
+  end
+
+  test "each player may turn the dice animation off, or only their sound, in the display of the settings" do
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-settings-section-display" do
+      assert_select "[data-controller=dice-animation-setting] #game-room-dice-animation-label", "Animation des dés"
+      assert_select "[data-controller=dice-sound-setting] #game-room-dice-sound-label", "Son des dés"
+    end
+    assert_select "#game-room-settings-section-video #game-room-dice-sound-label", count: 0
+  end
+
+  test "advantage keeps one die: the other one dims, and a natural 20 lights up" do
+    @game_table.sheet_template.character_fields["dice_rolls"] = { "modes" => [ADVANTAGE] }
+    @game_table.sheet_template.save!
+    sign_in @player
+
+    roll(count: 1, sides: 20, bonus: 0, mode: "advantage")
+
+    line = @game_table.chat_messages.last
+    assert_equal 2, line.event_params["dice"].size
+    assert_equal [line.event_params["dice"].max], line.event_params["kept"]
+  end
+
   test "a roll the panel does not offer is refused" do
     sign_in @player
 

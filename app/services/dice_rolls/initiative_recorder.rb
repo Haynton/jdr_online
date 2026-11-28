@@ -36,7 +36,7 @@ module DiceRolls
                                                                 label: @rule["label"], character: character.name,
                                                                 character_id: character.id,
                                                                 notation: notation(result, mode),
-                                                                dice: result.dice, total: result.total)
+                                                                **Animation.params(result))
     end
 
     def rolling_character

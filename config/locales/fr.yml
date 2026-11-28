@@ -5,12 +5,22 @@ fr:
   # The form objects (app/models/player_invitation.rb): ActiveModel, not ActiveRecord
   activemodel:
     attributes:
+      item_sentience:
+        abilities: "Caractéristiques"
+        traits: "Traits"
+        notes: "Notes"
       friend_request:
         username: "Pseudo de votre ami"
       player_invitation:
         username: "Inviter un joueur par son pseudo"
     errors:
       models:
+        item_sentience:
+          attributes:
+            abilities:
+              out_of_range: "doivent toutes aller de %{minimum} à %{maximum}"
+            traits:
+              not_on_table: "« %{trait} » : choisissez une entrée de sa table"
         level_up:
           attributes:
             hit_point_choice:
@@ -305,6 +315,7 @@ fr:
           unknown_encounters_parameter: "Le budget des rencontres : le réglage « %{parameter} » est inconnu"
           duplicate_rule_sheet: "Deux fiches de règles ont la même clé : %{key}"
           invalid_rule_sheet_entries: "La fiche de règles « %{sheet} » : il faut des entrées, chacune avec un titre et un texte de %{count} caractères au plus"
+          invalid_rule_sheet_players: "La fiche de règles « %{sheet} » : « players » vaut true ou false"
           invalid_rule_sheet_key: "La fiche de règles « %{key} » : sa clé doit être en minuscules, chiffres et tirets bas, une lettre d'abord"
           invalid_rule_sheet_label: "La fiche de règles « %{key} » : il faut un libellé de %{count} caractères au plus, sur une ligne"
           invalid_rule_sheets: "Les fiches de règles : il faut une liste de fiches, chacune avec sa clé, son libellé et ses entrées"
@@ -338,6 +349,13 @@ fr:
           invalid_level_table: "%{part} › %{field} › %{option} : la table « %{table} » des sorts doit donner un nombre pour chacun des 20 niveaux"
           invalid_spellbook: "%{part} › %{field} › %{option} : le grimoire doit avoir un libellé, un nombre de sorts au départ et par niveau, et le groupe de sorts qui y prépare"
           invalid_attunement: "le nombre d'objets liés à la fois (attunement) doit être un nombre entier d'au moins 1"
+          invalid_curse_field: "la valeur qui garde la malédiction d'un objet (curse_from) doit être un champ texte des objets : %{key}"
+          invalid_sentient_items: "Les objets conscients : il faut un libellé, une aide courte s'il y en a, les catégories jamais conscientes, des caractéristiques et des traits"
+          invalid_sentient_abilities: "Les caractéristiques d'un objet conscient : il faut leurs clés et leurs dés (nombre, faces, meilleurs gardés)"
+          unknown_sentient_ability: "Les caractéristiques d'un objet conscient citent un champ qui n'est pas une caractéristique de la fiche : %{key}"
+          invalid_sentient_trait: "Le trait « %{trait} » d'un objet conscient : il faut une clé, un libellé, un dé et ses entrées"
+          invalid_sentient_trait_entries: "Le trait « %{trait} » d'un objet conscient : chaque entrée a un libellé et va plus loin sur le dé que la précédente, la dernière jusqu'à sa dernière face"
+          duplicate_sentient_trait: "Deux traits d'un objet conscient ont la même clé : %{key}"
           invalid_grid: "la longueur d'une case (grid) doit être un nombre positif, avec son unité en %{count} caractères au plus"
           invalid_slot_table: "%{part} › %{field} › %{option} : la table « %{table} » des emplacements de sorts doit donner, pour chacun des 20 niveaux, une liste de nombres entiers positifs ou nuls"
           invalid_parameter_value: "%{part} › %{field} : le réglage « %{parameter} » doit être %{expected}"
@@ -467,6 +485,24 @@ fr:
     features:
       group: "%{list} · %{option}"
     summary:
+      item_details:
+        curse: "Malédiction"
+        curse_hidden: "Cachée au joueur"
+        curse_revealed: "Révélée au joueur"
+        curse_lifted: "Levée"
+        sentience_shown: "Montré au joueur"
+        sentience_hidden: "Caché au joueur"
+      item_tools:
+        cursed: "Maudit"
+        reveal: "Révéler"
+        reveal_named: "Révéler la malédiction de %{name}"
+        lift: "Lever la malédiction"
+        lift_named: "Lever la malédiction de %{name}"
+        lift_confirm: "Lever la malédiction de « %{name} » ? Son porteur pourra s'en séparer."
+        make_sentient: "Rendre conscient"
+        make_sentient_named: "Rendre %{name} conscient"
+        change_sentience: "Modifier la conscience"
+        change_sentience_named: "Modifier la conscience de %{name}"
       weapon_attacks:
         title: "Attaques"
       inventory:
@@ -514,6 +550,23 @@ fr:
       minimum_password_length:
         one: "%{count} caractère minimum"
         other: "%{count} caractères minimum"
+  errors:
+    show:
+      bad_request:
+        text: "Votre navigateur a envoyé une demande que nous ne savons pas lire. Repartez de l'accueil et réessayez."
+        title: "Cette demande est illisible"
+      eyebrow: "Erreur %{status}"
+      fumble: "Échec critique"
+      home: "Retour à l'accueil"
+      not_found:
+        text: "Elle n'existe pas, ou plus, ou elle ne vous est pas ouverte. Vérifiez l'adresse, ou repartez de l'accueil."
+        title: "Cette page est introuvable"
+      server_error:
+        text: "Une erreur est survenue de notre côté. Réessayez dans quelques instants."
+        title: "Le serveur a trébuché"
+      unprocessable:
+        text: "La page a peut-être expiré. Rechargez-la, puis réessayez."
+        title: "Cette action n'a pas pu aboutir"
   invitations:
     invalid:
       back: "Retour à l'accueil"
@@ -533,7 +586,7 @@ fr:
   # The legal notice (legal_notices/_content). The attributions stay in English, word for word, as their licenses ask
   legal_notices:
     content:
-      assets_title: "Police et icônes"
+      assets_title: "Police, icônes et sons"
       contact: "Contact :"
       fantasy_attribution: "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
       fantasy_changes: "Modifications : sélection des règles et des entrées, traduction française de l'équipe, distances en mètres et poids en kilos, descriptions courtes réécrites."
@@ -554,6 +607,7 @@ fr:
       publication_director: "Directeur de la publication : l'équipe du projet."
       publisher: "Fumble Quest est un projet de fin de formation, réalisé par une équipe d'élèves du bootcamp Le Wagon."
       publisher_title: "Éditeur du site"
+      sound: "Bruit des dés : un vrai dé lancé sur une table, enregistré par l'équipe de Fumble Quest (création maison)."
     show:
       title: "Mentions légales"
   # Each language is named in its own language, so that a user can always find theirs
@@ -1504,6 +1558,8 @@ fr:
       dice:
         bonus: "Bonus"
         count: "Nombre de dés"
+        critical_failure: "Échec critique"
+        critical_success: "Réussite critique"
         die: "Dé"
         die_name: "d%{sides}"
         hidden: "Jet caché"
@@ -1579,6 +1635,10 @@ fr:
       display:
         chat_shown: "Afficher le chat"
         chat_shown_hint: "Éteint, le chat de la partie disparaît de la salle. Gardé sur cet appareil."
+        dice_animation: "Animation des dés"
+        dice_animation_hint: "Éteinte, plus de dé qui roule au milieu de la salle quand vous lancez : le résultat reste dans le panneau et le chat. Gardé sur cet appareil."
+        dice_sound: "Son des dés"
+        dice_sound_hint: "Le bruit d'un dé qui tombe sur la table quand vous lancez, entendu par vous seul. Sans l'animation, pas de son non plus. Gardé sur cet appareil."
         toolbar_hover: "Déplier la barre au survol"
         toolbar_hover_hint: "La barre d'outils montre le nom de chaque outil quand la souris passe dessus. Éteint, seulement au clavier. Gardé sur cet appareil."
       participants:
@@ -1651,6 +1711,19 @@ fr:
       unfold: "Déplier les caméras"
       you: "Vous"
   game_tables:
+    item_sentiences:
+      edit:
+        subtitle: "%{item}, porté par %{character}"
+      form:
+        abilities: "Caractéristiques"
+        notes: "Notes"
+        notes_hint: "Son nom, ses langues, ce que vise son but (« les morts-vivants »)…"
+        shown: "Montrer au joueur"
+        save: "Enregistrer"
+        roll: "Tirer au hasard"
+        back: "Retour à la fiche"
+        remove: "Retirer la conscience"
+        remove_confirm: "Retirer la conscience de « %{name} » ? Sa personnalité sera effacée."
     item_gifts:
       create:
         given:
@@ -1780,6 +1853,7 @@ fr:
       create:
         not_enough: "Pas assez d'or pour copier ce sort."
     inventory_items:
+      held_by_curse: "Une force vous empêche de vous séparer de « %{name} »."
       update:
         too_many_attuned:
           one: "Déjà %{count} objet lié : retirez-en un d'abord."

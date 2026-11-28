@@ -1,9 +1,10 @@
 module SheetTemplates
   # The rule sheets of the template (character_fields.rule_sheets, decision of 27 November): short rules the game master
   # reads in the game room (travel, environment, fear, traps...), written in the words of the game. A list where each
-  # sheet has a key (unique), a label and its entries, each entry a title and a text of 800 characters at most
+  # sheet has a key (unique), a label and its entries, each entry a title and a text of 800 characters at most. A sheet
+  # with "players": true is read by the players too (playing the game, combat, the glossary; decision of 28 November)
   class RuleSheetsCheck < Check
-    PARAMETERS = %w[key label entries].freeze
+    PARAMETERS = %w[key label players entries].freeze
     ENTRY_PARAMETERS = %w[title text].freeze
     TEXT_MAX_LENGTH = 800
 
@@ -22,7 +23,7 @@ module SheetTemplates
       unknown = (sheet.keys - PARAMETERS).map do |parameter|
         [:unknown_rule_sheet_parameter, { sheet: name, parameter: parameter }]
       end
-      unknown + key_and_label_errors(sheet) + entries_errors(sheet["entries"], name)
+      unknown + key_and_label_errors(sheet) + players_errors(sheet, name) + entries_errors(sheet["entries"], name)
     end
 
     def key_and_label_errors(sheet)
@@ -31,6 +32,12 @@ module SheetTemplates
       return errors if valid_label?(sheet["label"])
 
       errors + [[:invalid_rule_sheet_label, { key: key, count: LABEL_MAX_LENGTH }]]
+    end
+
+    def players_errors(sheet, name)
+      return [] if !sheet.key?("players") || [true, false].include?(sheet["players"])
+
+      [[:invalid_rule_sheet_players, { sheet: name }]]
     end
 
     def entries_errors(entries, name)

@@ -1,0 +1,26 @@
+<%# What the game master does to an item of a player's inventory, under its line on the sheet seen from the game room
+    (decision of 28 November): reveal its curse to the player, lift it (Remove Curse), make it sentient or change its
+    persona (GameTables::ItemCursesController, ItemSentiencesController). Each button stays in the window of the sheet %>
+<% game_table = item.character.game_table %>
+<% if item.cursed? || item.may_become_sentient? %>
+  <div class="mt-1 mb-1 ml-5.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+    <% if item.cursed? %>
+      <span class="font-semibold text-error-ink"><%= t(".cursed") %></span>
+      <% unless item.curse_revealed %>
+        <%= button_to t(".reveal"), game_table_inventory_item_curse_path(game_table, item), method: :patch,
+                      class: "cursor-pointer font-medium text-link hover:underline", form_class: "contents",
+                      aria: { label: t(".reveal_named", name: item.name) } %>
+      <% end %>
+      <%= button_to t(".lift"), game_table_inventory_item_curse_path(game_table, item), method: :delete,
+                    class: "cursor-pointer font-medium text-link hover:underline", form_class: "contents",
+                    aria: { label: t(".lift_named", name: item.name) },
+                    data: { turbo_confirm: t(".lift_confirm", name: item.name), confirm_button: t(".lift") } %>
+    <% end %>
+    <% if item.may_become_sentient? %>
+      <%= link_to t(item.sentient? ? ".change_sentience" : ".make_sentient"),
+                  edit_game_table_inventory_item_sentience_path(game_table, item),
+                  class: "font-medium text-link hover:underline",
+                  aria: { label: t(item.sentient? ? ".change_sentience_named" : ".make_sentient_named", name: item.name) } %>
+    <% end %>
+  </div>
+<% end %>

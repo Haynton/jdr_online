@@ -3,7 +3,7 @@
     attacks of its weapons (summary/_weapon_attacks). Above level 1, the magic items picked and the gold more
     (CharacterHigherLevelEquipment) %>
 <% if character.complete? %>
-  <%= render "character_sheets/summary/inventory", character: character, step: step %>
+  <%= render "character_sheets/summary/inventory", character: character, step: step, item_tools: local_assigns[:item_tools] %>
 <% else %>
 <% starting_equipment = CharacterSheets::StartingEquipment.new(character) %>
 <% items = starting_equipment.chosen_items %>

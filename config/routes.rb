@@ -5,6 +5,11 @@ Rails.application.routes.draw do
     sessions: "users/sessions"
   }
   root to: "pages#home"
+
+  # The error pages (ErrorsController), shown by Rails for any error once config.exceptions_app points here
+  ErrorsController::PAGES.each_key do |status|
+    match status.to_s, to: "errors#show", via: :all, defaults: { status: status }
+  end
   get "legal", to: "legal_notices#show", as: :legal_notice
   resources :game_tables, only: %i[index new create show edit destroy] do
     # The steps of the creation of a draft (app/controllers/game_tables/). The first one of a new table is
@@ -73,7 +78,11 @@ Rails.application.routes.draw do
       resource :item_gift, only: :create
       resource :money_gift, only: :create
       # A player takes one of an item out of their inventory, from the game room (the last one removes its line)
-      resources :inventory_items, only: %i[update destroy]
+      resources :inventory_items, only: %i[update destroy] do
+        # The game master reveals the curse of an item a player carries, or lifts it; makes it sentient (its persona)
+        resource :curse, only: %i[update destroy], controller: "item_curses"
+        resource :sentience, only: %i[edit update destroy], controller: "item_sentiences"
+      end
       # A player takes an amount out of a value kept with their inventory (gold pieces spent), from the game room
       resources :inventory_values, only: :update, param: :key
       resource :purse, only: :update

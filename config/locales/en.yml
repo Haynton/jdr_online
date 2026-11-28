@@ -34,12 +34,22 @@ en:
   # The form objects (app/models/player_invitation.rb): ActiveModel, not ActiveRecord
   activemodel:
     attributes:
+      item_sentience:
+        abilities: "Abilities"
+        traits: "Traits"
+        notes: "Notes"
       friend_request:
         username: "Your friend's username"
       player_invitation:
         username: "Invite a player by their username"
     errors:
       models:
+        item_sentience:
+          attributes:
+            abilities:
+              out_of_range: "must all be from %{minimum} to %{maximum}"
+            traits:
+              not_on_table: "“%{trait}”: pick an entry of its table"
         level_up:
           attributes:
             hit_point_choice:
@@ -334,6 +344,7 @@ en:
           unknown_encounters_parameter: "The encounter budget: the setting “%{parameter}” is unknown"
           duplicate_rule_sheet: "Two rule sheets have the same key: %{key}"
           invalid_rule_sheet_entries: "The rule sheet “%{sheet}”: it needs entries, each with a title and a text of %{count} characters at most"
+          invalid_rule_sheet_players: "The rule sheet “%{sheet}”: “players” is true or false"
           invalid_rule_sheet_key: "The rule sheet “%{key}”: its key must be lowercase letters, digits and underscores, a letter first"
           invalid_rule_sheet_label: "The rule sheet “%{key}”: it needs a label of %{count} characters at most, on one line"
           invalid_rule_sheets: "The rule sheets: they must be a list of sheets, each with its key, its label and its entries"
@@ -367,6 +378,13 @@ en:
           invalid_level_table: "%{part} › %{field} › %{option}: the spell table “%{table}” must give a number for each of the 20 levels"
           invalid_spellbook: "%{part} › %{field} › %{option}: the spellbook needs a label, a number of spells at start and per level, and the group of spells that prepares from it"
           invalid_attunement: "the number of items attuned at a time (attunement) must be a whole number of at least 1"
+          invalid_curse_field: "the value that holds the curse of an item (curse_from) must be a text field of the items: %{key}"
+          invalid_sentient_items: "The sentient items: they need a label, a short help if any, the categories never sentient, abilities and traits"
+          invalid_sentient_abilities: "The abilities of a sentient item: they need their keys and their dice (number, faces, highest kept)"
+          unknown_sentient_ability: "The abilities of a sentient item name a field that is not an ability of the sheet: %{key}"
+          invalid_sentient_trait: "The trait “%{trait}” of a sentient item: it needs a key, a label, a die and its entries"
+          invalid_sentient_trait_entries: "The trait “%{trait}” of a sentient item: each entry has a label and reaches further on the die than the one before, the last one its last face"
+          duplicate_sentient_trait: "Two traits of a sentient item have the same key: %{key}"
           invalid_grid: "the length of a cell (grid) must be a positive number, with its unit in %{count} characters at most"
           invalid_slot_table: "%{part} › %{field} › %{option}: the spell slot table “%{table}” must give, for each of the 20 levels, a list of whole numbers, 0 or more"
           invalid_parameter_value: "%{part} › %{field}: the setting “%{parameter}” must be %{expected}"
@@ -496,6 +514,24 @@ en:
     features:
       group: "%{list} · %{option}"
     summary:
+      item_details:
+        curse: "Curse"
+        curse_hidden: "Hidden from the player"
+        curse_revealed: "Revealed to the player"
+        curse_lifted: "Lifted"
+        sentience_shown: "Shown to the player"
+        sentience_hidden: "Hidden from the player"
+      item_tools:
+        cursed: "Cursed"
+        reveal: "Reveal"
+        reveal_named: "Reveal the curse of %{name}"
+        lift: "Lift the curse"
+        lift_named: "Lift the curse of %{name}"
+        lift_confirm: "Lift the curse of “%{name}”? Its bearer will be able to part with it."
+        make_sentient: "Make sentient"
+        make_sentient_named: "Make %{name} sentient"
+        change_sentience: "Change the sentience"
+        change_sentience_named: "Change the sentience of %{name}"
       weapon_attacks:
         title: "Attacks"
       inventory:
@@ -543,6 +579,23 @@ en:
       minimum_password_length:
         one: "%{count} character minimum"
         other: "%{count} characters minimum"
+  errors:
+    show:
+      bad_request:
+        text: "Your browser sent a request we cannot read. Head back home and try again."
+        title: "That request made no sense"
+      eyebrow: "Error %{status}"
+      fumble: "Fumble!"
+      home: "Back to home"
+      not_found:
+        text: "It does not exist, or not anymore, or it is not open to you. Check the address, or head back home."
+        title: "This page cannot be found"
+      server_error:
+        text: "Something went wrong on our side. Try again in a moment."
+        title: "The server tripped"
+      unprocessable:
+        text: "The page may have expired. Reload it, then try again."
+        title: "This action could not go through"
   invitations:
     invalid:
       back: "Back to the home page"
@@ -562,7 +615,7 @@ en:
   # The legal notice (legal_notices/_content). The attributions stay in English, word for word, as their licenses ask
   legal_notices:
     content:
-      assets_title: "Font and icons"
+      assets_title: "Font, icons and sounds"
       contact: "Contact:"
       fantasy_attribution: "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
       fantasy_changes: "Changes: selection of the rules and entries, French translation by the team, short descriptions rewritten."
@@ -583,6 +636,7 @@ en:
       publication_director: "Publication director: the project team."
       publisher: "Fumble Quest is a final project, made by a team of students of the Le Wagon bootcamp."
       publisher_title: "Publisher"
+      sound: "Dice sound: a real die thrown on a table, recorded by the Fumble Quest team (our own creation)."
     show:
       title: "Legal notice"
   # Each language is named in its own language, so that a user can always find theirs
@@ -1533,6 +1587,8 @@ en:
       dice:
         bonus: "Bonus"
         count: "Number of dice"
+        critical_failure: "Critical failure"
+        critical_success: "Critical success"
         die: "Die"
         die_name: "d%{sides}"
         hidden: "Hidden roll"
@@ -1608,6 +1664,10 @@ en:
       display:
         chat_shown: "Show the chat"
         chat_shown_hint: "Off, the chat of the game leaves the room. Kept on this device."
+        dice_animation: "Dice animation"
+        dice_animation_hint: "Off, no die rolls in the middle of the room when you roll: the result stays in the panel and the chat. Kept on this device."
+        dice_sound: "Dice sound"
+        dice_sound_hint: "The sound of a die falling on the table when you roll, heard by you alone. Without the animation, no sound either. Kept on this device."
         toolbar_hover: "Unfold the bar on hover"
         toolbar_hover_hint: "The bar of tools shows the name of each tool when the mouse passes over it. Off, only with the keyboard. Kept on this device."
       participants:
@@ -1680,6 +1740,19 @@ en:
       unfold: "Unfold the cameras"
       you: "You"
   game_tables:
+    item_sentiences:
+      edit:
+        subtitle: "%{item}, carried by %{character}"
+      form:
+        abilities: "Abilities"
+        notes: "Notes"
+        notes_hint: "Its name, its languages, what its purpose aims at (“undead”)…"
+        shown: "Show to the player"
+        save: "Save"
+        roll: "Roll at random"
+        back: "Back to the sheet"
+        remove: "Take away the sentience"
+        remove_confirm: "Take away the sentience of “%{name}”? Its personality will be erased."
     item_gifts:
       create:
         given:
@@ -1809,6 +1882,7 @@ en:
       create:
         not_enough: "Not enough gold to copy this spell."
     inventory_items:
+      held_by_curse: "A force keeps you from parting with “%{name}”."
       update:
         too_many_attuned:
           one: "Already %{count} item attuned: end one first."

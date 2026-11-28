@@ -1,0 +1,78 @@
+<%# The form of a persona (ItemSentience): the help of the template, its abilities (each a number from 1 to 30), one
+    entry of each table of its traits, notes, whether the player reads it; then « Tirer au hasard » (the server rolls
+    again, nothing saved), « Retirer la conscience » for an item already sentient, « Retour à la fiche » and
+    « Enregistrer » %>
+<% game_table = item.character.game_table %>
+<% declaration = item_sentience.declaration %>
+<% ability_fields = game_table.character_sheet_fields.index_by { |field| field["key"] } %>
+<% if declaration["help"].present? %>
+  <p class="text-sm text-muted"><%= declaration["help"] %></p>
+<% end %>
+<%= form_with url: game_table_inventory_item_sentience_path(game_table, item), method: :patch, scope: :item_sentience,
+              id: "item-sentience-form", class: "mt-6 flex flex-col gap-6" do %>
+  <% if item_sentience.errors.any? %>
+    <%= render layout: "shared/message", locals: { variant: :error } do %>
+      <% item_sentience.errors.full_messages.each do |message| %>
+        <p class="first-letter:uppercase"><%= message %></p>
+      <% end %>
+    <% end %>
+  <% end %>
+  <fieldset>
+    <legend class="<%= SimpleFormFieldClasses::LABEL %>"><%= t(".abilities") %></legend>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <% item_sentience.ability_keys.each do |key| %>
+        <% field = ability_fields.fetch(key) %>
+        <div>
+          <label for="item_sentience_abilities_<%= key %>" class="block text-xs text-muted"><%= field["label"] %></label>
+          <%= number_field_tag "item_sentience[abilities][#{key}]", item_sentience.abilities[key],
+                               id: "item_sentience_abilities_#{key}", min: ItemSentience::ABILITY_RANGE.min,
+                               max: ItemSentience::ABILITY_RANGE.max, step: 1, required: true,
+                               class: "#{SimpleFormFieldClasses::INPUT} mt-1 tabular-nums" %>
+        </div>
+      <% end %>
+    </div>
+  </fieldset>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <% declaration["traits"].each do |trait| %>
+      <div>
+        <label for="item_sentience_traits_<%= trait["key"] %>" class="<%= SimpleFormFieldClasses::LABEL %>"><%= trait["label"] %></label>
+        <div class="relative">
+          <%= select_tag "item_sentience[traits][#{trait["key"]}]",
+                         options_for_select(trait["entries"].pluck("label"), item_sentience.traits[trait["key"]]),
+                         id: "item_sentience_traits_#{trait["key"]}", required: true,
+                         class: "#{SimpleFormFieldClasses::INPUT} #{CollectionSelectInput::SELECT_CLASSES}" %>
+          <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <div>
+    <label for="item_sentience_notes" class="<%= SimpleFormFieldClasses::LABEL %>"><%= t(".notes") %></label>
+    <%= text_area_tag "item_sentience[notes]", item_sentience.notes, id: "item_sentience_notes", rows: 4,
+                      maxlength: ItemSentience::NOTES_MAX_LENGTH,
+                      class: "#{SimpleFormFieldClasses::INPUT} #{TextInput::TEXTAREA_CLASSES} min-h-24",
+                      aria: { describedby: "item_sentience_notes_hint" } %>
+    <p id="item_sentience_notes_hint" class="<%= SimpleFormFieldClasses::HINT %>"><%= t(".notes_hint") %></p>
+  </div>
+  <div class="flex items-center gap-2">
+    <%= hidden_field_tag "item_sentience[shown]", "0", id: nil %>
+    <%= check_box_tag "item_sentience[shown]", "1", item_sentience.shown, id: "item_sentience_shown",
+                      class: SimpleFormFieldClasses::CHECKBOX %>
+    <label for="item_sentience_shown" class="<%= SimpleFormFieldClasses::CHECKBOX_LABEL %>"><%= t(".shown") %></label>
+  </div>
+  <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+    <%# « Enregistrer » first in the page, so that Enter saves; shown last %>
+    <%= submit_tag t(".save"), class: "#{button_classes(:primary)} order-last" %>
+    <%= button_tag t(".roll"), type: :submit, name: :roll, value: "1", class: button_classes(:secondary) %>
+    <%= link_to t(".back"), game_table_character_sheet_path(game_table, item.character), class: button_classes(:secondary) %>
+    <% if item.sentient? %>
+      <%= button_tag t(".remove"), type: :submit, form: "item-sentience-removal", class: button_classes(:danger),
+                     data: { turbo_confirm: t(".remove_confirm", name: item.name), confirm_button: t(".remove"),
+                             confirm_variant: "danger" } %>
+    <% end %>
+  </div>
+<% end %>
+<% if item.sentient? %>
+  <%= form_with url: game_table_inventory_item_sentience_path(game_table, item), method: :delete,
+                id: "item-sentience-removal" do %><% end %>
+<% end %>

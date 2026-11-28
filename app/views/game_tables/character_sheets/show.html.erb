@@ -15,13 +15,15 @@
       </button>
     </header>
     <div class="min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-8">
-      <%= render "character_sheets/summary/sheet", character: @character, read_only: true, editable: editable %>
+      <%= render "character_sheets/summary/sheet", character: @character, read_only: true, editable: editable,
+                                                        item_tools: @game_master %>
     </div>
   <% end %>
 <% else %>
   <% content_for :full_width_page do %>
     <main class="flex min-h-[calc(100dvh-5rem)] flex-col px-4 pt-8 pb-12 sm:px-8 md:min-h-dvh">
-      <%= render "character_sheets/summary/sheet", character: @character, read_only: true, editable: editable %>
+      <%= render "character_sheets/summary/sheet", character: @character, read_only: true, editable: editable,
+                                                        item_tools: @game_master %>
       <div class="mt-auto flex flex-wrap justify-end gap-3 pt-10">
         <%= link_to t(".back"), game_table_path(@game_table), class: button_classes(:secondary) %>
       </div>

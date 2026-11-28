@@ -21,7 +21,7 @@ module DiceRolls
       result = Roller.new(**@roll, mode:, random: @random).call
       ChatMessage.record_event(@game_table, event_key, game_master_only: @hidden,
                                                        **roller, notation: notation(result, mode),
-                                                       dice: result.dice, total: result.total)
+                                                       **Animation.params(result))
     end
 
     private

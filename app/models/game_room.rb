@@ -12,7 +12,10 @@ class GameRoom
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
   # their character in a fight, their skills, their inventory, their spells, their features, the rest of their sheet
-  PLAYER_TOOL_GROUPS = { "sheet" => %w[character skills inventory spells features details], "dice" => %w[dice] }.freeze
+  # and the rules they read too (decision of 28 November: playing the game, combat, the glossary)
+  PLAYER_TOOL_GROUPS = {
+    "sheet" => %w[character skills inventory spells features details], "library" => %w[rules], "dice" => %w[dice]
+  }.freeze
   COMING_SOON_PANELS = %w[map_tools].freeze
 
   # The parts of the room that are still simulated in the page of the game master (nothing saved, nothing shared: the
@@ -102,7 +105,15 @@ class GameRoom
     panels << "spells" if character&.spells.blank?
     panels << "skills" unless character&.sheet_fields.to_a.any? { |field| field["type"] == "bonus" }
     panels << "features" if character.nil? || CharacterSheets::Features.new(character).call.empty?
+    panels << "rules" if rule_sheets.empty?
     panels
+  end
+
+  # The rule sheets of the panel « Règles »: all of them for the game master, only those the template shows to the
+  # players for a player
+  def rule_sheets
+    sheets = game_table.rule_sheets
+    game_master? ? sheets : sheets.select { |sheet| sheet["players"] == true }
   end
 
   # The character of a player, nil while they have none

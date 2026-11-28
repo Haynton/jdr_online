@@ -58,6 +58,9 @@
   <%# Two groups (decision of 26 November: mixed, the gear and the small things read badly): what is worn and held
       (an armour, a shield, a weapon: Equippable), with its switch under the one heading « Équipé », then the rest %>
   <% gear, bag = items.partition(&:equippable?) %>
+  <% if local_assigns[:item_error] %>
+    <p class="<%= SimpleFormFieldClasses::ERROR %>" role="alert"><%= item_error %></p>
+  <% end %>
   <% if items.any?(&:requires_attunement?) %>
     <% limit = game_room.game_table.attunement_limit %>
     <p class="mt-5 text-xs text-muted"><%= t(".attuned_count", count: items.count(&:attuned), limit: limit || "—") %></p>

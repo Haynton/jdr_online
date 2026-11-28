@@ -210,6 +210,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_210000) do
     t.datetime "updated_at", null: false
     t.boolean "equipped", default: false, null: false
     t.boolean "attuned", default: false, null: false
+    t.boolean "curse_revealed", default: false, null: false
+    t.boolean "curse_lifted", default: false, null: false
+    t.jsonb "sentience"
     t.index ["character_id"], name: "index_inventory_items_on_character_id"
     t.check_constraint "quantity > 0", name: "inventory_items_quantity_positive"
   end
