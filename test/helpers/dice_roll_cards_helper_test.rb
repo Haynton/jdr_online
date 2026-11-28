@@ -38,10 +38,10 @@ class DiceRollCardsHelperTest < ActionView::TestCase
 
   test "each die falls its own way, and the card waits for the latest one before showing the total" do
     assert_not_equal die_motion_style(0), die_motion_style(1)
-    assert_equal 1100, roll_animation_data(roll_line(dice: [7], kept: [7], bonus: 0, sides: 20), stays: false)[
-      :dice_roll_animation_settle_after_value]
+    one_die = roll_line(dice: [7], kept: [7], bonus: 0, sides: 20)
+    assert_equal 1100, roll_animation_data(one_die, stays: false, sound: true)[:dice_roll_animation_settle_after_value]
     assert_equal 1100 + 130, roll_animation_data(roll_line(dice: [1, 2, 3, 4], kept: [1, 2, 3, 4], bonus: 0, sides: 6),
-                                                 stays: false)[:dice_roll_animation_settle_after_value]
+                                                 stays: false, sound: true)[:dice_roll_animation_settle_after_value]
   end
 
   test "a d100 is drawn as a d10" do

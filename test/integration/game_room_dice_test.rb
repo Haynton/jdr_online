@@ -64,6 +64,7 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     line = @game_table.chat_messages.last
     assert_equal [8, line.event_params["dice"], 3], line.event_params.values_at("sides", "kept", "bonus")
     assert_select "turbo-stream[action=update][target=dice-roll-stage]" do
+      assert_select "template [data-dice-roll-animation-sound-url-value*=die_thrown_on_table]"
       faces = css_select("template [data-dice-roll-animation-target=face]").map { |face| face["data-final"].to_i }
       assert_equal line.event_params["dice"], faces
     end

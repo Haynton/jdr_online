@@ -11,7 +11,8 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_response status
       assert_select "h1", title
       assert_select "p", "Erreur #{status}"
-      assert_select "[data-controller=dice-roll-animation][data-dice-roll-animation-stays-value=true]"
+      assert_select "[data-controller=dice-roll-animation][data-dice-roll-animation-stays-value=true]" \
+                    ":not([data-dice-roll-animation-sound-url-value])"
       assert_select "[data-dice-roll-animation-target=face][data-final='1']", count: 1
       assert_select "p", "Échec critique"
     end
