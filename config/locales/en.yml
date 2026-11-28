@@ -492,6 +492,23 @@ en:
       minimum_password_length:
         one: "%{count} character minimum"
         other: "%{count} characters minimum"
+  errors:
+    show:
+      bad_request:
+        text: "Your browser sent a request we cannot read. Head back home and try again."
+        title: "That request made no sense"
+      eyebrow: "Error %{status}"
+      fumble: "Fumble!"
+      home: "Back to home"
+      not_found:
+        text: "It does not exist, or not anymore, or it is not open to you. Check the address, or head back home."
+        title: "This page cannot be found"
+      server_error:
+        text: "Something went wrong on our side. Try again in a moment."
+        title: "The server tripped"
+      unprocessable:
+        text: "The page may have expired. Reload it, then try again."
+        title: "This action could not go through"
   invitations:
     invalid:
       back: "Back to the home page"
@@ -511,7 +528,7 @@ en:
   # The legal notice (legal_notices/_content). The attributions stay in English, word for word, as their licenses ask
   legal_notices:
     content:
-      assets_title: "Font and icons"
+      assets_title: "Font, icons and sounds"
       contact: "Contact:"
       fantasy_attribution: "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
       fantasy_changes: "Changes: selection of the rules and entries, French translation by the team, short descriptions rewritten."
@@ -532,6 +549,7 @@ en:
       publication_director: "Publication director: the project team."
       publisher: "Fumble Quest is a final project, made by a team of students of the Le Wagon bootcamp."
       publisher_title: "Publisher"
+      sound: "Dice sound: a real die thrown on a table, recorded by the Fumble Quest team (our own creation)."
     show:
       title: "Legal notice"
   # Each language is named in its own language, so that a user can always find theirs
@@ -1547,6 +1565,10 @@ en:
       display:
         chat_shown: "Show the chat"
         chat_shown_hint: "Off, the chat of the game leaves the room. Kept on this device."
+        dice_animation: "Dice animation"
+        dice_animation_hint: "Off, no die rolls in the middle of the room when you roll: the result stays in the panel and the chat. Kept on this device."
+        dice_sound: "Dice sound"
+        dice_sound_hint: "The sound of a die falling on the table when you roll, heard by you alone. Without the animation, no sound either. Kept on this device."
         toolbar_hover: "Unfold the bar on hover"
         toolbar_hover_hint: "The bar of tools shows the name of each tool when the mouse passes over it. Off, only with the keyboard. Kept on this device."
       participants:

@@ -463,6 +463,23 @@ fr:
       minimum_password_length:
         one: "%{count} caractère minimum"
         other: "%{count} caractères minimum"
+  errors:
+    show:
+      bad_request:
+        text: "Votre navigateur a envoyé une demande que nous ne savons pas lire. Repartez de l'accueil et réessayez."
+        title: "Cette demande est illisible"
+      eyebrow: "Erreur %{status}"
+      fumble: "Échec critique"
+      home: "Retour à l'accueil"
+      not_found:
+        text: "Elle n'existe pas, ou plus, ou elle ne vous est pas ouverte. Vérifiez l'adresse, ou repartez de l'accueil."
+        title: "Cette page est introuvable"
+      server_error:
+        text: "Une erreur est survenue de notre côté. Réessayez dans quelques instants."
+        title: "Le serveur a trébuché"
+      unprocessable:
+        text: "La page a peut-être expiré. Rechargez-la, puis réessayez."
+        title: "Cette action n'a pas pu aboutir"
   invitations:
     invalid:
       back: "Retour à l'accueil"
@@ -482,7 +499,7 @@ fr:
   # The legal notice (legal_notices/_content). The attributions stay in English, word for word, as their licenses ask
   legal_notices:
     content:
-      assets_title: "Police et icônes"
+      assets_title: "Police, icônes et sons"
       contact: "Contact :"
       fantasy_attribution: "This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode."
       fantasy_changes: "Modifications : sélection des règles et des entrées, traduction française de l'équipe, distances en mètres et poids en kilos, descriptions courtes réécrites."
@@ -503,6 +520,7 @@ fr:
       publication_director: "Directeur de la publication : l'équipe du projet."
       publisher: "Fumble Quest est un projet de fin de formation, réalisé par une équipe d'élèves du bootcamp Le Wagon."
       publisher_title: "Éditeur du site"
+      sound: "Bruit des dés : un vrai dé lancé sur une table, enregistré par l'équipe de Fumble Quest (création maison)."
     show:
       title: "Mentions légales"
   # Each language is named in its own language, so that a user can always find theirs
@@ -1518,6 +1536,10 @@ fr:
       display:
         chat_shown: "Afficher le chat"
         chat_shown_hint: "Éteint, le chat de la partie disparaît de la salle. Gardé sur cet appareil."
+        dice_animation: "Animation des dés"
+        dice_animation_hint: "Éteinte, plus de dé qui roule au milieu de la salle quand vous lancez : le résultat reste dans le panneau et le chat. Gardé sur cet appareil."
+        dice_sound: "Son des dés"
+        dice_sound_hint: "Le bruit d'un dé qui tombe sur la table quand vous lancez, entendu par vous seul. Sans l'animation, pas de son non plus. Gardé sur cet appareil."
         toolbar_hover: "Déplier la barre au survol"
         toolbar_hover_hint: "La barre d'outils montre le nom de chaque outil quand la souris passe dessus. Éteint, seulement au clavier. Gardé sur cet appareil."
       participants:

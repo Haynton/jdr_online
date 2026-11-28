@@ -2,7 +2,9 @@
     thin line, its name and its help on the left, its control at the end of the line (under them in a narrow window,
     container query of the lines). The theme (in this browser, theme_controller.js), the unfolding of the bar of tools
     on hover and the chat shown or not (in this browser too, toolbar_hover_controller.js and
-    chat_visibility_controller.js; their lines rendered hidden and shown by the controllers) and the language of the interface, saved as soon as it changes (said in its help, WCAG 3.2.2) by the
+    chat_visibility_controller.js; their lines rendered hidden and shown by the controllers), the dice of a roll (their
+    animation and, apart, their sound, in this browser too: dice_animation_setting_controller.js,
+    dice_sound_setting_controller.js; the sound greyed out while the animation is off, which silences it) and the language of the interface, saved as soon as it changes (said in its help, WCAG 3.2.2) by the
     same action as the settings of the account, which brings back to the room with the window open on this section
     (game_table_id) %>
 <div class="<%= settings_group_lines_classes %>">
@@ -34,6 +36,24 @@
     <span class="contents" data-chat-visibility-target="switch">
       <%= render "shared/switch", labelled_by: "game-room-chat-shown-label", checked: true %>
     </span>
+  </div>
+
+  <div hidden class="<%= setting_line_classes %>" data-controller="dice-animation-setting"
+       data-action="switch:change->dice-animation-setting#change">
+    <div class="min-w-0">
+      <p id="game-room-dice-animation-label" class="text-sm font-semibold text-ink"><%= t(".dice_animation") %></p>
+      <p class="mt-1 text-sm text-muted"><%= t(".dice_animation_hint") %></p>
+    </div>
+    <%= render "shared/switch", labelled_by: "game-room-dice-animation-label", checked: true %>
+  </div>
+
+  <div hidden class="<%= setting_line_classes %>" data-controller="dice-sound-setting"
+       data-action="switch:change->dice-sound-setting#change dice-animation:change@window->dice-sound-setting#followAnimation">
+    <div class="min-w-0">
+      <p id="game-room-dice-sound-label" class="text-sm font-semibold text-ink"><%= t(".dice_sound") %></p>
+      <p class="mt-1 text-sm text-muted"><%= t(".dice_sound_hint") %></p>
+    </div>
+    <%= render "shared/switch", labelled_by: "game-room-dice-sound-label", checked: true %>
   </div>
 
   <div class="<%= setting_line_classes %>">

@@ -102,14 +102,17 @@
   }
 }
 
-/* The dice of a roll in the game room (game_rooms/_dice_roll_animation), two movements played together, each in one
-   piece (decision of 28 November: a single animation with several steps jerked):
+/* The dice of a roll (shared/_die), three movements played together, each in one piece (decision of 28 November: a
+   single animation with several steps jerked), each die its own way through CSS variables and its own delay
+   (die_motion_style: it bounces --die-bounce % of its height, turns from --die-spin-from, tips over to --die-tilt):
    - animate-dice-drop drops a die from above the card: it speeds up as it falls, squashes a little where it lands,
      bounces twice, lower each time, then rests (on the box around the die, from its bottom edge);
-   - animate-dice-spin turns it a turn and a half, slowing down to a stop (on the die itself).
+   - animate-dice-tilt tips it over in depth, forward or back, then lays it flat, slowing down;
+   - animate-dice-spin turns it on itself, slowing down to a stop.
    Used with motion-safe:, so nothing moves for those who ask for less */
 @theme {
   --animate-dice-drop: dice-drop 1100ms linear both;
+  --animate-dice-tilt: dice-tilt 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-dice-spin: dice-spin 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes dice-drop {
@@ -126,7 +129,7 @@
       animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
     }
     68% {
-      transform: translateY(-22%) scale(1);
+      transform: translateY(calc(var(--die-bounce, 22) * -1%)) scale(1);
       animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
     }
     82% {
@@ -134,7 +137,7 @@
       animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
     }
     91% {
-      transform: translateY(-6%) scale(1);
+      transform: translateY(calc(var(--die-bounce, 22) * -0.27%)) scale(1);
       animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
     }
     100% {
@@ -142,9 +145,18 @@
     }
   }
 
+  @keyframes dice-tilt {
+    from {
+      transform: perspective(320px) rotateX(calc(var(--die-tilt, 1) * 65deg)) rotateY(calc(var(--die-tilt, 1) * -40deg));
+    }
+    to {
+      transform: perspective(320px) rotateX(0) rotateY(0);
+    }
+  }
+
   @keyframes dice-spin {
     from {
-      transform: rotate(-540deg);
+      transform: rotate(var(--die-spin-from, -540deg));
     }
     to {
       transform: rotate(0);

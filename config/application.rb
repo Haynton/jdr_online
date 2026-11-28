@@ -33,6 +33,9 @@ module JdrOnline
     # English is the fallback because it is the most widely understood language
     config.i18n.default_locale = :en
 
+    # The error pages are pages of the app (ErrorsController), translated and drawn like the rest, not public/*.html
+    config.exceptions_app = routes
+
     # The sender of every email (Devise and the mailers of the app): written once, read by both
     config.x.mail_sender = "Fumble Quest <noreply@fumblequest.com>"
   end
