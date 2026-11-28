@@ -1,4 +1,5 @@
-<%# Shown by spell_hand_controller.js when an intent leaves no card of the row %>
-<li hidden class="flex h-[200px] shrink-0 items-center px-4 text-sm text-muted" data-spell-hand-target="empty" data-row="<%= row.key %>">
+<%# Shown by spell_hand_controller.js when an intent leaves no card of the row: as tall as a card and the link under
+    it (224 px), so that the row and the hand under it do not move %>
+<li hidden class="flex h-[224px] shrink-0 items-center px-4 text-sm text-muted" data-spell-hand-target="empty" data-row="<%= row.key %>">
   <%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.no_match") %>
 </li>
