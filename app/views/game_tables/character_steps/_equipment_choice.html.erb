@@ -2,7 +2,9 @@
     one picked, one line each, its gold (game_tables/character_steps/_equipment_choices). choice: a
     CharacterSheets::StartingEquipment::Choice %>
 <% error = sheet_field_error(character, choice.field) %>
-<%= tag.fieldset class: "group min-w-0", aria: { invalid: (true if error) } do %>
+<%# An error goes away as soon as the items of your choice of the option shown are picked (clear_error_controller.js) %>
+<%= tag.fieldset class: "group min-w-0", aria: { invalid: (true if error) },
+                 data: { controller: "clear-error", action: "change->clear-error#check" } do %>
   <%# The legend floats: its margin, not the one of the switch under it (lost against a float) %>
   <legend class="<%= CharacterSheets::WeaponMasteryChoicesHelper::TITLE_CLASSES %> mb-3"><%= equipment_source_title(choice, character.sheet_fields) %></legend>
   <%# The options as tabs, a gold line under the one picked (decision, after a trial of cards). A single option
@@ -19,7 +21,7 @@
     <% end %>
   <% end %>
   <% if error %>
-    <p class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>
+    <p class="<%= SimpleFormFieldClasses::ERROR %>" data-clear-error-target="message"><%= error %></p>
   <% end %>
   <% choice.options.each do |option| %>
     <div class="<%= equipment_option_panel_classes(option) %> clear-left mt-3">
@@ -44,7 +46,8 @@
                                                         (choice.picks[position.to_s] if equipment_option_chosen?(choice, option))),
                                  include_blank: t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.choose_prompt"), id: pick_id,
                                  class: CharacterSheets::EquipmentChoicesHelper::PICK_CLASSES,
-                                 data: { controller: "pointer-pick", action: "pointerdown->pointer-pick#remember change->pointer-pick#release blur->pointer-pick#forget" } %>
+                                 data: { controller: "pointer-pick", clear_error_target: "pick",
+                                         action: "pointerdown->pointer-pick#remember change->pointer-pick#release blur->pointer-pick#forget" } %>
                   <%= render "shared/icons/chevron_down", css_class: "pointer-events-none absolute right-0 size-3.5 text-brass" %>
                 </div>
               </li>
