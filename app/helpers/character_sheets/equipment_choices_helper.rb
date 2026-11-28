@@ -12,15 +12,15 @@ module CharacterSheets
       "b" => "hidden group-has-[input[type=radio][value=b]:checked]:block",
       "c" => "hidden group-has-[input[type=radio][value=c]:checked]:block"
     }.freeze
-    # One line per item, 36 px: a small diamond, its name, its damage, armour class or category (from 640 px: on a
+    # One line per item, 32 px: a small diamond, its name, its damage, armour class or category (from 640 px: on a
     # phone it took the room of the name), its weight
     ITEM_LINE_CLASSES = %w[
-      grid h-9 grid-cols-[10px_minmax(0,1fr)_3.5rem] items-center gap-x-3 border-b border-line px-3 text-sm
+      grid h-8 grid-cols-[10px_minmax(0,1fr)_3.5rem] items-center gap-x-3 border-b border-line px-3 text-sm
       last:border-b-0 sm:grid-cols-[10px_minmax(0,1fr)_minmax(0,auto)_3.5rem]
     ].join(" ").freeze
     # An item to choose: the diamond, what to choose, its list on the right
     CHOOSE_LINE_CLASSES = %w[
-      grid h-10 grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line px-3 text-sm
+      grid h-9 grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line px-3 text-sm
       last:border-b-0
     ].join(" ").freeze
     # The list of an item to choose, read as the detail of its line: no field, its value in gold, a chevron after it.

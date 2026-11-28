@@ -1881,7 +1881,7 @@ en:
         placed: "incl. +%{points} this level"
         taken: "Taken already"
       magic_item_choices:
-        enchantment_hint: "A magic weapon or armour goes on an item of your starting equipment: change your equipment above, then save, to see others."
+        enchantment_hint: "A magic weapon or armour goes on an item of your equipment: change it, then save, to see others."
         gold: "+ %{amount} gold pieces and %{roll}, rolled when you finish your character."
         gold_fixed: "+ %{amount} gold pieces."
         gold_roll: "%{dice}d%{sides} × %{multiplier} gold pieces"

@@ -1,0 +1,67 @@
+<%# One list that offers the starting equipment (the class, the background): its options as tabs, the items of the
+    one picked, one line each, its gold (game_tables/character_steps/_equipment_choices). choice: a
+    CharacterSheets::StartingEquipment::Choice %>
+<% error = sheet_field_error(character, choice.field) %>
+<%= tag.fieldset class: "group min-w-0", aria: { invalid: (true if error) } do %>
+  <%# The legend floats: its margin, not the one of the switch under it (lost against a float) %>
+  <legend class="<%= CharacterSheets::WeaponMasteryChoicesHelper::TITLE_CLASSES %> mb-3"><%= equipment_source_title(choice, character.sheet_fields) %></legend>
+  <%# The options as tabs, a gold line under the one picked (decision, after a trial of cards). A single option
+      (the rule of the table keeps only the items, or only the gold): nothing to pick, the radio stays checked
+      and hidden, still sent, and still showing its panel %>
+  <%= tag.div class: "#{CharacterSheets::EquipmentOptionTabsHelper::TABS_CLASSES} clear-left", hidden: choice.options.one? do %>
+    <% choice.options.each do |option| %>
+      <label class="<%= CharacterSheets::EquipmentOptionTabsHelper::TAB_CLASSES %>">
+        <%= radio_button_tag equipment_option_input_name(choice, "option"), option["key"],
+                             equipment_option_checked?(choice, option), id: equipment_option_id(choice, option),
+                             class: "sr-only", data: { gold: option["gold"].to_i } %>
+        <%= equipment_option_tab_label(choice, option) %>
+      </label>
+    <% end %>
+  <% end %>
+  <% if error %>
+    <p class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>
+  <% end %>
+  <% choice.options.each do |option| %>
+    <div class="<%= equipment_option_panel_classes(option) %> clear-left mt-3">
+      <% if option["items"].blank? %>
+        <p class="px-3 py-2 text-sm text-muted">
+          <span class="block text-2xl font-bold text-brass"><%= t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.gold", count: option["gold"].to_i) %></span>
+          <%= t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.gold_purpose") %>
+        </p>
+      <% else %>
+        <ul>
+          <% option["items"].each_with_index do |line, position| %>
+            <% if line["choose"] %>
+              <% pick_id = "#{equipment_option_id(choice, option)}_pick_#{position}" %>
+              <li class="<%= CharacterSheets::EquipmentChoicesHelper::CHOOSE_LINE_CLASSES %>">
+                <span class="<%= CharacterSheets::EquipmentChoicesHelper::ITEM_MARKER_CLASSES %>" aria-hidden="true"></span>
+                <%= label_tag pick_id, equipment_choose_label(line["choose"]), class: "truncate text-muted" %>
+                <%# The pick written as the detail of a line, in gold, a small chevron: a list that reads like the
+                    other lines (decision: a grey field looked out of place in the table) %>
+                <div class="relative flex items-center justify-end">
+                  <%= select_tag "#{equipment_option_input_name(choice, 'picks')}[#{option['key']}][#{position}]",
+                                 equipment_pick_options(starting_equipment, line["choose"],
+                                                        (choice.picks[position.to_s] if equipment_option_chosen?(choice, option))),
+                                 include_blank: t("#{CharacterSheets::EquipmentChoicesHelper::SCOPE}.choose_prompt"), id: pick_id,
+                                 class: CharacterSheets::EquipmentChoicesHelper::PICK_CLASSES,
+                                 data: { controller: "pointer-pick", action: "pointerdown->pointer-pick#remember change->pointer-pick#release blur->pointer-pick#forget" } %>
+                  <%= render "shared/icons/chevron_down", css_class: "pointer-events-none absolute right-0 size-3.5 text-brass" %>
+                </div>
+              </li>
+            <% elsif (item = equipment_line_item(line, starting_equipment)) %>
+              <li class="<%= CharacterSheets::EquipmentChoicesHelper::ITEM_LINE_CLASSES %>">
+                <span class="<%= CharacterSheets::EquipmentChoicesHelper::ITEM_MARKER_CLASSES %>" aria-hidden="true"></span>
+                <span class="truncate text-ink"><%= equipment_item_text(item) %></span>
+                <span class="hidden truncate text-xs text-muted sm:block"><%= equipment_item_detail(item) || item.entry.properties["category"] %></span>
+                <span class="text-right text-xs text-muted tabular-nums"><%= equipment_item_weight(item) %></span>
+              </li>
+            <% end %>
+          <% end %>
+        </ul>
+        <% if (gold_text = equipment_gold_text(option)) %>
+          <p class="mt-3 pl-3 text-sm font-semibold text-brass"><%= gold_text %></p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
