@@ -86,7 +86,7 @@ module CharacterSheets
 
     # The items of the catalog of the table (its template's, changed by its game master: Catalogs::TableCatalog)
     def catalog_items
-      @catalog_items ||= Catalogs::TableCatalog.new(@game_table).entries("item").index_by(&:key)
+      @game_table.catalog_entries_by_key("item")
     end
 
     # nil when the value fits what its list offers: an option offered, each pick in the groups of its line

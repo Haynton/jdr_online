@@ -122,7 +122,7 @@ module CharacterSheets
     end
 
     def catalog
-      @catalog ||= Catalogs::TableCatalog.new(@game_table).entries("feature").index_by(&:key)
+      @game_table.catalog_entries_by_key("feature")
     end
   end
 end
