@@ -2,11 +2,20 @@
 # spells offered, and no more spells in a group (cantrips, prepared spells) than allowed. The browser counts them as an
 # aid; the server decides. The spells always prepared (copied by the server, from the subclass) and those of a feat
 # (Magic Initiate) count in no group, and a spell is never known twice. A wizard prepares among the spells of its book.
+# When the player goes on from the Spells step, and when the character is done, every group is full too, and the book
+# (decision of 28 November: one could go on without a spell prepared); never while a draft saves in the background.
 # Errors go on spells, shown at the top of the Spells step
 class CharacterSpellsValidator < ActiveModel::Validator
   def validate(character)
-    return unless checked?(character)
+    return unless character.pc? && character.game_table
 
+    validate_all_picked(character) if all_picked_checked?(character)
+    validate_picks(character) if checked?(character)
+  end
+
+  private
+
+  def validate_picks(character)
     choices = character.spell_choices
     refused = character.spells.reject { |spell| given?(spell) || choices.group_of(spell["key"]) }
     character.errors.add(:spells, :spell_not_offered, count: refused.size) if refused.any?
@@ -15,7 +24,28 @@ class CharacterSpellsValidator < ActiveModel::Validator
     validate_spellbook(character)
   end
 
-  private
+  def all_picked_checked?(character)
+    (character.checks_spell_picks && character.going_on) || (character.complete? && character.status_changed?)
+  end
+
+  # As many spells in each group as it allows, or as it offers when it offers fewer (for the spells prepared from a
+  # book, those written in it); as many in the book as it holds
+  def validate_all_picked(character)
+    book = character.spellbook_of_class
+    add_too_few(character, book.label, [book.size, book.group.spells.size].min - book.keys.size) if book.any?
+    character.spell_choices.groups.each do |group|
+      available = book.any? && book.group.key == group.key ? book.keys.size : group.spells.size
+      add_too_few(character, group.label, [group.allowed_count, available].min - chosen_count(character, group))
+    end
+  end
+
+  def add_too_few(character, label, missing)
+    character.errors.add(:spells, :too_few_spells, group: label, count: missing) if missing.positive?
+  end
+
+  def chosen_count(character, group)
+    character.spells.count { |spell| !spell[CharacterSheets::FeatSpells::MARK] && group.keys.include?(spell["key"]) }
+  end
 
   def checked?(character)
     character.pc? && character.game_table && (character.spells.present? || character.spellbook.present?)
@@ -43,10 +73,7 @@ class CharacterSpellsValidator < ActiveModel::Validator
   end
 
   def validate_group_size(character, group)
-    chosen_count = character.spells.count do |spell|
-      !spell[CharacterSheets::FeatSpells::MARK] && group.keys.include?(spell["key"])
-    end
-    return if chosen_count <= group.allowed_count
+    return if chosen_count(character, group) <= group.allowed_count
 
     character.errors.add(:spells, :too_many_spells, group: group.label, count: group.allowed_count)
   end

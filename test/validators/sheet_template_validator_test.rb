@@ -55,6 +55,40 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :invalid_step_label
   end
 
+  test "a step may say what it is for in a sentence of one line, 200 characters at most" do
+    [[nil, true], ["Donnez-lui un nom.", true], ["Une ligne\npuis une autre", false], ["a" * 201, false],
+     ["  ", false]].each do |intro, valid|
+      steps = DEFAULT_STEPS.map(&:dup)
+      steps.first["intro"] = intro unless intro.nil?
+      template = build_template(steps: steps)
+
+      if valid
+        assert_predicate template, :valid?, intro.inspect
+      else
+        assert_error template, :invalid_step_intro
+      end
+    end
+  end
+
+  test "a list draws its options as cards with an icon of the app for each of its options" do
+    assert_predicate build_template { |fields| field(fields, "class")["icons"] = { "Guerrier" => "swords" } }, :valid?
+    assert_error build_template { |fields| field(fields, "class")["icons"] = { "Guerrier" => "dragon" } },
+                 :unknown_icon
+    assert_error build_template { |fields| field(fields, "class")["icons"] = { "Mage" => "swords" } },
+                 :unknown_option
+  end
+
+  test "a list drawn as tall cards gives a tagline to its own options, and a rune of a class is an icon" do
+    tall = build_template do |fields|
+      field(fields, "class").merge!("icons" => { "Guerrier" => "rune_fighter" }, "cards" => "tall",
+                                    "taglines" => { "Guerrier" => "Armes et armures" })
+    end
+    assert_predicate tall, :valid?
+    assert_error build_template { |fields| field(fields, "class")["cards"] = "huge" }, :unknown_parameter_value
+    assert_error build_template { |fields| field(fields, "class")["taglines"] = { "Mage" => "Arcanes" } },
+                 :unknown_option
+  end
+
   test "each setting holds a value of its kind, of its list, and a minimum under its maximum" do
     template = build_template do |fields|
       field(fields, "level")["max"] = "vingt"
@@ -103,9 +137,39 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
                  :labels_not_matching_options
   end
 
+  test "a list on a grid holds each of its options once, a row per value of its rows, a cell per column" do
+    grid = { "columns" => { "label" => "Ordre", "values" => %w[Loyal Chaotique] },
+             "rows" => { "label" => "Morale", "values" => %w[Bon Mauvais] },
+             "options" => [["Loyal bon", "Chaotique bon"], ["Loyal mauvais", "Chaotique mauvais"]],
+             "meanings" => { "Loyal bon" => "Fait le bien." } }
+    grid_list = { "key" => "alignment", "label" => "Alignement", "type" => "choice", "section" => "Identité",
+                  "options" => grid["options"].flatten, "grid" => grid }
+    with_list = ->(list) { build_template { |fields| fields << list } }
+
+    assert_predicate with_list.call(grid_list), :valid?
+    assert_error with_list.call(grid_list.merge("grid" => grid.merge("options" => [grid["options"].first]))),
+                 :invalid_grid
+    assert_error with_list.call(grid_list.merge("options" => grid_list["options"] + ["Neutre"])), :invalid_grid
+    assert_error with_list.call(grid_list.merge("grid" => grid.merge("meanings" => { "Neutre" => "?" }))),
+                 :unknown_option
+  end
+
+  test "a feat names its emblem among the icons of the app" do
+    with_feat = lambda do |feat|
+      build_template.tap do |template|
+        template.character_fields["feat_categories"] = { "general" => "Don général" }
+        template.character_fields["feats"] = [{ "key" => "alert", "category" => "general" }.merge(feat)]
+      end
+    end
+
+    assert_predicate with_feat.call("icon" => "eye"), :valid?
+    assert_error with_feat.call("icon" => "dragon"), :invalid_feat
+  end
+
   test "a field shown only with some values names a list of the same part, and some of its options" do
     shown_with = { "field" => "class", "values" => ["Guerrier"] }
-    field = { "key" => "rage", "label" => "Rage", "type" => "text", "section" => "Identité", "shown_with" => shown_with }
+    field = { "key" => "rage", "label" => "Rage", "type" => "text", "section" => "Identité",
+              "shown_with" => shown_with }
     assert_predicate build_template { |fields| fields << field }, :valid?
 
     [{ "field" => "level", "values" => ["Guerrier"] }, { "field" => "class", "values" => ["Mage"] },

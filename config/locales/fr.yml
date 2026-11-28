@@ -100,10 +100,11 @@ fr:
         name: "Nom"
       character:
         class_choices: "Choix de classe"
-        feats: "Don"
+        feats: "Vos dons"
         fighting_style: "Style de combat"
         weapon_masteries: "Maîtrises d'armes"
         name: "Nom du personnage"
+        option_skills: "Compétences de la sous-classe"
         owner_character: "Personnage"
         spells: "Sorts"
         starting_magic_items: "Objets magiques de départ"
@@ -122,7 +123,6 @@ fr:
         level_feats: "Dons aux niveaux supérieurs"
         origin_feats: "Dons d'origine"
         limit_skill_choices: "Limiter les compétences au choix de la classe"
-        players_change_given_choices: "Les joueurs peuvent changer ce que donnent leurs choix"
         players_choose_level: "Les joueurs choisissent leur niveau"
         starting_level: "Niveau de départ"
       participation:
@@ -155,6 +155,11 @@ fr:
           one: "trop d'expertises : %{count} au plus"
           other: "trop d'expertises : %{count} au plus"
         skills_not_fitting: "ces compétences ne tiennent pas dans les listes de vos choix (%{offers}) : chacun propose les siennes"
+        too_few_skills:
+          one: "il manque %{count} compétence à choisir"
+          other: "il manque %{count} compétences à choisir"
+        equipment_not_chosen: "choisissez les objets ou l'or"
+        equipment_pick_missing: "un objet au choix reste à choisir"
         too_many_skills:
           one: "trop de compétences cochées : %{count} au plus parmi celles proposées"
           other: "trop de compétences cochées : %{count} au plus parmi celles proposées"
@@ -223,6 +228,8 @@ fr:
                 other: "« %{group} » : %{count} au plus"
             starting_magic_items:
               not_picked: "demandent l'objet de rareté « %{rarity} »"
+              places_missing: "restent à choisir : %{places}"
+              enchanted_too_often: "posent plus de magie sur « %{item} » que l'équipement de départ n'en compte"
             feats:
               cantrips: "comptent des sorts mineurs à revoir : choisissez-en autant que le don en donne, dans sa liste"
               skills:
@@ -235,8 +242,12 @@ fr:
               spell_list: "demandent une liste de sorts du don"
               spell_known: "comptent un sort déjà connu par ailleurs : choisissez-en un autre"
             fighting_style:
+              not_picked: "à choisir"
               not_offered: "n'est pas proposé par votre classe à ce niveau"
             weapon_masteries:
+              too_few:
+                one: "il en manque %{count} à choisir"
+                other: "il en manque %{count} à choisir"
               not_offered: "comptent une arme que votre classe ne propose pas"
               too_many:
                 one: "%{count} au plus"
@@ -246,8 +257,10 @@ fr:
               content_type: "L'image doit être en PNG, JPEG ou WebP."
               too_big: "L'image ne doit pas dépasser %{count} Mo."
             hit_point_rolls:
-              not_rolled: "Lancez vos dés de vie avant de terminer."
+              not_rolled: "Lancez vos dés de vie avant de continuer."
             ability_scores:
+              scores_missing: "Placez un score sur chaque caractéristique."
+              bonus_left: "Placez tous les bonus de votre historique."
               roll_first: "Lancez les dés : vos scores se choisissent parmi les résultats."
               too_many_points:
                 one: "Retirez 1 point pour continuer."
@@ -260,6 +273,9 @@ fr:
             spells:
               spell_not_offered: "Un sort choisi n'est pas proposé à votre classe et à votre niveau."
               too_many_spells: "Trop de sorts choisis dans « %{group} » : %{count} au plus."
+              too_few_spells:
+                one: "Il manque 1 sort dans « %{group} »."
+                other: "Il manque %{count} sorts dans « %{group} »."
               prepared_outside_spellbook: "Un sort préparé n'est pas dans votre %{label} : cochez-le d'abord dans le %{label}."
               spellbook_not_offered: "Un sort du grimoire n'est pas proposé à votre classe et à votre niveau."
               spellbook_too_full: "Trop de sorts dans « %{label} » : %{count} au plus."
@@ -360,6 +376,7 @@ fr:
           invalid_step_key: "L'étape « %{step} » : la clé « %{key} » doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           labels_not_matching_options: "%{part} › %{field} : « labels » doit donner un nom à chaque option (%{count})"
           invalid_step_label: "L'étape « %{step} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
+          invalid_step_intro: "L'étape « %{step} » : la phrase d'introduction doit être un texte sur une ligne, de %{count} caractères au plus"
           min_above_max: "%{part} › %{field} : le minimum (%{min}) dépasse le maximum (%{max})"
           missing_hit_die: "%{part} › %{field} : chaque classe doit donner son dé de vie (hit_die)"
           missing_parameter: "%{part} › %{field} : le réglage « %{parameter} » est obligatoire"
@@ -376,6 +393,8 @@ fr:
           unknown_item_property: "Objet prêt à l'emploi « %{item} » : la propriété « %{property} » n'existe pas dans la fiche d'objet"
           unknown_modifier: "%{part} › %{field} : la règle de modificateur « %{modifier} » est inconnue"
           unknown_option: "%{part} › %{field} : « %{setting} » décrit une option qui n'existe pas (%{option})"
+          invalid_grid: "%{part} › %{field} : « grid » doit nommer ses deux axes (au moins deux valeurs chacun) et ranger chaque option une fois, une ligne par valeur de « rows », une case par valeur de « columns »"
+          unknown_icon: "%{part} › %{field} : l'icône « %{icon} » n'existe pas dans l'application"
           unknown_parameter: "%{part} › %{field} : le réglage « %{parameter} » est inconnu pour ce type de champ"
           unknown_parameter_value: "%{part} › %{field} : la valeur « %{value} » du réglage « %{parameter} » est inconnue"
           unknown_parent_option: "%{part} › %{field} : « options_by » cite une option qui n'existe pas dans « %{parent} » (%{option})"
@@ -427,10 +446,51 @@ fr:
   magic_items:
     attunement: "lien"
   character_sheets:
+    compact_summary:
+      level: "niveau %{level}"
+      save: "Sauv."
+      spells: "Sorts"
+      feats: "Dons"
+      equipment: "Équipement"
+      worn: "Équipé"
+      carried: "Et"
+      feat_count: "%{name} (×%{count})"
+      items:
+        one: "%{count} objet"
+        other: "%{count} objets"
+      magic_items:
+        one: "%{count} objet magique"
+        other: "%{count} objets magiques"
+      gold:
+        one: "%{count} po"
+        other: "%{count} po"
+    option_deck:
+      choose: "Choisir"
+      level: "Niveau"
+      see_sheet: "Voir la fiche"
+    ability_cards:
+      bonus_on: "Bonus de l'historique sur %{label}"
+      bonus_token: "Bonus +1"
+      hold_bonus: "Où poser ce +1 ? Il va sur %{abilities}, jusqu'à +%{most} sur une même caractéristique."
+      hold_value: "Où poser le %{value} ?"
+      idle: "Touchez une valeur, puis la caractéristique où la poser."
+      idle_typed: "Touchez + ou −, puis les caractéristiques à monter ou baisser. Posez ensuite vos +1."
+      hold_raise: "Touchez les caractéristiques à monter d'un point. Touchez de nouveau + pour finir."
+      hold_lower: "Touchez les caractéristiques à baisser d'un point. Touchez de nouveau − pour finir."
+      raise: "Monter un score"
+      lower: "Baisser un score"
+      place_on: "Poser sur %{label}"
+      start_again: "Recommencer"
+    skill_rows:
+      legend:
+        to_pick: "À choisir"
+        picked: "Choisie"
+        given: "Acquise"
     ability_methods:
       roll:
         no_rerolls: "Un seul lancer : votre MJ ne permet pas de relancer."
-        no_typing: "Vos scores se choisissent parmi les résultats : votre MJ ne permet pas de les taper à la main."
+        one_reroll: "Vous pouvez relancer une fois : le second lancer est gardé."
+        typing: "Vous lancez de vrais dés ? Touchez le rond d'une caractéristique et tapez votre score."
     features:
       group: "%{list} · %{option}"
     summary:
@@ -678,16 +738,20 @@ fr:
         updated: "Pseudo modifié."
   shared:
     avatar_picker:
+      add: "Ajouter une photo"
       cancel: "Annuler"
       change: "Changer l'image"
+      change_short: "Changer"
       choose: "Choisir une image"
       confirm: "Utiliser ce cadrage"
       crop_hint: "Faites glisser l'image pour placer le visage dans le cadre, et agrandissez-la si besoin."
       crop_title: "Cadrer l'image"
       hint: "PNG, JPEG ou WebP, %{count} Mo au plus."
       remove: "Retirer l'image"
+      remove_short: "Retirer"
       send: "Envoyer"
       sending: "Envoi de l'image…"
+      square_hint: "Carrée de préférence · PNG, JPEG ou WebP, %{count} Mo au plus."
       stage_label: "Image à cadrer : faites-la glisser, ou déplacez-la avec les flèches du clavier"
       zoom: "Agrandir l'image"
     notifications_bell:
@@ -1127,6 +1191,11 @@ fr:
       bonus_from:
         hint: "Le nombre ajouté à la fin du calcul (un bonus donné par le MJ en jeu)."
         label: "Champ du bonus"
+      cards:
+        hint: "Hautes : des cartes de jeu, chacune avec sa devise et « Voir la fiche » dessous."
+        label: "Cartes"
+        values:
+          tall: "Hautes"
       class_from:
         hint: "La liste dont l'option choisie donne le dé de vie et les sorts."
         label: "Champ de la classe"
@@ -1141,6 +1210,9 @@ fr:
       currency:
         hint: "Une pièce de l'argent du personnage : montrée dans son inventaire, ajoutée ou retirée par son joueur, donnée par le MJ."
         label: "Pièce de monnaie"
+      browse:
+        hint: "Les options de cette liste servent à parcourir les sorts à la création d'un personnage : « Que voulez-vous faire ? »."
+        label: "Parcourir les sorts"
       filter:
         hint: "Une liste à côté de la recherche, dans les fenêtres du catalogue et du bestiaire, pour ne voir que les entrées de cette valeur."
         label: "Filtre de la recherche"
@@ -1719,9 +1791,6 @@ fr:
       window:
         close: "Fermer la carte"
         new: "Importer depuis « Mes cartes »"
-    hit_dice_rolls:
-      create:
-        rolled: "Dés de vie lancés : %{results}."
     rules:
       former_roll: "Lancer de dés"
     level_ups:
@@ -1827,11 +1896,18 @@ fr:
         played_by: "Joué par %{username}"
         title: "Fiche du personnage"
     character_steps:
+      identity:
+        name_hint: "Vous pourrez le changer plus tard."
+      frame:
+        back: "Mes tables"
+        field_error: "%{label} : %{message}"
+        next: "Ensuite : %{step}"
+        steps: "Étapes de la création"
+        step_number: "Étape %{number} : %{label}"
+        table: "Pour la table « %{name} »"
       class_choices:
-        count:
-          one: "Choisissez-en 1."
-          other: "Choisissez-en %{count}."
         min_level: "Niveau %{level}"
+        picked_of_html: "%{picked} sur %{count}"
         requires: "Demande %{option}"
       species_feat:
         hint: "Votre espèce vous laisse choisir un don d'origine, et ce qu'il demande."
@@ -1841,10 +1917,13 @@ fr:
         with_list: "%{feat} : %{list}"
       origin_feats:
         background_title: "Don de votre historique"
-        level_hint: "Votre personnage commence au niveau %{level} : il prend les dons des niveaux que sa classe améliore, comme s'il les avait gagnés."
-        level_title: "Don du niveau %{level}"
         nothing_to_pick: "Rien à choisir : ce don est déjà à vous."
       feat_spells:
+        recommended: "Recommandée"
+        known_short: "Déjà connu"
+        preview_hint: "Survolez ou touchez un sort de la liste pour lire ce qu'il fait."
+        modifier: "Modificateur %{value}"
+        chosen: "%{chosen} sur %{count}"
         ability: "Caractéristique pour les lancer"
         background_hint:
           one: "Votre sort vient de la liste du %{list}, fixée par votre historique : vous pourrez le changer à chaque niveau gagné."
@@ -1854,12 +1933,14 @@ fr:
           other: "Sorts mineurs (%{count})"
         given_by_background: "Donné par votre historique (%{option})"
         chosen_through_species: "Choisi grâce à votre espèce (%{option})"
+        taken_at_level: "Pris au niveau %{level}"
         known:
           always_prepared: "un sort toujours préparé"
           class: "vos sorts de classe"
           feat: "%{feat} (%{origin})"
           level: "niveau %{level}"
         known_as: "Déjà connu : %{source}"
+        picked_at_spells: "Vous choisirez ces sorts à l'étape Sorts, avec ceux de votre classe."
         list_hint:
           one: "Votre sort vient d'une liste, fixée pour toujours : vous pourrez le changer à chaque niveau gagné."
           other: "Vos %{count} sorts viennent d'une même liste, fixée pour toujours : vous pourrez en changer un à chaque niveau gagné."
@@ -1867,27 +1948,37 @@ fr:
           one: "Sort de niveau 1 (1)"
           other: "Sorts de niveau 1 (%{count})"
       weapon_mastery_choices:
+        mastery_note: "Propriété de maîtrise"
         masteries: "Maîtrises d'armes"
-        masteries_hint:
-          one: "Cochez %{count} sorte d'arme : sa propriété de maîtrise s'ajoute à vos attaques avec elle."
-          other: "Cochez %{count} sortes d'armes : leur propriété de maîtrise s'ajoute à vos attaques avec elles."
+        masteries_hint: "Une ligne par propriété : cochez %{count} sortes d'armes, chacune donne la sienne à vos attaques. Survolez une ligne pour lire sa règle."
+        masteries_picked: "%{chosen} sur %{count}"
         style: "Style de combat"
-        style_hint: "Choisissez un style : il s'applique à toutes vos attaques ou à votre défense."
       band_label: "Étapes de votre personnage"
+      level_feats:
+        feat_legend: "Don du niveau %{level}"
+        idle: "Touchez un +1, puis la caractéristique où le poser."
+        gain: "+1 fait monter le modificateur"
+        level: "Niveau %{level}"
+        levels: "Niveaux"
+        placed: "dont +%{points} ce niveau"
+        taken: "Déjà pris"
       magic_item_choices:
-        enchantment_hint: "Une arme ou une armure magique se pose sur un objet de votre équipement de départ : changez d'équipement plus haut, puis enregistrez, pour en voir d'autres."
+        enchantment_hint: "Une arme ou une armure magique se pose sur un objet de votre équipement : changez-le, puis enregistrez, pour en voir d'autres."
         gold: "+ %{amount} pièces d'or et %{roll}, lancées quand vous terminez votre personnage."
         gold_fixed: "+ %{amount} pièces d'or."
         gold_roll: "%{dice}d%{sides} × %{multiplier} pièces d'or"
         gold_rolled_only: "+ %{roll}, lancées quand vous terminez votre personnage."
+        missing: "Choisissez un objet pour chaque ligne en rouge."
         hint: "Votre personnage commence au niveau %{level} : il reçoit en plus de l'or et des objets magiques."
         numbered_place: "%{rarity} %{number}"
         title: "Objets magiques de départ"
       equipment_choices:
+        items_card: "Objets"
+        gold_purpose: "pour acheter votre équipement vous-même."
+        total: "Au départ : %{count} pièces d'or"
         armor_class: "CA %{value}"
         choose_prompt: "Choisir…"
         gold: "%{count} pièces d'or"
-        gold_instead: "%{count} pièces d'or pour acheter votre équipement vous-même."
         groups:
           artisan_tools: "Outils d'artisan"
           gaming_set: "Jeu"
@@ -1898,8 +1989,6 @@ fr:
         or: " ou "
         pick_first: "Choisissez d'abord une classe et un historique, à l'étape Personnage."
         plus_gold: "+ %{count} pièces d'or"
-        take_gold: "Prendre %{count} pièces d'or"
-        take_items: "Prendre les objets"
         title: "Équipement"
         weight: "%{value} kg"
       show:
@@ -1909,6 +1998,39 @@ fr:
         later: "Plus tard"
         submit: "Créer mon personnage"
         subtitle: "Votre personnage pour la table « %{name} »."
+      spell_cards:
+        all: "Tout"
+        book: "%{label} : %{chosen}/%{allowed} dont %{prepared}/%{prepared_allowed} préparés"
+        cantrip: "Sort mineur"
+        cantrips_short: "Mineurs"
+        close: "Fermer la carte"
+        drop: "Retirer de ma main"
+        full: "Main pleine"
+        given: "Déjà dans votre main"
+        hand: "Votre main"
+        hand_full: "Main pleine pour ce groupe"
+        intents: "Que voulez-vous faire ?"
+        left:
+          one: "%{count} à choisir"
+          other: "%{count} à choisir"
+        level: "Niveau %{level}"
+        levels: "Aller à"
+        level_short: "Niv. %{level}"
+        marks:
+          casting_time: "Incantation"
+          duration: "Durée"
+          range: "Portée"
+        next: "Sorts suivants"
+        no_match: "Aucun sort de ce groupe pour cette intention."
+        book_empty: "Écrivez d'abord des sorts dans votre %{label} : vous préparez vos sorts parmi eux."
+        over: "Trop de sorts : %{chosen} sur %{allowed}"
+        previous: "Sorts précédents"
+        read: "Lire la carte"
+        remove: "Retirer %{name} de ma main"
+        remove_from_book: "Retirer de mon %{label}"
+        take: "Mettre dans ma main"
+        to_pick: "Vos sorts à choisir"
+        write_in_book: "Écrire dans mon %{label}"
       spell_choices:
         unprepared_spellbook: "Aussi dans votre %{label}"
         book_chosen: "%{label} : %{chosen} sur %{allowed}"
@@ -1944,25 +2066,20 @@ fr:
           may_roll: "Les points de vie des niveaux suivants comptent la moyenne. Vous pouvez plutôt lancer vos dés de vie (%{dice}) : un seul lancer, gardé."
           roll: "Lancer les dés de vie"
           rolled: "Dés de vie lancés (%{dice}) : %{results}."
-          to_roll: "Lancez vos dés de vie des niveaux suivants (%{dice}) avant de terminer : un seul lancer, gardé."
+          to_roll: "Lancez vos dés de vie des niveaux suivants (%{dice}) : un seul lancer, gardé."
         answer_no: "Non"
         answer_yes: "Oui"
         unnamed: "Personnage sans nom"
       update:
+        hit_dice_rolled: "Dés de vie lancés : %{results}."
+        skills_to_pick: "Vos compétences ne correspondent pas à vos choix : choisissez-les avant de terminer."
         created: "%{name} est prêt(e). Bienvenue à la table !"
     characters:
       new:
         about: "Aide : %{label}"
         bonus_included: "dont +%{bonus} %{option}"
-        bonus_column: "Bonus"
-        bonus_done: "Bonus placés."
-        bonus_left_one: "Reste 1 point à placer."
-        bonus_left_other: "Reste %{count} points à placer."
         bonus_pick_background: "Choisissez d'abord un historique, à l'étape Personnage."
-        bonus_raises_html: "%{option} augmente %{abilities}."
-        bonus_too_many: "Trop de bonus."
         decrease: "Diminuer %{label}"
-        final_score: "Score final"
         increase: "Augmenter %{label}"
         modifier: "Modificateur"
         note_html: "%{labels} : %{text}"
@@ -1980,9 +2097,7 @@ fr:
         reroll: "Relancer les dés"
         resource_hint: "Valeur maximale : le personnage commence au maximum."
         roll: "Lancer les dés"
-        score_column: "Score"
-        scores_title: "Vos scores"
-        skill_choices: "%{option} : choisissez %{count} compétences parmi celles marquées « Proposée ». Cochées : %{chosen} sur %{count}."
+        skill_choices: "%{option} · %{chosen} sur %{count} choisies"
         type_scores: "Tapez vos scores dans les tuiles."
     choice_row:
       filter: "Filtrer par thème"
@@ -2190,13 +2305,12 @@ fr:
         hit_point_method_choice_hint: "Ce que gagne un personnage à chaque niveau après le premier, en plus de sa Constitution. Au choix du joueur : chacun choisit en créant son personnage."
         higher_level_equipment_method_choice_hint: "Ce qu'un personnage créé au-dessus du niveau 1 reçoit en plus : de l'or (une part lancée à la fin de la création) et des objets magiques à choisir, selon son niveau."
         starting_equipment_method_choice_hint: "Ce que les joueurs reçoivent pour leur classe et leur historique en créant leur personnage."
-        ability_rerolls_hint: "Avec le lancer de dés, le joueur peut relancer autant qu'il veut. Éteint : un seul lancer, gardé."
-        ability_scores_typed_hint: "Avec le lancer de dés, le joueur peut taper ses scores (de vrais dés à la table). Éteint : seulement les résultats lancés ici."
+        ability_rerolls_hint: "Avec le lancer de dés, le joueur peut relancer une fois : le second lancer est gardé. Éteint : un seul lancer."
+        ability_scores_typed_hint: "Avec le lancer de dés, le joueur peut aussi taper ses scores (de vrais dés à la table). Éteint : seulement les résultats lancés ici."
         method_summary: " : %{summary}."
         level_feats_hint: "Aux niveaux 4, 8, 12… un joueur peut prendre un don au lieu de l'amélioration de caractéristique, et une faveur épique au niveau 19. Éteint : l'amélioration seulement."
         origin_feats_hint: "L'historique donne son don (Initié à la magie pour l'Acolyte…), l'Humain en choisit un. Les personnages déjà créés gardent les leurs."
         limit_skill_choices_hint: "Un joueur ne coche pas plus de compétences que sa classe n'en propose, et seulement parmi elles. Éteint : le nombre reste une aide."
-        players_change_given_choices_hint: "Les sauvegardes de la classe, les compétences de l'historique ou d'un don sont cochées d'office. Allumé : le joueur peut les décocher (règle maison)."
         players_choose_level_hint: "Le niveau de départ leur est alors proposé, et ils peuvent le changer sur la première page de leur personnage."
         player_choice: "Au choix du joueur"
         starting_level_hint: "Les personnages de vos joueurs commencent à ce niveau."

@@ -1,0 +1,42 @@
+<%# A list whose options are the cells of a table of two axes (grid of FieldTypes::Choice: the alignment, its order and
+    its morals), drawn as that table (decision of 28 November, after two segmented bars at the look of the theme
+    selector): the values of the columns on top, those of the rows on the left, one tile per option (the tiles of the
+    choices of a class: a diamond, the tonal gold once picked), then the meaning of the option picked. Each tile is a
+    real radio button of the list itself, sent with the form, without JavaScript too. The meanings share one cell of a
+    grid, the others invisible: the tallest keeps its place, nothing under it moves (decision); grid_choice_controller.js
+    shows the one of the tile picked %>
+<% grid = field["grid"] %>
+<% error = sheet_field_error(character, field) %>
+<% value = character.sheet[field["key"]] %>
+<%= tag.fieldset class: "#{SimpleFormFieldClasses::FIELD_BLOCK} min-w-0",
+                 data: { controller: "grid-choice", action: "change->grid-choice#show" },
+                 aria: { invalid: (true if error), describedby: ("#{sheet_field_id(field)}_error" if error) } do %>
+  <legend class="<%= SimpleFormFieldClasses::LABEL %>"><%= field["label"] %></legend>
+  <div class="grid items-center gap-1.5" style="grid-template-columns: auto repeat(<%= grid.dig("columns", "values").size %>, minmax(0, 1fr))">
+    <span aria-hidden="true"></span>
+    <% grid.dig("columns", "values").each do |column_value| %>
+      <span class="text-center text-[10px] font-bold tracking-[0.12em] text-muted uppercase" aria-hidden="true"><%= column_value %></span>
+    <% end %>
+    <% grid["options"].each_with_index do |row, row_index| %>
+      <span class="pr-1.5 text-[10px] font-bold tracking-[0.12em] text-muted uppercase" aria-hidden="true"><%= grid.dig("rows", "values", row_index) %></span>
+      <% row.each do |option| %>
+        <label class="<%= CharacterSheets::DetailsHelper::GRID_TILE_CLASSES %>">
+          <%= radio_button_tag sheet_field_name(field), option, value == option, id: nil, class: "sr-only" %>
+          <span class="<%= CharacterSheets::ClassChoicesHelper::DIAMOND_CLASSES %>" aria-hidden="true"></span>
+          <span class="min-w-0 text-[11px] leading-tight sm:truncate sm:text-xs font-semibold text-ink group-has-checked/tile:text-primary-soft-ink"><%= option %></span>
+        </label>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="mt-2.5 grid text-[13px] leading-5 text-muted" aria-live="polite">
+    <% grid["meanings"].to_h.each do |option, meaning| %>
+      <%= tag.p class: "col-start-1 row-start-1 invisible data-shown:visible",
+               data: { grid_choice_target: "meaning", option: option, shown: ("" if option == value) } do %>
+        <strong class="font-semibold text-ink"><%= option %>.</strong> <%= meaning %>
+      <% end %>
+    <% end %>
+  </div>
+  <% if error %>
+    <p id="<%= "#{sheet_field_id(field)}_error" %>" class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>
+  <% end %>
+<% end %>

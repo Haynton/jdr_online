@@ -1,0 +1,9 @@
+<%# An option read under its tiles (choice_reading_controller.js: the class choices, the fighting style and the weapon
+    masteries): its name, beside it what it needs or what it is in gold (note:, facultative), its text %>
+<p class="flex flex-wrap items-baseline gap-x-3">
+  <span class="text-base leading-snug font-extrabold text-ink"><%= title %></span>
+  <% if local_assigns[:note].present? %>
+    <span class="text-xs font-semibold text-brass"><%= note %></span>
+  <% end %>
+</p>
+<p class="mt-1.5 text-sm leading-relaxed text-muted"><%= text %></p>

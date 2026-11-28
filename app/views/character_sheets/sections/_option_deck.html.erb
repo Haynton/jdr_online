@@ -1,0 +1,76 @@
+<%# A list with icons drawn as tall cards of a deck (cards: "tall": the class, the background, the species; decision
+    of 28 November, prototype
+    « Art déco 4 »), in place of character_sheets/sections/_option_cards_list. Each card holds its rune, its name and
+    its tagline, in the frame of character_sheets/sections/_deck_card_frame; a click on it picks it (a real radio
+    button, sent with the form). « Voir la fiche » under it opens what the option brings in the window of the page
+    (shared/_details_dialog, details_dialog_controller.js): its description, its facts read in its effects, its features
+    level by level up to the level of the character. Without JavaScript, a native details opens them under the card.
+    Under the cards, the fields that depend on the list (the subclass, from level 3) %>
+<% error = sheet_field_error(character, field) %>
+<div class="flex w-full min-w-0 flex-col items-center gap-10 [@media(max-height:820px)]:gap-6">
+  <fieldset class="w-full min-w-0">
+    <legend class="sr-only"><%= field["label"] %></legend>
+    <%= option_cards_mirror(character, field) %>
+    <div class="<%= CharacterSheets::OptionDeckHelper::DECK_CLASSES %>">
+      <% option_deck_rows(FieldTypes.of(field).sheet_list_choices(field, character.sheet)).each do |row| %>
+        <div class="<%= CharacterSheets::OptionDeckHelper::DECK_ROW_CLASSES %>">
+          <% row.each do |label, option| %>
+            <% tagline = field.dig("taglines", option) %>
+            <div class="flex min-w-0 flex-col items-center gap-1">
+              <label class="<%= CharacterSheets::OptionDeckHelper::CARD_CLASSES %>">
+                <%= radio_button_tag sheet_field_name(field), option, character.sheet[field["key"]] == option,
+                                     id: nil, class: "sr-only",
+                                     data: { action: "option-cards#pick", field_key: field["key"] } %>
+                <%= render "character_sheets/sections/deck_card_frame" %>
+                <span class="<%= CharacterSheets::OptionDeckHelper::EMBLEM_CLASSES %>"><%= option_deck_icon(field, option) %></span>
+                <span class="<%= CharacterSheets::OptionDeckHelper::NAME_CLASSES %>"><%= label %></span>
+                <% if tagline %>
+                  <span class="<%= CharacterSheets::OptionDeckHelper::TAGLINE_CLASSES %>"><%= tagline %></span>
+                <% end %>
+              </label>
+              <button type="button" class="<%= CharacterSheets::OptionDeckHelper::SEE_CLASSES %>" aria-haspopup="dialog"
+                      data-details-dialog-target="opener" data-action="details-dialog#open"
+                      data-details-dialog-name-param="<%= label %>" data-details-dialog-summary-param="<%= tagline %>">
+                <%= t("character_sheets.option_deck.see_sheet") %><span class="sr-only"> : <%= label %></span>
+              </button>
+              <details class="w-full scripted:hidden" data-details-dialog-target="fold">
+                <summary class="cursor-pointer text-center text-xs font-semibold text-link"><%= t("character_sheets.option_deck.see_sheet") %></summary>
+                <div data-details-dialog-content>
+                  <%= render "character_sheets/sections/option_deck_sheet",
+                             character: character, field: field, option: option, all_fields: all_fields %>
+                </div>
+              </details>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+    <% if error %>
+      <p class="mt-2 text-center text-sm text-error-ink" role="alert"><%= error %></p>
+    <% end %>
+  </fieldset>
+  <%# The lists that depend on it (the subclass) and the numbers (the level the players choose) on one line between two
+      rules, their name in gold capitals, their control as a pill (decision: a field of a form under the deck stood
+      apart from it, and a second line went past the screen) %>
+  <% following_lists, following_numbers, other_fields = option_deck_following(following_fields) %>
+  <% if following_lists.any? || following_numbers.any? %>
+    <div class="flex w-full max-w-3xl items-center gap-4">
+      <span class="h-px flex-1 bg-brass/40" aria-hidden="true"></span>
+      <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+        <% following_lists.each do |following| %>
+          <%= render "character_sheets/sections/option_deck_following", character: character, field: following %>
+        <% end %>
+        <% following_numbers.each do |number| %>
+          <%= render "character_sheets/sections/option_deck_number", character: character, field: number %>
+        <% end %>
+      </div>
+      <span class="h-px flex-1 bg-brass/40" aria-hidden="true"></span>
+    </div>
+  <% end %>
+  <% if other_fields.any? %>
+    <div class="w-full max-w-sm">
+      <%= render "character_sheets/sections/flow", character: character, fields: other_fields,
+                                                   all_fields: all_fields, computed: computed %>
+    </div>
+  <% end %>
+</div>

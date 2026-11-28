@@ -122,6 +122,11 @@ module TableRules
     pick_rule_method("starting_equipment_method", type)
   end
 
+  # The way the table gives the starting equipment (StartingEquipmentMethods), the first one when it picked none
+  def starting_equipment_method
+    StartingEquipmentMethods.find(starting_equipment_method_choice) || StartingEquipmentMethods.all.first
+  end
+
   private
 
   def former_ability_roll(ability_roll)

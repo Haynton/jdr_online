@@ -7,7 +7,8 @@ module CreationStepBehaviors
   ALL = [
     CreationStepBehaviors::ChoosesEquipment, CreationStepBehaviors::ChoosesSpells,
     CreationStepBehaviors::ChoosesWeaponMasteries, CreationStepBehaviors::ChoosesClassChoices,
-    CreationStepBehaviors::ChoosesOriginFeats
+    CreationStepBehaviors::ChoosesOriginFeats, CreationStepBehaviors::ChoosesSpeciesFeat,
+    CreationStepBehaviors::ChoosesLevelFeats, CreationStepBehaviors::ChoosesOptionSkills
   ].freeze
 
   def self.all

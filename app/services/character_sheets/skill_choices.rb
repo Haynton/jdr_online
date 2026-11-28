@@ -1,7 +1,8 @@
 # The skills a character picks (effect skill_choices of an option: the class offers count skills from a list), read
 # on its sheet. The same reading as character_sheet_controller.js#showSkillChoices: a skill another option picked
 # already gives (proficient: the background ticks its own) is neither offered nor counted. Only the skills some option
-# of the template may offer are concerned (the saving throws, ticked by the class, are not)
+# of the template may offer are concerned (the saving throws, ticked by the class, are not). A list that depends on
+# another (the subclass) offers its skills on a step of its own (CharacterOptionSkills): not counted here
 module CharacterSheets
   class SkillChoices
     # granted: skills given beside the options (those of a feat: Skilled)
@@ -58,6 +59,11 @@ module CharacterSheets
       chosen_keys.size > allowed_count
     end
 
+    # How many are still to pick: as many as allowed, or as the list holds when it holds fewer (0 once all are picked)
+    def missing_count
+      [[allowed_count, offered_keys.size].min - chosen_keys.size, 0].max
+    end
+
     # Whether the skills chosen share out between the options picked, each taking its own in its list (a human ranger:
     # 3 of the list of the ranger, 1 of every skill; two skills outside the list of the ranger do not fit)
     def fit_offers?
@@ -70,10 +76,16 @@ module CharacterSheets
 
     # The options picked that offer skills, with how many each: "Rôdeur : 3, Humain : 1"
     def offers_text
-      @choice_fields.filter_map do |field|
+      @choice_fields.reject { |field| field["options_from"] }.filter_map do |field|
         count = field["effects"][@sheet[field["key"]]].to_h.dig("skill_choices", "count")
         "#{@sheet[field['key']]} : #{count}" if count
       end.join(", ")
+    end
+
+    # Every field some option of the template may give without picking (the saving throws of a class)
+    def givable_keys
+      @choice_fields.flat_map { |field| field["effects"].values.flat_map { |effects| effects.to_h["proficient"].to_a } }
+                    .uniq
     end
 
     # Every skill some option of the template may offer: the fields the limit looks at
@@ -99,7 +111,9 @@ module CharacterSheets
     end
 
     def offers
-      picked_effects.select { |effects| effects["skill_choices"] }
+      @choice_fields.reject { |field| field["options_from"] }
+                    .filter_map { |field| field["effects"][@sheet[field["key"]]] }
+                    .select { |effects| effects["skill_choices"] }
     end
 
     def picked_effects

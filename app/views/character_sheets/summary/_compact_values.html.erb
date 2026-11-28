@@ -1,0 +1,10 @@
+<%# Values of the compact summary no other part shows (CharacterSheets::CompactSummaryHelper#compact_other_values):
+    « Label value » side by side, wrapping %>
+<dl class="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+  <% values.each do |label, text| %>
+    <div class="flex gap-1.5">
+      <dt class="text-muted"><%= label %></dt>
+      <dd class="font-semibold text-ink tabular-nums"><%= text %></dd>
+    </div>
+  <% end %>
+</dl>

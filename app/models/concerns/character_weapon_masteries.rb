@@ -6,6 +6,10 @@ module CharacterWeaponMasteries
   extend ActiveSupport::Concern
 
   included do
+    # Set by the step of the weapons (CreationStepBehaviors::ChoosesWeaponMasteries#fill): what is still to pick is
+    # refused there when the player goes on
+    attr_accessor :checks_weapon_masteries
+
     validates_with CharacterWeaponMasteriesValidator
   end
 
@@ -26,10 +30,11 @@ module CharacterWeaponMasteries
     fighting_style_effects_with_feats(picked || {})
   end
 
-  # A class changed drops what the new one does not offer
+  # A class changed drops what the new one does not offer, and the masteries beyond the number it gives (none for a
+  # monk after a fighter: else the step of the class could not go on)
   def keep_offered_weapon_masteries
     choices = weapon_mastery_choices
     self.fighting_style = nil unless choices.offered_styles.any? { |style| style.key == fighting_style }
-    self.weapon_masteries = weapon_masteries.to_a & choices.offered_kinds.map(&:key)
+    self.weapon_masteries = (weapon_masteries.to_a & choices.offered_kinds.map(&:key)).first(choices.allowed_count)
   end
 end

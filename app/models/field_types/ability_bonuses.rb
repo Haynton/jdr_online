@@ -45,6 +45,12 @@ module FieldTypes
       [:ability_bonus_too_high, { count: ability_maximum(character, raised_too_high) }] if raised_too_high
     end
 
+    # The abilities that the option picked in the list named by from raises (ability_bonus_choices of its effects)
+    def raised_abilities(character, field)
+      list = character.sheet_fields.find { |candidate| candidate["key"] == field["from"] }
+      list&.dig("effects", character.sheet[field["from"]].to_s, "ability_bonus_choices").to_a
+    end
+
     private
 
     def spread_allowed?(bonuses, field, raised_abilities)
@@ -52,12 +58,6 @@ module FieldTypes
       return false unless bonuses.values.all? { |bonus| bonus.is_a?(Integer) && bonus.positive? }
 
       !too_much?(bonuses, field)
-    end
-
-    # The abilities that the option picked in the list named by from raises (ability_bonus_choices of its effects)
-    def raised_abilities(character, field)
-      list = character.sheet_fields.find { |candidate| candidate["key"] == field["from"] }
-      list&.dig("effects", character.sheet[field["from"]].to_s, "ability_bonus_choices").to_a
     end
 
     def raised_score(character, ability_key, bonuses)
