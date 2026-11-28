@@ -21,6 +21,10 @@ module CharacterSheets
       @play_state.hit_point_rolls
     end
 
+    def starting_gold_kept?
+      @play_state.starting_gold_kept
+    end
+
     # The values of the items the character wears and holds (its armour, its shield), [] for none
     def equipped_items
       @play_state.equipped_items

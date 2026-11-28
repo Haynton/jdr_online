@@ -39,6 +39,8 @@ module CharacterSheets
         next unless options
 
         options = table_method.offered_options(options)
+        next if options.empty?
+
         value = @character.sheet[field["key"]].to_h
         Choice.new(field: field, source_option: source_option, options: options,
                    chosen_key: value["option"], picks: value["picks"].to_h)
@@ -56,6 +58,8 @@ module CharacterSheets
     end
 
     def gold
+      return 0 unless table_method.keeps_gold?
+
       self.class.gold_from(fields: @game_table.character_sheet_fields, sheet: @character.sheet).to_i
     end
 
@@ -134,7 +138,7 @@ module CharacterSheets
 
     # The way of the table, the options as they are when it picked none the registry knows
     def table_method
-      StartingEquipmentMethods.find(@game_table.starting_equipment_method_choice) || StartingEquipmentMethods.all.first
+      @game_table.starting_equipment_method
     end
 
     def equipment_fields

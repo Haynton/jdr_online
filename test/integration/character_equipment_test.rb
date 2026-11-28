@@ -30,6 +30,15 @@ class CharacterEquipmentTest < ActionDispatch::IntegrationTest
     assert_select "select[name=?] option", "character[sheet][class_equipment][picks][a][1]", text: "Luth"
   end
 
+  test "a table that gives no equipment has no step of the equipment" do
+    @game_table.template_snapshot["character_fields"]["starting_equipment_methods"] =
+      %w[either nothing].map { |type| { "type" => type, "label" => type } }
+    @game_table.update!(starting_equipment_method_choice: "nothing")
+    choose_class("Guerrier")
+
+    assert_equal %w[class description summary], character.creation_steps.all.map(&:key)
+  end
+
   test "the spells have their own step after the equipment, for a class that casts them" do
     choose_class("Mage")
     assert_equal %w[class equipment spells description summary], character.creation_steps.all.map(&:key)
@@ -85,7 +94,7 @@ class CharacterEquipmentTest < ActionDispatch::IntegrationTest
     patch game_table_character_step_path(@game_table, "summary")
 
     assert_response :unprocessable_content
-    assert_select "[data-controller=toast][data-toast-duration-value='0'] li",
+    assert_select "[data-controller=toast][data-toast-duration-value='0'] p",
                   text: /Équipement de la classe : choisissez les objets ou l.or/
     assert_predicate character, :draft?
   end

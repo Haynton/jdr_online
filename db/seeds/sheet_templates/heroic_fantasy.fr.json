@@ -21,7 +21,9 @@
     "starting_equipment_methods": [
       { "type": "either", "label": "Objets ou or, au choix", "help": "Pour la classe et l'historique, chaque joueur prend les objets proposés ou des pièces d'or." },
       { "type": "items_only", "label": "Objets seulement", "help": "Chaque joueur prend les objets proposés par sa classe et son historique." },
-      { "type": "gold_only", "label": "Or seulement", "help": "Chaque joueur reçoit des pièces d'or et achète son équipement lui-même." }
+      { "type": "gold_only", "label": "Or seulement", "help": "Chaque joueur reçoit des pièces d'or et achète son équipement lui-même." },
+      { "type": "items_without_gold", "label": "Objets sans or", "help": "Chaque joueur prend les objets proposés par sa classe et son historique, sans les pièces d'or qui les accompagnent." },
+      { "type": "nothing", "label": "Aucun équipement", "help": "Ni objets ni or : les personnages commencent les mains vides." }
     ],
     "higher_level_equipment_methods": [
       { "type": "by_level", "label": "Selon le niveau", "help": "De l'or et des objets magiques en plus, selon le niveau : 1 objet commun du niveau 2 au niveau 4 ; 500 po + 1d10 × 25 po, 1 commun et 1 peu commun du niveau 5 au niveau 10 ; 5 000 po + 1d10 × 250 po, 2 communs, 3 peu communs et 1 rare du niveau 11 au niveau 16 ; 20 000 po + 1d10 × 250 po, 2 communs, 4 peu communs, 3 rares et 1 très rare à partir du niveau 17.", "tiers": [
