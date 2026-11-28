@@ -41,7 +41,7 @@ Sur téléphone (simplifié, décision) : la barre d'outils en bas, un panneau p
 
 - Outils en **groupes sous un petit nom**, séparés d'un trait :
   - MJ : **Carte** (Cartes, Outils de carte · bientôt), **Biblio.** (PNJ et ennemis, Objets), **Dés** (Dés, avec le jet d'initiative dans le même panneau).
-  - Joueur : **Fiche** (Ma fiche), **Dés**.
+  - Joueur : **Fiche** (Ma fiche), **Biblio.** (Règles : seulement les fiches que le modèle montre aux joueurs, `"players": true` : jouer, actions, combat, dégâts et soins, exploration, glossaire ; décision du 28 novembre), **Dés**.
 - Repliée : icônes seules, centrées, 60 px de large. **Elle se déplie au survol** (après 150 ms) ou quand le clavier y entre avec un focus visible : seule sa largeur glisse (60 → 240 px, 200 ms), les noms apparaissent en fondu. Le nom d'un groupe passe de centré à aligné à gauche, en fondu.
 - **Elle se replie dès qu'on choisit un outil**, jusqu'à ce que la souris la quitte (les noms couvraient le panneau ouvert). Fermer un panneau à la souris ne la redéplie pas.
 - Le dépliage au survol se coupe dans Paramètres › Affichage (« Déplier la barre au survol », le clavier la déplie toujours).
