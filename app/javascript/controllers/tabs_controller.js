@@ -4,14 +4,25 @@ import { Controller } from "@hotwired/stimulus"
 // Home / End move between the tabs, the chosen tab alone is in the tab order). The tab list is rendered hidden and
 // shown here: without JavaScript, every panel shows one under the other, under its own heading. A refresh by morphing
 // puts the page back as the server drew it: the choice is shown again. selectedIndex: the tab shown first (a form
-// refused in another tab than the first one shows its errors)
+// refused in another tab than the first one shows its errors). keepTallest: every panel takes the height of the
+// tallest one, measured when the page opens and when the window is resized (the feats of the levels, decision of
+// 29 November): the step is centred on it once, and opening another tab moves nothing
 export default class extends Controller {
   static targets = ["list", "tab", "panel"]
-  static values = { selectedIndex: Number }
+  static values = { selectedIndex: Number, keepTallest: Boolean }
 
   connect() {
     this.selectedIndex = this.selectedIndexValue
     this.show()
+    if (!this.keepTallestValue) return
+
+    this.keepTallestHeight = this.keepTallestHeight.bind(this)
+    this.keepTallestHeight()
+    window.addEventListener("resize", this.keepTallestHeight)
+  }
+
+  disconnect() {
+    if (this.keepTallestValue) window.removeEventListener("resize", this.keepTallestHeight)
   }
 
   // After a refresh by morphing (turbo:morph), which puts back the page as the server drew it
@@ -37,6 +48,20 @@ export default class extends Controller {
     this.selectedIndex = (nextIndexByKey[event.key] + lastIndex + 1) % (lastIndex + 1)
     this.show()
     this.tabTargets[this.selectedIndex].focus()
+  }
+
+  // Each panel shown in turn for its height, before the page is painted again: nothing shows
+  keepTallestHeight() {
+    this.panelTargets.forEach((panel) => { panel.style.minHeight = "" })
+    const heights = this.panelTargets.map((panel) => {
+      const wasHidden = panel.hidden
+      panel.hidden = false
+      const height = panel.offsetHeight
+      panel.hidden = wasHidden
+      return height
+    })
+    const tallest = Math.max(...heights)
+    this.panelTargets.forEach((panel) => { panel.style.minHeight = `${tallest}px` })
   }
 
   show() {

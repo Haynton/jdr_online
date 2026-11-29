@@ -13,6 +13,10 @@ module CreationStepBehaviors
       "character_sheets/summary/equipment"
     end
 
+    def grows_while_choosing?
+      true
+    end
+
     # The magic items of a character created above level 1 (CharacterHigherLevelEquipment), checked on its step
     # Shown unless the table gives no equipment (StartingEquipmentMethods::Nothing) and the level no magic item
     def shown?(game_table, _picked_effects, sheet = {})

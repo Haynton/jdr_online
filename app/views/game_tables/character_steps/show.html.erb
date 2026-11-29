@@ -18,7 +18,7 @@
         before the buttons (_actions) share the room left; a long step has none and scrolls. A step
         that grows while the player chooses (its behaviors say so) is centered when the page opens, then its spacer
         keeps its height (settled_spacer_controller.js): what opens grows downward, nothing moves under the pointer %>
-    <%= tag.div class: "lg:flex-1 lg:basis-4", aria: { hidden: true },
+    <%= tag.div class: "lg:flex-1", aria: { hidden: true },
                 data: ({ controller: "settled-spacer" } if character_step_grows?(@step)) %>
     <%= render "game_tables/character_steps/title", title: character_step_label(@step), lede: @step.intro %>
     <% if @step.summary? %>

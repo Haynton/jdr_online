@@ -11,8 +11,10 @@
 <% previous_step = character.creation_steps.before(step) %>
 <% next_label = creation_next_step_label(character, step) %>
 <%# Room under the end of a long step, before the bar (decision: scrolled to the end, the last line touched it) %>
-<%# From 1024 px, it shares the room left with the spacer above the title (show): a short step sits in the middle %>
-<div class="h-10 shrink-0 lg:flex-1 lg:basis-10" aria-hidden="true"></div>
+<%# From 1024 px, it shares the room left with the spacer above the title (show): a short step sits in the middle. It
+    starts from 24 px, the padding above the title: 40 px never gave way, and a step that just fitted scrolled
+    (decision of 29 November, the feats of the levels) %>
+<div class="h-10 shrink-0 lg:flex-1 lg:basis-6" aria-hidden="true"></div>
 <%# No line above it, a little more room under the buttons than above them (decision of 29 November, like the creation
     of a table) %>
 <div class="sticky bottom-0 z-10 -mx-4 mt-auto flex items-center gap-3 bg-page px-4 pt-4 pb-6 sm:-mx-8 sm:px-8 sm:pb-8 lg:-mr-16 lg:ml-0 lg:pr-16 lg:pl-0">
