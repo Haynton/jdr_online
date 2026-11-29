@@ -43,6 +43,14 @@ class EncounterBudget
     own + bestiary.sort_by { |candidate| [candidate.xp, I18n.transliterate(candidate.name).downcase] }
   end
 
+  # The enemies of the table by the id of their character, for the panel to count the tokens of the board (decision
+  # of 29 November, game_tables.encounter_from_board): only the enemies, not the NPCs nor the companions
+  def board_enemies
+    @game_table.characters.monster.to_h do |enemy|
+      [enemy.id, creature("npc-#{enemy.id}", enemy.name, enemy.sheet).to_h]
+    end
+  end
+
   private
 
   def budget_row(level)
