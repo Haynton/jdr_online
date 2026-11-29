@@ -13,7 +13,7 @@ import { renderEvents, drawEventMark } from "map_editor/event_renderer"
 import { drawFloorSample } from "map_editor/floor_sample"
 import { defaultPicture, fittedPicture, isFitted, rowsOverPicture, sliders } from "map_editor/picture_settings"
 import { addMapPatterns } from "map_editor/patterns"
-import { isTouchpadSlide, wheelPixels, pinchShape } from "map_editor/gestures"
+import BoardNavigation from "map_editor/board_navigation"
 import { isTyping } from "map_editor/typing"
 import { voidGround } from "map_editor/palette"
 import { edgeOf, doorKey } from "map_edges"
@@ -69,7 +69,6 @@ const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
 const smallestFittingScreen = 768
 const smallestGridSize = 10
 const largestGridSize = 60
-const zoomStep = 1.25
 const deletingKeys = ["Delete", "Backspace"]
 // The room kept between the floating pieces and the map, in pixels
 const floatingRoom = 8
@@ -98,7 +97,7 @@ export default class extends Controller {
     this.history = new DrawingHistory()
     // The first floor: the eraser comes first in the page, on the bar
     this.tool = this.firstFloorTool()
-    this.view = new BoardView(this.grid)
+    this.navigation = new BoardNavigation(this.boardTarget, new BoardView(this.grid))
     this.activePointers = new Map()
     this.boardResizeObserver = new ResizeObserver(() => this.resizeView())
     this.boardResizeObserver.observe(this.boardTarget)
@@ -187,8 +186,7 @@ export default class extends Controller {
     if (!this.boardTarget.clientWidth || !this.boardTarget.clientHeight) return
     if (this.fitBlankMapToBoard()) return
 
-    this.view.resize(this.boardTarget.clientWidth, this.boardTarget.clientHeight, this.floatingInsets())
-    this.showView()
+    this.navigation.resize(this.boardTarget.clientWidth, this.boardTarget.clientHeight, this.floatingInsets())
   }
 
   // A map still empty, drawn, takes the shape of the room it is shown in the first time it is drawn (decision of
@@ -232,50 +230,29 @@ export default class extends Controller {
   }
 
 
-  showView() {
-    this.boardTarget.setAttribute("viewBox", this.view.viewBox())
-  }
-
+  // The zoom and the moves of the map (map_editor/board_navigation.js, shared with the board of the game room)
   zoomIn() {
-    this.view.zoomAround([this.view.centerX, this.view.centerY], zoomStep)
-    this.showView()
+    this.navigation.zoomIn()
   }
 
   zoomOut() {
-    this.view.zoomAround([this.view.centerX, this.view.centerY], 1 / zoomStep)
-    this.showView()
+    this.navigation.zoomOut()
   }
 
   showWholeMap() {
-    this.view.fitWholeMap()
-    this.showView()
+    this.navigation.showWholeMap()
   }
 
-  // Two fingers sliding on a touchpad move the map (Anthony's request, like Figma: holding space was a chore); a pinch
-  // of a touchpad (a wheel with ctrlKey, in small steps) and the wheel of a mouse zoom
   zoomOrMoveWithWheel(event) {
-    event.preventDefault()
-    if (!event.ctrlKey && isTouchpadSlide(event)) {
-      this.view.moveByPixels(-event.deltaX, -event.deltaY)
-    } else {
-      const speed = event.ctrlKey ? 0.01 : 0.0015
-      this.view.zoomAround(this.boardPoint(event), Math.exp(-wheelPixels(event) * speed))
-    }
-    this.showView()
+    this.navigation.wheel(event)
   }
 
-  // Safari sends the pinch of a touchpad as gestures, not as a wheel: without them, it zoomed the whole page instead
-  // of the map. scale is counted from the start of the gesture
   startGesture(event) {
-    event.preventDefault()
-    this.gestureScale = 1
+    this.navigation.startGesture(event)
   }
 
   zoomWithGesture(event) {
-    event.preventDefault()
-    this.view.zoomAround(this.boardPoint(event), event.scale / this.gestureScale)
-    this.gestureScale = event.scale
-    this.showView()
+    this.navigation.gesture(event)
   }
 
   // The space bar held over the board moves the map instead of drawing, as in drawing apps. Not while typing, nor
@@ -386,7 +363,7 @@ export default class extends Controller {
   // hand while it moves, the cross of drawing otherwise
   showBoardCursor() {
     const movesTheMap = this.tool.kind === "hand" || this.isSpaceHeld || this.picturePansTheMap()
-    this.boardTarget.style.cursor = this.panningFrom ? "grabbing" : (movesTheMap ? "grab" : "")
+    this.boardTarget.style.cursor = this.navigation.isMoving() ? "grabbing" : (movesTheMap ? "grab" : "")
   }
 
   // One finger or the main button draws; a second finger turns the stroke into a pinch; the middle button, or the
@@ -401,7 +378,7 @@ export default class extends Controller {
     if (this.movesTheMap(event)) {
       // The middle button would otherwise start the scrolling of the browser
       event.preventDefault()
-      this.panningFrom = [event.clientX, event.clientY]
+      this.navigation.startMoving(event)
       this.showBoardCursor()
       return
     }
@@ -413,16 +390,16 @@ export default class extends Controller {
 
   continueStroke(event) {
     if (this.activePointers.has(event.pointerId)) this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
-    if (this.pinch) return this.continuePinch()
-    if (this.panningFrom) return this.continuePanning(event)
+    if (this.navigation.isPinching()) return this.navigation.pinch(this.activePointers)
+    if (this.navigation.isMoving()) return this.navigation.move(event)
     if (this.stroke) this.applyTool(event)
     this.markPointer(event)
   }
 
   endStroke(event) {
     this.activePointers.delete(event.pointerId)
-    if (this.activePointers.size < 2) this.pinch = null
-    this.panningFrom = null
+    if (this.activePointers.size < 2) this.navigation.stopPinch()
+    this.navigation.stopMoving()
     this.showBoardCursor()
     this.finishStroke()
     if (this.tokenPressedAt) this.openTokenMenuAfterPress(event)
@@ -660,7 +637,7 @@ export default class extends Controller {
     if (columns !== this.grid.columns || rows !== this.grid.rows) {
       this.grid = new SquareGrid(columns, rows)
       this.layout.grid = this.grid
-      this.view = new BoardView(this.grid)
+      this.navigation.view = new BoardView(this.grid)
       this.resizeView()
     }
     this.showSize()
@@ -695,26 +672,11 @@ export default class extends Controller {
     this.pointerMarksTarget.replaceChildren()
   }
 
-  continuePanning(event) {
-    this.view.moveByPixels(event.clientX - this.panningFrom[0], event.clientY - this.panningFrom[1])
-    this.panningFrom = [event.clientX, event.clientY]
-    this.showView()
-  }
-
   // What the first finger painted before the second one came stays (and is saved)
   startPinch() {
     this.finishStroke()
     this.hidePointer()
-    this.pinch = pinchShape(this.activePointers)
-  }
-
-  continuePinch() {
-    const shape = pinchShape(this.activePointers)
-    this.view.zoomAround(this.boardPoint({ clientX: shape.middle[0], clientY: shape.middle[1] }),
-                         shape.distance / this.pinch.distance)
-    this.view.moveByPixels(shape.middle[0] - this.pinch.middle[0], shape.middle[1] - this.pinch.middle[1])
-    this.pinch = shape
-    this.showView()
+    this.navigation.startPinch(this.activePointers)
   }
 
   render() {
@@ -868,11 +830,9 @@ export default class extends Controller {
     mapToolOf(this.tool.kind).mark(side, this.toolContext(), pointerMarks(this.pointerMarksTarget, this.grid))
   }
 
-  // From the view itself rather than getScreenCTM, which some browsers count wrong on a board resized or rounded:
-  // the zoom then went around the wrong point, and the map drifted off the middle
+  // The point of the map under the pointer (BoardNavigation#pointAt)
   boardPoint(event) {
-    const board = this.boardTarget.getBoundingClientRect()
-    return this.view.pointAt(event.clientX - board.left, event.clientY - board.top)
+    return this.navigation.pointAt(event)
   }
 
   // One save at a time, so that an older drawing never arrives last: a stroke made meanwhile is sent once it is back

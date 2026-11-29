@@ -1,10 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import SquareGrid from "map_editor/square_grid"
 import BoardView from "map_editor/board_view"
-import { isTouchpadSlide, wheelPixels, pinchShape } from "map_editor/gestures"
+import BoardNavigation from "map_editor/board_navigation"
 import { isTyping } from "map_editor/typing"
 
-const zoomStep = 1.25
 const islandsReach = 88
 const mainButton = 0
 const middleButton = 1
@@ -14,7 +13,9 @@ export default class extends Controller {
   static values = { columns: Number, rows: Number }
 
   connect() {
-    this.view = new BoardView(new SquareGrid(this.columnsValue, this.rowsValue))
+    // The zoom and the moves of the map, the same as in the map editor (map_editor/board_navigation.js)
+    const view = new BoardView(new SquareGrid(this.columnsValue, this.rowsValue))
+    this.navigation = new BoardNavigation(this.mapTarget, view)
     this.activePointers = new Map()
     this.fitToBoard()
     this.resizeObserver = new ResizeObserver(() => this.fitToBoard())
@@ -30,74 +31,56 @@ export default class extends Controller {
     const { width, height } = this.mapTarget.getBoundingClientRect()
     if (!width || !height) return
 
-    this.view.resize(width, height, { top: islandsReach, right: islandsReach, bottom: islandsReach, left: islandsReach })
-    this.showView()
-  }
-
-  showView() {
-    this.mapTarget.setAttribute("viewBox", this.view.viewBox())
+    this.navigation.resize(width, height, { top: islandsReach, right: islandsReach, bottom: islandsReach,
+                                            left: islandsReach })
   }
 
   zoomIn() {
-    this.view.zoomAround([this.view.centerX, this.view.centerY], zoomStep)
-    this.showView()
+    this.navigation.zoomIn()
   }
 
   zoomOut() {
-    this.view.zoomAround([this.view.centerX, this.view.centerY], 1 / zoomStep)
-    this.showView()
+    this.navigation.zoomOut()
   }
 
   showWholeMap() {
-    this.view.fitWholeMap()
-    this.showView()
+    this.navigation.showWholeMap()
   }
 
   zoomOrMoveWithWheel(event) {
-    event.preventDefault()
-    if (!event.ctrlKey && isTouchpadSlide(event)) {
-      this.view.moveByPixels(-event.deltaX, -event.deltaY)
-    } else {
-      const speed = event.ctrlKey ? 0.01 : 0.0015
-      this.view.zoomAround(this.mapPoint(event), Math.exp(-wheelPixels(event) * speed))
-    }
-    this.showView()
+    this.navigation.wheel(event)
   }
 
   startGesture(event) {
-    event.preventDefault()
-    this.gestureScale = 1
+    this.navigation.startGesture(event)
   }
 
   zoomWithGesture(event) {
-    event.preventDefault()
-    this.view.zoomAround(this.mapPoint(event), event.scale / this.gestureScale)
-    this.gestureScale = event.scale
-    this.showView()
+    this.navigation.gesture(event)
   }
 
   pressPointer(event) {
     this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     this.mapTarget.setPointerCapture(event.pointerId)
-    if (this.activePointers.size === 2) return this.startPinch()
+    if (this.activePointers.size === 2) return this.navigation.startPinch(this.activePointers)
     if (!this.movesTheMap(event)) return
 
     event.preventDefault()
-    this.movingFrom = [event.clientX, event.clientY]
+    this.navigation.startMoving(event)
   }
 
   movePointer(event) {
     if (!this.activePointers.has(event.pointerId)) return
 
     this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
-    if (this.pinch) return this.continuePinch()
-    if (this.movingFrom) this.continueMoving(event)
+    if (this.navigation.isPinching()) return this.navigation.pinch(this.activePointers)
+    if (this.navigation.isMoving()) this.navigation.move(event)
   }
 
   releasePointer(event) {
     this.activePointers.delete(event.pointerId)
-    if (this.activePointers.size < 2) this.pinch = null
-    this.movingFrom = null
+    if (this.activePointers.size < 2) this.navigation.stopPinch()
+    this.navigation.stopMoving()
   }
 
   movesTheMap(event) {
@@ -144,30 +127,5 @@ export default class extends Controller {
   showMovingState() {
     this.element.toggleAttribute("data-moving-map", Boolean(this.isHandOn || this.isSpaceHeld))
     this.handButtonTarget.setAttribute("aria-pressed", String(Boolean(this.isHandOn)))
-  }
-
-  continueMoving(event) {
-    this.view.moveByPixels(event.clientX - this.movingFrom[0], event.clientY - this.movingFrom[1])
-    this.movingFrom = [event.clientX, event.clientY]
-    this.showView()
-  }
-
-  startPinch() {
-    this.movingFrom = null
-    this.pinch = pinchShape(this.activePointers)
-  }
-
-  continuePinch() {
-    const shape = pinchShape(this.activePointers)
-    this.view.zoomAround(this.mapPoint({ clientX: shape.middle[0], clientY: shape.middle[1] }),
-                         shape.distance / this.pinch.distance)
-    this.view.moveByPixels(shape.middle[0] - this.pinch.middle[0], shape.middle[1] - this.pinch.middle[1])
-    this.pinch = shape
-    this.showView()
-  }
-
-  mapPoint(event) {
-    const map = this.mapTarget.getBoundingClientRect()
-    return this.view.pointAt(event.clientX - map.left, event.clientY - map.top)
   }
 }
