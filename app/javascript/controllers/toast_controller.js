@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // A message floating above the page (shared/_toast), like a notification: closed by its button, or leaves by itself
 // after its duration (longer for an error, MessagesHelper). The countdown pauses while the pointer or the keyboard
 // focus is on it, so that it never leaves while being read. Removed before Turbo keeps the page in its cache, so that
-// going back to the page does not show it again
+// going back to the page does not show it again. A duration of 0 keeps it until it is closed (the errors of a step
+// of the creation of a character)
 const LEAVING_DURATION_IN_MILLISECONDS = 200
 
 export default class extends Controller {
@@ -35,7 +36,7 @@ export default class extends Controller {
 
   // Waits while the other one (pointer or focus) is still on it
   resume() {
-    if (this.closeTimer || this.element.matches(":hover, :focus-within")) return
+    if (!this.durationValue || this.closeTimer || this.element.matches(":hover, :focus-within")) return
 
     this.countdownStartedAt = Date.now()
     this.closeTimer = setTimeout(() => this.close(), this.remainingTime)

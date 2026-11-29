@@ -6,11 +6,15 @@
 # player sheet for a pc, the NPC sheet otherwise): CharacterSheetValidator checks them, since the database cannot
 class Character < ApplicationRecord
   include CharacterAbilityMethod
+  include CharacterAbilityRolls
   include CharacterSkillChoices
+  include CharacterOptionSkills
   include CharacterDraftSaving
+  include CharacterStepChecks
   include CharacterSpellbook
   include CharacterHitPoints
   include CharacterHigherLevelEquipment
+  include CharacterStartingEquipment
   include CharacterInPlay
   include PlacedOnMaps
   include CharacterDescription
@@ -56,17 +60,13 @@ class Character < ApplicationRecord
   validates_with CharacterSheetValidator
   validates_with CharacterSpellsValidator
 
-  # The fields that must be filled in the step being saved ("required": the class, the species...),
-  # checked by CharacterSheetValidator
-  attr_accessor :required_sheet_fields
-
   # The fields of its sheet in the template copied into the table: the player sheet, or the sheet of an NPC
   def sheet_fields
     pc? ? game_table.character_sheet_fields : game_table.npc_sheet_fields
   end
 
   def creation_steps
-    CharacterCreationSteps.new(game_table: game_table, sheet: sheet)
+    CharacterCreationSteps.new(game_table: game_table, sheet: sheet, feats: feats)
   end
 
   # What the player sent on a step replaces the values of that step only: an emptied field is removed. An option changed
@@ -81,9 +81,7 @@ class Character < ApplicationRecord
     keep_feat_skills_ticked
     keep_given_ticked if pc?
     self.name = name if step.asks_name
-    self.required_sheet_fields = step.required_fields
-    self.checks_ability_method = step.fields.any? { |field| field["type"] == "ability" }
-    self.checks_skill_choices = step.field_keys.intersect?(skill_choices.skill_keys)
+    note_checks_of(step)
     fill_behaviors(step, **choices)
   end
 
@@ -126,7 +124,8 @@ class Character < ApplicationRecord
                                                 equipped_items: equipped_item_properties,
                                                 fighting_style_effects: fighting_style_effects,
                                                 magic_effects: magic_effects, multiclass_levels: multiclass_levels.to_h,
-                                                **feat_play_values)
+                                                **feat_play_values,
+                                                starting_gold_kept: game_table.starting_equipment_method.keeps_gold?)
     CharacterSheets::Calculator.new(fields: sheet_fields, sheet: sheet, level_thresholds: game_table.level_thresholds,
                                     play_state: play_state).call
   end

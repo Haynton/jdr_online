@@ -26,6 +26,16 @@ module StartingEquipmentMethods
       kept.presence || options
     end
 
+    # Whether the gold of the options picked is given (no: the items without gold, nothing)
+    def keeps_gold?
+      true
+    end
+
+    # Whether the character gets any starting equipment (no: nothing, its step has nothing to ask)
+    def gives_equipment?
+      true
+    end
+
     private
 
     def keeps?(_option)

@@ -9,10 +9,10 @@ import { modifierOf } from "modifier_rules"
 // on the server: changing one means changing the other. Nothing here is sent: the server stores only what was typed.
 // It also applies the effects of an option picked in a list (the class ticks its saving throws, offers its skills).
 // A step of the creation shows only some fields: the others are read from what the server gives (sheet: the values
-// saved, effects: the effects of each list, calculated: its modifiers and computed values)
+// saved, effects: the effects of each list, calculated: its modifiers and computed values, and the hit dice rolled)
 export default class extends Controller {
   static targets = ["score", "modifier", "computed", "bonus", "effectChoice", "bonusRow", "skillChoices", "abilityBonus",
-    "finalScore", "bonusNote"]
+    "bonusNote"]
   static values = { levelThresholds: Array, sheet: Object, effects: Object, calculated: Object, refinements: Object }
 
   connect() {
@@ -26,9 +26,9 @@ export default class extends Controller {
     const computedValues = this.computedValues(modifiers)
 
     this.modifierTargets.forEach((output) => { output.textContent = formatBonus(modifiers[output.dataset.ability]) })
-    this.finalScoreTargets.forEach((output) => { output.textContent = this.finalScore(output.dataset.ability) ?? "—" })
     this.bonusNoteTargets.forEach((note) => this.writeBonusNote(note))
     this.computedTargets.forEach((output) => { output.textContent = formatComputed(computedValues[output.dataset.key]) })
+    this.sendHeroNumbers(computedValues)
     this.bonusTargets.forEach((output) => { output.textContent = formatBonus(this.bonusOf(output, modifiers)) })
     this.showSkillChoices()
   }
@@ -55,15 +55,23 @@ export default class extends Controller {
 
   // The skills offered by the options picked (skill_choices) are marked, and the count of those ticked is written
   // under the title of their section. Nothing to show while no option offers any. A skill another option already
-  // gives (proficient: the background ticks its own) is neither offered nor counted: the player picks the others
+  // gives (proficient: the background ticks its own) or a feat gives (Skilled: a line the server marked given,
+  // data-state) is neither offered nor counted: the player picks the others. A list that depends on another (the
+  // subclass, refinements) offers its skills on a step of its own, as CharacterSheets::SkillChoices on the server
   showSkillChoices() {
     const pickedEffects = this.pickedEffects()
-    const offers = pickedEffects.filter(({ effects }) => effects.skill_choices)
-    const grantedKeys = new Set(pickedEffects.flatMap(({ effects }) => effects.proficient ?? []))
+    const dependentLists = Object.values(this.refinementsValue).flat()
+    const offers = pickedEffects.filter(({ fieldKey, effects }) => effects.skill_choices && !dependentLists.includes(fieldKey))
+    const grantedKeys = new Set([...pickedEffects.flatMap(({ effects }) => effects.proficient ?? []),
+      ...this.givenRowKeys()])
     const offeredKeys = new Set(offers.flatMap(({ effects }) => effects.skill_choices.from)
       .filter((fieldKey) => !grantedKeys.has(fieldKey)))
     this.bonusRowTargets.forEach((row) => row.toggleAttribute("data-offered", offeredKeys.has(row.dataset.key)))
     this.skillChoicesTargets.forEach((paragraph) => this.writeSkillChoices(paragraph, offers, offeredKeys))
+  }
+
+  givenRowKeys() {
+    return this.bonusRowTargets.filter((row) => row.dataset.state === "given").map((row) => row.dataset.key)
   }
 
   writeSkillChoices(paragraph, offers, offeredKeys) {
@@ -72,20 +80,33 @@ export default class extends Controller {
 
     const tickedCount = [...offeredKeys].filter((fieldKey) => this.isTicked(fieldKey)).length
     const allowedCount = offers.reduce((total, { effects }) => total + effects.skill_choices.count, 0)
+    paragraph.dataset.allowed = `${allowedCount}`
     paragraph.textContent = paragraph.dataset.template
       .replace("%{option}", offers.map(({ option }) => option).join(", "))
       .replaceAll("%{count}", allowedCount)
       .replace("%{chosen}", tickedCount)
     const chosenKeys = [...offeredKeys].filter((fieldKey) => this.isTicked(fieldKey))
+    this.markUnfit(offeredKeys, chosenKeys, offers)
     const isPastLimit = tickedCount > allowedCount || this.notOfferedTicked(offeredKeys) ||
       !skillsFitOffers(chosenKeys, offers)
     paragraph.toggleAttribute("data-invalid", paragraph.hasAttribute("data-limited") && isPastLimit)
   }
 
+  // A skill offered but not ticked that could no longer fit with those ticked (the class offers its list, the human one
+  // of any: two skills out of the list of the class leave no room): data-unfit, faded by skill_rows_controller.js
+  markUnfit(offeredKeys, chosenKeys, offers) {
+    this.bonusRowTargets.forEach((row) => {
+      const key = row.dataset.key
+      const unfit = offeredKeys.has(key) && !chosenKeys.includes(key) && !skillsFitOffers([...chosenKeys, key], offers)
+      row.toggleAttribute("data-unfit", unfit)
+    })
+  }
+
   // A skill some option of the template may offer, ticked, that the options picked neither offer nor give: refused
   // by the server when the table limits the skills (CharacterSheets::SkillChoices#not_offered_keys)
   notOfferedTicked(offeredKeys) {
-    const grantedKeys = new Set(this.pickedEffects().flatMap(({ effects }) => effects.proficient ?? []))
+    const grantedKeys = new Set([...this.pickedEffects().flatMap(({ effects }) => effects.proficient ?? []),
+      ...this.givenRowKeys()])
     const skillKeys = Object.values(this.effectsValue).flatMap((effectsByOption) => {
       return Object.values(effectsByOption).flatMap((effects) => effects.skill_choices?.from ?? [])
     })
@@ -105,7 +126,7 @@ export default class extends Controller {
       const select = this.element.querySelector(`#character_sheet_${fieldKey}`)
       const option = select ? select.value : this.sheetValue[fieldKey]
       const effects = this.effectsValue[fieldKey][option]
-      return effects ? [{ option, effects }] : []
+      return effects ? [{ fieldKey, option, effects }] : []
     })
   }
 
@@ -159,6 +180,16 @@ export default class extends Controller {
     return parseInteger(input?.value)
   }
 
+  // The numbers of the band of the hero, outside the form (hidden outputs data-hero-number): written there by
+  // hero_numbers_controller.js. Nothing yet (a Constitution not placed) leaves the band as it is
+  sendHeroNumbers(computedValues) {
+    const heroKeys = this.computedTargets.filter((output) => output.dataset.heroNumber !== undefined)
+      .map((output) => output.dataset.key)
+    const values = Object.fromEntries(heroKeys.filter((key) => computedValues[key] !== null && computedValues[key] !== undefined)
+      .map((key) => [key, formatComputed(computedValues[key])]))
+    this.dispatch("computed", { target: window, detail: { values } })
+  }
+
   // Each computed field by its rule (app/javascript/computed_rules), as in CharacterSheets::Calculator
   computedValues(modifiers) {
     const reader = this.sheetReader(modifiers)
@@ -174,7 +205,8 @@ export default class extends Controller {
       typedLevel: (levelKey) => this.typedLevel(levelKey),
       thresholdOfLevel: (levelKey) => this.thresholdOfLevel(levelKey),
       classEffects: (listKey) => this.classEffects(listKey),
-      proficiency: (proficiencyKey) => this.proficiencyOf(proficiencyKey)
+      proficiency: (proficiencyKey) => this.proficiencyOf(proficiencyKey),
+      hitPointRolls: () => this.calculatedValue.hit_point_rolls ?? null
     }
   }
 

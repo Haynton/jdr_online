@@ -13,6 +13,7 @@ module CreationStepBehaviors
     end
 
     def fill(character, fighting_style: nil, weapon_mastery_keys: nil, **)
+      character.checks_weapon_masteries = true
       character.choose_weapon_masteries(fighting_style, weapon_mastery_keys)
     end
 

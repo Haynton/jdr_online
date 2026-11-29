@@ -8,7 +8,7 @@ module CharacterHitPoints
   RULE = "hit_point_method".freeze
 
   included do
-    validate :hit_dice_rolled, if: -> { pc? && complete? && status_changed? }
+    validate :hit_dice_rolled, if: -> { pc? && ((complete? && status_changed?) || (checks_ability_method && going_on)) }
   end
 
   def hit_point_method_in_use
@@ -74,7 +74,7 @@ module CharacterHitPoints
     !game_table.players_choose?(RULE) && rolling_hit_dice? && hit_dice_to_roll.present? && kept_hit_point_rolls.nil?
   end
 
-  # A roll the table imposes is made before the character is done
+  # A roll the table imposes is made before the player goes on from the abilities step, and before the character is done
   def hit_dice_rolled
     errors.add(:hit_point_rolls, :not_rolled) if hit_dice_roll_due?
   end

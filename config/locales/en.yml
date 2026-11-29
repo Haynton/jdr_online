@@ -135,10 +135,11 @@ en:
         name: "Name"
       character:
         class_choices: "Class choices"
-        feats: "Feat"
+        feats: "Your feats"
         fighting_style: "Fighting style"
         weapon_masteries: "Weapon masteries"
         name: "Character name"
+        option_skills: "Subclass skills"
         owner_character: "Character"
         spells: "Spells"
         starting_magic_items: "Starting magic items"
@@ -157,7 +158,6 @@ en:
         level_feats: "Feats at higher levels"
         origin_feats: "Origin feats"
         limit_skill_choices: "Limit skills to the class choice"
-        players_change_given_choices: "Players may change what their choices give"
         players_choose_level: "Players choose their level"
         starting_level: "Starting level"
       participation:
@@ -190,6 +190,11 @@ en:
           one: "too much expertise: %{count} at most"
           other: "too much expertise: %{count} at most"
         skills_not_fitting: "these skills do not fit the lists of your choices (%{offers}): each offers its own"
+        too_few_skills:
+          one: "%{count} skill still to pick"
+          other: "%{count} skills still to pick"
+        equipment_not_chosen: "choose the items or the gold"
+        equipment_pick_missing: "an item of your choice is still to pick"
         too_many_skills:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
@@ -258,6 +263,8 @@ en:
                 other: "“%{group}”: %{count} at most"
             starting_magic_items:
               not_picked: "need the item of rarity “%{rarity}”"
+              places_missing: "are still to pick: %{places}"
+              enchanted_too_often: "put more magic on “%{item}” than the starting equipment holds"
             feats:
               cantrips: "include cantrips to review: pick as many as the feat gives, in its list"
               skills:
@@ -270,8 +277,12 @@ en:
               spell_list: "ask a spell list of the feat"
               spell_known: "count a spell already known elsewhere: pick another one"
             fighting_style:
+              not_picked: "to pick"
               not_offered: "is not offered by your class at this level"
             weapon_masteries:
+              too_few:
+                one: "%{count} still to pick"
+                other: "%{count} still to pick"
               not_offered: "include a weapon your class does not offer"
               too_many:
                 one: "%{count} at most"
@@ -281,8 +292,10 @@ en:
               content_type: "The picture must be a PNG, JPEG or WebP."
               too_big: "The picture must not exceed %{count} MB."
             hit_point_rolls:
-              not_rolled: "Roll your hit dice before finishing."
+              not_rolled: "Roll your hit dice before going on."
             ability_scores:
+              scores_missing: "Place a score on every ability."
+              bonus_left: "Place every bonus of your background."
               roll_first: "Roll the dice: your scores are picked among the results."
               too_many_points:
                 one: "Take off 1 point to continue."
@@ -295,6 +308,9 @@ en:
             spells:
               spell_not_offered: "A spell chosen is not offered to your class and level."
               too_many_spells: "Too many spells chosen in “%{group}”: %{count} at most."
+              too_few_spells:
+                one: "1 spell still to choose in “%{group}”."
+                other: "%{count} spells still to choose in “%{group}”."
               prepared_outside_spellbook: "A spell prepared is not in your %{label}: tick it in the %{label} first."
               spellbook_not_offered: "A spell of the spellbook is not offered to your class and level."
               spellbook_too_full: "Too many spells in “%{label}”: %{count} at most."
@@ -396,6 +412,7 @@ en:
           invalid_step_key: "The step “%{step}”: the key “%{key}” must start with a lower case letter, then hold only lower case letters without accents, digits and _"
           labels_not_matching_options: "%{part} › %{field}: “labels” must give a name to each option (%{count})"
           invalid_step_label: "The step “%{step}”: the label must be filled in, on one line, in %{count} characters at most"
+          invalid_step_intro: "The step “%{step}”: the introduction must be a text on one line, of %{count} characters at most"
           min_above_max: "%{part} › %{field}: the minimum (%{min}) is above the maximum (%{max})"
           missing_hit_die: "%{part} › %{field}: every class must give its hit die (hit_die)"
           missing_parameter: "%{part} › %{field}: the setting “%{parameter}” is required"
@@ -412,6 +429,8 @@ en:
           unknown_item_property: "Ready-made item “%{item}”: the property “%{property}” does not exist on the item sheet"
           unknown_modifier: "%{part} › %{field}: the modifier rule “%{modifier}” is unknown"
           unknown_option: "%{part} › %{field}: “%{setting}” describes an option that does not exist (%{option})"
+          invalid_grid: "%{part} › %{field}: “grid” must name its two axes (two values each at least) and hold each option once, a row per value of “rows”, a cell per value of “columns”"
+          unknown_icon: "%{part} › %{field}: the icon “%{icon}” does not exist in the app"
           unknown_parameter: "%{part} › %{field}: the setting “%{parameter}” is unknown for this type of field"
           unknown_parameter_value: "%{part} › %{field}: the value “%{value}” of the setting “%{parameter}” is unknown"
           unknown_parent_option: "%{part} › %{field}: “options_by” names an option that does not exist in “%{parent}” (%{option})"
@@ -463,10 +482,51 @@ en:
   magic_items:
     attunement: "attunement"
   character_sheets:
+    compact_summary:
+      level: "level %{level}"
+      save: "Save"
+      spells: "Spells"
+      feats: "Feats"
+      equipment: "Equipment"
+      worn: "Worn"
+      carried: "Also"
+      feat_count: "%{name} (×%{count})"
+      items:
+        one: "%{count} item"
+        other: "%{count} items"
+      magic_items:
+        one: "%{count} magic item"
+        other: "%{count} magic items"
+      gold:
+        one: "%{count} gp"
+        other: "%{count} gp"
+    option_deck:
+      choose: "Choose"
+      level: "Level"
+      see_sheet: "See the sheet"
+    ability_cards:
+      bonus_on: "Background bonus on %{label}"
+      bonus_token: "Bonus +1"
+      hold_bonus: "Where does this +1 go? It goes on %{abilities}, up to +%{most} on the same ability."
+      hold_value: "Where does the %{value} go?"
+      idle: "Touch a value, then the ability where it goes."
+      idle_typed: "Touch + or −, then the abilities to raise or lower. Then place your +1."
+      hold_raise: "Touch the abilities to raise by one point. Touch + again to finish."
+      hold_lower: "Touch the abilities to lower by one point. Touch − again to finish."
+      raise: "Raise a score"
+      lower: "Lower a score"
+      place_on: "Place on %{label}"
+      start_again: "Start again"
+    skill_rows:
+      legend:
+        to_pick: "To pick"
+        picked: "Picked"
+        given: "Given"
     ability_methods:
       roll:
         no_rerolls: "One roll only: your game master does not allow rolling again."
-        no_typing: "Your scores are picked among the results: your game master does not allow typing them."
+        one_reroll: "You may roll again once: the second roll is kept."
+        typing: "Rolling real dice? Touch the round of an ability and type your score."
     features:
       group: "%{list} · %{option}"
     summary:
@@ -714,16 +774,20 @@ en:
         updated: "Username changed."
   shared:
     avatar_picker:
+      add: "Add a picture"
       cancel: "Cancel"
       change: "Change the picture"
+      change_short: "Change"
       choose: "Choose a picture"
       confirm: "Use this framing"
       crop_hint: "Drag the picture to place the face in the frame, and enlarge it if needed."
       crop_title: "Frame the picture"
       hint: "PNG, JPEG or WebP, %{count} MB at most."
       remove: "Remove the picture"
+      remove_short: "Remove"
       send: "Send"
       sending: "Sending the picture…"
+      square_hint: "Square if possible · PNG, JPEG or WebP, %{count} MB at most."
       stage_label: "Picture to frame: drag it, or move it with the arrow keys"
       zoom: "Enlarge the picture"
     notifications_bell:
@@ -1163,6 +1227,11 @@ en:
       bonus_from:
         hint: "The number added at the end of the calculation (a bonus given by the game master in play)."
         label: "Field of the bonus"
+      cards:
+        hint: "Tall: cards of a deck, each with its motto and a link to its sheet under it."
+        label: "Cards"
+        values:
+          tall: "Tall"
       class_from:
         hint: "The list whose option picked gives the hit die and the spells."
         label: "Class field"
@@ -1177,6 +1246,9 @@ en:
       currency:
         hint: "A coin of the money of the character: shown in its inventory, added or taken out by its player, given by the game master."
         label: "Coin"
+      browse:
+        hint: "The options of this list are used to browse the spells when making a character: “What do you want to do?”."
+        label: "Browse the spells"
       filter:
         hint: "A list beside the search, in the windows of the catalog and the bestiary, to show only the entries of that value."
         label: "Search filter"
@@ -1755,9 +1827,6 @@ en:
       window:
         close: "Close the map"
         new: "Import from “My maps”"
-    hit_dice_rolls:
-      create:
-        rolled: "Hit dice rolled: %{results}."
     rules:
       former_roll: "Dice roll"
     level_ups:
@@ -1874,11 +1943,18 @@ en:
         played_by: "Played by %{username}"
         title: "Character sheet"
     character_steps:
+      identity:
+        name_hint: "You can change it later."
+      frame:
+        back: "My tables"
+        field_error: "%{label}: %{message}"
+        next: "Next: %{step}"
+        steps: "Steps of the creation"
+        step_number: "Step %{number}: %{label}"
+        table: "For the table “%{name}”"
       class_choices:
-        count:
-          one: "Pick 1."
-          other: "Pick %{count}."
         min_level: "Level %{level}"
+        picked_of_html: "%{picked} of %{count}"
         requires: "Requires %{option}"
       species_feat:
         hint: "Your species lets you pick an origin feat, and what it asks."
@@ -1888,10 +1964,13 @@ en:
         with_list: "%{feat}: %{list}"
       origin_feats:
         background_title: "Feat from your background"
-        level_hint: "Your character starts at level %{level}: it takes the feats of the levels its class improves, as if it had gained them."
-        level_title: "Level %{level} feat"
         nothing_to_pick: "Nothing to pick: this feat is already yours."
       feat_spells:
+        recommended: "Recommended"
+        known_short: "Already known"
+        preview_hint: "Hover or touch a spell of the list to read what it does."
+        modifier: "Modifier %{value}"
+        chosen: "%{chosen} of %{count}"
         ability: "Ability to cast them"
         background_hint:
           one: "Your spell comes from the %{list} list, set by your background: you may change it at each level gained."
@@ -1901,12 +1980,14 @@ en:
           other: "Cantrips (%{count})"
         given_by_background: "Given by your background (%{option})"
         chosen_through_species: "Picked through your species (%{option})"
+        taken_at_level: "Taken at level %{level}"
         known:
           always_prepared: "a spell always prepared"
           class: "your class spells"
           feat: "%{feat} (%{origin})"
           level: "level %{level}"
         known_as: "Already known: %{source}"
+        picked_at_spells: "You will pick these spells at the Spells step, with those of your class."
         list_hint:
           one: "Your spell comes from one list, set for good: you may change it at each level gained."
           other: "Your %{count} spells come from one list, set for good: you may change one at each level gained."
@@ -1914,27 +1995,37 @@ en:
           one: "Level 1 spell (1)"
           other: "Level 1 spells (%{count})"
       weapon_mastery_choices:
+        mastery_note: "Mastery property"
         masteries: "Weapon masteries"
-        masteries_hint:
-          one: "Tick %{count} kind of weapon: its mastery property adds to your attacks with it."
-          other: "Tick %{count} kinds of weapons: their mastery property adds to your attacks with them."
+        masteries_hint: "One line per property: tick %{count} kinds of weapons, each gives its own to your attacks. Hover over a line to read its rule."
+        masteries_picked: "%{chosen} of %{count}"
         style: "Fighting style"
-        style_hint: "Pick a style: it applies to all your attacks or to your defense."
       band_label: "Steps of your character"
+      level_feats:
+        feat_legend: "Feat of level %{level}"
+        idle: "Touch a +1, then the ability to place it on."
+        gain: "+1 raises the modifier"
+        level: "Level %{level}"
+        levels: "Levels"
+        placed: "incl. +%{points} this level"
+        taken: "Taken already"
       magic_item_choices:
-        enchantment_hint: "A magic weapon or armour goes on an item of your starting equipment: change your equipment above, then save, to see others."
+        enchantment_hint: "A magic weapon or armour goes on an item of your equipment: change it, then save, to see others."
         gold: "+ %{amount} gold pieces and %{roll}, rolled when you finish your character."
         gold_fixed: "+ %{amount} gold pieces."
         gold_roll: "%{dice}d%{sides} × %{multiplier} gold pieces"
         gold_rolled_only: "+ %{roll}, rolled when you finish your character."
+        missing: "Pick an item for each line in red."
         hint: "Your character starts at level %{level}: it gets more gold and magic items."
         numbered_place: "%{rarity} %{number}"
         title: "Starting magic items"
       equipment_choices:
+        items_card: "Items"
+        gold_purpose: "to buy your equipment yourself."
+        total: "To start with: %{count} gold pieces"
         armor_class: "AC %{value}"
         choose_prompt: "Choose…"
         gold: "%{count} gold pieces"
-        gold_instead: "%{count} gold pieces to buy your equipment yourself."
         groups:
           artisan_tools: "Artisan's tools"
           gaming_set: "Gaming set"
@@ -1945,8 +2036,6 @@ en:
         or: " or "
         pick_first: "Choose a class and a background first, on the Character step."
         plus_gold: "+ %{count} gold pieces"
-        take_gold: "Take %{count} gold pieces"
-        take_items: "Take the items"
         title: "Equipment"
         weight: "%{value} lb"
       show:
@@ -1956,6 +2045,39 @@ en:
         later: "Later"
         submit: "Create my character"
         subtitle: "Your character for the table “%{name}”."
+      spell_cards:
+        all: "All"
+        book: "%{label}: %{chosen}/%{allowed}, %{prepared}/%{prepared_allowed} of them prepared"
+        cantrip: "Cantrip"
+        cantrips_short: "Cantrips"
+        close: "Close the card"
+        drop: "Take out of my hand"
+        full: "Hand full"
+        given: "Already in your hand"
+        hand: "Your hand"
+        hand_full: "Hand full for this group"
+        intents: "What do you want to do?"
+        left:
+          one: "%{count} to choose"
+          other: "%{count} to choose"
+        level: "Level %{level}"
+        levels: "Go to"
+        level_short: "Lvl %{level}"
+        marks:
+          casting_time: "Casting time"
+          duration: "Duration"
+          range: "Range"
+        next: "Next spells"
+        no_match: "No spell of this group for this intent."
+        book_empty: "Write spells in your %{label} first: you prepare your spells among them."
+        over: "Too many spells: %{chosen} of %{allowed}"
+        previous: "Previous spells"
+        read: "Read the card"
+        remove: "Take %{name} out of my hand"
+        remove_from_book: "Take out of my %{label}"
+        take: "Put in my hand"
+        to_pick: "Your spells to pick"
+        write_in_book: "Write in my %{label}"
       spell_choices:
         unprepared_spellbook: "Also in your %{label}"
         book_chosen: "%{label}: %{chosen} of %{allowed}"
@@ -1991,25 +2113,20 @@ en:
           may_roll: "The hit points of the next levels count the average. You may roll your hit dice instead (%{dice}): one roll only, kept."
           roll: "Roll the hit dice"
           rolled: "Hit dice rolled (%{dice}): %{results}."
-          to_roll: "Roll your hit dice of the next levels (%{dice}) before finishing: one roll only, kept."
+          to_roll: "Roll your hit dice of the next levels (%{dice}): one roll only, kept."
         answer_no: "No"
         answer_yes: "Yes"
         unnamed: "Unnamed character"
       update:
+        hit_dice_rolled: "Hit dice rolled: %{results}."
+        skills_to_pick: "Your skills do not fit your choices: pick them before you finish."
         created: "%{name} is ready. Welcome to the table!"
     characters:
       new:
         about: "Help: %{label}"
         bonus_included: "incl. +%{bonus} %{option}"
-        bonus_column: "Bonus"
-        bonus_done: "Bonus placed."
-        bonus_left_one: "1 point left to place."
-        bonus_left_other: "%{count} points left to place."
         bonus_pick_background: "Pick a background first, at the Character step."
-        bonus_raises_html: "%{option} raises %{abilities}."
-        bonus_too_many: "Too much bonus."
         decrease: "Decrease %{label}"
-        final_score: "Final score"
         increase: "Increase %{label}"
         modifier: "Modifier"
         note_html: "%{labels}: %{text}"
@@ -2027,9 +2144,7 @@ en:
         reroll: "Roll again"
         resource_hint: "Maximum value: the character starts full."
         roll: "Roll the dice"
-        score_column: "Score"
-        scores_title: "Your scores"
-        skill_choices: "%{option}: choose %{count} skills among those marked “Suggested”. Ticked: %{chosen} of %{count}."
+        skill_choices: "%{option} · %{chosen} of %{count} picked"
         type_scores: "Type your scores in the tiles."
     choice_row:
       filter: "Filter by theme"
@@ -2237,13 +2352,12 @@ en:
         hit_point_method_choice_hint: "What a character gains at each level after the first, on top of its Constitution. Player’s choice: each one picks while making their character."
         higher_level_equipment_method_choice_hint: "What a character created above level 1 gets more: gold (part of it rolled at the end of the creation) and magic items to pick, by its level."
         starting_equipment_method_choice_hint: "What the players get for their class and background while making their character."
-        ability_rerolls_hint: "With the dice roll, the player may roll again as often as they like. Off: one roll only, kept."
-        ability_scores_typed_hint: "With the dice roll, the player may type their scores (real dice at the table). Off: only the results rolled here."
+        ability_rerolls_hint: "With the dice roll, the player may roll again once: the second roll is kept. Off: one roll only."
+        ability_scores_typed_hint: "With the dice roll, the player may also type their scores (real dice at the table). Off: only the results rolled here."
         method_summary: ": %{summary}."
         level_feats_hint: "At levels 4, 8, 12… a player may take a feat instead of the ability score improvement, and an epic boon at level 19. Off: the improvement only."
         origin_feats_hint: "The background gives its feat (Magic Initiate for the Acolyte…), the Human picks one. Characters already made keep theirs."
         limit_skill_choices_hint: "A player ticks no more skills than their class offers, and only among them. Off: the number is only a guide."
-        players_change_given_choices_hint: "The saving throws of the class, the skills of the background or of a feat are ticked for them. On: the player may untick them (house rule)."
         players_choose_level_hint: "The starting level is then offered to them, and they may change it on the first page of their character."
         player_choice: "Player's choice"
         starting_level_hint: "Your players' characters start at this level."

@@ -1,0 +1,14 @@
+<%# A number on the ornate line under the deck (the level the players choose: CharacterCreationSteps
+    #with_fields_chosen_by_players), beside the list that depends on the deck: its name in small gold capitals, then the
+    number between its "−" and "+" (character_sheets/fields/_stepper) in the pill of the list %>
+<% error = sheet_field_error(character, field) %>
+<div class="flex items-center gap-3">
+  <label for="<%= sheet_field_id(field) %>" class="shrink-0 text-[11px] font-bold tracking-widest text-brass uppercase"><%= field["label"] %></label>
+  <span class="<%= CharacterSheets::OptionDeckHelper::FOLLOWING_NUMBER_CLASSES %>">
+    <%= render "character_sheets/fields/stepper", field: field,
+                                                  input: sheet_stepper_input(character, field) %>
+  </span>
+  <% if error %>
+    <p id="<%= sheet_field_id(field) %>_error" class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>
+  <% end %>
+</div>

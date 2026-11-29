@@ -29,9 +29,20 @@ module CharacterSpellbook
     self.spellbook = book.any? ? book.copies_of(spellbook_keys) : []
   end
 
-  # A class changed drops the spells its book can no longer hold, and the whole book of a class without one
+  # A class changed drops the spells its book can no longer hold, and the whole book of a class without one. A class
+  # with a book prepares only from it: the spells prepared for the class before (a wizard after a cleric), not in the
+  # book, go too, else the step of the class could not go on (decision of 28 November); the player picks again at the
+  # step of the spells
   def keep_offered_spellbook
     book = spellbook_of_class
     self.spellbook = book.any? ? spellbook.select { |spell| book.group.keys.include?(spell["key"]) } : []
+    drop_prepared_outside_spellbook
+  end
+
+  # A spell taken out of the book is no longer prepared (decision of 28 November: unticking the book undoes what was
+  # prepared from it, on the page as on the server, never a refusal)
+  def drop_prepared_outside_spellbook
+    book = spellbook_of_class
+    self.spells = spells.to_a - book.prepared_outside if book.any?
   end
 end

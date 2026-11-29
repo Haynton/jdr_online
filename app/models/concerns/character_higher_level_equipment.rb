@@ -16,9 +16,8 @@ module CharacterHigherLevelEquipment
   included do
     include CharacterHigherLevelGold
 
+    # Set by the step of the equipment (CreationStepBehaviors::ChoosesEquipment#fill): its checks run there only
     attr_accessor :checks_starting_magic_items
-
-    validate :starting_magic_items_picked, if: -> { pc? && (checks_starting_magic_items || completing_creation?) }
   end
 
   # The tier of its level, nil at level 1, without levels, or with the normal equipment only
@@ -51,7 +50,7 @@ module CharacterHigherLevelEquipment
   # A class, a level or an equipment changed on another step drops what it no longer offers
   def keep_offered_magic_items
     kept = magic_item_places.to_h { |place| [place.key, starting_magic_items.to_h[place.key]] }.compact
-    kept.select! { |key, value| offered_in?(key, value) }
+    kept.select! { |key, value| magic_item_offered_in?(key, value) }
     self.starting_magic_items = kept
   end
 
@@ -75,6 +74,12 @@ module CharacterHigherLevelEquipment
       items << (item_key ? enchanted_line(items, magic, item_key) : InventoryItem.from_entry(magic, quantity: 1))
     end
     items.compact.reject { |item| item.quantity.zero? }
+  end
+
+  # Whether a place may hold that value (what its rarity offers)
+  def magic_item_offered_in?(place_key, value)
+    place = magic_item_places.find { |candidate| candidate.key == place_key }
+    place && magic_item_choices(place.rarity).any? { |choice| choice.value == value }
   end
 
   private
@@ -106,11 +111,6 @@ module CharacterHigherLevelEquipment
     CharacterSheets::StartingEquipment.new(self).shown_items.map(&:entry).uniq(&:key)
   end
 
-  def offered_in?(place_key, value)
-    place = magic_item_places.find { |candidate| candidate.key == place_key }
-    place && magic_item_choices(place.rarity).any? { |choice| choice.value == value }
-  end
-
   # One of the item taken out of its line, the magic item in a line of its own, worn as the item was
   def enchanted_line(items, magic, item_key)
     line = items.find { |item| item.key == item_key && item.quantity.positive? }
@@ -121,17 +121,5 @@ module CharacterHigherLevelEquipment
     return unless entry
 
     InventoryItem.from_entry(entry, quantity: 1, enchantment: magic).tap { |item| item.equipped = line.equipped }
-  end
-
-  def starting_magic_items_picked
-    places = magic_item_places
-    missing = places.reject { |place| offered_in?(place.key, starting_magic_items.to_h[place.key]) }
-    missing.each do |place|
-      errors.add(:starting_magic_items, :not_picked, rarity: magic_item_rarity_label(place.rarity))
-    end
-  end
-
-  def completing_creation?
-    complete? && status_changed?
   end
 end

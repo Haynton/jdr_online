@@ -13,6 +13,7 @@ module FieldParameters
     "listed" => :boolean,
     # A list beside the search of the window of a catalog (the level and the school of a spell, the type of a creature)
     "filter" => :boolean,
+    "browse" => :boolean,
     # A number the game master adjusts in play, from the quick sheet of the character (the bonus to the armour class)
     "game_master_adjusts" => :boolean,
     # A coin of the money of the character (the gold pieces): shown in its inventory, added or taken out by its player,
@@ -33,6 +34,13 @@ module FieldParameters
     "key" => :fixed, "type" => :fixed, "effects" => :fixed, "descriptions" => :fixed,
     # The options of a list for each option of the list it depends on (the subclasses of each class)
     "options_by" => :fixed,
+    # An emblem for each option of a list, among the icons of the app (OptionIcons): the list is drawn as cards
+    "icons" => :fixed,
+    # How the cards of a list with icons are drawn: tall, as the cards of a deck (the class), with a tagline for each
+    # option (a few words under its name)
+    "cards" => :choice, "taglines" => :fixed,
+    # The options of a list drawn as a table of two axes (the alignment), with their meanings (FieldTypes::Choice)
+    "grid" => :fixed,
     # Shown only for some values of a list of the same part: { "field" => "category", "values" => [...] } (the damage
     # of an item for a weapon only, in the window of a catalog entry)
     "shown_with" => :fixed
@@ -61,7 +69,7 @@ module FieldParameters
   # (back to its maximum, or switched off)
   CHOICES = {
     "column" => -> { %w[aside] }, "from_table" => -> { %w[starting_level] },
-    "on_rest" => -> { %w[reset_to_max turn_off] },
+    "on_rest" => -> { %w[reset_to_max turn_off] }, "cards" => -> { %w[tall] },
     "modifier" => -> { ModifierRules.keys }, "rule" => -> { ComputedRules.keys }
   }.freeze
 

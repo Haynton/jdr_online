@@ -52,7 +52,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     ]
     @game_table.update!(template_snapshot: { "character_fields" => { "fields" => fields } })
     sign_in @player
-    patch sheet_step_path, params: { character: { name: "", sheet: { dexterity: "15" } } }
+    patch sheet_step_path, params: { character: { name: "Aldric", sheet: { dexterity: "15" } } }
     get sheet_step_path
 
     assert_select "fieldset:first-of-type .lg\\:grid-cols-2" do
@@ -87,9 +87,9 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
                   "character[sheet][class]", "character-sheet#applyEffects" do |selects|
       assert_equal class_effects, JSON.parse(selects.first["data-effects"])
     end
-    assert_select "[data-character-sheet-target=bonusRow][data-key=arcana]", text: /Proposée/
+    assert_select "[data-character-sheet-target=bonusRow][data-key=arcana][data-state=choice]"
     assert_select "p[hidden][role=status][data-character-sheet-target=skillChoices]" do |paragraphs|
-      assert_includes paragraphs.first["data-template"], "choisissez"
+      assert_includes paragraphs.first["data-template"], "choisies"
     end
   end
 
@@ -140,17 +140,15 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     @game_table.update!(template_snapshot: { "level_thresholds" => level_thresholds,
                                              "character_fields" => { "fields" => fields } })
     sign_in @player
-    patch sheet_step_path, params: { character: { name: "", sheet: { strength: "14", athletics: "1" } } }
+    patch sheet_step_path, params: { character: { name: "Aldric", sheet: { strength: "14", athletics: "1" } } }
     get sheet_step_path
 
     assert_select "form[data-controller~=character-sheet]"
     assert_select "label[for=character_sheet_strength]", text: "Force"
     assert_select "input[name=?][data-character-sheet-target=score][value='14']", "character[sheet][strength]"
     assert_select "output[data-character-sheet-target=modifier][data-ability=strength]", text: "+2"
-    assert_select "[data-controller=number-stepper]" do
-      assert_select "button[hidden][aria-label=?][data-action='number-stepper#decrease']", "Diminuer Force"
-      assert_select "button[hidden][aria-label=?][data-action='number-stepper#increase']", "Augmenter Force"
-    end
+    assert_select "input#character_sheet_strength:not([readonly])"
+    assert_select "button[aria-label=?]", "Diminuer Force", count: 0
     assert_select "output[data-character-sheet-target=computed][data-key=proficiency_bonus]", text: "+2"
     assert_select "input[type=checkbox][name=?][checked]", "character[sheet][athletics]"
     assert_select "label[for=character_sheet_athletics] span", text: "FOR"
@@ -173,16 +171,22 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "h2#summary_sheet", text: "Aldric"
-    assert_select "dd", text: "Mage"
-    assert_select "div.rounded-lg", text: /Force\s+12/
+    assert_select "header p", text: /Mage/
+    assert_select "dd", text: "12"
     patch game_table_character_step_path(@game_table, "summary")
     assert_predicate character.reload, :complete?
     assert_redirected_to game_table_path(@game_table)
   end
 
-  test "the summary refuses a character without a name and says so" do
+  test "the step that asks the name refuses to go on without it, and so does the summary" do
     sign_in @player
     patch sheet_step_path, params: { character: { name: "", sheet: { class: "Mage" } } }
+    assert_response :unprocessable_content
+    assert_select "[data-controller=toast] p", text: /Nom/
+
+    patch draft_game_table_character_step_path(@game_table, "sheet"),
+          params: { character: { name: "", sheet: { class: "Mage" } } }
+    @participation.reload.character.update_columns(creation_step: "summary")
     patch game_table_character_step_path(@game_table, "summary")
 
     assert_response :unprocessable_content
@@ -256,7 +260,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     patch sheet_step_path, params: { character: { name: "Aldric", sheet: { languages: ["", "Elfique"] } } }
     assert_equal ["Elfique"], @participation.reload.character.sheet["languages"]
     follow_redirect!
-    assert_select "dd", text: "Commun et Elfique"
+    assert_select "header p", text: /Commun et Elfique/
   end
 
   test "the abilities a background raises take +0, +1 or +2, spread as the rules say, never past the maximum" do
@@ -287,13 +291,14 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     assert_equal({ "intelligence" => 2, "wisdom" => 1 }, @participation.reload.character.sheet["ability_bonuses"])
 
     get sheet_step_path
-    assert_select "span#bonus_intelligence_label", text: "Intelligence"
-    assert_select "[role=radiogroup][aria-labelledby=bonus_intelligence_label] input[type=radio][value='2'][checked]"
+    assert_select "[role=radiogroup][aria-label=?] input[type=radio][value='2'][checked]",
+                  "Bonus de l'historique sur Intelligence"
     assert_select "[data-character-sheet-target=bonusNote][data-ability=intelligence][data-template=?]",
                   "dont +#{CharacterSheets::AbilityBonusesHelper::BONUS_PLACEHOLDER} Sage"
-    assert_select "output[data-character-sheet-target=finalScore][data-ability=intelligence]", text: "17"
     assert_select "output[data-character-sheet-target=modifier][data-ability=intelligence]", text: "+3"
-    assert_select "p", text: /Répartissez \+2 et \+1\./
+    # The rule +2 and +1, or +1 on three, as tokens and the switch between the two spreads
+    assert_select "button[data-kind=bonus]", count: 3, text: "+1"
+    assert_select "[data-ability-tokens-max-per-ability-value='2']"
   end
 
   test "the bonus of a background follows the rule of its template, not the one of the heroic fantasy" do
@@ -321,9 +326,10 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     assert_equal({ "strength" => 1, "agility" => 1 }, @participation.reload.character.sheet["ability_bonuses"])
 
     get sheet_step_path
-    assert_select "[role=radiogroup][aria-labelledby=bonus_strength_label] input[type=radio]", count: 2
-    assert_select "[data-ability-bonus-total-value='2'][data-ability-bonus-max-per-ability-value='1']"
-    assert_select "p", text: /\+1 à deux caractéristiques\./
+    assert_select "[role=radiogroup][aria-label=?] input[type=radio]", "Bonus de l'historique sur Force", count: 2
+    # The rule of this template: +1 on two abilities, two tokens of +1 and no other spread to switch to
+    assert_select "button[data-kind=bonus]", count: 2
+    assert_select "[data-ability-tokens-max-per-ability-value='1']"
   end
 
   test "a required list keeps its step until it is picked" do
@@ -437,7 +443,7 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     patch game_table_character_step_path(@game_table, "spells"), params: { character: { sheet: {} } }
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Aldric" } }
     follow_redirect!
-    assert_select "dt", text: "Niveau", count: 1
+    assert_select "header p", text: /niveau 5/, count: 1
   end
 
   test "the form of a step saves itself in the background" do

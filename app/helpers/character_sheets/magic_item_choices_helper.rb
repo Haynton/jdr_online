@@ -3,6 +3,12 @@
 module CharacterSheets
   module MagicItemChoicesHelper
     SCOPE = "game_tables.character_steps.magic_item_choices".freeze
+    # The pick of a place, read as a value in gold (the look of the picks of the equipment), the width of its cell
+    PICK_CLASSES = %w[
+      w-full cursor-pointer appearance-none truncate rounded-md border-0 bg-transparent py-0.5 pr-5 pl-0 text-left
+      text-sm font-semibold text-brass hover:bg-surface focus:bg-surface-raised focus:outline-none
+      aria-invalid:bg-error-bg aria-invalid:pl-1.5 aria-invalid:text-error-ink
+    ].join(" ").freeze
 
     # « + 500 pièces d'or et 1d10 × 25 pièces d'or, lancées quand vous terminez votre personnage. », nil without gold
     def higher_level_gold_text(tier)

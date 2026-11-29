@@ -83,6 +83,41 @@ class SkillChoicesLimitTest < ActionDispatch::IntegrationTest
     assert_equal "Rôdeur", @participation.character.sheet["class"]
   end
 
+  test "fewer skills than the class offers are refused on Continue" do
+    send_skills(survival: "1")
+
+    assert_response :unprocessable_content
+    assert_select "p.text-error-ink", text: /il manque 1 compétence à choisir/
+    assert_select "[data-controller=toast] p", text: "Il manque 1 compétence à choisir", count: 1
+  end
+
+  test "a draft saved in the background keeps the skills being picked" do
+    patch draft_game_table_character_step_path(@game_table, "sheet"),
+          params: { character: { sheet: { class: "Rôdeur", background: "Criminel", survival: "1" } } }
+
+    assert @participation.reload.character.sheet["survival"]
+  end
+
+  test "the summary sends back to the skills when they no longer fit the class" do
+    send_skills(survival: "1", perception: "1")
+    character = @participation.reload.character
+    character.update_columns(sheet: character.sheet.merge("class" => "Magicien"))
+
+    patch game_table_character_step_path(@game_table, "summary")
+
+    assert_redirected_to game_table_character_step_path(@game_table, "sheet")
+    assert_equal I18n.t("game_tables.character_steps.update.skills_to_pick", locale: :fr), flash[:alert]
+    assert character.reload.draft?
+  end
+
+  test "the summary completes a character whose skills fit" do
+    send_skills(survival: "1", perception: "1")
+
+    patch game_table_character_step_path(@game_table, "summary")
+
+    assert_not @participation.reload.character.draft?
+  end
+
   private
 
   # On the only step of the sheet, with the ranger and the criminal
