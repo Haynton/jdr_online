@@ -1,6 +1,6 @@
 require "test_helper"
 
-# A table deleted by its game master from its page Informations, a draft or a table ready
+# A table deleted by its game master from the section General of the window of its settings, a draft or a table ready
 class TableDeletionTest < ActionDispatch::IntegrationTest
   setup do
     @game_master = User.create!(email: "gm@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
@@ -11,17 +11,16 @@ class TableDeletionTest < ActionDispatch::IntegrationTest
     @game_table.characters.create!(kind: "pc", participation: participation, name: "Lia", status: "draft")
   end
 
-  test "the page Informations of a draft and of a table ready offers to delete it, after a question" do
+  test "the settings of a draft and of a table ready offer to delete it, after a question" do
     sign_in @game_master
-    get edit_game_table_details_path(@game_table)
-    assert_select "button[form=delete-game-table][data-turbo-confirm=?]",
+    get game_table_table_setting_path(@game_table, "general")
+    assert_select "form[action=?][data-turbo-confirm=?] button", game_table_path(@game_table),
                   "Supprimer la table « La Crypte » ? Ses personnages et ses PNJ seront supprimés pour tous ses joueurs.",
                   text: "Supprimer la table"
-    assert_select "form#delete-game-table[action=?]", game_table_path(@game_table)
 
     @game_table.finish_creation!
-    get edit_game_table_details_path(@game_table)
-    assert_select "button[form=delete-game-table]"
+    get game_table_table_setting_path(@game_table, "general")
+    assert_select "form[action=?] button", game_table_path(@game_table), text: "Supprimer la table"
   end
 
   test "the game master deletes the table, with its players and their characters" do
@@ -47,6 +46,6 @@ class TableDeletionTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get new_game_table_path
 
-    assert_select "#delete-game-table", count: 0
+    assert_select "button", text: "Supprimer la table", count: 0
   end
 end

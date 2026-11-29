@@ -28,10 +28,10 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
   end
 
   test "the step starts empty, with the bestiary and an empty window to add NPCs" do
-    get edit_game_table_cast_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "npcs")
 
     assert_response :success
-    assert_select "h1", text: "PNJ et ennemis"
+    assert_select "#preparation-tiles a[aria-current=page]", text: /PNJ et ennemis/
     assert_select "#cast-list", text: /Aucun PNJ pour l'instant/
     assert_select "a[href=?][data-turbo-frame=bestiary_dialog]", game_table_bestiary_path(@game_table)
     assert_select "a[href=?][data-turbo-frame=npc_dialog]", new_game_table_npc_path(@game_table)
@@ -105,7 +105,7 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
 
   test "the list shows each NPC with its values, hidden from the players, and its window deletes it" do
     goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
-    get edit_game_table_cast_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "npcs")
 
     assert_select "li", text: /Guerrier gobelin\s*Ennemi · FP 1\/4 · CA 15 · PV 10/
     assert_select "#cast-list input[role=switch]", count: 0
@@ -125,7 +125,7 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     sign_in player
-    get edit_game_table_cast_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "npcs")
     assert_response :not_found
   end
 
@@ -140,13 +140,6 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
 
     @game_table.update!(sheet_template: nil)
     assert_equal 4, @game_table.npc_sheet_fields.size
-  end
-
-  test "continue reaches the step and opens the maps" do
-    patch game_table_cast_path(@game_table)
-
-    assert_redirected_to edit_game_table_map_list_path(@game_table)
-    assert_equal "maps", @game_table.reload.resume_creation_step
   end
 
   private

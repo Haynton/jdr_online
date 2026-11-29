@@ -548,10 +548,10 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-items a[href=?][data-turbo-frame=catalog_entry_dialog]",
                   new_game_table_catalog_entry_path(@game_table, kind: "item")
     assert_select "#game-room-panel-npcs a[href=?], #game-room-panel-items a[href^=?]",
-                  edit_game_table_cast_path(@game_table), edit_game_table_catalog_path(@game_table), count: 0
+                  game_table_preparation_path(@game_table, tab: "npcs"), game_table_preparation_path(@game_table, tab: "catalog"), count: 0
     assert_select "dialog#npc-dialog, dialog#bestiary-dialog, dialog#catalog-entry-dialog, dialog#map-dialog", count: 4
     assert_select "#game-room-panel-maps a[href=?][data-turbo-frame=map_dialog]", new_game_table_game_map_path(@game_table)
-    assert_select "#game-room-panel-maps a[href=?]", edit_game_table_map_list_path(@game_table), count: 0
+    assert_select "#game-room-panel-maps a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), count: 0
   end
 
   test "a player gets their own sheet, and nothing of the game master" do

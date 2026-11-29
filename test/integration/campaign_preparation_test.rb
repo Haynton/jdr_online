@@ -103,6 +103,42 @@ class CampaignPreparationTest < ActionDispatch::IntegrationTest
     assert_equal %w[light], @game_table.reload.disabled_catalog_keys["spell"]
   end
 
+  test "for a draft, the page is the last step of the creation: finish it, join only once it is ready" do
+    get game_table_preparation_path(@game_table)
+
+    assert_select "ol[aria-label] > li[aria-current=step]", text: /Préparer ma campagne/
+    assert_select "nav#side-nav", count: 0
+    assert_select "form[action=?] button", game_table_preparation_path(@game_table), text: "Terminer la création"
+    assert_select "button[disabled][title=?]", "Terminez d'abord la création", text: "Rejoindre la partie"
+    assert_select "a[href=?]", game_table_path(@game_table), count: 0
+
+    patch game_table_preparation_path(@game_table)
+    assert_redirected_to game_table_preparation_path(@game_table, finished: 1)
+    assert_not @game_table.reload.draft?
+    follow_redirect!
+    assert_select "button[disabled]", text: /Table prête/
+    assert_select "a[href=?]", game_table_path(@game_table), text: "Rejoindre la partie"
+  end
+
+  test "for a table ready, the page is a page of the app, with no step to finish" do
+    @game_table.finish_creation!
+    get game_table_preparation_path(@game_table)
+
+    assert_select "nav#side-nav"
+    assert_select "ol[aria-label]", count: 0
+    assert_select "button", text: "Terminer la création", count: 0
+  end
+
+  test "a player cannot finish the creation" do
+    player = User.create!(email: "lia@example.com", username: "lia", password: TEST_PASSWORD)
+    @game_table.participations.create!(user: player, role: "player")
+    sign_in player
+
+    patch game_table_preparation_path(@game_table)
+    assert_response :not_found
+    assert_predicate @game_table.reload, :draft?
+  end
+
   test "« Mes tables » shows its game master the way to prepare and what the table holds" do
     get game_tables_path
 

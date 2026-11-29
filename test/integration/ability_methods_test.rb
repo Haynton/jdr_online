@@ -34,7 +34,9 @@ class AbilityMethodsIntegrationTest < ActionDispatch::IntegrationTest
     assert_predicate @game_table.reload, :players_choose_ability_method?
 
     patch game_table_settings_path(@game_table), params: { game_table: { ability_method_choice: "tarot" } }
-    assert_response :unprocessable_content
+    assert_redirected_to game_table_path(@game_table, settings: "rules")
+    assert flash[:alert].present?
+    assert_predicate @game_table.reload, :players_choose_ability_method?
   end
 
   test "the starting equipment has no player's choice: its first way already lets the player pick" do
@@ -48,7 +50,8 @@ class AbilityMethodsIntegrationTest < ActionDispatch::IntegrationTest
 
     patch game_table_settings_path(@game_table),
           params: { game_table: { starting_equipment_method_choice: "player_choice" } }
-    assert_response :unprocessable_content
+    assert flash[:alert].present?
+    assert_equal "gold_only", @game_table.reload.starting_equipment_method_choice
   end
 
   test "nothing picked, the first way of the template is played" do

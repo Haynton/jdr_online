@@ -33,11 +33,14 @@ module TablePreparationHelper
     game_table_preparation_path(game_table, tab: tab)
   end
 
-  # A tab of the spells and items: on the page « Préparer ma campagne », or on the step of the creation
-  def catalog_kind_path(game_table, kind, preparation: false)
-    return game_table_preparation_path(game_table, tab: "catalog", kind: kind) if preparation
+  # A tab of the spells and items, on the page « Préparer ma campagne »
+  def catalog_kind_path(game_table, kind)
+    game_table_preparation_path(game_table, tab: "catalog", kind: kind)
+  end
 
-    edit_game_table_catalog_path(game_table, kind: kind)
+  # Where the maps of a table are listed: the back link of the map editor, the end of a deletion
+  def table_maps_path(game_table)
+    game_table_preparation_path(game_table, tab: "maps")
   end
 
   def preparation_panel_partial(tab)
@@ -46,14 +49,6 @@ module TablePreparationHelper
 
   def preparation_dialog_partials(tab)
     DIALOG_PARTIALS.fetch(tab)
-  end
-
-  # Where the maps of a table are listed: the step « Cartes » while it is a draft (until the creation in three steps),
-  # the page « Préparer ma campagne » once it is ready. The back link of the map editor, the end of a deletion
-  def table_maps_path(game_table)
-    return edit_game_table_map_list_path(game_table) if game_table.draft?
-
-    game_table_preparation_path(game_table, tab: "maps")
   end
 
   def preparation_tile_classes(current)

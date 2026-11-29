@@ -6,6 +6,13 @@
 module Catalogs
   class TableCustomizations
     List = Data.define(:kind, :entries, :originals, :starting_keys)
+    # The kinds a table customizes, one tab each on « Préparer ma campagne » (?kind=spell, ?kind=item)
+    KINDS = %w[spell item].freeze
+
+    # The kind asked (?kind=item), the spells otherwise
+    def self.kind_from(param)
+      KINDS.include?(param) ? param : KINDS.first
+    end
 
     def initialize(game_table)
       @game_table = game_table

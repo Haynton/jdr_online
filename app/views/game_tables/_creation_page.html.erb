@@ -5,13 +5,27 @@
     The page is at least as high as the screen (on a phone, less the room kept under the floating bar), and its
     content a column that fills it: the buttons of a step (mt-auto) sit at the bottom of the screen on a short page,
     neither sticky nor fixed (decision) %>
-<div class="flex min-h-[calc(100dvh-5rem)] flex-col md:min-h-dvh">
+<%# back_path: the creation of a table, on the whole screen (layouts/table_creation): no floating bar to leave room for,
+    « ‹ Mes tables » on the left of the band and the logo on its right %>
+<% back_path = local_assigns[:back_path] %>
+<div class="flex flex-col <%= back_path ? 'min-h-dvh' : 'min-h-[calc(100dvh-5rem)] md:min-h-dvh' %>">
   <%# The band stays at the top of the screen: its steps lead back to the pages reached. It slides away while the
       page scrolls down and comes back when it scrolls up (hide_on_scroll_controller.js), or when a step gets the focus %>
   <header class="sticky top-0 z-20 border-b border-line bg-surface px-4 py-4 data-scrolled-away:-translate-y-full motion-safe:transition-transform motion-safe:duration-200 sm:px-8 md:py-5"
           data-controller="hide-on-scroll"
           data-action="scroll@window->hide-on-scroll#update focusin->hide-on-scroll#show">
-    <%= band %>
+    <% if back_path %>
+      <div class="flex items-center gap-4 sm:gap-8">
+        <%= link_to back_path, class: "inline-flex shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-ink hover:text-link sm:w-40" do %>
+          <%= render "shared/icons/chevron_left" %>
+          <span class="max-sm:sr-only"><%= t("game_tables.creation_page.back") %></span>
+        <% end %>
+        <div class="mx-auto min-w-0 max-w-3xl flex-1"><%= band %></div>
+        <span class="hidden shrink-0 justify-end sm:flex sm:w-40"><%= render "shared/logo", mark_only: true %></span>
+      </div>
+    <% else %>
+      <%= band %>
+    <% end %>
   </header>
   <main class="flex flex-1 flex-col <%= creation_main_classes(flush_top) %>">
     <%= render "shared/flashes" %>

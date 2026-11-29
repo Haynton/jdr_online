@@ -59,11 +59,11 @@ class TableCatalogEntriesTest < ActionDispatch::IntegrationTest
           params: { catalog_entry: { name: "Projectile mystique", description: "Trois fléchettes.",
                                      properties: { level: "2", school: "Évocation", classes: ["", "Mage"] } } }
 
-    assert_redirected_to edit_game_table_catalog_path(@game_table, kind: "spell")
+    assert_redirected_to game_table_preparation_path(@game_table, tab: "catalog", kind: "spell")
     copy = @game_table.catalog_entries.find_by!(kind: "spell", key: "magic-missile")
     assert_equal ["Projectile mystique", 2, ["Mage"]], [copy.name, copy.level, copy.properties["classes"]]
     assert_equal "Projectile magique", @sheet_template.catalog_entries.find_by!(key: "magic-missile").name
-    get edit_game_table_catalog_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "catalog")
     assert_select "span", text: "Modifié"
   end
 
@@ -99,7 +99,7 @@ class TableCatalogEntriesTest < ActionDispatch::IntegrationTest
     added = @game_table.catalog_entries.find_by!(kind: "item")
     assert_equal ["epee-de-l-aube", "Arme"], [added.key, added.properties["category"]]
     assert_includes Catalogs::TableCatalog.new(@game_table).entries("item").pluck(:key), added.key
-    get edit_game_table_catalog_path(@game_table, kind: "item")
+    get game_table_preparation_path(@game_table, tab: "catalog", kind: "item")
     assert_select "span", text: "Ajouté"
 
     delete game_table_catalog_entry_path(@game_table, added.key, kind: "item")

@@ -33,18 +33,18 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
                                                  sheet: { "level" => 1 })
   end
 
-  test "the game master picks the progression at the step Settings, the experience points by default" do
+  test "the game master picks the progression in the window of the settings, the experience points by default" do
     sign_in @game_master
-    get edit_game_table_settings_path(@game_table)
+    get game_table_table_setting_path(@game_table, "progression")
 
-    assert_select "section[aria-labelledby=characters-settings-title] select#game_table_progression_method_choice" do
+    assert_select "select#game_table_progression_method_choice" do
       assert_select "option[selected]", text: "Points d'expérience"
       assert_select "option", text: "Étapes de l'histoire"
       assert_select "option", text: "Au choix du joueur", count: 0
     end
 
-    patch game_table_settings_path(@game_table),
-          params: { game_table: { starting_level: "1", progression_method_choice: "milestones" } }
+    patch game_table_table_setting_path(@game_table, "progression"),
+          params: { game_table: { progression_method_choice: "milestones" } }
     assert_equal "milestones", @game_table.reload.progression_method_choice
     assert_not @game_table.counts_experience?
 

@@ -2,6 +2,8 @@ class GameTablesController < ApplicationController
   include GameTableDetails
 
   before_action :set_available_sheet_templates, only: %i[new create]
+  # The creation of a table on the whole screen, like its other steps
+  layout "table_creation", only: %i[new create]
 
   # "My tables": the page a user lands on after signing in. One card per table they run or play at,
   # newest first. The chosen table (?table=<id>) is shown large at the top, the newest one by default.
@@ -27,7 +29,7 @@ class GameTablesController < ApplicationController
     return render :new, status: :unprocessable_content unless @game_table.persisted?
 
     @game_table.reach_creation_step(GameTable.next_creation_step("details"))
-    redirect_to edit_game_table_settings_path(@game_table), flash: { screen_reader_notice: t(".created") }
+    redirect_to game_table_summary_path(@game_table), flash: { screen_reader_notice: t(".created") }
   end
 
   # Temporary page of a table. Only its participants reach it: anyone else gets a 404.
@@ -42,11 +44,11 @@ class GameTablesController < ApplicationController
     render layout: "game_room"
   end
 
-  # Temporary settings page of a table. Only its game master reaches it: a player gets a 404 too
-  # The settings of a table are the pages of its creation (decision): an old link to this address leads there
+  # An old address of the settings of a table. Only its game master reaches it: a player gets a 404 too. The settings
+  # are in the window of the settings of the table (decision of 29 November): this address leads to its page
   def edit
     game_table = current_user.participations.game_master.find_by!(game_table_id: params[:id]).game_table
-    redirect_to edit_game_table_details_path(game_table)
+    redirect_to game_table_table_setting_path(game_table, "general")
   end
 
   # Deleted by its game master only, a draft or a table ready (decision), from its page Informations: its players,

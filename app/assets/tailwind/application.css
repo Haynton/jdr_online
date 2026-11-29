@@ -349,9 +349,10 @@
    (Anthony's report): our fields are 14 px (13 px in the map editor). On a touch screen without a mouse, every field
    that takes typing or a choice shows its text at 16 px. Outside the layers of Tailwind on purpose: an unlayered
    rule wins over the text-sm of the utilities, so no field is forgotten. Not maximum-scale=1 in the viewport, which
-   would also forbid the zoom a reader needs */
+   would also forbid the zoom a reader needs. A field already larger keeps its size (data-large-text: the name of a
+   table typed on its cover), Safari does not zoom into it */
 @media (hover: none) and (pointer: coarse) {
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]),
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [data-large-text]),
   select,
   textarea {
     font-size: 16px;

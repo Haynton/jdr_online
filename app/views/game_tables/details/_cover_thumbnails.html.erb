@@ -1,0 +1,31 @@
+<%# The covers of the first step of the creation, thumbnails at the foot of the cover: « Couverture » in gold small
+    capitals, its filters by theme on its right (table_filter_controller.js, on the section of the cover; rendered
+    hidden, shown by the controller), then one thumbnail per cover, a real radio button each (sr-only, peer), named
+    by its label for screen readers and as a tooltip. form: the form of the table %>
+<fieldset class="mt-6 min-w-0 max-w-full lg:w-fit">
+  <%# From 1024 px, the legend floats (a legend sits in the border of its fieldset otherwise): the pills line up on its
+      right. Below, they go under it, where they scroll sideways %>
+  <legend class="mr-3 leading-8 lg:float-left <%= creation_title_classes %>"><%= t("game_tables.details_form.cover") %></legend>
+  <div hidden role="group" aria-label="<%= t("game_tables.choice_row.filter") %>"
+       class="no-scrollbar mt-1 flex min-w-0 items-center gap-2 overflow-x-auto lg:mt-0 lg:justify-end" data-table-filter-target="pills">
+    <% cover_filters.each do |filter| %>
+      <button type="button" aria-pressed="false" class="<%= filter_pill_classes %> bg-surface/80"
+              data-table-filter-target="pill" data-group="<%= filter[:group] %>" data-value="<%= filter[:value] %>"
+              data-action="table-filter#toggle"><%= filter[:label] %></button>
+    <% end %>
+  </div>
+  <ul class="clear-both mt-3 flex flex-wrap gap-2 py-1">
+    <% GameTable::COVER_IMAGES.each do |cover_image| %>
+      <%= tag.li class: "relative", data: cover_card_filter_data(cover_image) do %>
+        <%= form.radio_button :cover_image, cover_image, **cover_thumbnail_radio_options(cover_image) %>
+        <%= form.label :cover_image, value: cover_image, class: cover_thumbnail_classes, title: cover_choice_label(cover_image) do %>
+          <%= image_tag GameTable.cover_image_path(cover_image), alt: "", loading: "lazy", class: "aspect-video w-20 object-cover sm:w-24" %>
+          <span class="sr-only"><%= cover_choice_label(cover_image) %></span>
+        <% end %>
+      <% end %>
+    <% end %>
+    <li hidden class="flex items-center px-1 text-sm text-muted" data-table-filter-target="noMatch">
+      <%= t("game_tables.details_form.no_matching_cover") %>
+    </li>
+  </ul>
+</fieldset>

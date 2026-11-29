@@ -7,10 +7,10 @@ module GameTables
     include TableOfGameMaster
 
     def create
-      kind = CatalogsController.kind_from(params[:kind])
+      kind = Catalogs::TableCustomizations.kind_from(params[:kind])
       updated_count = Catalogs::CharacterCopiesUpdater.new(@game_table).call
       message = updated_count.zero? ? t(".already_applied") : t(".applied", count: updated_count)
-      redirect_back_or_to edit_game_table_catalog_path(@game_table, kind: kind), notice: message
+      redirect_back_or_to game_table_preparation_path(@game_table, tab: "catalog", kind: kind), notice: message
     end
   end
 end

@@ -1,5 +1,7 @@
-<%= creation_page(current_step: "details") do %>
-  <%= page_header(title: t(".title"), subtitle: t(".subtitle")) %>
+<%# The first step of the creation of a new table, on its cover (game_tables/_details_form): the band of the steps on
+    top, no page header (the table itself is the page). Its title for screen readers %>
+<%= creation_page(current_step: "details", flush_top: true) do %>
+  <h1 class="sr-only"><%= t(".title") %></h1>
   <%= render "game_tables/details_form", game_table: @game_table, url: game_tables_path, method: :post,
                                          cancel_path: game_tables_path %>
 <% end %>

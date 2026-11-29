@@ -11,20 +11,18 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  test "the summary shows the table, the later steps, the invitation and the two ways to finish" do
+  test "the summary shows the table, the invitation, and Back and Continue" do
     get game_table_summary_path(@game_table)
 
     assert_response :success
-    assert_select "ol[aria-label=?] > li:not([aria-hidden])", "Étapes de la création", count: 6
+    assert_select "ol[aria-label=?] > li:not([aria-hidden])", "Étapes de la création", count: 3
     assert_select "ol[aria-label] > li[aria-current=step]", text: /Invitation/
-    assert_select "main h2", text: "Votre table est prête", count: 0
     # The name of the table is the title of the page: no other title keeps the cover away from the band of the steps
     assert_select "h1#summary-table-title", text: "Les Marches du Nord"
     assert_select "main h1", count: 1
-    assert_select "a[href=?]", edit_game_table_details_path(@game_table), text: "Modifier"
     assert_select "form[action=?]", game_table_summary_path(@game_table) do
-      assert_select "button[name=join_game]", text: "Terminer et rejoindre la partie"
-      assert_select "button:not([name=join_game])", text: "Terminer la création"
+      assert_select "a[href=?]", edit_game_table_details_path(@game_table), text: "Retour"
+      assert_select "button", text: "Continuer"
     end
   end
 
@@ -41,12 +39,8 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     get game_table_summary_path(@game_table)
 
     assert_select "ol[aria-label] a[href=?]", edit_game_table_details_path(@game_table), text: /Informations\s*Modifier/
-    assert_select "ol[aria-label] a[href=?]", edit_game_table_settings_path(@game_table), text: /Réglages\s*Modifier/
     assert_select "ol[aria-label] li[aria-current=step] a", count: 0
-    assert_select "ol[aria-label] a[href=?]", edit_game_table_catalog_path(@game_table), text: /Sorts et objets\s*Modifier/
-    assert_select "ol[aria-label] a[href=?]", edit_game_table_cast_path(@game_table), text: /PNJ et ennemis\s*Modifier/
-    assert_select "ol[aria-label] a[href=?]", edit_game_table_map_list_path(@game_table), text: /Cartes\s*Modifier/
-    assert_select "ol[aria-label] a", count: 5
+    assert_select "ol[aria-label] a", count: 1
 
     get edit_game_table_details_path(@game_table)
 
@@ -217,32 +211,19 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     assert_not_equal old_token, @game_table.reload.invite_token
   end
 
-  test "finishing the creation makes the table ready and leads back to my tables, without joining the game" do
+  test "continue leads to « Préparer ma campagne », the last step, without finishing the creation" do
     patch game_table_summary_path(@game_table)
 
-    assert_redirected_to game_tables_path(table: @game_table.id)
-    assert_not @game_table.reload.draft?
-    follow_redirect!
-    assert_select "a[href=?]", game_table_path(@game_table), text: "Rejoindre la partie"
+    assert_redirected_to game_table_preparation_path(@game_table)
+    assert_equal "preparation", @game_table.reload.resume_creation_step
+    assert_predicate @game_table, :draft?
   end
 
-  test "finishing the creation can lead straight into the game" do
-    patch game_table_summary_path(@game_table), params: { join_game: "1" }
-
-    assert_redirected_to game_table_path(@game_table)
-    assert_not @game_table.reload.draft?
-  end
-
-  test "once the table is ready, its summary confirms the changes and leads back to my tables" do
+  test "once the table is ready, its summary leads to the players of the window of its settings" do
     @game_table.finish_creation!
     get game_table_summary_path(@game_table)
 
-    assert_select "button[name=join_game]", count: 0
-    assert_select "p", text: "Envoyez ce lien à un joueur : il rejoint la table et crée son personnage."
-    assert_select "form[action=?] button", game_table_summary_path(@game_table), text: "Valider les modifications"
-    patch game_table_summary_path(@game_table)
-    assert_redirected_to game_tables_path(table: @game_table.id)
-    assert_equal "Modifications enregistrées.", flash[:screen_reader_notice]
+    assert_redirected_to game_table_table_setting_path(@game_table, "players")
   end
 
   test "a player of the table cannot open its summary nor change its link" do

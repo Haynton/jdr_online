@@ -31,7 +31,7 @@
       <%= button_tag t("game_tables.creation_actions.cancel"), type: "button", class: button_classes(:secondary),
                                                               data: { action: "frame-dialog#close" } %>
     <% else %>
-      <%= link_to t("game_tables.creation_actions.cancel"), edit_game_table_map_list_path(@game_table), class: button_classes(:secondary) %>
+      <%= link_to t("game_tables.creation_actions.cancel"), game_table_preparation_path(@game_table, tab: "maps"), class: button_classes(:secondary) %>
     <% end %>
     <%= form.button :submit, t("game_tables.creation_actions.save"), class: button_classes(:primary) %>
   </div>

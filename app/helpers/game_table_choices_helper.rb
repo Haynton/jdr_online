@@ -27,6 +27,21 @@ module GameTableChoicesHelper
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
 
+  # Where the sheet templates come from: those of the app, those of the game master (decision of 29 November; the
+  # templates shared by other game masters do not exist yet). No pills while only one of them is offered
+  def sheet_template_filters(sheet_templates)
+    origins = sheet_templates.map { |sheet_template| template_choice_origin(sheet_template) }.uniq
+    return [] if origins.size < 2
+
+    %w[base mine].map do |origin|
+      { group: "origin", value: origin, label: t("game_tables.details_form.template_origins.#{origin}") }
+    end
+  end
+
+  def sheet_template_card_filter_data(sheet_template)
+    { table_filter_target: "card", origin: template_choice_origin(sheet_template) }
+  end
+
   def choice_tile_classes
     CHOICE_TILE_CLASSES
   end
@@ -99,5 +114,11 @@ module GameTableChoicesHelper
   # Read by table_filter_controller.js to show or hide the cover
   def cover_card_filter_data(cover_image)
     { table_filter_target: "card", theme: GameTable::COVER_THEMES.fetch(cover_image) }
+  end
+
+  private
+
+  def template_choice_origin(sheet_template)
+    sheet_template.owner_id ? "mine" : "base"
   end
 end

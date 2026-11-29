@@ -34,16 +34,16 @@ class EncumbranceTest < ActionDispatch::IntegrationTest
                                                 properties: { "weight" => 20 })
   end
 
-  test "the game master turns the weight on at the step Settings, off by default, in the words of the template" do
+  test "the game master turns the weight on in the window of the settings, off by default, in the words of the template" do
     sign_in @game_master
-    get edit_game_table_settings_path(@game_table)
+    get game_table_table_setting_path(@game_table, "game")
 
     assert_select "label[for=game_table_encumbrance]", text: "Encombrement"
     assert_select "#encumbrance-hint", text: "On porte sa Force × 7,5 kg."
     assert_select "input[type=checkbox][role=switch]#game_table_encumbrance:not([checked])"
     assert_select "#rules-encumbrance-label", count: 0
 
-    patch game_table_settings_path(@game_table), params: { game_table: { starting_level: "1", encumbrance: "1" } }
+    patch game_table_table_setting_path(@game_table, "game"), params: { game_table: { encumbrance: "1" } }
     assert @game_table.reload.encumbrance
   end
 
@@ -51,9 +51,10 @@ class EncumbranceTest < ActionDispatch::IntegrationTest
     @game_table.sheet_template.update!(character_fields: { "fields" => FIELDS })
     @game_table.update!(template_snapshot: @game_table.sheet_template.snapshot)
     sign_in @game_master
-    get edit_game_table_settings_path(@game_table)
+    get game_table_table_setting_path(@game_table, "game")
 
-    assert_select "#game_table_encumbrance", count: 0
+    # Without the weight nor the encounters, the template has no rule of the game room: no section « Partie »
+    assert_response :not_found
   end
 
   test "off, the inventory says nothing of the weight and the speed stays" do

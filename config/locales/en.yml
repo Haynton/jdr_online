@@ -1807,7 +1807,6 @@ en:
         too_much: "%{character} cannot have more than %{max} %{coin}."
     map_lists:
       edit:
-        back: "Back"
         change: "Change %{name}"
         count:
           one: "%{count} map"
@@ -1816,11 +1815,6 @@ en:
         delete: "Delete %{name}"
         empty: "No map yet. Draw one, or import the ones of “My maps”."
         import: "Import from “My maps”"
-        intro: "The maps of your game, drawn for it or copied from “My maps”: the table keeps its own copy, cell by cell."
-        purpose: "Open a map to put the tokens of your non-player characters and enemies and paint the zones no token crosses: the game will begin so."
-        title: "Maps"
-      update:
-        saved: "Maps saved."
     game_maps:
       create:
         default_name: "New map"
@@ -2239,18 +2233,12 @@ en:
     casts:
       edit:
         add_from_bestiary: "Add from the bestiary"
-        back: "Back"
         change: "Change %{name}"
         count:
           one: "%{count} NPC or enemy"
           other: "%{count} NPCs and enemies"
         create: "Create an NPC or an enemy"
         empty: "No NPC yet. Add creatures from the bestiary, or create your own characters."
-        intro: "Every creature of the bestiary of your template stays available: you will also be able to add them during the game."
-        purpose: "This step is mostly for preparing your own NPCs, and the enemies you change or add for this table."
-        title: "NPCs and enemies"
-      update:
-        saved: "NPCs and enemies saved."
     catalog_applications:
       create:
         already_applied: "The characters already have the table's version."
@@ -2300,7 +2288,6 @@ en:
           spell:
             one: "%{count} spell offered, from the template."
             other: "%{count} spells offered, from the template."
-        back: "Back"
         cantrips: "Cantrips"
         change: "Change %{name}"
         change_short: "Change"
@@ -2334,15 +2321,10 @@ en:
         starting_equipment:
           in: "In the starting equipment"
           out: "Taken out of the starting equipment"
-        intro: "Every spell and item of your template is already offered to your players, with nothing more to do."
-        purpose: "This step is mostly for changing or taking out those that don't suit your game, and for creating your own."
         tab:
           item: "Items"
           spell: "Spells"
         tabs: "Spells or items"
-        title: "Spells and items"
-      update:
-        saved: "Spells and items saved."
     creation_actions:
       cancel: "Cancel"
       continue: "Continue"
@@ -2350,12 +2332,9 @@ en:
     creation_steps:
       label: "Steps of the creation"
       steps:
-        catalog: "Spells and items"
         details: "Details"
-        maps: "Maps"
-        npcs: "NPCs and enemies"
-        settings: "Settings"
         summary: "Invitation"
+        preparation: "Prepare my campaign"
     settings:
       ai:
         action_command:
@@ -2372,10 +2351,6 @@ en:
           label: "Session summary"
       coming_soon: "Coming soon"
       edit:
-        ai: "AI features"
-        back: "Back"
-        characters: "Characters"
-        game: "Game"
         ability_method_choice_hint: "How the players get the scores of their abilities. Player’s choice: each one picks while making their character."
         hit_point_method_choice_hint: "What a character gains at each level after the first, on top of its Constitution. Player’s choice: each one picks while making their character."
         progression_method_choice_hint: "How the characters gain their levels. Either way, you give the level, from the sheet of the character in the game room."
@@ -2392,15 +2367,10 @@ en:
         players_choose_level_hint: "The starting level is then offered to them, and they may change it on the first page of their character."
         player_choice: "Player's choice"
         starting_level_hint: "Your players' characters start at this level."
-        subtitle: "The settings of the game, from the sheet template chosen."
-        title: "Settings"
       update:
         saved: "Settings saved."
     details:
       edit:
-        settings_subtitle: "Your table is ready: change its details, its settings and its invitations whenever you like."
-        settings_title: "Game settings"
-        subtitle: "Your table is a draft: change its details whenever you like."
         title: "Create a table"
       update:
         saved: "Details saved."
@@ -2416,11 +2386,20 @@ en:
         description: "The table disappears for all its players, with their characters, your NPCs and your customized spells and items. This cannot be undone."
         title: "Delete the table"
       description_hint: "Optional. A few lines to introduce the setting to your players."
+      description_placeholder: "A few lines to present the world to your players (optional)."
+      game_template: "Game template"
+      name_placeholder: "The name of your table"
+      new_table: "New table"
+      no_matching_template: "No template here yet."
       no_matching_cover: "No cover for this theme."
       sheet_template: "Sheet template"
       sheet_template_deleted: "This template has been deleted since: the table keeps its copy."
       sheet_template_frozen_hint: "It no longer changes once the table is ready: the characters are made with it."
-      sheet_template_hint: "The fields of the character, NPC and item sheets. You can change it while the table is a draft."
+      sheet_template_hint: "It sets the character sheets, the NPCs, the items and the rules. You can change it while the table is in preparation."
+      table: "Your table"
+      template_origins:
+        base: "Base templates"
+        mine: "My templates"
     empty_stage:
       text: "The tables you create or join will show up here. Start with the first card below."
       title: "No table yet"
@@ -2476,7 +2455,7 @@ en:
       previous_tables: "Previous tables"
       title: "All my tables"
     statuses:
-      draft: "Draft"
+      draft: "In preparation"
       in_progress: "In progress"
     summaries:
       invitation:
@@ -2505,19 +2484,13 @@ en:
         title: "Participants"
       show:
         back: "Back"
-        change: "Change"
-        confirm_changes: "Confirm the changes"
-        finish: "Finish the creation"
-        finish_and_join: "Finish and join the game"
         no_description: "No description"
         see_less: "See less"
         see_more: "See more"
         sheet_template: "Sheet template:"
       update:
-        confirmed: "Changes saved."
-        finished: "Table ready: your players can join it."
+        saved: "Invitation saved."
     new:
-      subtitle: "Give it a name, a cover and a sheet template. You will invite your players next."
       title: "Create a table"
     table_settings:
       dialog:
@@ -2598,6 +2571,14 @@ en:
         removed:
           one: "1 removed"
           other: "%{count} removed"
+      creation_actions:
+        back: "Back"
+        finish: "Finish the creation"
+        join: "Join the game"
+        join_after_finishing: "Finish the creation first"
+        ready: "Table ready"
+      update:
+        finished: "Table ready: your players can join it."
     stage:
       prepare_campaign: "Prepare my campaign"
       game_settings: "Table settings"
@@ -2605,3 +2586,5 @@ en:
       join_game: "Join the game"
       resume_character: "Resume my character"
       resume_creation: "Resume the creation"
+    creation_page:
+      back: "My tables"

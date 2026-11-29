@@ -1,10 +1,10 @@
 <%# The spells and items a table customizes, one tab each (?kind=): what the template offers, the buttons of the list,
     « Appliquer aux personnages déjà créés » when a character holds an older version, then the list. Rendered by the
-    step « Sorts et objets » of the creation and by the page « Préparer ma campagne » (preparation: its tabs stay on
-    that page); the windows it opens are rendered by the page around it. Full keys: the partial is shared %>
+    page « Préparer ma campagne », whose tab of the spells and items it is; the windows it opens are rendered by the
+    page around it %>
 <nav class="inline-flex gap-1 self-start rounded-lg bg-field p-1" aria-label="<%= t("game_tables.catalogs.edit.tabs") %>">
-  <% GameTables::CatalogsController::KINDS.each do |kind| %>
-    <%= link_to t("game_tables.catalogs.edit.tab.#{kind}"), catalog_kind_path(@game_table, kind, preparation: local_assigns[:preparation]),
+  <% Catalogs::TableCustomizations::KINDS.each do |kind| %>
+    <%= link_to t("game_tables.catalogs.edit.tab.#{kind}"), catalog_kind_path(@game_table, kind),
                 aria: { current: ("page" if kind == @catalog_kind) },
                 class: "inline-flex h-8 items-center rounded-md px-3 text-sm text-ink transition-colors hover:bg-surface/60 aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:shadow-sm" %>
   <% end %>

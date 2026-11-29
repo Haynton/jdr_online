@@ -46,7 +46,7 @@ module GameTables
     private
 
     def set_catalog_kind
-      @catalog_kind = CatalogsController.kind_from(params[:kind])
+      @catalog_kind = Catalogs::TableCustomizations.kind_from(params[:kind])
     end
 
     # The table's own entry of this key (a copy or an entry added), otherwise the one of its template
@@ -73,7 +73,7 @@ module GameTables
       copy_for_the_table(original).save! unless listed_keys.include?(original.key)
       return render(turbo_stream: catalog_picked_streams(original)) if catalog_picker_in_dialog?
 
-      redirect_to edit_game_table_catalog_path(@game_table, kind: @catalog_kind)
+      redirect_to game_table_preparation_path(@game_table, tab: "catalog", kind: @catalog_kind)
     end
 
     def listed_keys
@@ -122,7 +122,7 @@ module GameTables
     def show_list
       return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if catalog_entry_in_dialog?
 
-      redirect_to edit_game_table_catalog_path(@game_table, kind: @catalog_kind)
+      redirect_to game_table_preparation_path(@game_table, tab: "catalog", kind: @catalog_kind)
     end
   end
 end

@@ -24,10 +24,10 @@ class GameTable < ApplicationRecord
   # Set by the last step of the creation: players may join the table through its invitation link
   READY_STATUS = "ready".freeze
   # The steps of the creation, in order: creation_step holds the number of the step reached (1 for "details").
-  # The invitation link sits in the summary (decision): it only works once the table is ready, which the summary does
-  # Settings comes right after the choice of the template, since its settings depend on it (the starting level)
-  # Then the catalog of the table (the spells and items offered), before its NPCs
-  CREATION_STEPS = %w[details settings catalog npcs maps summary].freeze
+  # Three steps since the decision of 29 November (feature/p1-table-creation-three-steps): what the table is (details),
+  # its invitation (summary, the key kept: its pages and texts are named so), then « Préparer ma campagne »
+  # (preparation), optional, which finishes the creation. Its rules are set in the window of its settings
+  CREATION_STEPS = %w[details summary preparation].freeze
   # A step that comes with its milestone: shown as coming soon until then, and skipped by the creation. None for now
   # (the maps are a step since feature/p1-table-maps-step)
   LATER_CREATION_STEPS = [].freeze

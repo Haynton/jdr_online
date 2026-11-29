@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <%= render "layouts/head" %>
+  </head>
+
+  <%# The creation of a table on the whole screen (decision of 29 November, like the creation of a character): the
+      navigation of the app gives way to the band of the steps, with « ‹ Mes tables » on its left
+      (game_tables/_creation_page, back_path). Its pages fill :full_width_page (creation_page) %>
+  <body class="min-h-screen bg-page text-ink">
+    <%= yield :full_width_page %>
+    <%# What a page renders outside its step: its windows %>
+    <%= yield %>
+
+    <%= render "shared/confirm_dialog" %>
+    <%# The forms of a control placed inside another form (shared/_avatar_picker, detached): a form cannot hold one %>
+    <%= yield :detached_forms %>
+  </body>
+</html>
