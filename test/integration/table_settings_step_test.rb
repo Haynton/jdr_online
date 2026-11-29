@@ -49,7 +49,8 @@ class TableSettingsStepTest < ActionDispatch::IntegrationTest
   test "the rules of the game are announced, disabled, with the rule played today first, and send nothing" do
     get edit_game_table_settings_path(@game_table)
 
-    assert_select "select[disabled]:not([name])", count: 2
+    assert_select "select[disabled]:not([name])", count: 1
+    assert_select "select[aria-labelledby=rules-rest-label]", count: 0
     assert_select "select[aria-labelledby=rules-progression-label] option:first-child",
                   text: "Points d'expérience"
     assert_select "section[aria-labelledby=game-settings-title]" do

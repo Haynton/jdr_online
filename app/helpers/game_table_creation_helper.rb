@@ -55,8 +55,9 @@ module GameTableCreationHelper
   end
 
   # Rules of the game announced on the step Settings, not working yet, with their ways to play them (in their texts):
-  # they wait for the game room. The encumbrance, a yes or no, follows them
-  GAME_RULES_COMING_SOON = %w[progression rest].freeze
+  # they wait for the game room. The encumbrance, a yes or no, follows them. No rest variants (decision of 29 November:
+  # the heroic and gritty rests are not in the SRD 5.2.1, and the application counts no time)
+  GAME_RULES_COMING_SOON = %w[progression].freeze
 
   def game_rules_coming_soon
     GAME_RULES_COMING_SOON

@@ -2380,13 +2380,6 @@ en:
           options:
             - "Experience points"
             - "Story milestones"
-        rest:
-          hint: "How long a short rest and a long rest last."
-          label: "Rests"
-          options:
-            - "Standard (1 h and 8 h)"
-            - "Heroic (5 min and 1 h)"
-            - "Gritty (8 h and 7 days)"
       update:
         saved: "Settings saved."
     details:
