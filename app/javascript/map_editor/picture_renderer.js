@@ -5,11 +5,12 @@ import { cellSize } from "map_editor/square_grid"
 import { createSvgElement, rounded } from "map_editor/svg"
 import { ink, voidGround } from "map_editor/palette"
 
-// ratio: its height over its width, known once the picture is loaded (nothing of it is drawn before)
-export function renderPicture(group, { grid, url, picture, ratio }) {
+// ratio: its height over its width, known once the picture is loaded (nothing of it is drawn before); ground: the
+// color around the grid, the edges of the picture once read (map_editor/picture_color.js)
+export function renderPicture(group, { grid, url, picture, ratio, ground = voidGround }) {
   group.replaceChildren()
   createSvgElement("rect", { x: -grid.width * 4, y: -grid.height * 4, width: grid.width * 9, height: grid.height * 9,
-                             fill: voidGround }, group)
+                             fill: ground }, group)
   if (url && picture && ratio) drawPicture(group, grid, url, picture, ratio)
   drawCellLines(group, grid)
 }
