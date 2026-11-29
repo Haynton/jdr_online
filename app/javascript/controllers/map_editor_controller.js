@@ -332,6 +332,10 @@ export default class extends Controller {
     return event.button === 0 && (this.tool.kind === "hand" || this.picturePansTheMap())
   }
 
+  handsFree() {
+    return this.tool === noTool || this.picturePansTheMap()
+  }
+
   picturePansTheMap() {
     return this.layout.isPicture() && !worksOnPicture(this.tool.kind)
   }
@@ -350,7 +354,9 @@ export default class extends Controller {
     this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     if (this.activePointers.size === 2) return this.startPinch()
     this.closeTokenMenu()
-    if (this.tool === noTool && event.button === 0) this.tokenPressedAt = [event.clientX, event.clientY]
+    // With no tool in hand, a token or a trap is dragged, or its menu opens (Anthony's request); on a picture, a tool of
+    // the drawing in hand (the first floor, at the opening) counts as none
+    if (this.handsFree() && event.button === 0 && !this.isSpaceHeld && this.pressCell(event)) return
     // On a picture there is nothing to draw: dragging moves the map
     if (this.movesTheMap(event)) {
       // The middle button would otherwise start the scrolling of the browser
@@ -369,6 +375,7 @@ export default class extends Controller {
     if (this.activePointers.has(event.pointerId)) this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     if (this.navigation.isPinching()) return this.navigation.pinch(this.activePointers)
     if (this.navigation.isMoving()) return this.navigation.move(event)
+    if (this.press) return this.dragCellContent(event)
     if (this.stroke) this.applyTool(event)
     this.markPointer(event)
   }
@@ -379,18 +386,44 @@ export default class extends Controller {
     this.navigation.stopMoving()
     this.showBoardCursor()
     this.finishStroke()
-    if (this.tokenPressedAt) this.openTokenMenuAfterPress(event)
+    if (this.press) this.releaseCell(event)
   }
 
-  openTokenMenuAfterPress(event) {
-    const [pressedX, pressedY] = this.tokenPressedAt
-    this.tokenPressedAt = null
-    if (!this.hasTokenMenuTarget || Math.hypot(event.clientX - pressedX, event.clientY - pressedY) > clickTolerance) {
-      return
-    }
+  // A press with no tool in hand on a token or a trap: what is dragged is the token, or the trap of a cell without
+  // one; whether there was one
+  pressCell(event) {
+    const [column, row] = this.grid.cellAt(...this.boardPoint(event))
+    const token = this.layout.tokenAt(column, row)
+    const mapEvent = this.layout.eventAt(column, row)
+    if (!token && !mapEvent) return false
+
+    event.preventDefault()
+    this.press = { cell: [column, row], dragged: token ?? mapEvent, isToken: Boolean(token),
+                   at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
+    return true
+  }
+
+  // What is dragged follows the pointer: a token onto any cell that may hold it (one a cell), a trap onto any cell of
+  // the grid without a trap
+  dragCellContent(event) {
+    const { dragged, isToken, at } = this.press
+    if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
 
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    if (this.layout.tokenAt(column, row) || this.layout.eventAt(column, row)) this.openTokenMenu(column, row, event)
+    if (!this.grid.inside(column, row) || (column === dragged.column && row === dragged.row)) return
+    if (isToken ? !this.layout.mayHoldToken(column, row) : this.layout.eventAt(column, row)) return
+
+    Object.assign(dragged, { column, row })
+    this.press.moved = true
+    this.render()
+  }
+
+  // Dragged: kept (undone like a stroke, saved); a click: the menu of its cell
+  releaseCell(event) {
+    const { cell, moved, before } = this.press
+    this.press = null
+    if (moved) return this.keepChange(before)
+    if (this.hasTokenMenuTarget) this.openTokenMenu(...cell, event)
   }
 
   // The menu of a cell: its token, then its event (a token standing on a trap shows both), each shown or hidden from
@@ -646,6 +679,8 @@ export default class extends Controller {
 
   // What the first finger painted before the second one came stays (and is saved)
   startPinch() {
+    if (this.press?.moved) this.keepChange(this.press.before)
+    this.press = null
     this.finishStroke()
     this.hidePointer()
     this.navigation.startPinch(this.activePointers)
