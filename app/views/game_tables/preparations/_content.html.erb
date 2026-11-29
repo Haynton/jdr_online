@@ -3,7 +3,7 @@
 <%= render "game_tables/preparations/tiles", game_table: @game_table, current_tab: @tab, preparation: @preparation,
                                              table_settings_sections: @table_settings_sections %>
 
-<section class="mt-6 flex flex-col border-t border-line pt-6" aria-label="<%= t("game_tables.preparations.show.tabs.#{@tab}.name") %>">
+<section class="mt-8 flex flex-col" aria-label="<%= t("game_tables.preparations.show.tabs.#{@tab}.name") %>">
   <%= render preparation_panel_partial(@tab), npcs: @npcs, game_maps: @game_maps, preparation: true %>
 </section>
 

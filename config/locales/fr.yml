@@ -2274,7 +2274,6 @@ fr:
           outdated:
             one: "1 personnage a une ancienne version d'un sort ou d'un objet modifié."
             other: "%{count} personnages ont une ancienne version d'un sort ou d'un objet modifié."
-        characters_keep_their_copy: "Un personnage déjà créé garde les sorts et l'équipement qu'il avait choisis, dans leur version d'alors. Vos changements valent pour les personnages créés ensuite, ou pour tous si vous les appliquez."
         customize:
           item: "Personnaliser un objet"
           spell: "Personnaliser un sort"
@@ -2514,8 +2513,8 @@ fr:
         other: "%{count} joueurs"
         zero: "Aucun joueur"
       pending:
-        one: "1 invitation en attente"
-        other: "%{count} invitations en attente"
+        one: "1 en attente"
+        other: "%{count} en attente"
       players: "Joueurs"
       template: "Modèle"
       template_deleted: "Supprimé depuis"
@@ -2526,25 +2525,24 @@ fr:
         rules:
           name: "Règles"
           open: "Ouvrir les réglages"
-          sentence: "Les règles du modèle sont appliquées. Réglez la création des personnages, leur progression et la partie."
+          sentence: "Les règles du modèle. Changez les réglages pour plus de liberté."
         subtitle: "Votre table est déjà jouable : le modèle fournit son bestiaire, ses sorts et ses objets. Personnalisez seulement ce que vous voulez, maintenant ou plus tard."
         tabs:
           catalog:
             name: "Sorts et objets"
-            sentence: "Le catalogue du modèle est déjà prêt. Retirez, modifiez ou créez des sorts et des objets pour votre table."
+            sentence: "Retirez, modifiez ou créez des sorts et des objets pour votre table."
           maps:
             name: "Cartes"
-            sentence: "Les lieux de vos séances. Placez-y vos PNJ et ennemis, une fois préparés."
+            sentence: "Les lieux de vos séances, où placer vos PNJ et ennemis."
           npcs:
             name: "PNJ et ennemis"
-            sentence: "Le bestiaire du modèle est déjà prêt. Ajoutez vos PNJ ou modifiez une créature pour votre table."
+            sentence: "Ajoutez vos PNJ ou modifiez une créature pour votre table."
         tiles: "Ce que vous préparez"
         title: "Préparer ma campagne"
       states:
         added:
           one: "1 ajouté"
           other: "%{count} ajoutés"
-        as_is: "Tel quel"
         creatures:
           one: "1 ajouté"
           other: "%{count} ajoutés"
@@ -2558,6 +2556,8 @@ fr:
         removed:
           one: "1 retiré"
           other: "%{count} retirés"
+        template_bestiary: "Bestiaire du modèle"
+        template_catalog: "Catalogue du modèle"
       creation_actions:
         back: "Retour"
         finish: "Terminer la création"

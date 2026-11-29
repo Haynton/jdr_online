@@ -24,9 +24,9 @@ class CampaignPreparationTest < ActionDispatch::IntegrationTest
     assert_select "h1", text: "Préparer ma campagne"
     assert_select "nav[aria-label=?]", "Ce que vous préparez" do
       assert_select "a[aria-current=page][href=?]", game_table_preparation_path(@game_table, tab: "npcs"),
-                    text: /PNJ et ennemis.*Tel quel/m
+                    text: /PNJ et ennemis.*Bestiaire du modèle/m
       assert_select "a[href=?]", game_table_preparation_path(@game_table, tab: "catalog"),
-                    text: /Sorts et objets.*Tel quel/m
+                    text: /Sorts et objets.*Catalogue du modèle/m
       assert_select "a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), text: /Cartes.*Aucune/m
       assert_select "a[href=?][data-turbo-frame=table_settings]",
                     game_table_table_setting_path(@game_table, "characters"), text: /Règles/

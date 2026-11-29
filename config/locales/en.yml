@@ -2303,7 +2303,6 @@ en:
           outdated:
             one: "1 character has an older version of a changed spell or item."
             other: "%{count} characters have an older version of a changed spell or item."
-        characters_keep_their_copy: "A character already made keeps the spells and equipment it chose, as they were then. Your changes apply to the characters made afterwards, or to all of them if you apply them."
         customize:
           item: "Customize an item"
           spell: "Customize a spell"
@@ -2543,8 +2542,8 @@ en:
         other: "%{count} players"
         zero: "No player"
       pending:
-        one: "1 pending invitation"
-        other: "%{count} pending invitations"
+        one: "1 pending"
+        other: "%{count} pending"
       players: "Players"
       template: "Template"
       template_deleted: "Deleted since"
@@ -2555,25 +2554,24 @@ en:
         rules:
           name: "Rules"
           open: "Open the settings"
-          sentence: "The rules of the template apply. Set how the characters are made, how they progress and how the game runs."
+          sentence: "The rules of the template. Change the settings for more freedom."
         subtitle: "Your table is playable already: the template provides its bestiary, its spells and its items. Customize only what you want, now or later."
         tabs:
           catalog:
             name: "Spells and items"
-            sentence: "The catalog of the template is ready. Remove, change or create spells and items for your table."
+            sentence: "Remove, change or create spells and items for your table."
           maps:
             name: "Maps"
-            sentence: "Where your sessions take place. Place your NPCs and enemies on them, once prepared."
+            sentence: "Where your sessions take place, with your NPCs and enemies."
           npcs:
             name: "NPCs and enemies"
-            sentence: "The bestiary of the template is ready. Add your NPCs or change a creature for your table."
+            sentence: "Add your NPCs or change a creature for your table."
         tiles: "What you prepare"
         title: "Prepare my campaign"
       states:
         added:
           one: "1 added"
           other: "%{count} added"
-        as_is: "As is"
         creatures:
           one: "1 added"
           other: "%{count} added"
@@ -2587,6 +2585,8 @@ en:
         removed:
           one: "1 removed"
           other: "%{count} removed"
+        template_bestiary: "Template bestiary"
+        template_catalog: "Template catalog"
       creation_actions:
         back: "Back"
         finish: "Finish the creation"
