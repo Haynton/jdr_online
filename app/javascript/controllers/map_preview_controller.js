@@ -24,6 +24,21 @@ export default class extends Controller {
     this.drawing = createSvgElement("g", {})
     this.element.prepend(this.drawing)
     this.draw()
+    this.drawAfterMorph = () => this.drawAgainIfEmptied()
+    document.addEventListener("turbo:morph", this.drawAfterMorph)
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:morph", this.drawAfterMorph)
+  }
+
+  // A refresh by morphing (a window saved, a map imported or deleted) puts the <svg> back as the server writes it,
+  // empty, without connecting the controller again: the thumbnails stayed blank (Anthony's report)
+  drawAgainIfEmptied() {
+    if (this.element.contains(this.drawing)) return
+
+    this.element.prepend(this.drawing)
+    this.drawAgain()
   }
 
   // A new drawing (the board of the game room, changed by the game master during the game: room_map_tools_controller.js)
