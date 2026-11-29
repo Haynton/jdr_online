@@ -69,9 +69,10 @@
 
       <div class="flex min-w-0 flex-col gap-10">
         <%# The rules of the game room, as the template declares them (decision of 29 November): how the characters
-            gain their levels (with levels only), the weight carried. The group only when the template has one %>
+            gain their levels (with levels only), the weight carried, whether the panel of the encounters reads the
+            board. The group only when the template has one %>
         <% progression_methods = @game_table.asks_starting_level? ? @game_table.rule_methods("progression_method") : [] %>
-        <% if progression_methods.any? || @game_table.asks_encumbrance? %>
+        <% if progression_methods.any? || @game_table.asks_encumbrance? || @game_table.encounters.present? %>
           <section aria-labelledby="game-settings-title">
             <h2 id="game-settings-title" class="<%= settings_group_title_classes %>"><%= t(".game") %></h2>
             <div class="<%= settings_group_lines_classes %>">
@@ -85,6 +86,7 @@
                                                            label: @game_table.encumbrance_rule["label"],
                                                            hint: @game_table.encumbrance_rule["help"] %>
               <% end %>
+              <%= render "game_tables/settings/encounter_from_board", form: form, game_table: @game_table %>
             </div>
           </section>
         <% end %>

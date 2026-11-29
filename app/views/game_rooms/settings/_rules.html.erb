@@ -56,6 +56,7 @@
                                                  label: game_table.encumbrance_rule["label"],
                                                  hint: game_table.encumbrance_rule["help"] %>
     <% end %>
+    <%= render "game_tables/settings/encounter_from_board", form: form, game_table: game_table %>
   </div>
   <div class="mt-4 flex justify-end">
     <%= form.button :submit, t(".save"), class: button_classes(:secondary) %>

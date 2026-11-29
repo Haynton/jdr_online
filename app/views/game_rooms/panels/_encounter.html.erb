@@ -2,13 +2,22 @@
     levels of the finished characters of the players, the budget of each difficulty, then the creatures added (from
     the NPCs and enemies of the table, then its bestiary, found by a search), their experience points added up and the
     difficulty they make. Nothing is saved: a tool to prepare (encounter_controller.js). Without JavaScript, the
-    budgets and the experience points of each creature stay readable %>
-<% budget = EncounterBudget.new(game_room.game_table) %>
+    budgets and the experience points of each creature stay readable. When the table reads the board (decision of
+    29 November, game_tables.encounter_from_board, on by default), the enemies placed on the map of the board, hidden
+    ones included, are counted by themselves, read again each time the board changes (the list of the tokens of the
+    game master, BoardTokensSender::GAME_MASTER_TOKENS_ID); the game master may still add creatures by hand %>
+<% game_table = game_room.game_table %>
+<% budget = EncounterBudget.new(game_table) %>
 <% levels = budget.party_levels %>
 <div class="flex flex-col gap-5" data-controller="encounter"
      data-encounter-difficulties-value="<%= budget.difficulties.map { |difficulty| { label: difficulty.label, budget: difficulty.budget } }.to_json %>"
      data-encounter-above-value="<%= t("game_rooms.panels.encounter.above", difficulty: budget.difficulties.last.label) %>"
-     data-encounter-difficulty-value="<%= t("game_rooms.panels.encounter.difficulty") %>">
+     data-encounter-difficulty-value="<%= t("game_rooms.panels.encounter.difficulty") %>"
+     <% if game_table.encounter_from_board %>
+       data-encounter-board-enemies-value="<%= budget.board_enemies.to_json %>"
+       data-encounter-tokens-id-value="<%= BoardTokensSender::GAME_MASTER_TOKENS_ID %>"
+       data-encounter-on-board-value="<%= t("game_rooms.panels.encounter.on_board") %>"
+     <% end %>>
   <p class="text-sm text-muted"><%= encounter_party_text(levels) %></p>
   <dl class="grid grid-cols-3 gap-2">
     <% budget.difficulties.each do |difficulty| %>
@@ -21,6 +30,9 @@
 
   <section aria-labelledby="encounter-chosen-title" class="flex flex-col gap-2">
     <h3 id="encounter-chosen-title" class="text-xs font-semibold tracking-wider text-muted uppercase"><%= t("game_rooms.panels.encounter.chosen") %></h3>
+    <% if game_table.encounter_from_board %>
+      <p class="text-xs text-muted"><%= t("game_rooms.panels.encounter.from_board") %></p>
+    <% end %>
     <p class="text-sm text-muted" data-encounter-target="empty"><%= t("game_rooms.panels.encounter.empty") %></p>
     <ul class="flex flex-col divide-y divide-line" data-encounter-target="chosen"></ul>
     <p class="flex items-baseline justify-between gap-3 border-t border-line pt-2 text-sm" role="status" data-encounter-target="summary" hidden>
@@ -46,7 +58,10 @@
 
   <template data-encounter-target="line">
     <li class="flex items-center gap-2 py-1.5 text-sm">
-      <span class="min-w-0 flex-1 leading-tight break-words text-ink" data-encounter-line="name"></span>
+      <span class="min-w-0 flex-1 leading-tight break-words text-ink">
+        <span data-encounter-line="name"></span>
+        <span class="block text-xs text-muted" data-encounter-line="source" hidden></span>
+      </span>
       <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> size-7" data-action="encounter#remove" data-encounter-line="remove">
         <%= render "shared/icons/minus" %>
       </button>

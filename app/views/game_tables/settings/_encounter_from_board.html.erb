@@ -1,0 +1,11 @@
+<%# Whether the panel of the encounters counts the enemies placed on the board by itself (decision of 29 November, on by
+    default): a switch of the game master, named after the panel in the words of the template (« Rencontre »). Only
+    when the template declares the encounters (TemplateCopy#encounters). On the step Settings and in the settings of
+    the game room %>
+<% if game_table.encounters.present? %>
+  <%= render "game_tables/settings/switch", form: form, attribute: :encounter_from_board,
+                                             label: t("game_tables.settings.edit.encounter_from_board",
+                                                      panel: game_table.encounters["label"]),
+                                             hint: t("game_tables.settings.edit.encounter_from_board_hint",
+                                                     panel: game_table.encounters["label"]) %>
+<% end %>

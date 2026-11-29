@@ -1397,6 +1397,15 @@ Fait dans `feature/p1-experience-progression` (la progression, dernière règle 
 - **En ligne, après le déploiement** : la migration, puis `sheet_templates:load`
 - Tests : `test/integration/experience_progression_test.rb`, la déclaration dans `sheet_template_validator_test.rb`. Vérifié dans le navigateur avec deux comptes (othna en MJ, Brannoc en joueur, sur « Essai niveau 6 »)
 
+Fait dans `feature/p1-encounter-from-board` (le panneau « Rencontre » lit le plateau ; demande d'Anthony du 29 novembre : poser les jetons puis refaire la rencontre à la main faisait deux fois le travail) :
+
+- **Décisions** : le panneau compte **tout seul les ennemis posés sur la carte du plateau, cachés compris** (une embuscade se prépare ; pas les PNJ, ni les compagnons, ni les personnages des joueurs) ; **le MJ peut encore en ajouter à la main** (des renforts, une variante) ; **désactivable** : interrupteur du MJ, **allumé par défaut**, à l'étape Réglages (groupe « Partie ») et dans les réglages de la salle, nommé d'après le panneau du modèle (« Budget de la rencontre : lire le plateau »). Éteint : à la main seulement, comme avant. Rien n'est enregistré, comme avant
+- Colonne `game_tables.encounter_from_board` (migration `AddEncounterFromBoardToGameTables`, vrai par défaut), partiel `game_tables/settings/_encounter_from_board` (seulement quand le modèle déclare `encounters`)
+- **Serveur** : `EncounterBudget#board_enemies` (les ennemis de la table, `characters.monster`, par l'id de leur personnage, avec leur clé, leur nom et leurs XP). **Le plateau n'est pas modifié** : le panneau lit seulement la liste des jetons que la page du MJ a déjà (`BoardTokensSender::GAME_MASTER_TOKENS_ID`, `data-tokens`, cachés compris)
+- **Page** (`encounter_controller.js`) : lit cette liste à l'ouverture, puis après chaque flux de Turbo (`turbo:before-stream-render` : le plateau remplace la liste quand un jeton est posé, déplacé ou retiré), compte les jetons par ennemi. Les lignes du plateau d'abord, « Sur le plateau » dessous, sans − ni + (on change le plateau) ; puis celles ajoutées à la main ; le total et la difficulté sur les deux. Une phrase sous « Votre rencontre » le dit
+- **En ligne, après le déploiement** : la migration
+- Tests : `test/integration/encounter_from_board_test.rb`. Vérifié dans le navigateur sur « Essai niveau 6 » : 2 aigles cachés comptés, un troisième posé puis retiré suivi en direct, un ogre ajouté à la main en plus
+
 À savoir :
 
 - Avec `setPointerCapture`, Chrome envoie le `click` à l'élément qui capture le pointeur, pas à celui sous la souris : pour trouver un jeton cliqué, `document.elementFromPoint` (`room_board_controller.js#clickBoard`)
