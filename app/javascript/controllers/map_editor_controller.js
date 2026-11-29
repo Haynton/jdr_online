@@ -8,16 +8,15 @@ import { renderPicture } from "map_editor/picture_renderer"
 import { readEdgeColor } from "map_editor/picture_color"
 import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
-import { renderTokens, drawToken } from "map_editor/token_renderer"
-import { renderEvents, drawEventMark } from "map_editor/event_renderer"
-import { drawFloorSample } from "map_editor/floor_sample"
+import { renderTokens } from "map_editor/token_renderer"
+import { renderEvents } from "map_editor/event_renderer"
 import { defaultPicture, fittedPicture, isFitted, rowsOverPicture, sliders } from "map_editor/picture_settings"
 import { addMapPatterns } from "map_editor/patterns"
 import BoardNavigation from "map_editor/board_navigation"
 import { isTyping } from "map_editor/typing"
 import { voidGround } from "map_editor/palette"
 import { edgeOf, doorKey } from "map_edges"
-import { drawObjectSwatch } from "map_objects"
+import { drawToolSwatch } from "map_editor/tool_swatches"
 import { confirmWithDialog } from "confirm_dialog"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
@@ -39,23 +38,6 @@ import { pointerMarks } from "map_editor/pointer_marks"
 // any creature of the bestiary, copied into the table when its first token is put (the server copies it; its band then
 // shares the copy). The board and the tools are rendered hidden and shown here: without JavaScript there is nothing
 // to draw with
-const toolSwatches = {
-  floor: (swatch, key) => drawFloorSample(swatch, key),
-  edge: (swatch, key) => edgeOf(key).drawSwatch(swatch),
-  object: (swatch, key) => drawObjectSwatch(swatch, key),
-  token: (swatch, key, characters) => {
-    swatch.setAttribute("viewBox", "0 0 24 24")
-    drawToken(swatch, 12, 12, characters[key] ?? { name: swatch.dataset.toolName, kind: "monster" })
-  },
-  creature: (swatch) => {
-    swatch.setAttribute("viewBox", "0 0 24 24")
-    drawToken(swatch, 12, 12, { name: swatch.dataset.toolName, kind: "monster" })
-  },
-  event: (swatch) => {
-    swatch.setAttribute("viewBox", "0 0 24 24")
-    drawEventMark(swatch, 12, 12, 10)
-  }
-}
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
@@ -163,10 +145,7 @@ export default class extends Controller {
     this.boardTarget.style.backgroundColor = voidGround
     this.boardTarget.querySelector("defs")?.remove()
     addMapPatterns(this.boardTarget)
-    this.swatchTargets.forEach((swatch) => {
-      swatch.replaceChildren()
-      toolSwatches[swatch.dataset.toolKind](swatch, swatch.dataset.toolKey, this.tokenCharactersValue)
-    })
+    this.swatchTargets.forEach((swatch) => drawToolSwatch(swatch, this.tokenCharactersValue))
     this.showRotation()
     this.showSize()
     this.saveStateTarget.textContent = this.lastSaveState ?? ""
@@ -811,7 +790,7 @@ export default class extends Controller {
       line.querySelector("[data-token-name]").textContent = name
       const swatch = line.querySelector("svg")
       swatch.dataset.toolName = name
-      toolSwatches.token(swatch, String(id), this.tokenCharactersValue)
+      drawToolSwatch(swatch, this.tokenCharactersValue)
       list.append(line)
     })
     this.tableTokensEmptyTargets.forEach((empty) => { empty.hidden = true })
