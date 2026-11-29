@@ -4,13 +4,14 @@
 # shield; Character#equipped_item_properties), the effects of its fighting styles (Defense: a bonus to the armour
 # class while armoured), and what its feats give (CharacterFeats: the points they add to the abilities, kept apart from
 # the score typed like the bonus of the background; their other effects, the proficiency to the initiative of Alert),
-# and what its magic items give (Character#magic_effects: a bonus to the armour class, abilities set to a score), and
-# whether the way of the table gives the gold of its starting equipment (StartingEquipmentMethods#keeps_gold?)
+# and what its magic items give (Character#magic_effects: a bonus to the armour class, abilities set to a score),
+# whether the way of the table gives the gold of its starting equipment (StartingEquipmentMethods#keeps_gold?), and
+# the class taken at each level gained in another class (multiclass_levels: { "5" => "Magicien" })
 module CharacterSheets
   PlayState = Data.define(:hit_point_rolls, :equipped_items, :fighting_style_effects, :ability_increases,
-                          :feat_effects, :magic_effects, :starting_gold_kept) do
+                          :feat_effects, :magic_effects, :starting_gold_kept, :multiclass_levels) do
     def initialize(hit_point_rolls: nil, equipped_items: [], fighting_style_effects: {}, ability_increases: {},
-                   feat_effects: {}, magic_effects: {}, starting_gold_kept: true)
+                   feat_effects: {}, magic_effects: {}, starting_gold_kept: true, multiclass_levels: {})
       super
     end
   end

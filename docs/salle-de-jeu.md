@@ -102,6 +102,8 @@ Les capacités, traits et dons du personnage (`CharacterSheets::Features`), **pa
 
 #### Montée de niveau
 **Le MJ donne le niveau** (décision du 26 novembre) : « Donner le niveau 4 » dans la fiche rapide d'un joueur, après une question ; le chat l'écrit (« Le MJ donne le niveau 4 à Brunhild. ») et la salle de toute la table se rafraîchit. Un niveau à la fois, jusqu'au 20 ; la fiche rapide dit ensuite « Niveau 4 en attente des choix du joueur ». **Le joueur fait ses choix dans une fenêtre de la salle** (« Passer au niveau 4 » en tête de « Ma fiche ») : les capacités gagnées à ce niveau, puis seulement ce que le niveau demande, chaque choix avec son erreur dessous :
+
+**Multiclassage** (décision du 28 novembre, règle optionnelle que le MJ allume dans les Réglages) : en tête de la fenêtre du niveau, la classe dans laquelle le prendre : ses classes avec leur niveau, puis les autres dont il remplit les prérequis (13 dans leurs caractéristiques principales et dans celles des siennes), les autres grisées avec ce qu'elles demandent. Le dé de vie, les capacités, les améliorations et l'expertise de la fenêtre sont ceux de la classe choisie, à son niveau dans cette classe ; la fiche écrit « Guerrier 2 · Magicien 1 ». Les sorts d'une seconde classe viendront ensuite.
 - **Points de vie** : la moyenne (« Moyenne : +8 PV ») ou un lancer du dé de vie, selon la règle de la table, les deux au choix quand elle le laisse au joueur ; le serveur lance.
 - **Sous-classe**, au niveau où elle arrive, parmi celles de sa classe.
 - **Amélioration de caractéristique**, aux niveaux de sa classe : 2 points à répartir (+2 à une, ou +1 à deux), jamais au-delà du maximum.

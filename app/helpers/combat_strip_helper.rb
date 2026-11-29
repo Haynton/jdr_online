@@ -64,7 +64,7 @@ module CombatStripHelper
     character = fighter.character
     choices = character.sheet_fields.select { |field| SUBTITLE_FIELD_KEYS.include?(field["key"]) }.filter_map do |field|
       value = character.sheet[field["key"]]
-      FieldTypes.of(field).summary_text(value, field) if value.present?
+      class_levels_text(character, field) || (FieldTypes.of(field).summary_text(value, field) if value.present?)
     end
     (choices + combat_table_values(character)).join(" · ")
   end

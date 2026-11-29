@@ -12,7 +12,18 @@ module CharactersHelper
   def character_card_choices(character)
     character.sheet_fields.select { |field| field["effects"].present? }.filter_map do |field|
       value = character.sheet[field["key"]]
-      FieldTypes.of(field).summary_text(value, field) if value.present?
+      class_levels_text(character, field) || (FieldTypes.of(field).summary_text(value, field) if value.present?)
+    end.join(" · ")
+  end
+
+  # « Guerrier 5 · Magicien 1 »: the class list of a character that multiclasses, each class with its level
+  # (CharacterSheets::ClassLevels); nil for another field or a character of one class
+  def class_levels_text(character, field)
+    levels = character.class_levels
+    return unless levels.multiclassed? && field["key"] == levels.class_field&.dig("key")
+
+    levels.entries.map do |entry|
+      "#{FieldTypes.of(field).summary_text(entry.option, field)} #{entry.level}"
     end.join(" · ")
   end
 

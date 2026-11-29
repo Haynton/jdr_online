@@ -87,6 +87,13 @@ module CharacterSheets
       (value || @game_table.starting_level).to_i.clamp(1, 20)
     end
 
+    # Its level in the class that casts its spells: the level of the character, or, multiclassed, its level in that
+    # class (CharacterSheets::ClassLevels; the spells of its other classes come later)
+    def class_level
+      class_levels = @character.class_levels
+      class_levels.multiclassed? && class_option ? class_levels.level_of(class_option).clamp(1, 20) : level
+    end
+
     # The spellcasting effect of the option picked (the class), {} for a class without spells: its tables are also
     # read by CharacterSheets::SpellSlots
     def spellcasting
@@ -121,9 +128,9 @@ module CharacterSheets
       table_key ? table_at_level(table_key) : declared_group["max_level"].to_i
     end
 
-    # The number of a table of the class at the level of the character (0 without the table)
+    # The number of a table of the class at its level in that class (0 without the table)
     def table_at_level(table_key)
-      spellcasting.dig(table_key, level - 1).to_i
+      spellcasting.dig(table_key, class_level - 1).to_i
     end
 
     # The option picked with a spellcasting effect (the class: "Magicien")

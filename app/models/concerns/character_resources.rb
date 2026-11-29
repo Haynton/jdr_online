@@ -1,12 +1,13 @@
 # The resources of a player's character (decision of 26 November): those the options it picked give (the class, the
-# subclass: ChoiceEffects::Resources), at the level of the character, spent in the game room by its player or the game
+# subclass: ChoiceEffects::Resources), at the level of the character (with multiclassing, each class at its own level:
+# CharacterSheets::ClassLevels), spent in the game room by its player or the game
 # master and given back by a rest as the template declares. What is spent is kept by key in resources_used; the total
 # is worked out, never stored, so that a level gained gives more at once
 module CharacterResources
   extend ActiveSupport::Concern
 
   # A resource as it stands: its total at this level, how many are spent, how it comes back
-  Resource = Data.define(:key, :label, :total, :used, :recovery, :pool, :short_rest_from_level) do
+  Resource = Data.define(:key, :label, :total, :used, :recovery, :pool, :short_rest_from_level, :level) do
     def left
       total - used
     end
@@ -15,8 +16,7 @@ module CharacterResources
   def resources
     return [] unless pc?
 
-    level = spell_choices.level
-    declared_resources.filter_map { |declared| resource_at(declared, level) }
+    declared_resources.filter_map { |declared, level| resource_at(declared, level) }
   end
 
   def resource(key)
@@ -37,9 +37,8 @@ module CharacterResources
   # back after a short rest from a level: the bardic inspiration)
   def take_short_rest
     give_back_spell_slots(short_rest: true)
-    level = spell_choices.level
     resources.each do |resource|
-      recovery = short_rest_recovery(resource, level)
+      recovery = short_rest_recovery(resource)
       next unless recovery
 
       self.resources_used = resources_used.to_h.merge(resource.key => recovery == :all ? 0 : [resource.used - 1, 0].max)
@@ -52,10 +51,11 @@ module CharacterResources
 
   private
 
-  # The resources of every option picked in a list of the sheet (the class and its subclass), in their order
+  # [resource, level] for every option picked in a list of the sheet (the class and its subclass, each class taken),
+  # in their order, at the level it is read at
   def declared_resources
-    sheet_fields.select { |field| field["type"] == "choice" && field["effects"] }.flat_map do |field|
-      Array(field.dig("effects", sheet.to_h[field["key"]].to_s, "resources"))
+    class_levels.option_levels.flat_map do |effects, level|
+      Array(effects.to_h["resources"]).map { |declared| [declared, level] }
     end
   end
 
@@ -65,7 +65,7 @@ module CharacterResources
 
     Resource.new(key: declared["key"], label: declared["label"], total: total,
                  used: resources_used.to_h[declared["key"]].to_i.clamp(0, total), recovery: declared["recovery"],
-                 pool: declared["pool"] == true, short_rest_from_level: declared["short_rest_from_level"])
+                 pool: declared["pool"] == true, short_rest_from_level: declared["short_rest_from_level"], level: level)
   end
 
   # The table of the level, or the modifier of an ability (at least 1) from its level
@@ -76,11 +76,11 @@ module CharacterResources
     [computed_sheet_values[:modifiers][declared["uses_from"]].to_i, 1].max
   end
 
-  def short_rest_recovery(resource, level)
+  def short_rest_recovery(resource)
     case resource.recovery
     when "short_rest" then :all
     when "short_rest_one" then :one
-    else :all if resource.short_rest_from_level && level >= resource.short_rest_from_level
+    else :all if resource.short_rest_from_level && resource.level >= resource.short_rest_from_level
     end
   end
 end

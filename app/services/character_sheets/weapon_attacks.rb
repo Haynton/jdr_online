@@ -70,13 +70,15 @@ module CharacterSheets
       computed[:values][@settings["proficiency"]].to_i
     end
 
-    # The class names the category of the weapon (martial-weapons) or its kind (shortswords: the rogue, the monk)
+    # The class names the category of the weapon (martial-weapons) or its kind (shortswords: the rogue, the monk); a
+    # class it multiclassed into adds the training it gives (ChoiceEffects::Multiclass)
     def trained_with?(properties)
       return false if @settings["training_from"].blank?
 
       reader = SheetReader.new(fields: @character.sheet_fields, sheet: @character.sheet, level_thresholds: [],
                                modifiers: {})
       training = Array(reader.class_effects(@settings["training_from"])["training"])
+      training |= @character.class_levels.training if @character.class_levels.multiclassed?
       properties.values_at("training", "weapon_kind").compact.intersect?(training)
     end
 

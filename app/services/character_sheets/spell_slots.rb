@@ -44,7 +44,7 @@ module CharacterSheets
       table = spell_choices.spellcasting[@declared["count_from"]]
       return [] unless table.is_a?(Array)
 
-      table[spell_choices.level - 1].to_a.each.with_index(1).filter_map do |count, spell_level|
+      table[spell_choices.class_level - 1].to_a.each.with_index(1).filter_map do |count, spell_level|
         [spell_level, count] if count.to_i.positive?
       end
     end

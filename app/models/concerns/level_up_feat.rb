@@ -85,7 +85,13 @@ module LevelUpFeat
   private
 
   def epic_level?
-    class_effects.dig("ability_score_improvement", "epic_levels").to_a.include?(level)
+    class_effects.dig("ability_score_improvement", "epic_levels").to_a.include?(improvement_level)
+  end
+
+  # The level its class reaches, which its improvements are read at: the level of the character here; its level in the
+  # class taken at a level gained when it multiclasses (LevelUp)
+  def improvement_level
+    level
   end
 
   def default_feat_key

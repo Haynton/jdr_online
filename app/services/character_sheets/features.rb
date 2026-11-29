@@ -46,13 +46,20 @@ module CharacterSheets
       list_groups + class_choice_groups + feat_groups
     end
 
+    # With multiclassing, the features of a class up to its own level, and a group per other class
     def list_groups
-      picked_options.filter_map do |field, option|
-        reached = shown_keys_of(field.dig("effects", option)).select { |named| named.level <= level }
-        next if reached.empty?
-
-        Group.new(label: field["label"], option: option, features: reached.map { |named| feature(named) })
+      picked = picked_options.map do |field, option|
+        [field["label"], field.dig("effects", option), option, class_levels.level_for(field)]
       end
+      others = class_levels.other_classes.map do |entry|
+        [class_levels.class_field["label"], entry.effects, entry.option, entry.level]
+      end
+      (picked + others).filter_map { |label, effects, option, level| group_of(label, effects, option, level) }
+    end
+
+    def group_of(label, effects, option, level)
+      reached = shown_keys_of(effects).select { |named| named.level <= level }
+      Group.new(label: label, option: option, features: reached.map { |named| feature(named) }) if reached.any?
     end
 
     # Every feature of every option of field, with its catalog name and summary: the summary of the choices shows them
@@ -112,8 +119,8 @@ module CharacterSheets
       @catalog ||= Catalogs::TableCatalog.new(@character.game_table).entries("feature").index_by(&:key)
     end
 
-    def level
-      @level ||= @character.spell_choices.level
+    def class_levels
+      @class_levels ||= @character.class_levels
     end
   end
 end

@@ -1,7 +1,9 @@
 # The hit dice a player's character spends to heal (decision of 26 November: whenever the player wants, the game master
 # judges; the rules say during a short rest): one per level, of the die of its class, read in what the template
 # declares for its hit points (the field of the rule hit_points_by_level: the class it reads, the ability it adds).
-# The server rolls the die, adds the modifier and gives back that many hit points; a long rest gives back every die
+# The server rolls the die, adds the modifier and gives back that many hit points; a long rest gives back every die.
+# With multiclassing, one die per level of the class it was taken in (5d10 + 1d6); the biggest are spent first
+# (hit_dice_used counts them)
 module CharacterHitDice
   extend ActiveSupport::Concern
 
@@ -9,19 +11,32 @@ module CharacterHitDice
   HitDieSpent = Data.define(:sides, :roll, :modifier, :healed)
 
   def hit_dice_total
-    hit_die_sides ? spell_choices.level : 0
+    hit_dice_pool.size
   end
 
   def hit_dice_left
     hit_dice_total - hit_dice_used.to_i.clamp(0, hit_dice_total)
   end
 
+  # The die spent next: the biggest left, nil when none is
   def hit_die_sides
-    field = hit_points_rule_field
-    return unless pc? && field
+    hit_dice_pool[hit_dice_used.to_i] || hit_dice_pool.last
+  end
 
-    reader = CharacterSheets::SheetReader.new(fields: sheet_fields, sheet: sheet, level_thresholds: [], modifiers: {})
-    reader.class_effects(field["class_from"])["hit_die"]
+  # Its hit dice, one a level, the die of the class of that level, the biggest first ([10, 10, 6])
+  def hit_dice_pool
+    field = hit_points_rule_field
+    return [] unless pc? && field
+
+    reader = CharacterSheets::SheetReader.new(
+      fields: sheet_fields, sheet: sheet, level_thresholds: [], modifiers: {},
+      play_state: CharacterSheets::PlayState.new(multiclass_levels: multiclass_levels.to_h)
+    )
+    first = reader.class_effects(field["class_from"])["hit_die"]
+    return [] unless first
+
+    (1..spell_choices.level).map { |level| reader.level_class_effects(field["class_from"], level)["hit_die"] || first }
+                            .sort.reverse
   end
 
   # nil when none is left or the character has no hit points to give back

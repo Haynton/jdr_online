@@ -59,7 +59,7 @@ module CharacterSheets
       text = if field["type"] == "computed"
                computed[:values][field["key"]]&.then { |value| format_computed_value(value) }
              else
-               character_summary_value(field, character.sheet[field["key"]])
+               class_levels_text(character, field) || character_summary_value(field, character.sheet[field["key"]])
              end
       text.presence || "—"
     end

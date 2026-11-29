@@ -1,0 +1,28 @@
+<%# The class the level is taken in (multiclassing, decision of 28 November): its own classes, with their level now,
+    then the other classes, those whose prerequisites it meets as links, the others greyed with what they ask. A link
+    opens the window again for that class (what the level asks depends on it); the class picked is sent with the form %>
+<% options = @character.multiclass_options %>
+<section aria-labelledby="level-up-class-title">
+  <h3 id="level-up-class-title" class="<%= LevelUpsHelper::SECTION_TITLE_CLASSES %>"><%= @game_table.multiclassing_rule["label"] %></h3>
+  <p class="mt-2 text-sm text-muted"><%= @game_table.multiclassing_rule["help"] %></p>
+  <%= hidden_field_tag "level_up[class_option]", level_up.chosen_class, id: nil %>
+  <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+    <% options.each do |offered| %>
+      <% picked = offered.option == level_up.chosen_class %>
+      <% label = offered.new_class? ? t(".new_class", name: offered.option) : t(".level", name: offered.option, level: offered.level, next: offered.level + 1) %>
+      <li>
+        <% if offered.allowed %>
+          <%= link_to label, new_game_table_level_up_path(@game_table, class_option: offered.option),
+                      class: picked ? LevelUpsHelper::CLASS_OPTION_PICKED_CLASSES : LevelUpsHelper::CLASS_OPTION_CLASSES,
+                      aria: { current: (picked ? "true" : nil) } %>
+        <% else %>
+          <div class="rounded-md border border-dashed border-line px-3 py-2 text-sm text-ink/60">
+            <span class="block"><%= offered.option %></span>
+            <span class="block text-xs"><%= multiclass_requirement_text(@character, offered.requires) %></span>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <%= render "game_tables/level_ups/error", level_up: level_up, attribute: :class_option %>
+</section>

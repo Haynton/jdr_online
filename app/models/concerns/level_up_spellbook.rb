@@ -20,8 +20,9 @@ module LevelUpSpellbook
     @new_spellbook ||= future_character.spellbook_of_class
   end
 
+  # Only for a level taken in its first class, the one with the book (the spells of another class come later)
   def spellbook_additions?
-    new_spellbook.any? && spellbook_count.positive?
+    !other_class? && new_spellbook.any? && spellbook_count.positive?
   end
 
   def spellbook_count
