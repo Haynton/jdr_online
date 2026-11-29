@@ -1102,6 +1102,7 @@ fr:
       create:
         created: "Modèle « %{name} » créé."
     editor:
+      back: "Mes modèles"
       band_label: "Étapes de l'éditeur de modèles"
       steps:
         catalog: "Catalogue"

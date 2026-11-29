@@ -15,12 +15,14 @@ module StepsBandHelper
   # The page around a step: band, the rendered band of the steps; the block is captured here, while the page is
   # still the current template, so that its short translation keys (t(".title")) are looked up for the page and
   # not for the partial (same as auth_card). flush_top: the content touches the band (a cover from edge to edge)
-  # back_path: the creation of a table on the whole screen (layouts/table_creation): « ‹ Mes tables » and the logo
-  # around the band, instead of the navigation of the app
-  def steps_page(band:, flush_top: false, back_path: nil, &)
+  # back_path: the creation of a table and the template editor on the whole screen (layouts/table_creation): the way
+  # back as a diamond on the left of the band (back_label: « Mes tables » by default, « Mes modèles »), instead of the
+  # navigation of the app
+  def steps_page(band:, flush_top: false, back_path: nil, back_label: nil, &)
     content = capture(&)
     content_for(:full_width_page) do
-      render "game_tables/creation_page", band: band, flush_top: flush_top, content: content, back_path: back_path
+      render "game_tables/creation_page", band: band, flush_top: flush_top, content: content, back_path: back_path,
+                                          back_label: back_label || t("game_tables.creation_page.back")
     end
   end
 

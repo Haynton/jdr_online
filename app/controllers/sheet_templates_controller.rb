@@ -4,6 +4,10 @@
 class SheetTemplatesController < ApplicationController
   before_action :set_own_template, only: %i[show update destroy]
 
+  # The editor of a template on the whole screen, like the creation of a table (decision of 29 November); the list of
+  # the templates keeps the navigation of the app
+  layout "table_creation", only: %i[show update]
+
   def index
     @own_templates = current_user.sheet_templates.includes(:parent).order(:name)
     @predefined_templates = SheetTemplate.predefined.where(locale: I18n.locale.to_s).order(:name)

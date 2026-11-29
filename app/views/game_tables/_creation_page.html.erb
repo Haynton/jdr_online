@@ -20,7 +20,7 @@
       <%# The blur, on a layer of its own that runs 24 px past the band and fades out toward the content (mask), so
           that it has no hard edge; shown once the content scrolls under the band %>
       <span class="pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 bg-page/70 opacity-0 backdrop-blur-md transition-opacity duration-200 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] group-data-scrolled:opacity-100" aria-hidden="true"></span>
-      <%= render "shared/back_diamond_link", path: back_path, label: t("game_tables.creation_page.back") %>
+      <%= render "shared/back_diamond_link", path: back_path, label: back_label %>
       <div class="mx-auto min-w-0 max-w-3xl flex-1"><%= band %></div>
       <%# As wide as « ‹ Mes tables », so that the steps stay in the middle of the screen %>
       <span class="hidden w-32 shrink-0 md:block" aria-hidden="true"></span>

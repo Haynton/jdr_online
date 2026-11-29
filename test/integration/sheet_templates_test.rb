@@ -43,7 +43,9 @@ class SheetTemplatesTest < ActionDispatch::IntegrationTest
     assert_select "ul[aria-label=?] li", "Ce qu'il contient", text: /4[[:space:]]+Objets/
     assert_select "p", text: "Aucune table ne l'utilise pour l'instant."
     assert_select "ol[aria-label=?] li[aria-current=step]", "Étapes de l'éditeur de modèles", text: /Informations/
-    assert_select "#side-nav a[aria-current=page]", text: /Mes modèles/
+    # On the whole screen, like the creation of a table: no navigation, the way back to « Mes modèles » as a diamond
+    assert_select "#side-nav", count: 0
+    assert_select "header a[href=?]", sheet_templates_path, text: /Mes modèles/
     get sheet_templates_path
     assert_select "a[href=?]", sheet_template_path(copy), text: /Fantasy \(copie\)/
   end

@@ -54,7 +54,8 @@
     </div>
   <% else %>
     <%# At the bottom of the screen when the page is short (mt-auto), on the right, as on the pages of a creation %>
-    <div class="mt-auto flex flex-wrap justify-end gap-3 pt-10">
+    <div class="h-10 shrink-0" aria-hidden="true"></div>
+    <div class="<%= creation_actions_bar_classes %>">
       <%= link_to t("sheet_templates.fields.edit.cancel"), sheet_template_fields_path(sheet_template), class: button_classes(:secondary) %>
       <%= form.button :submit, t("sheet_templates.fields.edit.save"), class: button_classes(:primary) %>
     </div>

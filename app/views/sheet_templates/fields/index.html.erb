@@ -18,7 +18,7 @@
   </section>
 
   <%# At the bottom of the screen, on the right, as on the pages of a creation %>
-  <div class="flex flex-wrap justify-end gap-3 pt-10">
+  <div class="<%= creation_actions_bar_classes %>">
     <%= link_to t(".back"), sheet_template_path(@sheet_template), class: button_classes(:secondary) %>
   </div>
 <% end %>

@@ -1131,6 +1131,7 @@ en:
       create:
         created: "Template “%{name}” created."
     editor:
+      back: "My templates"
       band_label: "Steps of the template editor"
       steps:
         catalog: "Catalog"
