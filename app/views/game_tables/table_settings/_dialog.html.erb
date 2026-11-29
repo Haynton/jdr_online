@@ -1,0 +1,21 @@
+<%# The window of the settings of a table, on « Mes tables » (decision of 29 November: like the window of the settings
+    of the account, a section by theme). Empty until the gear of a table is clicked: its section General loads into
+    the frame, and frame_dialog_controller.js opens the window. A native <dialog> opened with showModal: Escape closes
+    it, the keyboard focus stays inside, the page behind is inert. A title bar across it (its name, the cross), then
+    the frame (game_tables/table_settings/_frame). Its forms save without closing it: once closed, the page behind is
+    loaded again if something was saved (refresh-after-save), so that the name and the cover of the table follow.
+    open:flex only: a display class on a closed <dialog> would show it. tabindex="-1": the controller focuses the
+    window itself when it opens, not its close cross %>
+<dialog id="table-settings-dialog" aria-labelledby="table-settings-dialog-title" tabindex="-1" data-turbo-prefetch="false"
+        class="m-auto h-[min(720px,calc(100dvh-2rem))] w-[min(960px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        data-controller="frame-dialog" data-frame-dialog-refresh-after-save-value="true"
+        data-action="turbo:frame-load->frame-dialog#open click->frame-dialog#closeOnBackdrop close->frame-dialog#empty turbo:submit-end->frame-dialog#noteSaved turbo:before-cache@document->frame-dialog#close">
+  <header class="flex h-14 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+    <h2 id="table-settings-dialog-title" class="text-base font-semibold text-ink"><%= t(".title") %></h2>
+    <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>"
+            aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="frame-dialog#close">
+      <%= render "shared/icons/x", css_class: "size-5" %>
+    </button>
+  </header>
+  <%= turbo_frame_tag table_settings_frame, class: "flex min-h-0 flex-1 flex-col", data: { frame_dialog_target: "frame" } %>
+</dialog>

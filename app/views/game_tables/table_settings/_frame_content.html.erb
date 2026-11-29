@@ -1,0 +1,26 @@
+<%# The content of the window of the settings of a table, inside its frame (game_tables/table_settings/_frame):
+    the menu of its sections on the left (a row that scrolls sideways above the section on a phone), the section on
+    the right, which scrolls as a whole. The status line tells screen readers that a change is saved (the answer of
+    each change fills it: the section is not drawn again under the cursor). Drawn again as a whole when the template
+    of a draft changes (turbo_stream.update of the frame: its own attributes stay) %>
+<div class="flex min-h-0 flex-1 flex-col sm:grid sm:grid-cols-[220px_1fr]">
+  <nav aria-label="<%= t("game_tables.table_settings.frame.menu") %>"
+       class="min-w-0 border-b border-line px-3 py-2 sm:border-r sm:border-b-0 sm:py-4">
+    <ul class="no-scrollbar flex gap-1 overflow-x-auto sm:flex-col sm:overflow-visible">
+      <% @sections.to_a.each do |section| %>
+        <li><%= table_settings_menu_link(@game_table, section, @section) %></li>
+      <% end %>
+    </ul>
+  </nav>
+  <section class="@container min-h-0 min-w-0 overflow-y-auto px-6 py-6 sm:px-8" aria-labelledby="table-settings-section-title">
+    <h3 id="table-settings-section-title" class="text-lg font-semibold text-ink">
+      <%= t("game_tables.table_settings.sections.#{@section}") %>
+    </h3>
+    <p class="mt-1 text-sm text-muted"><%= t("game_tables.table_settings.hints.#{@section}") %></p>
+    <p id="table-settings-status" class="sr-only" role="status"></p>
+    <%= render "shared/flashes" %>
+    <div class="mt-5">
+      <%= render table_settings_section_partial(@section), game_table: @game_table %>
+    </div>
+  </section>
+</div>

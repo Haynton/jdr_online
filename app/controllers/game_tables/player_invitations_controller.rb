@@ -3,13 +3,14 @@
 module GameTables
   class PlayerInvitationsController < ApplicationController
     include TableOfGameMaster
+    include InvitationReturnPath
 
     def create
       @player_invitation = PlayerInvitation.new(game_table: @game_table, username: invitation_params[:username])
-      return render_summary_with_error unless @player_invitation.save
+      return render_with_error unless @player_invitation.save
 
       # For screen readers only: on screen, the player shows in the list, marked as pending
-      redirect_to game_table_summary_path(@game_table),
+      redirect_to invitation_return_path,
                   flash: { screen_reader_notice: t(".invited", username: @player_invitation.invited_username) }
     end
 
@@ -17,7 +18,7 @@ module GameTables
     def destroy
       participation = @game_table.participations.player.find(params[:id])
       participation.destroy
-      redirect_to game_table_summary_path(@game_table),
+      redirect_to invitation_return_path,
                   flash: { screen_reader_notice: t(".removed", username: participation.user.username) }
     end
 
@@ -27,10 +28,14 @@ module GameTables
       params.expect(player_invitation: [:username])
     end
 
-    # The summary again, its field showing why the invitation was refused
-    def render_summary_with_error
+    # The page it was sent from again, its field showing why the invitation was refused
+    def render_with_error
       @game_table = GameTable.includes(participations: { user: { avatar_attachment: :blob } }).find(@game_table.id)
-      render "game_tables/summaries/show", status: :unprocessable_content
+      return render "game_tables/summaries/show", status: :unprocessable_content unless from_table_settings?
+
+      @sections = TableSettingsSections.new(@game_table)
+      @section = "players"
+      render "game_tables/table_settings/show", status: :unprocessable_content
     end
   end
 end

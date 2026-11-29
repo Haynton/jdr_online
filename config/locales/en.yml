@@ -2519,8 +2519,37 @@ en:
     new:
       subtitle: "Give it a name, a cover and a sheet template. You will invite your players next."
       title: "Create a table"
+    table_settings:
+      dialog:
+        close: "Close the settings"
+        title: "Table settings"
+      frame:
+        menu: "Sections of the settings"
+      hints:
+        ai: "Coming soon: features to help you during and after the game."
+        characters: "How your players create their character. Each setting already has the value the template offers."
+        game: "The rules applied during the game."
+        general: "The name, the presentation and the picture of your table. Saved as soon as you change them."
+        players: "Invite your players with a link or by their username."
+        progression: "How the characters gain their levels."
+      rules_form:
+        made_characters:
+          one: "1 character is made already: a setting changed here only applies to the characters made afterwards."
+          other: "%{count} characters are made already: a setting changed here only applies to the characters made afterwards."
+      sections:
+        ai: "AI features"
+        characters: "Characters"
+        game: "Game"
+        general: "General"
+        players: "Players"
+        progression: "Progression"
+      show:
+        back: "My tables"
+        title: "Table settings"
+      update:
+        saved: "Setting saved."
     stage:
-      game_settings: "Game settings"
+      game_settings: "Table settings"
       create_character: "Create my character"
       join_game: "Join the game"
       resume_character: "Resume my character"

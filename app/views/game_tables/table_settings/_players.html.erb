@@ -1,0 +1,8 @@
+<%# The section of the settings of a table for its players: its invitation link (a new one replaces it) and the
+    invitation by username, then the participants, those of the last step of the creation
+    (game_tables/summaries/_invitation and _participants). back_to: their actions bring back to this section %>
+<div class="grid gap-8">
+  <%= render "game_tables/summaries/invitation", game_table: game_table, player_invitation: @player_invitation,
+                                                 back_to: "table_settings" %>
+  <%= render "game_tables/summaries/participants", game_table: game_table, back_to: "table_settings" %>
+</div>

@@ -18,6 +18,9 @@ Rails.application.routes.draw do
       resource :details, only: %i[edit update]
       # The settings that depend on the template chosen (the starting level), right after it
       resource :settings, only: %i[edit update]
+      # The window of the settings of the table, one section at a time (TableSettingsSections): opened from the gear of
+      # « Mes tables », a page when opened directly
+      resources :table_settings, only: %i[show update], param: :section
       # The spells and items the table customizes, from the catalog of its template (Catalogs::TableCustomizations)
       resource :catalog, only: %i[edit update]
       # The whole catalog of its template, in a window: an entry picked is listed (copied for the table)

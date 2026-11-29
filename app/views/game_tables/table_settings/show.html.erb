@@ -1,0 +1,15 @@
+<%# A section of the settings of a table. Loaded into the window of « Mes tables », Turbo keeps only its frame
+    (game_tables/table_settings/_frame); opened directly, a whole page: the name of the table, a link back to
+    « Mes tables », then the same frame, whose links and forms change the whole page %>
+<% if table_settings_in_dialog? %>
+  <%= render "game_tables/table_settings/frame" %>
+<% else %>
+  <div class="mx-auto flex max-w-[1120px] flex-col">
+    <%= page_header(title: t(".title"), subtitle: @game_table.name_in_database) do %>
+      <%= link_to t(".back"), game_tables_path(table: @game_table.id), class: button_classes(:secondary) %>
+    <% end %>
+    <div class="flex min-h-[640px] flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+      <%= render "game_tables/table_settings/frame" %>
+    </div>
+  </div>
+<% end %>

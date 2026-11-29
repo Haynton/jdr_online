@@ -1,0 +1,18 @@
+<%# A section of rules of the settings of a table (characters, progression, game): its lines, those of the step
+    Settings of the creation (rules_partial: game_tables/settings/_character_rules, _progression_rules, _game_rules),
+    saved at each change. When characters are made already, a line says that a rule changed holds for the next ones
+    only (warns_characters: the sections that shape a character) %>
+<% made_characters = local_assigns[:warns_characters] ? game_table.characters.pc.count : 0 %>
+<% if made_characters.positive? %>
+  <p class="mb-4 rounded-lg bg-field px-3 py-2 text-sm text-ink">
+    <%= t("game_tables.table_settings.rules_form.made_characters", count: made_characters) %>
+  </p>
+<% end %>
+<%= simple_form_for game_table, url: game_table_table_setting_path(game_table, section), method: :patch,
+                                html: { id: "table-settings-#{section}-form", data: table_settings_form_data } do |form| %>
+  <%= form_error_notification(form) %>
+  <div class="@container divide-y divide-line border-y border-line">
+    <%= render rules_partial, form: form, game_table: game_table %>
+  </div>
+  <%= render "game_tables/table_settings/save_button", form: form %>
+<% end %>

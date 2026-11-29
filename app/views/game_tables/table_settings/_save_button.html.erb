@@ -1,0 +1,6 @@
+<%# The button of a form of the settings of a table, for a browser without JavaScript only: with it, each change saves
+    at once (auto_submit_controller.js), and the button is hidden from the first display (scripted:hidden). Not a
+    <noscript>: Turbo shows the content of a <noscript> in a page it loads into a frame %>
+<div class="mt-6 scripted:hidden">
+  <%= form.button :submit, t("game_tables.creation_actions.save"), class: button_classes(:secondary) %>
+</div>

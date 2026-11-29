@@ -2490,8 +2490,37 @@ fr:
     new:
       subtitle: "Donnez-lui un nom, une couverture et un modèle de fiche. Vous inviterez vos joueurs ensuite."
       title: "Créer une table"
+    table_settings:
+      dialog:
+        close: "Fermer les réglages"
+        title: "Réglages de la table"
+      frame:
+        menu: "Rubriques des réglages"
+      hints:
+        ai: "Bientôt : des fonctions pour vous aider pendant et après la partie."
+        characters: "Comment vos joueurs créent leur personnage. Chaque réglage a déjà la valeur proposée par le modèle."
+        game: "Les règles appliquées pendant la partie."
+        general: "Le nom, la présentation et l'image de votre table. Enregistrés dès que vous les changez."
+        players: "Invitez vos joueurs par un lien ou par leur pseudo."
+        progression: "Comment les personnages gagnent leurs niveaux."
+      rules_form:
+        made_characters:
+          one: "1 personnage est déjà créé : un réglage changé ici vaut seulement pour les personnages créés ensuite."
+          other: "%{count} personnages sont déjà créés : un réglage changé ici vaut seulement pour les personnages créés ensuite."
+      sections:
+        ai: "Fonctions IA"
+        characters: "Personnages"
+        game: "Partie"
+        general: "Général"
+        players: "Joueurs"
+        progression: "Progression"
+      show:
+        back: "Mes tables"
+        title: "Réglages de la table"
+      update:
+        saved: "Réglage enregistré."
     stage:
-      game_settings: "Paramètres de la partie"
+      game_settings: "Réglages de la table"
       create_character: "Créer mon personnage"
       join_game: "Rejoindre la partie"
       resume_character: "Reprendre mon personnage"

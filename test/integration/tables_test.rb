@@ -166,7 +166,8 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     assert_select "section[aria-labelledby=chosen-table-title]" do
       assert_select "a.bg-primary[href=?]", game_table_path(game_table), text: "Rejoindre la partie"
-      assert_select "a[href=?]", edit_game_table_details_path(game_table), text: "Paramètres de la partie"
+      assert_select "a[href=?][aria-label=?][data-turbo-frame=table_settings]",
+                    game_table_table_setting_path(game_table, "general"), "Réglages de la table"
       assert_select "a[href=?]", new_game_table_path, text: "Créer une table"
       assert_select "span[aria-hidden=true]", text: "OT"
       assert_select "p", text: /1 joueur/

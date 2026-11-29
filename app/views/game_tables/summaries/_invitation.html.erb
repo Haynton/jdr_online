@@ -25,6 +25,7 @@
                 subject: t(".email_subject", name: game_table.name),
                 body: t(".email_body", name: game_table.name, link: invitation_url(game_table.invite_token)) %>
     <%= button_to t(".regenerate"), game_table_invite_token_path(game_table), method: :patch,
+                  params: invitation_back_to_params(local_assigns[:back_to]),
                   class: button_classes(:secondary, size: :compact),
                   form: { data: { turbo_confirm: t(".regenerate_confirmation"),
                                   confirm_button: t(".regenerate_confirm_button") } } %>
@@ -43,6 +44,7 @@
                                                    game_table_player_suggestions_path(game_table), minimum_length: 0
                                                  ) } do |form| %>
     <%# No required mark: a form of a single field %>
+    <%= hidden_field_tag :back_to, local_assigns[:back_to] if local_assigns[:back_to] %>
     <%= form.label :username, required: false, class: field_label_classes %>
     <div class="flex items-start gap-2">
       <%= form.input :username, label: false, required: false, wrapper_html: { class: "mb-0 min-w-0 flex-1" },

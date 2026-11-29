@@ -1,0 +1,26 @@
+<%# The section General of the settings of a table: what its first step of creation asks (name, description, cover,
+    sheet template: the same rows of cards, game_tables/_cover_choices and _sheet_template_choices), saved at each change
+    (a text when it is left). The template is chosen while the table is a draft, shown without a choice once it is
+    ready. Then the deletion of the table, outside the form (a form cannot hold another), which leaves the window for
+    « Mes tables » (turbo_frame: _top) after the question of the confirmation window %>
+<%= simple_form_for game_table, url: game_table_table_setting_path(game_table, "general"), method: :patch,
+                                html: { id: "table-settings-general-form", data: table_settings_form_data },
+                                defaults: { wrapper_html: { class: "max-w-xl" } } do |form| %>
+  <%= form_error_notification(form) %>
+  <%= form.input :name, required: true, input_html: { maxlength: GameTable::NAME_MAX_LENGTH } %>
+  <%= form.input :description, as: :text, required: false, hint: t("game_tables.details_form.description_hint") %>
+  <%= render "game_tables/cover_choices", form: form %>
+  <%= render "game_tables/sheet_template_choices", form: form, game_table: game_table,
+                                                   sheet_templates: @available_sheet_templates %>
+  <%= render "game_tables/table_settings/save_button", form: form %>
+<% end %>
+
+<section class="mt-12 max-w-xl border-t border-line pt-6" aria-labelledby="table-delete-title">
+  <h4 id="table-delete-title" class="text-base font-semibold text-ink"><%= t("game_tables.details_form.delete.title") %></h4>
+  <p class="mt-1 text-sm text-muted"><%= t("game_tables.details_form.delete.description") %></p>
+  <%= button_to t("game_tables.details_form.delete.button"), game_table_path(game_table), method: :delete,
+                class: "mt-3 #{button_classes(:danger)}",
+                form: { data: { turbo_frame: "_top",
+                                turbo_confirm: t("game_tables.details_form.delete.confirmation", name: game_table.name_in_database),
+                                confirm_button: t("game_tables.details_form.delete.button"), confirm_variant: "danger" } } %>
+</section>
