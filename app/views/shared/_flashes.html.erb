@@ -1,9 +1,15 @@
 <%# The messages shown on screen float above the page (shared/_toast): they never push its content down.
-    Wherever this partial is rendered, they land in the same corner of the screen %>
-<% if visible_messages? %>
+    Wherever this partial is rendered, they land in the same corner of the screen. errors: the errors of a step of the
+    creation of a character, one message each under the flash messages, in the same stack (decision of 28 November: a
+    stack of its own landed over the other), staying until they are closed (duration 0) %>
+<% errors = local_assigns[:errors].to_a %>
+<% if visible_messages? || errors.any? %>
   <div class="<%= toast_stack_classes %>">
     <% visible_flash_messages.each do |variant, message| %>
       <%= render "shared/toast", variant: variant, message: message %>
+    <% end %>
+    <% errors.each do |message| %>
+      <%= render "shared/toast", variant: :error, message: message, duration: 0 %>
     <% end %>
   </div>
 <% end %>

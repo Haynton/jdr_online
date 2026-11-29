@@ -39,6 +39,8 @@ module CharacterSheets
         next unless options
 
         options = table_method.offered_options(options)
+        next if options.empty?
+
         value = @character.sheet[field["key"]].to_h
         Choice.new(field: field, source_option: source_option, options: options,
                    chosen_key: value["option"], picks: value["picks"].to_h)
@@ -56,6 +58,8 @@ module CharacterSheets
     end
 
     def gold
+      return 0 unless table_method.keeps_gold?
+
       self.class.gold_from(fields: @game_table.character_sheet_fields, sheet: @character.sheet).to_i
     end
 
@@ -86,7 +90,7 @@ module CharacterSheets
 
     # The items of the catalog of the table (its template's, changed by its game master: Catalogs::TableCatalog)
     def catalog_items
-      @catalog_items ||= Catalogs::TableCatalog.new(@game_table).entries("item").index_by(&:key)
+      @game_table.catalog_entries_by_key("item")
     end
 
     # nil when the value fits what its list offers: an option offered, each pick in the groups of its line
@@ -109,7 +113,23 @@ module CharacterSheets
       end
     end
 
+    # What is still to choose, [field, reason]: an option (the items or the gold) for each list that offers some, and
+    # each item « of your choice » of the option chosen
+    def missing_choices
+      choices.filter_map do |choice|
+        option = choice.chosen_option
+        next [choice.field, :equipment_not_chosen] unless option
+        next [choice.field, :equipment_pick_missing] unless all_picked?(option, choice.picks)
+      end
+    end
+
     private
+
+    def all_picked?(option, picks)
+      option["items"].to_a.each_with_index.all? do |line, position|
+        !line["choose"] || pick_allowed?(option, position, picks[position.to_s])
+      end
+    end
 
     def pick_allowed?(option, position, key)
       line = option["items"].to_a[position.to_i]
@@ -118,7 +138,7 @@ module CharacterSheets
 
     # The way of the table, the options as they are when it picked none the registry knows
     def table_method
-      StartingEquipmentMethods.find(@game_table.starting_equipment_method_choice) || StartingEquipmentMethods.all.first
+      @game_table.starting_equipment_method
     end
 
     def equipment_fields

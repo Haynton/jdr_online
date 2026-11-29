@@ -74,6 +74,31 @@ class PredefinedSheetTemplatesTest < ActiveSupport::TestCase
     assert_equal [3, 4, 1], wizard["spellcasting"].values_at("cantrips", "prepared", "max_spell_level").map(&:first)
   end
 
+  test "the heroic fantasy names its hero on a first step of its own, with its sentence, in both languages" do
+    %w[fr en].each do |language|
+      steps = read_template(TEMPLATES_DIRECTORY.join("heroic_fantasy.#{language}.json")).dig("character_fields",
+                                                                                             "creation_steps")
+
+      assert_equal "identity", steps.first["key"]
+      assert steps.first["asks_name"]
+      assert_empty steps.first["sections"]
+      assert_predicate steps.first["intro"], :present?
+      assert_equal(1, steps.count { |step| step["asks_name"] })
+    end
+  end
+
+  test "the heroic fantasy picks its class, background and species among cards with an emblem, in both languages" do
+    %w[fr en].each do |language|
+      template = read_template(TEMPLATES_DIRECTORY.join("heroic_fantasy.#{language}.json"))
+
+      fields = template.dig("character_fields", "fields").index_by { |field| field["key"] }
+      %w[class background species].each do |key|
+        assert_equal fields[key]["options"].sort, fields[key]["icons"].keys.sort, "#{language} #{key}"
+      end
+      assert_equal %w[identity class origin], template.dig("character_fields", "creation_steps").first(3).pluck("key")
+    end
+  end
+
   # The table of the SRD 5.2.1: full casters, half casters (from level 1 in 2024), and the pact slots of the warlock,
   # all of one level
   test "every template gives the length of a cell of its maps, in metres in French and in feet in English" do

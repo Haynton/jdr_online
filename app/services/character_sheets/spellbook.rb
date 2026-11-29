@@ -89,10 +89,12 @@ module CharacterSheets
       found
     end
 
-    private
-
+    # The spells prepared for the class outside the book. A spell a feat gives (Magic Initiate: a wizard spell too) or
+    # one always prepared is not prepared from the book: it never has to be in it
     def prepared_outside
       @spell_choices.own_spells(@character.spells).select do |spell|
+        next false if spell["always_prepared"] || spell[CharacterSheets::FeatSpells::MARK]
+
         group.keys.include?(spell["key"]) && !include?(spell["key"])
       end
     end

@@ -66,6 +66,7 @@ class FeatsTest < ActiveSupport::TestCase
   test "the acolyte picks the spells of its origin feat in the cleric list, copied apart from its class spells" do
     acolyte = build_character("class" => "Guerrier", "background" => "Acolyte")
     acolyte.checks_feat_spells = true
+    acolyte.checks_feat_spell_picks = true
     acolyte.choose_origin_feat_spells({ "spell_ability" => "wisdom", "cantrips" => %w[guidance] })
     assert acolyte.tap(&:validate).errors.of_kind?(:feats, :cantrips)
 
@@ -103,7 +104,8 @@ class FeatsTest < ActiveSupport::TestCase
     assert_equal %w[Druide Magicien], settings["lists"]
     assert_equal "Initié à la magie (Acolyte)", acolyte.feat_spells.known_elsewhere(except: "species")["guidance"]
 
-    acolyte.checks_feat_spells = true
+    acolyte.checks_species_feat = true
+    acolyte.checks_feat_spell_picks = true
     acolyte.choose_species_feat({ "key" => "magic-initiate", "feat_spells" => {
       "spell_list" => "Druide", "by_list" => { "Druide" => { "spell_ability" => "wisdom", "cantrips" => %w[guidance druidcraft],
                                                              "spell" => "cure-wounds" } }
@@ -152,18 +154,12 @@ class FeatsTest < ActiveSupport::TestCase
     assert_equal ["ability-score-improvement"], LevelUp.new(character: character).offered_feats.map(&:key)
   end
 
-  test "what an option gives stays ticked, unless the table lets the players change it" do
+  test "what an option gives stays ticked" do
     character = build_character("class" => "Barbare", "background" => "Soldat", "level" => 1)
     character.update_columns(sheet: character.sheet.merge("strength_save" => false, "intimidation" => false))
     character.keep_given_ticked
     assert_equal [true, true], character.sheet.values_at("strength_save", "intimidation")
     assert character.given_locked?("intimidation")
-
-    @game_table.update!(players_change_given_choices: true)
-    character.update_columns(sheet: character.sheet.merge("intimidation" => false))
-    character.reload.keep_given_ticked
-    assert_equal false, character.sheet["intimidation"]
-    assert_not character.given_locked?("intimidation")
   end
 
   test "Magic Initiate is one card per list, the list taken greyed, and the card picked gives its list" do

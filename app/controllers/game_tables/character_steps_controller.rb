@@ -4,6 +4,9 @@
 # answered yet get a 404
 module GameTables
   class CharacterStepsController < ApplicationController
+    # A game screen on the whole screen: the band of the hero, the rail of the steps (layouts/character_creation)
+    layout "character_creation"
+
     # The lists of keys a step may send: the spells, the spellbook, the weapon masteries
     STEP_LISTS = [{ spell_keys: [] }, { spellbook_keys: [] }, { weapon_mastery_keys: [] }].freeze
 
@@ -23,9 +26,11 @@ module GameTables
     # between the steps never loses what was typed), then go where they point (go_to), without reaching the next step
     def update
       return complete_character if @step.summary?
+      return roll_hit_dice if params[:roll_hit_dice].present?
 
       @character.choose_ability_method(step_params[:ability_method])
       @character.fill_step(@step, sheet_values: step_params[:sheet], name: step_params[:name], **behavior_choices)
+      @character.going_on = params[:go_to].blank?
       next_step = @character.creation_steps.after(@step)
       @character.reach_creation_step(next_step.key) if params[:go_to].blank?
       return render_step_again unless @character.save
@@ -70,11 +75,21 @@ module GameTables
 
     # For screen readers only: on screen, the page of the table follows
     def complete_character
+      return send_back_to_skills unless @character.skill_choices_still_fit?
+
       @character.complete_creation
       return render_step_again unless @character.save
 
       redirect_to game_table_path(@game_table),
                   flash: { screen_reader_notice: t(".created", name: @character.name) }
+    end
+
+    # The skills no longer fit (a class changed after their step) or wait to be picked: back to their step, its counter
+    # saying what is wrong
+    def send_back_to_skills
+      skill_keys = @character.skill_choices.skill_keys
+      step = @character.creation_steps.all.find { |candidate| candidate.field_keys.intersect?(skill_keys) }
+      redirect_to game_table_character_step_path(@game_table, step&.key || @step.key), alert: t(".skills_to_pick")
     end
 
     # The step named in go_to (one not reached leads back to the current one, set_step), "My tables" for Later,
@@ -94,14 +109,32 @@ module GameTables
     def step_params
       params.fetch(:character, {}).permit(:name, :ability_method, :fighting_style, *STEP_LISTS,
                                           sheet: {}, class_choices: {}, feat_spells: {}, species_feat: {},
-                                          level_feats: {}, starting_magic_items: {})
+                                          feat_spell_picks: {}, level_feats: {}, starting_magic_items: {},
+                                          option_skills: {})
+    end
+
+    # "Roll the hit dice" on the abilities step (a button of its form, decision of 28 November): what the page holds is
+    # saved first, as a draft (the scores just placed: the hit points read the Constitution), then the server rolls the
+    # hit die of the class once a level after the first and keeps the results (Character#roll_hit_dice), back to the
+    # step. One roll only: anything else (rolled already, nothing to roll, another way) gets a 404
+    def roll_hit_dice
+      @character.choose_ability_method(step_params[:ability_method])
+      @character.save_draft_step(@step, sheet_values: step_params[:sheet], name: step_params[:name], **behavior_choices)
+      return head :not_found unless @character.may_roll_hit_dice?
+
+      @character.roll_hit_dice
+      @character.save!(validate: false)
+      # For screen readers only: the hit points and their dice show on the step
+      results = @character.hit_point_rolls["results"].to_sentence
+      redirect_to game_table_character_step_path(@game_table, @step.key),
+                  flash: { screen_reader_notice: t(".hit_dice_rolled", results: results) }
     end
 
     # What the behaviors of the step get beside the sheet (CreationStepBehaviors: the spells, the style, the masteries)
     def behavior_choices
       step_params.slice(:spell_keys, :spellbook_keys, :fighting_style, :weapon_mastery_keys, :class_choices,
-                        :feat_spells, :species_feat, :level_feats,
-                        :starting_magic_items).to_h.symbolize_keys
+                        :feat_spells, :species_feat, :feat_spell_picks, :level_feats,
+                        :starting_magic_items, :option_skills).to_h.symbolize_keys
     end
   end
 end

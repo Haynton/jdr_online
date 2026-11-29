@@ -1,0 +1,78 @@
+<%# One spell to choose: its box and name (on one line, cut with its whole name as a tooltip: every card keeps the same
+    height), what it costs to cast, then "Details" under the box, aligned with it, and Concentration and Ritual on the
+    right of that line (decision: on the line of the name, a long name pushed them onto a second line). "Details" opens
+    the window of the step (shared/_details_dialog) with the details of the spell (decision: a window rather than a fold, which made the card
+    grow; details_dialog_controller.js copies them into it). The button is rendered hidden and shown by the controller,
+    which hides the fold instead: without JavaScript, the details still open under the card. Never inside the label: a
+    click on "Details" must not tick the box. data-level, -school and -casting are read by the filters
+    (spell_choices_controller.js). A spell always prepared (always_prepared) has its box ticked and disabled: it is
+    never sent, the server copies it; so is a spell a feat gives already (known_as: where it comes from, written under
+    its name) %>
+<% box_id = spell_box_id(spell) %>
+<% book = local_assigns[:book] %>
+<%= tag.li class: "group/spell #{CharacterSheets::SpellChoicesHelper::SPELL_ROW_CLASSES}", data: spell_card_data(spell) do %>
+  <div class="flex items-start gap-2.5">
+    <% if book && local_assigns[:book_locked] %>
+      <%# In the game room, the book holds it: its box ticked and disabled, only « Préparé » changes %>
+      <%= check_box_tag nil, spell.key, true, id: box_id, disabled: true, class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px",
+                        aria: { describedby: "#{box_id}_summary" }, data: { book_box: true } %>
+    <% elsif book && !local_assigns[:known_as] %>
+      <%# A spell of the spellbook: the box writes it in the book; « Préparé » shows once it is written %>
+      <%= check_box_tag "character[spellbook_keys][]", spell.key, book.include?(spell.key), id: box_id,
+                        class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px",
+                        aria: { describedby: "#{box_id}_summary" }, data: { count_for: "book", book_box: true } %>
+    <% elsif local_assigns[:always_prepared] || local_assigns[:known_as] %>
+      <%= check_box_tag nil, spell.key, true, id: box_id, disabled: true, class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px",
+                                               aria: { describedby: "#{box_id}_summary" } %>
+    <% else %>
+      <%= check_box_tag "character[spell_keys][]", spell.key, spell_chosen?(character, spell), id: box_id,
+                        class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px",
+                        aria: { describedby: "#{box_id}_summary" } %>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <%= label_tag box_id, spell.name, class: "block truncate text-[15px] leading-5 font-semibold text-ink",
+                                        title: spell.name %>
+      <p id="<%= box_id %>_summary" class="mt-0.5 truncate text-xs text-muted"><%= spell_summary_line(spell) %></p>
+      <% if local_assigns[:known_as] %>
+        <p class="mt-0.5 text-xs text-brass"><%= t("game_tables.character_steps.feat_spells.known_as", source: known_as) %></p>
+      <% end %>
+      <% if book && !local_assigns[:known_as] %>
+        <%# On every card of the book, its place kept (decision: a line shown only once written made the card grow and
+            shifted the row), disabled until the spell is written in the book (spell_choices_controller.js) %>
+        <% writable = local_assigns[:book_locked] || book.include?(spell.key) %>
+        <label class="mt-1.5 flex w-fit cursor-pointer items-center gap-2 text-xs font-medium text-ink has-disabled:cursor-not-allowed has-disabled:text-muted">
+          <%= check_box_tag "character[spell_keys][]", spell.key, writable && spell_chosen?(character, spell), id: "#{box_id}_prepared",
+                            disabled: !writable, class: SimpleFormFieldClasses::CHECKBOX,
+                            data: { count_for: "prepared", prepared_box: true } %>
+          <%= t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.prepared") %>
+        </label>
+      <% end %>
+    </div>
+  </div>
+  <div class="relative mt-2">
+    <button type="button" hidden aria-haspopup="dialog"
+            class="flex h-5 w-fit cursor-pointer items-center gap-1 rounded text-xs font-medium text-link hover:underline"
+            data-details-dialog-target="opener" data-action="details-dialog#open"
+            data-details-dialog-name-param="<%= spell.name %>" data-details-dialog-summary-param="<%= spell_summary_line(spell) %>">
+      <%= render "shared/icons/info", css_class: "size-3.5" %>
+      <%= t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.details") %>
+      <span class="sr-only"><%= spell.name %></span>
+    </button>
+    <details class="group" data-details-dialog-target="fold">
+      <summary class="flex h-5 w-fit cursor-pointer list-none items-center gap-1 rounded text-xs font-medium text-link hover:underline [&::-webkit-details-marker]:hidden">
+        <%= render "shared/icons/chevron_right", css_class: "size-3.5 transition-transform group-open:rotate-90 motion-reduce:transition-none" %>
+        <%= t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.details") %>
+      </summary>
+      <div class="mt-2">
+        <div data-details-dialog-content><%= render "game_tables/character_steps/spells/details", spell: spell %></div>
+      </div>
+    </details>
+    <% if (tags = spell_tags(spell)).any? %>
+      <p class="absolute top-0 right-0 flex gap-1.5">
+        <% tags.each do |tag_text| %>
+          <span class="<%= CharacterSheets::SpellChoicesHelper::SPELL_TAG_CLASSES %>"><%= tag_text %></span>
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+<% end %>

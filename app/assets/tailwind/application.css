@@ -18,6 +18,9 @@
 /* nav-expanded: the side navigation shows its labels. Follows a .nav-expanded class on <html>,
    set before the page is painted (side_nav_preload.js) and toggled by side_nav_controller.js */
 @custom-variant nav-expanded (&:where(.nav-expanded, .nav-expanded *));
+/* Only when the browser runs JavaScript, from the first paint: a control drawn by a Stimulus controller replaces its
+   fallback without the fallback flashing first */
+@custom-variant scripted (@media (scripting: enabled));
 
 /* Keyboard focus of every element, in the theme gold instead of the browser blue: links, logo, buttons...
    Same outline as our buttons and fields (2 px, 2 px away). focus-ring is darker in the light theme and
@@ -235,6 +238,8 @@
   --color-logo-bg: #1f1b18;
   /* Gold accent of "My tables" (labels, outline of the chosen card): 7.23 on page, 7.67 on surface */
   --color-brass: #6b4d10;
+  /* Border of a card, a spell or a choice picked (aria-pressed, :checked): brass in the light theme */
+  --color-chosen-line: #6b4d10;
   /* Veil behind the text of a table card: a warmer, darker parchment than page, so the card looks less white
      (decision). ink 12.18, brass 5.96 and ink at 75 % 5.99 on it; muted falls to 3.81: not on this veil */
   --color-card-veil: #ebe0cc;
@@ -258,6 +263,15 @@
   --color-banner-arcane-ink: #5b3a82;
   --color-banner-stone: #e6e1d8;
   --color-banner-stone-ink: #4d473f;
+  /* The tones of the cards of a catalog (the spells: one per option of their school, in its order). Text on surface 5.76 to 7.26, on page 5.43 to 6.84 */
+  --color-card-tone-1: #2f5f9e;
+  --color-card-tone-2: #566474;
+  --color-card-tone-3: #a63d66;
+  --color-card-tone-4: #a24c1c;
+  --color-card-tone-5: #7c3fa6;
+  --color-card-tone-6: #2c6e45;
+  --color-card-tone-7: #5e4e7a;
+  --color-card-tone-8: #7d5c0d;
 }
 
 @layer theme {
@@ -297,6 +311,8 @@
     --color-logo-bg: #1f1b18;
     /* 10.1 on page, 9.14 on surface, 11.69 on page-deep */
     --color-brass: #e2c07c;
+    /* Duller than brass in the dark theme (decision): bright gold borders stood out too much. 3.39 on page */
+    --color-chosen-line: #806a3e;
     /* page-deep, the background of "My tables" in the dark theme: ink at 75 % 9.28 on it */
     --color-card-veil: #030605;
     --color-danger: #b91c1c;
@@ -316,6 +332,15 @@
     --color-banner-arcane-ink: #c9b2ea;
     --color-banner-stone: #2a2826;
     --color-banner-stone-ink: #cfc8bc;
+    /* The tones of the cards: text 6.38 to 8.22 on surface, 7.05 to 9.08 on page */
+    --color-card-tone-1: #7ea6e0;
+    --color-card-tone-2: #aeb9c4;
+    --color-card-tone-3: #e48bb0;
+    --color-card-tone-4: #f0955e;
+    --color-card-tone-5: #c899ea;
+    --color-card-tone-6: #7fc796;
+    --color-card-tone-7: #b4a4d4;
+    --color-card-tone-8: #e0b45a;
   }
 }
 

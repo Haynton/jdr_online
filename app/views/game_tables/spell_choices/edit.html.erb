@@ -12,7 +12,7 @@
     <%= hidden_field_tag :class_option, spell_choices.class_option, id: nil %>
     <div class="<%= character_sheet_in_dialog? ? "min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-8" : "contents" %>">
       <%= render "game_tables/spell_choices/class_tabs", character: @character, spell_classes: spell_classes, current: spell_choices if spell_classes.size > 1 %>
-      <%= render "game_tables/character_steps/spell_choices", character: @character, compact: true, spell_choices: spell_choices,
+      <%= render "game_tables/character_steps/spells/choices", character: @character, compact: true, spell_choices: spell_choices,
                                                              details_dialog_id: "spell-choice-details-dialog" %>
       <%= render "game_tables/spell_choices/spellbook_copy", character: @character if @character.spellbook_of_class.any? %>
     </div>

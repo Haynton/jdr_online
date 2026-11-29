@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// The spells to choose at the Spells step (game_tables/character_steps/_spell_choices): the count of each group
+// The spells to choose at the Spells step (game_tables/character_steps/spells/_choices): the count of each group
 // ("2 sur 3 choisis", in red past the number allowed: data-invalid) follows the boxes ticked. The search hides the
 // spells whose name does not hold what is typed, whatever the accents and the capitals, and the pills filter them by
 // level, school, concentration or ritual, and the spells chosen: within a group the values add up, between the groups

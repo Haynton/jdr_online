@@ -1,16 +1,10 @@
-# The pages of the creation of a character in steps (GameTables::CharacterStepsController): the band of its steps,
-# the buttons, the summary. The page around them and the look of the band: StepsBandHelper
+# The pages of the creation of a character in steps (GameTables::CharacterStepsController): its steps, the buttons,
+# the summary. The frame around them: layouts/character_creation, CharacterSheets::CreationFrameHelper
 module CharacterSheets
   module CreationHelper
-    # A step of the creation: the band of the steps of this character, then the page content (steps_page)
-    def character_creation_page(character:, current_step:, &)
-      band = render("shared/steps_band", steps: character_band_steps(character, current_step),
-                                         label: t("game_tables.character_steps.band_label"))
-      steps_page(band: band, &)
-    end
-
-    # Each step with its number, its state for the step being filled in, and its page once reached. On a step with a
-    # form, following a step of the band saves the form first (saves_form, save_before_leaving_controller.js)
+    # Each step with its number, its state for the step being filled in, and its page once reached (the rail,
+    # game_tables/character_steps/_rail). On a step with a form, following a step saves the form first (saves_form,
+    # save_before_leaving_controller.js)
     def character_band_steps(character, current_step)
       steps = character.creation_steps.all
       current_index = steps.index(current_step)
@@ -40,7 +34,7 @@ module CharacterSheets
         character_sheet_sheet_value: character.sheet.to_json,
         character_sheet_effects_value: choice_effects(character.sheet_fields).to_json,
         character_sheet_refinements_value: choice_refinements(character.sheet_fields).to_json,
-        character_sheet_calculated_value: computed.to_json }
+        character_sheet_calculated_value: computed.merge(hit_point_rolls: character.kept_hit_point_rolls).to_json }
     end
 
     # The fields drawn by the sections of a step page: not those marked summary_only (the save DC and the attack of the
@@ -50,10 +44,15 @@ module CharacterSheets
       step.fields.reject { |field| field["summary_only"] || field["internal"] || field["type"] == "equipment_option" }
     end
 
+    # A step that only names the character (identity, the first one): its picture, square, beside the name
+    def identity_step?(step, sections)
+      step.asks_name && sections.empty?
+    end
+
     # The picture of the character goes with its name, on the step that asks it: in its own column when the first
     # section describes its choices (described_choices), otherwise above the fields (a template with one page)
     def character_avatar_above_fields?(step, sections)
-      step.asks_name && (sections.empty? || sheet_section_layout(sections.first.last) != :described_choices)
+      step.asks_name && sections.any? && sheet_section_layout(sections.first.last) != :described_choices
     end
 
     private

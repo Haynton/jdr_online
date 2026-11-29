@@ -5,6 +5,14 @@
 module TemplateCopy
   extend ActiveSupport::Concern
 
+  # The entries of one kind of its catalog (Catalogs::TableCatalog) by key, read once for this object: the feats and
+  # the starting equipment ask for them again and again while a page of the creation is drawn (the level feats of a
+  # fighter of level 20 read the 260 features 133 times, 0.6 s)
+  def catalog_entries_by_key(kind)
+    @catalog_entries_by_key ||= {}
+    @catalog_entries_by_key[kind] ||= Catalogs::TableCatalog.new(self).entries(kind).index_by(&:key)
+  end
+
   # The fields of a player character sheet, from the template copied into the table (none without a template)
   def character_sheet_fields
     template_snapshot.to_h.dig("character_fields", "fields") || []

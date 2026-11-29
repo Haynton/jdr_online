@@ -1,44 +1,68 @@
 <%# The groups of choices the class gives at the level of the character (decision of 27 November;
-    CharacterSheets::ClassChoices: invocations, metamagic, prey of the hunter, land of the circle), at the step of the
-    skills. Each group: its name, its rule and how many to pick, then its options as cards (a radio button when one
-    is picked, boxes to tick otherwise), each with its summary, the level it needs and the option it requires. Sent as
-    character[class_choices][<group>][] (an empty value first: every box may be unticked), kept by
-    CreationStepBehaviors::ChoosesClassChoices, checked by the server (CharacterClassChoicesValidator: its errors
-    above the choices). Also in the window of a level gained and of the game room (field_name:, groups:) %>
+    CharacterSheets::ClassChoices: invocations, metamagic, prey of the hunter, land of the circle), on their own step
+    (decision of 28 November, prototype « Choix de classe »: under the skills they made a page of 1 700 px). Each group:
+    its name in gold capitals and how many are picked (« 2 sur 3 », red beyond), its rule, then its options as small
+    tiles (a radio button when one is picked, boxes to tick otherwise, the diamond filled once picked), the group
+    centered (decision of 28 November: on the left with the reading on the far right, it looked unfinished), and under
+    the tiles, of their width, the option read: the one hovered, focused or just picked, its level, the option it
+    requires, its summary (choice_reading_controller.js; the one picked first, else the first, from the server). Sent as character[class_choices][<group>][] (an empty value first: every box may be unticked), kept by
+    CreationStepBehaviors::ChoosesClassChoices, checked by the server (CharacterClassChoicesValidator: its errors above
+    the choices). Also in the window of a level gained and of the game room (field_name:, groups:) %>
 <% groups = local_assigns.fetch(:groups) { character.class_choice_groups.groups } %>
 <% field_name = local_assigns.fetch(:field_name, "character[class_choices]") %>
 <% if groups.any? %>
-  <div class="<%= local_assigns[:after_sections] ? "mt-10" : "mt-2" %> flex flex-col gap-10">
+  <div class="<%= local_assigns[:after_sections] ? "mt-10" : "mt-2" %> flex flex-col gap-8">
     <% local_assigns.fetch(:errors, character.errors.full_messages_for(:class_choices)).each do |message| %>
       <p class="<%= SimpleFormFieldClasses::ERROR %>"><%= message %></p>
     <% end %>
     <% groups.each do |group| %>
       <% picked = local_assigns.dig(:picked, group.key) || group.picked %>
-      <fieldset class="min-w-0">
-        <legend class="float-left w-full text-lg leading-7 font-bold text-ink"><%= group.label %></legend>
-        <p class="clear-left pt-1 text-sm text-muted">
-          <%= t("game_tables.character_steps.class_choices.count", count: group.allowed_count) %> <%= group.help %>
-        </p>
+      <% read_option = class_choice_read_option(group, picked) %>
+      <fieldset class="@container min-w-0" data-controller="choice-reading"
+                data-choice-reading-allowed-value="<%= group.allowed_count %>"
+                data-action="change->choice-reading#picked">
+        <legend class="float-left flex w-full flex-wrap items-baseline justify-center gap-x-3">
+          <span class="text-xs font-bold tracking-widest text-brass uppercase"><%= group.label %></span>
+          <span class="text-sm font-semibold text-ink tabular-nums data-invalid:text-error-ink" role="status"
+                data-choice-reading-target="count" <%= "data-invalid" if picked.size > group.allowed_count %>>
+            <%= t("game_tables.character_steps.class_choices.picked_of_html",
+                  picked: tag.span(picked.size, data: { picked: true }), count: group.allowed_count) %>
+          </span>
+        </legend>
+        <p class="clear-left pt-1 text-center text-sm text-muted"><%= group.help %></p>
         <%= hidden_field_tag "#{field_name}[#{group.key}][]", "", id: nil %>
-        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <% group.options.each do |option| %>
-            <label class="<%= weapon_mastery_card_classes %>">
-              <% if group.allowed_count == 1 %>
-                <%= radio_button_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key),
-                                     id: "class-choice-#{group.key}-#{option.key}", class: "mt-1 shrink-0 accent-current" %>
-              <% else %>
-                <%= check_box_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key),
-                                  id: "class-choice-#{group.key}-#{option.key}", class: "#{SimpleFormFieldClasses::CHECKBOX} mt-0.5 shrink-0" %>
-              <% end %>
-              <span class="min-w-0">
-                <span class="block text-sm font-semibold text-ink"><%= option.label %></span>
-                <% if (requirements = class_choice_requirements(group, option)) %>
-                  <span class="mt-0.5 block text-xs font-medium text-brass"><%= requirements %></span>
+        <div class="mx-auto mt-4 flex w-fit max-w-full flex-col gap-3">
+          <div class="<%= class_choice_tiles_classes(group) %>">
+            <% group.options.each do |option| %>
+              <label class="<%= CharacterSheets::ClassChoicesHelper::TILE_CLASSES %>" data-option="<%= option.key %>"
+                     data-action="mouseenter->choice-reading#read focusin->choice-reading#read">
+                <% box_id = "class-choice-#{group.key}-#{option.key}" %>
+                <% if group.allowed_count == 1 %>
+                  <%= radio_button_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key), id: box_id, class: "sr-only" %>
+                <% else %>
+                  <%= check_box_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key), id: box_id, class: "sr-only" %>
                 <% end %>
-                <span class="mt-0.5 block text-xs text-muted"><%= option.description %></span>
-              </span>
-            </label>
-          <% end %>
+                <span class="<%= CharacterSheets::ClassChoicesHelper::DIAMOND_CLASSES %>" aria-hidden="true"></span>
+                <span class="min-w-0">
+                  <span class="<%= CharacterSheets::ClassChoicesHelper::NAME_CLASSES %>"><%= option.label %></span>
+                  <% if (requirements = class_choice_requirements(group, option)) %>
+                    <span class="block text-[11px] font-semibold text-brass"><%= requirements %></span>
+                  <% end %>
+                </span>
+              </label>
+            <% end %>
+          </div>
+          <%# Every option read, in one cell of a grid, the others invisible: the box keeps the height of the longest
+              and nothing under it moves when another is read (decision: as the meaning of the alignment) %>
+          <div class="<%= CharacterSheets::ClassChoicesHelper::READING_CLASSES %>" aria-live="polite">
+            <% group.options.each do |option| %>
+              <div class="[grid-area:1/1] data-[shown=false]:invisible" data-choice-reading-target="reading"
+                   data-option="<%= option.key %>" data-shown="<%= option == read_option %>">
+                <%= render "game_tables/character_steps/choice_reading", title: option.label, text: option.description,
+                                                                         note: class_choice_requirements(group, option) %>
+              </div>
+            <% end %>
+          </div>
         </div>
       </fieldset>
     <% end %>

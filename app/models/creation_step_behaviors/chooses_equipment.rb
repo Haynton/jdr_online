@@ -14,6 +14,13 @@ module CreationStepBehaviors
     end
 
     # The magic items of a character created above level 1 (CharacterHigherLevelEquipment), checked on its step
+    # Shown unless the table gives no equipment (StartingEquipmentMethods::Nothing) and the level no magic item
+    def shown?(game_table, _picked_effects, sheet = {})
+      return true if game_table.starting_equipment_method.gives_equipment?
+
+      game_table.higher_level_equipment_tier(level_of(game_table, sheet)).present?
+    end
+
     def fill(character, starting_magic_items: nil, **)
       character.checks_starting_magic_items = true
       character.choose_starting_magic_items(starting_magic_items)

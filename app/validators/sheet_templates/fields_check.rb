@@ -66,7 +66,7 @@ module SheetTemplates
 
     # The closed lists without a message of their own (the rules have theirs: unknown_rule, unknown_modifier)
     def closed_list_errors(part, field)
-      %w[column from_table on_rest].filter_map do |parameter|
+      %w[column from_table on_rest cards].filter_map do |parameter|
         next if field[parameter].nil? || FieldParameters.choices(parameter).include?(field[parameter])
 
         [:unknown_parameter_value, context(part, field).merge(parameter: parameter, value: field[parameter].to_s)]
@@ -125,9 +125,9 @@ module SheetTemplates
       end
     end
 
-    # The descriptions and effects of a list are given for its own options
+    # The descriptions, effects and taglines of a list are given for its own options
     def option_errors(part, field)
-      %w[descriptions effects].flat_map do |setting|
+      %w[descriptions effects taglines].flat_map do |setting|
         (field[setting].to_h.keys - field["options"].to_a).map do |option|
           [:unknown_option, context(part, field).merge(setting: setting, option: option)]
         end

@@ -48,4 +48,19 @@ class WeaponMasteriesTest < ActiveSupport::TestCase
     assert_equal [2 + 2, "Ralentissement"], bow.values_at("to_hit", "mastery")
     assert_nil sword["mastery"]
   end
+
+  test "going on from the step of the weapons asks for a style and every mastery, never a draft saved meanwhile" do
+    @character.update!(status: :draft)
+    @character.checks_weapon_masteries = true
+    @character.choose_weapon_masteries(nil, ["daggers"])
+    assert @character.valid?
+
+    @character.going_on = true
+    assert_not @character.valid?
+    assert @character.errors.of_kind?(:fighting_style, :not_picked)
+    assert @character.errors.of_kind?(:weapon_masteries, :too_few)
+
+    @character.choose_weapon_masteries("archery", %w[daggers longbows])
+    assert @character.valid?
+  end
 end
