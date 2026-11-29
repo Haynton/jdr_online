@@ -1694,7 +1694,7 @@ en:
         title: "Items"
       map_editor:
         cancel: "Cancel"
-        cancel_button: "Drop the changes"
+        cancel_button: "Discard"
         cancel_question: "Drop the changes to the map? The players have not seen them."
         changes_pending: "Changes not shown to the players yet"
         event_failed: "The trap could not be changed. Try again."

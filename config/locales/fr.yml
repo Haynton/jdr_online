@@ -1665,7 +1665,7 @@ fr:
         title: "Objets"
       map_editor:
         cancel: "Annuler"
-        cancel_button: "Abandonner les changements"
+        cancel_button: "Abandonner"
         cancel_question: "Abandonner les changements de la carte ? Les joueurs ne les ont pas vus."
         changes_pending: "Changements pas encore montrés aux joueurs"
         event_failed: "Le piège n'a pas pu être changé. Réessayez."
