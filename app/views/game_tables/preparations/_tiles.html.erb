@@ -1,7 +1,9 @@
 <%# The four tiles of « Préparer ma campagne »: three tabs (current_tab), each with a short sentence and what the
     table holds (preparation: TablePreparation), then the rules, which open the window of the settings. Also drawn
     again by the bestiary when a creature is added (the page keeps its id: preparation-tiles). Full keys: shared %>
-<nav id="preparation-tiles" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="<%= t("game_tables.preparations.show.tiles") %>">
+<%# Two by two on a phone, without their sentence (decision of 29 November: stacked, the four tiles took more than the
+    screen before the content of the tab); the icon, the name and the state say enough there %>
+<nav id="preparation-tiles" class="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="<%= t("game_tables.preparations.show.tiles") %>">
   <% GameTables::PreparationsController::TAB_LOADERS.each_key do |tab| %>
     <%= link_to preparation_tab_path(game_table, tab), class: preparation_tile_classes(tab == current_tab),
                                                         aria: { current: ("page" if tab == current_tab) } do %>
@@ -11,7 +13,7 @@
         </span>
         <span class="font-semibold text-ink"><%= t("game_tables.preparations.show.tabs.#{tab}.name") %></span>
       </span>
-      <span class="text-sm text-muted"><%= t("game_tables.preparations.show.tabs.#{tab}.sentence") %></span>
+      <span class="text-sm text-muted max-sm:hidden"><%= t("game_tables.preparations.show.tabs.#{tab}.sentence") %></span>
       <%# What the table holds, at the foot of the tile like « Ouvrir les réglages » of « Règles » (decision of
           29 November: a pill beside or under the name looked out of place), after a small gold diamond %>
       <span class="mt-auto inline-flex items-center gap-2 pt-1 <%= preparation_state_classes(tab, preparation) %>">
@@ -29,7 +31,7 @@
       </span>
       <span class="font-semibold text-ink"><%= t("game_tables.preparations.show.rules.name") %></span>
     </span>
-    <span class="text-sm text-muted"><%= t("game_tables.preparations.show.rules.sentence") %></span>
+    <span class="text-sm text-muted max-sm:hidden"><%= t("game_tables.preparations.show.rules.sentence") %></span>
     <span class="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-medium text-link">
       <%= t("game_tables.preparations.show.rules.open") %>
       <%= render "shared/icons/chevron_right" %>
