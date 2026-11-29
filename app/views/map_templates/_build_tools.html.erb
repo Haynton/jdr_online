@@ -1,0 +1,19 @@
+<%# The tab « Construire » of the panel of the map editor (decision of 29 November, like the panels of Figma): a search
+    by name without accents (catalog_search_controller.js, rendered hidden and shown by it), then the floors and their
+    brush, the walls and doors, and one section by family of objects (furniture, decor, nature), each folding
+    (map_templates/_panel_section, the floors open first). Searched, the sections with a tool found open, the others
+    hide. Full keys: rendered by the editor and inside render layout: blocks %>
+<% scope = "map_templates.build_tools" %>
+<div data-controller="catalog-search">
+  <div hidden class="sticky top-0 z-10 bg-surface px-3 pt-3 pb-2" data-catalog-search-target="tools">
+    <label for="map-build-search" class="sr-only"><%= t("#{scope}.search") %></label>
+    <input id="map-build-search" type="search" autocomplete="off" placeholder="<%= t("#{scope}.search") %>"
+           class="<%= SimpleFormFieldClasses::INPUT %>"
+           data-catalog-search-target="search" data-action="input->catalog-search#filter">
+  </div>
+  <div class="px-3 pb-2">
+    <%= render "map_templates/floor_tools" %>
+    <%= render "map_templates/object_tools" %>
+    <p hidden class="py-3 text-xs text-muted" data-catalog-search-target="noMatch"><%= t("#{scope}.no_match") %></p>
+  </div>
+</div>
