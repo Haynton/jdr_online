@@ -1122,8 +1122,11 @@ fr:
         subtitle: "%{type}, section « %{section} »"
       index:
         back: "Retour"
+        coming_soon: "Bientôt"
+        keeps_path: "En attendant, votre modèle garde le parcours de création avec lequel il a été fait."
+        keeps_path_of: "En attendant, votre modèle garde le parcours de « %{name} », le modèle dont il est la copie."
         only_with_effect: "Seulement si l'option choisie donne %{effect}"
-        subtitle: "Les étapes que suit un joueur pour créer son personnage, avec les champs de chacune. Cliquez un champ pour le modifier."
+        soon_text: "Vous pourrez bientôt adapter le parcours de création de votre modèle : les étapes que suit un joueur pour créer son personnage, leurs champs et leurs réglages."
         summary_only: "Affichée seulement au récapitulatif"
         title: "Parcours de création"
       path_step:

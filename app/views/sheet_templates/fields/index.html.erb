@@ -1,23 +1,24 @@
-<%# The template editor, step "Creation path" (decision: a template duplicated from a working one keeps its steps and
-    their order, which its computing rules rely on; building steps belongs to the editor from scratch, later). Its
-    steps in their order, each with its number, its name (never changed here: the editor from scratch will name the
-    steps), when it shows (only on the summary, only with an option that has an effect), then its sections and their fields, each a
-    light line that opens its form in a window (its label, its type, why the player does not type it). Adding a field comes with
-    the tool to choose a field type. A template without steps shows its single page. No technical key shown %>
-<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# The template editor, step "Creation path": a page "Bientôt" for now (decision of 29 November: the editor of the
+    path of a duplicated template is not ready; its page « Informations » stays). Centred like the waiting page of a
+    player: a large gold diamond, the name of the step and a « Bientôt » badge, what the step will let the game
+    master change, and that the template keeps the path of the one it was duplicated from meanwhile. The list of the
+    steps and of their fields (sheet_templates/fields/_path_step, SheetTemplates::CreationPathHelper) and the window of
+    a field stay in the code, for when the step comes back %>
 <%= template_editor_page(sheet_template: @sheet_template, current_step: :creation_path) do %>
-  <%= page_header(title: t(".title"), subtitle: t(".subtitle")) %>
+  <section class="my-auto flex flex-col items-center py-16 text-center" aria-labelledby="creation-path-title">
+    <span class="mb-8 size-8 rotate-45 rounded-[5px] bg-brass" aria-hidden="true"></span>
+    <h1 id="creation-path-title" class="flex items-center gap-3 text-[28px] leading-tight font-extrabold tracking-tight text-ink">
+      <%= t(".title") %>
+      <span class="<%= badge_classes(:pending) %>"><%= t(".coming_soon") %></span>
+    </h1>
+    <p class="mt-4 max-w-xl text-balance text-ink"><%= t(".soon_text") %></p>
+    <p class="mt-2 max-w-xl text-sm text-balance text-muted">
+      <%= creation_path_kept_text(@sheet_template) %>
+    </p>
+  </section>
 
-  <ol class="flex flex-col gap-10">
-    <% creation_path(@sheet_template).each_with_index do |block, position| %>
-      <%= render "sheet_templates/fields/path_step", sheet_template: @sheet_template, block: block, position: position %>
-    <% end %>
-  </ol>
-
-  <%# At the bottom of the screen when the page is short (mt-auto), on the right, as on the pages of a creation %>
-  <div class="mt-auto flex flex-wrap justify-end gap-3 pt-10">
+  <%# At the bottom of the screen, on the right, as on the pages of a creation %>
+  <div class="flex flex-wrap justify-end gap-3 pt-10">
     <%= link_to t(".back"), sheet_template_path(@sheet_template), class: button_classes(:secondary) %>
   </div>
-  <%# Inside the page: a page across the whole width renders only its block %>
-  <%= render "sheet_templates/fields/dialog" %>
 <% end %>

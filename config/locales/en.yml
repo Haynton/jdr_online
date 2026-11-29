@@ -1151,8 +1151,11 @@ en:
         subtitle: "%{type}, section “%{section}”"
       index:
         back: "Back"
+        coming_soon: "Soon"
+        keeps_path: "Meanwhile, your template keeps the creation path it was made with."
+        keeps_path_of: "Meanwhile, your template keeps the path of “%{name}”, the template it is a copy of."
         only_with_effect: "Only if the option chosen gives %{effect}"
-        subtitle: "The steps a player follows to make their character, with the fields of each. Click a field to edit it."
+        soon_text: "You will soon be able to adapt the creation path of your template: the steps a player follows to make their character, their fields and their settings."
         summary_only: "Shown only on the summary"
         title: "Creation path"
       path_step:
