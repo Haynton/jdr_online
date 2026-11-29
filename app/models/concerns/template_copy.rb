@@ -5,6 +5,9 @@
 module TemplateCopy
   extend ActiveSupport::Concern
 
+  # The ways to play a rule of the game room (declared_rule_methods): how the characters gain their levels
+  ROOM_RULE_METHODS = %w[progression_methods].freeze
+
   # The entries of one kind of its catalog (Catalogs::TableCatalog) by key, read once for this object: the feats and
   # the starting equipment ask for them again and again while a page of the creation is drawn (the level feats of a
   # fighter of level 20 read the 260 features 133 times, 0.6 s)
@@ -143,6 +146,14 @@ module TemplateCopy
   def encumbrance_rule
     declared = sheet_template&.character_fields.to_h["encumbrance"]
     declared || template_snapshot.to_h.dig("character_fields", "encumbrance")
+  end
+
+  # The ways a template offers to play a rule of the table (TableRules), by their list in character_fields. Those of
+  # the game room (ROOM_RULE_METHODS) are read in the template as it is now like the conditions: a table already made
+  # has them at once. The others shape the making of a character, read in the copy of the table
+  def declared_rule_methods(key)
+    declared = sheet_template&.character_fields.to_h[key] if ROOM_RULE_METHODS.include?(key)
+    (declared || template_snapshot.to_h.dig("character_fields", key)).to_a
   end
 
   # The length of a cell of the maps and its unit (character_fields.grid: { "cell_length" => 1.5, "unit" => "m" }),

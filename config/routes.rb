@@ -91,6 +91,7 @@ Rails.application.routes.draw do
       resource :class_choice, only: %i[edit update]
       # The game master gives the next level to a player's character; the player then makes the choices of that level
       resource :level_grant, only: :create
+      resource :experience_gift, only: :create
       resource :level_up, only: %i[new create]
       # What changes on a player's character during the game, saved: hit points, temporary hit points, inspiration
       # (the game master for any player, a player for their own), and a long rest (the game master)

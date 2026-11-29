@@ -23,7 +23,8 @@ module GameRoomChatHelper
     "level_granted" => "game_rooms.chat.events.level_granted",
     "level_reached" => "game_rooms.chat.events.level_reached",
     "level_reached_rolled" => "game_rooms.chat.events.level_reached_rolled",
-    "class_choices_changed" => "game_rooms.chat.events.class_choices_changed"
+    "class_choices_changed" => "game_rooms.chat.events.class_choices_changed",
+    "experience_given" => "game_rooms.chat.events.experience_given"
   }.freeze
 
   # A message in a bubble, rectangular with rounded corners (decision): the others on surface-raised, the reader's own
@@ -61,6 +62,8 @@ module GameRoomChatHelper
   # A list among the values (the dice of a roll) reads « 7, 15 »
   def chat_event_text(line)
     values = line.event_params.transform_values { |value| value.is_a?(Array) ? value.join(", ") : value }
+    # count stays a number, for the plural; count_text is written in the numbers of the reader (« 23 000 »)
+    values["count_text"] = number_with_delimiter(values["count"]) if values["count"].is_a?(Integer)
     t(CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
   end
 

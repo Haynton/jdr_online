@@ -151,6 +151,7 @@ en:
         sheet_template: "Sheet template"
         ability_method_choice: "Ability score method"
         hit_point_method_choice: "Hit points at the next levels"
+        progression_method_choice: "Progression"
         starting_equipment_method_choice: "Starting equipment"
         higher_level_equipment_method_choice: "Equipment at higher levels"
         ability_rerolls: "Roll the ability dice again"
@@ -341,6 +342,7 @@ en:
           invalid_standard_array: "The method “%{method}”: it needs one value per ability (%{count} in all), positive whole numbers"
           missing_rule_method_parameter: "The method “%{method}”: the setting “%{parameter}” is required"
           unknown_rule_method: "The method “%{type}” (%{rule}) is unknown"
+          invalid_points_label: "The method “%{method}”: the name of the points (points_label) must be filled in, in %{count} characters at most"
           unknown_rule_method_parameter: "The method “%{method}”: the setting “%{parameter}” is unknown"
           duplicate_spell_group: "The group of spells “%{group}” is declared twice"
           duplicate_condition: "The condition “%{key}” is declared twice"
@@ -1392,6 +1394,7 @@ en:
         hit_point_methods: "hit points"
         starting_equipment_methods: "starting equipment"
         higher_level_equipment_methods: "equipment at higher levels"
+        progression_methods: "progression"
       field_types:
         ability: "ability"
         ability_bonuses: "ability bonuses"
@@ -1436,6 +1439,12 @@ en:
   game_rooms:
     stat_box:
       slowed: "slowed by the weight carried"
+    experience:
+      amount: "Points to give to %{name}"
+      give: "Give"
+      placeholder: "Points"
+      reached: "Level %{level} reached."
+      towards: "%{points} of %{threshold}"
     level_grant:
       call: "The GM gives you level %{level}."
       confirm: "Give level %{level} to %{name}? The player will then make the choices of that level."
@@ -1478,6 +1487,9 @@ en:
     chat:
       events:
         level_granted: "The GM gives level %{level} to %{character}."
+        experience_given:
+          one: "The GM gives 1 experience point to %{character}."
+          other: "The GM gives %{count_text} experience points to %{character}."
         level_reached: "%{character} reaches level %{level}: +%{hit_points} HP."
         level_reached_rolled: "%{character} reaches level %{level}: hit die %{roll}, +%{hit_points} HP."
         class_choices_changed: "%{character} changes their class choices: %{changes}."
@@ -2364,6 +2376,7 @@ en:
         game: "Game"
         ability_method_choice_hint: "How the players get the scores of their abilities. Player’s choice: each one picks while making their character."
         hit_point_method_choice_hint: "What a character gains at each level after the first, on top of its Constitution. Player’s choice: each one picks while making their character."
+        progression_method_choice_hint: "How the characters gain their levels. Either way, you give the level, from the sheet of the character in the game room."
         higher_level_equipment_method_choice_hint: "What a character created above level 1 gets more: gold (part of it rolled at the end of the creation) and magic items to pick, by its level."
         starting_equipment_method_choice_hint: "What the players get for their class and background while making their character."
         ability_rerolls_hint: "With the dice roll, the player may roll again once: the second roll is kept. Off: one roll only."
@@ -2377,13 +2390,6 @@ en:
         starting_level_hint: "Your players' characters start at this level."
         subtitle: "The settings of the game, from the sheet template chosen."
         title: "Settings"
-      rules:
-        progression:
-          hint: "How the characters go up in level: by earning experience, or at the milestones of the story you choose."
-          label: "Progression"
-          options:
-            - "Experience points"
-            - "Story milestones"
       update:
         saved: "Settings saved."
     details:

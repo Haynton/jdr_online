@@ -1,6 +1,7 @@
 class GameTable < ApplicationRecord
   include TemplateCopy
   include TableRules
+  include TableProgression
 
   # Same limit as the name column in the database
   NAME_MAX_LENGTH = 60

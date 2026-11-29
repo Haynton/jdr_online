@@ -1,7 +1,7 @@
 <%# The rules of the game, for the game master, in the window of the settings: the same settings as the step
     « Réglages » (the starting level and the ways to play the rules of the template, its own partials), saved by the
     same action, which brings back to the room with the window open on them (back_to: game_room). Only with a template
-    that has them (GameRoom#settings_sections); the rules to come (progression, rests, encumbrance) stay on the step.
+    that has them (GameRoom#settings_sections), with the rules of the game room (the progression, the weight carried).
     Each control beside its name once the section is wide enough (container query of the lines), under it on a phone %>
 <% game_table = game_room.game_table %>
 <%= simple_form_for game_table, url: game_table_settings_path(game_table), method: :patch do |form| %>
@@ -46,6 +46,15 @@
       <%= render "game_tables/settings/switch", form: form, attribute: :multiclassing,
                                                  label: game_table.multiclassing_rule["label"],
                                                  hint: game_table.multiclassing_rule["help"] %>
+    <% end %>
+    <% if game_table.rule_methods("progression_method").any? %>
+      <%= render "game_tables/settings/rule_choice", form: form, attribute: "progression_method_choice",
+                                                      methods: game_table.rule_methods("progression_method") %>
+    <% end %>
+    <% if game_table.asks_encumbrance? %>
+      <%= render "game_tables/settings/switch", form: form, attribute: :encumbrance,
+                                                 label: game_table.encumbrance_rule["label"],
+                                                 hint: game_table.encumbrance_rule["help"] %>
     <% end %>
   </div>
   <div class="mt-4 flex justify-end">
