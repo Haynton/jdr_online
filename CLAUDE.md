@@ -1467,6 +1467,15 @@ Fait dans `feature/p1-invitation-during-preparation` (le lien d'invitation penda
 - Les invitations par pseudo vers une table en préparation attendent toujours qu'elle soit prête pour apparaître chez le joueur (inchangé)
 - Tests : `invitation_link_test.rb` (lien d'un brouillon, page d'attente, redirections, envoi du rafraîchissement, 404), `tables_test.rb`, `table_creation_steps_test.rb`. Vérifié dans le navigateur avec deux comptes (le joueur sur `localhost`, le MJ sur `127.0.0.1`) : la page d'attente s'est ouverte toute seule sur l'étape « Votre héros » quand le MJ a terminé la création
 
+Fait dans `style/p1-light-and-phone-pass` (passe de vérification du nouveau parcours en thème clair et sur téléphone) :
+
+- Vérifié en clair à 1440 × 900 : les trois étapes de la création d'une table (menu « Partager » et liste des joueurs ouverts), « Préparer ma campagne », la page d'attente, les étapes Sorts, Caractéristiques et le récapitulatif d'un personnage. Rien à corriger (le cadre en pointillés d'un état vide reste pâle en clair, écart déjà accepté). Vérifié à 375 px : aucune page de la création d'une table ni d'un personnage n'élargit l'écran
+- **Nom de la table sur téléphone** : son crayon sortait de l'écran (la largeur minimale du nom, 18 caractères, ne lui laissait pas sa place) ; les largeurs du nom laissent maintenant 2,25rem au crayon (`_details_form`)
+- **« Préparer ma campagne » sur téléphone** (décision) : les tuiles **deux par deux, sans leur phrase** (empilées, elles prenaient plus d'un écran avant le contenu de l'onglet) ; « Rejoindre la partie », grisé tant que la création n'est pas terminée, n'est pas montré sur téléphone (il passait seul sur une seconde ligne)
+- **Sous-classe sur téléphone** : sa liste fait 208 px (288 à partir de 640 px), sa ligne dépassait l'écran de 7 px (`CharacterSheets::OptionDeckHelper::FOLLOWING_SELECT_CLASSES`)
+- « Niveau » affiché deux fois quand les joueurs choisissent leur niveau (remarqué dans `feature/p1-subclasses`) : déjà réglé, une seule fois sur la feuille de « Mes personnages » comme au récapitulatif
+- **Pas vérifiable d'ici, à faire à la main dans Safari** : le menu « Partager », les identifiants qui ne doivent plus être proposés hors de la connexion, le menu latéral au survol, la fenêtre des détails d'un sort, le cadrage de la photo, le son des dés
+
 À savoir :
 
 - Un `<form>` (un `button_to`) écrit par `innerHTML` dans un élément placé **dans un autre formulaire** disparaît : le navigateur ignore un formulaire imbriqué, et ses champs rejoignent le formulaire du dessus (vérifié dans Chrome). Une liste remplie par JavaScript qui porte des boutons d'envoi se place à côté du formulaire, jamais dedans (la liste des joueurs à inviter, `summaries/_invitation`, corrigé à la relecture de la PR #173 : « Inviter » invitait le dernier joueur de la liste)
