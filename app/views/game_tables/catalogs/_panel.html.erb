@@ -1,0 +1,42 @@
+<%# The spells and items a table customizes, one tab each (?kind=): what the template offers, the buttons of the list,
+    « Appliquer aux personnages déjà créés » when a character holds an older version, then the list. Rendered by the
+    step « Sorts et objets » of the creation and by the page « Préparer ma campagne » (preparation: its tabs stay on
+    that page); the windows it opens are rendered by the page around it. Full keys: the partial is shared %>
+<nav class="inline-flex gap-1 self-start rounded-lg bg-field p-1" aria-label="<%= t("game_tables.catalogs.edit.tabs") %>">
+  <% GameTables::CatalogsController::KINDS.each do |kind| %>
+    <%= link_to t("game_tables.catalogs.edit.tab.#{kind}"), catalog_kind_path(@game_table, kind, preparation: local_assigns[:preparation]),
+                aria: { current: ("page" if kind == @catalog_kind) },
+                class: "inline-flex h-8 items-center rounded-md px-3 text-sm text-ink transition-colors hover:bg-surface/60 aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:shadow-sm" %>
+  <% end %>
+</nav>
+<p class="mt-5 max-w-2xl text-sm text-ink"><%= t("game_tables.catalogs.edit.all_offered.#{@catalog_kind}", count: @offered_count) %></p>
+<p class="mt-1 max-w-2xl text-sm text-muted"><%= t("game_tables.catalogs.edit.characters_keep_their_copy") %></p>
+<%# The buttons of the list on the left; on the right, when a character holds an older version, what is to do %>
+<div class="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
+  <div class="flex flex-wrap gap-3">
+    <%= link_to game_table_catalog_picker_path(@game_table, kind: @catalog_kind),
+                class: "#{button_classes(:primary)} gap-2", data: catalog_picker_link_data do %>
+      <%= render "shared/icons/pencil" %>
+      <%= t("game_tables.catalogs.edit.customize.#{@catalog_kind}") %>
+    <% end %>
+    <%= link_to new_game_table_catalog_entry_path(@game_table, kind: @catalog_kind),
+                class: "#{button_classes(:secondary)} gap-2", data: catalog_entry_dialog_link_data do %>
+      <%= render "shared/icons/plus" %>
+      <%= t("game_tables.catalogs.edit.add.#{@catalog_kind}") %>
+    <% end %>
+  </div>
+  <% if @characters_to_update_count.positive? %>
+    <div class="flex max-w-xl flex-col items-start gap-2 lg:items-end">
+      <p class="text-sm text-ink lg:text-right"><%= t("game_tables.catalogs.edit.apply_to_characters.outdated", count: @characters_to_update_count) %></p>
+      <%= button_to game_table_catalog_application_path(@game_table, kind: @catalog_kind),
+                    class: button_classes(:attention),
+                    form: { data: { turbo_confirm: t("game_tables.catalogs.edit.apply_to_characters.confirm", count: @characters_to_update_count),
+                                    confirm_button: t("game_tables.catalogs.edit.apply_to_characters.confirm_button") } } do %>
+        <%= render "shared/icons/refresh_cw" %>
+        <%= t("game_tables.catalogs.edit.apply_to_characters.button") %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<%= render "game_tables/catalogs/customizations", customizations: @customizations %>

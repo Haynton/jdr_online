@@ -21,6 +21,9 @@ Rails.application.routes.draw do
       # The window of the settings of the table, one section at a time (TableSettingsSections): opened from the gear of
       # « Mes tables », a page when opened directly
       resources :table_settings, only: %i[show update], param: :section
+      # « Préparer ma campagne »: its NPCs and enemies, its spells and items, its maps, one tab each (?tab=), and its
+      # rules in the window of its settings
+      resource :preparation, only: :show
       # The spells and items the table customizes, from the catalog of its template (Catalogs::TableCustomizations)
       resource :catalog, only: %i[edit update]
       # The whole catalog of its template, in a window: an entry picked is listed (copied for the table)

@@ -72,11 +72,12 @@ module GameTables
       show_list
     end
 
-    # In the window: the list behind is drawn again, where it was. Opened directly: back to the list
+    # In the window: the list behind is drawn again, where it was. Opened directly or deleted from its card: back to
+    # the page it came from (the step « Cartes » or « Préparer ma campagne »), else where the maps are listed
     def show_list
       return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if map_in_dialog?
 
-      redirect_to edit_game_table_map_list_path(@game_table)
+      redirect_back_or_to helpers.table_maps_path(@game_table)
     end
   end
 end

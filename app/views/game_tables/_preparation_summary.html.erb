@@ -1,0 +1,32 @@
+<%# What a table of the game master holds, beside it in « Mes tables » (decision of 29 November: a summary, nothing to
+    tick; keeping the catalog of the template as it is is a normal choice). Each line says first what comes from the
+    template, then what the table has of its own (TablePreparation), and leads to its tab of « Préparer ma campagne »
+    (the players: the section Players of the window of its settings). Only « Aucune » for the maps in gold: without a
+    map, the board stays empty %>
+<% preparation = table_preparation(game_table) %>
+<section class="w-80 rounded-xl bg-surface/90 p-4 ring-1 ring-line" aria-labelledby="preparation-summary-title">
+  <h2 id="preparation-summary-title" class="text-xs font-semibold tracking-wider text-brass uppercase">
+    <%= t("game_tables.preparation_summary.title") %>
+  </h2>
+  <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-sm">
+    <dt class="text-muted"><%= t("game_tables.preparation_summary.template") %></dt>
+    <dd class="font-semibold text-ink"><%= game_table.sheet_template&.name || t("game_tables.preparation_summary.template_deleted") %></dd>
+    <% %w[npcs catalog maps].each do |tab| %>
+      <dt class="text-muted"><%= t("game_tables.preparations.show.tabs.#{tab}.name") %></dt>
+      <dd>
+        <%= link_to preparation_state(tab, preparation), preparation_tab_path(game_table, tab),
+                    class: preparation_summary_link_classes(tab, preparation) %>
+      </dd>
+    <% end %>
+    <dt class="text-muted"><%= t("game_tables.preparation_summary.players") %></dt>
+    <dd>
+      <%= link_to game_table_table_setting_path(game_table, "players"), data: table_settings_link_data,
+                                                                        class: "font-semibold text-ink hover:underline" do %>
+        <%= t("game_tables.preparation_summary.accepted", count: preparation.accepted_player_count) %>
+        <% if preparation.pending_player_count.positive? %>
+          <span class="block text-xs font-medium text-muted"><%= t("game_tables.preparation_summary.pending", count: preparation.pending_player_count) %></span>
+        <% end %>
+      <% end %>
+    </dd>
+  </dl>
+</section>

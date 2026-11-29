@@ -2548,7 +2548,58 @@ en:
         title: "Table settings"
       update:
         saved: "Setting saved."
+    preparation_summary:
+      accepted:
+        one: "1 player"
+        other: "%{count} players"
+        zero: "No player"
+      pending:
+        one: "1 pending invitation"
+        other: "%{count} pending invitations"
+      players: "Players"
+      template: "Template"
+      template_deleted: "Deleted since"
+      title: "In this table"
+    preparations:
+      show:
+        back: "My tables"
+        rules:
+          name: "Rules"
+          open: "Open the settings"
+          sentence: "The rules of the template apply. Set how the characters are made, how they progress and how the game runs."
+        subtitle: "Your table is playable already: the template provides its bestiary, its spells and its items. Customize only what you want, now or later."
+        tabs:
+          catalog:
+            name: "Spells and items"
+            sentence: "The catalog of the template is ready. Remove, change or create spells and items for your table."
+          maps:
+            name: "Maps"
+            sentence: "Where your sessions take place. Place your NPCs and enemies on them, once prepared."
+          npcs:
+            name: "NPCs and enemies"
+            sentence: "The bestiary of the template is ready. Add your NPCs or change a creature for your table."
+        tiles: "What you prepare"
+        title: "Prepare my campaign"
+      states:
+        added:
+          one: "1 added"
+          other: "%{count} added"
+        as_is: "As is"
+        creatures:
+          one: "1 added"
+          other: "%{count} added"
+        maps:
+          one: "1 map"
+          other: "%{count} maps"
+        modified:
+          one: "1 changed"
+          other: "%{count} changed"
+        no_map: "None"
+        removed:
+          one: "1 removed"
+          other: "%{count} removed"
     stage:
+      prepare_campaign: "Prepare my campaign"
       game_settings: "Table settings"
       create_character: "Create my character"
       join_game: "Join the game"

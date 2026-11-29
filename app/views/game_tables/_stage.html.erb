@@ -1,6 +1,9 @@
 <%# The chosen table, large, over its cover: what it is, the way in, and who plays there %>
 <% game_table = participation.game_table %>
-<%= render layout: "game_tables/cover", locals: { cover_image_path: game_table.cover_image_path, title_id: "chosen-table-title" } do %>
+<%# Its game master sees what the table holds beside it (game_tables/_preparation_summary) %>
+<% summary = render("game_tables/preparation_summary", game_table: game_table) if participation.game_master? %>
+<%= render layout: "game_tables/cover", locals: { cover_image_path: game_table.cover_image_path, title_id: "chosen-table-title",
+                                                  aside: summary } do %>
   <p class="text-xs font-semibold tracking-widest uppercase">
     <span class="text-brass"><%= table_role_label(participation) %></span>
     <span class="text-muted">· <%= table_detail_label(participation) %></span>

@@ -16,7 +16,14 @@
     <% end %>
   </div>
 
-  <div class="mt-auto flex max-w-xl flex-col gap-2 pt-3 motion-safe:animate-fade-in md:pt-6">
-    <%= yield %>
+  <%# aside (optional): a block on the right of the table, at its foot, from 1024 px (the summary of what a table of the
+      game master holds, game_tables/_preparation_summary); hidden below, where the page has to fit the screen %>
+  <div class="mt-auto flex items-end justify-between gap-8 pt-3 motion-safe:animate-fade-in md:pt-6">
+    <div class="flex max-w-xl min-w-0 flex-col gap-2">
+      <%= yield %>
+    </div>
+    <% if local_assigns[:aside] %>
+      <div class="hidden shrink-0 lg:block"><%= aside %></div>
+    <% end %>
   </div>
 </section>

@@ -1,0 +1,26 @@
+<%# « Préparer ma campagne » (decision of 29 November, mockup docs/prototypes/table-creation-flow.html): the name of the
+    table, the title, a sentence that says the table is playable already, then four tiles that explain and lead at
+    once. The first three are tabs (?tab=, aria-current), each with one short sentence and what the table holds
+    (TablePreparation: « Tel quel », « 5 ajoutés », « Aucune » in gold for the maps); the fourth, dashed, opens the
+    window of the settings of the table on its rules. Under them, the content of the tab, the one of the step of the
+    creation (game_tables/casts/_panel, catalogs/_panel, map_lists/_panel), and the windows it opens. Saved in a window
+    or by a switch, the page is refreshed by morphing, keeping its scroll %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<p class="text-xs font-semibold tracking-widest text-brass uppercase"><%= @game_table.name %></p>
+<%= page_header(title: t(".title"), subtitle: t(".subtitle")) do %>
+  <%= link_to t(".back"), game_tables_path(table: @game_table.id), class: button_classes(:secondary) %>
+  <%= link_to stage_main_action_label(@participation), stage_main_action_path(@participation), class: button_classes(:primary) %>
+<% end %>
+
+<%= render "game_tables/preparations/tiles", game_table: @game_table, current_tab: @tab, preparation: @preparation,
+                                             table_settings_sections: @table_settings_sections %>
+
+<section class="mt-6 flex flex-col border-t border-line pt-6" aria-label="<%= t(".tabs.#{@tab}.name") %>">
+  <%= render preparation_panel_partial(@tab), npcs: @npcs, game_maps: @game_maps, preparation: true %>
+</section>
+
+<%# Outside the list: each window holds forms of its own %>
+<% preparation_dialog_partials(@tab).each do |dialog_partial| %>
+  <%= render dialog_partial %>
+<% end %>
+<%= render "game_tables/table_settings/dialog" %>

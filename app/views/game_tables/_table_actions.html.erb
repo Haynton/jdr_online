@@ -6,6 +6,13 @@
 <div class="flex flex-wrap gap-3">
   <%= link_to stage_main_action_label(participation), stage_main_action_path(participation), class: button_classes(:primary) %>
   <% if participation.game_master? %>
+    <%# « Préparer ma campagne » (decision of 29 November): its NPCs and enemies, spells and items, maps. Its icon alone
+        on a phone (its name for screen readers and as a tooltip), where the three buttons share one line %>
+    <%= link_to game_table_preparation_path(game_table), class: button_classes(:secondary),
+                                                         title: t("game_tables.stage.prepare_campaign") do %>
+      <%= render "shared/icons/swords" %>
+      <span class="max-md:sr-only"><%= t("game_tables.stage.prepare_campaign") %></span>
+    <% end %>
     <%= link_to game_table_table_setting_path(game_table, "general"), class: button_classes(:secondary, size: :compact_icon),
                                                                       title: t("game_tables.stage.game_settings"),
                                                                       aria: { label: t("game_tables.stage.game_settings") },
