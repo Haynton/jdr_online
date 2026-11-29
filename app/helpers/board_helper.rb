@@ -94,22 +94,30 @@ module BoardHelper
 
   def game_master_board_data(board_map)
     actions = "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{GAME_MASTER_ACTIONS}"
-    shared_board_data(board_map, KEPT_FROM_GAME_MASTER).merge(action: actions,
-                                                              map_preview_show_natural_blocks_value: true)
+    layout = board_map.layout.except(*KEPT_FROM_GAME_MASTER)
+    shared_board_data(board_map, layout).merge(action: actions, map_preview_show_natural_blocks_value: true)
   end
 
   def player_board_data(board_map)
-    shared_board_data(board_map, KEPT_FROM_PLAYERS)
+    shared_board_data(board_map, layout_for_players(board_map))
       .merge(action: "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{PLAYER_ACTIONS}")
   end
 
-  def shared_board_data(board_map, kept_keys)
+  # A player gets the events the game master shows only (decision of 29 November: the game master chooses): those he
+  # hides are not even sent to the page of a player
+  def layout_for_players(board_map)
+    layout = board_map.layout.except(*KEPT_FROM_PLAYERS)
+    shown_events = Array(layout["events"]).select { |event| event["hidden"] == false }
+    shown_events.empty? ? layout.except("events") : layout.merge("events" => shown_events)
+  end
+
+  def shared_board_data(board_map, layout)
     passage = board_map.passage
     game_map_preview_data(board_map).merge(room_board_target: "map", board_zoom_target: "map",
                                            game_map_id: board_map.id,
                                            blocked_cells: passage&.blocked_cells.to_a.to_json,
                                            blocked_sides: passage&.blocked_sides.to_a.to_json,
-                                           map_preview_layout_value: board_map.layout.except(*kept_keys).to_json,
+                                           map_preview_layout_value: layout.to_json,
                                            map_preview_token_characters_value: {}.to_json)
   end
 end

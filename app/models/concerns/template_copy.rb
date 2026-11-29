@@ -88,30 +88,32 @@ module TemplateCopy
   # the players and the NPCs alike. Read in the template as it is now, like the NPC sheet (decision: a table already
   # made gets them at once), in the copy once the template is deleted; none for a template that has no conditions
   def conditions
-    declared = sheet_template&.character_fields.to_h["conditions"]
-    declared || template_snapshot.to_h.dig("character_fields", "conditions") || []
+    declared_in_template("conditions") || []
+  end
+
+  # The events a game master puts on a map of the table (character_fields.map_events: the traps of the game, decision
+  # of 29 November), read in the template as it is now like the conditions
+  def map_events
+    declared_in_template("map_events") || []
   end
 
   # What is paid without being carried (character_fields.price_lists: the inn, a lifestyle, a hireling...), shown to the
   # game master in the game room; read in the template as it is now like the conditions
   def price_lists
-    declared = sheet_template&.character_fields.to_h["price_lists"]
-    declared || template_snapshot.to_h.dig("character_fields", "price_lists") || []
+    declared_in_template("price_lists") || []
   end
 
   # Short rules the game master reads in the game room (character_fields.rule_sheets: travel, environment, traps...),
   # read in the template as it is now like the conditions
   def rule_sheets
-    declared = sheet_template&.character_fields.to_h["rule_sheets"]
-    declared || template_snapshot.to_h.dig("character_fields", "rule_sheets") || []
+    declared_in_template("rule_sheets") || []
   end
 
   # The budget of a combat encounter (character_fields.encounters: the experience points of a creature by its
   # challenge rating, the budget of each difficulty by level), read in the template as it is now like the conditions;
   # nil without it
   def encounters
-    declared = sheet_template&.character_fields.to_h["encounters"]
-    declared || template_snapshot.to_h.dig("character_fields", "encounters")
+    declared_in_template("encounters")
   end
 
   # How many magic items a character may be attuned to at a time (character_fields.attunement: limit, Attunable), read
@@ -128,24 +130,21 @@ module TemplateCopy
   # What a sentient magic item has (character_fields.sentient_items: its abilities, the tables of its traits), read in
   # the template as it is now like the conditions; nil without it
   def sentient_items
-    declared = sheet_template&.character_fields.to_h["sentient_items"]
-    declared || template_snapshot.to_h.dig("character_fields", "sentient_items")
+    declared_in_template("sentient_items")
   end
 
   # How the template lets a character take levels in other classes (character_fields.multiclassing: the class list,
   # class_from; the label and help of the setting of the table), read in the template as it is now like the conditions;
   # nil without it. Each class says what it asks and gives in its effect multiclass (ChoiceEffects::Multiclass)
   def multiclassing_rule
-    declared = sheet_template&.character_fields.to_h["multiclassing"]
-    declared || template_snapshot.to_h.dig("character_fields", "multiclassing")
+    declared_in_template("multiclassing")
   end
 
   # How much a character carries and what is too much (character_fields.encumbrance: its Strength, its size, the weight
   # of the items, the speed when it carries too much; the label and help of the setting of the table), read in the
   # template as it is now like the conditions; nil without it
   def encumbrance_rule
-    declared = sheet_template&.character_fields.to_h["encumbrance"]
-    declared || template_snapshot.to_h.dig("character_fields", "encumbrance")
+    declared_in_template("encumbrance")
   end
 
   # The ways a template offers to play a rule of the table (TableRules), by their list in character_fields. Those of
@@ -159,15 +158,13 @@ module TemplateCopy
   # The length of a cell of the maps and its unit (character_fields.grid: { "cell_length" => 1.5, "unit" => "m" }),
   # read in the template as it is now like the conditions; {} when it says nothing
   def grid
-    declared = sheet_template&.character_fields.to_h["grid"]
-    (declared || template_snapshot.to_h.dig("character_fields", "grid")).to_h
+    declared_in_template("grid").to_h
   end
 
   # The dice of the game room (character_fields.dice_rolls: its modes, the die they apply to, its initiative), read in
   # the template as it is now like the conditions; none for a template that does not declare them
   def dice_rolls
-    declared = sheet_template&.character_fields.to_h["dice_rolls"]
-    declared || template_snapshot.to_h.dig("character_fields", "dice_rolls") || {}
+    declared_in_template("dice_rolls") || {}
   end
 
   # The levels of the template copied into the table, with the experience and the proficiency bonus of each
@@ -177,8 +174,13 @@ module TemplateCopy
 
   private
 
+  # A declaration of character_fields, read in the template as it is now (decision: a table already made gets it at
+  # once), in the copy of the table once the template is deleted; nil when neither has it
+  def declared_in_template(key)
+    sheet_template&.character_fields.to_h[key] || template_snapshot.to_h.dig("character_fields", key)
+  end
+
   def attunement_declaration
-    declared = sheet_template&.character_fields.to_h["attunement"]
-    (declared || template_snapshot.to_h.dig("character_fields", "attunement")).to_h
+    declared_in_template("attunement").to_h
   end
 end

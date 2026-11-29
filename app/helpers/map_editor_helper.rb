@@ -36,11 +36,12 @@ module MapEditorHelper
   # characters, its non-player characters and enemies, its events to come)
   def map_editor_tabs(map)
     tabs = [["build", t("map_templates.editor.build_tab")]]
-    map_editor_blocking?(map) ? tabs + [["scene", t("map_templates.editor.scene_tab")]] : tabs
+    map_of_table?(map) ? tabs + [["scene", t("map_templates.editor.scene_tab")]] : tabs
   end
 
-  # The brush « Zones bloquantes »: a map of a table only, where tokens will move (MapPassage)
-  def map_editor_blocking?(map)
+  # A map of a table (GameMap), not of « Mes cartes »: it knows its table, so its game. Only there the tab « Mise en
+  # scène » (its characters, its events), the brush « Zones bloquantes » (where tokens will move, MapPassage)
+  def map_of_table?(map)
     map.is_a?(GameMap)
   end
 
@@ -53,13 +54,22 @@ module MapEditorHelper
       map_editor_figure_labels_value: map_editor_figure_labels.to_json,
       map_editor_picture_url_value: map_picture_url(map_template),
       map_editor_token_characters_value: map_token_characters(map_template).to_json,
+      map_editor_event_labels_value: map_event_labels(map_template).to_json,
       **map_editor_creature_data(map_template), **map_editor_texts }
+  end
+
+  # The names of the events of the game of the table ({ key => label }), for the menu of an event put; none on a map of
+  # « Mes cartes »
+  def map_event_labels(map)
+    return {} unless map_of_table?(map)
+
+    map.game_table.map_events.to_h { |event| [event["key"], event["label"]] }
   end
 
   # Where a creature of the bestiary is copied when its first token is put, and what is said when it fails: a map of a
   # table only
   def map_editor_creature_data(map)
-    return {} unless map_editor_blocking?(map)
+    return {} unless map_of_table?(map)
 
     { map_editor_creature_url_value: game_table_game_map_creatures_path(map.game_table, map),
       map_editor_copy_failed_message_value: t("map_templates.editor.copy_failed") }
@@ -68,7 +78,7 @@ module MapEditorHelper
   # What the editor draws of each non-player character and enemy of the table on its tokens: { id => { name, kind } }.
   # None on a map of « Mes cartes »
   def map_token_characters(map)
-    return {} unless map_editor_blocking?(map)
+    return {} unless map_of_table?(map)
 
     characters = map.game_table.characters.placeable_on_the_board.includes(avatar_attachment: :blob)
     characters.to_h do |character|

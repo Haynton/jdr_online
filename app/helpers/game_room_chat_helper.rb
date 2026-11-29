@@ -21,6 +21,7 @@ module GameRoomChatHelper
     "hit_die_spent" => "game_rooms.chat.events.hit_die_spent",
     "weapon_masteries_changed" => "game_rooms.chat.events.weapon_masteries_changed",
     "level_granted" => "game_rooms.chat.events.level_granted",
+    "map_event_triggered" => "game_rooms.chat.events.map_event_triggered",
     "level_reached" => "game_rooms.chat.events.level_reached",
     "level_reached_rolled" => "game_rooms.chat.events.level_reached_rolled",
     "class_choices_changed" => "game_rooms.chat.events.class_choices_changed",

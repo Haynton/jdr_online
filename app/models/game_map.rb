@@ -25,6 +25,9 @@ class GameMap < ApplicationRecord
   validates :columns, :rows, numericality: { only_integer: true, in: MapTemplate::GRID_SIZES,
                                              minimum: MapTemplate::GRID_SIZES.min,
                                              maximum: MapTemplate::GRID_SIZES.max }, if: :drawn?
+  # An event its game no longer declares (a trap renamed or removed from the template) would refuse every save of the
+  # map: it goes, like the tokens of a character deleted
+  before_validation :drop_events_the_game_no_longer_declares, if: :drawn?
   validates_with MapLayoutValidator, if: :drawn?
   validate :image_is_a_picture
 
@@ -98,6 +101,17 @@ class GameMap < ApplicationRecord
   end
 
   private
+
+  def drop_events_the_game_no_longer_declares
+    events = layout.is_a?(Hash) ? layout["events"] : nil
+    return unless events.is_a?(Array) && events.all?(Hash) && game_table
+
+    declared = game_table.map_events.pluck("key")
+    kept = events.select { |event| declared.include?(event["key"]) }
+    return if kept.size == events.size
+
+    self.layout = kept.empty? ? layout.except("events") : layout.merge("events" => kept)
+  end
 
   attr_reader :was_on_the_board
 

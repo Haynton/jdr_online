@@ -9,6 +9,7 @@ import { readEdgeColor } from "map_editor/picture_color"
 import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
 import { renderTokens, drawToken } from "map_editor/token_renderer"
+import { renderEvents, drawEventMark } from "map_editor/event_renderer"
 import { drawFloorSample } from "map_editor/floor_sample"
 import { defaultPicture, fittedPicture, isFitted, rowsOverPicture, sliders } from "map_editor/picture_settings"
 import { addMapPatterns } from "map_editor/patterns"
@@ -48,10 +49,14 @@ const toolSwatches = {
   creature: (swatch) => {
     swatch.setAttribute("viewBox", "0 0 24 24")
     drawToken(swatch, 12, 12, { name: swatch.dataset.toolName, kind: "monster" })
+  },
+  event: (swatch) => {
+    swatch.setAttribute("viewBox", "0 0 24 24")
+    drawEventMark(swatch, 12, 12, 10)
   }
 }
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
-const toolsOnPicture = ["blocker", "token", "creature"]
+const toolsOnPicture = ["blocker", "token", "creature", "event"]
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
 // No tool in hand, after a right click (Anthony's request: a chair put, no more chairs): a click does nothing
@@ -78,15 +83,17 @@ export default class extends Controller {
                      "undoButton", "redoButton", "clearButton", "rotationLabel", "columnsInput", "rowsCount",
                      "saveState", "zoomButtons", "makingChoice", "drawingPanel", "picturePanel",
                      "drawingTools", "cellPixels", "pictureSlider", "gridSize", "tableTokens", "tableTokensEmpty",
-                     "tokenTemplate", "brushButton", "tokenMenu", "tokenMenuTitle", "tokenStateChoice"]
+                     "tokenTemplate", "brushButton", "tokenMenu", "tokenStateChoice"]
   static values = { layout: Object, columns: Number, rows: Number, url: String, saveFailedMessage: String,
                     figureLabels: Object, rotationLabel: String, brushLabel: String, brushHint: String, savingLabel: String, savedLabel: String,
                     shrinkQuestion: String, clearQuestion: String, pictureUrl: String,
-                    tokenCharacters: Object, creatureUrl: String, copyFailedMessage: String }
+                    tokenCharacters: Object, eventLabels: Object, creatureUrl: String, copyFailedMessage: String }
 
   connect() {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
     this.layout = new MapLayout(this.layoutValue, this.grid)
+    // An event its game no longer declares is not drawn (the server takes it away at the next save)
+    this.layout.events = this.layout.events.filter((event) => event.key in this.eventLabelsValue)
     this.placementRotation = 0
     this.brushSize = 1
     // The proportions of the grid as it was opened: a resize keeps them, without drifting from rounding to rounding
@@ -457,20 +464,33 @@ export default class extends Controller {
     }
 
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    if (this.layout.tokenAt(column, row)) this.openTokenMenu(column, row, event)
+    if (this.layout.tokenAt(column, row) || this.layout.eventAt(column, row)) this.openTokenMenu(column, row, event)
   }
 
+  // The menu of a cell: its token, then its event (a token standing on a trap shows both), each shown or hidden from
+  // the players; named for screen readers after what it holds
   openTokenMenu(column, row, event) {
-    const token = this.layout.tokenAt(column, row)
     this.tokenMenuCell = [column, row]
-    this.tokenMenuTitleTarget.textContent = this.tokenCharactersValue[token.character_id]?.name ?? ""
-    const startsHidden = this.layout.tokenStartsHidden(column, row)
+    const token = this.layout.tokenAt(column, row)
+    const mapEvent = this.layout.eventAt(column, row)
+    const titles = { token: token && (this.tokenCharactersValue[token.character_id]?.name ?? ""),
+                     event: mapEvent && (this.eventLabelsValue[mapEvent.key] ?? "") }
+    this.tokenMenuTarget.querySelectorAll("[data-menu-part]").forEach((part) => {
+      part.hidden = titles[part.dataset.menuPart] === undefined
+      part.querySelector("[data-menu-title]").textContent = titles[part.dataset.menuPart] ?? ""
+    })
+    this.tokenMenuTarget.querySelector("[data-menu-separator]").hidden = !(token && mapEvent)
+    const nameKey = token && mapEvent ? "bothLabel" : (token ? "tokenLabel" : "eventLabel")
+    this.tokenMenuTarget.setAttribute("aria-label", this.tokenMenuTarget.dataset[nameKey])
     this.tokenStateChoiceTargets.forEach((choice) => {
-      choice.setAttribute("aria-checked", String((choice.dataset.hidden === "true") === startsHidden))
+      const hidden = choice.dataset.kind === "token" ? this.layout.tokenStartsHidden(column, row)
+        : this.layout.eventHidden(column, row)
+      choice.setAttribute("aria-checked", String((choice.dataset.hidden === "true") === hidden))
     })
     this.placeTokenMenuAt(event)
     this.tokenMenuTarget.hidden = false
-    this.tokenStateChoiceTargets.find((choice) => choice.ariaChecked === "true")?.focus({ focusVisible: false })
+    this.tokenStateChoiceTargets.find((choice) => choice.ariaChecked === "true" && !choice.closest("[hidden]"))
+      ?.focus({ focusVisible: false })
   }
 
   placeTokenMenuAt(event) {
@@ -484,7 +504,10 @@ export default class extends Controller {
   chooseTokenState(event) {
     const [column, row] = this.tokenMenuCell
     const before = this.layout.snapshot()
-    if (this.layout.startTokenHidden(column, row, event.currentTarget.dataset.hidden === "true")) {
+    const hidden = event.currentTarget.dataset.hidden === "true"
+    const changed = event.currentTarget.dataset.kind === "event" ? this.layout.hideEvent(column, row, hidden)
+      : this.layout.startTokenHidden(column, row, hidden)
+    if (changed) {
       this.render()
       this.keepChange(before)
     }
@@ -736,6 +759,7 @@ export default class extends Controller {
                                                                           edges: this.layout.edges }))
     }
     renderBlockedCells(this.drawingTarget, this.layout.blocked)
+    renderEvents(this.drawingTarget, this.layout.events)
     renderTokens(this.drawingTarget, this.layout.tokens, this.tokenCharactersValue)
     this.showMaking()
     this.showFigures()
@@ -771,6 +795,7 @@ export default class extends Controller {
     const side = this.grid.nearestSide(point)
     const before = this.layout.snapshot()
     const isDeleted = this.layout.removeTokenAt(side.column, side.row) ||
+      this.layout.removeEventAt(side.column, side.row) ||
       this.layout.removeObjectAt(side.column, side.row) ||
       (side.distance < deletingReach && this.layout.removeEdge(side))
     if (!isDeleted) return
@@ -812,6 +837,7 @@ export default class extends Controller {
     if (this.tool.kind === "blocker") return this.paintBlocked(side)
     if (this.paintsWithBrush()) return this.eraseWithBrush(side)
     if (this.tool.kind === "token") return this.putToken(side)
+    if (this.tool.kind === "event") return this.putEvent(side)
     if (this.tool.kind === "creature") return this.putCreature(side, isFirstCell)
     if (this.tool.kind === "eraser") return this.layout.erase(side)
     if (this.tool.kind === "remover") return this.layout.removeObjectAt(side.column, side.row)
@@ -846,6 +872,13 @@ export default class extends Controller {
     if (this.tokenCharactersValue[characterId]?.kind === "pc") return this.layout.placePlayerToken(characterId, column, row)
 
     return this.layout.placeToken(characterId, column, row)
+  }
+
+  // An event of the template (a trap), one a cell, under a token or not: like the tokens, a stroke that starts on an
+  // event takes events away, otherwise it puts one on each cell, hidden from the players at first
+  putEvent({ column, row }) {
+    this.stroke.removing ??= Boolean(this.layout.eventAt(column, row))
+    return this.stroke.removing ? this.layout.removeEventAt(column, row) : this.layout.placeEvent(this.tool.key, column, row)
   }
 
   // A creature of the bestiary: copied into the table by the server on the first cell of the stroke, then its token is
@@ -932,6 +965,9 @@ export default class extends Controller {
     if (this.paintsWithBrush()) return this.markCells(this.brushCells(side), takingAwayTools.includes(this.tool.kind) ? refusedMark : allowedMark)
     if (this.tool.kind === "object" || this.tool.kind === "remover") return this.markObject(side)
     if (this.tool.kind === "token" || this.tool.kind === "creature") return this.markToken(side)
+    if (this.tool.kind === "event") {
+      return this.markCells([[side.column, side.row]], this.layout.eventAt(side.column, side.row) ? refusedMark : allowedMark)
+    }
     this.markCells([[side.column, side.row]], allowedMark)
   }
 

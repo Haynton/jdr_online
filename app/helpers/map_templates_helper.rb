@@ -11,7 +11,7 @@ module MapTemplatesHelper
   # A choice of the switch « Dessiner | Image » of the bar (map_templates/_making_choices): half of the switch each, the
   # chosen one in the tonal gold of a chosen card (only primary-soft-ink on primary-soft: 6.05 and 8.24)
   MAKING_CHOICE_CLASSES = %w[
-    flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 text-[13px] whitespace-nowrap text-muted
+    flex h-7.5 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 text-[13px] whitespace-nowrap text-muted
     transition-colors hover:bg-surface-raised hover:text-ink has-checked:bg-primary-soft
     has-checked:text-primary-soft-ink has-checked:ring-1 has-checked:ring-brass has-checked:ring-inset
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
@@ -57,13 +57,14 @@ module MapTemplatesHelper
   # The name in the bar, typed like the name of a table on its cover (decision of 29 November: the dotted line was not
   # pretty): the title itself, a light background when pointed at, the field background while typed in, red refused
   MAP_NAME_FIELD_CLASSES = %w[
-    h-10 min-w-0 rounded-lg bg-transparent px-2 text-lg font-extrabold text-ink transition-colors
+    h-9 min-w-0 rounded-lg bg-transparent px-2 text-lg font-extrabold text-ink transition-colors
     hover:bg-surface-raised focus:bg-field focus:outline-none aria-invalid:bg-error-bg aria-invalid:ring-1
     aria-invalid:ring-error-ink
   ].join(" ").freeze
-  # A line of the tab Jetons (map_templates/_token_tools): the token, the name, the role, pressed like a tool
+  # A line of the tab « Mise en scène » (map_templates/_token_tools): the token, the name, the role, pressed like a
+  # tool; 60 px high, every line the same (Anthony's request: a long rule under a trap made its line taller)
   MAP_TOKEN_TOOL_CLASSES = %w[
-    flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.5 text-ink
+    flex h-15 w-full items-center gap-2.5 overflow-hidden rounded-[10px] border border-line bg-surface px-2 text-ink
     transition-colors hover:bg-surface-raised aria-pressed:border-brass aria-pressed:bg-primary-soft
     aria-pressed:text-primary-soft-ink aria-pressed:ring-1 aria-pressed:ring-brass aria-pressed:ring-inset
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring

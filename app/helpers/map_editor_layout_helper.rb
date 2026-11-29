@@ -11,8 +11,8 @@ module MapEditorLayoutHelper
   # hold in it
   TOOLBAR_CLASSES = [
     ISLAND_CLASSES, "group/bar absolute z-30 flex gap-0.5 p-1.5 no-scrollbar",
-    "right-3 bottom-[calc(45dvh+1.5rem)] left-3 overflow-x-auto max-md:group-has-[[data-collapsed]]/editor:bottom-18",
-    "md:top-1/2 md:right-auto md:bottom-auto md:w-15 md:max-h-[calc(100dvh-11rem)] md:-translate-y-1/2 md:flex-col",
+    "right-3 bottom-[calc(45dvh+1.5rem)] left-3 overflow-x-auto max-md:group-has-[[data-collapsed]]/editor:bottom-20",
+    "md:top-1/2 md:right-auto md:bottom-auto md:w-15 md:max-h-[calc(100dvh-17rem)] md:-translate-y-1/2 md:flex-col",
     GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES
   ].join(" ").freeze
   # A line between two groups of tools: across the bar, upright in the row of a phone
@@ -31,12 +31,13 @@ module MapEditorLayoutHelper
     "md:top-3 md:left-auto md:max-h-none md:w-80 data-collapsed:max-h-none data-collapsed:md:bottom-auto"
   ].join(" ").freeze
   # A tab of the panel (decision of 29 November: plain words did not read as tabs): its icon and its name, half the
-  # width of the head each, a line of brass under the open one, like the tabs of the creation of a character
+  # width of the head each, 56 px high (the folded panel 58 with its border, Anthony's request), a line of brass under
+  # the open one, like the tabs of the creation of a character; no line while the panel is folded (nothing is open)
   PANEL_TAB_CLASSES = %w[
-    -mb-px flex h-12 min-w-0 flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-2 text-[13px]
+    -mb-px flex h-14 min-w-0 flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-2 text-[13px]
     font-medium text-muted transition-colors hover:bg-surface-raised hover:text-ink aria-selected:border-brass
     aria-selected:font-semibold aria-selected:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2
-    focus-visible:outline-focus-ring
+    focus-visible:outline-focus-ring group-data-collapsed/panel:aria-selected:border-transparent
   ].join(" ").freeze
   # The icons of the tabs, written in full: a search for a partial finds them
   PANEL_TAB_ICON_PARTIALS = {

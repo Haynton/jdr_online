@@ -8,7 +8,7 @@ class SheetTemplateValidator < ActiveModel::Validator
   CHECKS = [
     SheetTemplates::FieldsCheck, SheetTemplates::ShownWithCheck, SheetTemplates::EffectsCheck, SheetTemplates::StepsCheck,
     SheetTemplates::SpellGroupsCheck, SheetTemplates::SpellSlotsCheck, SheetTemplates::RuleMethodsCheck,
-    SheetTemplates::ConditionsCheck, SheetTemplates::DiceRollsCheck, SheetTemplates::WeaponAttacksCheck,
+    SheetTemplates::ConditionsCheck, SheetTemplates::MapEventsCheck, SheetTemplates::DiceRollsCheck, SheetTemplates::WeaponAttacksCheck,
     SheetTemplates::DeathSavesCheck, SheetTemplates::FightingStylesCheck, SheetTemplates::ClassChoicesCheck,
     SheetTemplates::FeatsCheck, SheetTemplates::AttunementCheck, SheetTemplates::EncountersCheck,
     SheetTemplates::RuleSheetsCheck, SheetTemplates::PriceListsCheck, SheetTemplates::GridCheck,

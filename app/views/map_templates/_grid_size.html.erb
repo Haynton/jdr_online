@@ -3,9 +3,9 @@
     wants, then the rows, which follow (map_editor_controller.js#resizeGrid). Rendered hidden and shown by the editor:
     it does nothing without JavaScript %>
 <div hidden role="group" aria-labelledby="map-grid-size-title" data-map-editor-target="gridSize"
-     class="flex shrink-0 items-center gap-2">
-  <p id="map-grid-size-title" class="max-sm:sr-only text-[11px] font-semibold tracking-wider text-brass uppercase"><%= t(".title") %></p>
-  <div class="<%= MapTemplatesHelper::MAP_GRID_SIZE_CLASSES %>">
+     class="flex shrink-0 items-center gap-2 @max-[34rem]/bar:flex-1">
+  <p id="map-grid-size-title" class="max-xl:sr-only text-[11px] font-semibold tracking-wider text-brass uppercase"><%= t(".title") %></p>
+  <div class="<%= MapTemplatesHelper::MAP_GRID_SIZE_CLASSES %> @max-[34rem]/bar:flex-1 @max-[34rem]/bar:justify-between">
     <button type="button" class="<%= MapTemplatesHelper::MAP_SIZE_BUTTON_CLASSES %>" data-action="map-editor#removeColumn"
             aria-label="<%= t("map_templates.editor.fewer_columns") %>" title="<%= t("map_templates.editor.fewer_columns") %>">
       <%= render "shared/icons/minus", css_class: "size-3.5" %>

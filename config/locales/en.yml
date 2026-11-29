@@ -244,6 +244,11 @@ en:
               tokens_overlap: "holds two tokens on the same cell"
               player_character_twice: "holds two tokens of the same player character"
               token_on_blocked_cell: "holds a token on a blocked zone"
+              events_without_table: "holds events, though it belongs to no table"
+              invalid_event: "holds an event in an unexpected form"
+              unknown_event: "holds an event the game template of the table does not declare: %{event}"
+              event_outside_grid: "holds an event outside the grid"
+              events_overlap: "holds two events on the same cell"
         game_map:
           attributes:
             columns: *map_grid_size_errors
@@ -346,6 +351,7 @@ en:
           unknown_rule_method_parameter: "The method “%{method}”: the setting “%{parameter}” is unknown"
           duplicate_spell_group: "The group of spells “%{group}” is declared twice"
           duplicate_condition: "The condition “%{key}” is declared twice"
+          duplicate_map_event: "The map event “%{key}” is declared twice"
           duplicate_price_list: "Two price lists have the same key: %{key}"
           invalid_price_list_key: "The price list “%{key}”: its key must be lowercase letters, digits and underscores, a letter first"
           invalid_price_list_label: "The price list “%{key}”: it needs a label of %{count} characters at most, on one line"
@@ -371,6 +377,11 @@ en:
           invalid_condition_key: "The condition “%{key}”: the key must start with a lower case letter, then hold only lower case letters without accents, digits and _"
           invalid_condition_label: "The condition “%{key}”: the label must be filled in, on one line, in %{count} characters at most"
           invalid_condition_levels: "The condition “%{condition}”: the number of levels must be a whole number from %{min} to %{max}"
+          invalid_map_events: "The map events: they must be a list of events, each with its key and its label"
+          invalid_map_event_description: "The map event “%{event}”: the description must be a text of %{count} characters at most"
+          invalid_map_event_key: "The map event “%{key}”: the key must start with a lower case letter, then hold only lower case letters without accents, digits and _"
+          invalid_map_event_label: "The map event “%{key}”: the label must be filled in, on one line, in %{count} characters at most"
+          unknown_map_event_parameter: "The map event “%{event}”: the setting “%{parameter}” is unknown"
           unknown_condition_parameter: "The condition “%{condition}”: the setting “%{parameter}” is unknown"
           invalid_dice_rolls: "The dice: the setting must declare its modes and its initiative"
           unknown_dice_rolls_parameter: "The dice: the setting “%{parameter}” is unknown"
@@ -1078,22 +1089,26 @@ en:
       rename: "Rename the map"
     size: "%{columns} × %{rows} cells"
     token_menu:
+      event_label: "Trap"
+      event_hidden: "Hidden from the players"
+      event_shown: "Shown to the players"
+      both_label: "Token and trap"
       label: "Token"
       starts_hidden: "Hidden from the players at first"
       starts_shown: "Shown to the players at first"
     token_tools:
       bestiary_hint: "A creature is copied into your table when you put its first token."
       bestiary_title: "Bestiary"
-      coming_soon: "Soon"
       empty: "None yet."
       enemies_title: "Enemies"
+      events_hint: "Put a trap on a cell: you alone are told when the token of a player walks onto it. Hidden from the players at first; a click on it, with no tool in hand, shows or hides it."
       events_title: "Events and traps"
-      no_match: "No character or creature matches this search."
+      no_match: "No character, creature or trap matches this search."
       npcs_title: "Non-player characters"
       player_detail: "Played by %{username}"
       players_hint: "One token for each character: put elsewhere, it moves there. Shown to the players at first."
       players_title: "Player characters"
-      search: "Search a character or a creature"
+      search: "Search a character, a creature, a trap"
     update:
       renamed: "Map renamed."
   sheet_templates:
@@ -1491,6 +1506,7 @@ en:
     chat:
       events:
         level_granted: "The GM gives level %{level} to %{character}."
+        map_event_triggered: "%{character} walks onto “%{event}”. %{rule}"
         experience_given:
           one: "The GM gives 1 experience point to %{character}."
           other: "The GM gives %{count_text} experience points to %{character}."

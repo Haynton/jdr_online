@@ -11,6 +11,7 @@
 <% game_table = map_template.game_table %>
 <% groups = map_token_groups(game_table) %>
 <% player_characters, npcs, enemies, creatures = groups.players, groups.npcs, groups.enemies, groups.creatures %>
+<% events = groups.events %>
 <div data-controller="catalog-search">
   <div hidden class="sticky top-0 z-10 bg-surface px-3 pt-3 pb-2" data-catalog-search-target="tools">
     <label for="<%= prefix %>-token-search" class="sr-only"><%= t("#{scope}.search") %></label>
@@ -64,13 +65,20 @@
       <% end %>
     <% end %>
 
-    <%# The events and traps of the template, set off by a token: their own branch (decision of 29 November) %>
-    <details class="border-b border-line last-of-type:border-b-0">
-      <summary class="flex cursor-default list-none items-center justify-between py-2.5 text-[11px] font-bold tracking-widest text-muted uppercase [&::-webkit-details-marker]:hidden">
-        <%= t("#{scope}.events_title") %>
-        <span class="<%= badge_classes(:pending) %>"><%= t("#{scope}.coming_soon") %></span>
-      </summary>
-    </details>
+    <%# The events of the game of the table (its traps), put on a cell like a token, hidden from the players at first;
+        the game master is told when the token of a player walks on one (MapEvents::Trigger). None for a game that
+        declares none %>
+    <% if events.any? %>
+      <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.events_title"), group: "map-scene" } do %>
+        <p class="mb-2 text-xs text-muted"><%= t("#{scope}.events_hint") %></p>
+        <ul class="flex flex-col gap-1.5">
+          <% events.each do |event| %>
+            <%= render "map_templates/token_tool", kind: "event", key: event["key"], name: event["label"],
+                                                    detail: event["description"].to_s %>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
     <p hidden class="py-3 text-xs text-muted" data-catalog-search-target="noMatch"><%= t("#{scope}.no_match") %></p>
   </div>
 
