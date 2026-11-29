@@ -1,0 +1,5 @@
+<%# The tools that build the map in the map editor of the room (the tab « Construire » of the map editor), loaded in a
+    lazy frame when the editor opens (GameTables::BoardMaps::EditorsController) %>
+<%= turbo_frame_tag "room-map-editor-build" do %>
+  <%= render "map_templates/build_tools", controller: "room-map-tools" %>
+<% end %>

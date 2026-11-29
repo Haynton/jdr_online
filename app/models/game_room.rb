@@ -8,7 +8,7 @@ class GameRoom
   # the dice (decision); the budget of an encounter and the prices of what is paid without being carried (the inn, a
   # hireling) only when the template declares them (TemplateCopy#encounters, #rule_sheets, #price_lists)
   GAME_MASTER_TOOL_GROUPS = {
-    "map" => %w[maps map_tools], "library" => %w[npcs items encounter rules prices], "dice" => %w[dice]
+    "map" => %w[maps map_editor], "library" => %w[npcs items encounter rules prices], "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
   # their character in a fight, their skills, their inventory, their spells, their features, the rest of their sheet
@@ -16,7 +16,10 @@ class GameRoom
   PLAYER_TOOL_GROUPS = {
     "sheet" => %w[character skills inventory spells features details], "library" => %w[rules], "dice" => %w[dice]
   }.freeze
-  COMING_SOON_PANELS = %w[map_tools].freeze
+  COMING_SOON_PANELS = %w[].freeze
+  # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
+  # the bar of tools and the tools that build the map of the map editor, over the board)
+  MODE_TOOLS = %w[map_editor].freeze
 
   # The parts of the room that are still simulated in the page of the game master (nothing saved, nothing shared: the
   # board and its placing, the turn by turn, the quick sheet that changes hit points and conditions), shown in
@@ -48,7 +51,11 @@ class GameRoom
   end
 
   def panels
-    tool_groups.values.flatten
+    tool_groups.values.flatten - MODE_TOOLS
+  end
+
+  def opens_a_mode?(tool)
+    MODE_TOOLS.include?(tool)
   end
 
   def coming_soon?(panel)

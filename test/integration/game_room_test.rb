@@ -7,7 +7,7 @@ require "turbo/broadcastable/test_helper"
 class GameRoomTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
 
-  GAME_MASTER_TOOLS = ["Cartes", "Outils de carte (bientôt)", "PNJ et ennemis", "Objets", "Dés"].freeze
+  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "PNJ et ennemis", "Objets", "Dés"].freeze
   # The fields of the game the template declares, as the heroic fantasy: hit points, temporary ones, inspiration
   VITAL_FIELDS = [
     { "key" => "hp", "label" => "Points de vie", "type" => "resource", "receives_damage" => true,
@@ -690,6 +690,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   end
 
   def tool_names
-    css_select("nav[aria-label='Outils de la partie'] a[data-panel-id]").pluck("aria-label")
+    css_select("nav[aria-label='Outils de la partie'] a[data-panel-id], nav[aria-label='Outils de la partie'] button")
+      .pluck("aria-label")
   end
 end

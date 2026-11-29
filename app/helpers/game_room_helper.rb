@@ -5,7 +5,7 @@
 module GameRoomHelper
   PANEL_ICONS = {
     "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/skull", "maps" => "shared/icons/map",
-    "map_tools" => "shared/icons/cloud_fog", "dice" => "shared/icons/dices",
+    "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/dices",
     "items" => "shared/icons/backpack", "inventory" => "shared/icons/backpack",
     "spells" => "shared/icons/wand_sparkles", "skills" => "shared/icons/list_checks",
     "features" => "shared/icons/sparkles", "details" => "shared/icons/scroll_text",

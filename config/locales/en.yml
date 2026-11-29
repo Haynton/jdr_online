@@ -1692,11 +1692,18 @@ en:
         no_match: "No item matches this search."
         search: "Search an item"
         title: "Items"
-      map_tools:
-        coming_soon:
-          game_master: "Select, measure, remove objects from the map, lay fog of war and blocked zones, during the game."
-          player: "Select, measure, remove objects from the map, lay fog of war and blocked zones, during the game."
-        title: "Map tools"
+      map_editor:
+        cancel: "Cancel"
+        cancel_button: "Drop the changes"
+        cancel_question: "Drop the changes to the map? The players have not seen them."
+        changes_pending: "Changes not shown to the players yet"
+        event_failed: "The trap could not be changed. Try again."
+        finish: "Finish"
+        hint: "The players will see your changes when you finish."
+        label: "Map editor"
+        no_board: "Put a drawn map on the board first, from the Maps panel."
+        save_failed: "The map could not be saved. Try again."
+        title: "Map editor"
       maps:
         empty: "This table has no map yet."
         manage: "Add a map"

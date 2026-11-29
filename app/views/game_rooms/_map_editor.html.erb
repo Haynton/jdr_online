@@ -1,0 +1,91 @@
+<%# The map editor of the room, for the game master (decision of 29 November: the tools of the map editor in the game),
+    rendered hidden and opened by « Éditeur de carte » of the bar (room_map_tools_controller.js). Opened, the bar of
+    tools of the room, the strip of the fighters and the chat give way (data-editing-map on the room), and come:
+    - on the left, the bar of tools of the map editor (MapEditorLayoutHelper): Undo and Redo, Turn, Take object away,
+      the eraser, the blocked zones, the size of the brush; not the size of the grid, nor Clear all (decision: in the
+      middle of a game they would move or wipe the map under the tokens). On a map played on a picture, the blocked
+      zones alone;
+    - on the right, the tools that build (floors, walls and doors, objects), loaded only now (a lazy frame);
+    - at the bottom, what is going on and « Annuler » or « Terminer »: the players see the changes all at once, at
+      « Terminer » (decision of 29 November) %>
+<% scope = "game_rooms.panels.map_editor" %>
+<% editor_scope = "map_templates.editor" %>
+<div hidden class="group/map-editor" data-room-map-tools-target="editor">
+  <nav class="<%= MapEditorLayoutHelper::TOOLBAR_CLASSES %>" role="toolbar" aria-orientation="vertical"
+       aria-label="<%= t("#{editor_scope}.tools_label") %>">
+    <% [["undo", "undoButton", "shared/icons/undo_2"], ["redo", "redoButton", "shared/icons/redo_2"]].each do |action, target, icon| %>
+      <button type="button" disabled class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" aria-label="<%= t("#{editor_scope}.#{action}") %>"
+              title="<%= t("#{editor_scope}.#{action}_keys") %>" data-room-map-tools-target="<%= target %>" data-action="room-map-tools#<%= action %>">
+        <%= render icon, css_class: "size-5 shrink-0" %>
+        <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t("#{editor_scope}.#{action}") %></span>
+      </button>
+    <% end %>
+    <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <div class="contents group-data-picture/map-editor:hidden">
+      <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-action="room-map-tools#rotatePlacement"
+              aria-label="<%= t("#{editor_scope}.rotate_short") %>" title="<%= t("#{editor_scope}.rotate", degrees: 0) %>"
+              data-room-map-tools-target="rotationLabel" data-rotation-label="<%= t("#{editor_scope}.rotate", degrees: "__degrees__") %>">
+        <%= render "shared/icons/rotate_cw", css_class: "size-5 shrink-0" %>
+        <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t("#{editor_scope}.rotate_short") %></span>
+      </button>
+      <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+      <%= render "map_templates/tool", kind: "remover", key: "remover", label: t("#{editor_scope}.remove_object"), in_column: true,
+                                       controller: "room-map-tools", icon: render("shared/icons/package_x", css_class: "size-5 shrink-0") %>
+      <%= render "map_templates/tool", kind: "eraser", key: "eraser", label: t("#{editor_scope}.eraser"), in_column: true,
+                                       controller: "room-map-tools", icon: render("shared/icons/eraser", css_class: "size-5 shrink-0") %>
+    </div>
+    <%= render "map_templates/tool", kind: "blocker", key: "blocker", label: t("#{editor_scope}.blocked_zones"), in_column: true,
+                                     controller: "room-map-tools", icon: render("shared/icons/ban", css_class: "size-5 shrink-0") %>
+    <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-room-map-tools-target="brushButton"
+            data-brush-sizes="<%= map_brush_sizes.to_json %>" data-action="room-map-tools#nextBrushSize"
+            data-brush-label="<%= t("#{editor_scope}.brush", size: "__size__") %>" data-brush-hint="<%= t("#{editor_scope}.brush_hint", size: "__size__") %>"
+            aria-label="<%= t("#{editor_scope}.brush", size: 1) %>" title="<%= t("#{editor_scope}.brush_hint", size: 1) %>">
+      <span class="<%= MapEditorLayoutHelper::BRUSH_SIZE_MARK_CLASSES %>" aria-hidden="true" data-brush-mark>1</span>
+      <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true" data-brush-label><%= t("#{editor_scope}.brush", size: 1) %></span>
+    </button>
+  </nav>
+
+  <%# The tools that build, on the right under the islands at the top; not on a map played on a picture %>
+  <aside class="<%= RoomMapToolsHelper::BUILD_PANEL_CLASSES %> group-data-picture/map-editor:hidden" aria-label="<%= t("#{editor_scope}.panel_label") %>">
+    <%= turbo_frame_tag "room-map-editor-build", src: game_table_board_map_editor_path(game_table), loading: :lazy,
+                                                 class: "block min-h-0 flex-1 overflow-y-auto" %>
+  </aside>
+
+  <%# At the bottom, in the middle: the editor, the changes waiting to be shown, Cancel and Finish %>
+  <div class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-4 left-1/2 z-30 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-x-4 gap-y-2 py-2.5 pr-2.5 pl-4 md:flex-nowrap"
+       role="group" aria-labelledby="room-map-editor-title">
+    <div class="min-w-0">
+      <p id="room-map-editor-title" class="text-sm font-semibold text-ink"><%= t("#{scope}.label") %></p>
+      <p class="text-xs text-muted" data-room-map-tools-target="state"
+         data-pending="<%= t("#{scope}.changes_pending") %>" data-hint="<%= t("#{scope}.hint") %>"><%= t("#{scope}.hint") %></p>
+    </div>
+    <div class="flex shrink-0 gap-2">
+      <button type="button" class="<%= button_classes(:secondary, size: :compact) %>" data-action="room-map-tools#cancel"
+              data-confirm-question="<%= t("#{scope}.cancel_question") %>" data-confirm-button="<%= t("#{scope}.cancel_button") %>"
+              data-confirm-variant="danger"><%= t("#{scope}.cancel") %></button>
+      <button type="button" class="<%= button_classes(:primary, size: :compact) %>" data-room-map-tools-target="finishButton"
+              data-action="room-map-tools#finish"><%= t("#{scope}.finish") %></button>
+    </div>
+  </div>
+</div>
+
+<%# The menu of a trap of the board (a click on its cell, outside the editor): shown or hidden from the players, the
+    same menu as in the map editor (map_templates/_token_menu) %>
+<div hidden role="menu" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute z-40 flex w-56 flex-col p-1.5"
+     data-room-map-tools-target="eventMenu">
+  <p class="truncate px-2.5 pt-1 pb-1.5 text-xs font-semibold text-muted" data-room-map-tools-target="eventMenuTitle"></p>
+  <% [["event_hidden", true], ["event_shown", false]].each do |label, hidden| %>
+    <button type="button" role="menuitemradio" aria-checked="false"
+            class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> flex items-center justify-between gap-2 text-ink aria-checked:font-semibold"
+            data-room-map-tools-target="eventChoice" data-hidden="<%= hidden %>" data-action="room-map-tools#chooseEventState">
+      <%= t("map_templates.token_menu.#{label}") %>
+      <%= render "shared/icons/check", css_class: "size-4 text-brass invisible in-aria-checked:visible" %>
+    </button>
+  <% end %>
+</div>
+
+<% { "saveFailed" => "save_failed", "eventFailed" => "event_failed", "noBoard" => "no_board" }.each do |target, key| %>
+  <template data-room-map-tools-target="<%= target %>Message" data-stack-classes="<%= toast_stack_classes %>">
+    <%= render "shared/toast", variant: :error, message: t("#{scope}.#{key}") %>
+  </template>
+<% end %>
