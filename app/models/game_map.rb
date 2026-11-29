@@ -13,6 +13,7 @@ class GameMap < ApplicationRecord
   IMAGE_MAX_SIZE = 10.megabytes
 
   include PlayedOnPicture
+  include ChangedInPlay
 
   belongs_to :game_table
   belongs_to :map_template, optional: true

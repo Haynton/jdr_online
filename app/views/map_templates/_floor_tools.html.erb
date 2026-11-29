@@ -6,14 +6,14 @@
 <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.floors_title"), group: "map-build", open: true } do %>
   <ul class="grid grid-cols-4 gap-1.5">
     <% map_floor_tools.each do |key, label| %>
-      <%= render "map_templates/searched_tool", kind: "floor", key: key, label: label %>
+      <%= render "map_templates/searched_tool", controller: local_assigns.fetch(:controller, "map-editor"), kind: "floor", key: key, label: label %>
     <% end %>
   </ul>
 <% end %>
 <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.edges_title"), group: "map-build" } do %>
   <ul class="grid grid-cols-4 gap-1.5">
     <% map_edge_tools.each do |key, label| %>
-      <%= render "map_templates/searched_tool", kind: "edge", key: key, label: label %>
+      <%= render "map_templates/searched_tool", controller: local_assigns.fetch(:controller, "map-editor"), kind: "edge", key: key, label: label %>
     <% end %>
   </ul>
 <% end %>

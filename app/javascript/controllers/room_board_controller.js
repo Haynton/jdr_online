@@ -152,9 +152,11 @@ export default class extends Controller {
     if (this.hasMapTarget) this.mapTarget.querySelector("[data-hand-token]")?.remove()
   }
 
+  // Read on the grid of the map, not on the part shown (zoomed out, it shows more than the map)
   cellInMap(column, row) {
-    const { width, height } = this.mapTarget.viewBox.baseVal
-    return column >= 0 && row >= 0 && column < width / CELL_SIZE && row < height / CELL_SIZE
+    const columns = Number(this.mapTarget.dataset.mapPreviewColumnsValue)
+    const rows = Number(this.mapTarget.dataset.mapPreviewRowsValue)
+    return column >= 0 && row >= 0 && column < columns && row < rows
   }
 
   pressCreaturePlacer(pressedButton) {
@@ -181,11 +183,11 @@ export default class extends Controller {
   }
 
   clickBoard(event) {
-    if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
+    if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
     if (this.creature) return this.placeCreature(event)
 
     // A plain click on the map closes the open panels (decision of 29 November); never with a creature in hand, nor
-    // after a drag or while moving the map (returned above). A tool of the map, once there is one, will be skipped too
+    // after a drag, while moving the map or with a tool of the map in hand (room_map_tools_controller.js, returned above)
     this.dispatch("plain-click")
     const token = this.tokenUnder(event)
     token ? this.openTokenMenu(token) : this.closeTokenMenu()
@@ -205,7 +207,7 @@ export default class extends Controller {
 
   pressToken(event) {
     if (this.tokenDrag) return this.cancelTokenDrag()
-    if (event.button !== 0 || this.creature || this.mapTarget.closest("[data-moving-map]")) return
+    if (event.button !== 0 || this.creature || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
 
     const token = this.tokenData(this.tokenUnder(event)?.dataset.boardTokenId)
     if (!token || !this.mayMove(token)) return
@@ -361,8 +363,9 @@ export default class extends Controller {
     if (!event.shiftKey || this.creature.kind === "pc") this.dropCreature()
   }
 
+  // Read on the map, which follows the blocked zones painted during the game (room_map_tools_controller.js)
   cellBlocked(column, row) {
-    const blockedCells = JSON.parse(this.tokensTarget.dataset.blockedCells ?? "[]")
+    const blockedCells = JSON.parse(this.mapTarget.dataset.blockedCells ?? "[]")
     return blockedCells.some(([blockedColumn, blockedRow]) => blockedColumn === column && blockedRow === row)
   }
 

@@ -29,8 +29,8 @@ class BoardZoomTest < ActionDispatch::IntegrationTest
       assert_select "[data-controller=board-zoom][data-board-zoom-columns-value='10']" \
                     "[data-board-zoom-rows-value='10']" do
         assert_select "svg[data-board-zoom-target=map][data-action*='wheel->board-zoom#zoomOrMoveWithWheel']"
-        assert_select "[role=group][aria-label='Zoom de la carte'][hidden] button", count: 4
       end
+      assert_select "#game-room-toolbar [role=group][aria-label='Vue'] button", count: 3
     end
   end
 

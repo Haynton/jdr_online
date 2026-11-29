@@ -1,0 +1,15 @@
+<%# How the map of the board is made, in the bar of the map editor of the room (Anthony's request: like the switch of
+    the map editor, map_templates/_making_choices): drawn, or played on a picture. Real radio buttons without a form:
+    the editor changes the way of the drawing being edited (room_map_editor_controller.js#chooseMaking), undone like a
+    stroke, saved at « Terminer ». Their state is set by the editor when it opens %>
+<% scope = "map_templates.making_choices" %>
+<fieldset class="flex shrink-0 gap-0.5 rounded-lg border border-line p-0.5">
+  <legend class="sr-only"><%= t("#{scope}.label") %></legend>
+  <% [["draw", t("#{scope}.draw"), "shared/icons/pencil"], ["picture", t("#{scope}.picture"), "shared/icons/image"]].each do |mode, label, icon| %>
+    <label class="<%= MapTemplatesHelper::MAKING_CHOICE_CLASSES %> cursor-pointer font-medium" title="<%= label %>">
+      <input type="radio" name="room-map-making" value="<%= mode %>" class="sr-only"
+             data-room-map-editor-target="makingChoice" data-action="change->room-map-editor#chooseMaking">
+      <%= render icon, css_class: "size-4" %><span class="max-xl:sr-only"><%= label %></span>
+    </label>
+  <% end %>
+</fieldset>

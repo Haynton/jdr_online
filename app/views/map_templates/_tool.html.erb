@@ -1,9 +1,11 @@
 <%# A tool of the map editor, pressed while it is the tool in use. In the panel (map_templates/_floor_tools), a tile
     like those of the prototype: its swatch drawn by its JavaScript twin (map_floors, map_edges), its name under it.
     in_column: a button of the bar of tools on the left (the eraser), its icon (rendered already), its name beside it
-    once the bar unfolds (MapEditorLayoutHelper). size: the size of an object of more than one cell %>
+    once the bar unfolds (MapEditorLayoutHelper). size: the size of an object of more than one cell. controller: the
+    Stimulus controller that holds the tools (the map editor, or the map editor of the game room) %>
 <% in_column = local_assigns[:in_column] %>
-<button type="button" aria-pressed="false" data-map-editor-target="tool" data-action="map-editor#chooseTool"
+<% controller = local_assigns.fetch(:controller, "map-editor") %>
+<button type="button" aria-pressed="false" data-<%= controller %>-target="tool" data-action="<%= controller %>#chooseTool"
         <%= tag.attributes(aria: { label: (label if in_column) }) %>
         data-tool-kind="<%= kind %>" data-tool-key="<%= key %>"
         class="<%= in_column ? MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES : MapTemplatesHelper::MAP_TOOL_CLASSES %> relative">
@@ -17,7 +19,7 @@
     <%= icon %>
   <% elsif !in_column %>
     <svg viewBox="0 0 32 32" class="mx-auto mb-1 block size-11 overflow-hidden rounded-lg" aria-hidden="true"
-         data-map-editor-target="swatch" data-tool-kind="<%= kind %>" data-tool-key="<%= key %>"></svg>
+         data-<%= controller %>-target="swatch" data-tool-kind="<%= kind %>" data-tool-key="<%= key %>"></svg>
   <% end %>
   <span class="<%= in_column ? MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES : "block truncate" %>" <%= "aria-hidden=true" if in_column %>><%= label %></span>
 </button>

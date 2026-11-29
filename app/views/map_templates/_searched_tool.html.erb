@@ -1,5 +1,6 @@
 <%# A tool of the tab « Construire » in its grid, found by the search of the tab by its name, without accents
     (catalog_search_controller.js) %>
 <li data-catalog-search-target="entry" data-search-name="<%= I18n.transliterate(label).downcase %>">
-  <%= render "map_templates/tool", kind: kind, key: key, label: label, size: local_assigns[:size] %>
+  <%= render "map_templates/tool", kind: kind, key: key, label: label, size: local_assigns[:size],
+                                   controller: local_assigns.fetch(:controller, "map-editor") %>
 </li>

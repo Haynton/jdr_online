@@ -9,7 +9,7 @@ const mainButton = 0
 const middleButton = 1
 
 export default class extends Controller {
-  static targets = ["map", "zoomButtons", "handButton"]
+  static targets = ["map"]
   static values = { columns: Number, rows: Number }
 
   connect() {
@@ -20,11 +20,26 @@ export default class extends Controller {
     this.fitToBoard()
     this.resizeObserver = new ResizeObserver(() => this.fitToBoard())
     this.resizeObserver.observe(this.mapTarget)
-    this.zoomButtonsTarget.hidden = false
   }
 
   disconnect() {
     this.resizeObserver.disconnect()
+  }
+
+  // A grid of another size (the map editor of the game room): the whole map shown again
+  columnsValueChanged() {
+    this.useGridSize()
+  }
+
+  rowsValueChanged() {
+    this.useGridSize()
+  }
+
+  useGridSize() {
+    if (!this.navigation) return
+
+    this.navigation.view = new BoardView(new SquareGrid(this.columnsValue, this.rowsValue))
+    this.fitToBoard()
   }
 
   fitToBoard() {
@@ -126,6 +141,7 @@ export default class extends Controller {
 
   showMovingState() {
     this.element.toggleAttribute("data-moving-map", Boolean(this.isHandOn || this.isSpaceHeld))
-    this.handButtonTarget.setAttribute("aria-pressed", String(Boolean(this.isHandOn)))
+    // The buttons of the hand are in the bars of tools of the room (room_map_tools_controller.js#showHand)
+    this.dispatch("hand", { detail: { on: Boolean(this.isHandOn) } })
   }
 }

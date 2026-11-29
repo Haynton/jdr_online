@@ -8,19 +8,19 @@ import { renderPicture } from "map_editor/picture_renderer"
 import { readEdgeColor } from "map_editor/picture_color"
 import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
-import { renderTokens, drawToken } from "map_editor/token_renderer"
-import { renderEvents, drawEventMark } from "map_editor/event_renderer"
-import { drawFloorSample } from "map_editor/floor_sample"
+import { renderTokens } from "map_editor/token_renderer"
+import { renderEvents } from "map_editor/event_renderer"
 import { defaultPicture, fittedPicture, isFitted, rowsOverPicture, sliders } from "map_editor/picture_settings"
 import { addMapPatterns } from "map_editor/patterns"
 import BoardNavigation from "map_editor/board_navigation"
 import { isTyping } from "map_editor/typing"
 import { voidGround } from "map_editor/palette"
 import { edgeOf, doorKey } from "map_edges"
-import { drawObjectSwatch } from "map_objects"
+import { drawToolSwatch } from "map_editor/tool_swatches"
 import { confirmWithDialog } from "confirm_dialog"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
+import { gridSizeFor } from "map_editor/grid_size"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool
 // (a floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each
@@ -39,23 +39,6 @@ import { pointerMarks } from "map_editor/pointer_marks"
 // any creature of the bestiary, copied into the table when its first token is put (the server copies it; its band then
 // shares the copy). The board and the tools are rendered hidden and shown here: without JavaScript there is nothing
 // to draw with
-const toolSwatches = {
-  floor: (swatch, key) => drawFloorSample(swatch, key),
-  edge: (swatch, key) => edgeOf(key).drawSwatch(swatch),
-  object: (swatch, key) => drawObjectSwatch(swatch, key),
-  token: (swatch, key, characters) => {
-    swatch.setAttribute("viewBox", "0 0 24 24")
-    drawToken(swatch, 12, 12, characters[key] ?? { name: swatch.dataset.toolName, kind: "monster" })
-  },
-  creature: (swatch) => {
-    swatch.setAttribute("viewBox", "0 0 24 24")
-    drawToken(swatch, 12, 12, { name: swatch.dataset.toolName, kind: "monster" })
-  },
-  event: (swatch) => {
-    swatch.setAttribute("viewBox", "0 0 24 24")
-    drawEventMark(swatch, 12, 12, 10)
-  }
-}
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
@@ -64,11 +47,8 @@ const noTool = { kind: "none" }
 // The tools that only take away: clicked again, they give back the tool used before them (Anthony's request)
 // The tools of the bar left by clicking them again: the tool used before comes back
 const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
-// The bounds of a grid, the same as MapTemplate::GRID_SIZES
 // The narrowest screen a blank map takes the shape of: from 768 px, where the panel stands on the right
 const smallestFittingScreen = 768
-const smallestGridSize = 10
-const largestGridSize = 60
 const deletingKeys = ["Delete", "Backspace"]
 // The room kept between the floating pieces and the map, in pixels
 const floatingRoom = 8
@@ -163,10 +143,7 @@ export default class extends Controller {
     this.boardTarget.style.backgroundColor = voidGround
     this.boardTarget.querySelector("defs")?.remove()
     addMapPatterns(this.boardTarget)
-    this.swatchTargets.forEach((swatch) => {
-      swatch.replaceChildren()
-      toolSwatches[swatch.dataset.toolKind](swatch, swatch.dataset.toolKey, this.tokenCharactersValue)
-    })
+    this.swatchTargets.forEach((swatch) => drawToolSwatch(swatch, this.tokenCharactersValue))
     this.showRotation()
     this.showSize()
     this.saveStateTarget.textContent = this.lastSaveState ?? ""
@@ -355,6 +332,10 @@ export default class extends Controller {
     return event.button === 0 && (this.tool.kind === "hand" || this.picturePansTheMap())
   }
 
+  handsFree() {
+    return this.tool === noTool || this.picturePansTheMap()
+  }
+
   picturePansTheMap() {
     return this.layout.isPicture() && !worksOnPicture(this.tool.kind)
   }
@@ -373,7 +354,9 @@ export default class extends Controller {
     this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     if (this.activePointers.size === 2) return this.startPinch()
     this.closeTokenMenu()
-    if (this.tool === noTool && event.button === 0) this.tokenPressedAt = [event.clientX, event.clientY]
+    // With no tool in hand, a token or a trap is dragged, or its menu opens (Anthony's request); on a picture, a tool of
+    // the drawing in hand (the first floor, at the opening) counts as none
+    if (this.handsFree() && event.button === 0 && !this.isSpaceHeld && this.pressCell(event)) return
     // On a picture there is nothing to draw: dragging moves the map
     if (this.movesTheMap(event)) {
       // The middle button would otherwise start the scrolling of the browser
@@ -392,6 +375,7 @@ export default class extends Controller {
     if (this.activePointers.has(event.pointerId)) this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     if (this.navigation.isPinching()) return this.navigation.pinch(this.activePointers)
     if (this.navigation.isMoving()) return this.navigation.move(event)
+    if (this.press) return this.dragCellContent(event)
     if (this.stroke) this.applyTool(event)
     this.markPointer(event)
   }
@@ -402,18 +386,44 @@ export default class extends Controller {
     this.navigation.stopMoving()
     this.showBoardCursor()
     this.finishStroke()
-    if (this.tokenPressedAt) this.openTokenMenuAfterPress(event)
+    if (this.press) this.releaseCell(event)
   }
 
-  openTokenMenuAfterPress(event) {
-    const [pressedX, pressedY] = this.tokenPressedAt
-    this.tokenPressedAt = null
-    if (!this.hasTokenMenuTarget || Math.hypot(event.clientX - pressedX, event.clientY - pressedY) > clickTolerance) {
-      return
-    }
+  // A press with no tool in hand on a token or a trap: what is dragged is the token, or the trap of a cell without
+  // one; whether there was one
+  pressCell(event) {
+    const [column, row] = this.grid.cellAt(...this.boardPoint(event))
+    const token = this.layout.tokenAt(column, row)
+    const mapEvent = this.layout.eventAt(column, row)
+    if (!token && !mapEvent) return false
+
+    event.preventDefault()
+    this.press = { cell: [column, row], dragged: token ?? mapEvent, isToken: Boolean(token),
+                   at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
+    return true
+  }
+
+  // What is dragged follows the pointer: a token onto any cell that may hold it (one a cell), a trap onto any cell of
+  // the grid without a trap
+  dragCellContent(event) {
+    const { dragged, isToken, at } = this.press
+    if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
 
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    if (this.layout.tokenAt(column, row) || this.layout.eventAt(column, row)) this.openTokenMenu(column, row, event)
+    if (!this.grid.inside(column, row) || (column === dragged.column && row === dragged.row)) return
+    if (isToken ? !this.layout.mayHoldToken(column, row) : this.layout.eventAt(column, row)) return
+
+    Object.assign(dragged, { column, row })
+    this.press.moved = true
+    this.render()
+  }
+
+  // Dragged: kept (undone like a stroke, saved); a click: the menu of its cell
+  releaseCell(event) {
+    const { cell, moved, before } = this.press
+    this.press = null
+    if (moved) return this.keepChange(before)
+    if (this.hasTokenMenuTarget) this.openTokenMenu(...cell, event)
   }
 
   // The menu of a cell: its token, then its event (a token standing on a trap shows both), each shown or hidden from
@@ -622,14 +632,9 @@ export default class extends Controller {
   }
 
   sizeFor(typedColumns) {
-    const ratio = this.pictureFollowsGrid() ? this.pictureRatio : this.gridRatio
-    const rowsFor = (columns) => {
-      return this.pictureFollowsGrid() ? rowsOverPicture(columns, ratio) : Math.round(columns * ratio)
-    }
-    const fewestColumns = Math.max(smallestGridSize, Math.ceil(smallestGridSize / ratio))
-    const mostColumns = Math.min(largestGridSize, Math.floor(largestGridSize / ratio))
-    const columns = Math.min(mostColumns, Math.max(fewestColumns, typedColumns || this.grid.columns))
-    return { columns, rows: rowsFor(columns) }
+    const followsPicture = this.pictureFollowsGrid()
+    return gridSizeFor(typedColumns, { currentColumns: this.grid.columns, followsPicture,
+                                       ratio: followsPicture ? this.pictureRatio : this.gridRatio })
   }
 
   // A new grid (resized, or given back by undo): the whole map shown again
@@ -674,6 +679,8 @@ export default class extends Controller {
 
   // What the first finger painted before the second one came stays (and is saved)
   startPinch() {
+    if (this.press?.moved) this.keepChange(this.press.before)
+    this.press = null
     this.finishStroke()
     this.hidePointer()
     this.navigation.startPinch(this.activePointers)
@@ -811,7 +818,7 @@ export default class extends Controller {
       line.querySelector("[data-token-name]").textContent = name
       const swatch = line.querySelector("svg")
       swatch.dataset.toolName = name
-      toolSwatches.token(swatch, String(id), this.tokenCharactersValue)
+      drawToolSwatch(swatch, this.tokenCharactersValue)
       list.append(line)
     })
     this.tableTokensEmptyTargets.forEach((empty) => { empty.hidden = true })

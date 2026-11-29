@@ -1,0 +1,9 @@
+<%# The answer to the map editor of the game room at « Terminer »: the whole board of the game master when its size,
+    its way of being made or its picture changed, otherwise its tokens in play %>
+<% if @board_redrawn %>
+  <%= turbo_stream.replace BoardMapChanger::GAME_MASTER_BOARD_ID,
+                           partial: "game_rooms/board", locals: { game_table: @game_table, game_master: true } %>
+<% else %>
+  <%= turbo_stream.replace BoardTokensSender::GAME_MASTER_TOKENS_ID,
+                           partial: "game_rooms/board_tokens", locals: { game_map: @board_map, game_master: true } %>
+<% end %>

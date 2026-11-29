@@ -1,10 +1,11 @@
 // The part of the map the board shows (its viewBox): the whole map at first, filling the board, then zoomed in around
-// a point and moved. Never further out than the whole map. The pieces floating over the board (the size of the grid,
-// the zoom, what was saved) cover some of it: its insets, in pixels. The map may move past its edges by them, and no
-// further (Anthony's choice: the map keeps the whole board, rather than shrinking to stay clear of them), so that any
-// cell can come out from under them, zoomed in or not. The view keeps the proportions of the board, so that a cell
-// stays square; the ground fills the rest
-const smallestZoom = 1
+// a point and moved. Never further out than half the whole map (Anthony's request of 29 November: before, never
+// further out than the whole map; a little room around it, in the map editor and in the game room). The pieces
+// floating over the board (the size of the grid, the zoom, what was saved) cover some of it: its insets, in pixels.
+// The map may move past its edges by them, and no further (Anthony's choice: the map keeps the whole board, rather
+// than shrinking to stay clear of them), so that any cell can come out from under them, zoomed in or not. The view
+// keeps the proportions of the board, so that a cell stays square; the ground fills the rest
+const smallestZoom = 0.5
 const largestZoom = 8
 const noInsets = { top: 0, right: 0, bottom: 0, left: 0 }
 

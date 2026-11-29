@@ -57,13 +57,14 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[name=_method][value=delete]", map_template_path(@map_template), count: 0
   end
 
-  test "the panel of a map of « Mes cartes » has the tab Construire only, searched, and folds; no maps ready to use" do
+  test "the panel of a map of « Mes cartes » has the tab Construire only, searched, never folded; no maps ready to use" do
     get edit_map_template_path(@map_template)
 
-    assert_select "aside[data-controller~=collapsible-panel] [role=tab]", count: 1
+    assert_select "aside[data-controller~=tabs] [role=tab]", count: 1
     assert_select "#map-editor-tab-build", text: "Construire"
     assert_select "#map-editor-panel-build [data-catalog-search-target=tools][hidden] input[type=search]"
-    assert_select "button[aria-controls=map-editor-panel-content][aria-expanded=true]", count: 1
+    # No more fold button: the map zooms out far enough (decision of 29 November)
+    assert_select "button[aria-controls=map-editor-panel-content]", count: 0
     # The maps ready to use are in « Mes cartes » (decision of 29 November)
     assert_select "[data-map-preset]", count: 0
   end

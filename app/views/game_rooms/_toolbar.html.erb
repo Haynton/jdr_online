@@ -7,7 +7,7 @@
     JavaScript, the panel shows by :target; with it, game_room_panels_controller.js opens and closes it in place, one
     at a time. On a phone, a row along the bottom, without the names of the groups. The players are in the strip of
     the fighters (game_rooms/_combat_strip), no more in the bar (decision) %>
-<nav id="game-room-toolbar" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto p-1.5 no-scrollbar md:top-1/2 md:bottom-auto md:left-4 md:max-w-none md:translate-x-0 md:-translate-y-1/2 md:max-h-[calc(100dvh-10rem)] md:flex-col md:items-stretch <%= GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES %> group/bar"
+<nav id="game-room-toolbar" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto p-1.5 no-scrollbar md:top-1/2 md:bottom-auto md:left-4 md:max-w-none md:translate-x-0 md:-translate-y-1/2 md:max-h-[calc(100dvh-11rem)] md:flex-col md:items-stretch group-data-editing-map/room:hidden <%= GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES %> group/bar"
      aria-label="<%= t(".label") %>" data-game-room-panels-target="toolbar"
      data-action="mouseleave->game-room-panels#releaseToolbar">
   <% game_room.tool_groups.each_with_index do |(group, panels), index| %>
@@ -18,6 +18,11 @@
       <%= render "game_rooms/tool_group_name", id: "game-room-tool-group-#{group}", name: t(".groups.#{group}") %>
       <% panels.each do |panel| %>
         <% name = game_room_tool_name(game_room, panel) %>
+        <%# A tool that opens a mode of the room instead of a panel: the map editor (decision of 29 November) %>
+        <% if game_room.opens_a_mode?(panel) %>
+          <%= render "game_rooms/map_editor_opener", name: name, panel: panel %>
+          <% next %>
+        <% end %>
         <%= link_to "##{game_room_panel_id(panel)}", class: GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES,
                     aria: { label: name, controls: game_room_panel_id(panel) },
                     data: { game_room_panels_target: "opener", panel_id: game_room_panel_id(panel),
@@ -33,5 +38,6 @@
       <% end %>
     </div>
   <% end %>
+  <%= render "game_rooms/toolbar_view_tools" %>
 
 </nav>

@@ -1,0 +1,7 @@
+<%# The tool of the bar that opens the map editor of the room (decision of 29 November: the bar of tools of the map
+    editor and its tools that build, over the board), instead of a panel (room_map_editor_controller.js#open) %>
+<button type="button" class="<%= GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES %>" aria-label="<%= name %>"
+        data-action="room-map-editor#open">
+  <span class="relative shrink-0"><%= render game_room_panel_icon(panel), css_class: "size-5" %></span>
+  <span class="<%= GameRoomToolbarHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= name %></span>
+</button>

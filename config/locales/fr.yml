@@ -875,7 +875,6 @@ fr:
       clear_button: "Tout effacer"
       clear_hint: "Efface toute la carte"
       clear_question: "Effacer toute la carte ?"
-      fold_panel: "Replier le panneau"
       eraser: "Gomme"
       fewer_columns: "Une colonne de moins"
       figures:
@@ -1472,7 +1471,6 @@ fr:
       remove_map: "Retirer %{name} du plateau"
       whole_map: "Afficher toute la carte"
       zoom_in: "Zoomer"
-      zoom_label: "Zoom de la carte"
       zoom_out: "Dézoomer"
     chat:
       events:
@@ -1663,11 +1661,24 @@ fr:
         no_match: "Aucun objet ne correspond à cette recherche."
         search: "Rechercher un objet"
         title: "Objets"
-      map_tools:
-        coming_soon:
-          game_master: "Sélectionner, mesurer, retirer des objets de la carte, poser du brouillard de guerre et des zones bloquantes, pendant la partie."
-          player: "Sélectionner, mesurer, retirer des objets de la carte, poser du brouillard de guerre et des zones bloquantes, pendant la partie."
-        title: "Outils de carte"
+      map_editor:
+        cancel: "Annuler"
+        cancel_button: "Abandonner"
+        cancel_question: "Abandonner les changements de la carte ? Les joueurs ne les ont pas vus."
+        changes_pending: "Changements pas encore montrés aux joueurs"
+        copy_failed: "La créature n'a pas pu être ajoutée à la table. Réessayez."
+        event_failed: "Le piège n'a pas pu être changé. Réessayez."
+        finish: "Terminer"
+        hint: "Les joueurs verront vos changements quand vous terminerez."
+        label: "Éditeur de carte"
+        no_board: "Placez d'abord une carte dessinée sur le plateau, depuis le panneau Cartes."
+        picture_size: "L'image dépasse %{count} Mo : choisissez-en une plus légère."
+        picture_type: "Choisissez une image PNG, JPEG ou WebP."
+        picture_hint: "La grille suit l'image : choisissez son nombre de cases en largeur avec « Grille », en bas."
+        picture_pending: "Image choisie : les joueurs la verront quand vous terminerez."
+        save_failed: "La carte n'a pas pu être enregistrée. Réessayez."
+        shrink_question: "Réduire la grille ? Ce qui sort de la nouvelle grille sera retiré, jetons en jeu compris."
+        title: "Éditeur de carte"
       maps:
         empty: "Cette table n'a pas encore de carte."
         manage: "Ajouter une carte"
@@ -1731,6 +1742,7 @@ fr:
         library: "Biblio."
         map: "Carte"
         sheet: "Fiche"
+        view: "Vue"
       label: "Outils de la partie"
     top_bar:
       leave: "Quitter la partie"

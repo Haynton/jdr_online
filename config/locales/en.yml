@@ -904,7 +904,6 @@ en:
       clear_button: "Clear everything"
       clear_hint: "Clears the whole map"
       clear_question: "Clear the whole map?"
-      fold_panel: "Fold the panel"
       eraser: "Eraser"
       fewer_columns: "One column less"
       figures:
@@ -1501,7 +1500,6 @@ en:
       remove_map: "Take %{name} off the board"
       whole_map: "Show the whole map"
       zoom_in: "Zoom in"
-      zoom_label: "Map zoom"
       zoom_out: "Zoom out"
     chat:
       events:
@@ -1692,11 +1690,24 @@ en:
         no_match: "No item matches this search."
         search: "Search an item"
         title: "Items"
-      map_tools:
-        coming_soon:
-          game_master: "Select, measure, remove objects from the map, lay fog of war and blocked zones, during the game."
-          player: "Select, measure, remove objects from the map, lay fog of war and blocked zones, during the game."
-        title: "Map tools"
+      map_editor:
+        cancel: "Cancel"
+        cancel_button: "Discard"
+        cancel_question: "Drop the changes to the map? The players have not seen them."
+        changes_pending: "Changes not shown to the players yet"
+        copy_failed: "The creature could not be added to the table. Try again."
+        event_failed: "The trap could not be changed. Try again."
+        finish: "Finish"
+        hint: "The players will see your changes when you finish."
+        label: "Map editor"
+        no_board: "Put a drawn map on the board first, from the Maps panel."
+        picture_size: "The picture is over %{count} MB: choose a lighter one."
+        picture_type: "Choose a PNG, JPEG or WebP picture."
+        picture_hint: "The grid follows the picture: choose how many cells across with « Grid », at the bottom."
+        picture_pending: "Picture chosen: the players will see it when you finish."
+        save_failed: "The map could not be saved. Try again."
+        shrink_question: "Shrink the grid? What falls out of the new grid will be taken away, tokens in play included."
+        title: "Map editor"
       maps:
         empty: "This table has no map yet."
         manage: "Add a map"
@@ -1760,6 +1771,7 @@ en:
         library: "Library"
         map: "Map"
         sheet: "Sheet"
+        view: "View"
       label: "Tools of the game"
     top_bar:
       leave: "Leave the game"

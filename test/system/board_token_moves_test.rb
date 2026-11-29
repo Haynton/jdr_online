@@ -157,7 +157,7 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector "turbo-cable-stream-source[connected]", visible: false, minimum: 2
-    assert_selector "[data-board-zoom-target=zoomButtons]"
+    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
   end
 
   def create_user(username)

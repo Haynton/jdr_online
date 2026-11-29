@@ -23,6 +23,52 @@ export default class extends Controller {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
     this.drawing = createSvgElement("g", {})
     this.element.prepend(this.drawing)
+    this.draw()
+    this.drawAfterMorph = () => this.drawAgainIfEmptied()
+    document.addEventListener("turbo:morph", this.drawAfterMorph)
+  }
+
+  disconnect() {
+    document.removeEventListener("turbo:morph", this.drawAfterMorph)
+  }
+
+  // A refresh by morphing (a window saved, a map imported or deleted) puts the <svg> back as the server writes it,
+  // empty, without connecting the controller again: the thumbnails stayed blank (Anthony's report)
+  drawAgainIfEmptied() {
+    if (this.element.contains(this.drawing)) return
+
+    this.element.prepend(this.drawing)
+    this.drawAgain()
+  }
+
+  // A new drawing (the board of the game room, changed by the game master during the game: room_map_tools_controller.js)
+  // is drawn again in place: the view, the tokens over it stay
+  layoutValueChanged() {
+    this.drawAgain()
+  }
+
+  // A grid of another size or a new picture, in the map editor of the game room: drawn again in place too
+  columnsValueChanged() {
+    this.drawAgain()
+  }
+
+  rowsValueChanged() {
+    this.drawAgain()
+  }
+
+  pictureUrlValueChanged() {
+    this.drawAgain()
+  }
+
+  drawAgain() {
+    if (!this.drawing) return
+
+    this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
+    this.drawing.replaceChildren()
+    this.draw()
+  }
+
+  draw() {
     if (this.layoutValue.mode === "picture") return this.drawPicture()
 
     const floors = new Map(Object.entries(this.layoutValue.floors))

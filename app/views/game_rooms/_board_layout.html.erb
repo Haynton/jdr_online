@@ -1,0 +1,5 @@
+<%# The drawing of the map of the board, for the audience of the page (BoardHelper#board_layout_data: the players
+    without the blocked zones nor the traps hidden from them), sent again when the game master changes it during the
+    game (BoardLayoutSender). The page draws the map again from it, the view kept (room_map_tools_controller.js) %>
+<template id="<%= BoardLayoutSender.layout_id(game_master:) %>" data-room-map-tools-target="layout" data-room-map-editor-target="layout"
+          <%= tag.attributes(data: board_layout_data(game_map, game_master:)) %>></template>

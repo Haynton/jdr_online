@@ -6,7 +6,8 @@
     - on the left, the bar of tools, centred on the height: Undo and Redo, the tools of the drawing, the size of the
       brush, the zoom, icons whose names show when the bar is hovered (the bar of the game room);
     - at the bottom left, the help, then what was saved and the figures of the drawing;
-    - on the right, the panel that folds (collapsible_panel_controller.js), its tabs « Construire » (the floors, the
+    - on the right, the panel (it no longer folds: the map zooms out far enough, Anthony's decision of 29 November),
+      its tabs « Construire » (the floors, the
       walls, the objects, searched by name, in sections that fold) and, on a map of a table, « Mise en scène » (its
       characters, non-player characters and enemies, the events to come).
     The maps ready to use are in « Mes cartes » (decision: a tab less). How far the map moves past its edges is how
@@ -143,30 +144,23 @@
     </div>
   </div>
 
-  <%# The panel, which folds to its head, always unfolded when the page opens %>
+  <%# The panel %>
   <aside class="<%= MapEditorLayoutHelper::PANEL_CLASSES %>" aria-label="<%= t(".panel_label") %>" data-floating-side="right"
-         data-controller="collapsible-panel tabs"
-         data-action="turbo:morph@document->tabs#refresh turbo:morph@document->collapsible-panel#restore collapsible-panel:toggled->map-editor#resizeView">
-    <%# Its tabs side by side on the whole width, each with its icon, a line of brass under the open one; folded, they
-        still open the panel %>
-    <div class="flex h-14 shrink-0 items-stretch border-b border-line pr-1 group-data-collapsed/panel:border-b-0">
+         data-controller="tabs" data-action="turbo:morph@document->tabs#refresh">
+    <%# Its tabs side by side on the whole width, each with its icon, a line of brass under the open one %>
+    <div class="flex h-14 shrink-0 items-stretch border-b border-line">
       <div hidden role="tablist" aria-label="<%= t(".tabs_label") %>" class="flex min-w-0 flex-1 items-stretch" data-tabs-target="list">
         <% map_editor_tabs(map_template).each do |panel, label| %>
           <button type="button" role="tab" id="map-editor-tab-<%= panel %>" aria-controls="map-editor-panel-<%= panel %>"
                   aria-selected="false" class="<%= MapEditorLayoutHelper::PANEL_TAB_CLASSES %>"
-                  data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys collapsible-panel#open">
+                  data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys">
             <%= render MapEditorLayoutHelper::PANEL_TAB_ICON_PARTIALS.fetch(panel), css_class: "size-4 shrink-0" %><%= label %>
           </button>
         <% end %>
       </div>
-      <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> ml-1 size-8 shrink-0 self-center"
-              aria-expanded="true" aria-controls="map-editor-panel-content" aria-label="<%= t(".fold_panel") %>" title="<%= t(".fold_panel") %>"
-              data-collapsible-panel-target="button" data-action="collapsible-panel#toggle">
-        <%= render "shared/icons/chevron_down", css_class: "size-4 transition-transform group-data-collapsed/panel:-rotate-90 motion-reduce:transition-none" %>
-      </button>
     </div>
 
-    <div id="map-editor-panel-content" class="min-h-0 flex-1 overflow-y-auto group-data-collapsed/panel:hidden">
+    <div id="map-editor-panel-content" class="min-h-0 flex-1 overflow-y-auto">
       <%# Construire: the tools of the drawing, or the picture of the map, by the way it is made (shown by the editor
           when the switch at the top changes it) %>
       <section id="map-editor-panel-build" role="tabpanel" aria-labelledby="map-editor-tab-build" data-tabs-target="panel">
