@@ -11,7 +11,7 @@ module MapTemplatesHelper
   # A choice of the switch « Dessiner | Image » of the bar (map_templates/_making_choices): half of the switch each, the
   # chosen one in the tonal gold of a chosen card (only primary-soft-ink on primary-soft: 6.05 and 8.24)
   MAKING_CHOICE_CLASSES = %w[
-    flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 text-[13px] whitespace-nowrap text-muted
+    flex h-7.5 flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 text-[13px] whitespace-nowrap text-muted
     transition-colors hover:bg-surface-raised hover:text-ink has-checked:bg-primary-soft
     has-checked:text-primary-soft-ink has-checked:ring-1 has-checked:ring-brass has-checked:ring-inset
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
@@ -57,7 +57,7 @@ module MapTemplatesHelper
   # The name in the bar, typed like the name of a table on its cover (decision of 29 November: the dotted line was not
   # pretty): the title itself, a light background when pointed at, the field background while typed in, red refused
   MAP_NAME_FIELD_CLASSES = %w[
-    h-10 min-w-0 rounded-lg bg-transparent px-2 text-lg font-extrabold text-ink transition-colors
+    h-9 min-w-0 rounded-lg bg-transparent px-2 text-lg font-extrabold text-ink transition-colors
     hover:bg-surface-raised focus:bg-field focus:outline-none aria-invalid:bg-error-bg aria-invalid:ring-1
     aria-invalid:ring-error-ink
   ].join(" ").freeze

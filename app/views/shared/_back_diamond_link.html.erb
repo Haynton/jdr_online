@@ -3,7 +3,9 @@
     gold under the mouse. The name alone for screen readers below 768 px. path: where it leads; label: its name;
     compact: the diamond alone, its name in a tooltip (the bar of the map editor, decision of 29 November) %>
 <% compact = local_assigns[:compact] %>
-<%= link_to path, class: creation_back_link_classes, title: (label if compact), aria: { label: label } do %>
+<%# Compact, with less room above and below its diamond: 36 px high, like the other controls of the bar of the map editor %>
+<%= link_to path, class: (compact ? creation_back_link_classes.sub("py-1", "py-0.5") : creation_back_link_classes),
+            title: (label if compact), aria: { label: label } do %>
   <span class="flex size-8 shrink-0 items-center justify-center" aria-hidden="true">
     <%# 28 px with its border: the size of the diamond of the current step, a ring of 2 px around 24 px %>
     <span class="flex size-7 rotate-45 items-center justify-center rounded-[4px] border border-field-line transition-colors group-hover:border-brass group-hover:bg-primary-soft">

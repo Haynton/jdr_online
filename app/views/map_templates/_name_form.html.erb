@@ -2,14 +2,14 @@
     itself, typed in place like the name of a table on its cover, followed by a pencil (a label: a click on it starts
     typing), saved when it is left (auto_submit_controller.js; the page refreshes by
     morphing). Refused (empty), it turns red and says why under it %>
-<%= form_with model: map_editor_record(map_template), id: "map-template-form", class: "min-w-0 flex-1 sm:w-72 sm:flex-none",
+<%= form_with model: map_editor_record(map_template), id: "map-template-form", class: "w-44 min-w-0 flex-none xl:w-72 max-md:w-auto max-md:flex-1 @max-[34rem]/bar:w-auto @max-[34rem]/bar:flex-1",
               data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
   <% error = map_template.errors[:name].first %>
   <div class="flex items-center gap-1">
     <%= form.text_field :name, required: true, maxlength: MapTemplate::NAME_MAX_LENGTH, autocomplete: "off",
                                class: "#{MapTemplatesHelper::MAP_NAME_FIELD_CLASSES} flex-1",
                                aria: { label: t(".label"), invalid: error.present?, describedby: ("map-name-error" if error) } %>
-    <%= form.label :name, title: t(".rename"), class: "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded text-muted hover:bg-surface-raised hover:text-ink" do %>
+    <%= form.label :name, title: t(".rename"), class: "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted hover:bg-surface-raised hover:text-ink" do %>
       <%= render "shared/icons/pencil", css_class: "size-3.5" %>
       <span class="sr-only"><%= t(".rename") %></span>
     <% end %>
