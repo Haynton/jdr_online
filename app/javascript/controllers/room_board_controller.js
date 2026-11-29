@@ -152,9 +152,11 @@ export default class extends Controller {
     if (this.hasMapTarget) this.mapTarget.querySelector("[data-hand-token]")?.remove()
   }
 
+  // Read on the grid of the map, not on the part shown (zoomed out, it shows more than the map)
   cellInMap(column, row) {
-    const { width, height } = this.mapTarget.viewBox.baseVal
-    return column >= 0 && row >= 0 && column < width / CELL_SIZE && row < height / CELL_SIZE
+    const columns = Number(this.mapTarget.dataset.mapPreviewColumnsValue)
+    const rows = Number(this.mapTarget.dataset.mapPreviewRowsValue)
+    return column >= 0 && row >= 0 && column < columns && row < rows
   }
 
   pressCreaturePlacer(pressedButton) {
