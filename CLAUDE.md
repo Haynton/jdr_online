@@ -1412,6 +1412,12 @@ Fait dans `feature/p1-close-panels-on-board` (demande d'Anthony du 29 novembre) 
 - `room_board_controller.js` annonce `room-board:plain-click` (`clickBoard` pour le MJ, `clickBoardAsPlayer` pour un joueur, `BoardHelper::PLAYER_ACTIONS`) et `room-board:creature-taken` (`takeCreature`) ; `game_room_panels_controller.js#closeFromBoard` ferme le panneau (le focus revient à l'outil, sans anneau) ; la fiche rapide se ferme sur `room-board:creature-taken@window` (`combat-strip#closeSheets`). Doc de la salle à jour
 - Tests : les actions branchées, dans `game_room_test.rb`. Vérifié dans le navigateur côté MJ (« Placer » ferme le panneau) ; le clic d'un joueur pas encore vu à l'écran
 
+Fait dans `feature/p1-token-in-hand` (demande d'Anthony du 29 novembre : après « Placer », on ne savait pas si on tenait vraiment quelque chose) :
+
+- **Décisions** : la créature en main se voit **dans la bulle du haut** (son jeton à côté du texte, même le pointeur hors de la carte) et **sur la carte**, le même jeton sur la case survolée (transparence 0,8 ; refusée, case prise, bloquée ou hors de la carte : 0,45 et un cercle rouge pointillé, `refusedMark`). **Seulement pour placer**, pas pour glisser un jeton déjà posé (décision). Le curseur en croix, ajouté par Julien (`1aa102a`), reste en place : à revoir avec lui
+- `room_board_controller.js` : `drawHandTokenInHint` (cible `handToken`, une `<svg>` dans la bulle de `game_tables/show`), `followHand` et `hideHand` (`BoardHelper::GAME_MASTER_ACTIONS` : `pointermove`, `pointerleave`), `cellInMap` ; le jeton dessiné par `drawToken` de `map_editor/token_renderer.js`, retiré par `dropCreature`
+- Vérifié dans le navigateur (l'Aigle sur une case libre, puis sur Brunhild ; Échap retire tout)
+
 À savoir :
 
 - Avec `setPointerCapture`, Chrome envoie le `click` à l'élément qui capture le pointeur, pas à celui sous la souris : pour trouver un jeton cliqué, `document.elementFromPoint` (`room_board_controller.js#clickBoard`)
