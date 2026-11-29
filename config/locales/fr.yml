@@ -841,14 +841,22 @@ fr:
     update:
       saved: "Personnage enregistré."
   map_templates:
+    build_tools:
+      no_match: "Rien ne porte ce nom."
+      search: "Chercher un sol, un mur, un objet"
     create:
       default_name: "Nouvelle carte"
       created: "Carte « %{name} » créée."
     destroy:
       deleted: "Carte « %{name} » supprimée."
+    edit:
+      back: "Mes cartes"
     editor:
       actions_label: "Actions sur la carte"
+      build_tab: "Construire"
       blocked_zones: "Zones bloquantes"
+      brush: "Pinceau %{size}×%{size}"
+      brush_hint: "Pinceau %{size}×%{size} : sols, zones bloquantes, gomme et retrait d'objets. Cliquez pour changer de taille."
       board_label: "Dessin de la carte « %{name} »"
       cells: "cases"
       columns_label: "Nombre de colonnes (les lignes suivent, pour garder les proportions)"
@@ -856,6 +864,7 @@ fr:
       clear_button: "Tout effacer"
       clear_hint: "Efface toute la carte"
       clear_question: "Effacer toute la carte ?"
+      fold_panel: "Replier le panneau"
       eraser: "Gomme"
       fewer_columns: "Une colonne de moins"
       figures:
@@ -872,15 +881,15 @@ fr:
           one: "%{count} mur"
           other: "%{count} murs"
       hand: "Main (H)"
-      help_html: "<b>Sols</b> : glissez pour peindre, <b>Pinceau</b> choisit la taille du carré peint. <b>Murs et portes</b> : visez le bord entre deux cases, repassez dessus pour l'enlever. <b>Gomme</b> : près d'un bord, enlève son mur ; sinon, le sol de la case.<br><b>Zoom</b> : molette ou pincement, autour du pointeur. <b>Déplacer</b> : la main (<kbd>H</kbd>) puis glisser, deux doigts sur le pavé tactile ou l'écran, <kbd>Espace</kbd> enfoncée et glisser, ou clic du milieu. <kbd>Ctrl</kbd> <kbd>Z</kbd> pour annuler.<br><b>Objets</b> : <kbd>R</kbd> choisit le sens, un clic sur un objet posé le tourne. <b>Retirer</b> : <kbd>Suppr</kbd> sur un objet ou un mur. <b>Clic droit</b> : lâche l'outil en main."
+      help_html: "<b>Sols</b> : glissez pour peindre. <b>Pinceau</b>, dans la barre d'outils : la taille du carré que peignent les sols, les zones bloquantes, la gomme et le retrait d'objets ; un clic pour la changer. <b>Murs et portes</b> : visez le bord entre deux cases, repassez dessus pour l'enlever ; une salle, la pierre et un enclos se murent seuls du côté du vide. <b>Gomme</b> : près d'un bord, enlève son mur ; sinon, ce qui est sur la case et son sol.<br><b>Zoom</b> : molette ou pincement, autour du pointeur. <b>Déplacer</b> : la main (<kbd>H</kbd>) puis glisser, deux doigts sur le pavé tactile ou l'écran, <kbd>Espace</kbd> enfoncée et glisser, ou clic du milieu. <kbd>Ctrl</kbd> <kbd>Z</kbd> pour annuler.<br><b>Objets</b> : <kbd>R</kbd> choisit le sens, un clic sur un objet posé le tourne ; un objet se pose sur un sol, jamais sur un autre. <b>Retirer</b> : <kbd>Suppr</kbd> sur un objet ou un mur. <b>Clic droit</b> : lâche l'outil en main."
       more_columns: "Une colonne de plus"
-      objects_tab: "Objets"
-      presets_tab: "Modèles"
       remove_object: "Retirer objet"
       rotate: "Pivoter (R) · %{degrees}°"
       rotate_short: "Pivoter (R)"
+      tools_label: "Outils de dessin"
       needs_javascript: "L'éditeur de carte a besoin de JavaScript pour dessiner."
       panel_label: "Outils de l'éditeur"
+      scene_tab: "Mise en scène"
       redo: "Rétablir"
       redo_keys: "Ctrl ou Cmd + Maj + Z"
       save_failed: "Le dessin n'a pas pu être enregistré. Il le sera au prochain trait."
@@ -890,9 +899,7 @@ fr:
       shrink_question: "Réduire la grille ? Ce qui est dessiné hors de la nouvelle grille sera retiré."
       tabs_label: "Outils"
       copy_failed: "La créature n'a pas pu être ajoutée. Réessayez."
-      table_help_html: "<b>Carte de votre table</b> : préparez ici le début de la partie. <b>Jetons</b> : dans l'onglet Jetons, choisissez un PNJ ou un ennemi, puis cliquez sur les cases où il se tient (autant de fois que vous voulez pour une bande).<br><b>Zones bloquantes</b> : le bouton ⊘ de la barre peint les cases que les pions ne traversent pas ; les murs des salles et des pierres, et le vide, bloquent déjà : ils s'affichent en rouge pendant que vous peignez."
-      terrain_tab: "Terrain"
-      tokens_tab: "Jetons"
+      table_help_html: "<b>Carte de votre table</b> : préparez ici le début de la partie. <b>Jetons</b> : dans l'onglet Mise en scène, choisissez un PNJ ou un ennemi, puis cliquez sur les cases où il se tient (autant de fois que vous voulez pour une bande).<br><b>Zones bloquantes</b> : cet outil, dans la barre d'outils, peint les cases que les pions ne traversent pas ; les murs des salles et des pierres, et le vide, bloquent déjà : ils s'affichent en rouge pendant que vous peignez."
       undo: "Annuler"
       undo_keys: "Ctrl ou Cmd + Z"
       whole_map: "Afficher toute la carte"
@@ -918,36 +925,23 @@ fr:
       stone: "Pierre"
       water: "Eau"
     floor_tools:
-      brush_size:
-        one: "Pinceau d'une case"
-        other: "Pinceau de %{count} × %{count} cases"
-      brush_title: "Pinceau"
       edges_title: "Murs"
       floors_title: "Sols"
-      walls_note: "Une salle, la pierre et un enclos se murent seuls du côté du vide. Une porte se pose aussi entre un sol et le vide."
     picture_tools:
+      click_to_choose: "ou cliquez pour en choisir une"
+      click_to_replace: "ou cliquez pour la remplacer"
       cell_pixels: "Une case fait environ %{pixels} px de l'image."
       drop_here: "Déposez une image ici"
-      file_label: "Choisir une image"
       grid_hint: "La grille suit l'image : choisissez le nombre de cases en largeur avec « Grille », en haut à gauche de la carte. Les lignes suivent les proportions de l'image."
       grid_title: "Grille et image"
       hint: "PNG, JPEG ou WebP, %{count} Mo au plus."
       intro: "Pour jouer sur votre propre carte (dessinée, achetée ou générée) : la grille se pose par-dessus et les jetons restent calés sur les cases."
       opacity: "Opacité"
-      or: "ou"
       remove: "Retirer l'image"
       remove_question: "Retirer l'image de la carte ?"
-      replace_label: "Choisir une autre image"
       send: "Envoyer l'image"
       sending: "Envoi de l'image…"
       title: "Image de la carte"
-    preset_tools:
-      intro: "Partez d'une carte toute faite, puis modifiez-la. Le modèle remplace la carte en cours."
-      replace_button: "Remplacer"
-      replace_question: "Remplacer la carte en cours par « %{name} » ?"
-      size: "%{columns} × %{rows} cases"
-      use: "Utiliser ce modèle"
-      use_label: "Utiliser le modèle « %{name} »"
     presets:
       camp:
         description: "Une clairière boisée : tente et feu de camp, bassin, rochers et coffre caché."
@@ -971,7 +965,9 @@ fr:
       new: "Créer une carte"
       new_hint: "Dessinez une salle, un donjon, un village"
       own_title: "Vos cartes"
+      presets_title: "Partir d'un modèle"
       subtitle: "Dessinez vos cartes, puis utilisez-les dans vos parties."
+      use_preset: "Créer une carte d'après « %{name} »"
       title: "Mes cartes"
     making_choices:
       draw: "Dessiner"
@@ -982,8 +978,6 @@ fr:
         decor: "Décors"
         furniture: "Mobilier"
         nature: "Nature"
-      families_label: "Familles d'objets"
-      note: "Un objet se pose sur un sol, jamais sur un autre objet."
     objects:
       altar: "Autel"
       anvil: "Enclume"
@@ -1061,14 +1055,16 @@ fr:
     token_tools:
       bestiary_hint: "Une créature est copiée dans votre table quand vous posez son premier jeton."
       bestiary_title: "Bestiaire"
+      coming_soon: "Bientôt"
       empty: "Aucun pour l'instant."
-      intro: "Choisissez un personnage ou une créature, puis cliquez sur une case pour poser son jeton : autant de fois que vous voulez, pour une bande. Un clic sur un jeton le retire. Un jeton de créature est caché aux joueurs au départ : lâchez l'outil d'un clic droit, puis cliquez sur le jeton pour le montrer dès le début de la partie."
+      enemies_title: "Ennemis"
+      events_title: "Événements et pièges"
+      no_match: "Aucun personnage ni créature ne correspond à cette recherche."
+      npcs_title: "PNJ"
       player_detail: "Joué par %{username}"
       players_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Montré aux joueurs au départ."
       players_title: "Personnages des joueurs"
-      no_match: "Aucun personnage ni créature ne correspond à cette recherche."
       search: "Rechercher un personnage ou une créature"
-      table_title: "PNJ et ennemis de la table"
     update:
       renamed: "Carte renommée."
   sheet_templates:
