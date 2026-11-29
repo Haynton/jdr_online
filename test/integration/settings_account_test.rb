@@ -13,7 +13,9 @@ class SettingsAccountTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Compte"
     assert_select "form[action=?] input#user_username[value=?]", settings_username_path, "player"
     assert_select "form[action=?] input[type=password]", settings_username_path, count: 0
-    assert_select "form[action=?] input#user_email[value=?]", settings_email_path, "player@example.com"
+    # Named new_email: a field named email next to a password made Safari offer the logins saved on the device
+    assert_select "form[action=?] input#new-email[name='user[new_email]'][value=?]", settings_email_path,
+                  "player@example.com"
     assert_select "form[action=?] input#user_current_password[type=password]", settings_email_path
     assert_select "form[action=?] button.border-line", destroy_user_session_path, text: "Se déconnecter"
     assert_select "h3", text: "Zone sensible"
@@ -32,7 +34,8 @@ class SettingsAccountTest < ActionDispatch::IntegrationTest
   end
 
   test "the email changes with the current password" do
-    patch settings_email_path, params: { user: { email: "new.player@example.com", current_password: TEST_PASSWORD } }
+    patch settings_email_path, params: { user: { new_email: "new.player@example.com",
+                                                 current_password: TEST_PASSWORD } }
 
     assert_equal "new.player@example.com", @user.reload.email
     assert_redirected_to settings_account_path
@@ -41,7 +44,7 @@ class SettingsAccountTest < ActionDispatch::IntegrationTest
   end
 
   test "a wrong current password keeps the email and shows the section again with the error" do
-    patch settings_email_path, params: { user: { email: "new.player@example.com", current_password: "wrong" } }
+    patch settings_email_path, params: { user: { new_email: "new.player@example.com", current_password: "wrong" } }
 
     assert_response :unprocessable_content
     assert_equal "player@example.com", @user.reload.email
@@ -50,7 +53,7 @@ class SettingsAccountTest < ActionDispatch::IntegrationTest
   end
 
   test "a refused email does not show an error in the username form" do
-    patch settings_email_path, params: { user: { email: "new.player@example.com", current_password: "wrong" } }
+    patch settings_email_path, params: { user: { new_email: "new.player@example.com", current_password: "wrong" } }
 
     assert_select "form[action=?] [role=alert]", settings_email_path
     assert_select "form[action=?] [role=alert]", settings_username_path, count: 0
