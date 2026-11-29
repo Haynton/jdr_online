@@ -389,6 +389,24 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     refused.each { |grid| assert_error with_grid(grid), :invalid_grid }
   end
 
+  test "the events of the maps have a unique key, a label and a rule, nothing else; a template may have none" do
+    template = with_map_events([
+                                 { "key" => "hidden_pit", "label" => "Fosse cachée", "description" => "1d6." },
+                                 { "key" => "hidden_pit", "label" => "Fosse bis" },
+                                 { "key" => "Fosse", "label" => "Fosse" },
+                                 { "key" => "net", "label" => "", "damage" => "1d6" },
+                                 { "key" => "dart", "label" => "Fléchette", "description" => "x" * 801 }
+                               ])
+
+    assert_error template, :duplicate_map_event, "L'événement de carte « hidden_pit » est déclaré deux fois"
+    assert_error template, :invalid_map_event_key
+    assert_error template, :invalid_map_event_label
+    assert_error template, :unknown_map_event_parameter
+    assert_error template, :invalid_map_event_description
+    assert_error with_map_events({ "hidden_pit" => "Fosse" }), :invalid_map_events
+    assert_predicate with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée" }]), :valid?
+  end
+
   test "the conditions are a list of conditions; a template may have none" do
     assert_error with_conditions({ "poisoned" => "Empoisonné" }), :invalid_conditions
     assert_predicate with_conditions([{ "key" => "exhaustion", "label" => "Épuisement", "levels" => 6 }]), :valid?
@@ -670,6 +688,10 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
 
   def with_price_lists(lists)
     build_template.tap { |template| template.character_fields["price_lists"] = lists }
+  end
+
+  def with_map_events(events)
+    build_template.tap { |template| template.character_fields["map_events"] = events }
   end
 
   def with_conditions(conditions)

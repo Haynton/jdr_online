@@ -124,6 +124,17 @@ class PredefinedSheetTemplatesTest < ActiveSupport::TestCase
     assert_equal 6, conditions.first.find { |condition| condition["key"] == "exhaustion" }["levels"]
   end
 
+  test "the heroic fantasy declares the 8 traps of the SRD 5.2.1 for its maps, the same in both languages" do
+    events = %w[fr en].map do |locale|
+      read_template(TEMPLATES_DIRECTORY.join("heroic_fantasy.#{locale}.json"))["character_fields"]["map_events"]
+    end
+
+    assert_equal %w[collapsing_roof falling_net fire_casting_statue hidden_pit poisoned_darts poisoned_needle
+                    rolling_stone spiked_pit], events.first.pluck("key")
+    assert_equal events.first.pluck("key"), events.last.pluck("key")
+    assert(events.flatten.all? { |event| event["label"].present? && event["description"].present? })
+  end
+
   MODE_RULES = %w[key dice keep].freeze
 
   test "the heroic fantasy rolls with advantage, disadvantage and a d20 of initiative, the same in both languages" do
