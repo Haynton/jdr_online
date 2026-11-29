@@ -1,0 +1,16 @@
+<%# The row of the covers of a table, filtered by theme (fantasy, horror, science fiction) with the pills of
+    "My tables". On the first step of the creation and in the window of the settings of the table (its section
+    General). form: the form of the table %>
+<%= render layout: "game_tables/choice_row", locals: { legend: t("game_tables.details_form.cover"), hint: t("game_tables.details_form.cover_hint"),
+                                                       filters: cover_filters, no_match: t("game_tables.details_form.no_matching_cover") } do %>
+  <% GameTable::COVER_IMAGES.each do |cover_image| %>
+    <%= tag.li class: "relative w-[62%] shrink-0 sm:w-44", data: cover_card_filter_data(cover_image) do %>
+      <%= form.radio_button :cover_image, cover_image, class: "peer sr-only" %>
+      <%= form.label :cover_image, value: cover_image, class: choice_tile_classes do %>
+        <%= image_tag GameTable.cover_image_path(cover_image), alt: "", loading: "lazy", class: "aspect-video w-full object-cover" %>
+        <span class="block px-3 py-2 text-sm text-ink"><%= cover_choice_label(cover_image) %></span>
+      <% end %>
+      <span class="<%= choice_check_classes %>" aria-hidden="true"><%= render "shared/icons/check", css_class: "size-4" %></span>
+    <% end %>
+  <% end %>
+<% end %>
