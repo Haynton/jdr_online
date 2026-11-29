@@ -24,8 +24,23 @@ module StepsBandHelper
     end
   end
 
-  def creation_main_classes(flush_top)
-    flush_top ? "px-4 pb-12 sm:px-8" : "px-4 pt-8 pb-12 sm:px-8"
+  # On the whole screen (full_screen: the creation of a table), the content scrolls under the band and its bar of
+  # buttons stays at its bottom (creation_actions_bar_classes): no room under it
+  def creation_main_classes(flush_top, full_screen: false)
+    top = flush_top ? "" : "pt-8"
+    bottom = full_screen ? "min-h-0 overflow-y-auto" : "pb-12"
+    "px-4 sm:px-8 #{top} #{bottom}".squish
+  end
+
+  # The bar of the buttons of a step on the whole screen, always in sight at the bottom of the content that scrolls,
+  # like the steps of a character (game_tables/character_steps/_actions)
+  CREATION_ACTIONS_BAR_CLASSES = %w[
+    sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap items-center justify-end gap-3 border-t border-line bg-page
+    px-4 py-4 sm:-mx-8 sm:px-8
+  ].join(" ").freeze
+
+  def creation_actions_bar_classes
+    CREATION_ACTIONS_BAR_CLASSES
   end
 
   # A link looks like one: its label in ink, "Change" or "Open" under it in the color of links, a background
@@ -39,21 +54,22 @@ module StepsBandHelper
     side_classes = if step_count > MAX_STEPS_WITH_LABELS
                      "-mr-1.5 pr-1.5 xl:mr-0 xl:pr-3"
                    else
-                     "-mr-1.5 pr-1.5 sm:mr-0 sm:pr-3"
+                     "-mr-1.5 pr-1.5 lg:mr-0 lg:pr-3"
                    end
     "-my-1.5 -ml-1.5 flex items-center gap-2 rounded-lg py-1.5 pl-1.5 #{side_classes} hover:bg-surface-raised"
   end
 
-  # The other steps show their label from 640 px; on a band of more than four steps (the creation of a character),
-  # only from 1280 px: under it, five to seven labels and their "Change" ran past the edge of the screen (at 800 px,
-  # the summary was cut off). Hidden, a label stays for screen readers.
-  # The current step shows its own, except on a phone in a band of more than four steps: six or seven rounds and one
-  # label overflowed 375 px, widening the page (a window opened on it was off centre). The title of the page says it
+  # The other steps show their label from 1024 px (under it, « Préparer ma campagne » ran out of the band); on a band
+  # of more than four steps (the creation of a character), only from 1280 px: under it, five to seven labels and
+  # their "Change" ran past the edge of the screen (at 800 px, the summary was cut off). Hidden, a label stays for
+  # screen readers. The current step shows its own, except on a phone in a band of more than four steps: six or seven
+  # rounds and one label overflowed 375 px, widening the page (a window opened on it was off centre). The title of the
+  # page says it
   def step_label_classes(step, step_count = 0)
     long_band = step_count > MAX_STEPS_WITH_LABELS
     return "font-semibold text-ink #{'max-sm:sr-only' if long_band}".strip if step[:state] == :current
 
-    hidden_classes = long_band ? "max-xl:sr-only" : "max-sm:sr-only"
+    hidden_classes = long_band ? "max-xl:sr-only" : "max-lg:sr-only"
     "#{step[:path] ? 'text-ink' : 'text-muted'} #{hidden_classes}"
   end
 

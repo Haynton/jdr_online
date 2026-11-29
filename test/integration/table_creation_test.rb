@@ -47,7 +47,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
   test "the covers can be filtered by theme with pills, hidden until the filter controller shows them" do
     get new_game_table_path
 
-    assert_select "section[data-controller='cover-preview table-filter']" do
+    assert_select "section[data-controller~=table-filter]" do
       assert_select "div[hidden][role=group][aria-label=?] button[aria-pressed=false][data-group=theme]",
                     "Filtrer par thème", count: GameTable::COVER_THEME_NAMES.size
       assert_select "button[data-value=horror]", text: "Horreur"

@@ -42,12 +42,11 @@
     <%= render "game_tables/summaries/participants", game_table: @game_table %>
   </div>
 
-  <%# Continue leads to « Préparer ma campagne », the last step, which finishes the creation. At the bottom of the screen
-      on a short page (mt-auto), with at least 40 px above, as on the steps of a character %>
-  <%= form_with url: game_table_summary_path(@game_table), method: :patch, class: "mt-auto pt-10" do |form| %>
-    <div class="flex flex-wrap justify-end gap-3">
-      <%= link_to t(".back"), edit_game_table_details_path(@game_table), class: button_classes(:secondary) %>
-      <%= form.button t("game_tables.creation_actions.continue"), class: button_classes(:primary) %>
-    </div>
+  <%# Continue leads to « Préparer ma campagne », the last step, which finishes the creation. In the bar always in sight
+      at the bottom of the screen, as on the steps of a character %>
+  <div class="h-10 shrink-0" aria-hidden="true"></div>
+  <%= form_with url: game_table_summary_path(@game_table), method: :patch, class: creation_actions_bar_classes do |form| %>
+    <%= link_to t(".back"), edit_game_table_details_path(@game_table), class: button_classes(:secondary) %>
+    <%= form.button t("game_tables.creation_actions.continue"), class: button_classes(:primary) %>
   <% end %>
 <% end %>

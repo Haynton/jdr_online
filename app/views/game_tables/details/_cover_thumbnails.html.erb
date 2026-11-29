@@ -1,30 +1,49 @@
 <%# The covers of the first step of the creation, thumbnails at the foot of the cover: « Couverture » in gold small
     capitals, its filters by theme on its right (table_filter_controller.js, on the section of the cover; rendered
-    hidden, shown by the controller), then one thumbnail per cover, a real radio button each (sr-only, peer), named
-    by its label for screen readers and as a tooltip. form: the form of the table %>
-<fieldset class="mt-6 min-w-0 max-w-full lg:w-fit">
+    hidden, shown by the controller), then one row of thumbnails that scrolls sideways (Anthony's request), with the
+    arrows of the rows of cards from 768 px (card_row_controller.js, on the section of the cover). One thumbnail per
+    cover, a real radio button each (sr-only, peer), named by its label for screen readers and as a tooltip.
+    form: the form of the table %>
+<fieldset class="mt-6 min-w-0">
   <%# From 1024 px, the legend floats (a legend sits in the border of its fieldset otherwise): the pills line up on its
       right. Below, they go under it, where they scroll sideways %>
   <legend class="mr-3 leading-8 lg:float-left <%= creation_title_classes %>"><%= t("game_tables.details_form.cover") %></legend>
-  <div hidden role="group" aria-label="<%= t("game_tables.choice_row.filter") %>"
-       class="no-scrollbar mt-1 flex min-w-0 items-center gap-2 overflow-x-auto lg:mt-0 lg:justify-end" data-table-filter-target="pills">
-    <% cover_filters.each do |filter| %>
-      <button type="button" aria-pressed="false" class="<%= filter_pill_classes %> bg-surface/80"
-              data-table-filter-target="pill" data-group="<%= filter[:group] %>" data-value="<%= filter[:value] %>"
-              data-action="table-filter#toggle"><%= filter[:label] %></button>
-    <% end %>
+  <div class="mt-1 flex min-w-0 items-center gap-4 lg:mt-0 lg:justify-end">
+    <div hidden role="group" aria-label="<%= t("game_tables.choice_row.filter") %>"
+         class="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto" data-table-filter-target="pills">
+      <% cover_filters.each do |filter| %>
+        <button type="button" aria-pressed="false" class="<%= filter_pill_classes %> bg-surface/80"
+                data-table-filter-target="pill" data-group="<%= filter[:group] %>" data-value="<%= filter[:value] %>"
+                data-action="table-filter#toggle"><%= filter[:label] %></button>
+      <% end %>
+    </div>
+    <div class="hidden shrink-0 gap-2 md:flex">
+      <button type="button" hidden class="<%= button_classes(:secondary, size: :arrow) %>"
+              aria-label="<%= t("game_tables.choice_row.previous") %>" data-card-row-target="previousButton"
+              data-action="card-row#scrollPrevious">
+        <%= render "shared/icons/chevron_left" %>
+      </button>
+      <button type="button" hidden class="<%= button_classes(:secondary, size: :arrow) %>"
+              aria-label="<%= t("game_tables.choice_row.next") %>" data-card-row-target="nextButton"
+              data-action="card-row#scrollNext">
+        <%= render "shared/icons/chevron_right" %>
+      </button>
+    </div>
   </div>
-  <ul class="clear-both mt-3 flex flex-wrap gap-2 py-1">
+  <%# Room around the thumbnails for the outline of the one chosen (ring-offset), inside the row that scrolls %>
+  <ul class="no-scrollbar row-edge-fade clear-both -mx-2 mt-3 flex gap-2 overflow-x-auto p-2 [--row-edge:1.25rem]"
+      data-card-row-target="row"
+      data-action="scroll->card-row#toggleButtons resize@window->card-row#toggleButtons">
     <% GameTable::COVER_IMAGES.each do |cover_image| %>
-      <%= tag.li class: "relative", data: cover_card_filter_data(cover_image) do %>
+      <%= tag.li class: "relative shrink-0", data: cover_card_filter_data(cover_image) do %>
         <%= form.radio_button :cover_image, cover_image, **cover_thumbnail_radio_options(cover_image) %>
         <%= form.label :cover_image, value: cover_image, class: cover_thumbnail_classes, title: cover_choice_label(cover_image) do %>
-          <%= image_tag GameTable.cover_image_path(cover_image), alt: "", loading: "lazy", class: "aspect-video w-20 object-cover sm:w-24" %>
+          <%= image_tag GameTable.cover_image_path(cover_image), alt: "", class: "aspect-video w-20 object-cover sm:w-24" %>
           <span class="sr-only"><%= cover_choice_label(cover_image) %></span>
         <% end %>
       <% end %>
     <% end %>
-    <li hidden class="flex items-center px-1 text-sm text-muted" data-table-filter-target="noMatch">
+    <li hidden class="flex shrink-0 items-center px-1 text-sm text-muted" data-table-filter-target="noMatch">
       <%= t("game_tables.details_form.no_matching_cover") %>
     </li>
   </ul>

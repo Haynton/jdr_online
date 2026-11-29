@@ -9,7 +9,8 @@
     the screen on a short step, as on the steps of a character %>
 <%= simple_form_for game_table, url: url, method: method, html: { id: creation_form_id, class: "flex flex-1 flex-col" } do |form| %>
   <section class="relative isolate -mx-4 flex min-h-[440px] flex-col justify-end overflow-hidden px-4 pt-12 pb-8 sm:-mx-8 sm:px-8"
-           aria-label="<%= t("game_tables.details_form.table") %>" data-controller="cover-preview table-filter">
+           aria-label="<%= t("game_tables.details_form.table") %>" data-controller="cover-preview table-filter card-row"
+           data-action="table-filter:changed->card-row#toggleButtons">
     <%= image_tag creation_cover_path(game_table), alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade",
                                                data: { cover_preview_target: "picture" } %>
     <%# On a phone, the text runs from the top of the picture: a veil over all of it keeps its contrast %>
@@ -47,8 +48,10 @@
                                                      sheet_templates: @available_sheet_templates %>
   </div>
 
-  <%# At the end of the form, on the right: where the eye ends up once everything is filled in %>
-  <div class="mt-auto flex flex-wrap justify-end gap-3 pt-10">
+  <%# The bar of the buttons, always in sight at the bottom of the screen, on the right: where the eye ends up once
+      everything is filled in. Room above it, at the end of the form %>
+  <div class="h-10 shrink-0" aria-hidden="true"></div>
+  <div class="<%= creation_actions_bar_classes %>">
     <%= creation_actions(cancel_path: cancel_path) %>
   </div>
 <% end %>
