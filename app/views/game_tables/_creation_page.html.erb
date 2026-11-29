@@ -13,24 +13,20 @@
     always in sight at its bottom %>
 <% back_path = local_assigns[:back_path] %>
 <% if back_path %>
-  <div class="relative h-dvh">
-    <header class="absolute inset-x-0 top-0 z-20 flex h-20 items-center gap-3 bg-linear-to-b from-page/90 via-page/50 to-transparent px-4 sm:gap-6 sm:px-8 lg:px-16">
-      <%# The way back drawn like a menu of a game (decision of 29 November): no plaque, a diamond with its chevron, the
-          diamonds of the steps, and the name in small capitals; gold under the mouse %>
-      <%= link_to back_path, class: creation_back_link_classes, aria: { label: t("game_tables.creation_page.back") } do %>
-        <span class="flex size-8 shrink-0 items-center justify-center" aria-hidden="true">
-          <%# 28 px with its border: the size of the diamond of the current step, a ring of 2 px around 24 px %>
-          <span class="flex size-7 rotate-45 items-center justify-center rounded-[4px] border border-field-line transition-colors group-hover:border-brass group-hover:bg-primary-soft">
-            <span class="-rotate-45"><%= render "shared/icons/chevron_left", css_class: "size-4" %></span>
-          </span>
-        </span>
-        <span class="max-md:hidden"><%= t("game_tables.creation_page.back") %></span>
-      <% end %>
+  <%# Once the content scrolls under it, the band gets a blur (scrolled_band_controller.js) %>
+  <div class="relative h-dvh" data-controller="scrolled-band">
+    <header class="group absolute inset-x-0 top-0 z-20 isolate flex h-20 items-center gap-3 bg-linear-to-b from-page/90 via-page/50 to-transparent px-4 sm:gap-6 sm:px-8 lg:px-16"
+            data-scrolled-band-target="band">
+      <%# The blur, on a layer of its own that runs 24 px past the band and fades out toward the content (mask), so
+          that it has no hard edge; shown once the content scrolls under the band %>
+      <span class="pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 bg-page/70 opacity-0 backdrop-blur-md transition-opacity duration-200 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] group-data-scrolled:opacity-100" aria-hidden="true"></span>
+      <%= render "shared/back_diamond_link", path: back_path, label: t("game_tables.creation_page.back") %>
       <div class="mx-auto min-w-0 max-w-3xl flex-1"><%= band %></div>
       <%# As wide as « ‹ Mes tables », so that the steps stay in the middle of the screen %>
       <span class="hidden w-32 shrink-0 md:block" aria-hidden="true"></span>
     </header>
-    <main class="flex h-full flex-col <%= creation_main_classes(flush_top, full_screen: true) %>">
+    <main class="flex h-full flex-col <%= creation_main_classes(flush_top, full_screen: true) %>"
+          data-scrolled-band-target="content" data-action="scroll->scrolled-band#update">
       <%= render "shared/flashes" %>
       <%= content %>
     </main>

@@ -51,21 +51,22 @@ module StepsBandHelper
   end
 
   # The bar of the buttons of a step on the whole screen, always in sight at the bottom of the content that scrolls,
-  # like the steps of a character (game_tables/character_steps/_actions)
+  # like the steps of a character (game_tables/character_steps/_actions); a little more room under the buttons than
+  # above them, away from the bottom of the screen
   CREATION_ACTIONS_BAR_CLASSES = %w[
     sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap items-center justify-end gap-3 bg-page
-    px-4 py-4 sm:-mx-8 sm:px-8 lg:-mx-16 lg:px-16
+    px-4 pt-4 pb-6 sm:-mx-8 sm:px-8 sm:pb-8 lg:-mx-16 lg:px-16
   ].join(" ").freeze
 
   def creation_actions_bar_classes
     CREATION_ACTIONS_BAR_CLASSES
   end
 
-  # A link looks like one: its label in ink, "Change" or "Open" under it in the color of links, a background
-  # when hovered (only ink on surface-raised: muted falls under 4.5 in the light theme). The negative margins keep
-  # the marker in line with the other steps; wider on the right, where the label would touch the edge. While the
-  # label is hidden (step_label_classes), the round alone: the same space on both sides (decision: the hover was
-  # wider on the right of an empty place)
+  # A link looks like one: its label in ink, "Change" or "Open" under it in the color of links, a background when
+  # hovered, a little transparent over a cover (only ink on surface-raised: muted falls under 4.5 in the light theme).
+  # The negative margins keep the marker in line with the other steps; wider on the right, where the label would touch
+  # the edge. While the label is hidden (step_label_classes), the round alone: the same space on both sides (decision:
+  # the hover was wider on the right of an empty place)
   def step_link_classes(step, step_count = 0)
     return "flex items-center gap-2" unless step[:path]
 
@@ -74,7 +75,7 @@ module StepsBandHelper
                    else
                      "-mr-1.5 pr-1.5 lg:mr-0 lg:pr-3"
                    end
-    "-my-1.5 -ml-1.5 flex items-center gap-2 rounded-lg py-1.5 pl-1.5 #{side_classes} hover:bg-surface-raised"
+    "-my-1.5 -ml-1.5 flex items-center gap-2 rounded-lg py-1.5 pl-1.5 #{side_classes} hover:bg-surface-raised/60"
   end
 
   # The other steps show their label from 1024 px (under it, « Préparer ma campagne » ran out of the band); on a band

@@ -56,7 +56,7 @@ class GameTable < ApplicationRecord
   belongs_to :board_game_map, class_name: "GameMap", optional: true
 
   # Typed in a text area of one line on the first step of the creation: a line break or spaces around are taken away
-  normalizes :name, with: ->(name) { name.squish }
+  normalizes :name, with: lambda(&:squish)
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validate :board_game_map_is_a_drawn_map_of_the_table
   validates :cover_image, inclusion: { in: COVER_IMAGES }
