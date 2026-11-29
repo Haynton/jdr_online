@@ -67,9 +67,11 @@
     <% end %>
   </div>
 
+  <%# The list of players is outside the form, beside it: filled by innerHTML inside the form, the forms of its buttons
+      « Inviter » were dropped by the browser, and their username sent with the form of the field %>
+  <%= tag.div class: "relative mt-6", data: player_picker_data(game_table, back_to) do %>
   <%= simple_form_for player_invitation, url: game_table_player_invitations_path(game_table),
-                                         html: { class: "mt-6", data: player_picker_data(game_table, back_to),
-                                                 autocomplete: "off" } do |form| %>
+                                         html: { autocomplete: "off" } do |form| %>
     <%= hidden_field_tag :back_to, back_to if back_to %>
     <h3><%= form.label :username, t(".by_username"), required: false, for: "invitation-recipient", class: "text-[13px] font-semibold text-ink" %></h3>
     <p id="invite-by-username-hint" class="mt-0.5 text-xs text-muted"><%= t(".by_username_hint") %></p>
@@ -80,9 +82,10 @@
       <%= form.button :button, type: :submit, class: "#{button_classes(:attention)} shrink-0 scripted:hidden" do %>
         <%= render "shared/icons/user_plus" %><%= t(".invite") %>
       <% end %>
-      <div id="player-suggestions" hidden role="region" aria-label="<%= t(".suggestions") %>"
-           class="absolute inset-x-0 top-12 z-20 max-h-80 overflow-y-auto rounded-xl bg-surface py-1 shadow-lg ring-1 ring-line"
-           data-player-picker-target="list"></div>
     </div>
+  <% end %>
+  <div id="player-suggestions" hidden role="region" aria-label="<%= t(".suggestions") %>"
+       class="absolute inset-x-0 top-full z-20 mt-2 max-h-80 overflow-y-auto rounded-xl bg-surface py-1 shadow-lg ring-1 ring-line"
+       data-player-picker-target="list"></div>
   <% end %>
 </section>

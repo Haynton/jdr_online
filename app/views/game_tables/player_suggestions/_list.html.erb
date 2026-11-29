@@ -2,14 +2,12 @@
     friends of the game master first, under « Vos amis », then the other players whose username begins with what is
     typed. Each one with their avatar and a button of 40 px that invites them at once (decision of 29 November: the
     <datalist> of the browser only showed text). Its texts use full keys: the partial answers a request of its own %>
-<% friends, others = suggestions.partition(&:friend) %>
-<% if suggestions.empty? %>
-  <p class="px-3 py-3 text-sm text-muted">
-    <%= params[:query].to_s.strip.empty? ? t("game_tables.player_suggestions.list.type_a_username") : t("game_tables.player_suggestions.list.no_match") %>
-  </p>
+<%# groups: the suggestions by title, only those that hold someone; empty_key: the sentence of an empty list
+    (GameTables::PlayerSuggestionsController) %>
+<% if groups.empty? %>
+  <p class="px-3 py-3 text-sm text-muted"><%= t("game_tables.player_suggestions.list.#{empty_key}") %></p>
 <% end %>
-<% [[friends, "friends"], [others, "others"]].each do |group, name| %>
-  <% next if group.empty? %>
+<% groups.each do |name, group| %>
   <p class="px-3 pt-2.5 pb-1 text-xs font-semibold tracking-wider text-brass uppercase">
     <%= t("game_tables.player_suggestions.list.#{name}") %>
   </p>

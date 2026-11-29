@@ -151,15 +151,19 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
   test "the username field opens the list of the players to invite, each with its button" do
     get game_table_summary_path(@game_table)
 
-    assert_select "form[data-controller=player-picker][data-player-picker-url-value=?]",
+    assert_select "[data-controller=player-picker][data-player-picker-url-value=?]",
                   game_table_player_suggestions_path(@game_table) do
-      # Not named username: Safari offered its saved logins in such a field
-      assert_select "input[name*=username]", count: 0
-      assert_select "input#invitation-recipient[type=search][name='player_invitation[recipient]'][autocomplete=off]" \
-                    "[aria-controls=player-suggestions]" \
-                    "[data-action~='focus->player-picker#suggest']"
+      assert_select "form[action=?]", game_table_player_invitations_path(@game_table) do
+        # Not named username: Safari offered its saved logins in such a field
+        assert_select "input[name*=username]", count: 0
+        assert_select "input#invitation-recipient[type=search][name='player_invitation[recipient]'][autocomplete=off]" \
+                      "[aria-controls=player-suggestions]" \
+                      "[data-action~='focus->player-picker#suggest']"
+        assert_select "button[type=submit]", text: /Inviter/
+        # Outside the form: filled by innerHTML inside it, the forms of its buttons were dropped by the browser
+        assert_select "#player-suggestions", count: 0
+      end
       assert_select "div#player-suggestions[hidden][data-player-picker-target=list]"
-      assert_select "button[type=submit]", text: /Inviter/
     end
   end
 
