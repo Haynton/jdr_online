@@ -46,18 +46,13 @@ class TableSettingsStepTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the rules of the game are announced, disabled, with the rule played today first, and send nothing" do
+  test "no rule of the game is announced any more: a template without them has no group « Partie »" do
     get edit_game_table_settings_path(@game_table)
 
-    assert_select "select[disabled]:not([name])", count: 1
-    assert_select "select[aria-labelledby=rules-rest-label]", count: 0
-    assert_select "select[aria-labelledby=rules-progression-label] option:first-child",
-                  text: "Points d'expérience"
-    assert_select "section[aria-labelledby=game-settings-title]" do
-      assert_select "h2", text: "Partie"
-      # The encumbrance works now: asked only when the template says how it counts (encumbrance_test.rb)
-      assert_select "#rules-encumbrance-label", count: 0
-    end
+    # The progression and the encumbrance work now, asked only when the template declares them
+    # (experience_progression_test.rb, encumbrance_test.rb); the rests were removed
+    assert_select "select[disabled]:not([name])", count: 0
+    assert_select "section[aria-labelledby=game-settings-title]", count: 0
   end
 
   test "a template whose class offers skills asks whether they are limited, on by default, and saves it" do

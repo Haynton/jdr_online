@@ -1,0 +1,38 @@
+<%# The experience points of a player's character, when its table counts them (decision of 29 November,
+    CharacterExperience), in the quick sheet of the game master only (decision of 29 November: the players never see
+    their points, only the level once it is given): « Points d'expérience · 1 200 sur 2 700 » (the name the template
+    gives the points), a thin bar in brass towards the next level, the level reached once the points are there, then a
+    field and « Donner » (GameTables::ExperienceGiftsController). The level itself is still given by the button of
+    game_rooms/_level_grant. At the last level, the points alone %>
+<% if character.counts_experience? %>
+  <% points = character.experience_points %>
+  <% threshold = character.experience_for_next_level %>
+  <% field_id = "experience-gift-#{character.id}" %>
+  <div class="mt-3">
+    <div class="flex items-baseline justify-between gap-3">
+      <p class="text-xs font-semibold tracking-wider text-muted uppercase"><%= character.experience_label %></p>
+      <p class="text-sm font-semibold text-ink tabular-nums">
+        <% if threshold %>
+          <%= t(".towards", points: number_with_delimiter(points), threshold: number_with_delimiter(threshold)) %>
+        <% else %>
+          <%= number_with_delimiter(points) %>
+        <% end %>
+      </p>
+    </div>
+    <% if threshold %>
+      <span class="mt-2 block h-1.5 overflow-hidden rounded-full bg-field" aria-hidden="true">
+        <span class="block h-full rounded-full bg-brass" style="width: <%= [points * 100 / [threshold, 1].max, 100].min %>%"></span>
+      </span>
+    <% end %>
+    <% if character.experience_level_reached? %>
+      <p class="mt-2 text-sm font-semibold text-primary-soft-ink"><%= t(".reached", level: character.current_level + 1) %></p>
+    <% end %>
+    <%= form_with url: game_table_experience_gift_path(game_table, character_id: character.id), class: "mt-3 flex items-center gap-2" do %>
+      <%= label_tag field_id, t(".amount", name: character.name), class: "sr-only" %>
+      <%= number_field_tag :amount, nil, id: field_id, min: 1, max: CharacterExperience::EXPERIENCE_LIMIT, step: 1,
+                                         required: true, placeholder: t(".placeholder"),
+                                         class: [*SimpleFormFieldClasses::INPUT, "min-w-0 flex-1"] %>
+      <%= submit_tag t(".give"), class: button_classes(:secondary, size: :compact) %>
+    <% end %>
+  </div>
+<% end %>

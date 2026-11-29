@@ -8,7 +8,8 @@ module SheetTemplates
   class RuleMethodsCheck < Check
     RULES = { "ability_methods" => AbilityMethods, "hit_point_methods" => HitPointMethods,
               "starting_equipment_methods" => StartingEquipmentMethods,
-              "higher_level_equipment_methods" => HigherLevelEquipmentMethods }.freeze
+              "higher_level_equipment_methods" => HigherLevelEquipmentMethods,
+              "progression_methods" => ProgressionMethods }.freeze
 
     def call
       RULES.flat_map do |rule, registry|

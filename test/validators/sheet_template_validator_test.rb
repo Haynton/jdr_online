@@ -465,6 +465,22 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error no_size_list, :invalid_encumbrance
   end
 
+  test "the progression by experience names its points in the words of the game, the milestones nothing" do
+    template = build_template
+    template.character_fields["progression_methods"] = [
+      { "type" => "experience", "label" => "Points d'expérience", "points_label" => "Points d'expérience" },
+      { "type" => "milestones", "label" => "Étapes de l'histoire" }
+    ]
+    assert template.valid?, -> { template.errors.full_messages.join(", ") }
+
+    template.character_fields["progression_methods"].first["points_label"] = " "
+    assert_error template, :invalid_points_label
+    template.character_fields["progression_methods"].first.delete("points_label")
+    assert_error template, :missing_rule_method_parameter
+    template.character_fields["progression_methods"].last["points_label"] = "XP"
+    assert_error template, :unknown_rule_method_parameter
+  end
+
   test "multiclassing names the class list, and each class says what it asks" do
     template = build_template
     template.character_fields["multiclassing"] = { "class_from" => "class", "label" => "Multiclassage", "help" => "13." }

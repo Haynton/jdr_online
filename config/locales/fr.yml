@@ -122,6 +122,7 @@ fr:
         sheet_template: "Modèle de fiche"
         ability_method_choice: "Méthode des caractéristiques"
         hit_point_method_choice: "Points de vie aux niveaux suivants"
+        progression_method_choice: "Progression"
         starting_equipment_method_choice: "Équipement de départ"
         higher_level_equipment_method_choice: "Équipement aux niveaux supérieurs"
         ability_rerolls: "Relancer les dés des caractéristiques"
@@ -312,6 +313,7 @@ fr:
           invalid_standard_array: "La méthode « %{method} » : il faut une valeur par caractéristique (%{count} en tout), des nombres entiers positifs"
           missing_rule_method_parameter: "La méthode « %{method} » : le réglage « %{parameter} » est obligatoire"
           unknown_rule_method: "La méthode « %{type} » (%{rule}) est inconnue"
+          invalid_points_label: "La méthode « %{method} » : le nom des points (points_label) doit être rempli, en %{count} caractères au plus"
           unknown_rule_method_parameter: "La méthode « %{method} » : le réglage « %{parameter} » est inconnu"
           duplicate_spell_group: "Le groupe de sorts « %{group} » est déclaré deux fois"
           duplicate_condition: "L'état « %{key} » est déclaré deux fois"
@@ -1363,6 +1365,7 @@ fr:
         hit_point_methods: "des points de vie"
         starting_equipment_methods: "de l'équipement de départ"
         higher_level_equipment_methods: "de l'équipement aux niveaux supérieurs"
+        progression_methods: "de la progression"
       field_types:
         ability: "caractéristique"
         ability_bonuses: "bonus de caractéristiques"
@@ -1407,6 +1410,12 @@ fr:
   game_rooms:
     stat_box:
       slowed: "ralentie par le poids porté"
+    experience:
+      amount: "Points à donner à %{name}"
+      give: "Donner"
+      placeholder: "Points"
+      reached: "Niveau %{level} atteint."
+      towards: "%{points} sur %{threshold}"
     level_grant:
       call: "Le MJ vous donne le niveau %{level}."
       confirm: "Donner le niveau %{level} à %{name} ? Le joueur fera ensuite les choix de ce niveau."
@@ -1449,6 +1458,9 @@ fr:
     chat:
       events:
         level_granted: "Le MJ donne le niveau %{level} à %{character}."
+        experience_given:
+          one: "Le MJ donne 1 point d'expérience à %{character}."
+          other: "Le MJ donne %{count_text} points d'expérience à %{character}."
         level_reached: "%{character} passe au niveau %{level} : +%{hit_points} PV."
         level_reached_rolled: "%{character} passe au niveau %{level} : dé de vie %{roll}, +%{hit_points} PV."
         class_choices_changed: "%{character} change ses choix de classe : %{changes}."
@@ -2335,6 +2347,7 @@ fr:
         game: "Partie"
         ability_method_choice_hint: "Comment les joueurs obtiennent les scores de leurs caractéristiques. Au choix du joueur : chacun choisit en créant son personnage."
         hit_point_method_choice_hint: "Ce que gagne un personnage à chaque niveau après le premier, en plus de sa Constitution. Au choix du joueur : chacun choisit en créant son personnage."
+        progression_method_choice_hint: "Comment les personnages gagnent leurs niveaux. Dans tous les cas, c'est vous qui donnez le niveau, depuis la fiche du personnage dans la salle de jeu."
         higher_level_equipment_method_choice_hint: "Ce qu'un personnage créé au-dessus du niveau 1 reçoit en plus : de l'or (une part lancée à la fin de la création) et des objets magiques à choisir, selon son niveau."
         starting_equipment_method_choice_hint: "Ce que les joueurs reçoivent pour leur classe et leur historique en créant leur personnage."
         ability_rerolls_hint: "Avec le lancer de dés, le joueur peut relancer une fois : le second lancer est gardé. Éteint : un seul lancer."
@@ -2348,13 +2361,6 @@ fr:
         starting_level_hint: "Les personnages de vos joueurs commencent à ce niveau."
         subtitle: "Les réglages de la partie, d'après le modèle de fiche choisi."
         title: "Réglages"
-      rules:
-        progression:
-          hint: "Comment les personnages montent de niveau : en gagnant de l'expérience, ou aux étapes de l'histoire que vous choisissez."
-          label: "Progression"
-          options:
-            - "Points d'expérience"
-            - "Étapes de l'histoire"
       update:
         saved: "Réglages enregistrés."
     details:

@@ -13,7 +13,8 @@ module TableRules
   # Each rule (its key in game_tables.rules) and the list of its ways in the template
   RULE_METHODS = { "ability_method" => "ability_methods", "hit_point_method" => "hit_point_methods",
                    "starting_equipment_method" => "starting_equipment_methods",
-                   "higher_level_equipment_method" => "higher_level_equipment_methods" }.freeze
+                   "higher_level_equipment_method" => "higher_level_equipment_methods",
+                   "progression_method" => "progression_methods" }.freeze
   # The rules the game master may leave to the player. Not the starting equipment: its first way already lets the
   # player pick items or gold
   RULES_WITH_PLAYER_CHOICE = %w[ability_method hit_point_method].freeze
@@ -23,9 +24,9 @@ module TableRules
   end
 
   # The ways the template of the table offers for that rule, as it declares them ({ "type", "label", "help", and their
-  # settings })
+  # settings }); those of the game room in the template as it is now (TemplateCopy#declared_rule_methods)
   def rule_methods(rule)
-    template_snapshot.to_h.dig("character_fields", RULE_METHODS.fetch(rule)).to_a
+    declared_rule_methods(RULE_METHODS.fetch(rule))
   end
 
   # The type picked by the game master, or player_choice; the first way of the template while nothing is picked
