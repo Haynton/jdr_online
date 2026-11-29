@@ -403,6 +403,7 @@ en:
           duplicate_sentient_trait: "Two traits of a sentient item have the same key: %{key}"
           invalid_grid: "the length of a cell (grid) must be a positive number, with its unit in %{count} characters at most"
           invalid_slot_table: "%{part} › %{field} › %{option}: the spell slot table “%{table}” must give, for each of the 20 levels, a list of whole numbers, 0 or more"
+          invalid_multiclass_slot_table: "Spell slots: the table of multiclass spellcasters must give, for each of the 20 levels, a list of whole numbers, 0 or more"
           invalid_parameter_value: "%{part} › %{field}: the setting “%{parameter}” must be %{expected}"
           invalid_spell_group_key: "The group of spells “%{group}”: the key “%{key}” must start with a lower case letter, then hold only lower case letters without accents, digits and _"
           invalid_spell_group_label: "The group of spells “%{group}”: the label must be filled in, on one line, in %{count} characters at most"
@@ -1675,6 +1676,7 @@ en:
         title: "Skills"
       spells:
         change: "Change my spells"
+        class_stats: "%{dc_label} %{dc} · %{attack_label} %{attack}"
         title: "Spells"
     settings:
       display:
@@ -1724,6 +1726,10 @@ en:
       settings: "Settings"
       signed_in_as: "Signed in: %{username}"
     vitals:
+      unarmored_defense:
+        help: "Two of your classes give an Unarmored Defense: you use only one at a time. Your AC follows."
+        save: "Save"
+        title: "AC without armor"
       resources:
         amount: "Amount of %{resource}"
         restore: "Give back a use of %{resource} to %{name}"
@@ -1922,6 +1928,7 @@ en:
       edit:
         back: "Back to the game"
         cancel: "Cancel"
+        classes: "Spells by class"
         close: "Close"
         save: "Save"
         subtitle: "The spells of %{name}, within the numbers of their class and level. The change is written in the chat."

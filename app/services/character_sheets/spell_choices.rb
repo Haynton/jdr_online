@@ -7,9 +7,15 @@
 # Beside the groups, the spells an option always prepares from a level (always_prepared_spells: the domain spells of
 # the Life domain), which count in no group and cannot be chosen there.
 # A class with a spellbook (the wizard) prepares among the spells written in it (CharacterSheets::Spellbook); its group
-# still offers every spell of its levels, those the book may hold
+# still offers every spell of its levels, those the book may hold.
+# With multiclassing (decision of 28 November, SRD 5.2.1: each class prepares its spells as if it were the only one),
+# one SpellChoices per class that casts spells (all_of): its first class reads the lists of the sheet, another one
+# (class_option) its own effects at its own level; the copy of a spell chosen for another class keeps its name
+# (CLASS_MARK: "Magicien"), and each class reads only its own spells
 module CharacterSheets
   class CharacterSheets::SpellChoices
+    include CharacterSheets::SpellChoicesByClass
+
     # A group of the template with what the class gives at this level: its key, its label and help (the words of the
     # template), how many may be chosen, the spells offered (catalog entries, by level then by name), when they can be
     # changed in the game (changes: one of PREPARED_CHANGES), and whether it spans several levels (the page then titles
@@ -36,9 +42,10 @@ module CharacterSheets
         (declared_group["max_level_from"].present? || level <= declared_group["max_level"].to_i)
     end
 
-    def initialize(character)
+    def initialize(character, class_option: nil)
       @character = character
       @game_table = character.game_table
+      @other_class = class_option.presence
     end
 
     # The groups to choose from, those with nothing to choose left out: [] for a class without spells
@@ -54,25 +61,26 @@ module CharacterSheets
     # The spells its options always prepare at its level (the domain spells of the subclass)
     def always_prepared
       @always_prepared ||= CharacterSheets::AlwaysPreparedSpells.new(
-        options: picked_options_with(ChoiceEffects::AlwaysPreparedSpells::KEY), level: level, spells: table_spells
+        options: always_prepared_options, level: other_class? ? class_level : level, spells: table_spells
       )
     end
 
     # The copies of the spells chosen that are still offered, at most as many per group as allowed: the spells kept
     # when the class changes (a spell of the class before goes). Those always prepared are copied again, from the
-    # options picked now
+    # options picked now. The first class also keeps those of the other classes, each kept by its own class (a class no
+    # longer had loses them)
     def keep_offered(chosen_spells)
-      chosen_spells.reject { |spell| spell["always_prepared"] || spell[CharacterSheets::FeatSpells::MARK] }
-                   .select { |spell| group_of(spell["key"]) }
-                   .group_by { |spell| group_of(spell["key"]) }
-                   .flat_map { |group, spells_of_group| spells_of_group.first(group.allowed_count) } +
-        always_prepared.copies + chosen_spells.select { |spell| spell[CharacterSheets::FeatSpells::MARK] }
+      own = own_spells(chosen_spells)
+      kept = kept_own(own) + always_prepared_copies + own.select { |spell| spell[CharacterSheets::FeatSpells::MARK] }
+      return kept if other_class?
+
+      kept + other_classes_of_character.flat_map { |choices| choices.keep_offered(chosen_spells) }
     end
 
     # What a character keeps of a spell: a copy, which the catalog changing never changes (decision)
     def copy_of(spell_key)
       entry = groups.flat_map(&:spells).find { |spell| spell.key == spell_key }
-      entry && self.class.copy_of_entry(entry)
+      entry && self.class.copy_of_entry(entry).merge(mark)
     end
 
     def self.copy_of_entry(entry)
@@ -87,20 +95,26 @@ module CharacterSheets
       (value || @game_table.starting_level).to_i.clamp(1, 20)
     end
 
-    # Its level in the class that casts its spells: the level of the character, or, multiclassed, its level in that
-    # class (CharacterSheets::ClassLevels; the spells of its other classes come later)
-    def class_level
-      class_levels = @character.class_levels
-      class_levels.multiclassed? && class_option ? class_levels.level_of(class_option).clamp(1, 20) : level
-    end
-
     # The spellcasting effect of the option picked (the class), {} for a class without spells: its tables are also
     # read by CharacterSheets::SpellSlots
     def spellcasting
       picked_spellcasting&.last || {}
     end
 
+    # The option picked with a spellcasting effect (the class: "Magicien")
+    def class_option
+      picked_spellcasting&.first
+    end
+
     private
+
+    # Its chosen spells still offered, at most as many per group as allowed (those copied by the server left out)
+    def kept_own(own)
+      own.reject { |spell| spell["always_prepared"] || spell[CharacterSheets::FeatSpells::MARK] }
+         .select { |spell| group_of(spell["key"]) }
+         .group_by { |spell| group_of(spell["key"]) }
+         .flat_map { |group, spells_of_group| spells_of_group.first(group.allowed_count) }
+    end
 
     # The spells of the catalog of the table (its template's, changed by its game master: Catalogs::TableCatalog)
     def table_spells
@@ -131,15 +145,6 @@ module CharacterSheets
     # The number of a table of the class at its level in that class (0 without the table)
     def table_at_level(table_key)
       spellcasting.dig(table_key, class_level - 1).to_i
-    end
-
-    # The option picked with a spellcasting effect (the class: "Magicien")
-    def class_option
-      picked_spellcasting&.first
-    end
-
-    def picked_spellcasting
-      @picked_spellcasting ||= picked_options_with(ChoiceEffects::Spellcasting::KEY).first
     end
 
     # [option, value of the effect] for each option picked that has this effect

@@ -9,10 +9,12 @@ module CharacterSheets
     # which only bounds the spells written at creation and at the levels gained
     COPIED = "copied".freeze
 
-    def initialize(character)
+    def initialize(character, spell_choices: character.spell_choices)
       @character = character
-      @spell_choices = character.spell_choices
+      @spell_choices = spell_choices
     end
+
+    attr_reader :spell_choices
 
     def settings
       @spell_choices.spellcasting["spellbook"]
@@ -90,7 +92,7 @@ module CharacterSheets
     # The spells prepared for the class outside the book. A spell a feat gives (Magic Initiate: a wizard spell too) or
     # one always prepared is not prepared from the book: it never has to be in it
     def prepared_outside
-      @character.spells.to_a.select do |spell|
+      @spell_choices.own_spells(@character.spells).select do |spell|
         next false if spell["always_prepared"] || spell[CharacterSheets::FeatSpells::MARK]
 
         group.keys.include?(spell["key"]) && !include?(spell["key"])

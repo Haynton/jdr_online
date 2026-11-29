@@ -3,7 +3,8 @@
 # the options picked in the groups of choices of the class, the hit die rolled or its average kept with the rolls of the
 # levels before (nil: the average), the maximum of the hit points worked out again and the current ones raised by the
 # same gain, the spells its subclass always prepares copied, and the level given by the game master done, and the spells
-# of its feats swapped. With multiclassing, the class the level is taken in is kept (characters.multiclass_levels).
+# of its feats swapped. With multiclassing, the class the level is taken in is kept (characters.multiclass_levels),
+# and the subclass of a class taken after the first one (characters.multiclass_subclasses).
 # Written in the chat for the whole table. Returns the hit points gained
 module CharacterSheets
   class LevelUpApplier
@@ -34,6 +35,7 @@ module CharacterSheets
                                              .call(new_sheet)
       @character.class_choices = @level_up.future_character.class_choices
       @character.multiclass_levels = @level_up.future_multiclass_levels
+      @character.multiclass_subclasses = @level_up.future_multiclass_subclasses
       write_feats_and_spells
       @character.level_up_to = nil
     end
@@ -50,9 +52,10 @@ module CharacterSheets
       field ? { field["key"] => @level_up.level } : {}
     end
 
+    # The subclass of its first class goes in the sheet; another class's in multiclass_subclasses
     def subclass_values
       field = @level_up.subclass_field
-      field ? { field["key"] => @level_up.subclass } : {}
+      field && !@level_up.other_class? ? { field["key"] => @level_up.subclass } : {}
     end
 
     def expertise_values

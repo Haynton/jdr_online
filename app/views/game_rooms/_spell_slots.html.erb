@@ -1,10 +1,11 @@
 <%# The spell slots of a player's character (CharacterSheets::SpellSlots: their name and help from the template), one
     line per level of spell, a round per slot, filled once spent (decision of 26 November: saved). An empty round spends
     a slot of its level, a filled one gives one back (GameTables::CharacterSpellSlotsController: its player or the game
-    master; a slot spent is written in the chat of the game master only), sent to the whole table. In the quick sheet
+    master; a slot spent is written in the chat of the game master only), sent to the whole table. One pool at a time
+    (multiclassing: the pact slots apart, CharacterSheets::SpellSlots#pools). In the quick sheet
     of the game master (game_rooms/_fighter_status) and at the top of the panel « Sorts » %>
-<% path = ->(spell_level) { game_table_character_vital_spell_slot_path(character.game_table, character, spell_level) } %>
-<section id="character-<%= character.id %>-spell-slots" aria-label="<%= slots.label %>">
+<% path = ->(spell_level) { game_table_character_vital_spell_slot_path(character.game_table, character, spell_level, pool: slots.pool) } %>
+<section id="character-<%= character.id %>-spell-slots<%= slots.dom_key %>" aria-label="<%= slots.label %>">
   <h3 class="text-xs font-semibold tracking-wider text-muted uppercase" title="<%= slots.help %>"><%= slots.label %></h3>
   <ul class="mt-2 flex flex-col gap-1.5">
     <% slots.counts.each do |spell_level, count| %>

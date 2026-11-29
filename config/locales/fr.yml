@@ -374,6 +374,7 @@ fr:
           duplicate_sentient_trait: "Deux traits d'un objet conscient ont la même clé : %{key}"
           invalid_grid: "la longueur d'une case (grid) doit être un nombre positif, avec son unité en %{count} caractères au plus"
           invalid_slot_table: "%{part} › %{field} › %{option} : la table « %{table} » des emplacements de sorts doit donner, pour chacun des 20 niveaux, une liste de nombres entiers positifs ou nuls"
+          invalid_multiclass_slot_table: "Emplacements de sorts : la table des lanceurs multiclassés doit donner, pour chacun des 20 niveaux, une liste de nombres entiers positifs ou nuls"
           invalid_parameter_value: "%{part} › %{field} : le réglage « %{parameter} » doit être %{expected}"
           invalid_spell_group_key: "Le groupe de sorts « %{group} » : la clé « %{key} » doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           invalid_spell_group_label: "Le groupe de sorts « %{group} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
@@ -1646,6 +1647,7 @@ fr:
         title: "Compétences"
       spells:
         change: "Changer mes sorts"
+        class_stats: "%{dc_label} %{dc} · %{attack_label} %{attack}"
         title: "Sorts"
     settings:
       display:
@@ -1695,6 +1697,10 @@ fr:
       settings: "Paramètres"
       signed_in_as: "Connecté(e) : %{username}"
     vitals:
+      unarmored_defense:
+        help: "Deux de vos classes donnent une Défense sans armure : vous n'en utilisez qu'une à la fois. Votre CA suit."
+        save: "Enregistrer"
+        title: "CA sans armure"
       resources:
         amount: "Montant de %{resource}"
         restore: "Rendre une utilisation de %{resource} à %{name}"
@@ -1893,6 +1899,7 @@ fr:
       edit:
         back: "Retour à la partie"
         cancel: "Annuler"
+        classes: "Sorts par classe"
         close: "Fermer"
         save: "Enregistrer"
         subtitle: "Les sorts de %{name}, dans les nombres de sa classe et de son niveau. Le changement s'écrit dans le chat."

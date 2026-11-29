@@ -3,7 +3,8 @@ module ComputedRules
   # play). With an armour equipped: its base armour class plus the modifier of based_on (Dexterity), at most its cap
   # (none for a light armour, 2 for a medium one, 0 for a heavy one), plus the bonus of a fighting style while armoured
   # (Defense); without one: 10 plus that modifier, plus the
-  # modifier of the unarmored defense of the class chosen in class_from (not for a monk with a shield:
+  # modifier of the unarmored defense of the class chosen in class_from, or of the class it keeps it from when two give
+  # one (multiclassing: Character#unarmored_effects), (not for a monk with a shield:
   # unarmored_defense_without_shield). The magic bonus of an armour or a shield attuned counts with it. Then the bonus
   # of the shield equipped, the bonus of the magic items (Ring of Protection), and the number typed in bonus_from (the
   # game master's). A plain number, kept as a text ("16"); nothing until based_on
@@ -35,7 +36,7 @@ module ComputedRules
 
     # The unarmored defense of the class, unless it counts only without a shield and one is equipped (the monk)
     def unarmored(field, reader, modifier)
-      class_effects = reader.class_effects(field["class_from"])
+      class_effects = reader.unarmored_effects(field["class_from"])
       return 10 + modifier if class_effects["unarmored_defense_without_shield"] && shield_bonus(reader).positive?
 
       10 + modifier + reader.modifier(class_effects["unarmored_defense"]).to_i

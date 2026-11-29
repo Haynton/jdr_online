@@ -124,6 +124,8 @@ class Character < ApplicationRecord
                                                 equipped_items: equipped_item_properties,
                                                 fighting_style_effects: fighting_style_effects,
                                                 magic_effects: magic_effects, multiclass_levels: multiclass_levels.to_h,
+                                                multiclass_subclasses: multiclass_subclasses.to_h,
+                                                unarmored_effects: unarmored_effects,
                                                 **feat_play_values,
                                                 starting_gold_kept: game_table.starting_equipment_method.keeps_gold?)
     CharacterSheets::Calculator.new(fields: sheet_fields, sheet: sheet, level_thresholds: game_table.level_thresholds,

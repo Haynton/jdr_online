@@ -1,26 +1,29 @@
 # The classes of a character and its level in each (decision of 28 November, SRD 5.2.1, multiclassing): its first
 # class is the option picked in the class list (character_fields.multiclassing: class_from), the others those it took
-# at a level gained (characters.multiclass_levels: { "5" => "Magicien" }); a level without an entry is of its first
-# class. What a class gives by level (its features, resources, choices) is read at its own level; the proficiency
-# bonus and what the species and the background give, at the level of the character. A template without
-# multiclassing, or a character of one class, reads every option at the level of the character, as before
+# at a level gained (characters.multiclass_levels: { "5" => "Magicien" }), each with the subclass picked for it
+# (characters.multiclass_subclasses: { "Magicien" => "Évocateur" }); a level without an entry is of its first class.
+# What a class gives by level (its features, resources, choices) is read at its own level; the proficiency bonus and
+# what the species and the background give, at the level of the character. A template without multiclassing, or a
+# character of one class, reads every option at the level of the character, as before
 module CharacterSheets
   class ClassLevels
-    # A class of the character: its option, its level in it, its effects (with those of its subclass for the first
-    # class), whether it is the first one
+    # A class of the character: its option, its level in it, its effects (with those of its subclass), whether it is
+    # the first one
     Entry = Data.define(:option, :level, :effects, :first)
 
     def self.of(character)
       new(fields: character.sheet_fields, sheet: character.sheet, total_level: character.current_level,
-          multiclass_levels: character.multiclass_levels,
+          multiclass: { levels: character.multiclass_levels, subclasses: character.multiclass_subclasses },
           class_list_key: character.game_table.multiclassing_rule&.dig("class_from"))
     end
 
-    def initialize(fields:, sheet:, total_level:, multiclass_levels:, class_list_key:)
+    # multiclass: the class taken at each level gained in another one (levels), the subclass of each (subclasses)
+    def initialize(fields:, sheet:, total_level:, class_list_key:, multiclass: {})
       @fields = fields
       @sheet = sheet
       @total_level = total_level
-      @multiclass_levels = multiclass_levels.to_h.transform_keys(&:to_s)
+      @multiclass_levels = multiclass[:levels].to_h.transform_keys(&:to_s)
+      @multiclass_subclasses = multiclass[:subclasses].to_h
       @class_list_key = class_list_key
     end
 
@@ -53,16 +56,20 @@ module CharacterSheets
     end
 
     # The effects of a class: the first one with those of its subclass (the lists that depend on the class list),
-    # another one its own (its subclass comes later)
+    # another one its own with those of the subclass picked for it
     def effects_of(option)
       return {} unless option
 
       own = class_field&.dig("effects", option).to_h
-      return own unless option == first_option
-
       refining_fields.reduce(own) do |effects, field|
-        effects.merge(field.dig("effects", @sheet[field["key"]].to_s).to_h)
+        effects.merge(field.dig("effects", subclass_of(option, field).to_s).to_h)
       end
+    end
+
+    # The option picked in a list that depends on the class list (its subclass): on the sheet for the first class, in
+    # multiclass_subclasses for another one
+    def subclass_of(option, field)
+      option == first_option ? @sheet[field["key"]] : @multiclass_subclasses[option]
     end
 
     # The effects of the class taken at a level (the hit die of that level)

@@ -107,6 +107,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
     t.boolean "ability_rerolled", default: false, null: false
     t.jsonb "option_skills", default: {}, null: false
     t.jsonb "multiclass_levels", default: {}, null: false
+    t.jsonb "multiclass_subclasses", default: {}, null: false
+    t.string "unarmored_defense_from"
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
     t.index ["game_table_id"], name: "index_characters_on_game_table_id"
     t.index ["owner_character_id"], name: "index_characters_on_owner_character_id"

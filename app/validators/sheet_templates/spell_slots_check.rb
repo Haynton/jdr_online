@@ -2,10 +2,12 @@ module SheetTemplates
   # The spell slots of the template (character_fields.spell_slots, CharacterSheets::SpellSlots), when it declares them:
   # a label, only the settings it knows, the table of its counts; and every class that casts spells (spellcasting) has
   # that table, and where it gives its own label (label_from: the pact slots of heroic fantasy), a label of one line,
-  # and where it says how they come back (recovery_from), a known way.
+  # and where it says how they come back (recovery_from), a known way. Its multiclass_table (the slots of a character
+  # with several classes that cast spells, by the total of their caster levels: ChoiceEffects::Multiclass) has 20 lists
+  # of numbers.
   # That the table gives a list of numbers per level is checked by the effect (ChoiceEffects::Spellcasting)
   class SpellSlotsCheck < Check
-    PARAMETERS = %w[label help count_from label_from help_from recovery_from].freeze
+    PARAMETERS = %w[label help count_from label_from help_from recovery_from multiclass_table].freeze
     # How a class's own slots may come back (recovery_from): after a short rest too, or only after a long one
     RECOVERIES = %w[short_rest long_rest].freeze
     REQUIRED_PARAMETERS = %w[label count_from].freeze
@@ -26,7 +28,13 @@ module SheetTemplates
       unknown = (slots.keys - PARAMETERS).map { |parameter| [:unknown_spell_slots_parameter, { parameter: parameter }] }
       missing = REQUIRED_PARAMETERS.reject { |parameter| slots[parameter].present? }
                                    .map { |parameter| [:missing_spell_slots_parameter, { parameter: parameter }] }
-      unknown + missing + label_errors(slots["label"])
+      unknown + missing + label_errors(slots["label"]) + multiclass_table_errors(slots["multiclass_table"])
+    end
+
+    def multiclass_table_errors(table)
+      return [] if table.nil? || ChoiceEffects::Spellcasting.slot_table?(table)
+
+      [[:invalid_multiclass_slot_table, {}]]
     end
 
     def label_errors(label)

@@ -81,7 +81,7 @@ class CombatStrip
     fields = side == :player ? @game_table.character_sheet_fields : @game_table.npc_sheet_fields
     Fighter.new(character:, side:, gauge: gauge_of(character, fields), armor_class: character.armor_class_shown,
                 attacks: attacks_of(character, fields),
-                spell_slots: (CharacterSheets::SpellSlots.new(character).call if side == :player))
+                spell_slots: (side == :player ? character.spell_slot_pools : []))
   end
 
   def gauge_of(character, fields)

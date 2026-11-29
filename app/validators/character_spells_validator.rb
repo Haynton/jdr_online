@@ -4,7 +4,8 @@
 # (Magic Initiate) count in no group, and a spell is never known twice. A wizard prepares among the spells of its book.
 # When the player goes on from the Spells step, and when the character is done, every group is full too, and the book
 # (decision of 28 November: one could go on without a spell prepared); never while a draft saves in the background.
-# Errors go on spells, shown at the top of the Spells step
+# With multiclassing, each class that casts spells is checked on its own spells (CharacterSheets::SpellChoices.all_of),
+# as if it were the only one. Errors go on spells, shown at the top of the Spells step
 class CharacterSpellsValidator < ActiveModel::Validator
   def validate(character)
     return unless character.pc? && character.game_table
@@ -16,10 +17,13 @@ class CharacterSpellsValidator < ActiveModel::Validator
   private
 
   def validate_picks(character)
-    choices = character.spell_choices
-    refused = character.spells.reject { |spell| given?(spell) || choices.group_of(spell["key"]) }
+    refused = spell_classes(character).flat_map do |choices|
+      own = choices.own_spells(character.spells)
+      choices.groups.each { |group| validate_group_size(character, group, own) }
+      own.reject { |spell| given?(spell) || choices.group_of(spell["key"]) }
+    end
+    refused += spells_of_no_class(character)
     character.errors.add(:spells, :spell_not_offered, count: refused.size) if refused.any?
-    choices.groups.each { |group| validate_group_size(character, group) }
     validate_known_once(character)
     validate_spellbook(character)
   end
@@ -28,23 +32,46 @@ class CharacterSpellsValidator < ActiveModel::Validator
     (character.checks_spell_picks && character.going_on) || (character.complete? && character.status_changed?)
   end
 
-  # As many spells in each group as it allows, or as it offers when it offers fewer (for the spells prepared from a
-  # book, those written in it); as many in the book as it holds
+  # As many spells in each group of each class as it allows, or as it offers when it offers fewer (for the spells
+  # prepared from a book, those written in it); as many in the book as it holds
   def validate_all_picked(character)
     book = character.spellbook_of_class
     add_too_few(character, book.label, [book.size, book.group.spells.size].min - book.keys.size) if book.any?
-    character.spell_choices.groups.each do |group|
-      available = book.any? && book.group.key == group.key ? book.keys.size : group.spells.size
-      add_too_few(character, group.label, [group.allowed_count, available].min - chosen_count(character, group))
+    spell_classes(character).each do |choices|
+      own = choices.own_spells(character.spells)
+      choices.groups.each { |group| validate_group_full(character, group, own, book_of(book, choices)) }
     end
+  end
+
+  def validate_group_full(character, group, own_spells, book)
+    available = book && book.group.key == group.key ? book.keys.size : group.spells.size
+    add_too_few(character, group.label, [group.allowed_count, available].min - chosen_count(own_spells, group))
+  end
+
+  # The book, when it is the one of this class
+  def book_of(book, choices)
+    book if book.any? && book.spell_choices.class_option == choices.class_option
   end
 
   def add_too_few(character, label, missing)
     character.errors.add(:spells, :too_few_spells, group: label, count: missing) if missing.positive?
   end
 
-  def chosen_count(character, group)
-    character.spells.count { |spell| !spell[CharacterSheets::FeatSpells::MARK] && group.keys.include?(spell["key"]) }
+  def chosen_count(own_spells, group)
+    own_spells.count { |spell| !spell[CharacterSheets::FeatSpells::MARK] && group.keys.include?(spell["key"]) }
+  end
+
+  # Its first class always (its spells carry no class), then every other class that casts spells
+  def spell_classes(character)
+    choices = CharacterSheets::SpellChoices.all_of(character)
+    choices.any? && !choices.first.other_class? ? choices : [character.spell_choices] + choices
+  end
+
+  # Spells chosen for a class it no longer has
+  def spells_of_no_class(character)
+    mark = CharacterSheets::SpellChoices::CLASS_MARK
+    classes = spell_classes(character).map { |choices| choices.mark[mark] }
+    character.spells.to_a.select { |spell| spell[mark] && classes.exclude?(spell[mark]) }
   end
 
   def checked?(character)
@@ -72,8 +99,8 @@ class CharacterSpellsValidator < ActiveModel::Validator
     end
   end
 
-  def validate_group_size(character, group)
-    return if chosen_count(character, group) <= group.allowed_count
+  def validate_group_size(character, group, own_spells)
+    return if chosen_count(own_spells, group) <= group.allowed_count
 
     character.errors.add(:spells, :too_many_spells, group: group.label, count: group.allowed_count)
   end
