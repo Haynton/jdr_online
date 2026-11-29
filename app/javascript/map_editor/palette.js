@@ -25,6 +25,8 @@ export const enemyToken = "#9d2b22"
 export const npcToken = "#2f6152"
 export const playerToken = "#6b4d10"
 export const tokenLetters = "#ffffff"
+// An event of the template put on a cell (a trap): a diamond of rust under the tokens, its sign in white
+export const eventMark = "#8a3412"
 // The colors of the objects, from the prototype: wood, stone, iron, gold, the fabrics, the flames
 export const wood = "#ecdcc2"
 export const objectShadow = "#ddd6ca"

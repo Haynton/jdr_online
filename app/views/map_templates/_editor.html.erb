@@ -13,7 +13,7 @@
     far the floating pieces reach over it (data-floating-side, map_editor_controller.js#floatingInsets). The map keeps
     the colors of its drawing in the dark theme, like a picture. Board and tools are rendered hidden and shown by the
     controller: without JavaScript there is nothing to draw with %>
-<% blocking = map_editor_blocking?(map_template) %>
+<% blocking = map_of_table?(map_template) %>
 <main class="group/editor relative h-dvh overflow-hidden bg-well" <%= tag.attributes(data: map_editor_data(map_template)) %>>
   <%= render "shared/flashes" %>
 

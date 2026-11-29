@@ -3,7 +3,8 @@
 # way leads, stopping before a token they cannot see (BoardToken#arrival_for_a_player). Only a person accepted at the
 # table; a token they may not move is a 404, a cell refused a 422. The one who moved gets the tokens drawn again at
 # once (a player's may have stopped short of the cell dropped on); the players see the new place (BoardTokensSender),
-# and so does the game master when a player moved: the page of the game master follows only its own clicks otherwise
+# and so does the game master when a player moved: the page of the game master follows only its own clicks otherwise.
+# A player's token that walks on an event of the map (a trap) tells the game master alone (MapEvents::Trigger)
 module GameTables
   module BoardTokens
     class MovesController < ApplicationController
@@ -13,8 +14,10 @@ module GameTables
 
       def update
         column, row = params.require(%i[column row]).map { |value| Integer(value, exception: false) }
-        return head :unprocessable_content unless column && row && move_to(column, row)
+        walk = walk_to(column, row) if column && row
+        return head :unprocessable_content unless walk && place_on(*walk.last)
 
+        MapEvents::Trigger.new(@token, walk).call unless @participation.game_master?
         send_the_new_place
         render(@participation.game_master? ? "game_tables/board_tokens/show" : "update", formats: :turbo_stream)
       end
@@ -29,11 +32,15 @@ module GameTables
         raise ActiveRecord::RecordNotFound unless @token.movable_by?(@participation)
       end
 
-      def move_to(column, row)
-        arrival = @participation.game_master? ? [column, row] : @token.arrival_for_a_player(column, row)
-        return false unless arrival
+      # The cells the token goes over: straight there for the game master, the way of a player otherwise
+      def walk_to(column, row)
+        return [[@token.column, @token.row], [column, row]] if @participation.game_master?
 
-        @token.assign_attributes(column: arrival.first, row: arrival.last)
+        @token.walk_for_a_player(column, row)
+      end
+
+      def place_on(column, row)
+        @token.assign_attributes(column:, row:)
         @token.save_on_its_cell
       end
 

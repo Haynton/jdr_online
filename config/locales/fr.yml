@@ -215,6 +215,11 @@ fr:
               tokens_overlap: "contient deux jetons sur la même case"
               player_character_twice: "contient deux jetons du même personnage de joueur"
               token_on_blocked_cell: "contient un jeton sur une zone bloquante"
+              events_without_table: "contient des événements, alors qu'elle n'appartient à aucune table"
+              invalid_event: "contient un événement qui n'a pas la forme attendue"
+              unknown_event: "contient un événement que le modèle de jeu de la table ne déclare pas : %{event}"
+              event_outside_grid: "contient un événement hors de la grille"
+              events_overlap: "contient deux événements sur la même case"
         game_map:
           attributes:
             columns: *map_grid_size_errors
@@ -317,6 +322,7 @@ fr:
           unknown_rule_method_parameter: "La méthode « %{method} » : le réglage « %{parameter} » est inconnu"
           duplicate_spell_group: "Le groupe de sorts « %{group} » est déclaré deux fois"
           duplicate_condition: "L'état « %{key} » est déclaré deux fois"
+          duplicate_map_event: "L'événement de carte « %{key} » est déclaré deux fois"
           duplicate_price_list: "Deux listes de prix ont la même clé : %{key}"
           invalid_price_list_key: "La liste de prix « %{key} » : sa clé doit être en minuscules, chiffres et tirets bas, une lettre d'abord"
           invalid_price_list_label: "La liste de prix « %{key} » : il faut un libellé de %{count} caractères au plus, sur une ligne"
@@ -342,6 +348,11 @@ fr:
           invalid_condition_key: "L'état « %{key} » : la clé doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           invalid_condition_label: "L'état « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_condition_levels: "L'état « %{condition} » : le nombre de niveaux doit être un nombre entier de %{min} à %{max}"
+          invalid_map_events: "Les événements de carte : la liste doit être une liste d'événements, chacun avec sa clé et son libellé"
+          invalid_map_event_description: "L'événement de carte « %{event} » : la description doit être un texte de %{count} caractères au plus"
+          invalid_map_event_key: "L'événement de carte « %{key} » : la clé doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
+          invalid_map_event_label: "L'événement de carte « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
+          unknown_map_event_parameter: "L'événement de carte « %{event} » : le réglage « %{parameter} » est inconnu"
           unknown_condition_parameter: "L'état « %{condition} » : le réglage « %{parameter} » est inconnu"
           invalid_dice_rolls: "Les dés : le réglage doit déclarer ses modes et son initiative"
           unknown_dice_rolls_parameter: "Les dés : le réglage « %{parameter} » est inconnu"
@@ -1049,22 +1060,24 @@ fr:
       rename: "Renommer la carte"
     size: "%{columns} × %{rows} cases"
     token_menu:
+      event_hidden: "Caché aux joueurs"
+      event_shown: "Montré aux joueurs"
       label: "Jeton"
       starts_hidden: "Caché aux joueurs au départ"
       starts_shown: "Montré aux joueurs au départ"
     token_tools:
       bestiary_hint: "Une créature est copiée dans votre table quand vous posez son premier jeton."
       bestiary_title: "Bestiaire"
-      coming_soon: "Bientôt"
       empty: "Aucun pour l'instant."
       enemies_title: "Ennemis"
+      events_hint: "Posez un piège sur une case : vous êtes prévenu, seul, quand le pion d'un joueur y entre. Caché aux joueurs au départ ; un clic dessus, sans outil en main, le montre ou le cache."
       events_title: "Événements et pièges"
-      no_match: "Aucun personnage ni créature ne correspond à cette recherche."
+      no_match: "Aucun personnage, créature ni piège ne correspond à cette recherche."
       npcs_title: "PNJ"
       player_detail: "Joué par %{username}"
       players_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Montré aux joueurs au départ."
       players_title: "Personnages des joueurs"
-      search: "Rechercher un personnage ou une créature"
+      search: "Rechercher un personnage, une créature, un piège"
     update:
       renamed: "Carte renommée."
   sheet_templates:
@@ -1462,6 +1475,7 @@ fr:
     chat:
       events:
         level_granted: "Le MJ donne le niveau %{level} à %{character}."
+        map_event_triggered: "%{character} marche sur « %{event} ». %{rule}"
         experience_given:
           one: "Le MJ donne 1 point d'expérience à %{character}."
           other: "Le MJ donne %{count_text} points d'expérience à %{character}."
