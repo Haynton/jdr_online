@@ -47,6 +47,7 @@ Rails.application.routes.draw do
         resource :layout, only: :update, module: :board_maps
         resource :editor, only: :show, module: :board_maps
         resource :event, only: :update, module: :board_maps
+        resource :event_move, only: :update, module: :board_maps
       end
       resources :board_tokens, only: %i[create update destroy] do
         # A token dragged on the board: the game master moves any, a player their character and its companions

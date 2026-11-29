@@ -89,6 +89,65 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_nil @crypt.reload.layout["blocked"], "the drawing is not saved either"
   end
 
+  test "a grid resized: saved, the tokens in play moved with the drawing, the board drawn again on every page" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    drawing = crypt_layout.except("tokens", "events")
+    tokens = { "moved" => [{ "id" => goblin_token.id, "column" => 6, "row" => 6 }] }
+
+    assert_turbo_stream_broadcasts(@game_table) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: drawing.to_json, tokens: tokens.to_json, columns: 12, rows: 12 }
+    end
+
+    assert_response :ok
+    assert_equal [12, 12], [@crypt.reload.columns, @crypt.rows]
+    assert_equal [6, 6], [goblin_token.reload.column, goblin_token.row]
+    assert_select "turbo-stream[target=#{BoardMapChanger::GAME_MASTER_BOARD_ID}]"
+    sent = capture_turbo_stream_broadcasts(@game_table).map { |stream| stream["target"] }
+    assert_includes sent, BoardMapChanger::PLAYER_BOARD_ID
+  end
+
+  test "a picture sent with the drawing: the map is played on it, the board drawn again" do
+    sign_in @game_master
+    drawing = crypt_layout.except("tokens").merge("mode" => "picture",
+                                                  "picture" => MapTemplate.picture_settings_for(10))
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: drawing.to_json, picture: fixture_file_upload("map.png", "image/png") }
+
+    assert_response :ok
+    assert @crypt.reload.picture.attached?
+    assert_equal "picture", @crypt.layout["mode"]
+    assert_select "turbo-stream[target=#{BoardMapChanger::GAME_MASTER_BOARD_ID}]"
+  end
+
+  test "a file that is not a picture is refused, and nothing is saved" do
+    sign_in @game_master
+    drawing = crypt_layout.except("tokens").merge("mode" => "picture")
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: drawing.to_json, picture: fixture_file_upload("notes.txt", "text/plain") }
+
+    assert_response :unprocessable_content
+    assert_not @crypt.reload.picture.attached?
+    assert_not_equal "picture", @crypt.layout["mode"]
+  end
+
+  test "a token in play dragged or shown in the editor: moved and shown at « Terminer »" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    tokens = { "moved" => [{ "id" => goblin_token.id, "column" => 1, "row" => 2 }],
+               "shown" => [{ "id" => goblin_token.id, "hidden" => false }] }
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, tokens: tokens.to_json }
+
+    assert_response :ok
+    goblin_token.reload
+    assert_equal [1, 2, false], [goblin_token.column, goblin_token.row, goblin_token.hidden?]
+  end
+
   test "a drawing the validator refuses, or that is not JSON, is not saved" do
     sign_in @game_master
     refused = crypt_layout.merge("floors" => { "99,1" => "room" })
@@ -118,6 +177,39 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_nil player_layout["events"]
   end
 
+  test "the game master drags a trap: it moves, each page gets the map again" do
+    sign_in @game_master
+
+    assert_turbo_stream_broadcasts(@game_table) do
+      patch game_table_board_map_event_move_path(@game_table), params: { column: 4, row: 4, to_column: 6, to_row: 2 }
+    end
+
+    assert_response :no_content
+    assert_equal [6, 2], @crypt.reload.layout["events"].first.values_at("column", "row")
+  end
+
+  test "a trap is not moved outside the grid, onto another trap, nor from an empty cell" do
+    @crypt.update!(layout: @crypt.layout.merge("events" => @crypt.layout["events"] +
+                                                 [{ "key" => "hidden_pit", "column" => 1, "row" => 1, "hidden" => true }]))
+    sign_in @game_master
+
+    patch game_table_board_map_event_move_path(@game_table), params: { column: 4, row: 4, to_column: 10, to_row: 2 }
+    assert_response :unprocessable_content
+    patch game_table_board_map_event_move_path(@game_table), params: { column: 4, row: 4, to_column: 1, to_row: 1 }
+    assert_response :unprocessable_content
+    patch game_table_board_map_event_move_path(@game_table), params: { column: 7, row: 7, to_column: 2, to_row: 2 }
+    assert_response :not_found
+    assert_equal [4, 4], @crypt.reload.layout["events"].first.values_at("column", "row")
+  end
+
+  test "a player never moves a trap" do
+    sign_in @player
+    patch game_table_board_map_event_move_path(@game_table), params: { column: 4, row: 4, to_column: 6, to_row: 2 }
+
+    assert_response :not_found
+    assert_equal [4, 4], @crypt.reload.layout["events"].first.values_at("column", "row")
+  end
+
   test "no trap on the cell is not found" do
     sign_in @game_master
     patch game_table_board_map_event_path(@game_table), params: { column: 1, row: 1, hidden: "false" }
@@ -135,22 +227,22 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "[data-room-map-tools-target=editor]", count: 0
-    assert_select "button[data-action='room-map-tools#open']", count: 0
+    assert_select "[data-room-map-editor-target=editor]", count: 0
+    assert_select "button[data-action='room-map-editor#open']", count: 0
   end
 
   test "the map editor of the room opens from the bar and loads its tools that build only then" do
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "button[data-action='room-map-tools#open'][aria-label='Éditeur de carte']"
-    assert_select "[data-room-map-tools-target=editor][hidden] turbo-frame#room-map-editor-build[loading=lazy]"
-    assert_select "[data-room-map-tools-target=editor] button[data-tool-kind=blocker]"
-    assert_select "[data-room-map-tools-target=editor] button[data-tool-kind=floor]", count: 0
+    assert_select "button[data-action='room-map-editor#open'][aria-label='Éditeur de carte']"
+    assert_select "[data-room-map-editor-target=editor][hidden] turbo-frame#room-map-editor-build[loading=lazy]"
+    assert_select "[data-room-map-editor-target=editor] button[data-tool-kind=blocker]"
+    assert_select "[data-room-map-editor-target=editor] button[data-tool-kind=floor]", count: 0
 
     get game_table_board_map_editor_path(@game_table)
     assert_response :ok
-    assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-tools#chooseTool']"
+    assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
   end
 
   private
