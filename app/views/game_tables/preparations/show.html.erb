@@ -7,23 +7,34 @@
     or by a switch, the page is refreshed by morphing, keeping its scroll.
     For a draft (in_creation?), the last step of its creation, on the whole screen, with its own buttons %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# Outside the list: each window holds forms of its own %>
+<% dialogs = capture do %>
+  <% preparation_dialog_partials(@tab).each do |dialog_partial| %>
+    <%= render dialog_partial %>
+  <% end %>
+  <%= render "game_tables/table_settings/dialog" %>
+<% end %>
 <% if in_creation? %>
   <%= creation_page(current_step: "preparation", game_table: @game_table) do %>
     <%= page_header(title: t(".title"), subtitle: t(".subtitle")) %>
     <%= render "game_tables/preparations/content" %>
     <%= render "game_tables/preparations/creation_actions", game_table: @game_table %>
   <% end %>
+  <%= dialogs %>
 <% else %>
-  <p class="text-xs font-semibold tracking-widest text-brass uppercase"><%= @game_table.name %></p>
-  <%= page_header(title: t(".title"), subtitle: t(".subtitle")) do %>
-    <%= link_to t(".back"), game_tables_path(table: @game_table.id), class: button_classes(:secondary) %>
-    <%= link_to stage_main_action_label(@participation), stage_main_action_path(@participation), class: button_classes(:primary) %>
+  <%# Across the whole width beside the navigation, with the sides of the step of the creation (decision of
+      29 November: in the frame of 1120 px, the page was narrower once the table ready). A page across the whole width
+      carries its own main landmark and its messages (layouts/application) %>
+  <% content_for :full_width_page do %>
+    <main class="px-4 pt-10 pb-12 sm:px-8 lg:px-16">
+      <%= render "shared/flashes" %>
+      <p class="text-xs font-semibold tracking-widest text-brass uppercase"><%= @game_table.name %></p>
+      <%= page_header(title: t(".title"), subtitle: t(".subtitle")) do %>
+        <%= link_to t(".back"), game_tables_path(table: @game_table.id), class: button_classes(:secondary) %>
+        <%= link_to stage_main_action_label(@participation), stage_main_action_path(@participation), class: button_classes(:primary) %>
+      <% end %>
+      <%= render "game_tables/preparations/content" %>
+    </main>
+    <%= dialogs %>
   <% end %>
-  <%= render "game_tables/preparations/content" %>
 <% end %>
-
-<%# Outside the list: each window holds forms of its own %>
-<% preparation_dialog_partials(@tab).each do |dialog_partial| %>
-  <%= render dialog_partial %>
-<% end %>
-<%= render "game_tables/table_settings/dialog" %>
