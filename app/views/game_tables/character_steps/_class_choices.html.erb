@@ -18,9 +18,12 @@
     <% groups.each do |group| %>
       <% picked = local_assigns.dig(:picked, group.key) || group.picked %>
       <% read_option = class_choice_read_option(group, picked) %>
-      <fieldset class="@container min-w-0" data-controller="choice-reading"
+      <%# Once as many boxes are ticked as the level allows, the others are disabled and fade (pick_limit_controller.js,
+          as the weapon masteries), until one is unticked %>
+      <fieldset class="@container min-w-0" data-controller="choice-reading pick-limit"
                 data-choice-reading-allowed-value="<%= group.allowed_count %>"
-                data-action="change->choice-reading#picked">
+                data-pick-limit-allowed-value="<%= group.allowed_count %>"
+                data-action="change->choice-reading#picked change->pick-limit#count">
         <legend class="float-left flex w-full flex-wrap items-baseline justify-center gap-x-3">
           <span class="text-xs font-bold tracking-widest text-brass uppercase"><%= group.label %></span>
           <span class="text-sm font-semibold text-ink tabular-nums data-invalid:text-error-ink" role="status"
@@ -40,7 +43,8 @@
                 <% if group.allowed_count == 1 %>
                   <%= radio_button_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key), id: box_id, class: "sr-only" %>
                 <% else %>
-                  <%= check_box_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key), id: box_id, class: "sr-only" %>
+                  <%= check_box_tag "#{field_name}[#{group.key}][]", option.key, picked.include?(option.key), id: box_id, class: "sr-only",
+                                                                                                             data: { pick_limit_target: "box" } %>
                 <% end %>
                 <span class="<%= CharacterSheets::ClassChoicesHelper::DIAMOND_CLASSES %>" aria-hidden="true"></span>
                 <span class="min-w-0">

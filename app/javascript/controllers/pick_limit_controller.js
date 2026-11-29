@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A list of boxes where only some may be ticked (the weapon masteries): writes how many are ticked in its count, and
+// A list of boxes where only some may be ticked (the weapon masteries, the choices of a class such as the
+// invocations): writes how many are ticked in its count (when it has one), and
 // once enough are, disables the other boxes (their card fades, has-disabled), until one is unticked. The server checks
 // the count again
 export default class extends Controller {
