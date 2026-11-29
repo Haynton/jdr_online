@@ -2,12 +2,10 @@
     autosave_controller.js), the picture or the place it will take, the name and the options picked, then the numbers
     of the character, which change with the choices (CharacterSheets::CreationFrameHelper#creation_hero_numbers). The
     numbers give way on a phone. Those the page works out follow the typing (hero_numbers_controller.js) %>
-<header class="col-span-full flex min-w-0 items-center gap-3 border-b border-line bg-surface px-4 md:gap-6 md:pr-8">
-  <%= link_to game_tables_path(table: character.game_table.id),
-              class: button_classes(:secondary, size: :compact), aria: { label: t("game_tables.character_steps.frame.back") } do %>
-    <%= render "shared/icons/chevron_left" %>
-    <span class="max-md:hidden"><%= t("game_tables.character_steps.frame.back") %></span>
-  <% end %>
+<%# No background nor border of its own (decision of 29 November, like the creation of a table) %>
+<header class="col-span-full flex min-w-0 items-center gap-3 px-4 md:gap-6 md:pr-8 lg:px-16">
+  <%= render "shared/back_diamond_link", path: game_tables_path(table: character.game_table.id),
+                                         label: t("game_tables.character_steps.frame.back") %>
   <div class="flex min-w-0 flex-1 items-center gap-3">
     <%= render "game_tables/character_steps/hero_avatar", character: character %>
     <div class="min-w-0">

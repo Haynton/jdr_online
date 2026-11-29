@@ -10,7 +10,16 @@
     red, and the lines of error under the fields and the blocks are kept for screen readers only
     ([&_p.text-error-ink]:sr-only) %>
 <div class="relative flex min-h-0 flex-1 flex-col overflow-y-auto [&_p.text-error-ink]:sr-only">
-  <div class="@container flex min-h-full flex-1 flex-col px-4 pt-6 sm:px-8">
+  <%# Wider sides on a large screen, like the creation of a table (decision of 29 November). From 1024 px, 64 px on the
+      right and none on the left: the rail already leaves 60 px after its diamonds, so the step sits in the middle
+      between them and the edge of the screen (with 32 px on the left, it was pushed to the right) %>
+  <div class="@container flex min-h-full flex-1 flex-col px-4 pt-6 sm:px-8 lg:pr-16 lg:pl-0">
+    <%# From 1024 px, a short step sits in the middle of the height (decision of 29 November): this spacer and the one
+        before the buttons (_actions) share the room left; a long step has none and scrolls. A step
+        that grows while the player chooses (its behaviors say so) is centered when the page opens, then its spacer
+        keeps its height (settled_spacer_controller.js): what opens grows downward, nothing moves under the pointer %>
+    <%= tag.div class: "lg:flex-1 lg:basis-4", aria: { hidden: true },
+                data: ({ controller: "settled-spacer" } if character_step_grows?(@step)) %>
     <%= render "game_tables/character_steps/title", title: character_step_label(@step), lede: @step.intro %>
     <% if @step.summary? %>
       <%= render "character_sheets/summary/compact", character: @character %>

@@ -13,6 +13,10 @@ module CreationStepBehaviors
       "character_sheets/summary/spells"
     end
 
+    def grows_while_choosing?
+      true
+    end
+
     def fill(character, spell_keys: nil, spellbook_keys: nil, feat_spell_picks: nil, **)
       character.choose_spellbook(spellbook_keys)
       character.choose_spells(spell_keys)

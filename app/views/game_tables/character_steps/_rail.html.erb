@@ -5,11 +5,13 @@
 <% steps = character_band_steps(character, step) %>
 <%# On a phone, the row scrolls sideways when the steps do not hold in it (twelve for a spellcaster with feats), and
     opens on the current step (reveal_current_controller.js) %>
-<nav class="relative border-b border-line md:col-start-1 md:row-start-2 md:border-r md:border-b-0"
+<nav class="relative md:col-start-1 md:row-start-2"
      aria-label="<%= t("game_tables.character_steps.frame.steps") %>">
-  <div class="no-scrollbar relative flex items-center gap-1 overflow-x-auto px-3 py-1 md:flex-col md:gap-2 md:overflow-visible md:px-0 md:py-6"
+  <div class="no-scrollbar relative flex items-center gap-1 overflow-x-auto px-3 py-1 md:flex-col md:gap-2 md:overflow-visible lg:gap-4 md:px-0 md:py-6"
        data-controller="reveal-current">
-  <%# The line from the first diamond to the last: on a phone as long as the row (a step and its gap, 44 px, each) %>
+  <%# The line from the first diamond to the last: on a phone as long as the row (a step and its gap, 44 px, each).
+      From 1024 px, 16 px between two steps (decision of 29 November: more room up and down; twelve steps still hold
+      in 820 px) %>
   <span class="absolute top-1/2 left-8 h-px w-(--line) bg-line md:top-11 md:bottom-11 md:left-1/2 md:h-auto md:w-px"
         style="--line: calc(<%= steps.size - 1 %> * 2.75rem)" aria-hidden="true"></span>
   <ol class="contents">

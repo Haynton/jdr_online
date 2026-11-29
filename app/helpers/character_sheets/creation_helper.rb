@@ -20,6 +20,12 @@ module CharacterSheets
       step.label || t("game_tables.character_steps.steps.#{step.key}")
     end
 
+    # Whether the step grows while the player chooses (the feat of the species, the spells): centered when the page
+    # opens, then its spacer keeps its height (show, settled_spacer_controller.js)
+    def character_step_grows?(step)
+      step.behaviors.any?(&:grows_while_choosing?)
+    end
+
     # What the live calculation reads beside the fields of the page: the values of the other steps, the effects of the
     # lists, and what the server worked out (modifiers, bonuses), for the fields that are not on this page
     # save-before-leaving: a step of the band sends the form first (save_before_leaving_controller.js); autosave: the

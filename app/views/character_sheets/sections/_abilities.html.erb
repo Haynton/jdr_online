@@ -14,15 +14,18 @@
   <% if game_table.players_choose_ability_method? %>
     <div class="mb-4 w-full max-w-md"><%= render "character_sheets/ability_methods/picker", character: character %></div>
   <% end %>
+  <%# From 1024 px, the help and the tray keep the height of the tallest way (two lines of help for the point buy, the
+      note of the roll under its tokens): the step sits in the middle of the height, and the cards stay where they are
+      when the player picks another way (decision of 29 November) %>
   <% if ability_method %>
-    <p class="mb-4 max-w-2xl text-center text-sm text-muted"><%= ability_method["help"] %></p>
+    <p class="mb-4 max-w-2xl text-center text-sm text-muted lg:min-h-10"><%= ability_method["help"] %></p>
   <% else %>
-    <p class="mb-4 max-w-2xl text-center text-sm text-muted"><%= t("game_tables.characters.new.type_scores") %></p>
+    <p class="mb-4 max-w-2xl text-center text-sm text-muted lg:min-h-10"><%= t("game_tables.characters.new.type_scores") %></p>
   <% end %>
 
   <%# The tray: what the way needs (its partial, said by its class in AbilityMethods), the bonus, then its button (Start
       again, or Roll the dice) %>
-  <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-3">
+  <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 lg:min-h-19">
     <% if ability_method %>
       <%= render AbilityMethods.find(ability_method["type"]).guide_partial, character: character, ability_method: ability_method %>
     <% end %>
@@ -50,7 +53,9 @@
                                                              bonus_field: (bonus_field if raised_keys.include?(field["key"])) %>
     <% end %>
   </div>
-  <%# The hit points of the levels after the first follow the Constitution (decision of 28 November): their roll here %>
+  <%# The hit points of the levels after the first follow the Constitution (decision of 28 November): their roll here.
+      From 1024 px, the height of its sentence and its button kept once rolled (one line then): the step stays where it
+      was when the page comes back %>
   <%= render "character_sheets/summary/hit_dice", character: character,
-                                                  css_class: "mt-10 flex max-w-2xl flex-col items-center text-center text-sm" %>
+                                                  css_class: "mt-10 flex max-w-2xl flex-col items-center text-center text-sm lg:min-h-18" %>
 <% end %>

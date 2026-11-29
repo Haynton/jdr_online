@@ -184,8 +184,10 @@
   </div>
 </article>
 
+<%# From 1024 px, the form starts from the height of its bar and shares the room left with the spacer above the title
+    (show), like the form of a step: the summary sits in the middle of the height %>
 <%= form_with url: game_table_character_step_path(character.game_table, CharacterCreationSteps::SUMMARY),
-              method: :patch, class: "mt-auto" do %>
+              method: :patch, class: "mt-auto lg:mt-0 lg:flex lg:flex-auto lg:flex-col" do %>
   <% summary_step = character.creation_steps.find(CharacterCreationSteps::SUMMARY) %>
   <%= render layout: "game_tables/character_steps/actions", locals: { character: character, step: summary_step } do %>
     <%= button_tag t("game_tables.character_steps.show.submit"), type: :submit, class: button_classes(:primary) %>
