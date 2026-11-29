@@ -18,11 +18,11 @@ class MapPassageTest < ActiveSupport::TestCase
     assert_equal ["0,0|1,0", "0,2|1,2"], passage.blocked_sides
   end
 
-  test "stones wall themselves from any other floor; walls put by hand stop nothing" do
+  test "two floors side by side never stop a token, stones beside a room neither; walls put by hand stop nothing" do
     floors = { "0,0" => "stone", "1,0" => "room", "0,1" => "room", "1,1" => "room", "2,1" => "outdoors" }
     passage = passage_of(floors:, edges: { "0,1|1,1" => "wall", "1,1|2,1" => "stone_wall" })
 
-    assert_equal ["0,0|0,1", "0,0|1,0"], passage.blocked_sides
+    assert_empty passage.blocked_sides
   end
 
   test "on a map played on a picture, only the painted cells are blocked" do
@@ -33,7 +33,7 @@ class MapPassageTest < ActiveSupport::TestCase
   end
 
   test "a step to the side costs 1, never into a blocked cell nor across a wall" do
-    passage = passage_of(floors: room_floors(3, 3, walled: { "1,1" => "stone" }), blocked: ["2,0"], size: [3, 3])
+    passage = passage_of(floors: room_floors(3, 3, walled: { "1,1" => "open_air" }), blocked: ["2,0"], size: [3, 3])
 
     assert_equal 1, passage.step_cost([0, 0], [1, 0])
     assert_nil passage.step_cost([1, 0], [2, 0])
@@ -44,15 +44,15 @@ class MapPassageTest < ActiveSupport::TestCase
     open_floor = passage_of(floors: room_floors(2, 2))
     assert_equal 1, open_floor.step_cost([0, 0], [1, 1])
 
-    one_wall = passage_of(floors: room_floors(2, 2, walled: { "1,0" => "stone" }))
+    one_wall = passage_of(floors: room_floors(2, 2, walled: { "1,0" => "open_air" }))
     assert_equal 2, one_wall.step_cost([0, 0], [1, 1])
 
-    two_walls = passage_of(floors: room_floors(2, 2, walled: { "1,0" => "stone", "0,1" => "stone" }))
+    two_walls = passage_of(floors: room_floors(2, 2, walled: { "1,0" => "open_air", "0,1" => "open_air" }))
     assert_nil two_walls.step_cost([0, 0], [1, 1])
   end
 
   test "the cells of the cheapest way, from the start to the arrival" do
-    floors = room_floors(5, 3, walled: { "2,0" => "stone", "2,1" => "stone" })
+    floors = room_floors(5, 3, walled: { "2,0" => "open_air", "2,1" => "open_air" })
     passage = passage_of(floors:, size: [5, 3])
 
     way = passage.path([0, 0], [4, 0])
@@ -63,18 +63,18 @@ class MapPassageTest < ActiveSupport::TestCase
   end
 
   test "the cheapest way goes around a wall; none leads into a walled room" do
-    floors = room_floors(5, 3, walled: { "2,0" => "stone", "2,1" => "stone" })
+    floors = room_floors(5, 3, walled: { "2,0" => "open_air", "2,1" => "open_air" })
     around = passage_of(floors:, size: [5, 3])
     assert_equal 6, around.path_cost([0, 0], [4, 0])
     assert_equal 0, around.path_cost([0, 0], [0, 0])
 
-    closed = passage_of(floors: floors.merge("2,2" => "stone"), size: [5, 3])
+    closed = passage_of(floors: floors.merge("2,2" => "open_air"), size: [5, 3])
     assert_nil closed.path_cost([0, 0], [4, 0])
   end
 
   private
 
-  # A room of floors, some cells turned into stones (which wall themselves from any other floor)
+  # A room of floors, some cells turned into open air (the room walls itself from it)
   def room_floors(columns, rows, walled: {})
     (0...columns).to_a.product((0...rows).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }.merge(walled)
   end

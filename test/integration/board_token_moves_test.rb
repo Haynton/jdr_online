@@ -117,12 +117,12 @@ class BoardTokenMovesTest < ActionDispatch::IntegrationTest
 
   private
 
-  # A room of 10 × 10, a stone wall down column 5 but on its last row (the way to the right), the top right closed by
-  # a stone wall along row 4, and a cell painted blocked
+  # A room of 10 × 10, open air down column 5 (walled by the room) but on its last row (the way to the right), the top
+  # right closed by open air along row 4, and a cell painted blocked
   def walled_layout
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
-    (0..8).each { |row| floors["5,#{row}"] = "stone" }
-    (6..9).each { |column| floors["#{column},4"] = "stone" }
+    (0..8).each { |row| floors["5,#{row}"] = "open_air" }
+    (6..9).each { |column| floors["#{column},4"] = "open_air" }
     MapTemplate::BLANK_LAYOUT.merge("floors" => floors, "blocked" => ["2,2"])
   end
 

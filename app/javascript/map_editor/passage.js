@@ -2,7 +2,7 @@
 // while the game master paints the blocked zones (Anthony's request: to see what blocks already). Changing one means
 // changing the other. The empty ground, and the walls a room or stones draw by themselves (read from the twins of the
 // floors, like map_renderer.js draws them): towards open air, a floor walls itself unless it is open air or water;
-// between two other floors, the stone wall of a paving stops, where only one of them is paved. A door put in such a
+// two other floors side by side are never walled (no wall is drawn between them). A door put in such a
 // wall is a way through. A map played on a picture blocks nothing by itself
 import { floorOf, isAir } from "map_floors"
 import { doorKey } from "map_edges"
@@ -46,7 +46,7 @@ function isWalled(floor, neighbour) {
   if (neighbour.open && !isAir(floor)) return wallsBlock(floor)
   if (floor.open && !isAir(neighbour)) return wallsBlock(neighbour)
 
-  return hasStoneWalls(floor) !== hasStoneWalls(neighbour)
+  return false
 }
 
 // The ink wall of a room, the stone wall of a paving (MapFloors::Base#walls_block?)

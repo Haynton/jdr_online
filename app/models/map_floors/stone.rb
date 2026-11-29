@@ -6,9 +6,5 @@ module MapFloors
     def walls_block?
       true
     end
-
-    def stone_walls?
-      true
-    end
   end
 end

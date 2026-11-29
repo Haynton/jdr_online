@@ -102,10 +102,10 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
 
   private
 
-  # A room of 10 × 10, a stone wall down column 5 but on its last row
+  # A room of 10 × 10, open air down column 5 (walled by the room) but on its last row
   def walled_layout
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
-    (0..8).each { |row| floors["5,#{row}"] = "stone" }
+    (0..8).each { |row| floors["5,#{row}"] = "open_air" }
     MapTemplate::BLANK_LAYOUT.merge("floors" => floors)
   end
 

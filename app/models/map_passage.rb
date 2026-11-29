@@ -67,12 +67,13 @@ class MapPassage
   end
 
   # Like map_editor/map_renderer.js (collectSides): towards open air, a floor walls itself unless it is open air or
-  # water itself; between two other floors, the stone wall of a paving stops, where only one of them is paved
+  # water itself. Two other floors side by side are never walled (fixed on 29 November: a paving next to a room
+  # stopped a token, while no wall is drawn between them)
   def walled?(floor, neighbour)
     return floor.walls_block? if neighbour.open? && !floor.air?
     return neighbour.walls_block? if floor.open? && !neighbour.air?
 
-    floor.stone_walls? != neighbour.stone_walls?
+    false
   end
 
   def cell_position(cell_key)
