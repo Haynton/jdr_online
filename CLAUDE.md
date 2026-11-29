@@ -152,6 +152,7 @@ end
 - Les messages de validation et les noms d'attributs passent par `activerecord.attributes` et `activerecord.errors` dans les fichiers de traduction
 - Dates et nombres affichés avec `l(...)` (ex. `l(session.started_at, format: :short)`), jamais avec `strftime` en dur
 - Le code, les clés de traduction, les noms de variables et les commits restent en anglais
+- **La carte d'un modèle de jeu montre son nom et sa description, tels quels, rien d'autre** (décision ferme d'Anthony, rappelée le 29 novembre) : jamais de chiffres ajoutés (« 12 classes · 339 sorts »), jamais une autre phrase, ni dans l'application, ni dans une maquette. La description de « Fantasy héroïque » reste **mot pour mot** « Compatible 5e édition · Licence SRD 5.2.1. » (« 5E compatible · SRD 5.2.1 license. »). Ne pas y toucher sans une demande explicite d'Anthony
 - Seule exception : la galerie de composants `/dev/components` (développement et test seulement, jamais servie en production). Outil de l'équipe, jamais vu par les joueurs : ses textes restent en anglais, écrits en dur, avec un commentaire en tête de la vue
 
 ### Couleurs et thème
