@@ -870,14 +870,22 @@ en:
     update:
       saved: "Character saved."
   map_templates:
+    build_tools:
+      no_match: "Nothing has that name."
+      search: "Search a floor, a wall, an object"
     create:
       default_name: "New map"
       created: "Map “%{name}” created."
     destroy:
       deleted: "Map “%{name}” deleted."
+    edit:
+      back: "My maps"
     editor:
       actions_label: "Actions on the map"
+      build_tab: "Build"
       blocked_zones: "Blocked zones"
+      brush: "Brush %{size}×%{size}"
+      brush_hint: "Brush %{size}×%{size}: floors, blocked zones, eraser and taking objects away. Click to change its size."
       board_label: "Drawing of the map “%{name}”"
       cells: "cells"
       columns_label: "Number of columns (the rows follow, to keep the proportions)"
@@ -885,6 +893,7 @@ en:
       clear_button: "Clear everything"
       clear_hint: "Clears the whole map"
       clear_question: "Clear the whole map?"
+      fold_panel: "Fold the panel"
       eraser: "Eraser"
       fewer_columns: "One column less"
       figures:
@@ -901,15 +910,15 @@ en:
           one: "%{count} wall"
           other: "%{count} walls"
       hand: "Hand (H)"
-      help_html: "<b>Floors</b>: drag to paint, <b>Brush</b> chooses the size of the square painted. <b>Walls and doors</b>: aim at the side between two cells, go over it again to take it away. <b>Eraser</b>: near a side, takes its wall away; otherwise, the floor of the cell.<br><b>Zoom</b>: wheel or pinch, around the pointer. <b>Move</b>: the hand (<kbd>H</kbd>) then drag, two fingers on the touchpad or the screen, hold <kbd>Space</kbd> and drag, or middle click. <kbd>Ctrl</kbd> <kbd>Z</kbd> to undo.<br><b>Objects</b>: <kbd>R</kbd> chooses the direction, a click on an object put turns it. <b>Take away</b>: <kbd>Delete</kbd> on an object or a wall. <b>Right click</b>: puts the tool in hand down."
+      help_html: "<b>Floors</b>: drag to paint. <b>Brush</b>, in the bar of tools: the size of the square painted by the floors, the blocked zones, the eraser and taking objects away; a click changes it. <b>Walls and doors</b>: aim at the side between two cells, go over it again to take it away; a room, stone and a pen get their walls by themselves on the side of the void. <b>Eraser</b>: near a side, takes its wall away; otherwise, what is on the cell and its floor.<br><b>Zoom</b>: wheel or pinch, around the pointer. <b>Move</b>: the hand (<kbd>H</kbd>) then drag, two fingers on the touchpad or the screen, hold <kbd>Space</kbd> and drag, or middle click. <kbd>Ctrl</kbd> <kbd>Z</kbd> to undo.<br><b>Objects</b>: <kbd>R</kbd> chooses the direction, a click on an object put turns it; an object goes on a floor, never on another one. <b>Take away</b>: <kbd>Delete</kbd> on an object or a wall. <b>Right click</b>: puts the tool in hand down."
       more_columns: "One column more"
-      objects_tab: "Objects"
-      presets_tab: "Templates"
       remove_object: "Take object away"
       rotate: "Turn (R) · %{degrees}°"
       rotate_short: "Turn (R)"
+      tools_label: "Drawing tools"
       needs_javascript: "The map editor needs JavaScript to draw."
       panel_label: "Tools of the editor"
+      scene_tab: "Scene"
       redo: "Redo"
       redo_keys: "Ctrl or Cmd + Shift + Z"
       save_failed: "The drawing could not be saved. It will be with the next stroke."
@@ -919,9 +928,7 @@ en:
       shrink_question: "Shrink the grid? What is drawn outside the new grid will be taken away."
       tabs_label: "Tools"
       copy_failed: "The creature could not be added. Try again."
-      table_help_html: "<b>Map of your table</b>: prepare the beginning of the game here. <b>Tokens</b>: in the tab Tokens, choose a non-player character or an enemy, then click the cells where it stands (as many times as you want for a band).<br><b>Blocked zones</b>: the ⊘ button of the bar paints the cells no token crosses; the walls of rooms and stones, and the empty ground, block already: they show in red while you paint."
-      terrain_tab: "Terrain"
-      tokens_tab: "Tokens"
+      table_help_html: "<b>Map of your table</b>: prepare the beginning of the game here. <b>Tokens</b>: in the tab Scene, choose a non-player character or an enemy, then click the cells where it stands (as many times as you want for a band).<br><b>Blocked zones</b>: this tool, in the bar of tools, paints the cells no token crosses; the walls of rooms and stones, and the empty ground, block already: they show in red while you paint."
       undo: "Undo"
       undo_keys: "Ctrl or Cmd + Z"
       whole_map: "Show the whole map"
@@ -947,36 +954,23 @@ en:
       stone: "Stone"
       water: "Water"
     floor_tools:
-      brush_size:
-        one: "One-cell brush"
-        other: "%{count} × %{count} cell brush"
-      brush_title: "Brush"
       edges_title: "Walls"
       floors_title: "Floors"
-      walls_note: "A room, stone and an enclosure wall themselves on the side of the void. A door also goes between a floor and the void."
     picture_tools:
+      click_to_choose: "or click to choose one"
+      click_to_replace: "or click to replace it"
       cell_pixels: "A cell is about %{pixels} px of the picture."
       drop_here: "Drop a picture here"
-      file_label: "Choose a picture"
       grid_hint: "The grid follows the picture: choose how many cells across with \"Grid\", at the top left of the map. The rows follow the proportions of the picture."
       grid_title: "Grid and picture"
       hint: "PNG, JPEG or WebP, %{count} MB at most."
       intro: "To play on a map of your own (drawn, bought or generated): the grid lies over it and the tokens stay on the cells."
       opacity: "Opacity"
-      or: "or"
       remove: "Remove the picture"
       remove_question: "Remove the picture of the map?"
-      replace_label: "Choose another picture"
       send: "Send the picture"
       sending: "Sending the picture…"
       title: "Picture of the map"
-    preset_tools:
-      intro: "Start from a ready-made map, then change it. The template replaces the current map."
-      replace_button: "Replace"
-      replace_question: "Replace the current map with “%{name}”?"
-      size: "%{columns} × %{rows} cells"
-      use: "Use this template"
-      use_label: "Use the template “%{name}”"
     presets:
       camp:
         description: "A wooded clearing: a tent and a campfire, a pond, rocks and a hidden chest."
@@ -1000,7 +994,9 @@ en:
       new: "Create a map"
       new_hint: "Draw a room, a dungeon, a village"
       own_title: "Your maps"
+      presets_title: "Start from a template"
       subtitle: "Draw your maps, then use them in your games."
+      use_preset: "Create a map from “%{name}”"
       title: "My maps"
     making_choices:
       draw: "Draw"
@@ -1011,8 +1007,6 @@ en:
         decor: "Decor"
         furniture: "Furniture"
         nature: "Nature"
-      families_label: "Families of objects"
-      note: "An object goes on a floor, never on another object."
     objects:
       altar: "Altar"
       anvil: "Anvil"
@@ -1090,14 +1084,16 @@ en:
     token_tools:
       bestiary_hint: "A creature is copied into your table when you put its first token."
       bestiary_title: "Bestiary"
+      coming_soon: "Soon"
       empty: "None yet."
-      intro: "Choose a character or a creature, then click a cell to put its token: as many times as you want, for a band. A click on a token takes it away. The token of a creature is hidden from the players at first: put the tool down with a right click, then click the token to show it from the start of the game."
+      enemies_title: "Enemies"
+      events_title: "Events and traps"
+      no_match: "No character or creature matches this search."
+      npcs_title: "Non-player characters"
       player_detail: "Played by %{username}"
       players_hint: "One token for each character: put elsewhere, it moves there. Shown to the players at first."
       players_title: "Player characters"
-      no_match: "No character or creature matches this search."
       search: "Search a character or a creature"
-      table_title: "Non-player characters and enemies of the table"
     update:
       renamed: "Map renamed."
   sheet_templates:

@@ -26,8 +26,9 @@ module GameTables
       show_list
     end
 
+    # A drawn map opens in the map editor, on the whole screen (layouts/table_creation), like « Mes cartes »
     def edit
-      render :editor if @game_map.drawn?
+      render :editor, layout: "table_creation" if @game_map.drawn?
     end
 
     # An image left empty keeps the one the map has
@@ -36,7 +37,9 @@ module GameTables
       @game_map.assign_attributes(attributes[:image].blank? ? attributes.except(:image) : attributes)
       return show_saved_map if @game_map.save
 
-      render (@game_map.drawn? ? :editor : :edit), status: :unprocessable_content
+      return render(:editor, layout: "table_creation", status: :unprocessable_content) if @game_map.drawn?
+
+      render :edit, status: :unprocessable_content
     end
 
     def destroy

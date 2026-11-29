@@ -5,6 +5,7 @@ import DrawingHistory from "map_editor/drawing_history"
 import MapLayout from "map_editor/map_layout"
 import { renderMap, objectCenter, drawPlacedObject } from "map_editor/map_renderer"
 import { renderPicture } from "map_editor/picture_renderer"
+import { readEdgeColor } from "map_editor/picture_color"
 import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
 import { renderTokens, drawToken } from "map_editor/token_renderer"
@@ -58,7 +59,12 @@ const noTool = { kind: "none" }
 // The tools that only take away: clicked again, they give back the tool used before them (Anthony's request)
 // The tools of the bar left by clicking them again: the tool used before comes back
 const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
+// The tools the brush paints with, a square of cells at a time
+const brushTools = ["floor", "blocker", "eraser", "remover"]
+const takingAwayTools = ["eraser", "remover"]
 // The bounds of a grid, the same as MapTemplate::GRID_SIZES
+// The narrowest screen a blank map takes the shape of: from 768 px, where the panel stands on the right
+const smallestFittingScreen = 768
 const smallestGridSize = 10
 const largestGridSize = 60
 const zoomStep = 1.25
@@ -70,12 +76,12 @@ const clickTolerance = 5
 export default class extends Controller {
   static targets = ["board", "drawing", "pointerMarks", "toolbar", "tool", "swatch", "status", "figures",
                      "undoButton", "redoButton", "clearButton", "rotationLabel", "columnsInput", "rowsCount",
-                     "saveState", "zoomButtons", "presetPreview", "makingChoice", "drawingPanel", "picturePanel",
+                     "saveState", "zoomButtons", "makingChoice", "drawingPanel", "picturePanel",
                      "drawingTools", "cellPixels", "pictureSlider", "gridSize", "tableTokens", "tableTokensEmpty",
-                     "tokenTemplate", "brushSize", "tokenMenu", "tokenMenuTitle", "tokenStateChoice"]
+                     "tokenTemplate", "brushButton", "tokenMenu", "tokenMenuTitle", "tokenStateChoice"]
   static values = { layout: Object, columns: Number, rows: Number, url: String, saveFailedMessage: String,
-                    figureLabels: Object, rotationLabel: String, savingLabel: String, savedLabel: String,
-                    shrinkQuestion: String, clearQuestion: String, replaceQuestion: String, pictureUrl: String,
+                    figureLabels: Object, rotationLabel: String, brushLabel: String, brushHint: String, savingLabel: String, savedLabel: String,
+                    shrinkQuestion: String, clearQuestion: String, pictureUrl: String,
                     tokenCharacters: Object, creatureUrl: String, copyFailedMessage: String }
 
   connect() {
@@ -96,12 +102,25 @@ export default class extends Controller {
   }
 
   // The proportions of the picture of the map, known once it is loaded: it is drawn then. Also when a new picture
-  // comes back with the page refreshed by morphing (sent from the tab Image), which does not connect the editor again
-  // A picture sent while the editor is open (the page refreshed by morphing) lays the grid over it at once
+  // comes back with the page refreshed by morphing (sent from the tab Image), which does not connect the editor again.
+  // Once it is loaded, a grid that is not laid over it yet is laid over it at once (decision of 29 November: before,
+  // only a new picture did, and an editor opened on a picture whose grid did not follow it waited for a click on « + »
+  // or « − »); on opening, only when nothing would fall out of the new grid, so that opening a map never takes away a
+  // token or a blocked zone
   pictureUrlValueChanged() {
     this.pictureRatio = null
     this.pictureWidthInPixels = null
+    this.pictureGround = null
     if (!this.pictureUrlValue) return this.layout && this.render()
+
+    // The ground around the grid in the color of the edges of the picture (Anthony's request)
+    const url = this.pictureUrlValue
+    readEdgeColor(url, (color) => {
+      if (!color || url !== this.pictureUrlValue) return
+
+      this.pictureGround = color
+      if (this.layout) this.render()
+    })
 
     const isNewPicture = Boolean(this.layout)
     const picture = new Image()
@@ -109,12 +128,26 @@ export default class extends Controller {
       this.pictureRatio = picture.naturalHeight / picture.naturalWidth
       this.pictureWidthInPixels = picture.naturalWidth
       if (!this.layout) return
-      if (isNewPicture && this.pictureFollowsGrid()) return this.changeGridSize(this.grid.columns)
+      if (this.layGridOverPicture({ evenIfCropped: isNewPicture })) return
 
       this.render()
       this.showPictureSettings()
     })
     picture.src = this.pictureUrlValue
+  }
+
+  // On a map played on a picture, its grid laid over it when it is not yet (its cells across kept). A picture just sent
+  // fits it even if something falls out (evenIfCropped: undone like a stroke). Whether it was
+  layGridOverPicture({ evenIfCropped }) {
+    if (!this.pictureFollowsGrid()) return false
+    const columns = this.grid.columns
+    const fitted = isFitted(this.layout.picture, columns) && this.grid.rows === rowsOverPicture(columns, this.pictureRatio)
+    if (fitted) return false
+    const size = this.sizeFor(columns)
+    if (!evenIfCropped && this.layout.hasSomethingOutside(size.columns, size.rows)) return false
+
+    this.changeGridSize(columns)
+    return true
   }
 
   disconnect() {
@@ -131,12 +164,11 @@ export default class extends Controller {
       swatch.replaceChildren()
       toolSwatches[swatch.dataset.toolKind](swatch, swatch.dataset.toolKey, this.tokenCharactersValue)
     })
-    this.drawPresetPreviews()
     this.showRotation()
     this.showSize()
     this.saveStateTarget.textContent = this.lastSaveState ?? ""
     this.pressCurrentTool()
-    this.pressBrushSize()
+    this.showBrushSize()
     this.render()
     this.showHistory()
     // An <svg> has no hidden property (only HTML elements do): the attribute itself is taken away
@@ -149,29 +181,52 @@ export default class extends Controller {
 
   resizeView() {
     if (!this.boardTarget.clientWidth || !this.boardTarget.clientHeight) return
+    if (this.fitBlankMapToBoard()) return
 
     this.view.resize(this.boardTarget.clientWidth, this.boardTarget.clientHeight, this.floatingInsets())
     this.showView()
   }
 
-  // How far the map may move past its edges: as far as the floating pieces reach into the board (the size of the grid
-  // at the top, the help and the zoom on the right, what was saved at the bottom), a little room beyond them so that
-  // a cell is not drawn against their edge. The same margin on the four sides (decision: the map moved past its top
-  // and right edges, but not past the bottom, where nothing floats on a map played on a picture, nor the left)
+  // A map still empty, drawn, takes the shape of the room it is shown in the first time it is drawn (decision of
+  // 29 November: the map left empty bands on the sides of the board): its cells across kept, its rows following the
+  // proportions of the board. Saved, never a step to undo; once something is drawn, its size changes only with
+  // « Grille ». Not on a narrow screen (a phone in portrait would make it a tall strip, kept on a computer too).
+  // Whether it was resized
+  fitBlankMapToBoard() {
+    if (this.blankMapChecked) return false
+    this.blankMapChecked = true
+    if (this.layout.isPicture() || !this.layout.isEmpty()) return false
+    if (window.innerWidth < smallestFittingScreen) return false
+
+    this.gridRatio = this.boardTarget.clientHeight / this.boardTarget.clientWidth
+    const size = this.sizeFor(this.grid.columns)
+    if (size.rows === this.grid.rows) return false
+
+    this.useGridSize(size)
+    this.render()
+    this.save()
+    return true
+  }
+
+  // How far the map may move past its edges: as far as the floating pieces reach over it (data-floating-side, each
+  // from the side it stands against: the islands at the top, the bar of tools on the left, the panel on the right, the
+  // grid and the help at the bottom), a little room beyond them so that a cell is not drawn against their edge. The
+  // same margin on the four sides (decision: any cell can come out from under any of them)
   floatingInsets() {
     const board = this.boardTarget.getBoundingClientRect()
-    const reach = (element, side) => {
-      if (!element || element.offsetParent === null) return 0
+    const reach = (piece) => {
+      if (piece.offsetParent === null) return 0
 
-      const piece = element.getBoundingClientRect()
-      const distance = { top: piece.bottom - board.top, right: board.right - piece.left,
-                         bottom: board.bottom - piece.top }[side]
+      // The side it stands against is the one it reaches least far from (on a phone the panel lies at the bottom)
+      const box = piece.getBoundingClientRect()
+      const distance = Math.min(box.bottom - board.top, box.right - board.left, board.right - box.left,
+                                board.bottom - box.top)
       return Math.max(0, distance + floatingRoom)
     }
-    const margin = Math.max(reach(this.gridSizeTarget, "top"), reach(this.zoomButtonsTarget.parentElement, "right"),
-                            reach(this.figuresTarget.parentElement, "bottom"))
+    const margin = Math.max(0, ...[...this.element.querySelectorAll("[data-floating-side]")].map(reach))
     return { top: margin, right: margin, bottom: margin, left: margin }
   }
+
 
   showView() {
     this.boardTarget.setAttribute("viewBox", this.view.viewBox())
@@ -281,21 +336,36 @@ export default class extends Controller {
     return toolOf(this.toolTargets.find((button) => button.dataset.toolKind === "floor"))
   }
 
-  // The side of the square a floor paints at each cell; the walls and the objects stay one cell at a time
-  chooseBrushSize(event) {
-    this.brushSize = Number(event.currentTarget.dataset.brushSize)
-    this.pressBrushSize()
+  // The help, from the row of tools of a phone: its own controller opens it (map-editor:help, map_help_controller.js)
+  openHelp() {
+    this.dispatch("help")
   }
 
-  pressBrushSize() {
-    this.brushSizeTargets.forEach((button) => {
-      button.setAttribute("aria-pressed", Number(button.dataset.brushSize) === this.brushSize)
-    })
+  // The side of the square the brush paints at each cell (the floors, the blocked zones, the eraser, Take object
+  // away; the walls stay one side at a time): the button of the bar of tools gives the next size at each click
+  nextBrushSize(event) {
+    const sizes = JSON.parse(event.currentTarget.dataset.brushSizes)
+    this.brushSize = sizes[(sizes.indexOf(this.brushSize) + 1) % sizes.length]
+    this.showBrushSize()
+  }
+
+  showBrushSize() {
+    const button = this.brushButtonTarget
+    const label = this.brushLabelValue.replaceAll("__size__", this.brushSize)
+    button.querySelector("[data-brush-mark]").textContent = this.brushSize
+    button.querySelector("[data-brush-label]").textContent = label
+    button.setAttribute("aria-label", label)
+    button.title = this.brushHintValue.replaceAll("__size__", this.brushSize)
+  }
+
+  // Whether the tool in hand paints with the brush, larger than a cell
+  paintsWithBrush() {
+    return this.brushSize > 1 && brushTools.includes(this.tool.kind)
   }
 
   // The square of the brush around the cell aimed at (a little more to the right and below for an even side), cut by
   // the edges of the grid
-  floorBrushCells({ column, row }) {
+  brushCells({ column, row }) {
     const firstOffset = -Math.floor((this.brushSize - 1) / 2)
     const offsets = Array.from({ length: this.brushSize }, (_, index) => firstOffset + index)
     return offsets.flatMap((rowOffset) => offsets.map((columnOffset) => [column + columnOffset, row + rowOffset]))
@@ -303,9 +373,14 @@ export default class extends Controller {
   }
 
   paintFloorBrush(side) {
-    const paintedCells = this.floorBrushCells(side)
+    const paintedCells = this.brushCells(side)
       .filter(([column, row]) => this.layout.paintFloor(column, row, this.tool.key))
     return paintedCells.length > 0
+  }
+
+  // Each cell of the square: true when one of them changed
+  paintWithBrush(side, changeCell) {
+    return this.brushCells(side).map(([column, row]) => changeCell(column, row)).some(Boolean)
   }
 
   pressCurrentTool() {
@@ -451,32 +526,6 @@ export default class extends Controller {
     this.save()
   }
 
-  // Each map ready to use of the tab Templates drawn in its little board, on the paper of the maps
-  drawPresetPreviews() {
-    this.presetPreviewTargets.forEach((preview) => {
-      const { columns, rows, layout } = presetOf(preview)
-      preview.style.backgroundColor = voidGround
-      renderMap(preview, { grid: new SquareGrid(columns, rows), floors: new Map(Object.entries(layout.floors)),
-                           edges: new Map(Object.entries(layout.edges)), objects: layout.objects })
-    })
-  }
-
-  // A map ready to use replaces the drawing, its grid with it: asked first when something is drawn, undone like a
-  // stroke, then saved
-  async usePreset(event) {
-    const button = event.currentTarget
-    const preset = presetOf(button)
-    const question = this.replaceQuestionValue.replace("__name__", button.dataset.mapPresetName)
-    if (!this.layout.isEmpty() && !(await confirmWithDialog(question, button))) return
-
-    const before = this.layout.snapshot()
-    this.useGridSize(this.layout.restore(JSON.stringify(preset)))
-    this.gridRatio = preset.rows / preset.columns
-    this.render()
-    this.keepChange(before)
-    this.showWholeMap()
-  }
-
   // Drawn or on a picture: the drawing is kept either way, the change is undone like a stroke. On a picture, the grid
   // is laid over it, in the same step
   async chooseMaking(event) {
@@ -501,7 +550,9 @@ export default class extends Controller {
     this.makingChoiceTargets.forEach((choice) => { choice.checked = choice.value === this.layout.mode })
     this.drawingPanelTarget.hidden = isPicture
     this.picturePanelTarget.hidden = !isPicture
-    this.drawingToolsTarget.toggleAttribute("data-picture", isPicture)
+    this.drawingToolsTargets.forEach((tools) => tools.toggleAttribute("data-picture", isPicture))
+    // On a picture only the blocked zones paint: no brush without them
+    this.brushButtonTarget.hidden = isPicture && !this.toolTargets.some((button) => button.dataset.toolKind === "blocker")
     this.showBoardCursor()
     this.showPictureSettings()
   }
@@ -674,6 +725,7 @@ export default class extends Controller {
   render() {
     if (this.layout.isPicture()) {
       renderPicture(this.drawingTarget, { grid: this.grid, url: this.pictureUrlValue, picture: this.layout.picture,
+                                          ground: this.pictureGround ?? undefined,
                                           ratio: this.pictureRatio })
     } else {
       renderMap(this.drawingTarget, { grid: this.grid, floors: this.layout.floors, edges: this.layout.edges,
@@ -758,6 +810,7 @@ export default class extends Controller {
   changeLayout(side, isFirstCell) {
     if (this.tool.kind === "floor") return this.paintFloorBrush(side)
     if (this.tool.kind === "blocker") return this.paintBlocked(side)
+    if (this.paintsWithBrush()) return this.eraseWithBrush(side)
     if (this.tool.kind === "token") return this.putToken(side)
     if (this.tool.kind === "creature") return this.putCreature(side, isFirstCell)
     if (this.tool.kind === "eraser") return this.layout.erase(side)
@@ -769,10 +822,19 @@ export default class extends Controller {
     return this.stroke.removing ? this.layout.removeEdge(side) : this.layout.putEdge(side, this.tool.key)
   }
 
-  // The first cell of the stroke says whether it paints the blocked zones, or takes them away
-  paintBlocked({ column, row }) {
-    this.stroke.removing ??= this.layout.isBlocked(column, row)
-    return this.stroke.removing ? this.layout.unblock(column, row) : this.layout.block(column, row)
+  // The first cell of the stroke (the one aimed at) says whether it paints the blocked zones, or takes them away
+  paintBlocked(side) {
+    this.stroke.removing ??= this.layout.isBlocked(side.column, side.row)
+    return this.paintWithBrush(side, (column, row) => {
+      return this.stroke.removing ? this.layout.unblock(column, row) : this.layout.block(column, row)
+    })
+  }
+
+  // The eraser takes everything on each cell of the square and its floor, Take object away the objects
+  eraseWithBrush(side) {
+    if (this.tool.kind === "remover") return this.paintWithBrush(side, (column, row) => this.layout.removeObjectAt(column, row))
+
+    return this.paintWithBrush(side, (column, row) => this.layout.eraseCell(column, row))
   }
 
   // Like the blocked zones: a stroke that starts on a token takes tokens away, otherwise it puts one on each free cell
@@ -867,9 +929,9 @@ export default class extends Controller {
     if (!this.grid.inside(side.column, side.row) || this.tool === noTool) return
 
     if (this.tool.kind === "edge") return this.markSide(side)
+    if (this.paintsWithBrush()) return this.markCells(this.brushCells(side), takingAwayTools.includes(this.tool.kind) ? refusedMark : allowedMark)
     if (this.tool.kind === "object" || this.tool.kind === "remover") return this.markObject(side)
     if (this.tool.kind === "token" || this.tool.kind === "creature") return this.markToken(side)
-    if (this.tool.kind === "floor") return this.markCells(this.floorBrushCells(side), allowedMark)
     this.markCells([[side.column, side.row]], allowedMark)
   }
 
@@ -956,11 +1018,6 @@ export default class extends Controller {
       headers: jsonHeaders()
     })
   }
-}
-
-// The size of the grid and the drawing of a map ready to use, carried by its item (map_templates/_preset_tools)
-function presetOf(element) {
-  return JSON.parse(element.closest("[data-map-preset]").dataset.mapPreset)
 }
 
 function jsonHeaders() {

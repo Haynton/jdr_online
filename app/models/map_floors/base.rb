@@ -14,11 +14,6 @@ module MapFloors
       false
     end
 
-    # The floor draws a stone wall between it and any other floor (wallKey "stone_wall" of its twin)
-    def stone_walls?
-      false
-    end
-
     # Open air: for a walled floor, it counts as the outside (open of its twin)
     def open?
       false

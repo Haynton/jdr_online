@@ -40,8 +40,9 @@ class MapEditorTokenStateTest < ApplicationSystemTestCase
 
   test "a player character has one token on the map: put elsewhere, it moves there, shown to the players at first" do
     visit edit_game_table_game_map_path(@game_table, @tavern)
-    find("[role=tab]", text: "Jetons", match: :first).click
-    within("section[aria-labelledby$=player-tokens-title]", match: :first) { assert_text "Joué par joueur" }
+    find("[role=tab]", text: "Mise en scène", match: :first).click
+    # The characters of the players first, their section open
+    within("#map-editor-panel-scene details[open]", match: :first) { assert_text "Joué par joueur" }
     find("button[data-tool-kind=token][data-tool-key='#{@aria.id}']", match: :first).click
 
     click_board_at_cell(1, 1)

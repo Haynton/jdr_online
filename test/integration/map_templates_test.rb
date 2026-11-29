@@ -46,6 +46,24 @@ class MapTemplatesTest < ActionDispatch::IntegrationTest
     assert_equal MapTemplate::BLANK_LAYOUT, map_template.layout
   end
 
+  test "three maps ready to use start a map of my own, with their grid and their drawing" do
+    get map_templates_path
+    assert_select "section[aria-labelledby=preset-maps-title] form[action=?] input[name=preset]", map_templates_path,
+                  count: MapPresets::OFFERED_KEYS.size
+    assert_select "button[aria-label=?]", "Créer une carte d'après « Le manoir mystérieux »"
+
+    manor = MapPresets.find("manor")
+    assert_difference("@game_master.map_templates.count") { post map_templates_path, params: { preset: "manor" } }
+    map_template = @game_master.map_templates.order(:id).last
+    assert_equal ["Le manoir mystérieux", manor.columns, manor.rows], map_template.values_at(:name, :columns, :rows)
+    assert_equal manor.layout["floors"], map_template.layout["floors"]
+    assert_redirected_to edit_map_template_path(map_template)
+
+    # A map ready to use that is not offered, or unknown: an empty map
+    post map_templates_path, params: { preset: "camp" }
+    assert_equal "Nouvelle carte", @game_master.map_templates.order(:id).last.name
+  end
+
   test "renaming keeps the grid and the drawing; a blank name is refused" do
     map_template = @game_master.map_templates.create!(name: "La taverne")
 

@@ -40,5 +40,25 @@
         </li>
       <% end %>
     <% end %>
+
+    <%# Three maps ready to use (decision of 29 November: here rather than in a tab of the editor): a click makes a map
+        of one's own from it and opens its editor. Its preview drawn like the cards above (map_preview_controller.js) %>
+    <%= render layout: "game_tables/choice_row", locals: { legend: t(".presets_title"), heading_id: "preset-maps-title" } do %>
+      <% MapPresets.offered.each do |preset| %>
+        <% name = t("map_templates.presets.#{preset.key}.name") %>
+        <li class="w-[62%] shrink-0 sm:w-56">
+          <%= button_to map_templates_path, params: { preset: preset.key }, form_class: "h-full",
+                        class: "#{SheetTemplatesHelper::TEMPLATE_LINK_TILE_CLASSES} w-full text-left",
+                        aria: { label: t("map_templates.index.use_preset", name: name) } do %>
+            <svg viewBox="<%= map_preset_view_box(preset) %>" class="block aspect-video w-full" aria-hidden="true"
+                 <%= tag.attributes(data: map_preset_preview_data(preset)) %>></svg>
+            <span class="flex flex-col gap-1 px-4 pt-3 pb-4">
+              <span class="truncate font-semibold text-ink"><%= name %></span>
+              <span class="line-clamp-2 text-sm text-muted"><%= t("map_templates.presets.#{preset.key}.description") %></span>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    <% end %>
   </main>
 <% end %>

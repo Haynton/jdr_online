@@ -5,10 +5,10 @@ module MapEditorHelper
   # The size of a cell of a drawn map, in units of its SVG (map_editor/square_grid.js, cellSize)
   MAP_CELL_SIZE = 24
 
-  # What the editor reads of a map ready to use (map_templates/_preset_tools): the size of its grid and its drawing,
-  # like an undo step of the editor (map_editor/map_layout.js#snapshot)
-  def map_preset_data(preset)
-    { columns: preset.columns, rows: preset.rows, layout: preset.layout }.to_json
+  # What the preview of a map ready to use draws in « Mes cartes » (map_preview_controller.js)
+  def map_preset_preview_data(preset)
+    { controller: "map-preview", map_preview_layout_value: preset.layout.to_json,
+      map_preview_columns_value: preset.columns, map_preview_rows_value: preset.rows }
   end
 
   # Its whole grid in its preview
@@ -25,23 +25,18 @@ module MapEditorHelper
     map_making_mode(map_template) == "picture"
   end
 
-  # The tab shown first in the panel: the templates on a map still empty (a good start), the floors otherwise
-  def map_editor_first_tab_index(map_template)
-    map_template.layout_in_database.values_at("floors", "edges", "objects").all?(&:blank?) ? 0 : 1
-  end
-
   # The editor works on a map of « Mes cartes » or on its copy in a table (GameMap): the same drawing, the same
   # picture, at their own addresses (a map of a table under its table)
   def map_editor_record(map)
     map.is_a?(GameMap) ? [map.game_table, map] : [map]
   end
 
-  # The tabs of the panel of the drawing: the maps ready to use, the terrain, the objects, and for a map of a table its
-  # tokens
+  # The tabs of the panel (decision of 29 November, named like the menus of a city builder): « Construire » (the
+  # floors, the walls, the objects, or the picture of the map), and for a map of a table « Mise en scène » (its
+  # characters, its non-player characters and enemies, its events to come)
   def map_editor_tabs(map)
-    tabs = [["presets", t("map_templates.editor.presets_tab")], ["floors", t("map_templates.editor.terrain_tab")],
-            ["objects", t("map_templates.editor.objects_tab")]]
-    map_editor_blocking?(map) ? tabs + [["tokens", t("map_templates.editor.tokens_tab")]] : tabs
+    tabs = [["build", t("map_templates.editor.build_tab")]]
+    map_editor_blocking?(map) ? tabs + [["scene", t("map_templates.editor.scene_tab")]] : tabs
   end
 
   # The brush « Zones bloquantes »: a map of a table only, where tokens will move (MapPassage)
@@ -110,10 +105,11 @@ module MapEditorHelper
   def map_editor_texts
     { map_editor_save_failed_message_value: t("map_templates.editor.save_failed"),
       map_editor_rotation_label_value: t("map_templates.editor.rotate", degrees: "__degrees__"),
+      map_editor_brush_label_value: t("map_templates.editor.brush", size: "__size__"),
+      map_editor_brush_hint_value: t("map_templates.editor.brush_hint", size: "__size__"),
       map_editor_saving_label_value: t("map_templates.editor.saving"),
       map_editor_saved_label_value: t("map_templates.editor.saved", time: "__time__"),
       map_editor_shrink_question_value: t("map_templates.editor.shrink_question"),
-      map_editor_clear_question_value: t("map_templates.editor.clear_question"),
-      map_editor_replace_question_value: t("map_templates.preset_tools.replace_question", name: "__name__") }
+      map_editor_clear_question_value: t("map_templates.editor.clear_question") }
   end
 end

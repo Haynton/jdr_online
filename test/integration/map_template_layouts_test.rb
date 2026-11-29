@@ -20,28 +20,36 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     # The brush of the blocked zones is for a map of a table only
     assert_select "button[data-tool-kind=blocker]", count: 0
     assert_select "#map-editor-tab-tokens", count: 0
-    assert_select "header [role=toolbar][hidden] button[data-tool-kind=eraser]", text: "Gomme"
-    assert_select "header [role=toolbar] button[data-action='map-editor#undo'][disabled]", text: "Annuler"
-    assert_select "header [role=toolbar] button[data-action='map-editor#redo'][disabled]", text: "Rétablir"
-    assert_select "header [role=toolbar] button[data-action='map-editor#clearEverything']", text: "Tout effacer"
+    # Undo and redo with the tools of the drawing, in a column over the board (decisions of 29 November), each with
+    # its name, then the size of the brush
+    assert_select "header button[data-tool-kind=eraser]", count: 0
+    assert_select "header button[data-action='map-editor#undo']", count: 0
+    assert_select "[role=toolbar][aria-orientation=vertical][aria-label=?]", "Outils de dessin" do
+      assert_select "[data-map-editor-target=toolbar][hidden] button[data-action='map-editor#undo'][disabled]", text: "Annuler"
+      assert_select "button[data-action='map-editor#redo'][disabled]", text: "Rétablir"
+      assert_select "button[data-tool-kind=eraser]", text: "Gomme"
+      assert_select "button[data-action='map-editor#clearEverything']", text: "Tout effacer"
+      assert_select "button[data-action='map-editor#nextBrushSize'][aria-label=?]", "Pinceau 1×1"
+    end
+    # On the whole screen, the way back to « Mes cartes » as a diamond
+    assert_select "#side-nav", count: 0
+    assert_select "header a[href=?][title=?]", map_templates_path, "Mes cartes"
     assert_select "header button[data-action='map-editor#showWholeMap']", count: 0
     assert_select "[data-map-editor-target=zoomButtons][hidden] button[aria-label=?]", "Afficher toute la carte"
     assert_select "[data-map-editor-target=zoomButtons] button[aria-label=?]", "Zoomer"
-    # The size of the grid floats over the board, shown by the editor
-    assert_select "[data-map-editor-target=gridSize][hidden] button[data-action='map-editor#addColumn'][aria-label=?]",
+    # The size of the grid in the bar at the top, shown by the editor
+    assert_select "header [data-map-editor-target=gridSize][hidden] button[data-action='map-editor#addColumn'][aria-label=?]",
                   "Une colonne de plus"
     assert_select "svg[data-map-editor-target=board][hidden]"
-    # « Mes cartes » is in the navigation: not again in the panel (Anthony's request)
+    # « Mes cartes » is the way back of the bar: not again in the panel (Anthony's request)
     assert_select "aside a[href=?]", map_templates_path, count: 0
     assert_select "[data-controller=map-help][hidden] button[aria-controls=map-editor-help][aria-label=?]", "Aide"
-    assert_select "aside [role=tablist][hidden] button[role=tab][id^=map-editor-tab-]", count: 3
+    assert_select "aside [role=tablist][hidden] button[role=tab][id^=map-editor-tab-]", count: 1
     # How the map is made, in the bar: drawn here, the drawing panel shown, the panel of the picture hidden
     assert_select "header input[name=map-making][value=draw][checked]"
     assert_select "header input[name=map-making][value=picture]:not([checked])"
     assert_select "[data-map-editor-target=drawingPanel]:not([hidden])"
     assert_select "[data-map-editor-target=picturePanel][hidden]"
-    # This map has a cell drawn: its tab Terrain first
-    assert_select "[data-map-editor-target=drawingPanel][data-tabs-selected-index-value=?]", "1"
     assert_select "header input[name='map_template[name]'][value=?][aria-label=?]", "La taverne", "Nom de la carte"
     assert_select "[data-map-editor-target=gridSize] input#map-columns[value='10'][data-action='change->map-editor#resizeGrid']"
     assert_select "[data-map-editor-target=gridSize] [data-map-editor-target=rowsCount]", text: "10"
@@ -49,35 +57,36 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[name=_method][value=delete]", map_template_path(@map_template), count: 0
   end
 
-  test "a map still empty opens on its tab Templates: the maps ready to use, each with its drawing and its button" do
+  test "the panel of a map of « Mes cartes » has the tab Construire only, searched, and folds; no maps ready to use" do
     get edit_map_template_path(@map_template)
 
-    assert_select "[data-map-editor-target=drawingPanel][data-tabs-selected-index-value=?]", "0"
-    assert_select "#map-editor-tab-presets", text: "Modèles"
-    assert_select "#map-editor-panel-presets li[data-map-preset]", count: MapPresets::KEYS.size
-    assert_select "#map-editor-panel-presets button[data-action='map-editor#usePreset'][aria-label=?]",
-                  "Utiliser le modèle « Campement »"
+    assert_select "aside[data-controller~=collapsible-panel] [role=tab]", count: 1
+    assert_select "#map-editor-tab-build", text: "Construire"
+    assert_select "#map-editor-panel-build [data-catalog-search-target=tools][hidden] input[type=search]"
+    assert_select "button[aria-controls=map-editor-panel-content][aria-expanded=true]", count: 1
+    # The maps ready to use are in « Mes cartes » (decision of 29 November)
+    assert_select "[data-map-preset]", count: 0
   end
 
-  test "the tab Objects shows one family at a time; the bar turns and takes objects away" do
+  test "the tab Construire folds by kind, the floors open first; the bar turns and takes objects away" do
     get edit_map_template_path(@map_template)
 
-    assert_select "#map-editor-panel-objects [role=tablist][hidden] button[role=tab]", text: "Mobilier"
-    assert_select "#map-objects-panel-furniture button[data-tool-kind=object]",
-                  count: MapObjects.of_family("furniture").size
-    assert_select "#map-editor-panel-objects button[data-tool-kind=object]", count: MapObjects::ALL.size
+    assert_select "#map-editor-panel-build details[name=map-build][open] summary", text: /Sols/
+    assert_select "#map-editor-panel-build details[name=map-build]", count: 2 + MapObjects::FAMILIES.size
+    assert_select "#map-editor-panel-build details summary", text: /Mobilier/
+    assert_select "#map-editor-panel-build button[data-tool-kind=object]", count: MapObjects::ALL.size
     assert_select "button[data-tool-key=bed] span[aria-hidden=true]", text: "2×1"
     # The degrees only in the tooltip: in the label, they changed the width of the button
-    assert_select "header [role=toolbar] button[data-action='map-editor#rotatePlacement'][title='Pivoter (R) · 0°']",
+    assert_select "[aria-orientation=vertical] button[data-action='map-editor#rotatePlacement'][title='Pivoter (R) · 0°']",
                   text: "Pivoter (R)"
-    assert_select "header [role=toolbar] button[data-tool-kind=remover]", text: "Retirer objet"
+    assert_select "[aria-orientation=vertical] button[data-tool-kind=remover]", text: "Retirer objet"
     # Only the tools of the panel have a swatch to draw: a swatch of another kind would stop the editor
     assert_select "header [data-map-editor-target=swatch]", count: 0
     drawn_kinds = %w[floor edge object].map { |kind| ":not([data-tool-kind=#{kind}])" }.join
     assert_select "[data-map-editor-target=swatch]#{drawn_kinds}", count: 0
-    assert_select "#map-editor-panel-floors[role=tabpanel] button[data-tool-kind=floor]", count: MapFloors.keys.size
-    assert_select "#map-editor-panel-floors button[data-tool-kind=edge]", count: MapEdges.keys.size
-    assert_select "#map-editor-panel-floors button[data-tool-key=room]", text: "Salle"
+    assert_select "#map-editor-panel-build[role=tabpanel] button[data-tool-kind=floor]", count: MapFloors.keys.size
+    assert_select "#map-editor-panel-build button[data-tool-kind=edge]", count: MapEdges.keys.size
+    assert_select "#map-editor-panel-build button[data-tool-key=room]", text: "Salle"
   end
 
   test "the figures of the drawing are given in the words of the page, by count" do

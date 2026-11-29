@@ -43,8 +43,10 @@ export default class extends Controller {
   }
 
   // A click elsewhere puts the help away (drawing, choosing a tool); a click in the bubble or on its button does not
+  // (the button of the row of tools of a phone, data-map-help-opener, opens and closes it itself)
   closeFromOutside(event) {
     if (this.bubbleTarget.hidden || this.element.contains(event.target)) return
+    if (event.target.closest("[data-map-help-opener]")) return
 
     this.close()
   }

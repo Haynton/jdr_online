@@ -1,0 +1,15 @@
+<%# A section of the panel of the map editor that folds (decision of 29 November: the panel showed too much at once):
+    a native <details>, its title in small gold capitals and a chevron. The sections of a tab share a name (group:):
+    opening one closes the others, without JavaScript. open: the one open when the page opens. Rendered as a layout:
+    render layout: "map_templates/panel_section", locals: { title:, group:, open: } do ... end %>
+<%# Found by the search of its tab (catalog_search_controller.js): hidden while none of its tools is found %>
+<%= tag.details name: group, open: local_assigns[:open], class: "group/section border-b border-line last-of-type:border-b-0",
+                data: { catalog_search_target: "group" } do %>
+  <summary class="flex cursor-pointer list-none items-center justify-between py-2.5 text-[11px] font-bold tracking-widest text-brass uppercase marker:hidden [&::-webkit-details-marker]:hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring">
+    <%= title %>
+    <%= render "shared/icons/chevron_down", css_class: "size-4 text-muted transition-transform group-open/section:rotate-180 motion-reduce:transition-none" %>
+  </summary>
+  <div class="pb-3">
+    <%= yield %>
+  </div>
+<% end %>

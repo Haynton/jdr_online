@@ -17,7 +17,9 @@ import { waterPattern, glowGradient } from "map_editor/patterns"
 import { markDensity, markDepth } from "map_editor/drawing_settings"
 import * as palette from "map_editor/palette"
 
-// The floors of the border cells go on beyond the grid, so that the walls stop at the edge of the board, not before
+// The floors of the border cells go on beyond the grid, so that a floor that touches the edge stays open there: no
+// wall closes it. What goes beyond the grid is then cut at its edge (decision of 29 November: on the whole screen, the
+// floors went on three cells past the grid)
 const paddingCells = 3
 
 // showGrid: the dots of the empty ground and the faint lines between the cells of a floor; left out of the swatches
@@ -32,14 +34,49 @@ export function renderMap(group, { grid, floors, edges, objects = [], showGrid =
   // The ground goes on far around the grid: the board may be zoomed out, or wider than the map
   createSvgElement("rect", { x: -grid.width * 4, y: -grid.height * 4, width: grid.width * 9, height: grid.height * 9,
                              fill: palette.voidGround }, group)
-  if (showGrid) drawGridDots(group, grid)
-  drawMarksOutside(group, map, borders)
-  drawFloors(group, map)
-  drawWater(group, map, insides)
-  drawShadows(group, borders, insides)
-  drawObjects(group, grid, objects)
-  drawWalls(group, borders, insides)
-  drawRocks(group, borders.filter((border) => border.floor.rocksOutside))
+  const insideTheGrid = gridFrame(group, grid)
+  if (showGrid) drawGridDots(insideTheGrid, grid)
+  drawMarksOutside(insideTheGrid, map, borders)
+  drawFloors(insideTheGrid, map)
+  drawWater(insideTheGrid, map, insides)
+  drawShadows(insideTheGrid, borders, insides)
+  drawObjects(insideTheGrid, grid, objects)
+  drawWalls(insideTheGrid, borders, insides)
+  drawRocks(insideTheGrid, borders.filter((border) => border.floor.rocksOutside))
+  drawEdgeFade(insideTheGrid, grid)
+}
+
+// How far the map fades into the ground at the edge of the grid, in cells
+const edgeFadeCells = 1.25
+// The four sides that fade: where the gradient starts, towards the inside of the grid
+const fadingSides = [
+  { place: (grid, depth) => ({ x: 0, y: 0, width: grid.width, height: depth }), direction: { x1: 0, y1: 0, x2: 0, y2: 1 } },
+  { place: (grid, depth) => ({ x: 0, y: grid.height - depth, width: grid.width, height: depth }),
+    direction: { x1: 0, y1: 1, x2: 0, y2: 0 } },
+  { place: (grid, depth) => ({ x: 0, y: 0, width: depth, height: grid.height }), direction: { x1: 0, y1: 0, x2: 1, y2: 0 } },
+  { place: (grid, depth) => ({ x: grid.width - depth, y: 0, width: depth, height: grid.height }),
+    direction: { x1: 1, y1: 0, x2: 0, y2: 0 } }
+]
+let edgeFadeCount = 0
+
+// A floor open at the edge of the grid fades into the ground instead of stopping short (Anthony's request). Each map
+// its own gradients: an id repeated on a page of previews would point to one possibly hidden
+function drawEdgeFade(group, grid) {
+  const depth = Math.min(cellSize * edgeFadeCells, grid.width / 4, grid.height / 4)
+  const definitions = createSvgElement("defs", {}, group)
+  fadingSides.forEach(({ place, direction }) => {
+    const id = `map-edge-fade-${++edgeFadeCount}`
+    const gradient = createSvgElement("linearGradient", { id, ...direction }, definitions)
+    createSvgElement("stop", { offset: 0, "stop-color": palette.voidGround, "stop-opacity": 1 }, gradient)
+    createSvgElement("stop", { offset: 1, "stop-color": palette.voidGround, "stop-opacity": 0 }, gradient)
+    createSvgElement("rect", { ...place(grid, depth), fill: `url(#${id})`, "pointer-events": "none" }, group)
+  })
+}
+
+// A nested <svg> the size of the grid, which cuts what goes beyond it without an id (an id would repeat on a page of
+// previews), like the picture of a map (map_editor/picture_renderer.js)
+function gridFrame(group, grid) {
+  return createSvgElement("svg", { x: 0, y: 0, width: grid.width, height: grid.height, overflow: "hidden" }, group)
 }
 
 function extendBeyondTheGrid(floors, grid) {

@@ -68,7 +68,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
                   game_table_game_map_layout_path(@game_table, game_map)
     assert_select "header input[name='game_map[name]'][value=Taverne]"
     assert_select "header a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), text: /Cartes de la table/
-    assert_select "header button[data-tool-kind=blocker][title=?]", "Zones bloquantes"
+    assert_select "[aria-orientation=vertical] button[data-tool-kind=blocker]", text: "Zones bloquantes"
 
     new_drawing = drawing.merge("edges" => { "1,1|2,1" => "door" }, "blocked" => ["5,5"])
     patch game_table_game_map_layout_path(@game_table, game_map), params: { layout: new_drawing.to_json, columns: "30" }
@@ -83,7 +83,8 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     game_map = MapTemplates::TableCopier.new(@game_master.map_templates.create!(name: "Taverne"), @game_table).call
 
     get edit_game_table_game_map_path(@game_table, game_map)
-    assert_select "[role=tab]#map-editor-tab-tokens", text: "Jetons"
+    assert_select "[role=tab]#map-editor-tab-scene", text: "Mise en scène"
+    assert_select "#map-editor-panel-scene details summary", text: /Ennemis/
     assert_select "[data-map-help-storage-key-value=map_editor_table_help] p", text: /Carte de votre table/
     assert_select "button[data-tool-kind=token][data-tool-key=?]", goblin.id.to_s, text: /Gobelin\s+Ennemi/
     editor = css_select("main[data-controller=map-editor]").first
