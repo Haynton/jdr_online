@@ -20,6 +20,7 @@ import { drawToolSwatch } from "map_editor/tool_swatches"
 import { confirmWithDialog } from "confirm_dialog"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
+import { gridSizeFor } from "map_editor/grid_size"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool
 // (a floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each
@@ -46,11 +47,8 @@ const noTool = { kind: "none" }
 // The tools that only take away: clicked again, they give back the tool used before them (Anthony's request)
 // The tools of the bar left by clicking them again: the tool used before comes back
 const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
-// The bounds of a grid, the same as MapTemplate::GRID_SIZES
 // The narrowest screen a blank map takes the shape of: from 768 px, where the panel stands on the right
 const smallestFittingScreen = 768
-const smallestGridSize = 10
-const largestGridSize = 60
 const deletingKeys = ["Delete", "Backspace"]
 // The room kept between the floating pieces and the map, in pixels
 const floatingRoom = 8
@@ -601,14 +599,9 @@ export default class extends Controller {
   }
 
   sizeFor(typedColumns) {
-    const ratio = this.pictureFollowsGrid() ? this.pictureRatio : this.gridRatio
-    const rowsFor = (columns) => {
-      return this.pictureFollowsGrid() ? rowsOverPicture(columns, ratio) : Math.round(columns * ratio)
-    }
-    const fewestColumns = Math.max(smallestGridSize, Math.ceil(smallestGridSize / ratio))
-    const mostColumns = Math.min(largestGridSize, Math.floor(largestGridSize / ratio))
-    const columns = Math.min(mostColumns, Math.max(fewestColumns, typedColumns || this.grid.columns))
-    return { columns, rows: rowsFor(columns) }
+    const followsPicture = this.pictureFollowsGrid()
+    return gridSizeFor(typedColumns, { currentColumns: this.grid.columns, followsPicture,
+                                       ratio: followsPicture ? this.pictureRatio : this.gridRatio })
   }
 
   // A new grid (resized, or given back by undo): the whole map shown again
