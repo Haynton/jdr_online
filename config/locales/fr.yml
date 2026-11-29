@@ -2351,13 +2351,6 @@ fr:
           options:
             - "Points d'expérience"
             - "Étapes de l'histoire"
-        rest:
-          hint: "La durée d'un repos court et d'un repos long."
-          label: "Repos"
-          options:
-            - "Normal (1 h et 8 h)"
-            - "Héroïque (5 min et 1 h)"
-            - "Réaliste (8 h et 7 jours)"
       update:
         saved: "Réglages enregistrés."
     details:
