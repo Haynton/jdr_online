@@ -875,7 +875,6 @@ fr:
       clear_button: "Tout effacer"
       clear_hint: "Efface toute la carte"
       clear_question: "Effacer toute la carte ?"
-      fold_panel: "Replier le panneau"
       eraser: "Gomme"
       fewer_columns: "Une colonne de moins"
       figures:
@@ -1472,7 +1471,6 @@ fr:
       remove_map: "Retirer %{name} du plateau"
       whole_map: "Afficher toute la carte"
       zoom_in: "Zoomer"
-      zoom_label: "Zoom de la carte"
       zoom_out: "Dézoomer"
     chat:
       events:

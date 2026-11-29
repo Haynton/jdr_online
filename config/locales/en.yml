@@ -904,7 +904,6 @@ en:
       clear_button: "Clear everything"
       clear_hint: "Clears the whole map"
       clear_question: "Clear the whole map?"
-      fold_panel: "Fold the panel"
       eraser: "Eraser"
       fewer_columns: "One column less"
       figures:
@@ -1501,7 +1500,6 @@ en:
       remove_map: "Take %{name} off the board"
       whole_map: "Show the whole map"
       zoom_in: "Zoom in"
-      zoom_label: "Map zoom"
       zoom_out: "Zoom out"
     chat:
       events:
