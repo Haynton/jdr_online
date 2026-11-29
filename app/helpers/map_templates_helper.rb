@@ -61,9 +61,10 @@ module MapTemplatesHelper
     hover:bg-surface-raised focus:bg-field focus:outline-none aria-invalid:bg-error-bg aria-invalid:ring-1
     aria-invalid:ring-error-ink
   ].join(" ").freeze
-  # A line of the tab Jetons (map_templates/_token_tools): the token, the name, the role, pressed like a tool
+  # A line of the tab « Mise en scène » (map_templates/_token_tools): the token, the name, the role, pressed like a
+  # tool; 60 px high, every line the same (Anthony's request: a long rule under a trap made its line taller)
   MAP_TOKEN_TOOL_CLASSES = %w[
-    flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-surface px-2 py-1.5 text-ink
+    flex h-15 w-full items-center gap-2.5 overflow-hidden rounded-[10px] border border-line bg-surface px-2 text-ink
     transition-colors hover:bg-surface-raised aria-pressed:border-brass aria-pressed:bg-primary-soft
     aria-pressed:text-primary-soft-ink aria-pressed:ring-1 aria-pressed:ring-brass aria-pressed:ring-inset
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
