@@ -18,87 +18,34 @@
     <%= form_error_notification(form) %>
 
     <div class="grid gap-x-16 gap-y-10 2xl:grid-cols-2">
+      <%# The rules of the characters, then those of the levels after the first (the same partials as the window of the
+          settings of the table and the settings of the game room) %>
       <% if @game_table.asks_starting_level? %>
         <section class="min-w-0" aria-labelledby="characters-settings-title">
           <h2 id="characters-settings-title" class="<%= settings_group_title_classes %>"><%= t(".characters") %></h2>
           <div class="<%= settings_group_lines_classes %>">
-            <div class="<%= setting_line_classes %>">
-              <div class="min-w-0">
-                <%= form.label :starting_level, class: "text-sm font-semibold text-ink" %>
-                <p id="starting-level-hint" class="mt-1 text-sm text-muted"><%= t(".starting_level_hint") %></p>
-                <%= form.error :starting_level, id: "starting-level-error", class: "mt-1 text-sm text-error-ink first-letter:uppercase" %>
-              </div>
-              <%= render "character_sheets/fields/stepper", field: { "label" => GameTable.human_attribute_name(:starting_level) },
-                                                             input: starting_level_input(form) %>
-            </div>
-
-            <%= render "game_tables/settings/switch", form: form, attribute: :players_choose_level,
-                                                       hint: t(".players_choose_level_hint") %>
-
-            <% if @game_table.ability_methods.any? %>
-              <%= render "game_tables/settings/rule_choice", form: form, attribute: "ability_method_choice",
-                                                              methods: @game_table.ability_methods %>
-            <% end %>
-            <% if @game_table.asks_ability_roll_settings? %>
-              <% %i[ability_scores_typed ability_rerolls].each do |attribute| %>
-                <%= render "game_tables/settings/switch", form: form, attribute: attribute, hint: t(".#{attribute}_hint") %>
-              <% end %>
-            <% end %>
-            <% %w[hit_point_method starting_equipment_method higher_level_equipment_method].each do |rule| %>
-              <% next if @game_table.rule_methods(rule).empty? %>
-              <%= render "game_tables/settings/rule_choice", form: form, attribute: "#{rule}_choice",
-                                                              methods: @game_table.rule_methods(rule) %>
-            <% end %>
-            <% if @game_table.asks_skill_choices? %>
-              <%= render "game_tables/settings/switch", form: form, attribute: :limit_skill_choices,
-                                                         hint: t(".limit_skill_choices_hint") %>
-            <% end %>
-            <% if @game_table.asks_feats? %>
-              <% %i[origin_feats level_feats].each do |attribute| %>
-                <%= render "game_tables/settings/switch", form: form, attribute: attribute, hint: t(".#{attribute}_hint") %>
-              <% end %>
-            <% end %>
-            <% if @game_table.asks_multiclassing? %>
-              <%= render "game_tables/settings/switch", form: form, attribute: :multiclassing,
-                                                         label: @game_table.multiclassing_rule["label"],
-                                                         hint: @game_table.multiclassing_rule["help"] %>
-            <% end %>
+            <%= render "game_tables/settings/character_rules", form: form, game_table: @game_table %>
+            <%= render "game_tables/settings/progression_rules", form: form, game_table: @game_table %>
           </div>
         </section>
       <% end %>
 
       <div class="flex min-w-0 flex-col gap-10">
-        <%# The rules of the game room, as the template declares them (decision of 29 November): how the characters
-            gain their levels (with levels only), the weight carried, whether the panel of the encounters reads the
-            board. The group only when the template has one %>
-        <% progression_methods = @game_table.asks_starting_level? ? @game_table.rule_methods("progression_method") : [] %>
-        <% if progression_methods.any? || @game_table.asks_encumbrance? || @game_table.encounters.present? %>
+        <%# The rules of the game room, as the template declares them (decision of 29 November): the weight carried,
+            whether the panel of the encounters reads the board. The group only when the template has one %>
+        <% if table_game_rules?(@game_table) %>
           <section aria-labelledby="game-settings-title">
             <h2 id="game-settings-title" class="<%= settings_group_title_classes %>"><%= t(".game") %></h2>
             <div class="<%= settings_group_lines_classes %>">
-              <% if progression_methods.any? %>
-                <%= render "game_tables/settings/rule_choice", form: form, attribute: "progression_method_choice",
-                                                                methods: progression_methods %>
-              <% end %>
-              <%# The weight carried, in the words of the template (decision of 29 November): off by default %>
-              <% if @game_table.asks_encumbrance? %>
-                <%= render "game_tables/settings/switch", form: form, attribute: :encumbrance,
-                                                           label: @game_table.encumbrance_rule["label"],
-                                                           hint: @game_table.encumbrance_rule["help"] %>
-              <% end %>
-              <%= render "game_tables/settings/encounter_from_board", form: form, game_table: @game_table %>
+              <%= render "game_tables/settings/game_rules", form: form, game_table: @game_table %>
             </div>
           </section>
         <% end %>
 
-        <%# Announced, not working yet (decision: shown so that the page says what is coming, disabled so that nothing
-            is promised). Their keys will be those of game_tables.ai_settings %>
         <section aria-labelledby="ai-settings-title">
           <h2 id="ai-settings-title" class="<%= settings_group_title_classes %>"><%= t(".ai") %></h2>
           <div class="<%= settings_group_lines_classes %>">
-            <% ai_settings.each do |setting| %>
-              <%= render "game_tables/settings/coming_soon_switch", scope: "ai", setting: setting %>
-            <% end %>
+            <%= render "game_tables/settings/ai_rules" %>
           </div>
         </section>
       </div>

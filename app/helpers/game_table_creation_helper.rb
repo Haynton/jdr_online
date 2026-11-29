@@ -46,6 +46,12 @@ module GameTableCreationHelper
     "@container mt-3 divide-y divide-line border-y border-line"
   end
 
+  # Whether the template offers a rule of the game room (the weight carried, the encounters read on the board): the
+  # step Settings shows its group only then
+  def table_game_rules?(game_table)
+    TableSettingsSections.new(game_table).game_rules?
+  end
+
   # The functions of the AI, announced on the step Settings but not working yet: their switches will be stored in
   # game_tables.ai_settings under these keys
   AI_SETTINGS = %w[session_summary campaign_memory natural_language_sheet action_command].freeze

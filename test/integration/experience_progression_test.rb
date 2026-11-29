@@ -37,7 +37,7 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get edit_game_table_settings_path(@game_table)
 
-    assert_select "section[aria-labelledby=game-settings-title] select#game_table_progression_method_choice" do
+    assert_select "section[aria-labelledby=characters-settings-title] select#game_table_progression_method_choice" do
       assert_select "option[selected]", text: "Points d'expérience"
       assert_select "option", text: "Étapes de l'histoire"
       assert_select "option", text: "Au choix du joueur", count: 0

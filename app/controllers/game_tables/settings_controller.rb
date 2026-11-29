@@ -6,6 +6,7 @@
 module GameTables
   class SettingsController < ApplicationController
     include TableOfGameMaster
+    include TableSettingsParams
 
     def edit
     end
@@ -13,7 +14,7 @@ module GameTables
     # On a draft, its message is for screen readers only: the next step shows. On a table ready, it floats: nothing
     # else says the settings were saved. Sent from the panel of the game room (back_to), back to the room
     def update
-      @game_table.assign_attributes(settings_params)
+      @game_table.assign_attributes(table_rules_params)
       return render :edit, status: :unprocessable_content unless @game_table.save
       return redirect_to ready_table_settings_path, notice: t(".saved") unless @game_table.draft?
 
@@ -27,16 +28,6 @@ module GameTables
       return edit_game_table_settings_path(@game_table) unless params[:back_to] == "game_room"
 
       game_table_path(@game_table, settings: "rules")
-    end
-
-    # Nothing sent by a template without settings: the table keeps what it has
-    def settings_params
-      params.fetch(:game_table, {}).permit(:starting_level, :players_choose_level, :ability_method_choice,
-                                           :hit_point_method_choice, :starting_equipment_method_choice,
-                                           :higher_level_equipment_method_choice, :progression_method_choice,
-                                           :limit_skill_choices, :origin_feats, :level_feats,
-                                           :ability_scores_typed, :ability_rerolls, :multiclassing, :encumbrance,
-                                           :encounter_from_board)
     end
   end
 end

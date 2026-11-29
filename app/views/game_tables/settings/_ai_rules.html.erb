@@ -1,0 +1,5 @@
+<%# The functions of the AI, announced, not working yet (decision: shown so that the page says what is coming, disabled
+    so that nothing is promised). Their keys will be those of game_tables.ai_settings. Rendered inside a list of lines %>
+<% ai_settings.each do |setting| %>
+  <%= render "game_tables/settings/coming_soon_switch", scope: "ai", setting: setting %>
+<% end %>
