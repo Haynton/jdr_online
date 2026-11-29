@@ -37,11 +37,13 @@ module GameRoomHelper
   COMING_SOON_PARTIAL = "game_rooms/panels/coming_soon".freeze
   # The cameras (game_rooms/_video): a line at the top, centred, 320 px kept on each side; in the middle
   # (data-size="stage"), the room between the bar of tools, the islands at the top and the strip of the fighters, the
-  # places straight on the board (decision: not in a card)
+  # places straight on the board (decision: not in a card). While the map editor is open, in the room between the
+  # island at the top left and its panel on the right (they shrink together rather than run over the panel)
   VIDEO_CLASSES = %w[
     group/video absolute top-4 left-1/2 z-20 hidden max-w-[calc(100%-40rem)] -translate-x-1/2 flex-col items-center
     md:flex data-[size=stage]:top-22 data-[size=stage]:right-4 data-[size=stage]:bottom-22 data-[size=stage]:left-22
     data-[size=stage]:z-30 data-[size=stage]:max-w-none data-[size=stage]:translate-x-0 data-[size=stage]:justify-center
+    group-data-editing-map/room:left-[calc(50%-0.75rem)] group-data-editing-map/room:max-w-[calc(100%-43rem)]
   ].join(" ").freeze
   # Its places: a line that never scrolls (they shrink together); in the middle, large places in rows, each row
   # centred (the last one too, when it is not full)

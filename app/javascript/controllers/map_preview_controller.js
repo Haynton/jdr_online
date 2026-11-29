@@ -29,8 +29,26 @@ export default class extends Controller {
   // A new drawing (the board of the game room, changed by the game master during the game: room_map_tools_controller.js)
   // is drawn again in place: the view, the tokens over it stay
   layoutValueChanged() {
+    this.drawAgain()
+  }
+
+  // A grid of another size or a new picture, in the map editor of the game room: drawn again in place too
+  columnsValueChanged() {
+    this.drawAgain()
+  }
+
+  rowsValueChanged() {
+    this.drawAgain()
+  }
+
+  pictureUrlValueChanged() {
+    this.drawAgain()
+  }
+
+  drawAgain() {
     if (!this.drawing) return
 
+    this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
     this.drawing.replaceChildren()
     this.draw()
   }

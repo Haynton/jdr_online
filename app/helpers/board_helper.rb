@@ -13,10 +13,12 @@ module BoardHelper
     pointerdown->room-board#notePointerDown click->room-board#clickBoard
     contextmenu->room-board#dropCreatureWithRightClick
     pointermove->room-board#followHand pointerleave->room-board#hideHand
-    pointerdown->room-map-tools#notePress pointerdown->room-map-tools#startStroke
-    pointermove->room-map-tools#continueStroke
-    pointerup->room-map-tools#endStroke pointercancel->room-map-tools#endStroke
-    pointerleave->room-map-tools#clearMarks contextmenu->room-map-tools#dropWithRightClick
+    pointerdown->room-map-tools#notePress pointerdown->room-map-tools#pressTrap pointermove->room-map-tools#dragTrap
+    pointerup->room-map-tools#dropTrap pointercancel->room-map-tools#cancelTrapDrag
+    pointerdown->room-map-editor#startStroke
+    pointermove->room-map-editor#continueStroke
+    pointerup->room-map-editor#endStroke pointercancel->room-map-editor#endStroke
+    pointerleave->room-map-editor#clearMarks contextmenu->room-map-editor#dropWithRightClick
     click->room-map-tools#clickBoard
   ].join(" ").freeze
   # A plain click of a player on the map closes the open panels (decision of 29 November)
@@ -108,8 +110,8 @@ module BoardHelper
 
   def shared_board_data(board_map, layout)
     game_map_preview_data(board_map).merge(room_board_target: "map", board_zoom_target: "map",
-                                           room_map_tools_target: "map", game_map_id: board_map.id,
-                                           **board_passage_data(board_map),
+                                           room_map_tools_target: "map", room_map_editor_target: "map",
+                                           game_map_id: board_map.id, **board_passage_data(board_map),
                                            map_preview_layout_value: layout.to_json,
                                            map_preview_token_characters_value: {}.to_json)
   end

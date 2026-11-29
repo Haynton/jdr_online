@@ -1,11 +1,11 @@
 <%# The panel of the map editor of the room, loaded in a lazy frame when the editor opens
     (GameTables::BoardMaps::EditorsController): the tabs of the map editor, « Construire » (floors, walls and doors,
-    objects; not on a map played on a picture) and « Mise en scène » (the player characters, the non-player characters
-    and enemies of the table and the bestiary, the traps; Anthony's request: placed from the editor too), held by
-    room_map_tools_controller.js, which also reads here the map they were loaded for: the characters of its tokens,
+    objects; on a map played on a picture, its picture) and « Mise en scène » (the player characters, the non-player
+    characters and enemies of the table and the bestiary, the traps; Anthony's request: placed from the editor too), held by
+    room_map_editor_controller.js, which also reads here the map they were loaded for: the characters of its tokens,
     where to copy a creature of the bestiary %>
 <%= turbo_frame_tag "room-map-editor-build", class: "flex min-h-0 flex-1 flex-col" do %>
-  <div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-room-map-tools-target="scene"
+  <div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-room-map-editor-target="scene"
        data-game-map-id="<%= board_map.id %>" data-token-characters="<%= map_token_characters(board_map).to_json %>"
        data-creature-url="<%= game_table_game_map_creatures_path(board_map.game_table, board_map) %>">
     <div class="flex h-14 shrink-0 items-stretch border-b border-line">
@@ -22,12 +22,14 @@
     <div class="min-h-0 flex-1 overflow-y-auto">
       <section id="room-map-editor-panel-build" role="tabpanel" aria-labelledby="room-map-editor-tab-build" data-tabs-target="panel">
         <div class="group-data-picture/map-editor:hidden">
-          <%= render "map_templates/build_tools", controller: "room-map-tools" %>
+          <%= render "map_templates/build_tools", controller: "room-map-editor" %>
         </div>
-        <p class="hidden px-3.5 py-3 text-sm text-muted group-data-picture/map-editor:block"><%= t("game_rooms.panels.map_editor.picture_hint") %></p>
+        <div class="hidden group-data-picture/map-editor:block">
+          <%= render "game_rooms/map_editor_picture" %>
+        </div>
       </section>
       <section id="room-map-editor-panel-scene" role="tabpanel" aria-labelledby="room-map-editor-tab-scene" data-tabs-target="panel">
-        <%= render "map_templates/token_tools", map_template: board_map, prefix: "room-scene", controller: "room-map-tools" %>
+        <%= render "map_templates/token_tools", map_template: board_map, prefix: "room-scene", controller: "room-map-editor" %>
       </section>
     </div>
   </div>

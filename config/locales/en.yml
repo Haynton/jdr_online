@@ -1703,8 +1703,10 @@ en:
         hint: "The players will see your changes when you finish."
         label: "Map editor"
         no_board: "Put a drawn map on the board first, from the Maps panel."
-        picture_hint: "A map played on a picture is not built: put blocked zones, tokens and traps on it."
+        picture_hint: "The grid follows the picture: choose how many cells across with « Grid », at the bottom."
+        picture_pending: "Picture chosen: the players will see it when you finish."
         save_failed: "The map could not be saved. Try again."
+        shrink_question: "Shrink the grid? What falls out of the new grid will be taken away, tokens in play included."
         title: "Map editor"
       maps:
         empty: "This table has no map yet."

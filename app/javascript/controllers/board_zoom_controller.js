@@ -26,6 +26,22 @@ export default class extends Controller {
     this.resizeObserver.disconnect()
   }
 
+  // A grid of another size (the map editor of the game room): the whole map shown again
+  columnsValueChanged() {
+    this.useGridSize()
+  }
+
+  rowsValueChanged() {
+    this.useGridSize()
+  }
+
+  useGridSize() {
+    if (!this.navigation) return
+
+    this.navigation.view = new BoardView(new SquareGrid(this.columnsValue, this.rowsValue))
+    this.fitToBoard()
+  }
+
   fitToBoard() {
     const { width, height } = this.mapTarget.getBoundingClientRect()
     if (!width || !height) return

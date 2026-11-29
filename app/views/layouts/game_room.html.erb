@@ -13,7 +13,7 @@
   <body class="h-dvh overflow-hidden bg-well text-ink">
     <%# A player's spells and items open their details in one window (shared/_details_dialog, below), the room the
         scope of its controller %>
-    <div class="group/room relative h-full" data-controller="game-room-panels room-board room-map-tools<%= " details-dialog" unless @game_room.game_master? %>"
+    <div class="group/room relative h-full" data-controller="game-room-panels room-board room-map-tools room-map-editor<%= " details-dialog" unless @game_room.game_master? %>"
          data-game-room-panels-settings-open-value="<%= game_room_settings_open?(@game_room) %>"
          data-room-board-hint-value="<%= t("game_rooms.board.hint", name: "__NAME__") %>"
          data-room-board-player-hint-value="<%= t("game_rooms.board.player_hint", name: "__NAME__") %>"
@@ -22,7 +22,7 @@
          data-room-board-hide-label-value="<%= t("game_rooms.board.hide_token") %>"
          <%= tag.attributes(data: board_move_data(@game_room)) %>
          <%= tag.attributes(data: room_map_tools_data(@game_room.game_table)) if @game_room.game_master? %>
-         data-action="keydown.esc->game-room-panels#close keydown.esc@window->room-board#dropCreatureWithKeys keydown.esc@window->room-map-tools#dropWithKeys board-zoom:hand->room-map-tools#showHand keydown@window->room-map-tools#useKeys click@window->room-map-tools#closeEventMenuOutside pagehide@window->room-map-tools#saveWhenLeaving room-map-tools:opened->room-board#dropCreature room-map-tools:opened->game-room-panels#closeFromBoard room-board:plain-click->game-room-panels#closeFromBoard room-board:creature-taken->game-room-panels#closeFromBoard">
+         data-action="keydown.esc->game-room-panels#close keydown.esc@window->room-board#dropCreatureWithKeys keydown.esc@window->room-map-tools#closeEventMenu keydown.esc@window->room-map-tools#cancelTrapDrag keydown.esc@window->room-map-editor#dropWithKeys board-zoom:hand->room-map-tools#showHand keydown@window->room-map-editor#useKeys click@window->room-map-tools#closeEventMenuOutside pagehide@window->room-map-editor#saveWhenLeaving room-map-editor:opened->room-board#dropCreature room-map-editor:opened->game-room-panels#closeFromBoard room-map-editor:opened->room-map-tools#closeEventMenu room-board:plain-click->game-room-panels#closeFromBoard room-board:creature-taken->game-room-panels#closeFromBoard">
       <%= game_table_stream_from(@game_room.game_table) %>
       <%= game_table_stream_from(@game_room.game_table, game_master_only: true) if @game_room.game_master? %>
       <%= game_table_stream_from(@game_room.game_table, participation: @game_room.participation) unless @game_room.game_master? %>
