@@ -6,7 +6,9 @@
     put), and the events to come (traps of the template, set off by a token: a branch of their own). A line: its token
     drawn by the editor, its name, its role or its facts. Chosen, a click on the board puts its token (a band: as many
     as wanted, the copy of a creature shared by its band), a click on a token takes it away. A creature copied joins
-    the enemies of the table (map_editor_controller.js, from the template). prefix keeps the ids apart. Full keys %>
+    the enemies of the table (map_editor_controller.js, from the template). prefix keeps the ids apart. controller:
+    the Stimulus controller that holds the tools (the map editor, or the map editor of the game room). Full keys %>
+<% controller = local_assigns.fetch(:controller, "map-editor") %>
 <% scope = "map_templates.token_tools" %>
 <% game_table = map_template.game_table %>
 <% groups = map_token_groups(game_table) %>
@@ -25,7 +27,7 @@
         <p class="mb-2 text-xs text-muted"><%= t("#{scope}.players_hint") %></p>
         <ul class="flex flex-col gap-1.5">
           <% player_characters.each do |character| %>
-            <%= render "map_templates/token_tool", kind: "token", key: character.id, name: character.name,
+            <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
                                                     detail: t("#{scope}.player_detail", username: character.participation.user.username) %>
           <% end %>
         </ul>
@@ -38,7 +40,7 @@
       <% end %>
       <ul class="flex flex-col gap-1.5 empty:hidden">
         <% npcs.each do |character| %>
-          <%= render "map_templates/token_tool", kind: "token", key: character.id, name: character.name,
+          <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
                                                   detail: t("game_tables.npcs.kinds.#{character.kind}") %>
         <% end %>
       </ul>
@@ -46,10 +48,10 @@
 
     <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.enemies_title"), group: "map-scene",
                                                                open: player_characters.none? } do %>
-      <p <%= "hidden" if enemies.any? %> class="mb-2 text-xs text-muted" data-map-editor-target="tableTokensEmpty"><%= t("#{scope}.empty") %></p>
-      <ul class="mb-3 flex flex-col gap-1.5 empty:hidden" data-map-editor-target="tableTokens">
+      <p <%= "hidden" if enemies.any? %> class="mb-2 text-xs text-muted" data-<%= controller %>-target="tableTokensEmpty"><%= t("#{scope}.empty") %></p>
+      <ul class="mb-3 flex flex-col gap-1.5 empty:hidden" data-<%= controller %>-target="tableTokens">
         <% enemies.each do |character| %>
-          <%= render "map_templates/token_tool", kind: "token", key: character.id, name: character.name,
+          <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
                                                   detail: t("game_tables.npcs.kinds.#{character.kind}") %>
         <% end %>
       </ul>
@@ -58,7 +60,7 @@
         <p class="mb-2 text-xs text-muted"><%= t("#{scope}.bestiary_hint") %></p>
         <ul class="flex flex-col gap-1.5">
           <% creatures.each do |creature| %>
-            <%= render "map_templates/token_tool", kind: "creature", key: creature.key, name: creature.name,
+            <%= render "map_templates/token_tool", controller: controller, kind: "creature", key: creature.key, name: creature.name,
                                                     detail: creature_facts(game_table, creature) %>
           <% end %>
         </ul>
@@ -73,7 +75,7 @@
         <p class="mb-2 text-xs text-muted"><%= t("#{scope}.events_hint") %></p>
         <ul class="flex flex-col gap-1.5">
           <% events.each do |event| %>
-            <%= render "map_templates/token_tool", kind: "event", key: event["key"], name: event["label"],
+            <%= render "map_templates/token_tool", controller: controller, kind: "event", key: event["key"], name: event["label"],
                                                     detail: event["description"].to_s %>
           <% end %>
         </ul>
@@ -83,7 +85,7 @@
   </div>
 
   <%# A creature copied joins the enemies of the table: its line, made by the editor from this model %>
-  <template data-map-editor-target="tokenTemplate">
-    <%= render "map_templates/token_tool", kind: "token", key: "", name: "", detail: t("game_tables.npcs.kinds.monster") %>
+  <template data-<%= controller %>-target="tokenTemplate">
+    <%= render "map_templates/token_tool", controller: controller, kind: "token", key: "", name: "", detail: t("game_tables.npcs.kinds.monster") %>
   </template>
 </div>

@@ -25,20 +25,20 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
 
   test "the game master saves the drawing he changed: floors, objects, blocked zones, never under a starting token" do
     sign_in @game_master
-    drawing = crypt_layout.except("tokens", "events")
+    drawing = crypt_layout.except("tokens")
                           .merge("floors" => crypt_layout["floors"].merge("2,2" => "water"),
                                  "objects" => [{ "key" => "chair", "column" => 3, "row" => 3, "rotation" => 0 }],
                                  "blocked" => %w[1,1 5,5])
 
     patch game_table_board_map_layout_path(@game_table), params: { layout: drawing.to_json }
 
-    assert_response :no_content
+    assert_response :ok
     layout = @crypt.reload.layout
     assert_equal "water", layout["floors"]["2,2"]
     assert_equal ["chair"], layout["objects"].pluck("key")
     assert_equal %w[1,1], layout["blocked"]
     assert_equal 1, layout["tokens"].size, "the tokens where the game begins are kept"
-    assert_equal 1, layout["events"].size, "the traps are kept"
+    assert_equal 1, layout["events"].size
   end
 
   test "a saved drawing goes to the table and to the game master, without the blocked zones for the players" do
@@ -48,9 +48,45 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
       patch game_table_board_map_layout_path(@game_table), params: { layout: drawing.to_json }
     end
-    sent = capture_turbo_stream_broadcasts(@game_table).last
-    assert_includes sent.to_html, BoardLayoutSender::PLAYER_LAYOUT_ID
+    sent = capture_turbo_stream_broadcasts(@game_table).find do |stream|
+      stream["target"] == BoardLayoutSender::PLAYER_LAYOUT_ID
+    end
+    assert sent
     assert_not_includes sent.to_html, "&quot;blocked&quot;"
+  end
+
+  test "the traps put or taken away in the editor are saved with the drawing" do
+    sign_in @game_master
+    events = [{ "key" => "hidden_pit", "column" => 7, "row" => 7, "hidden" => true }]
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").merge("events" => events).to_json }
+
+    assert_response :ok
+    assert_equal events, @crypt.reload.layout["events"]
+  end
+
+  test "the tokens in play put or taken away in the editor: hidden at first, all or nothing" do
+    sign_in @game_master
+    played = @crypt.board_tokens.first
+    wolf = @game_table.npcs.create!(kind: :monster, name: "Loup")
+    tokens = { "added" => [{ "character_id" => wolf.id, "column" => 2, "row" => 3 }], "removed" => [played.id] }
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, tokens: tokens.to_json }
+
+    assert_response :ok
+    assert_select "turbo-stream[target=#{BoardTokensSender::GAME_MASTER_TOKENS_ID}]"
+    placed = @crypt.board_tokens.reload.sole
+    assert_equal [wolf, 2, 3, true], [placed.character, placed.column, placed.row, placed.hidden?]
+
+    taken = { "added" => [{ "character_id" => wolf.id, "column" => 2, "row" => 3 }], "removed" => [] }
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").merge("blocked" => %w[9,9]).to_json, tokens: taken.to_json }
+
+    assert_response :unprocessable_content
+    assert_equal 1, @crypt.board_tokens.count
+    assert_nil @crypt.reload.layout["blocked"], "the drawing is not saved either"
   end
 
   test "a drawing the validator refuses, or that is not JSON, is not saved" do

@@ -6,7 +6,8 @@
       like in the map editor; the buttons of the board give way); not the size of the grid, nor Clear all (decision: in the
       middle of a game they would move or wipe the map under the tokens). On a map played on a picture, the blocked
       zones alone;
-    - on the right, the tools that build (floors, walls and doors, objects), loaded only now (a lazy frame);
+    - on the right, the tabs « Construire » (floors, walls and doors, objects) and « Mise en scène » (characters,
+      creatures of the bestiary, traps; Anthony's request), loaded only now (a lazy frame);
     - at the bottom, what is going on and « Annuler » or « Terminer »: the players see the changes all at once, at
       « Terminer » (decision of 29 November) %>
 <% scope = "game_rooms.panels.map_editor" %>
@@ -64,10 +65,10 @@
     </div>
   </nav>
 
-  <%# The tools that build, on the right under the islands at the top; not on a map played on a picture %>
-  <aside class="<%= RoomMapToolsHelper::BUILD_PANEL_CLASSES %> group-data-picture/map-editor:hidden" aria-label="<%= t("#{editor_scope}.panel_label") %>">
+  <%# The panel, on the right under the islands at the top: its tabs « Construire » and « Mise en scène » %>
+  <aside class="<%= RoomMapToolsHelper::BUILD_PANEL_CLASSES %>" aria-label="<%= t("#{editor_scope}.panel_label") %>">
     <%= turbo_frame_tag "room-map-editor-build", src: game_table_board_map_editor_path(game_table), loading: :lazy,
-                                                 class: "block min-h-0 flex-1 overflow-y-auto" %>
+                                                 class: "flex min-h-0 flex-1 flex-col" %>
   </aside>
 
   <%# At the bottom, in the middle: the editor, the changes waiting to be shown, Cancel and Finish %>
@@ -103,7 +104,8 @@
   <% end %>
 </div>
 
-<% { "saveFailed" => "save_failed", "eventFailed" => "event_failed", "noBoard" => "no_board" }.each do |target, key| %>
+<% { "saveFailed" => "save_failed", "eventFailed" => "event_failed", "noBoard" => "no_board",
+     "copyFailed" => "copy_failed" }.each do |target, key| %>
   <template data-room-map-tools-target="<%= target %>Message" data-stack-classes="<%= toast_stack_classes %>">
     <%= render "shared/toast", variant: :error, message: t("#{scope}.#{key}") %>
   </template>

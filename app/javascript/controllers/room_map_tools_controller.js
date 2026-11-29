@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 import SquareGrid from "map_editor/square_grid"
 import MapLayout from "map_editor/map_layout"
 import DrawingHistory from "map_editor/drawing_history"
@@ -9,6 +10,7 @@ import { isTyping } from "map_editor/typing"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { showFloatingMessage } from "floating_messages"
 import { confirmWithDialog } from "confirm_dialog"
+import { tokensForEditing, charactersOfTokens, tokenChanges, withoutTokens } from "map_editor/play_tokens"
 
 // The map of the board in the game room, beside its zoom (board_zoom_controller.js) and its tokens
 // (room_board_controller.js), on the frame of the room.
@@ -23,7 +25,9 @@ import { confirmWithDialog } from "confirm_dialog"
 //   undone and redone like in the editor, and is saved at « Terminer », when the players see it all at once; when the
 //   page is left with changes, they are saved too. « Annuler » drops them, asked first. While it is open, the board
 //   has data-map-tool: a click acts with the tool instead of opening the menu of a token. The hand, Space and the
-//   middle button still move the map (decision: the hand stays a switch of the board)
+//   middle button still move the map (decision: the hand stays a switch of the board). Its tab « Mise en scène » puts
+//   and takes away the tokens in play (map_editor/play_tokens.js: the board hides its own while the editor draws them)
+//   and the traps, saved at « Terminer » too
 const mainButton = 0
 const clickTolerance = 5
 const noTool = { kind: "none" }
@@ -32,7 +36,8 @@ const toolsLeftByClickingAgain = ["eraser", "remover", "blocker"]
 export default class extends Controller {
   static targets = ["map", "layout", "editor", "tool", "swatch", "undoButton", "redoButton", "rotationLabel",
                     "brushButton", "handButton", "state", "finishButton", "eventMenu", "eventMenuTitle", "eventChoice",
-                    "saveFailedMessage", "eventFailedMessage", "noBoardMessage"]
+                    "saveFailedMessage", "eventFailedMessage", "noBoardMessage", "copyFailedMessage", "scene",
+                    "tableTokens", "tableTokensEmpty", "tokenTemplate"]
   static values = { layoutUrl: String, eventUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
@@ -62,7 +67,17 @@ export default class extends Controller {
   }
 
   swatchTargetConnected(swatch) {
-    drawToolSwatch(swatch)
+    drawToolSwatch(swatch, this.tokenCharacters ?? this.sceneCharacters())
+  }
+
+  // The panel loaded (lazy): who the characters of the tokens are, also for the drawing being edited
+  sceneTargetConnected() {
+    this.tokenCharacters = { ...this.sceneCharacters(), ...this.tokenCharacters }
+    if (this.editing) this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
+  }
+
+  sceneCharacters() {
+    return this.hasSceneTarget ? JSON.parse(this.sceneTarget.dataset.tokenCharacters) : {}
   }
 
   toolTargetConnected() {
@@ -75,11 +90,18 @@ export default class extends Controller {
     if (!this.hasMapTarget || !this.hasEditorTarget) return showFloatingMessage(this.noBoardMessageTarget)
 
     this.closeEventMenu()
+    this.reloadPanelOfAnotherMap()
     this.grid = new SquareGrid(Number(this.mapTarget.dataset.mapPreviewColumnsValue),
                                Number(this.mapTarget.dataset.mapPreviewRowsValue))
     this.layoutAtOpening = this.mapTarget.dataset.mapPreviewLayoutValue
-    this.layout = new MapLayout(JSON.parse(this.layoutAtOpening), this.grid)
+    this.boardTokensAtOpening = this.boardTokens()
+    this.layout = new MapLayout({ ...JSON.parse(this.layoutAtOpening),
+                                  tokens: tokensForEditing(this.boardTokensAtOpening) }, this.grid)
     this.drawingAtOpening = JSON.stringify(this.layout.toJSON())
+    this.tokenCharacters = { ...this.sceneCharacters(), ...charactersOfTokens(this.boardTokensAtOpening) }
+    this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
+    this.showBoardTokens(false)
+    this.drawLayout()
     this.history = new DrawingHistory()
     this.editing = true
     this.useTool(noTool)
@@ -99,11 +121,13 @@ export default class extends Controller {
     if (!this.hasChanges()) return this.leave()
 
     this.finishButtonTarget.disabled = true
-    const isSaved = await this.save().then((response) => response.ok, () => false)
+    const response = await this.save().catch(() => null)
     this.finishButtonTarget.disabled = false
-    if (!isSaved) return showFloatingMessage(this.saveFailedMessageTarget)
+    if (!response?.ok) return showFloatingMessage(this.saveFailedMessageTarget)
 
-    // Saved: the drawing stays as it is (the server sends it back to every page)
+    // Saved: the drawing stays as it is (the server sends it back to every page), the tokens in play come back in
+    // the answer
+    Turbo.renderStreamMessage(await response.text())
     this.leave({ keepDrawing: true })
   }
 
@@ -122,8 +146,13 @@ export default class extends Controller {
     this.element.removeAttribute("data-editing-map")
     this.element.removeAttribute("data-map-tool")
     if (this.hasEditorTarget) this.editorTarget.hidden = true
-    if (!this.hasMapTarget || keepDrawing) return
+    if (!this.hasMapTarget) return
 
+    this.showBoardTokens(true)
+    if (keepDrawing) {
+      this.mapTarget.dataset.mapPreviewLayoutValue = JSON.stringify(withoutTokens(this.layout.toJSON()))
+      return
+    }
     const sent = this.sentLayout()
     this.mapTarget.dataset.mapPreviewLayoutValue = sent?.dataset.layout ?? this.layoutAtOpening
   }
@@ -140,8 +169,31 @@ export default class extends Controller {
 
   save() {
     const body = new FormData()
-    body.append("layout", JSON.stringify(this.layout.toJSON()))
-    return fetch(this.layoutUrlValue, { method: "PATCH", body, keepalive: true, headers: requestHeaders() })
+    body.append("layout", JSON.stringify(withoutTokens(this.layout.toJSON())))
+    body.append("tokens", JSON.stringify(tokenChanges(this.boardTokensAtOpening, this.layout.tokens)))
+    return fetch(this.layoutUrlValue, {
+      method: "PATCH", body, keepalive: true,
+      headers: { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
+    })
+  }
+
+  // The tokens in play of the page of the game master (game_rooms/_board_tokens)
+  boardTokens() {
+    const element = this.element.querySelector("[data-room-board-target=tokens]")
+    return element ? JSON.parse(element.dataset.tokens) : []
+  }
+
+  // The board draws the tokens in play, except while the editor draws them
+  showBoardTokens(shown) {
+    const layer = this.mapTarget.querySelector("[data-board-tokens-layer]")
+    if (layer) layer.style.display = shown ? "" : "none"
+  }
+
+  // The panel was loaded for another map, put on the board since: loaded again
+  reloadPanelOfAnotherMap() {
+    if (!this.hasSceneTarget || this.sceneTarget.dataset.gameMapId === this.mapTarget.dataset.gameMapId) return
+
+    document.getElementById("room-map-editor-build")?.reload()
   }
 
   sentLayout() {
@@ -211,17 +263,18 @@ export default class extends Controller {
     button.title = button.dataset.rotationLabel.replace("__degrees__", this.placementRotation * 90)
   }
 
-  // The hand and the zoom of the board, in the bar of the editor (Anthony's request: like in the map editor), held by
-  // the controller of the board (board_zoom_controller.js)
+  // The hand and the zoom of the board, in the bar of tools of the room and in the bar of the editor (Anthony's
+  // requests: like in the map editor), held by the controller of the board (board_zoom_controller.js)
   toggleHand() {
     this.boardZoom()?.toggleHand()
     this.showHand()
   }
 
+  // Every button of the hand (the bar of the room, the bar of the editor), also when H toggles it
+  // (board-zoom:hand)
   showHand() {
-    if (!this.hasHandButtonTarget) return
-
-    this.handButtonTarget.setAttribute("aria-pressed", String(Boolean(this.boardZoom()?.isHandOn)))
+    const isOn = String(Boolean(this.boardZoom()?.isHandOn))
+    this.handButtonTargets.forEach((button) => button.setAttribute("aria-pressed", isOn))
   }
 
   zoomIn() {
@@ -236,12 +289,9 @@ export default class extends Controller {
     this.boardZoom()?.showWholeMap()
   }
 
-  // Ctrl or Cmd + Z (with Shift, or Y, to redo), R to turn, never while typing; H (the hand, toggled by the board)
-  // is shown on the bar too
+  // Ctrl or Cmd + Z (with Shift, or Y, to redo), R to turn, never while typing
   useKeys(event) {
     if (!this.editing || isTyping(event) || document.querySelector("dialog[open]")) return
-
-    requestAnimationFrame(() => this.showHand())
 
     const key = event.key.toLowerCase()
     if ((event.ctrlKey || event.metaKey) && (key === "z" || key === "y")) {
@@ -338,7 +388,48 @@ export default class extends Controller {
   // What the tools read and change (map_tools/index.js)
   toolContext() {
     return { layout: this.layout, grid: this.grid, tool: this.tool, stroke: this.stroke ?? {},
-             brushSize: this.brushSize, rotation: this.placementRotation, tokenCharacters: {} }
+             brushSize: this.brushSize, rotation: this.placementRotation, tokenCharacters: this.tokenCharacters ?? {},
+             copyCreature: (creatureKey, column, row) => this.copyCreature(creatureKey, column, row) }
+  }
+
+  // A creature of the bestiary, copied into the table by the server at its first token (like in the map editor): its
+  // copy joins the enemies of the panel and becomes the tool, its token is put. One copy at a time
+  async copyCreature(creatureKey, column, row) {
+    if (this.isCopying || !this.hasSceneTarget) return
+
+    this.isCopying = true
+    const body = new FormData()
+    body.append("key", creatureKey)
+    const response = await fetch(this.sceneTarget.dataset.creatureUrl, {
+      method: "POST", body, headers: { ...requestHeaders(), Accept: "application/json" }
+    }).catch(() => null)
+    this.isCopying = false
+    if (!response?.ok) return showFloatingMessage(this.copyFailedMessageTarget)
+
+    const character = await response.json()
+    this.tokenCharacters = { ...this.tokenCharacters, [character.id]: { name: character.name, kind: character.kind } }
+    this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
+    this.addTableToken(character)
+    this.useTool({ kind: "token", key: String(character.id) })
+    const before = this.layout.snapshot()
+    if (!this.layout.placeToken(character.id, column, row)) return
+
+    this.history.record(before)
+    this.drawLayout()
+    this.showHistory()
+  }
+
+  // Its line among the enemies of the table, made from the template of the panel
+  addTableToken({ id, name }) {
+    if (!this.hasTokenTemplateTarget) return
+
+    const line = this.tokenTemplateTarget.content.firstElementChild.cloneNode(true)
+    line.dataset.searchName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    line.querySelectorAll("[data-tool-key]").forEach((element) => { element.dataset.toolKey = id })
+    line.querySelector("[data-token-name]").textContent = name
+    line.querySelector("svg").dataset.toolName = name
+    this.tableTokensTarget.append(line)
+    this.tableTokensEmptyTargets.forEach((empty) => { empty.hidden = true })
   }
 
   // The side of the cell under the pointer, through the view of the board (map_editor/board_navigation.js); nothing

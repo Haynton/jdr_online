@@ -1,5 +1,34 @@
-<%# The tools that build the map in the map editor of the room (the tab « Construire » of the map editor), loaded in a
-    lazy frame when the editor opens (GameTables::BoardMaps::EditorsController) %>
-<%= turbo_frame_tag "room-map-editor-build" do %>
-  <%= render "map_templates/build_tools", controller: "room-map-tools" %>
+<%# The panel of the map editor of the room, loaded in a lazy frame when the editor opens
+    (GameTables::BoardMaps::EditorsController): the tabs of the map editor, « Construire » (floors, walls and doors,
+    objects; not on a map played on a picture) and « Mise en scène » (the player characters, the non-player characters
+    and enemies of the table and the bestiary, the traps; Anthony's request: placed from the editor too), held by
+    room_map_tools_controller.js, which also reads here the map they were loaded for: the characters of its tokens,
+    where to copy a creature of the bestiary %>
+<%= turbo_frame_tag "room-map-editor-build", class: "flex min-h-0 flex-1 flex-col" do %>
+  <div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-room-map-tools-target="scene"
+       data-game-map-id="<%= board_map.id %>" data-token-characters="<%= map_token_characters(board_map).to_json %>"
+       data-creature-url="<%= game_table_game_map_creatures_path(board_map.game_table, board_map) %>">
+    <div class="flex h-14 shrink-0 items-stretch border-b border-line">
+      <div hidden role="tablist" aria-label="<%= t("map_templates.editor.tabs_label") %>" class="flex min-w-0 flex-1 items-stretch" data-tabs-target="list">
+        <% map_editor_tabs(board_map).each do |panel, label| %>
+          <button type="button" role="tab" id="room-map-editor-tab-<%= panel %>" aria-controls="room-map-editor-panel-<%= panel %>"
+                  aria-selected="false" class="<%= MapEditorLayoutHelper::PANEL_TAB_CLASSES %>"
+                  data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys">
+            <%= render MapEditorLayoutHelper::PANEL_TAB_ICON_PARTIALS.fetch(panel), css_class: "size-4 shrink-0" %><%= label %>
+          </button>
+        <% end %>
+      </div>
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <section id="room-map-editor-panel-build" role="tabpanel" aria-labelledby="room-map-editor-tab-build" data-tabs-target="panel">
+        <div class="group-data-picture/map-editor:hidden">
+          <%= render "map_templates/build_tools", controller: "room-map-tools" %>
+        </div>
+        <p class="hidden px-3.5 py-3 text-sm text-muted group-data-picture/map-editor:block"><%= t("game_rooms.panels.map_editor.picture_hint") %></p>
+      </section>
+      <section id="room-map-editor-panel-scene" role="tabpanel" aria-labelledby="room-map-editor-tab-scene" data-tabs-target="panel">
+        <%= render "map_templates/token_tools", map_template: board_map, prefix: "room-scene", controller: "room-map-tools" %>
+      </section>
+    </div>
+  </div>
 <% end %>
