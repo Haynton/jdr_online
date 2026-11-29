@@ -23,6 +23,19 @@ export default class extends Controller {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
     this.drawing = createSvgElement("g", {})
     this.element.prepend(this.drawing)
+    this.draw()
+  }
+
+  // A new drawing (the board of the game room, changed by the game master during the game: room_map_tools_controller.js)
+  // is drawn again in place: the view, the tokens over it stay
+  layoutValueChanged() {
+    if (!this.drawing) return
+
+    this.drawing.replaceChildren()
+    this.draw()
+  }
+
+  draw() {
     if (this.layoutValue.mode === "picture") return this.drawPicture()
 
     const floors = new Map(Object.entries(this.layoutValue.floors))

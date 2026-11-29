@@ -13,14 +13,17 @@ module BoardHelper
     pointerdown->room-board#notePointerDown click->room-board#clickBoard
     contextmenu->room-board#dropCreatureWithRightClick
     pointermove->room-board#followHand pointerleave->room-board#hideHand
+    pointerdown->room-map-tools#notePress pointerdown->room-map-tools#startStroke
+    pointermove->room-map-tools#continueStroke
+    pointerup->room-map-tools#endStroke pointercancel->room-map-tools#endStroke
+    pointerleave->room-map-tools#clearMarks contextmenu->room-map-tools#dropWithRightClick
+    click->room-map-tools#clickBoard
   ].join(" ").freeze
   # A plain click of a player on the map closes the open panels (decision of 29 November)
   PLAYER_ACTIONS = "pointerdown->room-board#notePointerDown click->room-board#clickBoardAsPlayer".freeze
   HAND_PRESSED_CLASSES = %w[
     aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
   ].join(" ").freeze
-  KEPT_FROM_PLAYERS = %w[tokens blocked].freeze
-  KEPT_FROM_GAME_MASTER = %w[tokens].freeze
   TOKEN_MENU_ITEM_CLASSES = %w[
     rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-raised
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
@@ -94,7 +97,7 @@ module BoardHelper
 
   def game_master_board_data(board_map)
     actions = "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{GAME_MASTER_ACTIONS}"
-    layout = board_map.layout.except(*KEPT_FROM_GAME_MASTER)
+    layout = board_map.layout.except(*BoardLayoutHelper::KEPT_FROM_GAME_MASTER)
     shared_board_data(board_map, layout).merge(action: actions, map_preview_show_natural_blocks_value: true)
   end
 
@@ -103,20 +106,10 @@ module BoardHelper
       .merge(action: "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{PLAYER_ACTIONS}")
   end
 
-  # A player gets the events the game master shows only (decision of 29 November: the game master chooses): those he
-  # hides are not even sent to the page of a player
-  def layout_for_players(board_map)
-    layout = board_map.layout.except(*KEPT_FROM_PLAYERS)
-    shown_events = Array(layout["events"]).select { |event| event["hidden"] == false }
-    shown_events.empty? ? layout.except("events") : layout.merge("events" => shown_events)
-  end
-
   def shared_board_data(board_map, layout)
-    passage = board_map.passage
     game_map_preview_data(board_map).merge(room_board_target: "map", board_zoom_target: "map",
-                                           game_map_id: board_map.id,
-                                           blocked_cells: passage&.blocked_cells.to_a.to_json,
-                                           blocked_sides: passage&.blocked_sides.to_a.to_json,
+                                           room_map_tools_target: "map", game_map_id: board_map.id,
+                                           **board_passage_data(board_map),
                                            map_preview_layout_value: layout.to_json,
                                            map_preview_token_characters_value: {}.to_json)
   end
