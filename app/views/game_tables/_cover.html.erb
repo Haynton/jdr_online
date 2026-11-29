@@ -1,11 +1,18 @@
 <%# The large cover at the top of "My tables", across the whole width: it fades into the page at the bottom (mask),
     and a gradient of the page color sits behind the text so that it stays readable over any image.
     The image is decoration (empty alt): the title of the section names the table.
-    The image and the text of the table fade in when a card replaces them; the header above them stays still.
-    On a phone it shrinks to the room left (min-h-0) and its spacing is tighter, so that the page fits the screen %>
-<section class="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-5 pb-6 sm:px-8 md:min-h-72 md:pb-12"
+    The text of the table fades in when a card replaces it; the picture changes at once, the header stays still.
+    On a phone it shrinks to the room left (min-h-0) and its spacing is tighter, so that the page fits the screen.
+    From 768 px, the image runs under the side navigation (decision of 29 November: the navigation has no background,
+    its blur shows the cover), taking back the room the page leaves for it (page_shell_classes) and giving it back as
+    padding. The gradient behind the text starts at the left edge of the screen, under the navigation too: started
+    after it, it left a line through the navigation. Unfolded, the navigation darkens what is under it
+    (shared/_side_nav) %>
+<section class="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden px-4 pt-5 pb-6 sm:px-8 md:-ml-16 md:min-h-72 md:pb-12 md:pl-24 md:nav-expanded:-ml-60 md:nav-expanded:pl-68 motion-safe:md:transition-[margin,padding] motion-safe:md:duration-200 motion-safe:md:ease-out"
          aria-labelledby="<%= title_id %>">
-  <%= image_tag cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade motion-safe:animate-fade-in" %>
+  <%# No fade on the picture (decision of 29 November): fading in from nothing, the dark page showed for a moment
+      between two covers, like a flash. The picture of the card chosen is in the browser already; only the text fades %>
+  <%= image_tag cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade" %>
   <div class="absolute inset-0 -z-10 bg-linear-to-t from-page-deep via-page-deep/80 to-transparent md:bg-linear-to-r md:via-page-deep/70"></div>
 
   <div class="flex flex-wrap items-center justify-between gap-3">
@@ -16,14 +23,9 @@
     <% end %>
   </div>
 
-  <%# aside (optional): a block on the right of the table, at its foot, from 1024 px (the summary of what a table of the
-      game master holds, game_tables/_preparation_summary); hidden below, where the page has to fit the screen %>
-  <div class="mt-auto flex items-end justify-between gap-8 pt-3 motion-safe:animate-fade-in md:pt-6">
-    <div class="flex max-w-xl min-w-0 flex-col gap-2">
-      <%= yield %>
-    </div>
-    <% if local_assigns[:aside] %>
-      <div class="hidden shrink-0 lg:block"><%= aside %></div>
-    <% end %>
+  <%# 1024 px wide at most: the summary of a table of the game master holds on one line
+      (game_tables/_preparation_summary); the description keeps its own width %>
+  <div class="mt-auto flex max-w-5xl flex-col gap-2 pt-3 motion-safe:animate-fade-in md:pt-6">
+    <%= yield %>
   </div>
 </section>

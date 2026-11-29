@@ -13,6 +13,28 @@ module GameTablesHelper
     OGIVE_INNER_PATH
   end
 
+  # The bottom of a card in the light theme, in a pale tint of its cover (decision of 29 November: the parchment of
+  # card-veil looked the same under every picture). The hue of the bottom of each picture (measured once with
+  # ImageMagick), lightened: ink 10.4 to 12.5 on them, brass 5.1 to 6.1, ink at 75 % 5.4 to 6.1. A new cover takes
+  # its line here, checked by a test. The dark theme keeps card-veil (page-deep)
+  COVER_LIGHT_VEILS = {
+    "sentinelle" => "#eadecd", "citadelle" => "#cbd9eb", "dragon" => "#d8cbeb", "gobelins" => "#cbe3eb",
+    "village" => "#ebd6cb", "wolf" => "#d1e6d3", "hobbit" => "#dfe7d0", "lovecraft" => "#cbebe2",
+    "cyberpunk" => "#cbdceb", "metropole" => "#ebcbd8"
+  }.freeze
+
+  def cover_veil_style(cover_image)
+    "--cover-veil: #{COVER_LIGHT_VEILS.fetch(cover_image)}"
+  end
+
+  # The cover of a card that waits for an answer (an invitation): greyed and dimmed, in color again under the pointer
+  # or once chosen (its link, group/card, carries aria-current)
+  def ogive_waiting_cover_classes
+    "grayscale opacity-60 transition-[filter,opacity] duration-300 group-hover/card:grayscale-0 " \
+      "group-hover/card:opacity-100 group-aria-[current=true]/card:grayscale-0 " \
+      "group-aria-[current=true]/card:opacity-100"
+  end
+
   def default_cover_image_path
     GameTable.cover_image_path(GameTable::DEFAULT_COVER_IMAGE)
   end
