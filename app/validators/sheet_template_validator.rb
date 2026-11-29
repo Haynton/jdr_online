@@ -12,7 +12,8 @@ class SheetTemplateValidator < ActiveModel::Validator
     SheetTemplates::DeathSavesCheck, SheetTemplates::FightingStylesCheck, SheetTemplates::ClassChoicesCheck,
     SheetTemplates::FeatsCheck, SheetTemplates::AttunementCheck, SheetTemplates::EncountersCheck,
     SheetTemplates::RuleSheetsCheck, SheetTemplates::PriceListsCheck, SheetTemplates::GridCheck,
-    SheetTemplates::SentientItemsCheck, SheetTemplates::MulticlassingCheck, SheetTemplates::PresetsCheck
+    SheetTemplates::SentientItemsCheck, SheetTemplates::MulticlassingCheck, SheetTemplates::EncumbranceCheck,
+    SheetTemplates::PresetsCheck
   ].freeze
 
   def validate(sheet_template)

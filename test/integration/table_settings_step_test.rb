@@ -55,7 +55,8 @@ class TableSettingsStepTest < ActionDispatch::IntegrationTest
                   text: "Points d'expérience"
     assert_select "section[aria-labelledby=game-settings-title]" do
       assert_select "h2", text: "Partie"
-      assert_select "input[type=checkbox][role=switch][disabled][aria-labelledby=rules-encumbrance-label]:not([name])"
+      # The encumbrance works now: asked only when the template says how it counts (encumbrance_test.rb)
+      assert_select "#rules-encumbrance-label", count: 0
     end
   end
 

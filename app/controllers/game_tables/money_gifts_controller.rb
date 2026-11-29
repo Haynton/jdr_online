@@ -2,7 +2,8 @@
 # « Objets »: an amount of a coin the template declares (currency: true, CharacterMoney) goes into the money of the
 # complete character of one of its players, never above the most of the coin. Checked by the server: the game master
 # of the table (TableOfGameMaster), a character of one of its players, a coin of its sheet; anything else is a 404. The
-# gift is written in the feed of the table (ChatMessage), for everyone; back to the room, it is also said in a bubble
+# gift is written in the feed of the table (ChatMessage), for everyone; back to the room, it is also said in a bubble.
+# The room of the player is refreshed by their own stream (decision of 29 November): their purse shows it at once
 module GameTables
   class MoneyGiftsController < ApplicationController
     include TableOfGameMaster
@@ -25,6 +26,7 @@ module GameTables
       return refuse(character, field, coin) if character.change_money(field, amount) || !character.save
 
       ChatMessage.record_event(@game_table, :money_given, count: amount, coin: coin, character: character.name)
+      Turbo::StreamsChannel.broadcast_refresh_to(@game_table, character.participation)
       redirect_to game_table_path(@game_table),
                   notice: t(".given", count: amount, coin: coin, character: character.name)
     end

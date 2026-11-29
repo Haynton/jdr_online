@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_072715) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -196,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_220000) do
     t.boolean "ability_scores_typed", default: false, null: false
     t.boolean "ability_rerolls", default: false, null: false
     t.boolean "multiclassing", default: false, null: false
+    t.boolean "encumbrance", default: false, null: false
     t.index ["board_game_map_id"], name: "index_game_tables_on_board_game_map_id"
     t.index ["invite_token"], name: "index_game_tables_on_invite_token", unique: true
     t.index ["sheet_template_id"], name: "index_game_tables_on_sheet_template_id"

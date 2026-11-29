@@ -78,7 +78,12 @@
               <% game_rules_coming_soon.each do |setting| %>
                 <%= render "game_tables/settings/coming_soon_choice", scope: "rules", setting: setting %>
               <% end %>
-              <%= render "game_tables/settings/coming_soon_switch", scope: "rules", setting: "encumbrance" %>
+              <%# The weight carried, in the words of the template (decision of 29 November): off by default %>
+              <% if @game_table.asks_encumbrance? %>
+                <%= render "game_tables/settings/switch", form: form, attribute: :encumbrance,
+                                                           label: @game_table.encumbrance_rule["label"],
+                                                           hint: @game_table.encumbrance_rule["help"] %>
+              <% end %>
             </div>
           </section>
         <% end %>

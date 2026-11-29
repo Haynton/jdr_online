@@ -447,6 +447,24 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_predicate template, :valid?
   end
 
+  test "the encumbrance names the Strength, the speed, the weight of the items and its sizes" do
+    template = template_with_encumbrance
+    assert template.valid?, -> { template.errors.full_messages.join(", ") }
+
+    { "strength_from" => "level", "speed_from" => "strength", "weight_from" => "group", "per_strength" => 0,
+      "slowed_speed" => -1, "unit" => "" }.each do |parameter, wrong|
+      broken = template_with_encumbrance
+      broken.character_fields["encumbrance"][parameter] = wrong
+      assert_error broken, :invalid_encumbrance
+    end
+    unknown_size = template_with_encumbrance
+    unknown_size.character_fields["encumbrance"]["by_size"] = { "Gigantesque" => 8 }
+    assert_error unknown_size, :invalid_encumbrance
+    no_size_list = template_with_encumbrance
+    no_size_list.character_fields["encumbrance"].delete("size_from")
+    assert_error no_size_list, :invalid_encumbrance
+  end
+
   test "multiclassing names the class list, and each class says what it asks" do
     template = build_template
     template.character_fields["multiclassing"] = { "class_from" => "class", "label" => "Multiclassage", "help" => "13." }
@@ -664,6 +682,23 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
       item_fields: { "fields" => [{ "key" => "group", "label" => "Groupe", "type" => "choice",
                                     "options" => ["weapon"] }] }
     )
+  end
+
+  ENCUMBRANCE = {
+    "label" => "Encombrement", "help" => "Force × 7,5 kg.", "strength_from" => "strength", "per_strength" => 7.5,
+    "unit" => "kg", "size_from" => "size", "by_size" => { "Petite" => 1 }, "weight_from" => "weight",
+    "speed_from" => "speed", "slowed_speed" => 1.5
+  }.freeze
+
+  def template_with_encumbrance
+    template = build_template do |fields|
+      fields << { "key" => "size", "label" => "Taille", "type" => "choice", "options" => %w[Petite Moyenne],
+                  "section" => "Identité" }
+      fields << { "key" => "speed", "label" => "Vitesse", "type" => "number", "section" => "Identité" }
+    end
+    template.item_fields["fields"] << { "key" => "weight", "label" => "Poids", "type" => "number" }
+    template.character_fields["encumbrance"] = ENCUMBRANCE.deep_dup
+    template
   end
 
   def template_with_weapon_attacks(attacks)

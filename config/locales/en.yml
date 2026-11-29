@@ -395,6 +395,7 @@ en:
           invalid_attunement: "the number of items attuned at a time (attunement) must be a whole number of at least 1"
           invalid_curse_field: "the value that holds the curse of an item (curse_from) must be a text field of the items: %{key}"
           invalid_multiclassing: "Multiclassing: it needs the class list (class_from), a label and a short help"
+          invalid_encumbrance: "Encumbrance: it needs a label, a short help, the Strength (strength_from), the weight carried per point (per_strength) and its unit, the weight of the items (weight_from), the speed (speed_from) and the slowed speed (slowed_speed)"
           invalid_sentient_items: "The sentient items: they need a label, a short help if any, the categories never sentient, abilities and traits"
           invalid_sentient_abilities: "The abilities of a sentient item: they need their keys and their dice (number, faces, highest kept)"
           unknown_sentient_ability: "The abilities of a sentient item name a field that is not an ability of the sheet: %{key}"
@@ -1433,6 +1434,8 @@ en:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    stat_box:
+      slowed: "slowed by the weight carried"
     level_grant:
       call: "The GM gives you level %{level}."
       confirm: "Give level %{level} to %{name}? The player will then make the choices of that level."
@@ -1632,6 +1635,10 @@ en:
         coin: "Coin"
         remove: "Take out"
         title: "Money"
+      carried_weight:
+        carried: "Weight carried"
+        carried_value: "%{carried} of %{capacity} %{unit}"
+        overloaded: "Overloaded: speed is slowed."
       inventory:
         attuned_count: "Items attuned: %{count} of %{limit}"
         amount: "Amount to take out of %{label}"
@@ -2371,9 +2378,6 @@ en:
         subtitle: "The settings of the game, from the sheet template chosen."
         title: "Settings"
       rules:
-        encumbrance:
-          hint: "The weight of the items carried slows the characters down."
-          label: "Encumbrance"
         progression:
           hint: "How the characters go up in level: by earning experience, or at the milestones of the story you choose."
           label: "Progression"
