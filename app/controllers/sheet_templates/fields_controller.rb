@@ -3,6 +3,9 @@ module SheetTemplates
   # change its settings (SheetTemplates::FieldUpdater). Only on a template of the game master (404 for a predefined
   # one or the template of another game master), and only a field of its character sheet (404 for an unknown key)
   class FieldsController < ApplicationController
+    # The editor of a template on the whole screen, like the creation of a table (decision of 29 November)
+    layout "table_creation"
+
     before_action :set_own_template
     before_action :set_field, only: %i[edit update]
     before_action :vary_on_turbo_frame, only: %i[edit update]

@@ -70,12 +70,14 @@ module SheetTemplatesHelper
     t("sheet_templates.contents.from", name: sheet_template.parent.name) if sheet_template.parent
   end
 
-  # A page of the template editor: the band of its steps across the whole width, then the page (steps_page).
-  # flush_top: the content touches the band (the banner of the page Informations)
+  # A page of the template editor, on the whole screen like the creation of a table (decision of 29 November): the
+  # band of its steps floating at the top, « ‹ Mes modèles » as a diamond on its left, then the page (steps_page).
+  # flush_top: the content runs up under the band (the banner of the page Informations)
   def template_editor_page(sheet_template:, current_step:, flush_top: false, &)
     band = render("shared/steps_band", steps: template_editor_steps(sheet_template, current_step),
                                        label: t("sheet_templates.editor.band_label"))
-    steps_page(band: band, flush_top: flush_top, &)
+    steps_page(band: band, flush_top: flush_top, back_path: sheet_templates_path,
+               back_label: t("sheet_templates.editor.back"), &)
   end
 
   # The figures of the banner of the page Informations, as small boxes: [[label, value]]. The fields, the creation

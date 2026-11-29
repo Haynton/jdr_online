@@ -11,6 +11,14 @@ module SheetTemplates
                   hint: "sheet_templates.fields.path_step.left_out_hint" }
     }.freeze
 
+    # While the step is « Bientôt »: the path the template keeps meanwhile, the one of the template it was duplicated
+    # from when it still exists
+    def creation_path_kept_text(sheet_template)
+      return t("sheet_templates.fields.index.keeps_path") unless sheet_template.parent
+
+      t("sheet_templates.fields.index.keeps_path_of", name: sheet_template.parent.name)
+    end
+
     # Each step with its sections and their fields, in the order of the template: [{ kind: :step, step:, sections:
     # [[name, fields]] }]. A template without steps, one block for its single page (kind: :single_page). Sections no
     # step asks (only filled in the game) come last (kind: :left_out)

@@ -9,7 +9,8 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% banner_color = @sheet_template.banner_color_in_database %>
 <%= template_editor_page(sheet_template: @sheet_template, current_step: :informations, flush_top: true) do %>
-  <section class="relative isolate -mx-4 overflow-hidden px-4 pt-10 pb-8 sm:-mx-8 sm:px-8 <%= banner_classes(banner_color, :background) %>"
+  <%# It runs up under the band of the steps, which floats over it, like the cover of a table (cover_under_band_classes) %>
+  <section class="relative isolate -mx-4 overflow-hidden px-4 pb-8 sm:-mx-8 sm:px-8 <%= cover_under_band_classes %> <%= banner_classes(banner_color, :background) %>"
            aria-labelledby="template-title">
     <%# Its icon, large and decorative, as the picture of a cover %>
     <%= sheet_template_icon(@sheet_template.icon_in_database, css_class: "pointer-events-none absolute -right-4 -bottom-10 -z-10 size-56 opacity-20 md:right-10 #{banner_classes(banner_color, :accent)}") %>
@@ -76,7 +77,9 @@
 
   <%# At the bottom of the screen when the page is short (mt-auto), on the right, as on the pages of a creation: Back
       (to "My templates") then Next (the creation path), the order of the band %>
-  <div class="mt-auto flex flex-wrap justify-end gap-3 pt-8">
+  <%# The bar of buttons of the creation of a table, always in sight at the bottom of the screen %>
+  <div class="h-8 shrink-0" aria-hidden="true"></div>
+  <div class="<%= creation_actions_bar_classes %>">
     <%= link_to t(".back"), sheet_templates_path, class: button_classes(:secondary) %>
     <%= link_to t(".next"), sheet_template_fields_path(@sheet_template), class: button_classes(:primary) %>
   </div>

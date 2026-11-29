@@ -11,33 +11,21 @@ class SheetTemplateFieldsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
   end
 
-  test "the creation path shows the steps in their order, their sections and fields, no key shown" do
+  test "the step creation path is « Bientôt »: its page says so, the template keeps the path it was copied with" do
     get sheet_template_path(@template)
     assert_equal ["Informations", "Parcours de création", "Catalogue"], css_select("ol li > [title]").pluck("title")
     assert_select "a[href=?]", sheet_template_fields_path(@template), text: "Suivant"
 
     get sheet_template_fields_path(@template)
     assert_response :success
-    assert_select "main h1", text: "Parcours de création"
     assert_select "ol li[aria-current=step]", text: /Parcours de création/
-    assert_equal %w[Classe Équipement Sorts Description], css_select("main ol > li > div > h2").map(&:text)
-    assert_select "main ol input", count: 0
-    assert_select "main", text: /Seulement si l'option choisie donne des sorts/
-    assert_select "section h3", text: "Équipement"
-    assert_select "a[href=?]", edit_sheet_template_field_path(@template, "level") do
-      assert_select "span", text: "Niveau"
-      assert_select "span", text: /Nombre · Donné par la table/
+    assert_select "main h1#creation-path-title", text: /Parcours de création/ do
+      assert_select "span", text: "Bientôt"
     end
-    assert_select "a[href=?] span", edit_sheet_template_field_path(@template, "starting_gold"), text: /Calculé · Interne|Interne/
-    assert_select "main", text: /Ajouter un champ · Bientôt/
-    assert_select "main", text: /starting_gold|spellcasting/, count: 0
-  end
-
-  test "a template without steps shows its single page" do
-    @template.update!(character_fields: @template.character_fields.except("creation_steps"))
-
-    get sheet_template_fields_path(@template)
-    assert_select "main h2", text: "Une seule page"
+    assert_select "main p", text: /garde le parcours de «\u00A0#{@fantasy.name}\u00A0»/
+    # The list of the steps and of their fields comes back with the editor of the path
+    assert_select "a[href=?]", edit_sheet_template_field_path(@template, "level"), count: 0
+    assert_select "a[href=?]", sheet_template_path(@template), text: "Retour"
   end
 
   test "the form asks only what a game master tunes, its texts and its values, never what builds the sheet" do
@@ -96,11 +84,7 @@ class SheetTemplateFieldsTest < ActionDispatch::IntegrationTest
     assert_select "main h1", text: "Niveau"
   end
 
-  test "a field opens its form in a window over the path, without the band of the editor" do
-    get sheet_template_fields_path(@template)
-    assert_select "dialog#field-dialog turbo-frame#field_dialog"
-    assert_select "a[href=?][data-turbo-frame=field_dialog]", edit_sheet_template_field_path(@template, "level")
-
+  test "the form of a field opens in a window, without the band of the editor" do
     get edit_sheet_template_field_path(@template, "level"), headers: { "Turbo-Frame" => "field_dialog" }
     assert_response :success
     assert_select "turbo-frame#field_dialog h2#field-dialog-title", text: "Niveau"
