@@ -7,8 +7,10 @@ class MapTemplatesController < ApplicationController
   # navigation, now clear, lay over its bar), like the creation of a table; « Mes cartes » keeps the navigation
   layout "table_creation", only: %i[edit update]
 
+  # The map changed last first, right after « Créer une carte » (Anthony's request: the map one is working on is found
+  # at once); a stroke, a picture or a new name changes it
   def index
-    @map_templates = current_user.map_templates.order(:name)
+    @map_templates = current_user.map_templates.order(updated_at: :desc, id: :desc)
   end
 
   # « Créer une carte » opens the editor at once (Anthony's request): a map named « Nouvelle carte », of the default

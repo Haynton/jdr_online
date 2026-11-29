@@ -24,6 +24,16 @@ class MapTemplatesTest < ActionDispatch::IntegrationTest
     assert_select "#side-nav a[href=?][aria-current=page]", map_templates_path, text: /Mes cartes/
   end
 
+  test "the map changed last comes first, right after the card that creates a map" do
+    older = @game_master.map_templates.create!(name: "Ancienne", updated_at: 2.days.ago)
+    @game_master.map_templates.create!(name: "Récente", updated_at: 1.day.ago)
+    older.update!(layout: MapTemplate::BLANK_LAYOUT.merge("floors" => { "1,1" => "room" }))
+    get map_templates_path
+
+    assert_select "section[aria-labelledby=own-maps-title] li:nth-child(2)", text: /Ancienne/
+    assert_select "section[aria-labelledby=own-maps-title] li:nth-child(3)", text: /Récente/
+  end
+
   test "a card shows the preview of its map once something is drawn, the map icon before" do
     drawn = @game_master.map_templates.create!(name: "La taverne")
     drawn.update!(layout: MapTemplate::BLANK_LAYOUT.merge("floors" => { "1,1" => "room" }))
