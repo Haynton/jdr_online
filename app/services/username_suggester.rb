@@ -15,40 +15,38 @@ class UsernameSuggester
   end
 
   def call
-    (friend_usernames + other_usernames).uniq.first(SUGGESTIONS_LIMIT)
+    suggested_users.map(&:username)
   end
 
   # The same users, in the same order, with their avatar, and whether each is a friend (the list of the invitation of
-  # a player shows them with their picture and « Votre ami »)
+  # a player shows them with their picture under « Vos amis »). Read once: never a username looked up again
   def suggestions
-    usernames = call
-    users = User.where(username: usernames).with_attached_avatar.index_by(&:username)
-    friend_ids = friend_ids_among(users.values)
-    usernames.map { |username| Suggestion.new(user: users[username], friend: friend_ids.include?(users[username].id)) }
+    friend_ids = friends_among(suggested_users).ids
+    suggested_users.map { |user| Suggestion.new(user: user, friend: friend_ids.include?(user.id)) }
   end
 
   private
 
-  def friend_usernames
-    return [] unless @friends_first_of
-
-    usernames_among(@friends_first_of.friends)
+  def suggested_users
+    @suggested_users ||= (users_among(friends) + other_users).uniq.first(SUGGESTIONS_LIMIT)
   end
 
-  def friend_ids_among(users)
-    return [] unless @friends_first_of
-
-    @friends_first_of.friends.where(id: users).ids
+  def friends
+    @friends_first_of ? @friends_first_of.friends : User.none
   end
 
-  def other_usernames
+  def friends_among(users)
+    friends.where(id: users.map(&:id))
+  end
+
+  def other_users
     return [] if @typed_text.length < MINIMUM_TYPED_LENGTH
 
-    usernames_among(User.all)
+    users_among(User.all)
   end
 
-  def usernames_among(users)
+  def users_among(users)
     users.username_starting_with(@typed_text).where.not(id: @excluded_users)
-         .order(:username).limit(SUGGESTIONS_LIMIT).pluck(:username)
+         .with_attached_avatar.order(:username).limit(SUGGESTIONS_LIMIT).to_a
   end
 end
