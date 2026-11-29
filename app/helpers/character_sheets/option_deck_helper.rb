@@ -35,11 +35,12 @@ module CharacterSheets
     # The list that depends on the deck (the subclass): a quiet pill on the surface, a thin gold line around it, its
     # chevron inside, of one width whatever the option (decision of 28 November: an underlined word looked like a
     # field left empty, the toned gold shone too much, a width that followed the text moved the line)
+    # 208 px on a phone: at 288 px, with its name beside it, the line went past the edge of the screen
     FOLLOWING_SELECT_CLASSES = %w[
-      h-9 w-72 max-w-full cursor-pointer appearance-none truncate rounded-full border border-brass/40 bg-surface py-1
+      h-9 w-52 max-w-full cursor-pointer appearance-none truncate rounded-full border border-brass/40 bg-surface py-1
       pr-9 pl-4 text-sm font-semibold text-ink hover:border-brass/80 focus:outline-none focus-visible:outline-2
       focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-invalid:border-error-ink
-      aria-invalid:bg-error-bg
+      aria-invalid:bg-error-bg sm:w-72
     ].join(" ").freeze
 
     # A number on the ornate line (the level the players choose, decision of 28 November: in a box of its own under the
