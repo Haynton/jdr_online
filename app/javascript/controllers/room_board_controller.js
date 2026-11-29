@@ -1,17 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { createSvgElement } from "map_editor/svg"
-import { renderBoardTokens } from "map_editor/token_renderer"
+import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
+import { refusedMark } from "map_editor/palette"
 import { passageOf, walkTowards, pathCost, sameCell } from "map_editor/board_moves"
 
 const CELL_SIZE = 24
 const ghostOpacity = 0.4
+// The token in hand under the pointer: plain enough to be seen, a little transparent to show the cell under it
+const handOpacity = 0.8
+const refusedHandOpacity = 0.45
 const clickMovementTolerance = 5
 const menuGap = 8
 
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle",
-                    "tokenVisibilityButton", "tokenRenameButton", "tokenRenameForm", "tokenNameInput", "moveBubble"]
+                    "tokenVisibilityButton", "tokenRenameButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
+                    "handToken"]
   static values = { hint: String, playerHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object }
 
@@ -102,6 +107,7 @@ export default class extends Controller {
     const hint = this.creature.kind === "pc" ? this.playerHintValue : this.hintValue
     this.hintNameTarget.textContent = hint.replace("__NAME__", this.creature.name)
     this.hintTarget.hidden = false
+    this.drawHandTokenInHint()
     this.element.setAttribute("data-placing", "")
     // The panel it was taken from, or the quick sheet, closes: the map is free to place it (decision of 29 November)
     this.dispatch("creature-taken")
@@ -111,7 +117,44 @@ export default class extends Controller {
     this.creature = null
     this.pressCreaturePlacer(null)
     if (this.hasHintTarget) this.hintTarget.hidden = true
+    this.hideHand()
     this.element.removeAttribute("data-placing")
+  }
+
+  // The creature in hand, seen (decision of 29 November): its token in the bubble at the top, what is held even with
+  // the pointer outside the map
+  drawHandTokenInHint() {
+    if (!this.hasHandTokenTarget) return
+
+    this.handTokenTarget.replaceChildren()
+    drawToken(this.handTokenTarget, CELL_SIZE / 2, CELL_SIZE / 2, this.creature)
+  }
+
+  // And on the map, the same token on the cell under the pointer, where a click would place it; refused there (a
+  // token already on it, a blocked cell, outside the map), fainter and circled in dashed red
+  followHand(event) {
+    if (!this.creature || this.mapTarget.closest("[data-moving-map]")) return this.hideHand()
+
+    const [column, row] = this.cellAt(event)
+    const refused = !this.cellInMap(column, row) || this.cellTaken(column, row) || this.cellBlocked(column, row)
+    this.hideHand()
+    const hand = createSvgElement("g", { "data-hand-token": "", "pointer-events": "none",
+                                          opacity: refused ? refusedHandOpacity : handOpacity }, this.mapTarget)
+    const [centerX, centerY] = [(column + 0.5) * CELL_SIZE, (row + 0.5) * CELL_SIZE]
+    drawToken(hand, centerX, centerY, this.creature)
+    if (!refused) return
+
+    createSvgElement("circle", { cx: centerX, cy: centerY, r: CELL_SIZE * 0.46, fill: "none", stroke: refusedMark,
+                                 "stroke-width": 1.6, "stroke-dasharray": "3 2" }, hand)
+  }
+
+  hideHand() {
+    if (this.hasMapTarget) this.mapTarget.querySelector("[data-hand-token]")?.remove()
+  }
+
+  cellInMap(column, row) {
+    const { width, height } = this.mapTarget.viewBox.baseVal
+    return column >= 0 && row >= 0 && column < width / CELL_SIZE && row < height / CELL_SIZE
   }
 
   pressCreaturePlacer(pressedButton) {

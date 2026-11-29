@@ -12,6 +12,7 @@ module BoardHelper
   GAME_MASTER_ACTIONS = %w[
     pointerdown->room-board#notePointerDown click->room-board#clickBoard
     contextmenu->room-board#dropCreatureWithRightClick
+    pointermove->room-board#followHand pointerleave->room-board#hideHand
   ].join(" ").freeze
   # A plain click of a player on the map closes the open panels (decision of 29 November)
   PLAYER_ACTIONS = "pointerdown->room-board#notePointerDown click->room-board#clickBoardAsPlayer".freeze
