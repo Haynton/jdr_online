@@ -3,7 +3,7 @@ import SquareGrid from "map_editor/square_grid"
 import BoardView from "map_editor/board_view"
 import DrawingHistory from "map_editor/drawing_history"
 import MapLayout from "map_editor/map_layout"
-import { renderMap, objectCenter, drawPlacedObject } from "map_editor/map_renderer"
+import { renderMap } from "map_editor/map_renderer"
 import { renderPicture } from "map_editor/picture_renderer"
 import { readEdgeColor } from "map_editor/picture_color"
 import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
@@ -15,11 +15,12 @@ import { defaultPicture, fittedPicture, isFitted, rowsOverPicture, sliders } fro
 import { addMapPatterns } from "map_editor/patterns"
 import { isTouchpadSlide, wheelPixels, pinchShape } from "map_editor/gestures"
 import { isTyping } from "map_editor/typing"
-import { createSvgElement, polygonPath, rounded } from "map_editor/svg"
-import { allowedMark, refusedMark, voidGround } from "map_editor/palette"
+import { voidGround } from "map_editor/palette"
 import { edgeOf, doorKey } from "map_edges"
-import { objectOf, drawObjectSwatch } from "map_objects"
+import { drawObjectSwatch } from "map_objects"
 import { confirmWithDialog } from "confirm_dialog"
+import { mapToolOf, worksOnPicture } from "map_tools"
+import { pointerMarks } from "map_editor/pointer_marks"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool
 // (a floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each
@@ -56,7 +57,6 @@ const toolSwatches = {
   }
 }
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
-const toolsOnPicture = ["blocker", "token", "creature", "event"]
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
 // No tool in hand, after a right click (Anthony's request: a chair put, no more chairs): a click does nothing
@@ -64,9 +64,6 @@ const noTool = { kind: "none" }
 // The tools that only take away: clicked again, they give back the tool used before them (Anthony's request)
 // The tools of the bar left by clicking them again: the tool used before comes back
 const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
-// The tools the brush paints with, a square of cells at a time
-const brushTools = ["floor", "blocker", "eraser", "remover"]
-const takingAwayTools = ["eraser", "remover"]
 // The bounds of a grid, the same as MapTemplate::GRID_SIZES
 // The narrowest screen a blank map takes the shape of: from 768 px, where the panel stands on the right
 const smallestFittingScreen = 768
@@ -365,31 +362,6 @@ export default class extends Controller {
     button.title = this.brushHintValue.replaceAll("__size__", this.brushSize)
   }
 
-  // Whether the tool in hand paints with the brush, larger than a cell
-  paintsWithBrush() {
-    return this.brushSize > 1 && brushTools.includes(this.tool.kind)
-  }
-
-  // The square of the brush around the cell aimed at (a little more to the right and below for an even side), cut by
-  // the edges of the grid
-  brushCells({ column, row }) {
-    const firstOffset = -Math.floor((this.brushSize - 1) / 2)
-    const offsets = Array.from({ length: this.brushSize }, (_, index) => firstOffset + index)
-    return offsets.flatMap((rowOffset) => offsets.map((columnOffset) => [column + columnOffset, row + rowOffset]))
-      .filter(([brushColumn, brushRow]) => this.grid.inside(brushColumn, brushRow))
-  }
-
-  paintFloorBrush(side) {
-    const paintedCells = this.brushCells(side)
-      .filter(([column, row]) => this.layout.paintFloor(column, row, this.tool.key))
-    return paintedCells.length > 0
-  }
-
-  // Each cell of the square: true when one of them changed
-  paintWithBrush(side, changeCell) {
-    return this.brushCells(side).map(([column, row]) => changeCell(column, row)).some(Boolean)
-  }
-
   pressCurrentTool() {
     this.toolTargets.forEach((button) => {
       const isCurrent = button.dataset.toolKind === this.tool.kind && button.dataset.toolKey === this.tool.key
@@ -407,7 +379,7 @@ export default class extends Controller {
   }
 
   picturePansTheMap() {
-    return this.layout.isPicture() && !toolsOnPicture.includes(this.tool.kind)
+    return this.layout.isPicture() && !worksOnPicture(this.tool.kind)
   }
 
   // A hand over the map while it can be moved (the hand, the space bar held, a map played on a picture), a closed
@@ -830,66 +802,16 @@ export default class extends Controller {
     this.render()
   }
 
-  // A floor paints its cell, the eraser takes a wall or a floor. A wall or a door: the first side of the stroke says
-  // whether the stroke puts that wall, or takes it away from the sides that hold it already
+  // The tool in hand changes the map (map_tools): what it changes, how, is its own
   changeLayout(side, isFirstCell) {
-    if (this.tool.kind === "floor") return this.paintFloorBrush(side)
-    if (this.tool.kind === "blocker") return this.paintBlocked(side)
-    if (this.paintsWithBrush()) return this.eraseWithBrush(side)
-    if (this.tool.kind === "token") return this.putToken(side)
-    if (this.tool.kind === "event") return this.putEvent(side)
-    if (this.tool.kind === "creature") return this.putCreature(side, isFirstCell)
-    if (this.tool.kind === "eraser") return this.layout.erase(side)
-    if (this.tool.kind === "remover") return this.layout.removeObjectAt(side.column, side.row)
-    if (this.tool.kind === "object") return this.putObject(side, isFirstCell)
-    if (!this.mayHoldEdge(side)) return false
-
-    this.stroke.removing ??= this.layout.hasEdge(side, this.tool.key)
-    return this.stroke.removing ? this.layout.removeEdge(side) : this.layout.putEdge(side, this.tool.key)
+    return mapToolOf(this.tool.kind).apply(side, this.toolContext(), isFirstCell)
   }
 
-  // The first cell of the stroke (the one aimed at) says whether it paints the blocked zones, or takes them away
-  paintBlocked(side) {
-    this.stroke.removing ??= this.layout.isBlocked(side.column, side.row)
-    return this.paintWithBrush(side, (column, row) => {
-      return this.stroke.removing ? this.layout.unblock(column, row) : this.layout.block(column, row)
-    })
-  }
-
-  // The eraser takes everything on each cell of the square and its floor, Take object away the objects
-  eraseWithBrush(side) {
-    if (this.tool.kind === "remover") return this.paintWithBrush(side, (column, row) => this.layout.removeObjectAt(column, row))
-
-    return this.paintWithBrush(side, (column, row) => this.layout.eraseCell(column, row))
-  }
-
-  // Like the blocked zones: a stroke that starts on a token takes tokens away, otherwise it puts one on each free cell
-  putToken({ column, row }) {
-    this.stroke.removing ??= Boolean(this.layout.tokenAt(column, row))
-    if (this.stroke.removing) return this.layout.removeTokenAt(column, row)
-
-    const characterId = Number(this.tool.key)
-    if (this.tokenCharactersValue[characterId]?.kind === "pc") return this.layout.placePlayerToken(characterId, column, row)
-
-    return this.layout.placeToken(characterId, column, row)
-  }
-
-  // An event of the template (a trap), one a cell, under a token or not: like the tokens, a stroke that starts on an
-  // event takes events away, otherwise it puts one on each cell, hidden from the players at first
-  putEvent({ column, row }) {
-    this.stroke.removing ??= Boolean(this.layout.eventAt(column, row))
-    return this.stroke.removing ? this.layout.removeEventAt(column, row) : this.layout.placeEvent(this.tool.key, column, row)
-  }
-
-  // A creature of the bestiary: copied into the table by the server on the first cell of the stroke, then its token is
-  // put (a stroke that starts on a token takes it away, like any token). Nothing changes until the copy comes back
-  putCreature({ column, row }, isFirstCell) {
-    if (!isFirstCell) return false
-    if (this.layout.tokenAt(column, row)) return this.layout.removeTokenAt(column, row)
-    if (!this.layout.mayHoldToken(column, row)) return false
-
-    this.copyCreature(this.tool.key, column, row)
-    return false
+  // What the tools read and change (map_tools/index.js)
+  toolContext() {
+    return { layout: this.layout, grid: this.grid, tool: this.tool, stroke: this.stroke ?? {},
+             brushSize: this.brushSize, rotation: this.placementRotation, tokenCharacters: this.tokenCharactersValue,
+             copyCreature: (creatureKey, column, row) => this.copyCreature(creatureKey, column, row) }
   }
 
   // One copy at a time. The copy joins the list of the table, and becomes the tool: the next tokens of its band share it
@@ -933,25 +855,7 @@ export default class extends Controller {
     this.tableTokensEmptyTargets.forEach((empty) => { empty.hidden = true })
   }
 
-  // On an object put, the first cell of the stroke turns it. A small object is put on every cell of the stroke, a large
-  // one only where the stroke starts
-  putObject(side, isFirstCell) {
-    if (this.layout.objectAt(side.column, side.row)) {
-      return isFirstCell && this.layout.turnObjectAt(side.column, side.row)
-    }
-    const mapObject = objectOf(this.tool.key)
-    if (!isFirstCell && (mapObject.width > 1 || mapObject.height > 1)) return false
-
-    return this.layout.placeObject({ key: this.tool.key, column: side.column, row: side.row,
-                                     rotation: this.placementRotation })
-  }
-
-  // Not on the edge of the grid: the cell across it is outside, and the server would refuse the drawing
-  mayHoldEdge(side) {
-    return this.grid.inside(side.neighbourColumn, side.neighbourRow) && this.layout.mayHoldEdge(side, this.tool.key)
-  }
-
-  // Where the tool would act: the cell, or the side for a wall, in red where a wall cannot stand
+  // Where the tool would act, shown by the tool itself (map_tools): its cells, or its side for a wall
   markPointer(event) {
     this.hidePointer()
     if (this.picturePansTheMap() || this.tool.kind === "hand") return
@@ -961,55 +865,7 @@ export default class extends Controller {
     const side = this.grid.nearestSide(this.lastPoint)
     if (!this.grid.inside(side.column, side.row) || this.tool === noTool) return
 
-    if (this.tool.kind === "edge") return this.markSide(side)
-    if (this.paintsWithBrush()) return this.markCells(this.brushCells(side), takingAwayTools.includes(this.tool.kind) ? refusedMark : allowedMark)
-    if (this.tool.kind === "object" || this.tool.kind === "remover") return this.markObject(side)
-    if (this.tool.kind === "token" || this.tool.kind === "creature") return this.markToken(side)
-    if (this.tool.kind === "event") {
-      return this.markCells([[side.column, side.row]], this.layout.eventAt(side.column, side.row) ? refusedMark : allowedMark)
-    }
-    this.markCells([[side.column, side.row]], allowedMark)
-  }
-
-  // Red where a token cannot stand; a token there is taken away
-  markToken({ column, row }) {
-    const isAllowed = Boolean(this.layout.tokenAt(column, row)) || this.layout.mayHoldToken(column, row)
-    this.markCells([[column, row]], isAllowed ? allowedMark : refusedMark)
-  }
-
-  // On an object put: its cells (in red for Take object away). Elsewhere, the object to put, faded, on its cells
-  markObject(side) {
-    const objectThere = this.layout.objectAt(side.column, side.row)
-    if (objectThere) {
-      return this.markCells(this.layout.cellsOf(objectThere), this.tool.kind === "remover" ? refusedMark : allowedMark)
-    }
-    if (this.tool.kind === "remover") return this.markCells([[side.column, side.row]], allowedMark)
-
-    const placedObject = { key: this.tool.key, column: side.column, row: side.row, rotation: this.placementRotation }
-    const mayPlace = this.layout.mayPlace(placedObject)
-    this.markCells(this.layout.cellsOf(placedObject).filter(([column, row]) => this.grid.inside(column, row)),
-                   mayPlace ? allowedMark : refusedMark)
-    if (!mayPlace) return
-
-    const mapObject = objectOf(this.tool.key)
-    const [centerX, centerY] = objectCenter(placedObject, mapObject)
-    drawPlacedObject(createSvgElement("g", { opacity: 0.45 }, this.pointerMarksTarget), placedObject, mapObject,
-                     centerX, centerY)
-  }
-
-  markCells(cells, color) {
-    cells.forEach(([column, row]) => createSvgElement("path", {
-      d: polygonPath(this.grid.corners(column, row)), fill: color, "fill-opacity": 0.12, stroke: color,
-      "stroke-width": 1.5, "stroke-dasharray": "3 3"
-    }, this.pointerMarksTarget))
-  }
-
-  markSide(side) {
-    const { start, end } = this.grid.side(side.column, side.row, side.sideIndex)
-    const color = this.mayHoldEdge(side) ? allowedMark : refusedMark
-    createSvgElement("line", { x1: rounded(start[0]), y1: rounded(start[1]), x2: rounded(end[0]), y2: rounded(end[1]),
-                               stroke: color, "stroke-width": 4, "stroke-opacity": 0.6, "stroke-linecap": "round" },
-                     this.pointerMarksTarget)
+    mapToolOf(this.tool.kind).mark(side, this.toolContext(), pointerMarks(this.pointerMarksTarget, this.grid))
   }
 
   // From the view itself rather than getScreenCTM, which some browsers count wrong on a board resized or rounded:
