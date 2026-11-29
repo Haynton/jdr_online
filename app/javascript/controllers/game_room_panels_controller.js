@@ -94,6 +94,12 @@ export default class extends Controller {
     if (focus) this.panelTargets.find((panel) => panel.id === panelId)?.focus()
   }
 
+  // A plain click on the map, or a creature taken in hand to be placed (room_board_controller.js, decision of 29
+  // November), closes the open panel: the map is free. The focus goes back to its tool, without its ring
+  closeFromBoard() {
+    this.close()
+  }
+
   // Escape in a window (the settings, « Donner »...) belongs to the window (its native closing): the panel under it
   // stays open
   close(event) {

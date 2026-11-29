@@ -1406,6 +1406,12 @@ Fait dans `feature/p1-encounter-from-board` (le panneau « Rencontre » lit le p
 - **En ligne, après le déploiement** : la migration
 - Tests : `test/integration/encounter_from_board_test.rb`. Vérifié dans le navigateur sur « Essai niveau 6 » : 2 aigles cachés comptés, un troisième posé puis retiré suivi en direct, un ogre ajouté à la main en plus
 
+Fait dans `feature/p1-close-panels-on-board` (demande d'Anthony du 29 novembre) :
+
+- **Décisions** : **un simple clic sur la carte ferme le panneau ouvert** (MJ et joueurs ; un clic sur un jeton aussi, son menu s'ouvre), **sauf** après un glisser, pendant un déplacement de la carte, ou **quand une créature est en main** (le clic la pose) ; **prendre une créature en main (« Placer ») ferme le panneau** d'où on la prend, et la fiche rapide pour « Placer sur la carte » d'un joueur : la carte est libre. Un outil de carte, quand il y en aura, gardera aussi les panneaux ouverts
+- `room_board_controller.js` annonce `room-board:plain-click` (`clickBoard` pour le MJ, `clickBoardAsPlayer` pour un joueur, `BoardHelper::PLAYER_ACTIONS`) et `room-board:creature-taken` (`takeCreature`) ; `game_room_panels_controller.js#closeFromBoard` ferme le panneau (le focus revient à l'outil, sans anneau) ; la fiche rapide se ferme sur `room-board:creature-taken@window` (`combat-strip#closeSheets`). Doc de la salle à jour
+- Tests : les actions branchées, dans `game_room_test.rb`. Vérifié dans le navigateur côté MJ (« Placer » ferme le panneau) ; le clic d'un joueur pas encore vu à l'écran
+
 À savoir :
 
 - Avec `setPointerCapture`, Chrome envoie le `click` à l'élément qui capture le pointeur, pas à celui sous la souris : pour trouver un jeton cliqué, `document.elementFromPoint` (`room_board_controller.js#clickBoard`)

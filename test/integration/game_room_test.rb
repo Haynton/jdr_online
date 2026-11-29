@@ -342,6 +342,15 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "button[data-action='room-board#takeCreature']", count: 0
   end
 
+  test "a plain click on the map or a creature taken in hand closes the open panels" do
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "[data-controller~=game-room-panels][data-action~='room-board:plain-click->game-room-panels#closeFromBoard']"
+    assert_select "[data-action~='room-board:creature-taken->game-room-panels#closeFromBoard']"
+    assert_select "[data-action~='room-board:creature-taken@window->combat-strip#closeSheets']"
+  end
+
   test "online, the simulated parts are hidden: no turns, no conditions; the quick sheets and placing are saved" do
     original_environment = Rails.env
     Rails.env = "production"
