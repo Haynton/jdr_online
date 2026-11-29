@@ -32,11 +32,14 @@
 
   <%# At the top left, one island never under the panel (decision of 29 November: two islands side by side did not
       have the same width): the way back as a diamond, its name in a tooltip (its name was too long for the bar), the
-      name, changed right here, how the map is made (Draw or a picture) and the size of its grid. On a narrow screen,
-      its parts go to a second line %>
-  <header class="pointer-events-none absolute top-3 right-3 left-3 z-20 flex items-start md:right-[21.5rem]" data-floating-side="top">
-    <div class="<%= MapEditorLayoutHelper::ISLAND_CLASSES %> pointer-events-auto flex min-h-14 max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2 pr-3 pl-3">
-      <div class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+      name, changed right here, how the map is made (Draw or a picture) and the size of its grid. Where the room left
+      to it holds not one line (under 34rem, 544 px, a container query on the header: a phone, or between 768 and 900 px
+      beside the panel), it is ordered on two lines on the whole width: the way back and the name, then the way of
+      making the map and the grid, which share the second line (Anthony's request; the room it has, not the screen).
+      Under 768 px, where the panel lies at the bottom, it takes the whole width, on one line or two %>
+  <header class="pointer-events-none absolute top-3 right-3 left-3 z-20 flex items-start @container/bar md:right-[21.5rem]" data-floating-side="top">
+    <div class="<%= MapEditorLayoutHelper::ISLAND_CLASSES %> pointer-events-auto flex min-h-14 max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2.5 pr-3 pl-3 max-md:w-full @max-[34rem]/bar:w-full @max-[34rem]/bar:gap-y-3 @max-[34rem]/bar:py-3">
+      <div class="flex min-w-0 items-center gap-2 max-md:@min-[34rem]/bar:flex-1 @max-[34rem]/bar:w-full">
         <%= render "shared/back_diamond_link", path: back_path, label: back_label, compact: true %>
         <span class="h-6 w-px shrink-0 bg-line" aria-hidden="true"></span>
         <h1 class="sr-only"><%= map_template.name_in_database %></h1>
@@ -146,11 +149,11 @@
          data-action="turbo:morph@document->tabs#refresh turbo:morph@document->collapsible-panel#restore collapsible-panel:toggled->map-editor#resizeView">
     <%# Its tabs side by side on the whole width, each with its icon, a line of brass under the open one; folded, they
         still open the panel %>
-    <div class="flex h-12 shrink-0 items-stretch border-b border-line pr-1 group-data-collapsed/panel:border-b-0">
+    <div class="flex h-14 shrink-0 items-stretch border-b border-line pr-1 group-data-collapsed/panel:border-b-0">
       <div hidden role="tablist" aria-label="<%= t(".tabs_label") %>" class="flex min-w-0 flex-1 items-stretch" data-tabs-target="list">
         <% map_editor_tabs(map_template).each do |panel, label| %>
           <button type="button" role="tab" id="map-editor-tab-<%= panel %>" aria-controls="map-editor-panel-<%= panel %>"
-                  aria-selected="false" class="<%= MapEditorLayoutHelper::PANEL_TAB_CLASSES %> group-data-collapsed/panel:border-transparent"
+                  aria-selected="false" class="<%= MapEditorLayoutHelper::PANEL_TAB_CLASSES %>"
                   data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys collapsible-panel#open">
             <%= render MapEditorLayoutHelper::PANEL_TAB_ICON_PARTIALS.fetch(panel), css_class: "size-4 shrink-0" %><%= label %>
           </button>
