@@ -6,26 +6,34 @@
     On hover the card rises smoothly, with a shadow: drop-shadow follows the drawn arch, a box shadow would be square.
     data: optional, for the table cards (game_tables_helper#table_card_data).
     attention_badge: optional, for a card that waits for the user (an invitation): the badge sits at the top, where
-    the arch is wide enough (132 px at 48 px down), and the outline turns to gold dashes. The solid gold outline of
-    a chosen or hovered card is drawn over the dashes %>
-<%= link_to path, class: "relative block h-[310px] w-[220px] text-ink transition-[translate,filter] duration-300 ease-out [--ring:transparent] hover:-translate-y-2 hover:drop-shadow-xl hover:[--ring:var(--color-brass)] aria-[current=true]:[--ring:var(--color-brass)] motion-reduce:transition-none",
+    the arch is wide enough (132 px at 48 px down), and the cover is greyed and dimmed, like a choice not open yet
+    (decision of 29 November, in place of an outline of gold dashes); hovered or chosen, it comes back in color.
+    cover_image: the key of the cover, whose pale tint colors the bottom of the card in the light theme
+    (cover_veil_style, --cover-veil): at 95 % under the text (the gold of the role stays above 4.5 on the darkest
+    cover, measured), then quickly lighter above it, so that the picture shows through (decision of 29 November);
+    the dark theme keeps card-veil.
+    centered: optional, the content in the middle of the veiled part of the card instead of at its foot (the card
+    « Créer une table », which has no role nor status under its title) %>
+<%= link_to path, class: "group/card relative block h-[310px] w-[220px] text-ink transition-[translate,filter] duration-300 ease-out [--ring:transparent] hover:-translate-y-2 hover:drop-shadow-xl hover:[--ring:var(--color-brass)] aria-[current=true]:[--ring:var(--color-brass)] motion-reduce:transition-none",
             aria: aria, data: local_assigns.fetch(:data, {}) do %>
-  <span class="ogive absolute inset-0 isolate block bg-surface">
-    <%= image_tag cover_image_path, alt: "", loading: "lazy", class: "absolute inset-0 -z-20 size-full object-cover" %>
+  <span class="ogive absolute inset-0 isolate block bg-surface" style="<%= cover_veil_style(cover_image) %>">
+    <%= image_tag cover_image_path, alt: "", loading: "lazy",
+                  class: "absolute inset-0 -z-20 size-full object-cover #{ogive_waiting_cover_classes if local_assigns[:attention_badge]}" %>
     <%# Over a shorter height than before (60 % of the card, 70 % before), in card-veil: less white in the light theme %>
-    <span class="absolute inset-0 -z-10 block bg-linear-to-t from-card-veil from-20% via-card-veil/80 via-38% to-transparent to-60%"></span>
+    <span class="absolute inset-0 -z-10 block bg-linear-to-t from-(--cover-veil)/95 from-32% via-(--cover-veil)/50 via-48% to-transparent to-65% dark:from-20% dark:from-card-veil dark:via-38% dark:via-card-veil/80 dark:to-60%"></span>
   </span>
   <svg class="pointer-events-none absolute inset-0 size-full overflow-visible fill-none" viewBox="0 0 220 310" aria-hidden="true">
     <path class="stroke-line" d="<%= ogive_inner_path %>"></path>
-    <% if local_assigns[:attention_badge] %>
-      <path class="stroke-brass" stroke-width="2" stroke-dasharray="6 5" d="<%= ogive_outline_path %>"></path>
-    <% end %>
     <path class="stroke-(--ring)" stroke-width="2" d="<%= ogive_outline_path %>"></path>
   </svg>
+  <%# A small gold diamond on the middle of its bottom edge once chosen (decision of 29 November, like a choice made
+      in the creation). A plain element, not a path of the SVG: the outline drawn through a rule on an ancestor stayed
+      on screen a while after another card was chosen %>
+  <span class="pointer-events-none absolute -bottom-[5px] left-1/2 hidden size-2.5 -translate-x-1/2 rotate-45 bg-brass group-aria-[current=true]/card:block" aria-hidden="true"></span>
   <% if local_assigns[:attention_badge] %>
     <span class="absolute inset-x-0 top-12 flex justify-center"><%= attention_badge %></span>
   <% end %>
-  <span class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 px-5 pt-4 pb-6 text-center">
+  <span class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 px-5 pt-4 pb-6 text-center <%= 'top-[40%] justify-center' if local_assigns[:centered] %>">
     <%= yield %>
   </span>
 <% end %>

@@ -1,0 +1,40 @@
+<%# The lines of the settings that shape the creation of a character: the starting level and whether the players
+    choose theirs, the ways to give the abilities, the starting equipment, the skills and the origin feats. Only the
+    lines the template offers. Rendered by the step Settings, the window of the settings of the table and the settings
+    of the game room, inside their own list of lines (settings_group_lines_classes); form: the form of the table %>
+<div class="<%= setting_line_classes %>">
+  <div class="min-w-0">
+    <%= form.label :starting_level, class: "text-sm font-semibold text-ink" %>
+    <p id="starting-level-hint" class="mt-1 text-sm text-muted"><%= t("game_tables.settings.edit.starting_level_hint") %></p>
+    <%= form.error :starting_level, id: "starting-level-error", class: "mt-1 text-sm text-error-ink first-letter:uppercase" %>
+  </div>
+  <%= render "character_sheets/fields/stepper", field: { "label" => GameTable.human_attribute_name(:starting_level) },
+                                                 input: starting_level_input(form) %>
+</div>
+
+<%= render "game_tables/settings/switch", form: form, attribute: :players_choose_level,
+                                           hint: t("game_tables.settings.edit.players_choose_level_hint") %>
+
+<% if game_table.ability_methods.any? %>
+  <%= render "game_tables/settings/rule_choice", form: form, attribute: "ability_method_choice",
+                                                  methods: game_table.ability_methods %>
+<% end %>
+<% if game_table.asks_ability_roll_settings? %>
+  <% %i[ability_scores_typed ability_rerolls].each do |attribute| %>
+    <%= render "game_tables/settings/switch", form: form, attribute: attribute,
+                                               hint: t("game_tables.settings.edit.#{attribute}_hint") %>
+  <% end %>
+<% end %>
+<% %w[starting_equipment_method higher_level_equipment_method].each do |rule| %>
+  <% next if game_table.rule_methods(rule).empty? %>
+  <%= render "game_tables/settings/rule_choice", form: form, attribute: "#{rule}_choice",
+                                                  methods: game_table.rule_methods(rule) %>
+<% end %>
+<% if game_table.asks_skill_choices? %>
+  <%= render "game_tables/settings/switch", form: form, attribute: :limit_skill_choices,
+                                             hint: t("game_tables.settings.edit.limit_skill_choices_hint") %>
+<% end %>
+<% if game_table.asks_feats? %>
+  <%= render "game_tables/settings/switch", form: form, attribute: :origin_feats,
+                                             hint: t("game_tables.settings.edit.origin_feats_hint") %>
+<% end %>

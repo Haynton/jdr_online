@@ -1,7 +1,12 @@
-<%# Always the first card of the row, with the default cover: the way to create a table %>
-<%= render layout: "game_tables/ogive_card", locals: { path: new_game_table_path, cover_image_path: default_cover_image_path, aria: {} } do %>
-  <span class="flex size-11 items-center justify-center rounded-full bg-brass text-page" aria-hidden="true">
-    <%= render "shared/icons/plus", css_class: "size-5" %>
+<%# Always the first card of the row, with the default cover: the way to create a table. A gold diamond with its plus,
+    like the diamonds of the steps (decision of 29 November), and the title, in the middle of the veiled part %>
+<%= render layout: "game_tables/ogive_card", locals: { path: new_game_table_path, cover_image_path: default_cover_image_path,
+                                                       cover_image: GameTable::DEFAULT_COVER_IMAGE, aria: {},
+                                                       centered: true } do %>
+  <span class="flex size-12 items-center justify-center" aria-hidden="true">
+    <span class="flex size-8 rotate-45 items-center justify-center rounded-[5px] bg-brass text-page">
+      <span class="-rotate-45"><%= render "shared/icons/plus", css_class: "size-5" %></span>
+    </span>
   </span>
-  <span class="mt-2 text-lg leading-tight font-semibold"><%= t("game_tables.create_table_card.title") %></span>
+  <span class="mt-1 text-lg leading-tight font-semibold"><%= t("game_tables.create_table_card.title") %></span>
 <% end %>

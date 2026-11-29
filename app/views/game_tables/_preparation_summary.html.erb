@@ -1,0 +1,15 @@
+<%# What a table of the game master holds, under its description in « Mes tables » (decisions of 29 November: a
+    summary, nothing to tick, keeping the catalog of the template as it is is a normal choice; not in a card, which hid
+    the cover). One row of facts, each a small name in gold small capitals over its value, separated by small gold
+    diamonds: the template, then what the table has of its own (TablePreparation), each leading to its tab of
+    « Préparer ma campagne » (the players: the section Players of the window of its settings). Only « Aucune » for
+    the maps in gold: without a map, the board stays empty. « Mes tables » has to fit the screen without scrolling:
+    shown from 1024 px wide and 800 px high only (measured: below, the page scrolled), always on one line (decision:
+    a fact left alone on a second line looked broken) %>
+<%# Its facts come in a lazy frame (GameTables::PreparationSummariesController): hidden by the CSS below 1024 px or on a
+    short screen, the frame never enters the screen and its counts are never made. Its height kept while it loads %>
+<section class="hidden min-h-15 py-2 lg:[@media(min-height:800px)]:block" aria-labelledby="preparation-summary-title">
+  <h2 id="preparation-summary-title" class="sr-only"><%= t("game_tables.preparation_summary.title") %></h2>
+  <%= turbo_frame_tag dom_id(game_table, :preparation_summary), src: game_table_preparation_summary_path(game_table),
+                                                               loading: :lazy, target: "_top" %>
+</section>

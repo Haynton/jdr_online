@@ -5,13 +5,18 @@ class GameTableTest < ActiveSupport::TestCase
     assert GameTable.new(name: "Les Marches du Nord").valid?
   end
 
+  test "a line break or spaces typed in the name are taken away" do
+    assert_equal "Le troubadour du matin", GameTable.new(name: "  Le troubadour\r\ndu  matin ").name
+  end
+
   test "a table needs a name" do
     game_table = GameTable.new(name: "")
 
     assert game_table.tap(&:validate).errors.of_kind?(:name, :blank)
   end
 
-  test "a name longer than the database column is refused" do
+  test "a name of 41 characters is the longest accepted" do
+    assert GameTable.new(name: "Les ballades du troubadour du contrefais.").valid?
     game_table = GameTable.new(name: "a" * (GameTable::NAME_MAX_LENGTH + 1))
 
     assert game_table.tap(&:validate).errors.of_kind?(:name, :too_long)
@@ -148,13 +153,11 @@ class GameTableTest < ActiveSupport::TestCase
     assert_not_equal first_table.invite_token, second_table.invite_token
   end
 
-  test "the steps follow each other, to the summary" do
-    assert_equal "settings", GameTable.next_creation_step("details")
-    assert_equal "catalog", GameTable.next_creation_step("settings")
-    assert_equal "npcs", GameTable.next_creation_step("catalog")
-    assert_equal "maps", GameTable.next_creation_step("npcs")
-    assert_equal "summary", GameTable.next_creation_step("maps")
-    assert_nil GameTable.next_creation_step("summary")
+  test "the three steps follow each other, the invitation then « Préparer ma campagne »" do
+    assert_equal %w[details summary preparation], GameTable::CREATION_STEPS
+    assert_equal "summary", GameTable.next_creation_step("details")
+    assert_equal "preparation", GameTable.next_creation_step("summary")
+    assert_nil GameTable.next_creation_step("preparation")
   end
 
   test "the creation is taken up at the step reached" do
@@ -164,14 +167,14 @@ class GameTableTest < ActiveSupport::TestCase
     game_table.reach_creation_step("summary")
     assert_equal "summary", game_table.resume_creation_step
 
-    game_table.update!(creation_step: 5)
-    assert_equal "maps", game_table.resume_creation_step
+    game_table.reach_creation_step("preparation")
+    assert_equal "preparation", game_table.resume_creation_step
   end
 
-  test "a draft saved past the last step is taken up at the summary" do
+  test "a draft saved past the last step is taken up at « Préparer ma campagne »" do
     game_table = GameTable.create!(name: "Les Marches du Nord", creation_step: GameTable::CREATION_STEPS.size + 1)
 
-    assert_equal "summary", game_table.resume_creation_step
+    assert_equal "preparation", game_table.resume_creation_step
   end
 
   test "taking up an earlier step keeps the progress made" do

@@ -20,9 +20,13 @@
                                          html: { id: "email-form", class: "border-b border-line py-4" },
                                          defaults: { wrapper_html: { class: "max-w-sm" } } do |form| %>
       <%= form_error_notification(form) %>
-      <%= form.input :email, required: true, input_html: { autocomplete: "email" } %>
+      <%# The new address, named new_email: next to a password field, a field named email made Safari take the form
+          for a login and offer the accounts saved on the device (wanted on the pages of sign in and sign up only) %>
+      <%= form.input :email, required: true, label_html: { for: "new-email" },
+                             input_html: { autocomplete: "off", name: "user[new_email]", id: "new-email",
+                                           data: ignored_by_password_managers } %>
       <%= form.input :current_password, required: true, hint: t(".current_password_hint"),
-                                        input_html: { autocomplete: "current-password" } %>
+                                        input_html: { autocomplete: "off", data: ignored_by_password_managers } %>
       <%= form.button :submit, t(".change_email"), class: button_classes(:secondary) %>
     <% end %>
   <% end %>

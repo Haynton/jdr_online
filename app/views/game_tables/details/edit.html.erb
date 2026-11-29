@@ -1,11 +1,7 @@
-<%# The first step of a table, taken up again from "My tables": a draft (Resume the creation), or a table ready (its
-    "Game settings", decision: the same pages, titled as its settings) %>
-<%= creation_page(current_step: "details", game_table: @game_table) do %>
-  <% if @game_table.draft? %>
-    <%= page_header(title: t(".title"), subtitle: t(".subtitle")) %>
-  <% else %>
-    <%= page_header(title: t(".settings_title"), subtitle: t(".settings_subtitle")) %>
-  <% end %>
+<%# The first step of a draft, taken up again from "My tables" (Resume the creation) or from the band of the steps.
+    A table ready changes the same things in the section General of the window of its settings %>
+<%= creation_page(current_step: "details", game_table: @game_table, flush_top: true) do %>
+  <h1 class="sr-only"><%= t(".title") %></h1>
   <%= render "game_tables/details_form", game_table: @game_table, url: game_table_details_path(@game_table),
                                          method: :patch, cancel_path: game_tables_path(table: @game_table.id) %>
 <% end %>

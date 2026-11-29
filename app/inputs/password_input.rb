@@ -13,11 +13,13 @@ class PasswordInput < SimpleForm::Inputs::PasswordInput
 
   private
 
+  # The data of the field given by the view are kept (the marks read by the password managers): Simple Form would
+  # replace them with those of the wrapper
   def with_field_options(wrapper_options)
     options = wrapper_options.to_h
     options.merge(
       class: [options[:class], FIELD_CLASSES].compact.join(" "),
-      data: { password_visibility_target: "field" }
+      data: input_html_options.fetch(:data, {}).merge(password_visibility_target: "field")
     )
   end
 

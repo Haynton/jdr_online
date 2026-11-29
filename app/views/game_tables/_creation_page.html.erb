@@ -5,6 +5,33 @@
     The page is at least as high as the screen (on a phone, less the room kept under the floating bar), and its
     content a column that fills it: the buttons of a step (mt-auto) sit at the bottom of the screen on a short page,
     neither sticky nor fixed (decision) %>
+<%# back_path: the creation of a table, on the whole screen (layouts/table_creation), as high as the screen like the
+    creation of a character. The band of 80 px floats over the content, without a background of its own, like the
+    menu of a video game (decision of 29 November): a cover from edge to edge (flush_top) runs up to the top of the
+    screen under it (cover_under_band_classes), a dark fade keeps the steps readable. « ‹ Mes tables » on its left
+    (the button of the band of the hero of a character). The content scrolls under the band, its bar of buttons
+    always in sight at its bottom %>
+<% back_path = local_assigns[:back_path] %>
+<% if back_path %>
+  <%# Once the content scrolls under it, the band gets a blur (scrolled_band_controller.js) %>
+  <div class="relative h-dvh" data-controller="scrolled-band">
+    <header class="group absolute inset-x-0 top-0 z-20 isolate flex h-20 items-center gap-3 bg-linear-to-b from-page/90 via-page/50 to-transparent px-4 sm:gap-6 sm:px-8 lg:px-16"
+            data-scrolled-band-target="band">
+      <%# The blur, on a layer of its own that runs 24 px past the band and fades out toward the content (mask), so
+          that it has no hard edge; shown once the content scrolls under the band %>
+      <span class="pointer-events-none absolute inset-x-0 top-0 -bottom-6 -z-10 bg-page/70 opacity-0 backdrop-blur-md transition-opacity duration-200 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] group-data-scrolled:opacity-100" aria-hidden="true"></span>
+      <%= render "shared/back_diamond_link", path: back_path, label: t("game_tables.creation_page.back") %>
+      <div class="mx-auto min-w-0 max-w-3xl flex-1"><%= band %></div>
+      <%# As wide as « ‹ Mes tables », so that the steps stay in the middle of the screen %>
+      <span class="hidden w-32 shrink-0 md:block" aria-hidden="true"></span>
+    </header>
+    <main class="flex h-full flex-col <%= creation_main_classes(flush_top, full_screen: true) %>"
+          data-scrolled-band-target="content" data-action="scroll->scrolled-band#update">
+      <%= render "shared/flashes" %>
+      <%= content %>
+    </main>
+  </div>
+<% else %>
 <div class="flex min-h-[calc(100dvh-5rem)] flex-col md:min-h-dvh">
   <%# The band stays at the top of the screen: its steps lead back to the pages reached. It slides away while the
       page scrolls down and comes back when it scrolls up (hide_on_scroll_controller.js), or when a step gets the focus %>
@@ -18,3 +45,4 @@
     <%= content %>
   </main>
 </div>
+<% end %>

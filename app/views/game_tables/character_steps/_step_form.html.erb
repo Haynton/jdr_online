@@ -2,9 +2,11 @@
     then Back, Later and Continue at the end, on the right. Continue saves the draft and opens the next step; Back,
     Later and the steps of the band save it too, then go where they point (go_to: the hidden field below, filled by
     save_before_leaving_controller.js for the band, or the value of the button).
-    The form fills the rest of the page (flex-1): its buttons go to the bottom of the screen on a short step %>
+    The form fills the rest of the page (flex-1): its buttons go to the bottom of the screen on a short step. From
+    1024 px, it starts from the height of its content (flex-auto): the room left is then shared in two equal halves
+    with the spacer above the title (show), and the step sits in the middle of the height %>
 <%= simple_form_for character, url: game_table_character_step_path(character.game_table, step.key), method: :patch,
-                               html: { class: "flex flex-1 flex-col" },
+                               html: { class: "flex flex-1 flex-col lg:flex-auto" },
                                data: character_sheet_form_data(character, computed, step) do |form| %>
   <%= hidden_field_tag :go_to, "", id: nil, data: { save_before_leaving_target: "destination" } %>
   <%= creation_hero_live_outputs(character) %>

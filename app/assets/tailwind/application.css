@@ -18,6 +18,12 @@
 /* nav-expanded: the side navigation shows its labels. Follows a .nav-expanded class on <html>,
    set before the page is painted (side_nav_preload.js) and toggled by side_nav_controller.js */
 @custom-variant nav-expanded (&:where(.nav-expanded, .nav-expanded *));
+/* nav-hover: the side navigation unfolds on hover instead of its button (Paramètres › Affichage, a .nav-hover class
+   on <html>, side_nav_preload.js and side_nav_hover_controller.js). nav-open: the side navigation shows its labels,
+   unfolded by its button, or hovered (or holding the keyboard focus) when it unfolds on hover. The page beside it only
+   follows nav-expanded: unfolded on hover, the navigation lies over the page */
+@custom-variant nav-hover (&:where(.nav-hover, .nav-hover *));
+@custom-variant nav-open (&:where(.nav-expanded, .nav-expanded *, .nav-hover #side-nav:is(:hover, :focus-within), .nav-hover #side-nav:is(:hover, :focus-within) *));
 /* Only when the browser runs JavaScript, from the first paint: a control drawn by a Stimulus controller replaces its
    fallback without the fallback flashing first */
 @custom-variant scripted (@media (scripting: enabled));
@@ -349,11 +355,12 @@
    (Anthony's report): our fields are 14 px (13 px in the map editor). On a touch screen without a mouse, every field
    that takes typing or a choice shows its text at 16 px. Outside the layers of Tailwind on purpose: an unlayered
    rule wins over the text-sm of the utilities, so no field is forgotten. Not maximum-scale=1 in the viewport, which
-   would also forbid the zoom a reader needs */
+   would also forbid the zoom a reader needs. A field already larger keeps its size (data-large-text: the name of a
+   table typed on its cover), Safari does not zoom into it */
 @media (hover: none) and (pointer: coarse) {
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"]),
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [data-large-text]),
   select,
-  textarea {
+  textarea:not([data-large-text]) {
     font-size: 16px;
   }
 }

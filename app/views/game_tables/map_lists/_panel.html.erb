@@ -1,0 +1,17 @@
+<%# The maps of a table: « Créer une carte » (a new map drawn for the table, opened in the map editor), « Importer
+    depuis Mes cartes » (its window), then their row. The tab of the maps of « Préparer ma campagne »; the window it
+    opens is rendered by the page around it %>
+<div class="flex flex-wrap gap-3">
+  <%# A form: it adds a map, then opens its editor %>
+  <%= button_to game_table_game_maps_path(@game_table), class: "#{button_classes(:primary)} gap-2" do %>
+    <%= render "shared/icons/plus" %>
+    <%= t("game_tables.map_lists.edit.create") %>
+  <% end %>
+  <%= link_to new_game_table_game_map_path(@game_table), class: "#{button_classes(:secondary)} gap-2",
+                                                         data: map_dialog_link_data do %>
+    <%= render "shared/icons/map" %>
+    <%= t("game_tables.map_lists.edit.import") %>
+  <% end %>
+</div>
+
+<%= render "game_tables/map_lists/list", game_maps: @game_maps %>

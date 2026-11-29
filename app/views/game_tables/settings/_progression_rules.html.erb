@@ -1,0 +1,21 @@
+<%# The lines of the settings of the levels after the first: how the characters gain them (points of experience or
+    milestones), their hit points, the feats of their levels and the multiclassing. Only the lines the template
+    offers (table_progression_rules? says whether there is one). Rendered inside a list of lines, like the rules of
+    the characters (game_tables/settings/_character_rules); form: the form of the table %>
+<% if game_table.rule_methods("progression_method").any? %>
+  <%= render "game_tables/settings/rule_choice", form: form, attribute: "progression_method_choice",
+                                                  methods: game_table.rule_methods("progression_method") %>
+<% end %>
+<% if game_table.rule_methods("hit_point_method").any? %>
+  <%= render "game_tables/settings/rule_choice", form: form, attribute: "hit_point_method_choice",
+                                                  methods: game_table.rule_methods("hit_point_method") %>
+<% end %>
+<% if game_table.asks_feats? %>
+  <%= render "game_tables/settings/switch", form: form, attribute: :level_feats,
+                                             hint: t("game_tables.settings.edit.level_feats_hint") %>
+<% end %>
+<% if game_table.asks_multiclassing? %>
+  <%= render "game_tables/settings/switch", form: form, attribute: :multiclassing,
+                                             label: game_table.multiclassing_rule["label"],
+                                             hint: game_table.multiclassing_rule["help"] %>
+<% end %>

@@ -7,21 +7,22 @@ module GameTableCreationHelper
 
   # A page of the creation: the band of the steps across the whole width, then the page content (steps_page)
   # game_table: the draft, once it exists, whose steps reached already open their page from the band
+  # On the whole screen (decision of 29 November, like the creation of a character): « ‹ Mes tables » leads back
   def creation_page(current_step:, game_table: nil, flush_top: false, &)
     band = render("game_tables/creation_steps", current_step: current_step, game_table: game_table)
-    steps_page(band: band, flush_top: flush_top, &)
+    back_path = game_table&.persisted? ? game_tables_path(table: game_table.id) : game_tables_path
+    steps_page(band: band, flush_top: flush_top, back_path: back_path, &)
   end
 
   def creation_form_id
     CREATION_FORM_ID
   end
 
-  # Cancel then Continue, at the end of the form of the first step on the right: Continue sends the form by its id.
-  # saving: Save instead of Continue, on a table ready (its "Game settings"): the step is saved and shown again
-  def creation_actions(cancel_path:, saving: false)
+  # Cancel then Continue, at the end of the form of the first step on the right: Continue sends the form by its id
+  def creation_actions(cancel_path:)
     cancel_link = link_to(t("game_tables.creation_actions.cancel"), cancel_path, class: button_classes(:secondary))
-    submit_label = saving ? t("game_tables.creation_actions.save") : t("game_tables.creation_actions.continue")
-    submit_button = button_tag(submit_label, type: :submit, form: CREATION_FORM_ID, class: button_classes(:primary))
+    continue_label = t("game_tables.creation_actions.continue")
+    submit_button = button_tag(continue_label, type: :submit, form: CREATION_FORM_ID, class: button_classes(:primary))
     cancel_link + submit_button
   end
 
@@ -44,6 +45,12 @@ module GameTableCreationHelper
 
   def settings_group_lines_classes
     "@container mt-3 divide-y divide-line border-y border-line"
+  end
+
+  # Whether the template offers a rule of the game room (the weight carried, the encounters read on the board): the
+  # step Settings shows its group only then
+  def table_game_rules?(game_table)
+    TableSettingsSections.new(game_table).game_rules?
   end
 
   # The functions of the AI, announced on the step Settings but not working yet: their switches will be stored in
@@ -97,11 +104,8 @@ module GameTableCreationHelper
   def creation_step_path(game_table, step)
     case step
     when "details" then edit_game_table_details_path(game_table)
-    when "settings" then edit_game_table_settings_path(game_table)
-    when "catalog" then edit_game_table_catalog_path(game_table)
-    when "npcs" then edit_game_table_cast_path(game_table)
-    when "maps" then edit_game_table_map_list_path(game_table)
     when "summary" then game_table_summary_path(game_table)
+    when "preparation" then game_table_preparation_path(game_table)
     end
   end
 

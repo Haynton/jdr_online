@@ -1,0 +1,23 @@
+<%# The buttons of the last step of the creation of a table (decision of 29 November): « Terminer la création » makes
+    the table ready; « Rejoindre la partie » is disabled until then (its tooltip says why). Once it is done, the step
+    shows again: « Table prête » with a check, disabled, and « Rejoindre la partie » opens the game room %>
+<div class="h-10 shrink-0" aria-hidden="true"></div>
+<div class="<%= creation_actions_bar_classes %>">
+  <% if game_table.draft? %>
+    <%= link_to t("game_tables.preparations.creation_actions.back"), game_table_summary_path(game_table),
+                class: button_classes(:secondary) %>
+    <%= button_to t("game_tables.preparations.creation_actions.finish"), game_table_preparation_path(game_table),
+                  method: :patch, class: button_classes(:primary) %>
+    <button type="button" disabled class="<%= button_classes(:secondary) %>"
+            title="<%= t("game_tables.preparations.creation_actions.join_after_finishing") %>">
+      <%= t("game_tables.preparations.creation_actions.join") %>
+    </button>
+  <% else %>
+    <button type="button" disabled class="<%= button_classes(:secondary) %>">
+      <%= render "shared/icons/check" %>
+      <%= t("game_tables.preparations.creation_actions.ready") %>
+    </button>
+    <%= link_to t("game_tables.preparations.creation_actions.join"), game_table_path(game_table),
+                class: button_classes(:primary) %>
+  <% end %>
+</div>

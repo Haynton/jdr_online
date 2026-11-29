@@ -3,12 +3,14 @@
     <%= simple_form_for @user, url: settings_password_path, method: :patch, html: { class: "border-b border-line py-4" },
                                 defaults: { wrapper_html: { class: "max-w-sm" } } do |form| %>
       <%= form_error_notification(form) %>
-      <%= form.input :current_password, required: true, input_html: { autocomplete: "current-password" } %>
+      <%# Safari offers its saved logins on the pages of sign in and sign up only (PasswordManagersHelper) %>
+      <%= form.input :current_password, required: true,
+                                        input_html: { autocomplete: "off", data: ignored_by_password_managers } %>
       <%= form.input :password, label: t(".new_password"), required: true,
                                 hint: t("devise.shared.minimum_password_length", count: @minimum_password_length),
-                                input_html: { autocomplete: "new-password" } %>
+                                input_html: { autocomplete: "off", data: ignored_by_password_managers } %>
       <%= form.input :password_confirmation, label: t(".password_confirmation"), required: true,
-                                             input_html: { autocomplete: "new-password" } %>
+                                             input_html: { autocomplete: "off", data: ignored_by_password_managers } %>
       <%= form.button :submit, t(".change_password"), class: button_classes(:secondary) %>
     <% end %>
   <% end %>

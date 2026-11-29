@@ -31,13 +31,12 @@ class EncounterFromBoardTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-encounter p", text: "Les ennemis posés sur le plateau sont comptés, cachés compris."
   end
 
-  test "the game master turns it off at the step Settings, named after the panel: by hand only" do
-    get edit_game_table_settings_path(@game_table)
+  test "the game master turns it off in the window of the settings, named after the panel: by hand only" do
+    get game_table_table_setting_path(@game_table, "game")
     assert_select "label[for=game_table_encounter_from_board]", text: "Budget de la rencontre : lire le plateau"
     assert_select "input[type=checkbox][role=switch]#game_table_encounter_from_board[checked]"
 
-    patch game_table_settings_path(@game_table),
-          params: { game_table: { starting_level: "3", encounter_from_board: "0" } }
+    patch game_table_table_setting_path(@game_table, "game"), params: { game_table: { encounter_from_board: "0" } }
     assert_not @game_table.reload.encounter_from_board
 
     get game_table_path(@game_table)

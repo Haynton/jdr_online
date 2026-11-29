@@ -13,6 +13,16 @@ module GameTableChoicesHelper
     peer-checked:hover:ring-brass peer-checked:peer-aria-invalid:ring-brass
   ].join(" ").freeze
 
+  # A sheet template: the tile of a choice, chosen in the art deco of our art direction, a thin gold outline, its
+  # corners and diamond drawn beside it (game_tables/_deco_choice_marks), no check. No shadow: cut by the row that
+  # scrolls, it made a black band under the card
+  TEMPLATE_TILE_CLASSES = %w[
+    block h-full cursor-pointer overflow-hidden rounded-xl bg-surface ring-1 ring-line transition-shadow
+    hover:ring-field-line peer-checked:ring-brass
+    peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus-ring
+    peer-aria-invalid:ring-error-ink peer-checked:hover:ring-brass peer-checked:peer-aria-invalid:ring-brass
+  ].join(" ").freeze
+
   # The check in the corner of the chosen tile: a sibling of the radio button too, shown once it is checked
   CHOICE_CHECK_CLASSES = %w[
     pointer-events-none absolute top-2 right-2 hidden size-6 items-center justify-center rounded-full
@@ -27,8 +37,27 @@ module GameTableChoicesHelper
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
 
+  # Where the sheet templates come from: those of the app, those of the game master (decision of 29 November; the
+  # templates shared by other game masters do not exist yet). No pills while only one of them is offered
+  def sheet_template_filters(sheet_templates)
+    origins = sheet_templates.map { |sheet_template| template_choice_origin(sheet_template) }.uniq
+    return [] if origins.size < 2
+
+    %w[base mine].map do |origin|
+      { group: "origin", value: origin, label: t("game_tables.details_form.template_origins.#{origin}") }
+    end
+  end
+
+  def sheet_template_card_filter_data(sheet_template)
+    { table_filter_target: "card", origin: template_choice_origin(sheet_template) }
+  end
+
   def choice_tile_classes
     CHOICE_TILE_CLASSES
+  end
+
+  def template_tile_classes
+    TEMPLATE_TILE_CLASSES
   end
 
   def choice_check_classes
@@ -99,5 +128,11 @@ module GameTableChoicesHelper
   # Read by table_filter_controller.js to show or hide the cover
   def cover_card_filter_data(cover_image)
     { table_filter_target: "card", theme: GameTable::COVER_THEMES.fetch(cover_image) }
+  end
+
+  private
+
+  def template_choice_origin(sheet_template)
+    sheet_template.owner_id ? "mine" : "base"
   end
 end

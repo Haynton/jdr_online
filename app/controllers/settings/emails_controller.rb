@@ -18,8 +18,11 @@ module Settings
 
     private
 
+    # The field of the new address is named new_email (Safari offered its saved logins in a field named email next to
+    # a password); email is still read for a form sent without it
     def email_params
-      params.expect(user: %i[email current_password])
+      changes = params.expect(user: %i[new_email email current_password])
+      { email: changes[:new_email].presence || changes[:email], current_password: changes[:current_password] }
     end
   end
 end

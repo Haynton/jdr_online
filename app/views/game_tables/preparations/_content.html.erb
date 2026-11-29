@@ -1,0 +1,9 @@
+<%# The content of « Préparer ma campagne », on the last step of the creation and on its page of the app: the
+    four tiles, then the content of the tab open %>
+<%= render "game_tables/preparations/tiles", game_table: @game_table, current_tab: @tab, preparation: @preparation,
+                                             table_settings_sections: @table_settings_sections %>
+
+<section class="mt-8 flex flex-col" aria-label="<%= t("game_tables.preparations.show.tabs.#{@tab}.name") %>">
+  <%= render preparation_panel_partial(@tab), npcs: @npcs, game_maps: @game_maps, preparation: true %>
+</section>
+

@@ -45,7 +45,7 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select "#{cards_row_selector} a[href=?]", game_tables_path(table: game_table.id) do
       assert_select "img[src*='covers/wolf']"
       assert_select "span", text: "MJ"
-      assert_select "span", text: "· Brouillon"
+      assert_select "span", text: "· En préparation"
       assert_select "span", text: "Les Marches du Nord"
       assert_select "span", text: "1 joueur"
     end
@@ -94,7 +94,7 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select "div[hidden][role=group][aria-label=?][data-table-filter-target=pills]", "Filtrer les tables" do
       assert_select "button[aria-pressed=false][data-group=role][data-value=game_master]", text: "MJ"
       assert_select "button[aria-pressed=false][data-group=role][data-value=player]", text: "Joueur"
-      assert_select "button[aria-pressed=false][data-group=status][data-value=draft]", text: "Brouillon"
+      assert_select "button[aria-pressed=false][data-group=status][data-value=draft]", text: "En préparation"
       assert_select "button[aria-pressed=false][data-group=status][data-value=in_progress]", text: "En cours"
       assert_select "span[aria-hidden=true].bg-line", count: 1
     end
@@ -166,7 +166,8 @@ class TablesTest < ActionDispatch::IntegrationTest
 
     assert_select "section[aria-labelledby=chosen-table-title]" do
       assert_select "a.bg-primary[href=?]", game_table_path(game_table), text: "Rejoindre la partie"
-      assert_select "a[href=?]", edit_game_table_details_path(game_table), text: "Paramètres de la partie"
+      assert_select "a[href=?][aria-label=?][data-turbo-frame=table_settings]",
+                    game_table_table_setting_path(game_table, "general"), "Réglages de la table"
       assert_select "a[href=?]", new_game_table_path, text: "Créer une table"
       assert_select "span[aria-hidden=true]", text: "OT"
       assert_select "p", text: /1 joueur/
@@ -206,22 +207,23 @@ class TablesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", game_table_path(game_table), count: 0
   end
 
-  test "the old address of the settings of the game leads to the pages of its creation" do
+  test "the old address of the settings of the game opens the window of the settings of the table" do
     user = create_user(locale: "fr")
     game_table = create_table_for(user, name: "Les Marches du Nord", cover_image: "wolf")
     sign_in user
     get edit_game_table_path(game_table)
 
-    assert_redirected_to edit_game_table_details_path(game_table)
+    assert_redirected_to game_table_table_setting_path(game_table, "general")
   end
 
-  test "a draft has no settings button: its game master resumes its creation" do
+  test "a draft has its settings too, beside the button that resumes its creation" do
     user = create_user(locale: "fr")
-    create_table_for(user, name: "Les Marches du Nord", cover_image: "wolf")
+    game_table = create_table_for(user, name: "Les Marches du Nord", cover_image: "wolf")
     sign_in user
     get game_tables_path
 
-    assert_select "section[aria-labelledby=chosen-table-title] a", text: "Paramètres de la partie", count: 0
+    assert_select "section[aria-labelledby=chosen-table-title] a[href=?][aria-label=?]",
+                  game_table_table_setting_path(game_table, "general"), "Réglages de la table"
   end
 
   test "a player cannot open the settings of the game, even by its address" do

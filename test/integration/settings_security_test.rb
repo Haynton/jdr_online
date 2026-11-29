@@ -15,7 +15,9 @@ class SettingsSecurityTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Sécurité"
     assert_select "form[action=?]", settings_password_path do
       assert_select "input#user_current_password[type=password]"
-      assert_select "input#user_password[type=password][autocomplete=new-password]"
+      # The saved logins are offered on the pages of sign in and sign up only
+      assert_select "input#user_password[type=password][autocomplete=off][data-1p-ignore]" \
+                    "[data-password-visibility-target=field]"
       assert_select "input#user_password_confirmation[type=password]"
       assert_select "p", text: "12 caractères minimum"
       assert_select "input[type=submit][value=?]", "Changer le mot de passe"

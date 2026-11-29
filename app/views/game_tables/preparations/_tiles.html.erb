@@ -1,0 +1,38 @@
+<%# The four tiles of « Préparer ma campagne »: three tabs (current_tab), each with a short sentence and what the
+    table holds (preparation: TablePreparation), then the rules, which open the window of the settings. Also drawn
+    again by the bestiary when a creature is added (the page keeps its id: preparation-tiles). Full keys: shared %>
+<nav id="preparation-tiles" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="<%= t("game_tables.preparations.show.tiles") %>">
+  <% GameTables::PreparationsController::TAB_LOADERS.each_key do |tab| %>
+    <%= link_to preparation_tab_path(game_table, tab), class: preparation_tile_classes(tab == current_tab),
+                                                        aria: { current: ("page" if tab == current_tab) } do %>
+      <span class="flex items-center gap-3">
+        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-ink" aria-hidden="true">
+          <%= preparation_tab_icon(tab) %>
+        </span>
+        <span class="font-semibold text-ink"><%= t("game_tables.preparations.show.tabs.#{tab}.name") %></span>
+      </span>
+      <span class="text-sm text-muted"><%= t("game_tables.preparations.show.tabs.#{tab}.sentence") %></span>
+      <%# What the table holds, at the foot of the tile like « Ouvrir les réglages » of « Règles » (decision of
+          29 November: a pill beside or under the name looked out of place), after a small gold diamond %>
+      <span class="mt-auto inline-flex items-center gap-2 pt-1 <%= preparation_state_classes(tab, preparation) %>">
+        <span class="size-1.5 shrink-0 rotate-45 bg-brass" aria-hidden="true"></span>
+        <%= preparation_state(tab, preparation) %>
+      </span>
+    <% end %>
+  <% end %>
+  <%= link_to game_table_table_setting_path(game_table, preparation_rules_section(table_settings_sections)),
+              class: "#{TablePreparationHelper::TILE_CLASSES} border border-dashed border-field-line hover:bg-surface-raised",
+              data: table_settings_link_data do %>
+    <span class="flex items-center gap-3">
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-field text-ink" aria-hidden="true">
+        <%= render "shared/icons/settings", css_class: "size-5" %>
+      </span>
+      <span class="font-semibold text-ink"><%= t("game_tables.preparations.show.rules.name") %></span>
+    </span>
+    <span class="text-sm text-muted"><%= t("game_tables.preparations.show.rules.sentence") %></span>
+    <span class="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-medium text-link">
+      <%= t("game_tables.preparations.show.rules.open") %>
+      <%= render "shared/icons/chevron_right" %>
+    </span>
+  <% end %>
+</nav>

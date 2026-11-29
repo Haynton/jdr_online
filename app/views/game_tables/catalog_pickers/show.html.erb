@@ -47,7 +47,7 @@
 <% else %>
   <%= creation_page(current_step: "catalog", game_table: @game_table) do %>
     <%= page_header(title: t(".title.#{@catalog_kind}"), subtitle: t(".hint")) do %>
-      <%= link_to t(".back"), edit_game_table_catalog_path(@game_table, kind: @catalog_kind), class: button_classes(:secondary) %>
+      <%= link_to t(".back"), game_table_preparation_path(@game_table, tab: "catalog", kind: @catalog_kind), class: button_classes(:secondary) %>
     <% end %>
     <%= content %>
   <% end %>

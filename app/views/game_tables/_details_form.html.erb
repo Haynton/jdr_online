@@ -1,91 +1,59 @@
-<%# First step of the creation of a table: name, description, cover and sheet template.
-    Shared by a new table (game_tables/new) and a draft taken up again (game_tables/details/edit).
-    The covers and the templates are rows of cards that scroll sideways (game_tables/_choice_row), like the row
-    of "My tables". Each card hides a real radio button (sr-only, the peer of the card), still moved with the arrow
-    keys and read by screen readers (game_table_creation_helper.rb). On a phone, a card takes a share of the row
-    (62 %), so that the next one shows cut off: the row says it scrolls. The texts of the cards use full keys:
-    inside a render layout block, a short key would be looked up for the row partial %>
-<%# The form fills the rest of the page (flex-1): its buttons go to the bottom of the screen on a short step, as on
-    the steps of a character (decision) %>
-<%= simple_form_for game_table, url: url, method: method, html: { id: creation_form_id, class: "flex flex-1 flex-col" },
-                                defaults: { wrapper_html: { class: "max-w-xl" } } do |form| %>
-  <%= form_error_notification(form) %>
+<%# First step of the creation of a table: name, description, cover and sheet template, for a new table
+    (game_tables/new) and a draft taken up again (game_tables/details/edit). A table ready changes them in the section
+    General of the window of its settings, where it is deleted too.
+    Drawn as the table on its cover (decision of 29 November), from edge to edge under the band of the steps, like the
+    top of "My tables": the name and the description are typed straight on it, the caret waiting at the end of the
+    name, a pencil beside each one; the covers are thumbnails at its foot, filtered by theme, and the one chosen
+    changes the picture at once (cover_preview_controller.js). Then the row of the templates, « Modèle de jeu »,
+    filtered by where they come from. The form fills the rest of the page (flex-1): its buttons go to the bottom of
+    the screen on a short step, as on the steps of a character %>
+<%= simple_form_for game_table, url: url, method: method, html: { id: creation_form_id, class: "flex flex-1 flex-col" } do |form| %>
+  <section class="relative isolate -mx-4 flex min-h-[440px] flex-col justify-end overflow-hidden px-4 pb-6 sm:-mx-8 sm:px-8 <%= cover_under_band_classes %>"
+           aria-label="<%= t("game_tables.details_form.table") %>" data-controller="cover-preview table-filter card-row"
+           data-action="table-filter:changed->card-row#toggleButtons">
+    <%= image_tag creation_cover_path(game_table), alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade",
+                                               data: { cover_preview_target: "picture" } %>
+    <%# On a phone, the text runs from the top of the picture: a veil over all of it keeps its contrast %>
+    <div class="absolute inset-0 -z-10 bg-linear-to-t from-page via-page/85 to-page/55 md:bg-linear-to-r md:via-page/75 md:to-transparent"></div>
 
-  <%= form.input :name, required: true, autofocus: true, input_html: { maxlength: GameTable::NAME_MAX_LENGTH } %>
-  <%= form.input :description, as: :text, required: false, hint: t(".description_hint") %>
+    <%= form_error_notification(form) %>
+    <p class="text-xs font-semibold tracking-widest uppercase">
+      <span class="text-brass"><%= t("game_tables.roles.game_master") %></span>
+      <span class="text-muted">· <%= game_table.persisted? ? t("game_tables.statuses.draft") : t("game_tables.details_form.new_table") %></span>
+    </p>
 
-  <%# The covers filtered by theme (fantasy, horror, science fiction), with the pills of "My tables" %>
-  <%= render layout: "game_tables/choice_row", locals: { legend: t(".cover"), hint: t(".cover_hint"),
-                                                         filters: cover_filters, no_match: t(".no_matching_cover") } do %>
-    <% GameTable::COVER_IMAGES.each do |cover_image| %>
-      <%= tag.li class: "relative w-[62%] shrink-0 sm:w-44", data: cover_card_filter_data(cover_image) do %>
-        <%= form.radio_button :cover_image, cover_image, class: "peer sr-only" %>
-        <%= form.label :cover_image, value: cover_image, class: choice_tile_classes do %>
-          <%= image_tag GameTable.cover_image_path(cover_image), alt: "", loading: "lazy", class: "aspect-video w-full object-cover" %>
-          <span class="block px-3 py-2 text-sm text-ink"><%= cover_choice_label(cover_image) %></span>
-        <% end %>
-        <span class="<%= choice_check_classes %>" aria-hidden="true"><%= render "shared/icons/check", css_class: "size-4" %></span>
-      <% end %>
-    <% end %>
-  <% end %>
+    <%= form.label :name, class: "sr-only" %>
+    <%# A text area of one line that grows with the name: a long name goes to the next line instead of being cut. At
+        least the width of the placeholder (the pencil stays in place while the name is shorter), at most the width
+        of the cover. Enter sends the form (cover_preview_controller.js#submit): a name has no line breaks %>
+    <div class="mt-2 flex max-w-4xl items-start gap-4">
+      <%= form.text_area :name, rows: 1, required: true, autofocus: true, autocomplete: "off", maxlength: GameTable::NAME_MAX_LENGTH,
+                                placeholder: t("game_tables.details_form.name_placeholder"),
+                                aria: ({ invalid: true, describedby: "game-table-name-error" } if game_table.errors.include?(:name)),
+                                data: { cover_preview_target: "name", large_text: true, action: "keydown.enter->cover-preview#submit" },
+                                class: typed_on_cover_classes("field-sizing-content min-w-[min(100%,18ch)] max-w-full resize-none overflow-hidden text-3xl leading-tight font-bold tracking-tight md:text-[40px]") %>
+      <%= render "shared/icons/pencil", css_class: "mt-2.5 size-5 shrink-0 text-muted md:mt-3.5" %>
+    </div>
+    <%= form.error :name, id: "game-table-name-error", class: choice_error_classes %>
 
-  <%# The template is chosen while the table is a draft. Once it is ready, it is shown and no longer changes
-      (decision: the characters are made with it; the server ignores a template sent anyway) %>
-  <% if game_table.draft? %>
-    <%= render layout: "game_tables/choice_row",
-               locals: { legend: safe_join([t(".sheet_template"), t("simple_form.required.html")], " "),
-                         hint: t(".sheet_template_hint"),
-                         error: form.error(:sheet_template, id: "sheet-template-error", class: choice_error_classes) } do %>
-      <li class="w-[62%] shrink-0 sm:w-56">
-        <%# To "My templates", where a template is made by duplicating another one (template editor) %>
-        <%= link_to sheet_templates_path, class: create_template_card_classes do %>
-          <span class="flex size-11 items-center justify-center rounded-full bg-brass text-page" aria-hidden="true">
-            <%= render "shared/icons/plus", css_class: "size-5" %>
-          </span>
-          <span class="font-semibold"><%= t("game_tables.details_form.create_template") %></span>
-        <% end %>
-      </li>
-      <% @available_sheet_templates.each do |sheet_template| %>
-        <li class="relative w-[62%] shrink-0 sm:w-56">
-          <%= form.radio_button :sheet_template_id, sheet_template.id, class: "peer sr-only", required: true,
-                                aria: sheet_template_choice_aria(game_table) %>
-          <%= form.label :sheet_template_id, value: sheet_template.id, class: choice_tile_classes do %>
-            <%# Its icon and the color of its banner, chosen in the template editor (SheetTemplate::ICONS, BANNER_CLASSES) %>
-            <span class="flex aspect-video w-full items-center justify-center <%= banner_classes(sheet_template.banner_color, :background) %> <%= banner_classes(sheet_template.banner_color, :accent) %>" aria-hidden="true">
-              <%= sheet_template_icon(sheet_template.icon, css_class: "size-10") %>
-            </span>
-            <%# Its name on one line, its description on 2 lines, their room kept without one: every card the same
-                height (decision, as in "My templates") %>
-            <span class="block truncate px-4 pt-3 pr-10 font-semibold text-ink"><%= sheet_template.name %></span>
-            <span class="mb-3 line-clamp-2 min-h-[2lh] px-4 text-sm break-words text-ink"><%= sheet_template.description %></span>
-          <% end %>
-          <span class="<%= choice_check_classes %>" aria-hidden="true"><%= render "shared/icons/check", css_class: "size-4" %></span>
-        </li>
-      <% end %>
-    <% end %>
-  <% else %>
-    <%= render "game_tables/frozen_sheet_template", game_table: game_table %>
-  <% end %>
+    <%= form.label :description, class: "sr-only" %>
+    <div class="mt-4 flex max-w-2xl items-start gap-4">
+      <%= form.text_area :description, rows: 3, placeholder: t("game_tables.details_form.description_placeholder"),
+                                       class: typed_on_cover_classes("min-h-[3.5lh] w-full max-w-xl resize-none py-1 text-[15px] leading-relaxed") %>
+      <%= render "shared/icons/pencil", css_class: "mt-2 size-4 shrink-0 text-muted" %>
+    </div>
 
-  <%# A table made can be deleted by its game master, a draft too (decision). Its button sends the form
-      delete-game-table, outside this one (a form cannot hold another), after the question of shared/_confirm_dialog %>
-  <% if game_table.persisted? %>
-    <section class="mt-12 max-w-xl" aria-labelledby="table-delete-title">
-      <h2 id="table-delete-title" class="text-base font-semibold text-ink"><%= t("game_tables.details_form.delete.title") %></h2>
-      <p class="mt-1 text-sm text-muted"><%= t("game_tables.details_form.delete.description") %></p>
-      <%= button_tag t("game_tables.details_form.delete.button"), type: :submit, form: "delete-game-table",
-                     class: "mt-3 #{button_classes(:danger)}",
-                     data: { turbo_confirm: t("game_tables.details_form.delete.confirmation", name: game_table.name_in_database),
-                             confirm_button: t("game_tables.details_form.delete.button"), confirm_variant: "danger" } %>
-    </section>
-  <% end %>
+    <%= render "game_tables/details/cover_thumbnails", form: form %>
+  </section>
 
-  <%# At the end of the form, on the right: where the eye ends up once everything is filled in. At the bottom of the
-      screen when the step is short (mt-auto), with at least 40 px above them, as on the steps of a character %>
-  <div class="mt-auto flex flex-wrap justify-end gap-3 pt-10">
-    <%= creation_actions(cancel_path: cancel_path, saving: !game_table.draft?) %>
+  <div class="mt-6">
+    <%= render "game_tables/sheet_template_choices", form: form, game_table: game_table, in_creation: true,
+                                                     sheet_templates: @available_sheet_templates %>
   </div>
-<% end %>
-<% if game_table.persisted? %>
-  <%= form_with url: game_table_path(game_table), method: :delete, id: "delete-game-table", class: "hidden" do %><% end %>
+
+  <%# The bar of the buttons, always in sight at the bottom of the screen, on the right: where the eye ends up once
+      everything is filled in. The row of the templates leaves room enough above it: the step holds in 1440 × 900 %>
+  <div class="<%= creation_actions_bar_classes %>">
+    <%= creation_actions(cancel_path: cancel_path) %>
+  </div>
 <% end %>

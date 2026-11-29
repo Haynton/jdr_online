@@ -17,4 +17,6 @@
     <% end %>
     <%= render "game_tables/shelf", participations: @participations, chosen_participation: @chosen_participation %>
   </main>
+  <%# The window of the settings of a table, filled by the gear of the table chosen (its game master only) %>
+  <%= render "game_tables/table_settings/dialog" %>
 <% end %>

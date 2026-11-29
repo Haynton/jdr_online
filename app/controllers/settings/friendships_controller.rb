@@ -6,7 +6,7 @@ module Settings
     include FriendsSection
 
     def create
-      friend_request = FriendRequest.new(requester: current_user, username: params.dig(:friend_request, :username))
+      friend_request = FriendRequest.new(requester: current_user, username: typed_username)
       return redirect_to_friends(created_message(friend_request)) if friend_request.save
 
       prepare_friends_section(friend_request)
@@ -27,6 +27,11 @@ module Settings
     end
 
     private
+
+    # The field is named recipient: Safari offered its saved logins in a field named username
+    def typed_username
+      params.dig(:friend_request, :recipient).presence || params.dig(:friend_request, :username)
+    end
 
     # Answered from the window of the bell (notifications/_friend_request), the window shows the notifications again
     def redirect_to_friends(message)

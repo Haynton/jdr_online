@@ -686,6 +686,9 @@ fr:
         theme_description: "Clair, sombre, ou comme votre appareil."
         theme_group: "Thème"
         title: "Affichage"
+        navigation_group: "Menu"
+        navigation_hover: "Déplier le menu au survol"
+        navigation_hover_description: "Le menu s'ouvre quand la souris passe dessus, par-dessus la page, sans bouton pour le déplier. Gardé dans ce navigateur."
     emails:
       update:
         updated: "Adresse e-mail modifiée."
@@ -1778,7 +1781,6 @@ fr:
         too_much: "%{character} ne peut pas avoir plus de %{max} %{coin}."
     map_lists:
       edit:
-        back: "Retour"
         change: "Modifier %{name}"
         count:
           one: "%{count} carte"
@@ -1787,11 +1789,6 @@ fr:
         delete: "Supprimer %{name}"
         empty: "Aucune carte pour l'instant. Dessinez-en une, ou importez celles de « Mes cartes »."
         import: "Importer depuis « Mes cartes »"
-        intro: "Les cartes de votre partie, dessinées pour elle ou copiées de « Mes cartes » : la table garde sa propre copie, case par case."
-        purpose: "Ouvrez une carte pour y poser les jetons de vos PNJ et ennemis et peindre les zones que les pions ne traversent pas : la partie commencera ainsi."
-        title: "Cartes"
-      update:
-        saved: "Cartes enregistrées."
     game_maps:
       create:
         default_name: "Nouvelle carte"
@@ -2210,18 +2207,12 @@ fr:
     casts:
       edit:
         add_from_bestiary: "Ajouter depuis le bestiaire"
-        back: "Retour"
         change: "Modifier %{name}"
         count:
           one: "%{count} PNJ ou ennemi"
           other: "%{count} PNJ et ennemis"
         create: "Créer un PNJ ou un ennemi"
         empty: "Aucun PNJ pour l'instant. Ajoutez des créatures du bestiaire, ou créez vos propres personnages."
-        intro: "Toutes les créatures du bestiaire de votre modèle restent disponibles : vous pourrez aussi les ajouter pendant la partie."
-        purpose: "Cette étape sert surtout à préparer vos propres PNJ, et les ennemis que vous modifiez ou ajoutez pour cette table."
-        title: "PNJ et ennemis"
-      update:
-        saved: "PNJ et ennemis enregistrés."
     catalog_applications:
       create:
         already_applied: "Les personnages ont déjà la version de la table."
@@ -2271,7 +2262,6 @@ fr:
           spell:
             one: "%{count} sort proposé, d'après le modèle."
             other: "%{count} sorts proposés, d'après le modèle."
-        back: "Retour"
         cantrips: "Sorts mineurs"
         change: "Modifier %{name}"
         change_short: "Modifier"
@@ -2284,7 +2274,6 @@ fr:
           outdated:
             one: "1 personnage a une ancienne version d'un sort ou d'un objet modifié."
             other: "%{count} personnages ont une ancienne version d'un sort ou d'un objet modifié."
-        characters_keep_their_copy: "Un personnage déjà créé garde les sorts et l'équipement qu'il avait choisis, dans leur version d'alors. Vos changements valent pour les personnages créés ensuite, ou pour tous si vous les appliquez."
         customize:
           item: "Personnaliser un objet"
           spell: "Personnaliser un sort"
@@ -2305,15 +2294,10 @@ fr:
         starting_equipment:
           in: "Dans l'équipement de départ"
           out: "Retiré de l'équipement de départ"
-        intro: "Tous les sorts et objets de votre modèle sont déjà proposés à vos joueurs, sans rien faire de plus."
-        purpose: "Cette étape sert surtout à modifier ou retirer ceux qui ne conviennent pas à votre partie, et à créer les vôtres."
         tab:
           item: "Objets"
           spell: "Sorts"
         tabs: "Sorts ou objets"
-        title: "Sorts et objets"
-      update:
-        saved: "Sorts et objets enregistrés."
     creation_actions:
       cancel: "Annuler"
       continue: "Continuer"
@@ -2321,12 +2305,9 @@ fr:
     creation_steps:
       label: "Étapes de la création"
       steps:
-        catalog: "Sorts et objets"
         details: "Informations"
-        maps: "Cartes"
-        npcs: "PNJ et ennemis"
-        settings: "Réglages"
         summary: "Invitation"
+        preparation: "Préparer ma campagne"
     settings:
       ai:
         action_command:
@@ -2343,10 +2324,6 @@ fr:
           label: "Résumé de séance"
       coming_soon: "Bientôt"
       edit:
-        ai: "Fonctions IA"
-        back: "Retour"
-        characters: "Personnages"
-        game: "Partie"
         ability_method_choice_hint: "Comment les joueurs obtiennent les scores de leurs caractéristiques. Au choix du joueur : chacun choisit en créant son personnage."
         hit_point_method_choice_hint: "Ce que gagne un personnage à chaque niveau après le premier, en plus de sa Constitution. Au choix du joueur : chacun choisit en créant son personnage."
         progression_method_choice_hint: "Comment les personnages gagnent leurs niveaux. Dans tous les cas, c'est vous qui donnez le niveau, depuis la fiche du personnage dans la salle de jeu."
@@ -2363,15 +2340,10 @@ fr:
         players_choose_level_hint: "Le niveau de départ leur est alors proposé, et ils peuvent le changer sur la première page de leur personnage."
         player_choice: "Au choix du joueur"
         starting_level_hint: "Les personnages de vos joueurs commencent à ce niveau."
-        subtitle: "Les réglages de la partie, d'après le modèle de fiche choisi."
-        title: "Réglages"
       update:
         saved: "Réglages enregistrés."
     details:
       edit:
-        settings_subtitle: "Votre table est prête : modifiez ses informations, ses réglages et ses invitations quand vous voulez."
-        settings_title: "Paramètres de la partie"
-        subtitle: "Votre table est en brouillon : modifiez ses informations quand vous voulez."
         title: "Créer une table"
       update:
         saved: "Informations enregistrées."
@@ -2387,11 +2359,20 @@ fr:
         description: "La table disparaît pour tous ses joueurs, avec leurs personnages, vos PNJ et vos sorts et objets personnalisés. Impossible de revenir en arrière."
         title: "Supprimer la table"
       description_hint: "Facultative. Quelques lignes pour présenter l'univers à vos joueurs."
+      description_placeholder: "Quelques lignes pour présenter l'univers à vos joueurs (facultatif)."
+      game_template: "Modèle de jeu"
+      name_placeholder: "Le nom de votre table"
+      new_table: "Nouvelle table"
+      no_matching_template: "Aucun modèle de ce côté pour l'instant."
       no_matching_cover: "Aucune couverture pour ce thème."
       sheet_template: "Modèle de fiche"
       sheet_template_deleted: "Ce modèle a été supprimé depuis : la table garde sa copie."
       sheet_template_frozen_hint: "Il ne change plus une fois la table prête : les personnages sont faits avec lui."
-      sheet_template_hint: "Les champs des fiches de personnage, des PNJ et des objets. Vous pourrez en changer tant que la table est en brouillon."
+      sheet_template_hint: "Il décide des fiches de personnage, des PNJ, des objets et des règles. Vous pourrez en changer tant que la table est en préparation."
+      table: "Votre table"
+      template_origins:
+        base: "Modèles de base"
+        mine: "Mes modèles"
     empty_stage:
       text: "Les tables que vous créez ou rejoignez apparaîtront ici. Commencez par la première carte ci-dessous."
       title: "Aucune table pour l'instant"
@@ -2447,8 +2428,16 @@ fr:
       previous_tables: "Tables précédentes"
       title: "Toutes mes tables"
     statuses:
-      draft: "Brouillon"
+      draft: "En préparation"
       in_progress: "En cours"
+    player_suggestions:
+      list:
+        friends: "Vos amis"
+        invite: "Inviter"
+        invite_player: "Inviter %{username}"
+        no_match: "Aucun joueur n'a un pseudo qui commence ainsi."
+        others: "Autres joueurs"
+        type_a_username: "Tapez le début d'un pseudo pour chercher un joueur."
     summaries:
       invitation:
         copied: "Lien copié."
@@ -2459,12 +2448,17 @@ fr:
         hint: "Envoyez ce lien à vos joueurs : ils pourront le suivre dès que la création de la table sera terminée."
         hint_ready: "Envoyez ce lien à un joueur : il rejoint la table et crée son personnage."
         invite: "Inviter"
-        link: "Lien d'invitation"
         regenerate: "Générer un lien"
         regenerate_confirm_button: "Remplacer le lien"
         regenerate_confirmation: "Générer un nouveau lien ? L'ancien ne fonctionnera plus."
         send_by_email: "Envoyer par e-mail"
         title: "Inviter vos joueurs"
+        by_link: "Par un lien"
+        by_username: "Par leur pseudo"
+        by_username_hint: "Vos amis d'abord. Ils reçoivent l'invitation dans leur cloche."
+        by_username_placeholder: "Chercher un ami ou un pseudo"
+        share: "Partager"
+        suggestions: "Joueurs proposés"
       participants:
         badges:
           game_master: "MJ"
@@ -2476,23 +2470,108 @@ fr:
         title: "Participants"
       show:
         back: "Retour"
-        change: "Modifier"
-        confirm_changes: "Valider les modifications"
-        finish: "Terminer la création"
-        finish_and_join: "Terminer et rejoindre la partie"
         no_description: "Aucune description"
         see_less: "Voir moins"
         see_more: "Voir plus"
         sheet_template: "Modèle de fiche :"
       update:
-        confirmed: "Modifications enregistrées."
-        finished: "Table prête : vos joueurs peuvent la rejoindre."
+        saved: "Invitation enregistrée."
     new:
-      subtitle: "Donnez-lui un nom, une couverture et un modèle de fiche. Vous inviterez vos joueurs ensuite."
       title: "Créer une table"
+    table_settings:
+      dialog:
+        close: "Fermer les réglages"
+        title: "Réglages de la table"
+      frame:
+        menu: "Rubriques des réglages"
+      hints:
+        ai: "Bientôt : des fonctions pour vous aider pendant et après la partie."
+        characters: "Comment vos joueurs créent leur personnage. Chaque réglage a déjà la valeur proposée par le modèle."
+        game: "Les règles appliquées pendant la partie."
+        general: "Le nom, la présentation et l'image de votre table. Enregistrés dès que vous les changez."
+        players: "Invitez vos joueurs par un lien ou par leur pseudo."
+        progression: "Comment les personnages gagnent leurs niveaux."
+      rules_form:
+        made_characters:
+          one: "1 personnage est déjà créé : un réglage changé ici vaut seulement pour les personnages créés ensuite."
+          other: "%{count} personnages sont déjà créés : un réglage changé ici vaut seulement pour les personnages créés ensuite."
+      sections:
+        ai: "Fonctions IA"
+        characters: "Personnages"
+        game: "Partie"
+        general: "Général"
+        players: "Joueurs"
+        progression: "Progression"
+      show:
+        back: "Mes tables"
+        title: "Réglages de la table"
+      update:
+        saved: "Réglage enregistré."
+    preparation_summary:
+      accepted:
+        one: "1 joueur"
+        other: "%{count} joueurs"
+        zero: "Aucun joueur"
+      pending:
+        one: "1 en attente"
+        other: "%{count} en attente"
+      players: "Joueurs"
+      template: "Modèle"
+      template_deleted: "Supprimé depuis"
+      title: "Dans cette table"
+    preparations:
+      show:
+        back: "Mes tables"
+        rules:
+          name: "Règles"
+          open: "Ouvrir les réglages"
+          sentence: "Les règles du modèle. Changez les réglages pour plus de liberté."
+        subtitle: "Votre table est déjà jouable : le modèle fournit son bestiaire, ses sorts et ses objets. Personnalisez seulement ce que vous voulez, maintenant ou plus tard."
+        tabs:
+          catalog:
+            name: "Sorts et objets"
+            sentence: "Retirez, modifiez ou créez des sorts et des objets pour votre table."
+          maps:
+            name: "Cartes"
+            sentence: "Les lieux de vos séances, où placer vos PNJ et ennemis."
+          npcs:
+            name: "PNJ et ennemis"
+            sentence: "Ajoutez vos PNJ ou modifiez une créature pour votre table."
+        tiles: "Ce que vous préparez"
+        title: "Préparer ma campagne"
+      states:
+        added:
+          one: "1 ajouté"
+          other: "%{count} ajoutés"
+        creatures:
+          one: "1 ajouté"
+          other: "%{count} ajoutés"
+        maps:
+          one: "1 carte"
+          other: "%{count} cartes"
+        modified:
+          one: "1 modifié"
+          other: "%{count} modifiés"
+        no_map: "Aucune"
+        removed:
+          one: "1 retiré"
+          other: "%{count} retirés"
+        template_bestiary: "Bestiaire du modèle"
+        template_catalog: "Catalogue du modèle"
+      creation_actions:
+        back: "Retour"
+        finish: "Terminer la création"
+        join: "Rejoindre la partie"
+        join_after_finishing: "Terminez d'abord la création"
+        ready: "Table prête"
+      update:
+        finished: "Table prête : vos joueurs peuvent la rejoindre."
     stage:
-      game_settings: "Paramètres de la partie"
+      prepare_campaign: "Préparer ma campagne"
+      game_settings: "Réglages de la table"
       create_character: "Créer mon personnage"
       join_game: "Rejoindre la partie"
       resume_character: "Reprendre mon personnage"
       resume_creation: "Reprendre la création"
+    creation_page:
+      back: "Mes tables"

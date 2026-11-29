@@ -1,0 +1,5 @@
+<%# The section of the settings of a table that shapes the creation of a character (its starting level, its abilities,
+    its starting equipment, its skills, its origin feats) %>
+<%= render "game_tables/table_settings/rules_form", game_table: game_table, section: "characters",
+                                                    rules_partial: "game_tables/settings/character_rules",
+                                                    warns_characters: true %>

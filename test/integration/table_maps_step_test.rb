@@ -9,21 +9,19 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     @game_master = User.create!(email: "gm@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     @game_table = GameTableCreator.new(user: @game_master, attributes: { name: "La Crypte" },
                                        sheet_template: SheetTemplate.create!(name: "Fantasy", locale: "fr")).call
-    @game_table.reach_creation_step("maps")
+    @game_table.reach_creation_step("preparation")
     sign_in @game_master
   end
 
-  test "the step lists no map at first, and Continue opens the summary" do
-    get edit_game_table_map_list_path(@game_table)
+  test "the tab of the maps lists no map at first, on the last step of the creation" do
+    get game_table_preparation_path(@game_table, tab: "maps")
 
-    assert_select "ol[aria-label] > li[aria-current=step]", text: /Cartes/
+    assert_select "ol[aria-label] > li[aria-current=step]", text: /Préparer ma campagne/
+    assert_select "#preparation-tiles a[aria-current=page]", text: /Cartes/
     assert_select "p", text: /Aucune carte pour l'instant/
     assert_select "a[href=?][data-turbo-frame=map_dialog]", new_game_table_game_map_path(@game_table),
                   text: /Importer depuis « Mes cartes »/
     assert_select "form[action=?] button", game_table_game_maps_path(@game_table), text: /Créer une carte/
-
-    patch game_table_map_list_path(@game_table)
-    assert_redirected_to game_table_summary_path(@game_table)
   end
 
   test "« Importer depuis Mes cartes » lists my maps only, and the one chosen is copied into the table, then listed" do
@@ -41,7 +39,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     game_map = @game_table.game_maps.sole
     assert_equal [tavern, "Taverne du Pendu", 20, 15, drawing], game_map.slice(:map_template, :name, :columns, :rows, :layout).values
 
-    get edit_game_table_map_list_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "maps")
     assert_select "#map-list section[aria-labelledby=map-list-title] li svg[data-controller=map-preview]"
     assert_select "#map-list li", text: /Taverne du Pendu\s+20 × 15 cases/
   end
@@ -61,7 +59,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     tavern = @game_master.map_templates.create!(name: "Taverne", layout: drawing)
     game_map = MapTemplates::TableCopier.new(tavern, @game_table).call
 
-    get edit_game_table_map_list_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "maps")
     assert_select "#map-list a[href=?][aria-label=?]", edit_game_table_game_map_path(@game_table, game_map),
                   "Placer les jetons et les zones bloquantes de Taverne"
 
@@ -69,7 +67,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     assert_select "main[data-controller=map-editor][data-map-editor-url-value=?]",
                   game_table_game_map_layout_path(@game_table, game_map)
     assert_select "header input[name='game_map[name]'][value=Taverne]"
-    assert_select "header a[href=?]", edit_game_table_map_list_path(@game_table), text: /Cartes de la table/
+    assert_select "header a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), text: /Cartes de la table/
     assert_select "header button[data-tool-kind=blocker][title=?]", "Zones bloquantes"
 
     new_drawing = drawing.merge("edges" => { "1,1|2,1" => "door" }, "blocked" => ["5,5"])
@@ -98,7 +96,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     placed = game_map.reload.placed_tokens.map { |token| token.values_at(:character, :number) }
     assert_equal [[goblin, 1]], placed
 
-    get edit_game_table_map_list_path(@game_table)
+    get game_table_preparation_path(@game_table, tab: "maps")
     assert_select "#map-list li span.sr-only", text: "1 jeton"
   end
 

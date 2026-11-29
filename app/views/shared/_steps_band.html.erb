@@ -15,12 +15,18 @@
       <%# The label as a tooltip too: on a narrow screen, only the round of a step shows %>
       <%= content_tag(step[:path] ? :a : :div, href: step[:path], class: step_link_classes(step, steps.size), title: step[:label],
                       data: ({ save_step_key: step[:key] } if step[:saves_form])) do %>
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold <%= step_marker_classes(step[:state]) %>" aria-hidden="true">
-          <% if step[:state] == :done %>
-            <%= render "shared/icons/check" %>
-          <% else %>
-            <%= step[:number] %>
-          <% end %>
+        <%# A diamond (decision of 29 November, like the rail of the steps of a character): a square turned by 45°, its
+            number or its check turned back upright %>
+        <span class="flex size-8 shrink-0 items-center justify-center" aria-hidden="true">
+          <span class="flex size-6 rotate-45 items-center justify-center rounded-[4px] text-[13px] font-semibold <%= step_marker_classes(step[:state]) %>">
+            <span class="-rotate-45">
+              <% if step[:state] == :done %>
+                <%= render "shared/icons/check", css_class: "size-3.5" %>
+              <% else %>
+                <%= step[:number] %>
+              <% end %>
+            </span>
+          </span>
         </span>
         <span class="text-[13px] leading-tight <%= step_label_classes(step, steps.size) %>">
           <span class="sr-only"><%= t(".step_number", number: step[:number]) %></span>

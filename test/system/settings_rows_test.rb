@@ -13,7 +13,7 @@ class SettingsRowsTest < ApplicationSystemTestCase
   test "every row has a line under it, except the last element of the section" do
     visit settings_display_path
 
-    assert_equal [1, 0], bottom_line_widths
+    assert_equal [1, 1, 0], bottom_line_widths
   end
 
   test "a form alone in its section has no line under it" do

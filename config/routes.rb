@@ -16,10 +16,17 @@ Rails.application.routes.draw do
     # GameTablesController#new; the maps come with their milestone
     scope module: :game_tables do
       resource :details, only: %i[edit update]
-      # The settings that depend on the template chosen (the starting level), right after it
-      resource :settings, only: %i[edit update]
-      # The spells and items the table customizes, from the catalog of its template (Catalogs::TableCustomizations)
-      resource :catalog, only: %i[edit update]
+      # The rules of the table saved from the settings of the game room
+      resource :settings, only: :update
+      # The window of the settings of the table, one section at a time (TableSettingsSections): opened from the gear of
+      # « Mes tables », a page when opened directly
+      resources :table_settings, only: %i[show update], param: :section
+      # « Préparer ma campagne »: its NPCs and enemies, its spells and items, its maps, one tab each (?tab=), and its
+      # rules in the window of its settings
+      resource :preparation, only: %i[show update]
+      # What the table holds, under its description in « Mes tables »: a lazy frame, never loaded where it is
+      # hidden
+      resource :preparation_summary, only: :show
       # The whole catalog of its template, in a window: an entry picked is listed (copied for the table)
       resource :catalog_picker, only: :show
       # Its changes applied to the characters already made (their copies of the spells and items)
@@ -29,15 +36,13 @@ Rails.application.routes.draw do
       resources :catalog_entries, only: %i[new create edit update destroy], param: :key do
         resource :offer, only: :update, controller: "catalog_offers"
       end
-      # The NPCs and enemies of the table: the step lists them (cast), each one opens in a window (npcs), added from
-      # the bestiary of the catalog (copied) or from nothing
-      resource :cast, only: %i[edit update]
+      # The NPCs and enemies of the table, listed on « Préparer ma campagne »: each one opens in a window (npcs), added
+      # from the bestiary of the catalog (copied) or from nothing
       resources :npcs, only: %i[new create edit update destroy]
       resource :bestiary, only: :show
-      # The maps of the table: the step lists them (map_list), each one copied from « Mes cartes » (maps), changed in
+      # The maps of the table, listed on « Préparer ma campagne »: each one copied from « Mes cartes » (maps), changed in
       # the map editor (its drawing and its picture saved like those of a map of « Mes cartes »), or, sent as an image
       # before the editor, in a window
-      resource :map_list, only: %i[edit update]
       resource :board_map, only: %i[update destroy]
       resources :board_tokens, only: %i[create update destroy] do
         # A token dragged on the board: the game master moves any, a player their character and its companions

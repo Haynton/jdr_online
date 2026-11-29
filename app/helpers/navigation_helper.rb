@@ -17,8 +17,8 @@ module NavigationHelper
   # Transparent, it is still read by screen readers. On a phone (max-md), only screen readers get it
   SIDE_NAV_FADING_TEXT_CLASSES = %w[
     whitespace-nowrap max-md:sr-only
-    md:opacity-0 md:nav-expanded:opacity-100
-    motion-safe:md:transition-opacity motion-safe:md:duration-200 motion-safe:md:nav-expanded:delay-100
+    md:opacity-0 md:nav-open:opacity-100
+    motion-safe:md:transition-opacity motion-safe:md:duration-200 motion-safe:md:nav-open:delay-100
   ].join(" ").freeze
 
   SIDE_NAV_LABEL_CLASSES = "text-[15px] #{SIDE_NAV_FADING_TEXT_CLASSES}".freeze

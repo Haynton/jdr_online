@@ -14,6 +14,10 @@ module CreationStepBehaviors
       nil
     end
 
+    def grows_while_choosing?
+      true
+    end
+
     def shown?(game_table, picked_effects, _sheet = {})
       game_table.origin_feats && picked_effects.any? { |effects| effects.key?(ChoiceEffects::FeatChoice::KEY) }
     end

@@ -1,11 +1,11 @@
-<%# Last step of the creation, named "Invitation" in the band: the table large over its cover, as "My tables" will
-    show it, then two columns: the invitation (link and username) and the participants. Its two buttons finish the
-    creation: back to "My tables", or into the game.
+<%# Second step of the creation, named "Invitation" in the band: the table large over its cover, as "My tables" will
+    show it, then two columns: the invitation (link and username) and the participants. Continue leads to « Préparer
+    ma campagne », the last step (decision of 29 November). The step Informations opens from the band.
     No page title above the cover (decision: it kept the picture away from the band of the steps): the name of the
-    table is the title of the page. NPCs and maps, coming soon, show only in the band of the steps (decision) %>
+    table is the title of the page %>
 <%= creation_page(current_step: "summary", game_table: @game_table, flush_top: true) do %>
   <%# From edge to edge of the content, right under the band of the steps, like the cover of "My tables" %>
-  <section class="relative isolate -mx-4 flex min-h-64 flex-col justify-end overflow-hidden px-4 pt-12 pb-8 sm:-mx-8 sm:px-8"
+  <section class="relative isolate -mx-4 flex min-h-64 flex-col justify-end overflow-hidden px-4 pb-8 sm:-mx-8 sm:px-8 <%= cover_under_band_classes %>"
            aria-labelledby="summary-table-title">
     <%= image_tag @game_table.cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade" %>
     <div class="absolute inset-0 -z-10 bg-linear-to-t from-page via-page/80 to-transparent md:bg-linear-to-r md:via-page/70"></div>
@@ -32,7 +32,6 @@
       <p class="text-sm text-ink">
         <%= t(".sheet_template") %> <span class="font-semibold"><%= summary_sheet_template_name(@game_table) %></span>
       </p>
-      <%= link_to t(".change"), edit_game_table_details_path(@game_table), class: "#{button_classes(:secondary, size: :compact)} mt-2" %>
     </div>
   </section>
 
@@ -43,18 +42,11 @@
     <%= render "game_tables/summaries/participants", game_table: @game_table %>
   </div>
 
-  <%# Finishing does not force the game master into the game: the main button leads back to "My tables". At the bottom
-      of the screen on a short page (mt-auto), with at least 40 px above, as on the steps of a character %>
-  <%= form_with url: game_table_summary_path(@game_table), method: :patch, class: "mt-auto pt-10" do |form| %>
-    <div class="flex flex-wrap justify-end gap-3">
-      <%= link_to t(".back"), edit_game_table_map_list_path(@game_table), class: button_classes(:secondary) %>
-      <%# On a table ready (its "Game settings"): each step saved its own changes, this one leads back to "My tables" %>
-      <% if @game_table.draft? %>
-        <%= form.button t(".finish_and_join"), name: "join_game", value: "1", class: button_classes(:secondary) %>
-        <%= form.button t(".finish"), class: button_classes(:primary) %>
-      <% else %>
-        <%= form.button t(".confirm_changes"), class: button_classes(:primary) %>
-      <% end %>
-    </div>
+  <%# Continue leads to « Préparer ma campagne », the last step, which finishes the creation. In the bar always in sight
+      at the bottom of the screen, as on the steps of a character %>
+  <div class="h-10 shrink-0" aria-hidden="true"></div>
+  <%= form_with url: game_table_summary_path(@game_table), method: :patch, class: creation_actions_bar_classes do |form| %>
+    <%= link_to t(".back"), edit_game_table_details_path(@game_table), class: button_classes(:secondary) %>
+    <%= form.button t("game_tables.creation_actions.continue"), class: button_classes(:primary) %>
   <% end %>
 <% end %>

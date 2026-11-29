@@ -12,6 +12,8 @@
     <%# Three lines at most, two on a phone, none on a short phone screen: the page has to fit in the screen height %>
     <p class="line-clamp-2 max-w-md text-[15px] text-ink md:line-clamp-3 max-md:[@media(max-height:700px)]:hidden"><%= game_table.description %></p>
   <% end %>
+  <%# Its game master sees what the table holds, under its description (game_tables/_preparation_summary) %>
+  <%= render "game_tables/preparation_summary", game_table: game_table if participation.game_master? %>
   <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-3">
     <%# An invitation not answered yet: accept or decline it, instead of joining the game %>
     <% if participation.pending? %>

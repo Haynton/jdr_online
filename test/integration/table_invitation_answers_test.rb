@@ -28,16 +28,17 @@ class TableInvitationAnswersTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card of an invitation has a gold badge at its top and a dashed outline" do
+  test "the card of an invitation has a gold badge at its top and a greyed cover, no dashed outline" do
     invite_player
     sign_in @player
     get game_tables_path
 
     assert_select "#{cards_row_selector} > li:nth-child(2) a" do
       assert_select "span[aria-hidden=true].bg-primary-soft", text: "Invitation"
-      assert_select "svg path.stroke-brass[stroke-dasharray]", count: 1
+      assert_select "img.grayscale"
+      assert_select "path[stroke-dasharray]", count: 0
     end
-    assert_select "#{cards_row_selector} > li:first-child path[stroke-dasharray]", count: 0
+    assert_select "#{cards_row_selector} > li:first-child img.grayscale", count: 0
   end
 
   test "an invitation to a draft is not shown yet" do

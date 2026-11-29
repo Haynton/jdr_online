@@ -73,26 +73,37 @@ module GameTables
     end
 
     # The bestiary stays open: the list behind is replaced, and the window says what was added (for screen readers).
-    # The list of the step or the one of the panel of the game room, whichever the page has: Turbo leaves out a target
-    # the page does not hold
+    # The list of the step or the one of the panel of the game room, whichever the page has, and the tiles of « Préparer
+    # ma campagne » (what the table holds): Turbo leaves out a target the page does not hold
     def add_from_bestiary
       npc = Catalogs::CreatureCopier.new(@game_table).call(params[:catalog_key])
       notice = t(".added", name: npc.name)
-      return redirect_to(edit_game_table_cast_path(@game_table), notice: notice) unless bestiary_in_dialog?
+      return render(turbo_stream: bestiary_streams(notice)) if bestiary_in_dialog?
 
-      render turbo_stream: [
+      redirect_to game_table_preparation_path(@game_table, tab: "npcs"), notice: notice
+    end
+
+    def bestiary_streams(notice)
+      [
         turbo_stream.replace("cast-list", partial: "game_tables/casts/list", locals: { npcs: @game_table.npcs }),
         turbo_stream.replace("game-room-npc-list", partial: "game_rooms/panels/npc_list",
                                                    locals: { game_table: @game_table, npcs: @game_table.npcs }),
+        preparation_tiles_stream,
         turbo_stream.update("bestiary-status", notice)
       ]
+    end
+
+    def preparation_tiles_stream
+      locals = { game_table: @game_table, current_tab: "npcs", preparation: TablePreparation.new(@game_table),
+                 table_settings_sections: TableSettingsSections.new(@game_table) }
+      turbo_stream.replace("preparation-tiles", partial: "game_tables/preparations/tiles", locals: locals)
     end
 
     # In the window: the list behind is drawn again, where it was. Opened directly: back to the list
     def show_list
       return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if npc_in_dialog?
 
-      redirect_to edit_game_table_cast_path(@game_table)
+      redirect_to game_table_preparation_path(@game_table, tab: "npcs")
     end
   end
 end

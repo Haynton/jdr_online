@@ -1,12 +1,12 @@
 require "test_helper"
 
 class LogoTest < ActionView::TestCase
-  test "the d20 is decorative and uses the named logo color, never a raw color" do
+  test "the mark is decorative, an open diamond and a full one in the named gold, never a raw color" do
     render partial: "shared/logo"
 
-    assert_select "svg[aria-hidden=true].text-white"
-    assert_select "svg rect.fill-logo-bg:not([fill])"
-    assert_select "svg path[stroke=currentColor]", count: 2
+    assert_select "svg[aria-hidden=true].text-brass"
+    assert_select "svg rect[fill=none][stroke=currentColor]", count: 1
+    assert_select "svg rect[fill=currentColor]", count: 1
     assert_no_match(/#[0-9a-fA-F]{3,6}\b/, rendered)
   end
 

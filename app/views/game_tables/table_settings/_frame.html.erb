@@ -1,0 +1,5 @@
+<%# The frame of the window of the settings of a table, around its content (game_tables/table_settings/_frame_content).
+    The grid sits inside: Turbo replaces the content of the frame of the window, never its own classes %>
+<%= turbo_frame_tag table_settings_frame, target: table_settings_frame_target, class: "flex min-h-0 flex-1 flex-col" do %>
+  <%= render "game_tables/table_settings/frame_content" %>
+<% end %>

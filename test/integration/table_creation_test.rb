@@ -10,13 +10,13 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  test "the first step shows the six steps, the covers and the templates of the user's language, none chosen" do
+  test "the first step shows the three steps, the covers and the templates of the user's language, none chosen" do
     SheetTemplate.create!(name: "Heroic fantasy", locale: "en")
     get new_game_table_path
 
     assert_response :success
     # The lines that join the steps are list items too, hidden from screen readers
-    assert_select "ol[aria-label=?] > li:not([aria-hidden])", "Étapes de la création", count: 6
+    assert_select "ol[aria-label=?] > li:not([aria-hidden])", "Étapes de la création", count: 3
     assert_select "ol > li[aria-current=step]", text: /Informations/
     assert_select "ol > li", text: /Bientôt/, count: 0
     assert_select "input[type=radio][name='game_table[cover_image]']", count: GameTable::COVER_IMAGES.size
@@ -47,7 +47,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
   test "the covers can be filtered by theme with pills, hidden until the filter controller shows them" do
     get new_game_table_path
 
-    assert_select "fieldset[data-controller='card-row table-filter']" do
+    assert_select "section[data-controller~=table-filter]" do
       assert_select "div[hidden][role=group][aria-label=?] button[aria-pressed=false][data-group=theme]",
                     "Filtrer par thème", count: GameTable::COVER_THEME_NAMES.size
       assert_select "button[data-value=horror]", text: "Horreur"
@@ -56,24 +56,42 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the description is a text area that is not held to the height of the other fields" do
+  test "the name and the description are typed on the cover, which follows the cover chosen" do
     get new_game_table_path
 
-    assert_select "textarea#game_table_description.min-h-24"
-    assert_select "textarea#game_table_description.h-10", count: 0
+    assert_select "section[data-controller~=cover-preview]" do
+      assert_select "img[data-cover-preview-target=picture][src*='covers/sentinelle']"
+      assert_select "textarea#game_table_name[rows='1'][autofocus][required][data-cover-preview-target=name]"
+      assert_select "textarea#game_table_description"
+      assert_select "input[value=wolf][data-action='cover-preview#show'][data-cover-url*='covers/wolf']"
+    end
+  end
+
+  test "the templates are filtered by where they come from once the game master has some of their own" do
+    get new_game_table_path
+    assert_select "button[data-group=origin]", count: 0
+
+    SheetTemplate.create!(name: "Ma fantasy maison", owner: @user, character_fields: { "fields" => [] })
+    get new_game_table_path
+    assert_select "button[data-group=origin][data-value=base]", text: "Modèles de base"
+    assert_select "button[data-group=origin][data-value=mine]", text: "Mes modèles"
+    assert_select "li[data-origin=mine]", text: /Ma fantasy maison/
+    assert_select "li[data-origin=base]", count: 2
+    names = css_select("input[name='game_table[sheet_template_id]'] + label span.truncate").map { |name| name.text.strip }
+    assert_equal ["Fantasy héroïque", "Horreur cosmique", "Ma fantasy maison"], names
   end
 
   test "creating a table makes a draft with a copy of its template, and its creator its game master" do
     assert_difference(["GameTable.count", "Participation.count"], 1) { post_new_table(sheet_template_id: @fantasy.id) }
 
     game_table = GameTable.last
-    assert_redirected_to edit_game_table_settings_path(game_table)
+    assert_redirected_to game_table_summary_path(game_table)
     # For screen readers only: on screen, the next step shows
     assert_equal "Table créée en brouillon. Vous pouvez reprendre sa création à tout moment.", flash[:screen_reader_notice]
     assert_nil flash[:notice]
     follow_redirect!
     assert_select ".sr-only [role=status]", text: /Table créée en brouillon/
-    assert_equal "settings", game_table.reload.resume_creation_step
+    assert_equal "summary", game_table.reload.resume_creation_step
     assert game_table.draft?
     assert_equal "dragon", game_table.cover_image
     assert_equal @fantasy, game_table.sheet_template
@@ -109,7 +127,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     get edit_game_table_details_path(game_table)
 
     assert_response :success
-    assert_select "input#game_table_name[value=?]", "Les Marches du Nord"
+    assert_select "textarea#game_table_name", text: "Les Marches du Nord"
     assert_select "input[name='game_table[sheet_template_id]'][value='#{@fantasy.id}'][checked]"
   end
 
@@ -119,7 +137,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     patch game_table_details_path(game_table),
           params: { game_table: { name: "Les Marches du Nord", cover_image: "wolf", sheet_template_id: @horror.id } }
 
-    assert_redirected_to edit_game_table_settings_path(game_table)
+    assert_redirected_to game_table_summary_path(game_table)
     assert_equal @horror.snapshot, game_table.reload.template_snapshot
     assert_equal "wolf", game_table.cover_image
   end
@@ -134,20 +152,12 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "once the table is ready, its first step shows its template without choosing, and saves on the same page" do
+  test "once the table is ready, its first step leads to the window of its settings" do
     game_table = create_draft_table
     game_table.update!(status: "ready")
     get edit_game_table_details_path(game_table)
 
-    assert_select "main h1", text: "Paramètres de la partie"
-    assert_select "input[name='game_table[sheet_template_id]']", count: 0
-    assert_select "section[aria-labelledby=frozen-sheet-template-title]", text: /Fantasy héroïque/
-    assert_select "button[type=submit][form=game-table-creation-form]", text: "Enregistrer"
-    patch game_table_details_path(game_table),
-          params: { game_table: { name: "Les Marches du Sud", cover_image: "wolf", sheet_template_id: @horror.id } }
-    assert_redirected_to edit_game_table_details_path(game_table)
-    assert_equal "Les Marches du Sud", game_table.reload.name
-    assert_equal @fantasy, game_table.sheet_template
+    assert_redirected_to game_table_table_setting_path(game_table, "general")
   end
 
   private

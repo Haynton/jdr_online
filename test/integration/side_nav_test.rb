@@ -78,7 +78,7 @@ class SideNavTest < ActionDispatch::IntegrationTest
   test "the bar slides open, and the page beside it, unless the device asks for less motion" do
     get game_tables_path
 
-    assert_select "nav#side-nav.motion-safe\\:md\\:transition-\\[width\\]"
+    assert_select "nav#side-nav.motion-safe\\:md\\:transition-\\[width\\,background-color\\,border-color\\]"
     assert_select "body > div.motion-safe\\:md\\:transition-\\[padding\\]"
   end
 
@@ -126,7 +126,7 @@ class SideNavTest < ActionDispatch::IntegrationTest
 
   # A text of the navigation: for screen readers only on a phone, transparent until the bar is unfolded from 768 px
   def fading_text_selector
-    ".max-md\\:sr-only.md\\:opacity-0.md\\:nav-expanded\\:opacity-100"
+    ".max-md\\:sr-only.md\\:opacity-0.md\\:nav-open\\:opacity-100"
   end
 
   # Settings, log out and who is signed in, from 768 px (shared/_account_nav)

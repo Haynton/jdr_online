@@ -1,6 +1,6 @@
 <%# The bar of buttons at the bottom of a step of the creation, always in sight (sticky in the area that scrolls,
-    layouts/character_creation): Back on the left (none on the first step), then the step that comes next and the
-    button of the step on the right. "My tables" in the band of the hero takes the place of Later (decision: the draft
+    layouts/character_creation): on the right, the step that comes next, then Back (none on the first step) beside the
+    button of the step, like the creation of a table (decision of 29 November). "My tables" in the band of the hero takes the place of Later (decision: the draft
     is saved when the page is left). Rendered as a layout around that button:
     render layout: "game_tables/character_steps/actions", locals: { character:, step:, saves: } do ... end.
     saves: on a step with a form, Back is a button of the form (go_to): the step is saved before leaving (decision); on
@@ -11,26 +11,30 @@
 <% previous_step = character.creation_steps.before(step) %>
 <% next_label = creation_next_step_label(character, step) %>
 <%# Room under the end of a long step, before the bar (decision: scrolled to the end, the last line touched it) %>
-<div class="h-10 shrink-0" aria-hidden="true"></div>
-<div class="sticky bottom-0 z-10 -mx-4 mt-auto flex items-center gap-3 border-t border-line bg-page px-4 py-4 sm:-mx-8 sm:px-8">
+<%# From 1024 px, it shares the room left with the spacer above the title (show): a short step sits in the middle %>
+<div class="h-10 shrink-0 lg:flex-1 lg:basis-10" aria-hidden="true"></div>
+<%# No line above it, a little more room under the buttons than above them (decision of 29 November, like the creation
+    of a table) %>
+<div class="sticky bottom-0 z-10 -mx-4 mt-auto flex items-center gap-3 bg-page px-4 pt-4 pb-6 sm:-mx-8 sm:px-8 sm:pb-8 lg:-mr-16 lg:ml-0 lg:pr-16 lg:pl-0">
   <div class="order-last"><%= yield %></div>
   <% if content_for?(:creation_actions_middle) %>
-    <div class="order-2 min-w-0 flex-1 max-lg:hidden"><%= yield :creation_actions_middle %></div>
+    <div class="order-1 min-w-0 flex-1 max-lg:hidden"><%= yield :creation_actions_middle %></div>
   <% end %>
   <% if next_label %>
-    <span class="order-2 ml-auto text-xs text-muted max-sm:hidden <%= "max-2xl:hidden" if content_for?(:creation_actions_middle) %>"><%= next_label %></span>
+    <span class="order-2 text-xs text-muted max-sm:hidden <%= "max-2xl:hidden" if content_for?(:creation_actions_middle) %>"><%= next_label %></span>
   <% end %>
   <% if previous_step %>
     <% if local_assigns[:saves] %>
-      <%= button_tag type: :submit, name: "go_to", value: previous_step.key, class: "order-1 #{button_classes(:secondary)}" do %>
-        <%= render "shared/icons/chevron_left" %><%= t("game_tables.character_steps.show.back") %>
+      <%= button_tag type: :submit, name: "go_to", value: previous_step.key, class: "order-3 #{button_classes(:secondary)}" do %>
+        <%= t("game_tables.character_steps.show.back") %>
       <% end %>
     <% else %>
       <%= link_to game_table_character_step_path(character.game_table, previous_step.key),
-                  class: "order-1 #{button_classes(:secondary)}" do %>
-        <%= render "shared/icons/chevron_left" %><%= t("game_tables.character_steps.show.back") %>
+                  class: "order-3 #{button_classes(:secondary)}" do %>
+        <%= t("game_tables.character_steps.show.back") %>
       <% end %>
     <% end %>
   <% end %>
-  <span class="order-2 flex-1 <%= 'sm:hidden' if next_label %>" aria-hidden="true"></span>
+  <%# Pushes the buttons to the right (the middle does it from 1024 px, when there is one) %>
+  <span class="order-1 flex-1 <%= 'lg:hidden' if content_for?(:creation_actions_middle) %>" aria-hidden="true"></span>
 </div>
