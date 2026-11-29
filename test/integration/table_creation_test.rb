@@ -77,6 +77,8 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     assert_select "button[data-group=origin][data-value=mine]", text: "Mes modèles"
     assert_select "li[data-origin=mine]", text: /Ma fantasy maison/
     assert_select "li[data-origin=base]", count: 2
+    names = css_select("input[name='game_table[sheet_template_id]'] + label span.truncate").map { |name| name.text.strip }
+    assert_equal ["Fantasy héroïque", "Horreur cosmique", "Ma fantasy maison"], names
   end
 
   test "creating a table makes a draft with a copy of its template, and its creator its game master" do
