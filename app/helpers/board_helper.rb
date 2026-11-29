@@ -13,6 +13,8 @@ module BoardHelper
     pointerdown->room-board#notePointerDown click->room-board#clickBoard
     contextmenu->room-board#dropCreatureWithRightClick
   ].join(" ").freeze
+  # A plain click of a player on the map closes the open panels (decision of 29 November)
+  PLAYER_ACTIONS = "pointerdown->room-board#notePointerDown click->room-board#clickBoardAsPlayer".freeze
   HAND_PRESSED_CLASSES = %w[
     aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
   ].join(" ").freeze
@@ -96,7 +98,8 @@ module BoardHelper
   end
 
   def player_board_data(board_map)
-    shared_board_data(board_map, KEPT_FROM_PLAYERS).merge(action: "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS}")
+    shared_board_data(board_map, KEPT_FROM_PLAYERS)
+      .merge(action: "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{PLAYER_ACTIONS}")
   end
 
   def shared_board_data(board_map, kept_keys)

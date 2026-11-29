@@ -103,6 +103,8 @@ export default class extends Controller {
     this.hintNameTarget.textContent = hint.replace("__NAME__", this.creature.name)
     this.hintTarget.hidden = false
     this.element.setAttribute("data-placing", "")
+    // The panel it was taken from, or the quick sheet, closes: the map is free to place it (decision of 29 November)
+    this.dispatch("creature-taken")
   }
 
   dropCreature() {
@@ -139,8 +141,18 @@ export default class extends Controller {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
     if (this.creature) return this.placeCreature(event)
 
+    // A plain click on the map closes the open panels (decision of 29 November); never with a creature in hand, nor
+    // after a drag or while moving the map (returned above). A tool of the map, once there is one, will be skipped too
+    this.dispatch("plain-click")
     const token = this.tokenUnder(event)
     token ? this.openTokenMenu(token) : this.closeTokenMenu()
+  }
+
+  // A player has no menu of tokens nor creature to place: a plain click only closes the open panels
+  clickBoardAsPlayer(event) {
+    if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
+
+    this.dispatch("plain-click")
   }
 
   // With the pointer capture of the board, the events reach the board itself: the token is the one under the pointer
