@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" width="512" height="512">
+  <!-- The mark of Fumble Quest, like shared/_logo, without a background: a diamond with rounded corners, open in its
+       middle, a full diamond inside it. The gold of the theme where the tab is drawn: dark on a light tab bar, light
+       on a dark one (brass of the light and the dark themes) -->
+  <style>
+    .mark { color: #6b4d10; }
+    @media (prefers-color-scheme: dark) { .mark { color: #e2c07c; } }
+  </style>
+  <g class="mark">
+    <rect x="6.5" y="6.5" width="21" height="21" rx="4" transform="rotate(45 17 17)" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <rect x="12" y="12" width="10" height="10" rx="1.6" transform="rotate(45 17 17)" fill="currentColor"/>
+  </g>
+</svg>

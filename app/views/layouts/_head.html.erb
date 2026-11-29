@@ -12,11 +12,13 @@
 <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
 <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-<%# The mark of Fumble Quest (shared/_logo) on its dark square. Its version in its name: the files of public/ are kept
-    a year by the browsers %>
-<link rel="icon" href="/fumble-quest-icon-v1.png" type="image/png">
-<link rel="icon" href="/fumble-quest-icon-v1.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/fumble-quest-icon-v1.png">
+<%# The mark of Fumble Quest (shared/_logo) in the tab, without a background (Anthony's request): the SVG in the gold
+    of the theme of the browser, the PNG (Safari) in a gold that reads on light and dark tab bars. The icon of a home
+    screen (Anthony's request) is the same mark, its corners a little rounded, on white: iOS fills a transparent icon
+    with black. Their version in their name: the files of public/ are kept a year by the browsers %>
+<link rel="icon" href="/fumble-quest-icon-v2.png" type="image/png">
+<link rel="icon" href="/fumble-quest-icon-v2.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/fumble-quest-touch-icon-v1.png">
 
 <%# Inter asked for before the styles that use it: without it, a hard refresh drew the page in the fallback font first,
     then swapped it (the big numbers changed shape). Same address as the @font-face of application.css %>
