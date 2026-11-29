@@ -1,0 +1,18 @@
+<%# The view of the board in the bar of tools of the room (Anthony's request: in the bar, like in the map editor, no
+    more as buttons floating on the board): the zoom. Not the hand (his request: Space, the middle button, two fingers
+    and H move the map; the bar of the map editor keeps it). Held by the controller of the board
+    (board_zoom_controller.js), through room_map_tools_controller.js. Only while a map is on the board, from 768 px (on a phone, two fingers move and zoom the map). After a line, without a written name
+    (like the zoom of the map editor: the bar held no more in a screen 900 px high), named for screen readers %>
+<% scope = "game_rooms.board" %>
+<div class="hidden items-center gap-1 md:group-has-[svg[data-board-zoom-target=map]]/room:flex md:flex-col md:items-stretch">
+  <span class="mx-0.5 h-8 w-px shrink-0 bg-line md:mx-1.5 md:my-1 md:h-px md:w-auto" aria-hidden="true"></span>
+  <div role="group" aria-label="<%= t("game_rooms.toolbar.groups.view") %>" class="flex items-center gap-1 md:flex-col md:items-stretch">
+    <% [["zoomIn", "zoom_in", "plus"], ["zoomOut", "zoom_out", "minus"], ["showWholeMap", "whole_map", "maximize"]].each do |action, key, icon| %>
+      <button type="button" class="<%= GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES %>" aria-label="<%= t("#{scope}.#{key}") %>"
+              data-action="room-map-tools#<%= action %>">
+        <%= render MapTemplatesHelper::ZOOM_ICON_PARTIALS.fetch(icon), css_class: "size-5 shrink-0" %>
+        <span class="<%= GameRoomToolbarHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t("#{scope}.#{key}") %></span>
+      </button>
+    <% end %>
+  </div>
+</div>

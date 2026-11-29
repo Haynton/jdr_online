@@ -153,7 +153,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector "turbo-cable-stream-source[connected]", visible: false
-    assert_selector "[data-board-zoom-target=zoomButtons]"
+    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
   end
 
   def game_master_token(state = "")

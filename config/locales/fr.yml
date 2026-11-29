@@ -1668,11 +1668,13 @@ fr:
         cancel_button: "Abandonner"
         cancel_question: "Abandonner les changements de la carte ? Les joueurs ne les ont pas vus."
         changes_pending: "Changements pas encore montrés aux joueurs"
+        copy_failed: "La créature n'a pas pu être ajoutée à la table. Réessayez."
         event_failed: "Le piège n'a pas pu être changé. Réessayez."
         finish: "Terminer"
         hint: "Les joueurs verront vos changements quand vous terminerez."
         label: "Éditeur de carte"
         no_board: "Placez d'abord une carte dessinée sur le plateau, depuis le panneau Cartes."
+        picture_hint: "Une carte en image ne se construit pas : posez-y les zones bloquantes, les jetons et les pièges."
         save_failed: "La carte n'a pas pu être enregistrée. Réessayez."
         title: "Éditeur de carte"
       maps:
@@ -1738,6 +1740,7 @@ fr:
         library: "Biblio."
         map: "Carte"
         sheet: "Fiche"
+        view: "Vue"
       label: "Outils de la partie"
     top_bar:
       leave: "Quitter la partie"

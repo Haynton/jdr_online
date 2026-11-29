@@ -690,7 +690,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   end
 
   def tool_names
-    css_select("nav[aria-label='Outils de la partie'] a[data-panel-id], nav[aria-label='Outils de la partie'] button")
+    css_select("nav[aria-label='Outils de la partie'] a[data-panel-id], nav[aria-label='Outils de la partie'] button[data-action='room-map-tools#open']")
       .pluck("aria-label")
   end
 end

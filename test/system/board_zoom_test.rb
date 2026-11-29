@@ -48,14 +48,14 @@ class BoardZoomLiveTest < ApplicationSystemTestCase
     after_space = board_view_box
     assert_operator after_space[0], :>, zoomed_in[0]
 
-    click_zoom_button "Déplacer la carte"
-    assert_selector "[data-board-zoom-target=handButton][aria-pressed=true]"
+    find("body").send_keys("h")
+    assert_selector "[data-controller~=board-zoom][data-moving-map]"
     drag_board_by(-100)
     after_hand = board_view_box
     assert_operator after_hand[0], :>, after_space[0]
 
     find("body").send_keys("h")
-    assert_selector "[data-board-zoom-target=handButton][aria-pressed=false]"
+    assert_no_selector "[data-controller~=board-zoom][data-moving-map]"
     drag_board_by(-100)
     assert_equal after_hand, board_view_box
 
@@ -86,7 +86,7 @@ class BoardZoomLiveTest < ApplicationSystemTestCase
 
   def open_room
     visit game_table_path(@game_table)
-    assert_selector "[data-board-zoom-target=zoomButtons]"
+    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
   end
 
   def board_view_box
@@ -94,7 +94,7 @@ class BoardZoomLiveTest < ApplicationSystemTestCase
   end
 
   def click_zoom_button(label)
-    find("[data-board-zoom-target=zoomButtons] button[aria-label='#{label}']").click
+    find("#game-room-toolbar button[aria-label='#{label}']").click
   end
 
   def turn_wheel_over(selector)
