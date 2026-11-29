@@ -63,6 +63,8 @@ const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
 const brushTools = ["floor", "blocker", "eraser", "remover"]
 const takingAwayTools = ["eraser", "remover"]
 // The bounds of a grid, the same as MapTemplate::GRID_SIZES
+// The narrowest screen a blank map takes the shape of: from 768 px, where the panel stands on the right
+const smallestFittingScreen = 768
 const smallestGridSize = 10
 const largestGridSize = 60
 const zoomStep = 1.25
@@ -101,9 +103,10 @@ export default class extends Controller {
 
   // The proportions of the picture of the map, known once it is loaded: it is drawn then. Also when a new picture
   // comes back with the page refreshed by morphing (sent from the tab Image), which does not connect the editor again.
-  // Once it is loaded, a grid that is not laid over it yet is laid over it at once, when the editor opens as when a
-  // picture is sent (decision of 29 November: before, only a new picture did, and an editor opened on a picture whose
-  // grid did not follow it waited for a click on « + » or « − »)
+  // Once it is loaded, a grid that is not laid over it yet is laid over it at once (decision of 29 November: before,
+  // only a new picture did, and an editor opened on a picture whose grid did not follow it waited for a click on « + »
+  // or « − »); on opening, only when nothing would fall out of the new grid, so that opening a map never takes away a
+  // token or a blocked zone
   pictureUrlValueChanged() {
     this.pictureRatio = null
     this.pictureWidthInPixels = null
@@ -119,12 +122,13 @@ export default class extends Controller {
       if (this.layout) this.render()
     })
 
+    const isNewPicture = Boolean(this.layout)
     const picture = new Image()
     picture.addEventListener("load", () => {
       this.pictureRatio = picture.naturalHeight / picture.naturalWidth
       this.pictureWidthInPixels = picture.naturalWidth
       if (!this.layout) return
-      if (this.layGridOverPicture()) return
+      if (this.layGridOverPicture({ evenIfCropped: isNewPicture })) return
 
       this.render()
       this.showPictureSettings()
@@ -132,12 +136,15 @@ export default class extends Controller {
     picture.src = this.pictureUrlValue
   }
 
-  // On a map played on a picture, its grid laid over it when it is not yet (its cells across kept). Whether it was
-  layGridOverPicture() {
+  // On a map played on a picture, its grid laid over it when it is not yet (its cells across kept). A picture just sent
+  // fits it even if something falls out (evenIfCropped: undone like a stroke). Whether it was
+  layGridOverPicture({ evenIfCropped }) {
     if (!this.pictureFollowsGrid()) return false
     const columns = this.grid.columns
     const fitted = isFitted(this.layout.picture, columns) && this.grid.rows === rowsOverPicture(columns, this.pictureRatio)
     if (fitted) return false
+    const size = this.sizeFor(columns)
+    if (!evenIfCropped && this.layout.hasSomethingOutside(size.columns, size.rows)) return false
 
     this.changeGridSize(columns)
     return true
@@ -183,11 +190,13 @@ export default class extends Controller {
   // A map still empty, drawn, takes the shape of the room it is shown in the first time it is drawn (decision of
   // 29 November: the map left empty bands on the sides of the board): its cells across kept, its rows following the
   // proportions of the board. Saved, never a step to undo; once something is drawn, its size changes only with
-  // « Grille ». Whether it was resized
+  // « Grille ». Not on a narrow screen (a phone in portrait would make it a tall strip, kept on a computer too).
+  // Whether it was resized
   fitBlankMapToBoard() {
     if (this.blankMapChecked) return false
     this.blankMapChecked = true
     if (this.layout.isPicture() || !this.layout.isEmpty()) return false
+    if (window.innerWidth < smallestFittingScreen) return false
 
     this.gridRatio = this.boardTarget.clientHeight / this.boardTarget.clientWidth
     const size = this.sizeFor(this.grid.columns)
