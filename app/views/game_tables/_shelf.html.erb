@@ -39,11 +39,10 @@
       </button>
     </div>
   </div>
-  <%# The edges fade over 16 px only (row-edge-fade): a card leaving the row is softened instead of cut, the first one,
-      at rest, stays whole (decisions of 29 November: wider, over 32 then 40 px, the fade read as a heavy shadow on a
-      card sliding under the side navigation, now clear). Room above for a card lifted on hover (less on a phone,
+  <%# No fade on the edges (decision of 29 November: over 40, 32, then 16 px, the fade still read as a heavy shadow on a
+      card sliding under the side navigation, now clear): a card leaving the row is cut clean at its edge. Room above for a card lifted on hover (less on a phone,
       which has no hover). On a short phone screen the cards are drawn at 85 % (zoom), so that the page fits %>
-  <ul class="no-scrollbar row-edge-fade -mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pt-2 pb-3 [--row-edge:1rem] sm:-mx-8 sm:px-8 md:mt-6 md:pt-4 max-md:[@media(max-height:740px)]:[zoom:0.85]"
+  <ul class="no-scrollbar -mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pt-2 pb-3 sm:-mx-8 sm:px-8 md:mt-6 md:pt-4 max-md:[@media(max-height:740px)]:[zoom:0.85]"
       data-card-row-target="row"
       data-action="scroll->card-row#toggleButtons resize@window->card-row#toggleButtons">
     <%# The create card is always there, whatever the filter %>
