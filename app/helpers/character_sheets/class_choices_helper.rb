@@ -4,11 +4,13 @@ module CharacterSheets
   module CharacterSheets::ClassChoicesHelper
     # The tiles of a group, of one width, as many by line as the group allows (container queries: the step, a window)
     # and no more than its options (decision: two prey options beside a reading pushed to the far right left a hole)
+    # Four columns from 1024 px of section (decision of 29 November: from 1280 px, the step of 1216 px at 1440 px
+    # kept three, and the 19 invocations of a warlock of level 5 went past the screen)
     TILES_COLUMNS = {
       1 => "@md:grid-cols-[13.5rem]",
       2 => "@md:grid-cols-[repeat(2,13.5rem)]",
       3 => "@md:grid-cols-[repeat(2,13.5rem)] @2xl:grid-cols-[repeat(3,13.5rem)]",
-      4 => "@md:grid-cols-[repeat(2,13.5rem)] @2xl:grid-cols-[repeat(3,13.5rem)] @7xl:grid-cols-[repeat(4,13.5rem)]"
+      4 => "@md:grid-cols-[repeat(2,13.5rem)] @2xl:grid-cols-[repeat(3,13.5rem)] @5xl:grid-cols-[repeat(4,13.5rem)]"
     }.freeze
     # The option read, under the tiles, of their width (contain: its long text does not widen the group, the tiles
     # give it its width)
@@ -18,7 +20,8 @@ module CharacterSheets
       group/tile flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3
       py-2 text-left transition-colors hover:border-field-line has-checked:border-chosen-line
       has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2
-      has-focus-visible:outline-focus-ring
+      has-focus-visible:outline-focus-ring has-disabled:cursor-not-allowed has-disabled:opacity-45
+      has-disabled:hover:border-line
     ].join(" ").freeze
     # Its diamond, hollow, filled with gold once picked (the legend of the spells: to pick, picked)
     DIAMOND_CLASSES = %w[

@@ -58,12 +58,12 @@ class CharacterSpellsTest < ActionDispatch::IntegrationTest
 
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
     follow_redirect!
-    assert_select "p", text: "Sorts mineurs"
-    assert_select "p", text: "Sorts préparés de niveau 1"
-    assert_select "li", text: /Projectile magique/
+    # The spells are not listed on the summary (decision of 29 November): only the numbers of the spellcasting
+    assert_no_match(/Projectile magique/, css_select("main").text)
     assert_select "h4#spell-slots-title", text: "Emplacements de sorts"
     assert_select "section[aria-labelledby=spell-slots-title] dd", text: "2"
-    assert_select "p", text: "Rendus après un repos long."
+    # Their help in a tooltip, and for screen readers
+    assert_select "section[aria-labelledby=spell-slots-title][title=?]", "Rendus après un repos long."
   end
 
   test "a spell not offered, or more spells than allowed, are refused" do

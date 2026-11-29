@@ -25,13 +25,14 @@
     <%= form.label :name, class: "sr-only" %>
     <%# A text area of one line that grows with the name: a long name goes to the next line instead of being cut. At
         least the width of the placeholder (the pencil stays in place while the name is shorter), at most the width
-        of the cover. Enter sends the form (cover_preview_controller.js#submit): a name has no line breaks %>
+        of the cover less the room of the pencil (2.25rem: its gap and itself; without it, the pencil went past the edge
+        of a phone). Enter sends the form (cover_preview_controller.js#submit): a name has no line breaks %>
     <div class="mt-2 flex max-w-4xl items-start gap-4">
       <%= form.text_area :name, rows: 1, required: true, autofocus: true, autocomplete: "off", maxlength: GameTable::NAME_MAX_LENGTH,
                                 placeholder: t("game_tables.details_form.name_placeholder"),
                                 aria: ({ invalid: true, describedby: "game-table-name-error" } if game_table.errors.include?(:name)),
                                 data: { cover_preview_target: "name", large_text: true, action: "keydown.enter->cover-preview#submit" },
-                                class: typed_on_cover_classes("field-sizing-content min-w-[min(100%,18ch)] max-w-full resize-none overflow-hidden text-3xl leading-tight font-bold tracking-tight md:text-[40px]") %>
+                                class: typed_on_cover_classes("field-sizing-content min-w-[min(100%-2.25rem,18ch)] max-w-[calc(100%-2.25rem)] resize-none overflow-hidden text-3xl leading-tight font-bold tracking-tight md:text-[40px]") %>
       <%= render "shared/icons/pencil", css_class: "mt-2.5 size-5 shrink-0 text-muted md:mt-3.5" %>
     </div>
     <%= form.error :name, id: "game-table-name-error", class: choice_error_classes %>

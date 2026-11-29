@@ -24,7 +24,8 @@ module CreationStepBehaviors
       true
     end
 
-    # Whether its step grows while the player chooses (a feat opens its options, a spell lands in its hand): such a step
+    # Whether its step grows while the player chooses (a feat opens its options, a spell lands in its hand, a tab of the
+    # equipment or of the feats of the levels is opened): such a step
     # is centered when the page opens, then grows downward only, so that nothing moves under the pointer (decision of
     # 29 November)
     def grows_while_choosing?

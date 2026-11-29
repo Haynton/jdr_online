@@ -112,15 +112,20 @@
         </section>
       <% end %>
 
-      <% spell_groups = summary_spell_groups(character) %>
-      <% if spell_groups.any? || other_values.key?(:spells) %>
+      <%# The spells of the character are not listed (decision of 29 November: a caster of a high level went past the
+          screen; they show on their step, the sheet of « Mes personnages » and the game room): only the numbers of
+          the spellcasting, its save DD, its attack and its slots %>
+      <% spell_slots = character_spell_slots(character) %>
+      <% if spell_slots.any? || other_values.key?(:spells) %>
         <section class="flex min-w-0 flex-col gap-4" aria-labelledby="compact-spells">
           <h3 id="compact-spells" class="<%= title_classes %>"><%= compact_spells_step(character)&.label || t("#{scope}.spells") %></h3>
           <% if other_values.key?(:spells) %>
             <%= render "character_sheets/summary/compact_values", values: other_values[:spells] %>
           <% end %>
-          <% character_spell_slots(character).each do |slots| %>
-            <section class="flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-labelledby="spell-slots-title<%= slots.dom_key %>">
+          <% spell_slots.each do |slots| %>
+            <%# Their help in a tooltip (decision of 29 November: on two lines, it pushed a warlock past the screen) %>
+            <section class="flex flex-wrap items-baseline gap-x-3 gap-y-1" aria-labelledby="spell-slots-title<%= slots.dom_key %>"
+                     title="<%= slots.help %>">
               <h4 id="spell-slots-title<%= slots.dom_key %>" class="text-xs font-semibold text-ink"><%= slots.label %></h4>
               <dl class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
                 <% slots.counts.each do |spell_level, count| %>
@@ -131,21 +136,9 @@
                 <% end %>
               </dl>
               <% if slots.help.present? %>
-                <p class="w-full text-xs text-muted"><%= slots.help %></p>
+                <p class="sr-only"><%= slots.help %></p>
               <% end %>
             </section>
-          <% end %>
-          <% spell_groups.each do |title, spells| %>
-            <div class="flex flex-col gap-2">
-              <p class="text-xs font-semibold text-ink"><%= title %></p>
-              <ul class="flex flex-wrap gap-2">
-                <% spells.each do |spell| %>
-                  <li class="inline-flex h-6 items-center gap-1.5 rounded-[8px] border border-line pr-2 pl-1.5 text-[11.5px] text-ink">
-                    <span class="size-[7px] rotate-45 rounded-[1px] border border-brass" aria-hidden="true"></span><%= spell["name"] %>
-                  </li>
-                <% end %>
-              </ul>
-            </div>
           <% end %>
         </section>
       <% end %>

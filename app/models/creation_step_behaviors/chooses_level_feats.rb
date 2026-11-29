@@ -14,6 +14,10 @@ module CreationStepBehaviors
       nil
     end
 
+    def grows_while_choosing?
+      true
+    end
+
     def shown?(game_table, picked_effects, sheet = {})
       level = level_of(game_table, sheet)
       picked_effects.any? do |effects|

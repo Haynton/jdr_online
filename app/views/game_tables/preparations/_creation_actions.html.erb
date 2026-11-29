@@ -8,7 +8,8 @@
                 class: button_classes(:secondary) %>
     <%= button_to t("game_tables.preparations.creation_actions.finish"), game_table_preparation_path(game_table),
                   method: :patch, class: button_classes(:primary) %>
-    <button type="button" disabled class="<%= button_classes(:secondary) %>"
+    <%# Not on a phone: it went to a line of its own, a disabled button taking a share of the screen %>
+    <button type="button" disabled class="<%= button_classes(:secondary) %> max-sm:hidden"
             title="<%= t("game_tables.preparations.creation_actions.join_after_finishing") %>">
       <%= t("game_tables.preparations.creation_actions.join") %>
     </button>
