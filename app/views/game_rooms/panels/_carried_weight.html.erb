@@ -1,0 +1,21 @@
+<%# The weight a player's character carries, when the table counts it (decision of 29 November, CharacterEncumbrance):
+    « Poids porté · 42 sur 105 kg » above its items, in the red of an error beyond what it carries, with a line that says
+    its speed is slowed (its speed box says so too). Redrawn with the inventory each time it changes; nothing until its
+    Strength is placed. The unit is that of the template %>
+<% capacity = character.carrying_capacity %>
+<% if capacity %>
+  <% overloaded = character.encumbered? %>
+  <% unit = character.game_table.encumbrance_rule["unit"] %>
+  <div class="mb-4 border-b border-line pb-4">
+    <div class="flex items-baseline justify-between gap-3">
+      <p class="text-xs font-semibold tracking-wider text-muted uppercase"><%= t(".carried") %></p>
+      <p class="<%= overloaded ? "text-error-ink" : "text-ink" %> text-sm font-semibold tabular-nums">
+        <%= t(".carried_value", carried: carried_weight_text(character.carried_weight),
+                                capacity: carried_weight_text(capacity), unit: unit) %>
+      </p>
+    </div>
+    <% if overloaded %>
+      <p class="mt-1 text-sm text-error-ink"><%= t(".overloaded") %></p>
+    <% end %>
+  </div>
+<% end %>

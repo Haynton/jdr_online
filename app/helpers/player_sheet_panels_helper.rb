@@ -36,14 +36,22 @@ module PlayerSheetPanelsHelper
   GROUPS_LEFT_OUT_OF_DETAILS = %i[tiles rows texts].freeze
 
   # Each with its short label (the abbreviation of the template, else its label), its label and its value; none for a
-  # value the character has not (the spell save DC of a class without spells)
+  # value the character has not (the spell save DC of a class without spells). Its id lets the server send it again
+  # (the speed, when the weight carried changes: game_tables/character_vitals/_streams); slowed: the character carries
+  # too much (CharacterEncumbrance), its box says so
   def own_quick_stats(character, computed, keys: QUICK_STAT_FIELD_KEYS)
     character.sheet_fields.select { |field| keys.include?(field["key"]) }.filter_map do |field|
       value = own_stat_value(character, field, computed)
       next if value.blank? || value == "—"
 
-      { short_label: field["abbreviation"] || field["label"], label: field["label"], value: value }
+      { short_label: field["abbreviation"] || field["label"], label: field["label"], value: value,
+        id: "character-#{character.id}-stat-#{field['key']}", slowed: character.encumbered_value_of(field).present? }
     end
+  end
+
+  # A weight carried in the numbers of the page: « 42,5 », « 105 » (game_rooms/panels/_carried_weight)
+  def carried_weight_text(weight)
+    number_with_precision(weight, precision: 1, strip_insignificant_zeros: true)
   end
 
   # The bonus fields of a sheet (saving throws, skills), by the section of the template: the panel « Compétences »
@@ -116,7 +124,7 @@ module PlayerSheetPanelsHelper
   def own_stat_value(character, field, computed)
     return format_computed_value(computed[:values][field["key"]]) unless FieldTypes.of(field).stored?
 
-    value = character.sheet.to_h[field["key"]]
+    value = character.encumbered_value_of(field) || character.sheet.to_h[field["key"]]
     FieldTypes.of(field).summary_text(value, field) unless value.nil?
   end
 

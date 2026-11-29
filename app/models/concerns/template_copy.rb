@@ -137,6 +137,14 @@ module TemplateCopy
     declared || template_snapshot.to_h.dig("character_fields", "multiclassing")
   end
 
+  # How much a character carries and what is too much (character_fields.encumbrance: its Strength, its size, the weight
+  # of the items, the speed when it carries too much; the label and help of the setting of the table), read in the
+  # template as it is now like the conditions; nil without it
+  def encumbrance_rule
+    declared = sheet_template&.character_fields.to_h["encumbrance"]
+    declared || template_snapshot.to_h.dig("character_fields", "encumbrance")
+  end
+
   # The length of a cell of the maps and its unit (character_fields.grid: { "cell_length" => 1.5, "unit" => "m" }),
   # read in the template as it is now like the conditions; {} when it says nothing
   def grid

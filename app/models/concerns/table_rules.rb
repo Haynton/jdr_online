@@ -65,6 +65,12 @@ module TableRules
     multiclassing_rule.present? && asks_starting_level?
   end
 
+  # The template says how much a character carries (TemplateCopy#encumbrance_rule): the game master turns the weight
+  # on or off (encumbrance, step Settings)
+  def asks_encumbrance?
+    encumbrance_rule.present?
+  end
+
   def ability_methods
     return [] if ability_fields.empty?
 

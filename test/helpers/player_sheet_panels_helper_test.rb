@@ -5,7 +5,12 @@ require "test_helper"
 class PlayerSheetPanelsHelperTest < ActionView::TestCase
   include CharacterSheets::ValuesHelper
 
-  SheetOwner = Struct.new(:sheet_fields, :sheet)
+  # A character that carries nothing too heavy (CharacterEncumbrance#encumbered_value_of: nil)
+  SheetOwner = Struct.new(:sheet_fields, :sheet) do
+    def id = 7
+
+    def encumbered_value_of(_field) = nil
+  end
 
   ABILITIES = [{ "key" => "strength", "label" => "Force", "type" => "ability" },
                { "key" => "dexterity", "label" => "Dextérité", "type" => "ability" }].freeze

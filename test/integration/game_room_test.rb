@@ -247,6 +247,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_redirected_to game_table_path(@game_table)
     assert_equal 12, @character.reload.sheet["silver"]
     assert_equal({ "count" => 12, "coin" => "pa", "character" => "Aria" }, ChatMessage.last.event_params)
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, @character.participation])
+    assert_equal(["refresh"], broadcasts.map { |element| element["action"] })
 
     sign_in @player
     post game_table_money_gift_path(@game_table), params: { character_id: @character.id, coin: "silver", amount: 12 }

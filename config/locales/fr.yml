@@ -366,6 +366,7 @@ fr:
           invalid_attunement: "le nombre d'objets liés à la fois (attunement) doit être un nombre entier d'au moins 1"
           invalid_curse_field: "la valeur qui garde la malédiction d'un objet (curse_from) doit être un champ texte des objets : %{key}"
           invalid_multiclassing: "Le multiclassage : il faut la liste des classes (class_from), un libellé et une aide courte"
+          invalid_encumbrance: "L'encombrement : il faut un libellé, une aide courte, la Force (strength_from), le poids porté par point (per_strength) et son unité, le poids des objets (weight_from), la vitesse (speed_from) et la vitesse ralentie (slowed_speed)"
           invalid_sentient_items: "Les objets conscients : il faut un libellé, une aide courte s'il y en a, les catégories jamais conscientes, des caractéristiques et des traits"
           invalid_sentient_abilities: "Les caractéristiques d'un objet conscient : il faut leurs clés et leurs dés (nombre, faces, meilleurs gardés)"
           unknown_sentient_ability: "Les caractéristiques d'un objet conscient citent un champ qui n'est pas une caractéristique de la fiche : %{key}"
@@ -1404,6 +1405,8 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    stat_box:
+      slowed: "ralentie par le poids porté"
     level_grant:
       call: "Le MJ vous donne le niveau %{level}."
       confirm: "Donner le niveau %{level} à %{name} ? Le joueur fera ensuite les choix de ce niveau."
@@ -1603,6 +1606,10 @@ fr:
         coin: "Pièce"
         remove: "Retirer"
         title: "Argent"
+      carried_weight:
+        carried: "Poids porté"
+        carried_value: "%{carried} sur %{capacity} %{unit}"
+        overloaded: "Trop chargé : la vitesse est ralentie."
       inventory:
         attuned_count: "Objets liés : %{count} sur %{limit}"
         amount: "Somme à retirer de %{label}"
@@ -2342,9 +2349,6 @@ fr:
         subtitle: "Les réglages de la partie, d'après le modèle de fiche choisi."
         title: "Réglages"
       rules:
-        encumbrance:
-          hint: "Le poids des objets portés ralentit les personnages."
-          label: "Encombrement"
         progression:
           hint: "Comment les personnages montent de niveau : en gagnant de l'expérience, ou aux étapes de l'histoire que vous choisissez."
           label: "Progression"

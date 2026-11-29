@@ -3,7 +3,9 @@
 # by the server: the game master of the table (TableOfGameMaster), an item of its catalog, a character of one of its
 # players; anything else is a 404. A weapon, an armour, a shield or ammunition may get a magic (Catalogs::Enchantments:
 # +1, Flame Tongue...), only one that goes on it. The gift is written in the feed of the table (ChatMessage), for
-# everyone; back to the room, the panel still open, it is also said in a bubble
+# everyone; back to the room, the panel still open, it is also said in a bubble. The room of the player is refreshed
+# by their own stream (decision of 29 November): their inventory, the weight they carry and their speed show the gift
+# at once, in their language
 module GameTables
   class ItemGiftsController < ApplicationController
     include TableOfGameMaster
@@ -17,6 +19,7 @@ module GameTables
       given = InventoryItem.from_entry(item, quantity: quantity, enchantment: enchantment_for(item))
       character.inventory_items << given
       ChatMessage.record_event(@game_table, :item_given, item: given.name, character: character.name, count: quantity)
+      Turbo::StreamsChannel.broadcast_refresh_to(@game_table, character.participation)
       redirect_to game_table_path(@game_table),
                   notice: t(".given", count: quantity, item: given.name, character: character.name)
     end

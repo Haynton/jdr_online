@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The game master gives an item of the catalog of the table to a player, from the game room: a copy goes into the
 # inventory of their character
 class ItemGiftsTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
@@ -24,6 +27,9 @@ class ItemGiftsTest < ActionDispatch::IntegrationTest
     item = @character.inventory_items.last
     assert_equal ["dagger", "Dague", 3], [item.key, item.name, item.quantity]
     assert_equal "3 × « Dague » donnés à Aria.", flash[:notice]
+    # The room of the player is refreshed: their inventory, weight and speed show the gift at once
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, @character.participation])
+    assert_equal(["refresh"], broadcasts.map { |element| element["action"] })
   end
 
   test "the panel of the items has a window to give one, for the game master only" do
