@@ -101,10 +101,6 @@ class GameTable < ApplicationRecord
   end
 
   # Players join through the invitation link once the creation is over
-  def joinable?
-    !draft?
-  end
-
   def self.cover_image_path(cover_image)
     "covers/#{cover_image}.webp"
   end
@@ -135,8 +131,11 @@ class GameTable < ApplicationRecord
   end
 
   # The last step: the table is ready, players may join it
+  # The players waiting for the table (the waiting page listens to it, GameTableChannel) are sent on to their
+  # character at once: the page refreshes and its controller sends them there
   def finish_creation!
     update!(status: READY_STATUS, creation_step: CREATION_STEPS.size)
+    Turbo::StreamsChannel.broadcast_refresh_to(self)
   end
 
   # Read in Ruby: "My tables" loads the participations of every table at once, without a query per card.

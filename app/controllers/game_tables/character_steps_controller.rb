@@ -10,7 +10,10 @@ module GameTables
     # The lists of keys a step may send: the spells, the spellbook, the weapon masteries
     STEP_LISTS = [{ spell_keys: [] }, { spellbook_keys: [] }, { weapon_mastery_keys: [] }].freeze
 
+    include WaitsForTable
+
     before_action :set_participation
+    before_action -> { redirect_if_waiting_for_table(@participation) }
     before_action :redirect_if_character_complete
     before_action :set_character
     before_action :set_step

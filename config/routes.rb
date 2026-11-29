@@ -63,6 +63,9 @@ Rails.application.routes.draw do
       resources :player_suggestions, only: :index
       # The invited player answers from "My tables": accept (update) or decline (destroy)
       resource :invitation_answer, only: %i[update destroy]
+      # A player who joined the table while its game master prepares it waits here (sent on to their character once
+      # the table is ready)
+      resource :waiting_room, only: :show
       # The character of the player, made before joining the game: new leads to the step to fill in, then each step
       # of the creation shows and saves the draft (/game_tables/:id/character/steps/:step, CharacterCreationSteps)
       resource :character, only: :new

@@ -619,11 +619,12 @@ en:
   invitations:
     invalid:
       back: "Back to the home page"
-      text: "The game master may have created a new link, or the table is not ready yet. Ask them for a new link."
+      text: "The game master may have created a new link. Ask them for the new one."
       title: "This invitation link no longer works"
     join:
       joined: "You joined “%{name}”. Now create your character."
     show:
+      being_prepared: "The game master is still preparing the table. Join it now: you will create your character as soon as it is ready."
       join: "Join the table"
     visitor:
       create_account: "Create an account"
@@ -1786,6 +1787,10 @@ en:
       unfold: "Unfold the cameras"
       you: "You"
   game_tables:
+    waiting_rooms:
+      show:
+        opens_by_itself: "This page will open the creation of your character by itself once the table is ready."
+        waiting: "%{username} is still preparing the table."
     item_sentiences:
       edit:
         subtitle: "%{item}, carried by %{character}"
@@ -2474,7 +2479,7 @@ en:
         copy_failed: "Copying failed: the link is selected, copy it with Ctrl+C (⌘+C on a Mac)."
         email_body: "Hi,\n\nJoin my table “%{name}” on Fumble Quest: %{link}\n\nSee you soon!"
         email_subject: "Invitation to my table “%{name}”"
-        hint: "Send this link to your players: they can follow it as soon as the creation of the table is over."
+        hint: "Send this link to your players: they join the table now and create their character once it is ready."
         hint_ready: "Send this link to a player: they join the table and make their character."
         invite: "Invite"
         regenerate: "Generate a link"
@@ -2602,5 +2607,6 @@ en:
       join_game: "Join the game"
       resume_character: "Resume my character"
       resume_creation: "Resume the creation"
+      waiting_for_table: "Waiting for the game master"
     creation_page:
       back: "My tables"
