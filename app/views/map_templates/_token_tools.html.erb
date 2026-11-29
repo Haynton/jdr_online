@@ -9,9 +9,8 @@
     the enemies of the table (map_editor_controller.js, from the template). prefix keeps the ids apart. Full keys %>
 <% scope = "map_templates.token_tools" %>
 <% game_table = map_template.game_table %>
-<% npcs, enemies = game_table.npcs.partition { |character| !character.monster? } %>
-<% player_characters = game_table.characters.pc.complete.includes(participation: :user).order(:name) %>
-<% creatures = Catalogs::TableCatalog.new(game_table).entries("monster").to_a %>
+<% groups = map_token_groups(game_table) %>
+<% player_characters, npcs, enemies, creatures = groups.players, groups.npcs, groups.enemies, groups.creatures %>
 <div data-controller="catalog-search">
   <div hidden class="sticky top-0 z-10 bg-surface px-3 pt-3 pb-2" data-catalog-search-target="tools">
     <label for="<%= prefix %>-token-search" class="sr-only"><%= t("#{scope}.search") %></label>
