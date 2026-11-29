@@ -41,8 +41,11 @@ module SettingsHelper
 
   # One setting: label and description on the left, the control (block) on the right.
   # label_id lets the control name itself with aria-labelledby
-  def setting_row(label:, label_id:, description: nil, &)
-    render "settings/row", label: label, label_id: label_id, description: description, control: capture(&)
+  # data and hidden: a row run by a Stimulus controller, rendered hidden and shown by it (the unfolding of the
+  # navigation on hover)
+  def setting_row(label:, label_id:, description: nil, data: nil, hidden: false, &)
+    render "settings/row", label: label, label_id: label_id, description: description, data: data, hidden: hidden,
+                           control: capture(&)
   end
 
   # In the settings window, settings_dialog_link_to (SettingsDialogHelper) draws it instead

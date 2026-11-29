@@ -715,6 +715,9 @@ en:
         theme_description: "Light, dark, or like your device."
         theme_group: "Theme"
         title: "Display"
+        navigation_group: "Menu"
+        navigation_hover: "Unfold the menu on hover"
+        navigation_hover_description: "The menu opens when the mouse passes over it, over the page, with no button to unfold it. Kept in this browser."
     emails:
       update:
         updated: "Email address changed."

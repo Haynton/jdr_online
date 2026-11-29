@@ -5,6 +5,18 @@
     <% end %>
   <% end %>
 
+  <%# The side navigation unfolded on hover instead of its button (side_nav_hover_controller.js, kept in this browser;
+      off by default). Rendered hidden and shown by the controller: without JavaScript there is no hover %>
+  <%= settings_group(title: t(".navigation_group")) do %>
+    <%= setting_row(label: t(".navigation_hover"), label_id: "side-nav-hover-setting",
+                    description: t(".navigation_hover_description"), hidden: true,
+                    data: { controller: "side-nav-hover", action: "switch:change->side-nav-hover#change" }) do %>
+      <span class="contents" data-side-nav-hover-target="switch">
+        <%= render "shared/switch", labelled_by: "side-nav-hover-setting", checked: false %>
+      </span>
+    <% end %>
+  <% end %>
+
   <%= settings_group(title: t(".language_group")) do %>
     <%= setting_row(label: t(".language"), label_id: "language-setting", description: t(".language_description")) do %>
       <%# In the settings window, the window stays and shows itself in the new language; the page behind it

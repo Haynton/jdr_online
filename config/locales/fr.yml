@@ -686,6 +686,9 @@ fr:
         theme_description: "Clair, sombre, ou comme votre appareil."
         theme_group: "Thème"
         title: "Affichage"
+        navigation_group: "Menu"
+        navigation_hover: "Déplier le menu au survol"
+        navigation_hover_description: "Le menu s'ouvre quand la souris passe dessus, par-dessus la page, sans bouton pour le déplier. Gardé dans ce navigateur."
     emails:
       update:
         updated: "Adresse e-mail modifiée."

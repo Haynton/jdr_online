@@ -30,7 +30,8 @@ class SettingsTest < ActionDispatch::IntegrationTest
     sign_in create_user(locale: "fr")
     get settings_display_path
 
-    assert_select "section h3 + div > div.border-b.border-line", count: 2
+    # The theme, the menu unfolded on hover, the language
+    assert_select "section h3 + div > div.border-b.border-line", count: 3
   end
 
   test "the display section shows the panel, its section menu and its title" do
