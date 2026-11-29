@@ -2431,6 +2431,14 @@ fr:
     statuses:
       draft: "En préparation"
       in_progress: "En cours"
+    player_suggestions:
+      list:
+        friends: "Vos amis"
+        invite: "Inviter"
+        invite_player: "Inviter %{username}"
+        no_match: "Aucun joueur n'a un pseudo qui commence ainsi."
+        others: "Autres joueurs"
+        type_a_username: "Tapez le début d'un pseudo pour chercher un joueur."
     summaries:
       invitation:
         copied: "Lien copié."
@@ -2441,12 +2449,17 @@ fr:
         hint: "Envoyez ce lien à vos joueurs : ils pourront le suivre dès que la création de la table sera terminée."
         hint_ready: "Envoyez ce lien à un joueur : il rejoint la table et crée son personnage."
         invite: "Inviter"
-        link: "Lien d'invitation"
         regenerate: "Générer un lien"
         regenerate_confirm_button: "Remplacer le lien"
         regenerate_confirmation: "Générer un nouveau lien ? L'ancien ne fonctionnera plus."
         send_by_email: "Envoyer par e-mail"
         title: "Inviter vos joueurs"
+        by_link: "Par un lien"
+        by_username: "Par leur pseudo"
+        by_username_hint: "Vos amis d'abord. Ils reçoivent l'invitation dans leur cloche."
+        by_username_placeholder: "Chercher un ami ou un pseudo"
+        share: "Partager"
+        suggestions: "Joueurs proposés"
       participants:
         badges:
           game_master: "MJ"

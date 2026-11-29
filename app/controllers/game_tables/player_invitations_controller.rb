@@ -6,7 +6,7 @@ module GameTables
     include InvitationReturnPath
 
     def create
-      @player_invitation = PlayerInvitation.new(game_table: @game_table, username: invitation_params[:username])
+      @player_invitation = PlayerInvitation.new(game_table: @game_table, username: typed_username)
       return render_with_error unless @player_invitation.save
 
       # For screen readers only: on screen, the player shows in the list, marked as pending
@@ -24,8 +24,11 @@ module GameTables
 
     private
 
-    def invitation_params
-      params.expect(player_invitation: [:username])
+    # The field typed in is named recipient (Safari offered its saved logins in a field named username); the buttons
+    # of the list of players send username
+    def typed_username
+      invitation = params.expect(player_invitation: %i[username recipient])
+      invitation[:recipient].presence || invitation[:username]
     end
 
     # The page it was sent from again, its field showing why the invitation was refused

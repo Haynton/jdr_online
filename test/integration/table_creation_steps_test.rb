@@ -2,6 +2,8 @@ require "test_helper"
 
 # The last step of the creation of a table (summary, with the invitation link) and taking a draft up again
 class TableCreationStepsTest < ActionDispatch::IntegrationTest
+  JSON_HEADERS = { "Accept" => "application/json" }.freeze
+
   setup do
     @user = User.create!(email: "player@example.com", username: "player", password: TEST_PASSWORD, locale: "fr")
     @fantasy = SheetTemplate.create!(name: "Fantasy héroïque", locale: "fr")
@@ -68,20 +70,27 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the invitation card holds the link, to copy or to send by email" do
+  test "the link is shared by one button: copied or sent by email, both in reach without JavaScript" do
     get game_table_summary_path(@game_table)
 
     link = invitation_url(@game_table.invite_token)
     assert_select "input#invitation-link[readonly][value=?]", link
-    assert_select "[data-controller=clipboard] button[hidden][data-action='clipboard#copy']", text: /Copier le lien/
-    assert_select "a[href^='mailto:?'][href*='#{ERB::Util.url_encode(link)}']", text: "Envoyer par e-mail"
+    assert_select "[data-controller='clipboard share-menu'][data-share-menu-url-value=?]", link do
+      assert_select "button[aria-controls=invitation-share-menu][aria-expanded=false]", text: /Partager/
+      assert_select "ul#invitation-share-menu" do
+        assert_select "button[hidden][data-action~='clipboard#copy']", text: /Copier le lien/
+        assert_select "a[href^='mailto:?'][href*='#{ERB::Util.url_encode(link)}']", text: /Envoyer par e-mail/
+      end
+    end
+    # Only in the settings: it is only of use once a link has leaked
+    assert_select "form[action=?]", game_table_invite_token_path(@game_table), count: 0
   end
 
   test "the game master invites a player by their username, who stays pending until they accept" do
     User.create!(email: "luara@example.com", username: "Luara", password: TEST_PASSWORD)
 
     assert_difference("Participation.pending.count", 1) do
-      post game_table_player_invitations_path(@game_table), params: { player_invitation: { username: "luara" } }
+      post game_table_player_invitations_path(@game_table), params: { player_invitation: { recipient: "luara" } }
     end
 
     assert_redirected_to game_table_summary_path(@game_table)
@@ -96,7 +105,7 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     invited_player = User.create!(email: "lucie@example.com", username: "Lucie", password: TEST_PASSWORD)
     @game_table.participations.create!(user: invited_player, role: :player, status: :pending)
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "LU" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "LU" }, headers: JSON_HEADERS
 
     assert_equal %w[Luara Lumen], response.parsed_body
   end
@@ -104,7 +113,7 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
   test "below two letters, no username is suggested" do
     User.create!(email: "luara@example.com", username: "Luara", password: TEST_PASSWORD)
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "l" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "l" }, headers: JSON_HEADERS
 
     assert_equal [], response.parsed_body
   end
@@ -114,10 +123,10 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     friend = User.create!(email: "lumen@example.com", username: "Lumen", password: TEST_PASSWORD)
     Friendship.create!(requester: friend, addressee: @user, status: :accepted)
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "lu" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "lu" }, headers: JSON_HEADERS
     assert_equal %w[Lumen Luara], response.parsed_body
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "" }, headers: JSON_HEADERS
     assert_equal %w[Lumen], response.parsed_body
   end
 
@@ -126,7 +135,7 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     Friendship.create!(requester: @user, addressee: friend, status: :accepted)
     @game_table.participations.create!(user: friend, role: :player, status: :pending)
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "" }, headers: JSON_HEADERS
 
     assert_equal [], response.parsed_body
   end
@@ -134,21 +143,37 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
   test "a % typed is a plain character, not a wildcard that would list every player" do
     User.create!(email: "luara@example.com", username: "Luara", password: TEST_PASSWORD)
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "%%" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "%%" }, headers: JSON_HEADERS
 
     assert_equal [], response.parsed_body
   end
 
-  test "the username field is tied to the list of suggestions" do
+  test "the username field opens the list of the players to invite, each with its button" do
     get game_table_summary_path(@game_table)
 
-    assert_select "form[data-controller=username-suggestions][data-username-suggestions-url-value=?]" \
-                  "[data-username-suggestions-minimum-length-value='0']",
+    assert_select "form[data-controller=player-picker][data-player-picker-url-value=?]",
                   game_table_player_suggestions_path(@game_table) do
-      assert_select "input#player_invitation_username[list=player-suggestions][autocomplete=off]"
-      assert_select "input[data-action~='focus->username-suggestions#suggest']"
-      assert_select "datalist#player-suggestions[data-username-suggestions-target=list]"
+      # Not named username: Safari offered its saved logins in such a field
+      assert_select "input[name*=username]", count: 0
+      assert_select "input#invitation-recipient[type=search][name='player_invitation[recipient]'][autocomplete=off]" \
+                    "[aria-controls=player-suggestions]" \
+                    "[data-action~='focus->player-picker#suggest']"
+      assert_select "div#player-suggestions[hidden][data-player-picker-target=list]"
+      assert_select "button[type=submit]", text: /Inviter/
     end
+  end
+
+  test "the list shows the friends first, with their button Invite, then the other players" do
+    User.create!(email: "luara@example.com", username: "Luara", password: TEST_PASSWORD)
+    friend = User.create!(email: "lumen@example.com", username: "Lumen", password: TEST_PASSWORD)
+    Friendship.create!(requester: friend, addressee: @user, status: :accepted)
+
+    get game_table_player_suggestions_path(@game_table), params: { query: "lu" }
+
+    assert_equal ["Vos amis", "Autres joueurs"], css_select("p").map { |title| title.text.strip }
+    assert_select "form[action=?] button[aria-label=?]", game_table_player_invitations_path(@game_table),
+                  "Inviter Lumen", text: /Inviter/
+    assert_select "input[name='player_invitation[username]'][value=Luara]"
   end
 
   test "a player of the table cannot read the suggestions" do
@@ -156,18 +181,18 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     @game_table.participations.create!(user: player, role: :player)
     sign_in player
 
-    get game_table_player_suggestions_path(@game_table), params: { query: "pl" }
+    get game_table_player_suggestions_path(@game_table), params: { query: "pl" }, headers: JSON_HEADERS
 
     assert_response :not_found
   end
 
   test "an unknown username is refused under the field, on the summary" do
     assert_no_difference("Participation.count") do
-      post game_table_player_invitations_path(@game_table), params: { player_invitation: { username: "personne" } }
+      post game_table_player_invitations_path(@game_table), params: { player_invitation: { recipient: "personne" } }
     end
 
     assert_response :unprocessable_content
-    assert_select "input#player_invitation_username[aria-invalid=true]"
+    assert_select "input#invitation-recipient[aria-invalid=true]"
     assert_select "p", text: /aucun joueur n'a ce pseudo/
   end
 
@@ -200,9 +225,9 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Les Marches du Nord/, count: 0
   end
 
-  test "a new link replaces the old one, asked first" do
+  test "a new link replaces the old one, from the settings of the table, asked first" do
     old_token = @game_table.invite_token
-    get game_table_summary_path(@game_table)
+    get game_table_table_setting_path(@game_table, "players")
     assert_select "form[action=?][data-turbo-confirm]", game_table_invite_token_path(@game_table)
 
     patch game_table_invite_token_path(@game_table)

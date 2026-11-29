@@ -4,7 +4,7 @@
     stack of its own landed over the other), staying until they are closed (duration 0) %>
 <% errors = local_assigns[:errors].to_a %>
 <% if visible_messages? || errors.any? %>
-  <div class="<%= toast_stack_classes %>">
+  <div class="<%= toast_stack_classes %>" data-floating-messages>
     <% visible_flash_messages.each do |variant, message| %>
       <%= render "shared/toast", variant: variant, message: message %>
     <% end %>

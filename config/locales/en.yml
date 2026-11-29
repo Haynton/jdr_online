@@ -2460,6 +2460,14 @@ en:
     statuses:
       draft: "In preparation"
       in_progress: "In progress"
+    player_suggestions:
+      list:
+        friends: "Your friends"
+        invite: "Invite"
+        invite_player: "Invite %{username}"
+        no_match: "No player has a username that begins like this."
+        others: "Other players"
+        type_a_username: "Type the beginning of a username to search a player."
     summaries:
       invitation:
         copied: "Link copied."
@@ -2470,12 +2478,17 @@ en:
         hint: "Send this link to your players: they can follow it as soon as the creation of the table is over."
         hint_ready: "Send this link to a player: they join the table and make their character."
         invite: "Invite"
-        link: "Invitation link"
         regenerate: "Generate a link"
         regenerate_confirm_button: "Replace the link"
         regenerate_confirmation: "Generate a new link? The old one will stop working."
         send_by_email: "Send by email"
         title: "Invite your players"
+        by_link: "By a link"
+        by_username: "By their username"
+        by_username_hint: "Your friends first. They get the invitation in their bell."
+        by_username_placeholder: "Search a friend or a username"
+        share: "Share"
+        suggestions: "Suggested players"
       participants:
         badges:
           game_master: "GM"

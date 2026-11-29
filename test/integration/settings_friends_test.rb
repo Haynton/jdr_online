@@ -15,14 +15,14 @@ class SettingsFriendsTest < ActionDispatch::IntegrationTest
     assert_select "nav a[href=?][aria-current=page]", settings_friends_path, text: "Amis"
     assert_select "form[action=?][data-username-suggestions-url-value=?]", settings_friendships_path,
                   settings_friend_suggestions_path do
-      assert_select "input#friend_request_username[list=friend-suggestions]"
+      assert_select "input#friend-request-recipient[type=search][name='friend_request[recipient]'][list=friend-suggestions]"
     end
     assert_select "h3", text: "Demandes reçues", count: 0
     assert_select "p", text: /Pas encore d'amis/
   end
 
   test "a request sent shows as pending, and can be cancelled" do
-    post settings_friendships_path, params: { friend_request: { username: "luara" } }
+    post settings_friendships_path, params: { friend_request: { recipient: "luara" } }
 
     assert_redirected_to settings_friends_path
     follow_redirect!
@@ -34,10 +34,10 @@ class SettingsFriendsTest < ActionDispatch::IntegrationTest
   end
 
   test "an unknown username is refused under the field" do
-    post settings_friendships_path, params: { friend_request: { username: "personne" } }
+    post settings_friendships_path, params: { friend_request: { recipient: "personne" } }
 
     assert_response :unprocessable_content
-    assert_select "#friend_request_username[aria-invalid=true]"
+    assert_select "#friend-request-recipient[aria-invalid=true]"
     assert_select "p", text: /aucun joueur n'a ce pseudo/
   end
 

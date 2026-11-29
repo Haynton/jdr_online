@@ -8,10 +8,12 @@ module UsernameSuggestionsHelper
       username_suggestions_minimum_length_value: minimum_length }
   end
 
-  # autocomplete off: the browser's own memory of typed values would mix with the suggestions of the app
-  def username_suggestions_input_options(list_id)
-    { autocomplete: "off", list: list_id,
-      data: { username_suggestions_target: "input",
+  # autocomplete off: the browser's own memory of typed values would mix with the suggestions of the app. Safari
+  # offered the logins saved on the device in a field named username: field_name and field_id without « user » (read by
+  # the controller that receives the form), and the marks the password managers read to leave a field alone
+  def username_suggestions_input_options(list_id, field_name:, field_id:)
+    { type: "search", autocomplete: "off", list: list_id, name: field_name, id: field_id,
+      data: { username_suggestions_target: "input", **ignored_by_password_managers,
               action: "focus->username-suggestions#suggest input->username-suggestions#suggest" } }
   end
 end

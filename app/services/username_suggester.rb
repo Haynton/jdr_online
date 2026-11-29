@@ -6,6 +6,7 @@ class UsernameSuggester
   # Below two letters, almost every user would match
   MINIMUM_TYPED_LENGTH = 2
   SUGGESTIONS_LIMIT = 8
+  Suggestion = Data.define(:user, :friend)
 
   def initialize(typed_text:, excluded_users:, friends_first_of: nil)
     @typed_text = typed_text.to_s.strip
@@ -17,12 +18,27 @@ class UsernameSuggester
     (friend_usernames + other_usernames).uniq.first(SUGGESTIONS_LIMIT)
   end
 
+  # The same users, in the same order, with their avatar, and whether each is a friend (the list of the invitation of
+  # a player shows them with their picture and « Votre ami »)
+  def suggestions
+    usernames = call
+    users = User.where(username: usernames).with_attached_avatar.index_by(&:username)
+    friend_ids = friend_ids_among(users.values)
+    usernames.map { |username| Suggestion.new(user: users[username], friend: friend_ids.include?(users[username].id)) }
+  end
+
   private
 
   def friend_usernames
     return [] unless @friends_first_of
 
     usernames_among(@friends_first_of.friends)
+  end
+
+  def friend_ids_among(users)
+    return [] unless @friends_first_of
+
+    @friends_first_of.friends.where(id: users).ids
   end
 
   def other_usernames

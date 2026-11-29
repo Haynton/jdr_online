@@ -1,0 +1,31 @@
+<%# The list under the field of the username (game_tables/summaries/_invitation, player_picker_controller.js): the
+    friends of the game master first, under « Vos amis », then the other players whose username begins with what is
+    typed. Each one with their avatar and a button of 40 px that invites them at once (decision of 29 November: the
+    <datalist> of the browser only showed text). Its texts use full keys: the partial answers a request of its own %>
+<% friends, others = suggestions.partition(&:friend) %>
+<% if suggestions.empty? %>
+  <p class="px-3 py-3 text-sm text-muted">
+    <%= params[:query].to_s.strip.empty? ? t("game_tables.player_suggestions.list.type_a_username") : t("game_tables.player_suggestions.list.no_match") %>
+  </p>
+<% end %>
+<% [[friends, "friends"], [others, "others"]].each do |group, name| %>
+  <% next if group.empty? %>
+  <p class="px-3 pt-2.5 pb-1 text-xs font-semibold tracking-wider text-brass uppercase">
+    <%= t("game_tables.player_suggestions.list.#{name}") %>
+  </p>
+  <ul>
+    <% group.each do |suggestion| %>
+      <li class="flex items-center gap-3 px-3 py-2">
+        <%= render "shared/avatar", user: suggestion.user %>
+        <span class="min-w-0 flex-1 truncate text-sm font-medium text-ink"><%= suggestion.user.username %></span>
+        <%= button_to game_table_player_invitations_path(game_table), method: :post,
+                      params: { player_invitation: { username: suggestion.user.username } }.merge(invitation_back_to_params(back_to)),
+                      class: "shrink-0 #{button_classes(:attention, size: :compact)}",
+                      aria: { label: t("game_tables.player_suggestions.list.invite_player", username: suggestion.user.username) } do %>
+          <%= render "shared/icons/user_plus" %>
+          <%= t("game_tables.player_suggestions.list.invite") %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

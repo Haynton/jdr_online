@@ -6,8 +6,11 @@
                                                  data: username_suggestions_data(settings_friend_suggestions_path) },
                                          defaults: { wrapper_html: { class: "max-w-sm" } } do |form| %>
       <%= form_error_notification(form) %>
-      <%= form.input :username, required: true, hint: t(".add_hint"),
-                                input_html: username_suggestions_input_options("friend-suggestions") %>
+      <%# Named recipient: Safari offered its saved logins in a field named username %>
+      <%= form.input :username, required: true, hint: t(".add_hint"), label_html: { for: "friend-request-recipient" },
+                                input_html: username_suggestions_input_options("friend-suggestions",
+                                                                               field_name: "friend_request[recipient]",
+                                                                               field_id: "friend-request-recipient") %>
       <datalist id="friend-suggestions" data-username-suggestions-target="list"></datalist>
       <%= form.button :submit, t(".send_request"), class: button_classes(:secondary) %>
     <% end %>
