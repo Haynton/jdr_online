@@ -47,8 +47,11 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     find("a[aria-label='PNJ et ennemis']").click
     placer = find("button[aria-label='Placer Gobelin sur la carte']")
 
+    # Taken in hand, the creature closes its panel: the map is free (decision of 29 November)
     placer.click
-    assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=true]"
+    assert_selector "[data-room-board-target=hint]"
+    assert_no_selector "#game-room-panel-npcs[data-open]", visible: :all
+    assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=true]", visible: :all
     click_board_at_cell(1, 1, shift: true)
     click_board_at_cell(1, 1, shift: true)
     click_board_at_cell(2, 1, shift: true)
@@ -57,9 +60,12 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
 
     find("body").send_keys(:escape)
     assert_no_selector "[data-room-board-target=hint]"
-    assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=false]"
+    assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=false]", visible: :all
 
+    # Placer again, from the panel opened again, lets it go
+    find("a[aria-label='PNJ et ennemis']").click
     placer.click
+    find("a[aria-label='PNJ et ennemis']").click
     placer.click
     assert_no_selector "[data-room-board-target=hint]"
   end
