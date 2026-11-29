@@ -1,23 +1,19 @@
-<%# The tab of the floors and the walls: a grid of tools, four per row, like the prototype %>
-<h2 class="mb-2 text-[11px] font-bold tracking-widest text-brass uppercase"><%= t(".floors_title") %></h2>
-<ul class="mb-3 grid grid-cols-4 gap-1.5">
-  <% map_floor_tools.each do |key, label| %>
-    <li><%= render "map_templates/tool", kind: "floor", key: key, label: label %></li>
-  <% end %>
-</ul>
-<p id="map-floor-brush-title" class="mb-1.5 text-xs font-medium text-muted"><%= t(".brush_title") %></p>
-<div class="mb-4 flex gap-1.5" role="group" aria-labelledby="map-floor-brush-title">
-  <% map_floor_brush_sizes.each do |size| %>
-    <button type="button" class="<%= MapTemplatesHelper::MAP_BRUSH_SIZE_CLASSES %>" aria-pressed="<%= size == 1 %>"
-            aria-label="<%= t(".brush_size", count: size) %>" title="<%= t(".brush_size", count: size) %>"
-            data-map-editor-target="brushSize" data-brush-size="<%= size %>"
-            data-action="map-editor#chooseBrushSize"><%= size %>×<%= size %></button>
-  <% end %>
-</div>
-<h2 class="mb-2 text-[11px] font-bold tracking-widest text-brass uppercase"><%= t(".edges_title") %></h2>
-<ul class="mb-3 grid grid-cols-4 gap-1.5">
-  <% map_edge_tools.each do |key, label| %>
-    <li><%= render "map_templates/tool", kind: "edge", key: key, label: label %></li>
-  <% end %>
-</ul>
-<p class="text-xs leading-normal text-muted"><%= t(".walls_note") %></p>
+<%# The floors (the size of their brush is in the bar of tools), then the walls and doors, in sections that fold (map_templates/_panel_section),
+    in the tab « Construire » (map_templates/_build_tools); a grid of tools, four per row, like the prototype. What
+    they do is said by the help of the editor (« ? »). Full keys: inside a render layout: block, a short key is looked
+    up under the partial of the section %>
+<% scope = "map_templates.floor_tools" %>
+<%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.floors_title"), group: "map-build", open: true } do %>
+  <ul class="grid grid-cols-4 gap-1.5">
+    <% map_floor_tools.each do |key, label| %>
+      <%= render "map_templates/searched_tool", kind: "floor", key: key, label: label %>
+    <% end %>
+  </ul>
+<% end %>
+<%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.edges_title"), group: "map-build" } do %>
+  <ul class="grid grid-cols-4 gap-1.5">
+    <% map_edge_tools.each do |key, label| %>
+      <%= render "map_templates/searched_tool", kind: "edge", key: key, label: label %>
+    <% end %>
+  </ul>
+<% end %>

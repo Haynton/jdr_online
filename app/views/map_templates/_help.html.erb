@@ -1,5 +1,5 @@
-<%# The help of the editor (map_help_controller.js): a round button like those of the zoom, above them, and its bubble
-    on its left, over the board. Open by itself the first time the editor is opened in this browser. Its words in bold
+<%# The help of the editor (map_help_controller.js): a button in the island at the bottom left of the map, and its bubble
+    above it, over the map. Open by itself the first time the editor is opened in this browser. Its words in bold
     and its keys drawn like those of the prototype (the text comes from the translations). A map of a table (table:)
     begins with what is done there, its tokens and its blocked zones (Anthony's request), and opens by itself the
     first time a map of a table is opened, apart from the help seen in « Mes cartes ». Rendered hidden: without
@@ -8,9 +8,9 @@
 <% help_classes = "text-[12.5px] leading-relaxed text-muted [&_b]:font-semibold [&_b]:text-ink [&_kbd]:rounded [&_kbd]:border [&_kbd]:border-b-2 [&_kbd]:border-field-line [&_kbd]:bg-page [&_kbd]:px-1 [&_kbd]:text-[11px] [&_kbd]:font-semibold [&_kbd]:text-ink" %>
 <div hidden class="relative" data-controller="map-help"
      data-map-help-storage-key-value="<%= table ? "map_editor_table_help" : "map_editor_help" %>"
-     data-action="keydown@window->map-help#closeWithEscape pointerdown@window->map-help#closeFromOutside turbo:morph@document->map-help#reveal">
+     data-action="map-editor:help@window->map-help#toggle keydown@window->map-help#closeWithEscape pointerdown@window->map-help#closeFromOutside turbo:morph@document->map-help#reveal">
   <section hidden id="map-editor-help" aria-labelledby="map-editor-help-title" data-map-help-target="bubble"
-           class="absolute right-full bottom-0 mr-3 w-80 max-w-[calc(100vw-6rem)] rounded-xl border border-line bg-surface p-4 shadow-lg">
+           class="absolute bottom-full -left-1.5 mb-4.5 max-md:fixed max-md:inset-x-3 max-md:top-3 max-md:bottom-auto max-md:z-50 max-md:mb-0 max-md:w-auto max-md:max-w-none max-h-[min(36rem,calc(100dvh-10rem))] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-line bg-surface p-4 shadow-lg">
     <div class="mb-2 flex items-center justify-between gap-3">
       <h2 id="map-editor-help-title" class="text-sm font-bold text-ink"><%= t(".title") %></h2>
       <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> -my-2 -mr-2"
@@ -23,7 +23,7 @@
     <% end %>
     <p class="<%= help_classes %>"><%= t("map_templates.editor.help_html") %></p>
   </section>
-  <button type="button" class="<%= MapTemplatesHelper::MAP_FLOATING_BUTTON_CLASSES %>" aria-expanded="false"
+  <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> aria-expanded:bg-surface-raised max-md:hidden" aria-expanded="false"
           aria-controls="map-editor-help" aria-label="<%= t(".open") %>" title="<%= t(".open") %>"
           data-map-help-target="button" data-action="map-help#toggle">
     <%= render "shared/icons/circle_help", css_class: "size-5" %>
