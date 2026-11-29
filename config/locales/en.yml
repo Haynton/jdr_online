@@ -1089,8 +1089,10 @@ en:
       rename: "Rename the map"
     size: "%{columns} × %{rows} cells"
     token_menu:
+      event_label: "Trap"
       event_hidden: "Hidden from the players"
       event_shown: "Shown to the players"
+      both_label: "Token and trap"
       label: "Token"
       starts_hidden: "Hidden from the players at first"
       starts_shown: "Shown to the players at first"

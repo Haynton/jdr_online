@@ -1060,8 +1060,10 @@ fr:
       rename: "Renommer la carte"
     size: "%{columns} × %{rows} cases"
     token_menu:
+      event_label: "Piège"
       event_hidden: "Caché aux joueurs"
       event_shown: "Montré aux joueurs"
+      both_label: "Jeton et piège"
       label: "Jeton"
       starts_hidden: "Caché aux joueurs au départ"
       starts_shown: "Montré aux joueurs au départ"

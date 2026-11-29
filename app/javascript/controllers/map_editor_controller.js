@@ -83,7 +83,7 @@ export default class extends Controller {
                      "undoButton", "redoButton", "clearButton", "rotationLabel", "columnsInput", "rowsCount",
                      "saveState", "zoomButtons", "makingChoice", "drawingPanel", "picturePanel",
                      "drawingTools", "cellPixels", "pictureSlider", "gridSize", "tableTokens", "tableTokensEmpty",
-                     "tokenTemplate", "brushButton", "tokenMenu", "tokenMenuTitle", "tokenStateChoice"]
+                     "tokenTemplate", "brushButton", "tokenMenu", "tokenStateChoice"]
   static values = { layout: Object, columns: Number, rows: Number, url: String, saveFailedMessage: String,
                     figureLabels: Object, rotationLabel: String, brushLabel: String, brushHint: String, savingLabel: String, savedLabel: String,
                     shrinkQuestion: String, clearQuestion: String, pictureUrl: String,
@@ -92,6 +92,8 @@ export default class extends Controller {
   connect() {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
     this.layout = new MapLayout(this.layoutValue, this.grid)
+    // An event its game no longer declares is not drawn (the server takes it away at the next save)
+    this.layout.events = this.layout.events.filter((event) => event.key in this.eventLabelsValue)
     this.placementRotation = 0
     this.brushSize = 1
     // The proportions of the grid as it was opened: a resize keeps them, without drifting from rounding to rounding
@@ -462,26 +464,33 @@ export default class extends Controller {
     }
 
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    if (this.layout.tokenAt(column, row)) return this.openTokenMenu(column, row, event, "token")
-    if (this.layout.eventAt(column, row)) this.openTokenMenu(column, row, event, "event")
+    if (this.layout.tokenAt(column, row) || this.layout.eventAt(column, row)) this.openTokenMenu(column, row, event)
   }
 
-  // The same menu for a token and for an event (a token standing on an event comes first): shown or hidden from the
-  // players, in the words of each (data-token-label, data-event-label)
-  openTokenMenu(column, row, event, kind) {
+  // The menu of a cell: its token, then its event (a token standing on a trap shows both), each shown or hidden from
+  // the players; named for screen readers after what it holds
+  openTokenMenu(column, row, event) {
     this.tokenMenuCell = [column, row]
-    this.tokenMenuKind = kind
-    this.tokenMenuTitleTarget.textContent = kind === "token"
-      ? this.tokenCharactersValue[this.layout.tokenAt(column, row).character_id]?.name ?? ""
-      : this.eventLabelsValue[this.layout.eventAt(column, row).key] ?? ""
-    const hidden = kind === "token" ? this.layout.tokenStartsHidden(column, row) : this.layout.eventHidden(column, row)
+    const token = this.layout.tokenAt(column, row)
+    const mapEvent = this.layout.eventAt(column, row)
+    const titles = { token: token && (this.tokenCharactersValue[token.character_id]?.name ?? ""),
+                     event: mapEvent && (this.eventLabelsValue[mapEvent.key] ?? "") }
+    this.tokenMenuTarget.querySelectorAll("[data-menu-part]").forEach((part) => {
+      part.hidden = titles[part.dataset.menuPart] === undefined
+      part.querySelector("[data-menu-title]").textContent = titles[part.dataset.menuPart] ?? ""
+    })
+    this.tokenMenuTarget.querySelector("[data-menu-separator]").hidden = !(token && mapEvent)
+    const nameKey = token && mapEvent ? "bothLabel" : (token ? "tokenLabel" : "eventLabel")
+    this.tokenMenuTarget.setAttribute("aria-label", this.tokenMenuTarget.dataset[nameKey])
     this.tokenStateChoiceTargets.forEach((choice) => {
+      const hidden = choice.dataset.kind === "token" ? this.layout.tokenStartsHidden(column, row)
+        : this.layout.eventHidden(column, row)
       choice.setAttribute("aria-checked", String((choice.dataset.hidden === "true") === hidden))
-      choice.querySelector("[data-choice-label]").textContent = choice.dataset[`${kind}Label`]
     })
     this.placeTokenMenuAt(event)
     this.tokenMenuTarget.hidden = false
-    this.tokenStateChoiceTargets.find((choice) => choice.ariaChecked === "true")?.focus({ focusVisible: false })
+    this.tokenStateChoiceTargets.find((choice) => choice.ariaChecked === "true" && !choice.closest("[hidden]"))
+      ?.focus({ focusVisible: false })
   }
 
   placeTokenMenuAt(event) {
@@ -496,7 +505,7 @@ export default class extends Controller {
     const [column, row] = this.tokenMenuCell
     const before = this.layout.snapshot()
     const hidden = event.currentTarget.dataset.hidden === "true"
-    const changed = this.tokenMenuKind === "event" ? this.layout.hideEvent(column, row, hidden)
+    const changed = event.currentTarget.dataset.kind === "event" ? this.layout.hideEvent(column, row, hidden)
       : this.layout.startTokenHidden(column, row, hidden)
     if (changed) {
       this.render()
