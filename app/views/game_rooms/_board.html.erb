@@ -8,7 +8,7 @@
     <%= render "game_rooms/board_tokens", game_map: board_map, game_master: %>
     <%= render "game_rooms/board_layout", game_map: board_map, game_master: game_master if board_map.drawn? %>
     <div hidden role="group" aria-label="<%= t("game_rooms.board.zoom_label") %>"
-         class="absolute bottom-4 left-4 z-10 flex gap-2 max-md:hidden" data-board-zoom-target="zoomButtons">
+         class="absolute bottom-4 left-4 z-10 flex gap-2 max-md:hidden group-data-editing-map/room:hidden!" data-board-zoom-target="zoomButtons">
       <button type="button" aria-pressed="false" class="<%= MapTemplatesHelper::MAP_FLOATING_BUTTON_CLASSES %> <%= BoardHelper::HAND_PRESSED_CLASSES %>"
               aria-label="<%= t("game_rooms.board.hand") %>" title="<%= t("game_rooms.board.hand_tip") %>"
               data-board-zoom-target="handButton" data-action="board-zoom#toggleHand">

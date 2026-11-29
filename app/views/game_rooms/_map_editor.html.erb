@@ -1,8 +1,9 @@
 <%# The map editor of the room, for the game master (decision of 29 November: the tools of the map editor in the game),
     rendered hidden and opened by « Éditeur de carte » of the bar (room_map_tools_controller.js). Opened, the bar of
     tools of the room, the strip of the fighters and the chat give way (data-editing-map on the room), and come:
-    - on the left, the bar of tools of the map editor (MapEditorLayoutHelper): Undo and Redo, Turn, Take object away,
-      the eraser, the blocked zones, the size of the brush; not the size of the grid, nor Clear all (decision: in the
+    - on the left, the bar of tools of the map editor (MapEditorLayoutHelper): Undo and Redo, the hand, Turn, Take
+      object away, the eraser, the blocked zones, the size of the brush, then the zoom (Anthony's request: in the bar,
+      like in the map editor; the buttons of the board give way); not the size of the grid, nor Clear all (decision: in the
       middle of a game they would move or wipe the map under the tokens). On a map played on a picture, the blocked
       zones alone;
     - on the right, the tools that build (floors, walls and doors, objects), loaded only now (a lazy frame);
@@ -21,6 +22,13 @@
       </button>
     <% end %>
     <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <%# The hand of the board (board_zoom_controller.js), a switch: the main button moves the map %>
+    <button type="button" aria-pressed="false" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>"
+            aria-label="<%= t("game_rooms.board.hand") %>" title="<%= t("game_rooms.board.hand_tip") %>"
+            data-room-map-tools-target="handButton" data-action="room-map-tools#toggleHand">
+      <%= render "shared/icons/hand", css_class: "size-5 shrink-0" %>
+      <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t("game_rooms.board.hand") %></span>
+    </button>
     <div class="contents group-data-picture/map-editor:hidden">
       <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-action="room-map-tools#rotatePlacement"
               aria-label="<%= t("#{editor_scope}.rotate_short") %>" title="<%= t("#{editor_scope}.rotate", degrees: 0) %>"
@@ -43,6 +51,17 @@
       <span class="<%= MapEditorLayoutHelper::BRUSH_SIZE_MARK_CLASSES %>" aria-hidden="true" data-brush-mark>1</span>
       <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true" data-brush-label><%= t("#{editor_scope}.brush", size: 1) %></span>
     </button>
+    <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <div class="contents" role="group" aria-label="<%= t("#{editor_scope}.zoom_label") %>">
+      <% [["zoomIn", t("#{editor_scope}.zoom_in"), "plus"], ["zoomOut", t("#{editor_scope}.zoom_out"), "minus"],
+          ["showWholeMap", t("#{editor_scope}.whole_map"), "maximize"]].each do |action, label, icon| %>
+        <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-action="room-map-tools#<%= action %>"
+                aria-label="<%= label %>">
+          <%= render MapTemplatesHelper::ZOOM_ICON_PARTIALS.fetch(icon), css_class: "size-5 shrink-0" %>
+          <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= label %></span>
+        </button>
+      <% end %>
+    </div>
   </nav>
 
   <%# The tools that build, on the right under the islands at the top; not on a map played on a picture %>

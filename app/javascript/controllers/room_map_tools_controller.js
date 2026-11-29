@@ -31,7 +31,7 @@ const toolsLeftByClickingAgain = ["eraser", "remover", "blocker"]
 
 export default class extends Controller {
   static targets = ["map", "layout", "editor", "tool", "swatch", "undoButton", "redoButton", "rotationLabel",
-                    "brushButton", "state", "finishButton", "eventMenu", "eventMenuTitle", "eventChoice",
+                    "brushButton", "handButton", "state", "finishButton", "eventMenu", "eventMenuTitle", "eventChoice",
                     "saveFailedMessage", "eventFailedMessage", "noBoardMessage"]
   static values = { layoutUrl: String, eventUrl: String, eventLabels: Object }
 
@@ -90,6 +90,7 @@ export default class extends Controller {
     this.showHistory()
     this.showBrushSize()
     this.showRotation()
+    this.showHand()
     // The panels close, a creature in hand is put down: the board is free
     this.dispatch("opened")
   }
@@ -210,9 +211,37 @@ export default class extends Controller {
     button.title = button.dataset.rotationLabel.replace("__degrees__", this.placementRotation * 90)
   }
 
-  // Ctrl or Cmd + Z (with Shift, or Y, to redo), R to turn, never while typing
+  // The hand and the zoom of the board, in the bar of the editor (Anthony's request: like in the map editor), held by
+  // the controller of the board (board_zoom_controller.js)
+  toggleHand() {
+    this.boardZoom()?.toggleHand()
+    this.showHand()
+  }
+
+  showHand() {
+    if (!this.hasHandButtonTarget) return
+
+    this.handButtonTarget.setAttribute("aria-pressed", String(Boolean(this.boardZoom()?.isHandOn)))
+  }
+
+  zoomIn() {
+    this.boardZoom()?.zoomIn()
+  }
+
+  zoomOut() {
+    this.boardZoom()?.zoomOut()
+  }
+
+  showWholeMap() {
+    this.boardZoom()?.showWholeMap()
+  }
+
+  // Ctrl or Cmd + Z (with Shift, or Y, to redo), R to turn, never while typing; H (the hand, toggled by the board)
+  // is shown on the bar too
   useKeys(event) {
     if (!this.editing || isTyping(event) || document.querySelector("dialog[open]")) return
+
+    requestAnimationFrame(() => this.showHand())
 
     const key = event.key.toLowerCase()
     if ((event.ctrlKey || event.metaKey) && (key === "z" || key === "y")) {
@@ -324,8 +353,12 @@ export default class extends Controller {
   }
 
   boardNavigation() {
-    const board = this.mapTarget.closest("[data-controller~='board-zoom']")
-    return board && this.application.getControllerForElementAndIdentifier(board, "board-zoom")?.navigation
+    return this.boardZoom()?.navigation
+  }
+
+  boardZoom() {
+    const board = this.hasMapTarget && this.mapTarget.closest("[data-controller~='board-zoom']")
+    return board ? this.application.getControllerForElementAndIdentifier(board, "board-zoom") : null
   }
 
   boardGrid() {
