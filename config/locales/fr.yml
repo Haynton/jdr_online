@@ -590,11 +590,12 @@ fr:
   invitations:
     invalid:
       back: "Retour à l'accueil"
-      text: "Le MJ a peut-être créé un nouveau lien, ou la table n'est pas encore prête. Demandez-lui un nouveau lien."
+      text: "Le MJ a peut-être créé un nouveau lien. Demandez-lui le nouveau."
       title: "Ce lien d'invitation ne fonctionne plus"
     join:
       joined: "Vous avez rejoint « %{name} ». Créez maintenant votre personnage."
     show:
+      being_prepared: "Le MJ prépare encore la table. Rejoignez-la maintenant : vous créerez votre personnage dès qu'elle sera prête."
       join: "Rejoindre la table"
     visitor:
       create_account: "Créer un compte"
@@ -1757,6 +1758,10 @@ fr:
       unfold: "Déplier les caméras"
       you: "Vous"
   game_tables:
+    waiting_rooms:
+      show:
+        opens_by_itself: "Cette page s'ouvrira toute seule sur la création de votre personnage quand la table sera prête."
+        waiting: "%{username} prépare encore la table."
     item_sentiences:
       edit:
         subtitle: "%{item}, porté par %{character}"
@@ -2445,7 +2450,7 @@ fr:
         copy_failed: "Copie impossible : le lien est sélectionné, copiez-le avec Ctrl+C (⌘+C sur Mac)."
         email_body: "Bonjour,\n\nRejoins ma table « %{name} » sur Fumble Quest : %{link}\n\nÀ bientôt !"
         email_subject: "Invitation à ma table « %{name} »"
-        hint: "Envoyez ce lien à vos joueurs : ils pourront le suivre dès que la création de la table sera terminée."
+        hint: "Envoyez ce lien à vos joueurs : ils rejoignent la table dès maintenant et créent leur personnage quand elle est prête."
         hint_ready: "Envoyez ce lien à un joueur : il rejoint la table et crée son personnage."
         invite: "Inviter"
         regenerate: "Générer un lien"
@@ -2573,5 +2578,6 @@ fr:
       join_game: "Rejoindre la partie"
       resume_character: "Reprendre mon personnage"
       resume_creation: "Reprendre la création"
+      waiting_for_table: "En attente du MJ"
     creation_page:
       back: "Mes tables"

@@ -187,6 +187,7 @@ class TablesTest < ActionDispatch::IntegrationTest
   test "a player with a character can join the game but has no settings button" do
     user = create_user(locale: "fr")
     game_table = create_table_for(create_other_user, name: "L'Ombre du Dragon", cover_image: "dragon")
+    game_table.finish_creation!
     participation = game_table.participations.create!(user: user, role: :player)
     participation.create_character!(game_table: game_table, name: "Aldric")
     sign_in user
@@ -199,6 +200,7 @@ class TablesTest < ActionDispatch::IntegrationTest
   test "a player without a character creates it before joining the game" do
     user = create_user(locale: "fr")
     game_table = create_table_for(create_other_user, name: "L'Ombre du Dragon", cover_image: "dragon")
+    game_table.finish_creation!
     game_table.participations.create!(user: user, role: :player)
     sign_in user
     get game_tables_path
@@ -329,6 +331,17 @@ class TablesTest < ActionDispatch::IntegrationTest
 
   def create_other_user
     User.create!(email: "other@example.com", username: "other", password: TEST_PASSWORD)
+  end
+
+  test "a player of a table still being prepared waits for its game master" do
+    user = create_user(locale: "fr")
+    game_table = create_table_for(create_other_user, name: "L'Ombre du Dragon", cover_image: "dragon")
+    game_table.participations.create!(user: user, role: :player)
+    sign_in user
+    get game_tables_path
+
+    assert_select "a[href=?]", game_table_waiting_room_path(game_table), text: "En attente du MJ"
+    assert_select "a[href=?]", new_game_table_character_path(game_table), count: 0
   end
 
   def create_table_for(user, name:, cover_image:)

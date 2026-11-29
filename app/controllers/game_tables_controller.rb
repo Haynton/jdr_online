@@ -1,4 +1,5 @@
 class GameTablesController < ApplicationController
+  include WaitsForTable
   include GameTableDetails
 
   before_action :set_available_sheet_templates, only: %i[new create]
@@ -36,6 +37,7 @@ class GameTablesController < ApplicationController
   # A player makes their character first (decision): until then, the page leads to it
   def show
     participation = current_user.participations.accepted.find_by!(game_table_id: params[:id])
+    return if redirect_if_waiting_for_table(participation)
     return redirect_to new_game_table_character_path(participation.game_table) if participation.needs_character?
 
     @game_table = participation.game_table

@@ -1,30 +1,14 @@
-<%# The page of an invitation link for a signed in user: the table large over its cover, as "My tables" and the
-    summary of the creation show a table (decision), with the gold line "Invitation · from <game master>" decided for
-    the invitation cards. As tall as the screen, the text at the bottom on a phone (the picture shows above it), on the
-    left from 768 px. They join the table, then make their character. A visitor gets invitations/visitor %>
-<% use_deep_page_background %>
-<% content_for :full_width_page do %>
-  <main>
-    <%= render "shared/flashes" %>
-    <section class="relative isolate overflow-hidden" aria-labelledby="invitation-table-title">
-      <%= image_tag @game_table.cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade" %>
-      <div class="absolute inset-0 -z-10 bg-linear-to-t from-page-deep via-page-deep/80 to-transparent md:bg-linear-to-r md:via-page-deep/70"></div>
+<%# The invitation page of a signed in user, like the one of a visitor and the sign in pages (decision of 29 November:
+    centred on the usual background of the page, not over the cover of the table): who invites them to which table,
+    then « Rejoindre la table ». A table still being prepared says so: the player waits for it after joining
+    (GameTables::WaitingRoomsController) %>
+<%= auth_card(title: @game_table.name, eyebrow: invitation_eyebrow(@game_table)) do %>
+  <% if @game_table.description.present? %>
+    <p class="mb-6 line-clamp-4 text-sm text-muted"><%= @game_table.description %></p>
+  <% end %>
+  <% if @game_table.draft? %>
+    <p class="mb-6 text-sm text-ink"><%= t(".being_prepared") %></p>
+  <% end %>
 
-      <div class="<%= invitation_page_height_classes %> mx-auto flex max-w-[1120px] flex-col justify-end px-4 pt-40 pb-12 sm:px-8 md:justify-center md:py-16">
-        <div class="flex max-w-xl flex-col items-start gap-2">
-          <p class="text-xs font-semibold tracking-widest uppercase"><%= invitation_eyebrow(@game_table) %></p>
-          <h1 id="invitation-table-title" class="text-3xl leading-tight font-bold tracking-tight text-balance text-ink md:text-[40px]">
-            <%= @game_table.name %>
-          </h1>
-          <% if @game_table.description.present? %>
-            <p class="line-clamp-3 max-w-md text-[15px] text-ink"><%= @game_table.description %></p>
-          <% end %>
-
-          <div class="mt-2">
-            <%= button_to t(".join"), join_invitation_path(@game_table.invite_token), class: button_classes(:primary) %>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+  <%= button_to t(".join"), join_invitation_path(@game_table.invite_token), class: button_classes(:primary, full_width: true) %>
 <% end %>

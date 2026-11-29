@@ -1,0 +1,18 @@
+<%# The waiting page of a player whose table is still being prepared (GameTables::WaitingRoomsController), on the
+    usual background like the invitation. Centred, a large gold diamond that pulses over the text (decision of
+    29 November: there is nothing to do but wait, so no link under it either; the logo of the page leads back to
+    « Mes tables »). It listens to the table: when the game master finishes its creation, the page refreshes
+    (GameTable#finish_creation!) and its controller sends the player on to their character %>
+<%= game_table_stream_from @game_table %>
+<section class="flex flex-col items-center text-center" aria-labelledby="waiting-room-title">
+  <span class="relative mb-8 flex size-12 items-center justify-center" aria-hidden="true">
+    <span class="absolute size-8 rotate-45 rounded-[5px] bg-brass/30 motion-safe:animate-ping"></span>
+    <span class="size-8 rotate-45 rounded-[5px] bg-brass motion-safe:animate-pulse"></span>
+  </span>
+  <p class="mb-2 text-xs font-semibold tracking-widest uppercase"><%= invitation_eyebrow(@game_table) %></p>
+  <h1 id="waiting-room-title" class="text-[28px] leading-tight font-extrabold tracking-tight text-balance text-ink">
+    <%= @game_table.name %>
+  </h1>
+  <p class="mt-4 text-ink" role="status"><%= t(".waiting", username: @game_table.game_master&.username) %></p>
+  <p class="mt-2 text-sm text-balance text-muted"><%= t(".opens_by_itself") %></p>
+</section>

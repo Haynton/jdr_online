@@ -35,6 +35,13 @@ class Participation < ApplicationRecord
             uniqueness: { conditions: -> { game_master }, message: :game_master_taken },
             if: :game_master?
 
+  # A player who joined a table still being prepared by its game master (decision of 29 November: the link works
+  # during the preparation): they wait on the waiting page (GameTables::WaitingRoomsController), which opens their
+  # character as soon as the table is ready; nothing to make before
+  def waiting_for_table?
+    player? && game_table.draft?
+  end
+
   # A player makes their character before joining the game (decision); the game master has none to make
   def needs_character?
     player? && (character.nil? || character.draft?)

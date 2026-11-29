@@ -68,6 +68,7 @@ module GameTablesHelper
   # makes it, everyone else joins the game
   def stage_main_action_label(participation)
     return t("game_tables.stage.resume_creation") if resuming_creation?(participation)
+    return t("game_tables.stage.waiting_for_table") if participation.waiting_for_table?
     return t("game_tables.stage.resume_character") if participation.player? && participation.character&.draft?
     return t("game_tables.stage.create_character") if participation.needs_character?
 
@@ -77,6 +78,7 @@ module GameTablesHelper
   def stage_main_action_path(participation)
     game_table = participation.game_table
     return creation_step_path(game_table, game_table.resume_creation_step) if resuming_creation?(participation)
+    return game_table_waiting_room_path(game_table) if participation.waiting_for_table?
     return new_game_table_character_path(game_table) if participation.needs_character?
 
     game_table_path(game_table)

@@ -274,10 +274,9 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", game_table_summary_path(@game_table), text: "Reprendre la création"
   end
 
-  test "the invitation link of a draft does not work yet" do
+  test "the invitation link works from the invitation step: the game master opening it goes to my tables" do
     get invitation_path(@game_table.invite_token)
 
-    assert_response :not_found
-    assert_select "main h1", text: "Ce lien d'invitation ne fonctionne plus"
+    assert_redirected_to game_tables_path(table: @game_table.id)
   end
 end

@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class InvitationLinkTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_master = User.create!(email: "julien@example.com", username: "Julien", password: TEST_PASSWORD)
     @player = User.create!(email: "player@example.com", username: "player", password: TEST_PASSWORD, locale: "fr")
@@ -41,13 +44,15 @@ class InvitationLinkTest < ActionDispatch::IntegrationTest
     assert_redirected_to invitation_path(@game_table.invite_token)
   end
 
-  test "opening the link changes nothing: joining is a button" do
+  test "opening the link changes nothing: joining is a button, centred on the page like the sign in pages" do
     sign_in @player
 
     assert_no_difference("Participation.count") { get invitation_path(@game_table.invite_token) }
-    assert_select "#side-nav"
-    assert_select "section[aria-labelledby=invitation-table-title] img.cover-fade[alt=''][src*='covers/dragon']"
-    assert_select "form[action=?] button", join_invitation_path(@game_table.invite_token), text: "Rejoindre la table"
+    assert_select "img[src*='covers/']", count: 0
+    assert_select "section[aria-labelledby=auth-card-title]" do
+      assert_select "h1#auth-card-title", text: "La Crypte"
+      assert_select "form[action=?] button", join_invitation_path(@game_table.invite_token), text: "Rejoindre la table"
+    end
   end
 
   test "joining makes the user a player of the table, then leads to their character" do
@@ -75,15 +80,65 @@ class InvitationLinkTest < ActionDispatch::IntegrationTest
     assert_redirected_to game_tables_path(table: @game_table.id)
   end
 
-  test "an unknown link, or the link of a draft, no longer works" do
+  test "an unknown link no longer works" do
     get invitation_path("unknown-token")
     assert_response :not_found
     assert_select "main h1", text: "This invitation link no longer works"
 
+    sign_in @player
+    post join_invitation_path("unknown-token")
+    assert_response :not_found
+  end
+
+  test "the link of a table still being prepared works: the player joins it and waits for it" do
     @game_table.update!(status: GameTable::DRAFT_STATUS)
     sign_in @player
+    get invitation_path(@game_table.invite_token)
+    assert_select "p", text: /Le MJ prépare encore la table/
+
     post join_invitation_path(@game_table.invite_token)
+    assert @game_table.participations.find_by!(user: @player).accepted?
+    assert_redirected_to game_table_waiting_room_path(@game_table)
+
+    follow_redirect!
+    assert_select "h1#waiting-room-title", text: "La Crypte"
+    assert_select "[role=status]", text: /Julien prépare encore la table/
+    # Nothing to do but wait: no button nor link under the text
+    assert_select "section[aria-labelledby=waiting-room-title] a", count: 0
+    assert_select "turbo-cable-stream-source[channel=GameTableChannel]"
+  end
+
+  test "a waiting player is kept off their character and the game room until the table is ready" do
+    @game_table.update!(status: GameTable::DRAFT_STATUS)
+    @game_table.participations.create!(user: @player, role: :player)
+    sign_in @player
+
+    get new_game_table_character_path(@game_table)
+    assert_redirected_to game_table_waiting_room_path(@game_table)
+    get game_table_character_step_path(@game_table, "identity")
+    assert_redirected_to game_table_waiting_room_path(@game_table)
+    get game_table_path(@game_table)
+    assert_redirected_to game_table_waiting_room_path(@game_table)
+
+    @game_table.finish_creation!
+    get game_table_waiting_room_path(@game_table)
+    assert_redirected_to new_game_table_character_path(@game_table)
+  end
+
+  test "the game master finishing the creation refreshes the waiting page of the players" do
+    @game_table.update!(status: GameTable::DRAFT_STATUS)
+
+    assert_turbo_stream_broadcasts(@game_table) { @game_table.finish_creation! }
+  end
+
+  test "the waiting page is for the players of the table only" do
+    @game_table.update!(status: GameTable::DRAFT_STATUS)
+    sign_in @game_master
+    get game_table_waiting_room_path(@game_table)
     assert_response :not_found
-    assert_not @game_table.participations.exists?(user: @player)
+
+    sign_in @player
+    get game_table_waiting_room_path(@game_table)
+    assert_response :not_found
   end
 end
