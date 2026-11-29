@@ -150,6 +150,7 @@ export default class extends Controller {
   // saved
   leave({ keepDrawing = false } = {}) {
     this.editing = false
+    this.refreshIfHeld()
     this.clearMarks()
     this.closeCellMenu()
     this.element.removeAttribute("data-editing-map")
@@ -167,6 +168,23 @@ export default class extends Controller {
     this.forgetPictureFile()
     const sent = this.sentLayout()
     this.mapTarget.dataset.mapPreviewLayoutValue = sent?.dataset.layout ?? this.layoutAtOpening
+  }
+
+  // A refresh of the room sent by the server while the map is being edited (a level given, the creation of the table
+  // finished: broadcast_refresh_to) would replace the page: the editor closed and its changes lost (found on 30
+  // November). It waits: refused here, and asked again once the editor closes, with what was saved
+  holdRefreshWhileEditing(event) {
+    if (!this.editing || new URL(event.detail.url, window.location.href).href !== window.location.href) return
+
+    event.preventDefault()
+    this.refreshHeld = true
+  }
+
+  refreshIfHeld() {
+    if (!this.refreshHeld) return
+
+    this.refreshHeld = false
+    Turbo.visit(window.location.href, { action: "replace" })
   }
 
   // Changes not saved yet, when the page is left: saved (keepalive), the players see them
