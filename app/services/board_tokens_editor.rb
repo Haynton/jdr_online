@@ -22,6 +22,9 @@ class BoardTokensEditor
     return nil if (seen + put).include?(nil)
 
     (taken_away + shifted + seen + put).map(&:character).uniq
+  rescue ActiveRecord::RecordNotUnique
+    # A cell taken meanwhile (a player moved a token onto it): refused like a token that could not be put
+    nil
   end
 
   private

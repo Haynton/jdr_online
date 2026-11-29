@@ -1672,6 +1672,8 @@ fr:
         hint: "Les joueurs verront vos changements quand vous terminerez."
         label: "Éditeur de carte"
         no_board: "Placez d'abord une carte dessinée sur le plateau, depuis le panneau Cartes."
+        picture_size: "L'image dépasse %{count} Mo : choisissez-en une plus légère."
+        picture_type: "Choisissez une image PNG, JPEG ou WebP."
         picture_hint: "La grille suit l'image : choisissez son nombre de cases en largeur avec « Grille », en bas."
         picture_pending: "Image choisie : les joueurs la verront quand vous terminerez."
         save_failed: "La carte n'a pas pu être enregistrée. Réessayez."

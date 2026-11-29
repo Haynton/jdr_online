@@ -148,6 +148,21 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_equal [1, 2, false], [goblin_token.column, goblin_token.row, goblin_token.hidden?]
   end
 
+  test "a token moved onto a cell taken meanwhile is refused, and nothing is saved" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    wolf = @game_table.npcs.create!(kind: :monster, name: "Loup")
+    @crypt.board_tokens.create!(character: wolf, column: 7, row: 7)
+    tokens = { "moved" => [{ "id" => goblin_token.id, "column" => 7, "row" => 7 }] }
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").merge("blocked" => %w[2,2]).to_json, tokens: tokens.to_json }
+
+    assert_response :unprocessable_content
+    assert_equal [5, 5], [goblin_token.reload.column, goblin_token.row]
+    assert_nil @crypt.reload.layout["blocked"]
+  end
+
   test "a drawing the validator refuses, or that is not JSON, is not saved" do
     sign_in @game_master
     refused = crypt_layout.merge("floors" => { "99,1" => "room" })

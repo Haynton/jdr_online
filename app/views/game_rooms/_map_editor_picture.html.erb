@@ -9,6 +9,7 @@
   <div data-action="dragover->room-map-editor#allowDrop drop->room-map-editor#dropPicture">
     <input type="file" id="room-map-picture-file" accept="<%= GameMap::IMAGE_CONTENT_TYPES.join(",") %>"
            aria-describedby="room-map-picture-hint" class="peer sr-only"
+           data-accepted="<%= GameMap::IMAGE_CONTENT_TYPES.join(",") %>" data-max-size="<%= GameMap::IMAGE_MAX_SIZE %>"
            data-room-map-editor-target="pictureInput" data-action="change->room-map-editor#choosePicture">
     <label for="room-map-picture-file" class="<%= MapTemplatesHelper::PICTURE_DROP_ZONE_CLASSES %> cursor-pointer hover:border-brass hover:bg-surface-raised peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
       <%= render "shared/icons/image_up", css_class: "size-7 text-brass" %>

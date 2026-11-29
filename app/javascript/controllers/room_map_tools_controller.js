@@ -22,6 +22,10 @@ export default class extends Controller {
   static targets = ["map", "layout", "handButton", "eventMenu", "eventMenuTitle", "eventChoice", "eventFailedMessage"]
   static values = { eventUrl: String, eventMoveUrl: String, eventLabels: Object }
 
+  initialize() {
+    this.pressedPointers = new Set()
+  }
+
   layoutTargetConnected(element) {
     if (!this.hasMapTarget || element.dataset.gameMapId !== this.mapTarget.dataset.gameMapId) return
 
@@ -141,8 +145,11 @@ export default class extends Controller {
 
   // A trap dragged --------------------------------------------------------------------------------------------------
 
-  // A press on a trap without a token on it, outside the editor, with nothing in hand
+  // A press on a trap without a token on it, outside the editor, with nothing in hand. A second finger is a pinch of
+  // the board (board_zoom_controller.js): the drag stops there
   pressTrap(event) {
+    this.pressedPointers.add(event.pointerId)
+    if (this.pressedPointers.size > 1) return this.cancelTrapDrag()
     if (event.button !== 0 || this.isEditing() || this.element.hasAttribute("data-placing")) return
     if (this.mapTarget.closest("[data-moving-map]")) return
 
@@ -166,7 +173,8 @@ export default class extends Controller {
   }
 
   // Shown moved at once, saved; refused, the trap comes back where the server has it
-  async dropTrap() {
+  async dropTrap(event) {
+    this.pressedPointers.delete(event.pointerId)
     const drag = this.trapDrag
     this.cancelTrapDrag()
     if (!drag?.to) return
@@ -184,7 +192,8 @@ export default class extends Controller {
     showFloatingMessage(this.eventFailedMessageTarget)
   }
 
-  cancelTrapDrag() {
+  cancelTrapDrag(event) {
+    if (event?.type === "pointercancel") this.pressedPointers.delete(event.pointerId)
     this.trapDrag = null
     if (this.hasMapTarget) this.mapTarget.querySelector("[data-trap-ghost]")?.remove()
   }

@@ -40,11 +40,12 @@ export default class extends Controller {
                     "brushButton", "state", "finishButton", "saveFailedMessage", "noBoardMessage", "copyFailedMessage",
                     "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice", "columnsInput",
                     "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider", "cellMenu",
-                    "cellChoice"]
+                    "cellChoice", "pictureTypeMessage", "pictureSizeMessage"]
   static values = { layoutUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
   initialize() {
+    this.pressedPointers = new Set()
     this.tool = noTool
     this.brushSize = 1
     this.placementRotation = 0
@@ -79,6 +80,19 @@ export default class extends Controller {
     if (!this.hasMapTarget || !this.hasEditorTarget) return showFloatingMessage(this.noBoardMessageTarget)
 
     this.reloadPanelOfAnotherMap()
+    this.readTheBoard()
+    this.takeTheTokensInPlay()
+    this.drawLayout()
+    this.history = new DrawingHistory()
+    this.editing = true
+    this.useTool(noTool)
+    this.showTheEditor()
+    // The panels close, a creature in hand is put down, the menu of a trap closes: the board is free
+    this.dispatch("opened")
+  }
+
+  // The map as the board shows it: its grid, its picture, its drawing
+  readTheBoard() {
     this.grid = new SquareGrid(Number(this.mapTarget.dataset.mapPreviewColumnsValue),
                                Number(this.mapTarget.dataset.mapPreviewRowsValue))
     this.sizeAtOpening = { columns: this.grid.columns, rows: this.grid.rows }
@@ -87,6 +101,10 @@ export default class extends Controller {
     this.pictureFile = null
     this.readPictureProportions(this.pictureUrlAtOpening)
     this.layoutAtOpening = this.mapTarget.dataset.mapPreviewLayoutValue
+  }
+
+  // The tokens in play in the drawing being edited, the board hiding its own meanwhile
+  takeTheTokensInPlay() {
     this.boardTokensAtOpening = this.boardTokens()
     this.layout = new MapLayout({ ...JSON.parse(this.layoutAtOpening),
                                   tokens: tokensForEditing(this.boardTokensAtOpening) }, this.grid)
@@ -94,10 +112,10 @@ export default class extends Controller {
     this.tokenCharacters = { ...this.sceneCharacters(), ...charactersOfTokens(this.boardTokensAtOpening) }
     this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
     this.showBoardTokens(false)
-    this.drawLayout()
-    this.history = new DrawingHistory()
-    this.editing = true
-    this.useTool(noTool)
+  }
+
+  // The room gives way to the editor (data-editing-map), a click acts with the tool (data-map-tool)
+  showTheEditor() {
     this.element.setAttribute("data-editing-map", "")
     this.element.setAttribute("data-map-tool", "")
     this.editorTarget.hidden = false
@@ -105,8 +123,6 @@ export default class extends Controller {
     this.showHistory()
     this.showBrushSize()
     this.showRotation()
-    // The panels close, a creature in hand is put down, the menu of a trap closes: the board is free
-    this.dispatch("opened")
   }
 
   async finish() {
@@ -156,6 +172,14 @@ export default class extends Controller {
   // Changes not saved yet, when the page is left: saved (keepalive), the players see them
   saveWhenLeaving() {
     if (this.editing && this.hasChanges()) this.save()
+  }
+
+  // A picture waiting cannot leave with the page (keepalive holds 64 KB at most): the browser asks first
+  warnBeforeLeaving(event) {
+    if (!this.editing || !this.pictureFile) return
+
+    event.preventDefault()
+    event.returnValue = ""
   }
 
   // Compared with the drawing as it was opened, written the same way (MapLayout#toJSON)
@@ -419,8 +443,12 @@ export default class extends Controller {
     if (file) this.usePicture(file)
   }
 
-  // Shown at once over the grid, which follows it; sent at « Terminer »
+  // Shown at once over the grid, which follows it; sent at « Terminer ». Checked first like the server does
+  // (GameMap::IMAGE_CONTENT_TYPES, IMAGE_MAX_SIZE): refused, the bubble says why
   usePicture(file) {
+    const refusal = pictureRefusal(file, this.pictureInputTarget.dataset)
+    if (refusal) return showFloatingMessage(this[`${refusal}MessageTarget`])
+
     this.forgetPictureFile()
     this.pictureFile = file
     this.pictureObjectUrl = URL.createObjectURL(file)
@@ -499,8 +527,11 @@ export default class extends Controller {
 
   // The strokes -------------------------------------------------------------------------------------------------------
 
-  // With no tool in hand, a press on a token or a trap: a token is dragged, a click opens the menu of its cell
+  // With no tool in hand, a press on a token or a trap: a token is dragged, a click opens the menu of its cell. A second
+  // finger is a pinch of the board (board_zoom_controller.js): the stroke or the drag stops there
   startStroke(event) {
+    this.pressedPointers.add(event.pointerId)
+    if (this.pressedPointers.size > 1) return this.stopForPinch()
     if (!this.editing || event.button !== mainButton || this.movesTheMap()) return
     if (!this.toolActsHere()) return this.pressCell(event)
 
@@ -510,7 +541,7 @@ export default class extends Controller {
   }
 
   continueStroke(event) {
-    if (!this.editing) return
+    if (!this.editing || this.pressedPointers.size > 1) return
     if (this.press) return this.dragCellContent(event)
 
     if (this.stroke) this.applyTool(event)
@@ -518,12 +549,23 @@ export default class extends Controller {
   }
 
   endStroke(event) {
+    this.pressedPointers.delete(event.pointerId)
     if (this.press) return this.releaseCell(event)
     if (!this.stroke) return
 
     if (this.stroke.changed) this.history.record(this.stroke.before)
     this.stroke = null
     this.showHistory()
+  }
+
+  // What the first finger did before the second one came stays (and can be undone); a press does not open a menu
+  stopForPinch() {
+    this.clearMarks()
+    if (this.press?.moved) this.keepChange(this.press.before)
+    this.press = null
+    if (this.stroke?.changed) this.history.record(this.stroke.before)
+    this.stroke = null
+    if (this.history) this.showHistory()
   }
 
   applyTool(event) {
@@ -632,13 +674,15 @@ export default class extends Controller {
       const hidden = choice.dataset.kind === "token" ? token?.hidden !== false : this.layout.eventHidden(column, row)
       choice.setAttribute("aria-checked", String((choice.dataset.hidden === "true") === hidden))
     })
-    this.placeCellMenu(event)
     menu.hidden = false
+    this.placeCellMenu(event)
   }
 
+  // Once shown: a hidden element has no offsetParent, and the box it is placed in is not the same on a phone (the pile
+  // of the editor) and from 768 px (the room)
   placeCellMenu(event) {
     const menu = this.cellMenuTarget
-    const room = menu.offsetParent?.getBoundingClientRect() ?? this.element.getBoundingClientRect()
+    const room = (menu.offsetParent ?? this.element).getBoundingClientRect()
     const menuWidth = menu.offsetWidth || 256
     const left = Math.min(event.clientX - room.left + menuRoom, room.width - menuWidth - menuRoom)
     menu.style.left = `${Math.max(menuRoom, left)}px`
@@ -716,6 +760,14 @@ export default class extends Controller {
     const side = this.grid.nearestSide(navigation.pointAt(event))
     return this.grid.inside(side.column, side.row) ? side : null
   }
+}
+
+// "pictureType" or "pictureSize" when the server would refuse the file, nothing otherwise. accepted: the types,
+// maxSize: the bytes (the data of the field of the picture)
+function pictureRefusal(file, { accepted, maxSize }) {
+  if (!accepted.split(",").includes(file.type)) return "pictureType"
+  if (file.size > Number(maxSize)) return "pictureSize"
+  return null
 }
 
 function requestHeaders() {

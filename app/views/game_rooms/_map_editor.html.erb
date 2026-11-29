@@ -115,11 +115,12 @@
   <% end %>
 </div>
 
-<% { "room-map-editor" => { "saveFailed" => "save_failed", "noBoard" => "no_board", "copyFailed" => "copy_failed" },
+<% { "room-map-editor" => { "saveFailed" => "save_failed", "noBoard" => "no_board", "copyFailed" => "copy_failed",
+                            "pictureType" => "picture_type", "pictureSize" => "picture_size" },
      "room-map-tools" => { "eventFailed" => "event_failed" } }.each do |controller, messages| %>
   <% messages.each do |target, key| %>
     <template data-<%= controller %>-target="<%= target %>Message" data-stack-classes="<%= toast_stack_classes %>">
-      <%= render "shared/toast", variant: :error, message: t("#{scope}.#{key}") %>
+      <%= render "shared/toast", variant: :error, message: t("#{scope}.#{key}", count: GameMap::IMAGE_MAX_SIZE / 1.megabyte) %>
     </template>
   <% end %>
 <% end %>
