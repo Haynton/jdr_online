@@ -38,7 +38,7 @@ class MapEventsTest < ActionDispatch::IntegrationTest
     assert_select "button[data-tool-kind=event]", count: 0
   end
 
-  test "an event of the game is kept on a cell; one the game does not declare, or two on a cell, are refused" do
+  test "an event of the game is kept on a cell; two on a cell, or outside the grid, are refused" do
     game_map = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10, layout: room_layout)
     sign_in @game_master
 
@@ -46,11 +46,24 @@ class MapEventsTest < ActionDispatch::IntegrationTest
     assert_response :no_content
     assert_equal [pit_at(2, 1)], game_map.reload.layout["events"]
 
-    [[{ "key" => "dragon", "column" => 1, "row" => 1, "hidden" => true }], [pit_at(1, 1), pit_at(1, 1)],
-     [pit_at(10, 1)]].each do |events|
+    [[pit_at(1, 1), pit_at(1, 1)], [pit_at(10, 1)]].each do |events|
       patch game_table_game_map_layout_path(@game_table, game_map), params: { layout: with_events(*events).to_json }
       assert_response :unprocessable_content, events.inspect
     end
+  end
+
+  test "an event its game no longer declares goes at the next save, which is not refused" do
+    game_map = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10,
+                                             layout: with_events(pit_at(2, 1), net_at(3, 3)))
+    @game_table.sheet_template.update!(character_fields: { "map_events" => [NET] })
+    sign_in @game_master
+
+    patch game_table_game_map_layout_path(@game_table, game_map),
+          params: { layout: with_events(pit_at(2, 1), net_at(3, 3)).merge("blocked" => ["5,5"]).to_json }
+
+    assert_response :no_content
+    assert_equal [net_at(3, 3)], game_map.reload.layout["events"]
+    assert_equal ["5,5"], game_map.layout["blocked"]
   end
 
   test "a map of « Mes cartes » holds no event: it belongs to no table, so to no game" do
@@ -93,6 +106,19 @@ class MapEventsTest < ActionDispatch::IntegrationTest
     assert_empty ChatMessage.feed_of(@game_table, game_master: false)
   end
 
+  test "on a map played on a picture, an event crossed on the way tells the game master too" do
+    picture_map = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10,
+                                                layout: with_events(pit_at(2, 1)).merge("mode" => "picture"))
+    BoardMapChanger.new(@game_table, picture_map).call
+    aria_token = picture_map.board_tokens.create!(character: @aria, column: 1, row: 1, hidden: false)
+    sign_in @player
+
+    patch game_table_board_token_move_path(@game_table, aria_token), params: { column: 4, row: 1 }
+
+    assert_response :ok
+    assert_equal "map_event_triggered", @game_table.chat_messages.last&.event_key
+  end
+
   test "leaving the cell of an event, or a token moved by the game master, tells nothing" do
     crypt = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10, layout: with_events(pit_at(1, 1)))
     BoardMapChanger.new(@game_table, crypt).call
@@ -116,6 +142,10 @@ class MapEventsTest < ActionDispatch::IntegrationTest
 
   def with_events(*events)
     room_layout.merge("events" => events)
+  end
+
+  def net_at(column, row)
+    { "key" => "falling_net", "column" => column, "row" => row, "hidden" => true }
   end
 
   def pit_at(column, row)
