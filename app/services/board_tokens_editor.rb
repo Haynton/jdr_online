@@ -4,7 +4,10 @@
 # put from its panel (BoardToken.hidden_at_first?), one a cell (BoardToken#save_on_its_cell); moved: [{ "id",
 # "column", "row" }], tokens shifted with the drawing when the grid grows on every side, or dragged; shown: [{ "id",
 # "hidden" }], tokens hidden from the players or shown (the numbering of BoardToken follows); removed: ids of tokens of
-# the map. Gives the characters whose tokens changed, or nil when one could not be put (the caller rolls back)
+# the map. Then, the drawing and the grid saved, every token of the map outside the grid or on a blocked zone painted
+# by the game master is taken away (Anthony's decision of 30 November: a token a player moved meanwhile, outside a grid
+# made smaller). Gives the characters whose tokens changed, or nil when one could not be put or moved (the caller rolls
+# back)
 class BoardTokensEditor
   # Moved tokens go through cells no token can stand on first: they may take each other's cells (one a cell)
   AWAY = 1000
@@ -19,9 +22,9 @@ class BoardTokensEditor
     shifted = move_tokens(Array(moved))
     seen = Array(shown).map { |token| show_token(token) }
     put = Array(added).map { |token| put_token(token) }
-    return nil if (seen + put).include?(nil)
+    return nil if shifted.nil? || (seen + put).include?(nil)
 
-    (taken_away + shifted + seen + put).map(&:character).uniq
+    (taken_away + shifted + seen + put + take_away_tokens_off_the_map).map(&:character).uniq
   rescue ActiveRecord::RecordNotUnique
     # A cell taken meanwhile (a player moved a token onto it): refused like a token that could not be put
     nil
@@ -29,13 +32,28 @@ class BoardTokensEditor
 
   private
 
+  # The moved tokens, or nil when a cell sent is not a number
   def move_tokens(moved)
+    cells = moved.map { |move| move.values_at("column", "row").map { |value| Integer(value, exception: false) } }
+    return nil if cells.flatten.include?(nil)
+
     tokens = @board_map.board_tokens.where(id: moved.pluck("id")).includes(:character).index_by(&:id)
     tokens.each_value { |token| token.update_columns(column: token.column + AWAY) }
-    moved.filter_map do |move|
-      token = tokens[move["id"]]
-      token&.tap { token.update_columns(column: Integer(move["column"]), row: Integer(move["row"])) }
+    moved.zip(cells).filter_map do |move, (column, row)|
+      tokens[move["id"]]&.tap { |token| token.update_columns(column:, row:) }
     end
+  end
+
+  def take_away_tokens_off_the_map
+    blocked = Array(@board_map.layout["blocked"])
+    off_the_map = @board_map.board_tokens.includes(:character).select do |token|
+      !inside_the_grid?(token) || blocked.include?("#{token.column},#{token.row}")
+    end
+    off_the_map.each(&:destroy)
+  end
+
+  def inside_the_grid?(token)
+    token.column.between?(0, @board_map.columns - 1) && token.row.between?(0, @board_map.rows - 1)
   end
 
   def show_token(change)

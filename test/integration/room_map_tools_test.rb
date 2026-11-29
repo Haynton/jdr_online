@@ -260,6 +260,40 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
   end
 
+  test "a grid made smaller takes the starting tokens away, and every token in play left outside the grid" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    @crypt.update!(columns: 20, rows: 20, layout: @crypt.layout.merge("floors" => { "15,15" => "room" }))
+    @crypt.board_tokens.create!(character: @game_table.characters.pc.sole, column: 15, row: 15, hidden: false)
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, columns: 10, rows: 10, tokens: {}.to_json }
+
+    assert_response :ok
+    assert_equal [10, 10], [@crypt.reload.columns, @crypt.rows]
+    assert_nil @crypt.layout["tokens"]
+    assert_equal [goblin_token.id], @crypt.board_tokens.ids
+  end
+
+  test "a token in play on a zone painted blocked is taken away; a moved token without its cell is refused" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    drawing = crypt_layout.except("tokens").merge("blocked" => %w[5,5])
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: drawing.to_json, tokens: { moved: [{ id: goblin_token.id, column: 2, row: 2 }] }.to_json }
+    assert_response :ok
+    assert_equal [2, 2], goblin_token.reload.values_at(:column, :row)
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: drawing.merge("blocked" => %w[2,2]).to_json, tokens: {}.to_json }
+    assert_response :ok
+    assert_empty @crypt.board_tokens.reload
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: drawing.to_json, tokens: { moved: [{ id: 0 }] }.to_json }
+    assert_response :unprocessable_content
+  end
+
   private
 
   def crypt_layout
