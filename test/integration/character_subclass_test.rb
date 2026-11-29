@@ -87,7 +87,8 @@ class CharacterSubclassTest < ActionDispatch::IntegrationTest
 
     patch game_table_character_step_path(@game_table, "description"), params: { character: { name: "Elara" } }
     follow_redirect!
-    assert_select "p", text: "Sorts toujours préparés"
+    # The spells are not listed on the summary (decision of 29 November)
+    assert_select "p", text: /Sorts toujours préparés/, count: 0
     assert_select "header p", text: /Domaine de la Vie/
   end
 
