@@ -3,6 +3,8 @@ require "test_helper"
 # The page « Préparer ma campagne » (GameTables::PreparationsController): its tiles and what they say the table holds,
 # the content of each tab, its game master only; and what « Mes tables » shows of it
 class CampaignPreparationTest < ActionDispatch::IntegrationTest
+  include ActionView::RecordIdentifier
+
   NPC_FIELDS = [{ "key" => "challenge", "label" => "Facteur de puissance", "type" => "choice",
                   "options" => %w[0 1], "section" => "Identité" }].freeze
 
@@ -145,10 +147,26 @@ class CampaignPreparationTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", game_table_preparation_path(@game_table), text: /Préparer ma campagne/
     assert_select "section[aria-labelledby=preparation-summary-title]" do
       assert_select "h2", text: "Dans cette table"
+      # Its facts come in a lazy frame: never counted where the summary is hidden
+      assert_select "turbo-frame[id=?][loading=lazy][src=?]", dom_id(@game_table, :preparation_summary),
+                    game_table_preparation_summary_path(@game_table)
+    end
+
+    get game_table_preparation_summary_path(@game_table)
+    assert_select "turbo-frame[id=?]", dom_id(@game_table, :preparation_summary) do
       assert_select "dd", text: "Fantasy"
       assert_select "a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), text: "Aucune"
       assert_select "a", text: /Aucun joueur/
     end
+  end
+
+  test "the facts of the summary are for the game master of the table only" do
+    player = User.create!(email: "player@example.com", username: "luara", password: TEST_PASSWORD)
+    @game_table.participations.create!(user: player, role: :player)
+    sign_in player
+
+    get game_table_preparation_summary_path(@game_table)
+    assert_response :not_found
   end
 
   test "« Mes tables » shows a player neither the way to prepare nor the summary" do

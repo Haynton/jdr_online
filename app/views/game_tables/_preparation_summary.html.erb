@@ -6,36 +6,10 @@
     the maps in gold: without a map, the board stays empty. « Mes tables » has to fit the screen without scrolling:
     shown from 1024 px wide and 800 px high only (measured: below, the page scrolled), always on one line (decision:
     a fact left alone on a second line looked broken) %>
-<% preparation = table_preparation(game_table) %>
-<section class="hidden py-2 lg:[@media(min-height:800px)]:block" aria-labelledby="preparation-summary-title">
+<%# Its facts come in a lazy frame (GameTables::PreparationSummariesController): hidden by the CSS below 1024 px or on a
+    short screen, the frame never enters the screen and its counts are never made. Its height kept while it loads %>
+<section class="hidden min-h-15 py-2 lg:[@media(min-height:800px)]:block" aria-labelledby="preparation-summary-title">
   <h2 id="preparation-summary-title" class="sr-only"><%= t("game_tables.preparation_summary.title") %></h2>
-  <dl class="flex items-center gap-x-5 text-sm whitespace-nowrap">
-    <div class="flex flex-col gap-0.5">
-      <dt class="<%= preparation_fact_name_classes %>"><%= t("game_tables.preparation_summary.template") %></dt>
-      <dd class="font-semibold text-ink"><%= game_table.sheet_template&.name || t("game_tables.preparation_summary.template_deleted") %></dd>
-    </div>
-    <% %w[npcs catalog maps].each do |tab| %>
-      <span class="size-1.5 rotate-45 bg-brass/60" aria-hidden="true"></span>
-      <div class="flex flex-col gap-0.5">
-        <dt class="<%= preparation_fact_name_classes %>"><%= t("game_tables.preparations.show.tabs.#{tab}.name") %></dt>
-        <dd>
-          <%= link_to preparation_state(tab, preparation), preparation_tab_path(game_table, tab),
-                      class: preparation_summary_link_classes(tab, preparation) %>
-        </dd>
-      </div>
-    <% end %>
-    <span class="size-1.5 rotate-45 bg-brass/60" aria-hidden="true"></span>
-    <div class="flex flex-col gap-0.5">
-      <dt class="<%= preparation_fact_name_classes %>"><%= t("game_tables.preparation_summary.players") %></dt>
-      <dd>
-        <%= link_to game_table_table_setting_path(game_table, "players"), data: table_settings_link_data,
-                                                                          class: "font-semibold text-ink hover:underline" do %>
-          <%= t("game_tables.preparation_summary.accepted", count: preparation.accepted_player_count) %>
-          <% if preparation.pending_player_count.positive? %>
-            <span class="text-xs font-medium text-muted">· <%= t("game_tables.preparation_summary.pending", count: preparation.pending_player_count) %></span>
-          <% end %>
-        <% end %>
-      </dd>
-    </div>
-  </dl>
+  <%= turbo_frame_tag dom_id(game_table, :preparation_summary), src: game_table_preparation_summary_path(game_table),
+                                                               loading: :lazy, target: "_top" %>
 </section>

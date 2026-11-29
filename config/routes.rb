@@ -24,6 +24,9 @@ Rails.application.routes.draw do
       # « Préparer ma campagne »: its NPCs and enemies, its spells and items, its maps, one tab each (?tab=), and its
       # rules in the window of its settings
       resource :preparation, only: %i[show update]
+      # What the table holds, under its description in « Mes tables »: a lazy frame, never loaded where it is
+      # hidden
+      resource :preparation_summary, only: :show
       # The whole catalog of its template, in a window: an entry picked is listed (copied for the table)
       resource :catalog_picker, only: :show
       # Its changes applied to the characters already made (their copies of the spells and items)
