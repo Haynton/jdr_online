@@ -8,7 +8,7 @@
     filtered by where they come from. The form fills the rest of the page (flex-1): its buttons go to the bottom of
     the screen on a short step, as on the steps of a character %>
 <%= simple_form_for game_table, url: url, method: method, html: { id: creation_form_id, class: "flex flex-1 flex-col" } do |form| %>
-  <section class="relative isolate -mx-4 flex min-h-[440px] flex-col justify-end overflow-hidden px-4 pt-12 pb-8 sm:-mx-8 sm:px-8"
+  <section class="relative isolate -mx-4 flex min-h-[440px] flex-col justify-end overflow-hidden px-4 pb-6 sm:-mx-8 sm:px-8 <%= cover_under_band_classes %>"
            aria-label="<%= t("game_tables.details_form.table") %>" data-controller="cover-preview table-filter card-row"
            data-action="table-filter:changed->card-row#toggleButtons">
     <%= image_tag creation_cover_path(game_table), alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade",
@@ -23,34 +23,37 @@
     </p>
 
     <%= form.label :name, class: "sr-only" %>
-    <div class="mt-2 flex max-w-2xl items-center gap-3">
-      <%= form.text_field :name, required: true, autofocus: true, autocomplete: "off", maxlength: GameTable::NAME_MAX_LENGTH,
-                                 placeholder: t("game_tables.details_form.name_placeholder"),
-                                 aria: ({ invalid: true, describedby: "game-table-name-error" } if game_table.errors.include?(:name)),
-                                 data: { cover_preview_target: "name", large_text: true },
-                                 class: typed_on_cover_classes("field-sizing-content max-w-full text-3xl leading-tight font-bold tracking-tight md:text-[40px]") %>
-      <%= render "shared/icons/pencil", css_class: "size-5 shrink-0 text-muted" %>
+    <%# A text area of one line that grows with the name: a long name goes to the next line instead of being cut. At
+        least the width of the placeholder (the pencil stays in place while the name is shorter), at most the width
+        of the cover. Enter sends the form (cover_preview_controller.js#submit): a name has no line breaks %>
+    <div class="mt-2 flex max-w-4xl items-start gap-4">
+      <%= form.text_area :name, rows: 1, required: true, autofocus: true, autocomplete: "off", maxlength: GameTable::NAME_MAX_LENGTH,
+                                placeholder: t("game_tables.details_form.name_placeholder"),
+                                aria: ({ invalid: true, describedby: "game-table-name-error" } if game_table.errors.include?(:name)),
+                                data: { cover_preview_target: "name", large_text: true, action: "keydown.enter->cover-preview#submit" },
+                                class: typed_on_cover_classes("field-sizing-content min-w-[min(100%,18ch)] max-w-full resize-none overflow-hidden text-3xl leading-tight font-bold tracking-tight md:text-[40px]") %>
+      <%= render "shared/icons/pencil", css_class: "mt-2.5 size-5 shrink-0 text-muted md:mt-3.5" %>
     </div>
     <%= form.error :name, id: "game-table-name-error", class: choice_error_classes %>
 
     <%= form.label :description, class: "sr-only" %>
-    <div class="mt-4 flex max-w-2xl items-start gap-2">
-      <%= form.text_area :description, rows: 4, placeholder: t("game_tables.details_form.description_placeholder"),
-                                       class: typed_on_cover_classes("min-h-[4.5lh] w-full max-w-xl resize-none py-1 text-[15px] leading-relaxed") %>
+    <div class="mt-4 flex max-w-2xl items-start gap-4">
+      <%= form.text_area :description, rows: 3, placeholder: t("game_tables.details_form.description_placeholder"),
+                                       class: typed_on_cover_classes("min-h-[3.5lh] w-full max-w-xl resize-none py-1 text-[15px] leading-relaxed") %>
       <%= render "shared/icons/pencil", css_class: "mt-2 size-4 shrink-0 text-muted" %>
     </div>
 
     <%= render "game_tables/details/cover_thumbnails", form: form %>
   </section>
 
-  <div class="mt-8">
+  <div class="mt-6">
     <%= render "game_tables/sheet_template_choices", form: form, game_table: game_table, in_creation: true,
                                                      sheet_templates: @available_sheet_templates %>
   </div>
 
   <%# The bar of the buttons, always in sight at the bottom of the screen, on the right: where the eye ends up once
       everything is filled in. Room above it, at the end of the form %>
-  <div class="h-10 shrink-0" aria-hidden="true"></div>
+  <div class="h-2 shrink-0" aria-hidden="true"></div>
   <div class="<%= creation_actions_bar_classes %>">
     <%= creation_actions(cancel_path: cancel_path) %>
   </div>

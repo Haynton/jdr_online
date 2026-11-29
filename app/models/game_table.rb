@@ -3,8 +3,9 @@ class GameTable < ApplicationRecord
   include TableRules
   include TableProgression
 
-  # Same limit as the name column in the database
-  NAME_MAX_LENGTH = 60
+  # 41 characters at most, « Les ballades du troubadour du contrefais. » (decision of 29 November: the name in large
+  # on its cover holds on two lines). The column in the database allows 60: the older tables keep their name
+  NAME_MAX_LENGTH = 41
   # The images of app/assets/images/covers (WebP, 1600 px wide), each with its theme, which filters them when a game
   # master picks one. The order is the one of the row. The default one is also the default of the column.
   # A new cover: its file, its line here, its label in game_tables.covers (fr.yml and en.yml)
@@ -54,6 +55,8 @@ class GameTable < ApplicationRecord
   # the database when that map is deleted
   belongs_to :board_game_map, class_name: "GameMap", optional: true
 
+  # Typed in a text area of one line on the first step of the creation: a line break or spaces around are taken away
+  normalizes :name, with: ->(name) { name.squish }
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validate :board_game_map_is_a_drawn_map_of_the_table
   validates :cover_image, inclusion: { in: COVER_IMAGES }

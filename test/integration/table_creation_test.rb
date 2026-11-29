@@ -61,7 +61,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
 
     assert_select "section[data-controller~=cover-preview]" do
       assert_select "img[data-cover-preview-target=picture][src*='covers/sentinelle']"
-      assert_select "input#game_table_name[autofocus][required][data-cover-preview-target=name]"
+      assert_select "textarea#game_table_name[rows='1'][autofocus][required][data-cover-preview-target=name]"
       assert_select "textarea#game_table_description"
       assert_select "input[value=wolf][data-action='cover-preview#show'][data-cover-url*='covers/wolf']"
     end
@@ -127,7 +127,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     get edit_game_table_details_path(game_table)
 
     assert_response :success
-    assert_select "input#game_table_name[value=?]", "Les Marches du Nord"
+    assert_select "textarea#game_table_name", text: "Les Marches du Nord"
     assert_select "input[name='game_table[sheet_template_id]'][value='#{@fantasy.id}'][checked]"
   end
 

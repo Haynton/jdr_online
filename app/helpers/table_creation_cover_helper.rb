@@ -3,12 +3,30 @@
 # small capitals
 module TableCreationCoverHelper
   # A cover of the first step of the creation, a thumbnail at the foot of the picture: its radio button hidden
-  # (sr-only, peer), a gold outline once chosen, the outline of the focus from the keyboard
+  # (sr-only, peer), a faint edge, a thin gold outline once chosen (no shadow), the outline of the focus from the
+  # keyboard
   COVER_THUMBNAIL_CLASSES = %w[
-    block cursor-pointer overflow-hidden rounded-lg ring-1 ring-line transition-shadow hover:ring-field-line
-    peer-checked:ring-2 peer-checked:ring-brass peer-checked:ring-offset-2 peer-checked:ring-offset-page
+    block cursor-pointer overflow-hidden rounded-md ring-1 ring-ink/10 transition-shadow hover:ring-ink/30
+    peer-checked:ring-1 peer-checked:ring-brass
     peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus-ring
   ].join(" ").freeze
+
+  # The art deco touch of a choice made (our art direction, the corners of the cards of a class): a square gold corner
+  # just away from each corner of the picture or the card (decision of 29 November: rounded like it, it looked
+  # pressed against it), and a small diamond on the middle of its bottom edge. Siblings of the radio button, shown once
+  # it is checked (game_tables/_deco_choice_marks): the covers of the first step and the sheet templates
+  DECO_CORNER_CLASSES = [
+    "-top-1 -left-1 border-t border-l",
+    "-top-1 -right-1 border-t border-r",
+    "-bottom-1 -left-1 border-b border-l",
+    "-bottom-1 -right-1 border-b border-r"
+  ].freeze
+
+  def deco_corners
+    DECO_CORNER_CLASSES.map do |position_classes|
+      "pointer-events-none absolute hidden size-2.5 border-brass peer-checked:block #{position_classes}"
+    end
+  end
 
   # The name and the description typed straight on the cover (decision of 29 November): no frame, no underline, a
   # light background on hover and while typing shows the room of the field; red once refused

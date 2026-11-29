@@ -6,22 +6,31 @@
     content a column that fills it: the buttons of a step (mt-auto) sit at the bottom of the screen on a short page,
     neither sticky nor fixed (decision) %>
 <%# back_path: the creation of a table, on the whole screen (layouts/table_creation), as high as the screen like the
-    creation of a character: a band of 64 px, « ‹ Mes tables » on its left (the button of the band of the hero of a
-    character), then the content, which scrolls under it, its bar of buttons always in sight at its bottom %>
+    creation of a character. The band of 80 px floats over the content, without a background of its own, like the
+    menu of a video game (decision of 29 November): a cover from edge to edge (flush_top) runs up to the top of the
+    screen under it (cover_under_band_classes), a dark fade keeps the steps readable. « ‹ Mes tables » on its left
+    (the button of the band of the hero of a character). The content scrolls under the band, its bar of buttons
+    always in sight at its bottom %>
 <% back_path = local_assigns[:back_path] %>
 <% if back_path %>
-  <div class="flex h-dvh flex-col">
-    <header class="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-surface px-4 sm:gap-6 sm:px-8">
-      <%= link_to back_path, class: "shrink-0 #{button_classes(:secondary, size: :compact)}",
-                             aria: { label: t("game_tables.creation_page.back") } do %>
-        <%= render "shared/icons/chevron_left" %>
+  <div class="relative h-dvh">
+    <header class="absolute inset-x-0 top-0 z-20 flex h-20 items-center gap-3 bg-linear-to-b from-page/90 via-page/50 to-transparent px-4 sm:gap-6 sm:px-8 lg:px-16">
+      <%# The way back drawn like a menu of a game (decision of 29 November): no plaque, a diamond with its chevron, the
+          diamonds of the steps, and the name in small capitals; gold under the mouse %>
+      <%= link_to back_path, class: creation_back_link_classes, aria: { label: t("game_tables.creation_page.back") } do %>
+        <span class="flex size-8 shrink-0 items-center justify-center" aria-hidden="true">
+          <%# 28 px with its border: the size of the diamond of the current step, a ring of 2 px around 24 px %>
+          <span class="flex size-7 rotate-45 items-center justify-center rounded-[4px] border border-field-line transition-colors group-hover:border-brass group-hover:bg-primary-soft">
+            <span class="-rotate-45"><%= render "shared/icons/chevron_left", css_class: "size-4" %></span>
+          </span>
+        </span>
         <span class="max-md:hidden"><%= t("game_tables.creation_page.back") %></span>
       <% end %>
       <div class="mx-auto min-w-0 max-w-3xl flex-1"><%= band %></div>
       <%# As wide as « ‹ Mes tables », so that the steps stay in the middle of the screen %>
       <span class="hidden w-32 shrink-0 md:block" aria-hidden="true"></span>
     </header>
-    <main class="flex flex-1 flex-col <%= creation_main_classes(flush_top, full_screen: true) %>">
+    <main class="flex h-full flex-col <%= creation_main_classes(flush_top, full_screen: true) %>">
       <%= render "shared/flashes" %>
       <%= content %>
     </main>

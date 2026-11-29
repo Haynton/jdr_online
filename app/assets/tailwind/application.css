@@ -354,7 +354,7 @@
 @media (hover: none) and (pointer: coarse) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [data-large-text]),
   select,
-  textarea {
+  textarea:not([data-large-text]) {
     font-size: 16px;
   }
 }

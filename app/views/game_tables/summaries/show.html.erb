@@ -5,7 +5,7 @@
     table is the title of the page %>
 <%= creation_page(current_step: "summary", game_table: @game_table, flush_top: true) do %>
   <%# From edge to edge of the content, right under the band of the steps, like the cover of "My tables" %>
-  <section class="relative isolate -mx-4 flex min-h-64 flex-col justify-end overflow-hidden px-4 pt-12 pb-8 sm:-mx-8 sm:px-8"
+  <section class="relative isolate -mx-4 flex min-h-64 flex-col justify-end overflow-hidden px-4 pb-8 sm:-mx-8 sm:px-8 <%= cover_under_band_classes %>"
            aria-labelledby="summary-table-title">
     <%= image_tag @game_table.cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade" %>
     <div class="absolute inset-0 -z-10 bg-linear-to-t from-page via-page/80 to-transparent md:bg-linear-to-r md:via-page/70"></div>

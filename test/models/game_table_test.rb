@@ -5,13 +5,18 @@ class GameTableTest < ActiveSupport::TestCase
     assert GameTable.new(name: "Les Marches du Nord").valid?
   end
 
+  test "a line break or spaces typed in the name are taken away" do
+    assert_equal "Le troubadour du matin", GameTable.new(name: "  Le troubadour\r\ndu  matin ").name
+  end
+
   test "a table needs a name" do
     game_table = GameTable.new(name: "")
 
     assert game_table.tap(&:validate).errors.of_kind?(:name, :blank)
   end
 
-  test "a name longer than the database column is refused" do
+  test "a name of 41 characters is the longest accepted" do
+    assert GameTable.new(name: "Les ballades du troubadour du contrefais.").valid?
     game_table = GameTable.new(name: "a" * (GameTable::NAME_MAX_LENGTH + 1))
 
     assert game_table.tap(&:validate).errors.of_kind?(:name, :too_long)

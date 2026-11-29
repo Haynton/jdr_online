@@ -27,16 +27,34 @@ module StepsBandHelper
   # On the whole screen (full_screen: the creation of a table), the content scrolls under the band and its bar of
   # buttons stays at its bottom (creation_actions_bar_classes): no room under it
   def creation_main_classes(flush_top, full_screen: false)
-    top = flush_top ? "" : "pt-8"
-    bottom = full_screen ? "min-h-0 overflow-y-auto" : "pb-12"
-    "px-4 sm:px-8 #{top} #{bottom}".squish
+    # Wider sides on a large screen (64 px from 1024 px): the content kept away from the edges of the screen
+    return "overflow-y-auto px-4 sm:px-8 lg:px-16 #{flush_top ? 'pt-20' : 'pt-28'}" if full_screen
+
+    "px-4 pb-12 sm:px-8 #{'pt-8' unless flush_top}".squish
+  end
+
+  # A cover from edge to edge on the whole screen: it runs up under the band, which floats over it (the room of the
+  # band, 80 px, taken back above it and added inside), from edge to edge across the wider sides of a large screen
+  def cover_under_band_classes
+    "-mt-20 pt-28 lg:-mx-16 lg:px-16"
+  end
+
+  # « ‹ Mes tables » of the creation of a table on the whole screen: a diamond and small capitals, like a menu of a game
+  CREATION_BACK_LINK_CLASSES = %w[
+    group inline-flex shrink-0 items-center gap-2 rounded-lg py-1 pr-2 text-xs font-semibold tracking-widest text-ink
+    uppercase transition-colors hover:text-brass
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
+
+  def creation_back_link_classes
+    CREATION_BACK_LINK_CLASSES
   end
 
   # The bar of the buttons of a step on the whole screen, always in sight at the bottom of the content that scrolls,
   # like the steps of a character (game_tables/character_steps/_actions)
   CREATION_ACTIONS_BAR_CLASSES = %w[
-    sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap items-center justify-end gap-3 border-t border-line bg-page
-    px-4 py-4 sm:-mx-8 sm:px-8
+    sticky bottom-0 z-10 -mx-4 mt-auto flex flex-wrap items-center justify-end gap-3 bg-page
+    px-4 py-4 sm:-mx-8 sm:px-8 lg:-mx-16 lg:px-16
   ].join(" ").freeze
 
   def creation_actions_bar_classes
