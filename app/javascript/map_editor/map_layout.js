@@ -230,6 +230,16 @@ export default class MapLayout {
     return this.floors.delete(cellKey(side.column, side.row))
   }
 
+  // Everything on a cell, taken by the eraser with a brush larger than a cell: its token, its object, the walls and
+  // doors of its four sides, its floor. true when something went
+  eraseCell(column, row) {
+    const cell = cellKey(column, row)
+    const sidesOfCell = [...this.edges.keys()].filter((key) => key.split("|").includes(cell))
+    sidesOfCell.forEach((key) => this.edges.delete(key))
+    const taken = [this.removeTokenAt(column, row), this.removeObjectAt(column, row), this.floors.delete(cell)]
+    return sidesOfCell.length > 0 || taken.some(Boolean)
+  }
+
   // The cells of an object once turned: [[column, row], ...]
   cellsOf({ key, column, row, rotation }) {
     const [columns, rows] = footprintSize(objectOf(key), rotation)
