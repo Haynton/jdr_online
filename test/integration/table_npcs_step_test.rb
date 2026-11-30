@@ -121,7 +121,9 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     get new_game_table_npc_path(@game_table, copy_of: goblin.id), headers: NPC_HEADERS
 
     assert_select "input[name='npc[name]'][value=?]", goblin.name
-    assert_select "input[type=radio][name='npc[one_of_a_kind]'][value=true][checked]"
+    assert_select "#npc-dialog-title", text: "Nouveau personnage unique"
+    assert_select "input[type=radio][name='npc[one_of_a_kind]']", count: 0
+    assert_select "input[type=hidden][name='npc[one_of_a_kind]'][value=true]"
     assert_select "input[type=hidden][name=copy_of][value=?]", goblin.id.to_s
     assert_no_difference -> { @game_table.characters.count } do
       get new_game_table_npc_path(@game_table, copy_of: goblin.id), headers: NPC_HEADERS
@@ -164,6 +166,23 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     assert_equal ["Personnages uniques", "Exemplaires"], css_select("#cast-list h2").map { |title| title.text.strip }
     assert_select "#cast-list a[href=?]", new_game_table_npc_path(@game_table, copy_of: goblin.id), count: 1
     assert_select "#cast-list a[href*='copy_of=']", count: 1
+  end
+
+  test "a new NPC takes its picture with it when it is saved; a file that is no picture refuses it" do
+    get new_game_table_npc_path(@game_table), headers: NPC_HEADERS
+    assert_select "#npc-form[enctype='multipart/form-data'] input[type=file][name='npc[avatar]']"
+
+    post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: {
+      npc: { name: "Grishnak", kind: "monster", avatar: fixture_file_upload("map.png", "image/png") }
+    }
+    assert_predicate @game_table.npcs.find_by!(name: "Grishnak").avatar, :attached?
+
+    assert_no_difference -> { @game_table.characters.count } do
+      post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: {
+        npc: { name: "Faux", kind: "monster", avatar: fixture_file_upload("notes.txt", "text/plain") }
+      }
+    end
+    assert_response :unprocessable_content
   end
 
   test "a refused NPC keeps its window with its errors" do

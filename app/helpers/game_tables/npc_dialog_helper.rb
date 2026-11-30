@@ -70,19 +70,50 @@ module GameTables
       end
     end
 
-    # A cell of the grid; a folded one hidden as the page opens, found by its key when its button opens it
+    # The values of the window sit on lines that wrap (decision of 30 November: in a grid of four, the fifth value of
+    # the combat stood alone on its line). Each takes its room by its look and grows to fill its line: a number
+    # 128 px at least (its "−" and "+" around two digits), a list or a short text 160 px; the rest across
+    NPC_CELL_CLASSES = {
+      number: "min-w-0 grow basis-32", list: "min-w-0 grow basis-40", across: "min-w-0 basis-full"
+    }.freeze
+
+    # A cell of the lines; a folded one hidden as the page opens, found by its key when its button opens it
     # (folded_fields_controller.js)
     def npc_cell_attributes(folded_fields, cell_classes, cell_fields)
       field = cell_fields.first
-      return { class: "min-w-0 #{cell_classes}" } unless folded_fields.include?(field)
+      classes = npc_cell_classes(cell_classes, cell_fields)
+      return { class: classes } unless folded_fields.include?(field)
 
-      { class: "min-w-0 #{cell_classes} scripted:hidden", data: { folded_fields_target: "field", key: field["key"] } }
+      { class: "#{classes} scripted:hidden", data: { folded_fields_target: "field", key: field["key"] } }
+    end
+
+    # Tiles together (the abilities) keep their own grid, across the window
+    def npc_cell_classes(cell_classes, cell_fields)
+      field = cell_fields.first
+      return "#{cell_classes} #{NPC_CELL_CLASSES[:across]}" if cell_fields.size > 1 || boxed_cell?(field)
+      return NPC_CELL_CLASSES[:across] unless catalog_flow_group(field) == :lists
+
+      numeric = catalog_field_partial(field) == FieldTypes::Number::FORM_PARTIAL
+      NPC_CELL_CLASSES.fetch(numeric ? :number : :list)
     end
 
     # The buttons of the folded fields, under the others, or alone under the title when every field waits
     def npc_folded_openers_classes(folded_fields, section_fields)
       spacing = folded_fields.size == section_fields.size ? "" : "mt-3"
       "hidden flex-wrap gap-2 scripted:flex #{spacing}"
+    end
+
+    # The picture already stored of a new NPC: the one of the line its crown copies. A file refused with the rest of the
+    # form is not stored: the frame comes back empty
+    def new_npc_picture_url(npc)
+      return unless npc.avatar.attached? && npc.avatar.blob.persisted?
+
+      rails_blob_path(npc.avatar.blob, only_path: true)
+    end
+
+    # « Nouveau PNJ ou ennemi », or « Nouveau personnage unique » when it is made from the crown of a line put as copies
+    def new_npc_window_title(copied_npc)
+      t(copied_npc ? "game_tables.npcs.window.new_one_of_a_kind" : "game_tables.npcs.window.new")
     end
 
     # The two tiles of « Sur le plateau » (game_tables/npcs/_on_the_board): copies, or one character

@@ -2443,8 +2443,6 @@ fr:
         one_character_hint: "Un seul jeton par carte, qui garde ses PV d'une carte à l'autre. Pour un chef, un boss, un PNJ important."
         kind: "Rôle"
         name: "Nom"
-        picture: "Image du jeton"
-        picture_after_save: "Enregistrez le PNJ pour lui donner une image."
       groups:
         copies: "Exemplaires"
         one_of_a_kind: "Personnages uniques"
@@ -2456,6 +2454,7 @@ fr:
       window:
         close: "Fermer la fiche"
         new: "Nouveau PNJ ou ennemi"
+        new_one_of_a_kind: "Nouveau personnage unique"
     player_invitations:
       create:
         invited: "Invitation envoyée à %{username}, en attente de sa réponse."

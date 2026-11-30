@@ -12,5 +12,11 @@ module CharacterSheets
     def attack_part_classes(part)
       ATTACK_PART_CLASSES.fetch(part)
     end
+
+    # The group of attacks adds and removes its lines; in a block of with_help_bubbles, its help opens in a bubble
+    def attacks_block_data(hint)
+      bubble = sheet_help_bubble_block_data(hint)
+      { controller: ["repeated-lines", bubble[:controller]].compact.join(" "), action: bubble[:action] }.compact
+    end
   end
 end

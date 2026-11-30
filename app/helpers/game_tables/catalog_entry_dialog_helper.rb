@@ -10,9 +10,8 @@ module GameTables
     # made for a narrow column, left half the window empty): lists and short texts three per line, switches two per
     # line, long texts and check boxes across (their options on 4 columns), a short group of boxes (V, S, M) on two
     # columns, leaving room beside it. The attacks of an NPC keep 24 px above them (decision: right under a row of
-    # boxes, 16 px looked cramped). Across is the whole row (col-span-full), whatever the grid: the window of an NPC
-    # puts four lists on a line in a grid of 8 (decision of 30 November: five cut « Chaotique neutre » and broke the
-    # labels on two lines)
+    # boxes, 16 px looked cramped). Across is the whole row (col-span-full), whatever the grid (the window of an NPC
+    # lays its values on lines of its own: GameTables::NpcDialogHelper::NPC_CELL_CLASSES)
     CELL_CLASSES = {
       lists: "@xl:col-span-2", boxes: "@xl:col-span-2", switches: "@xl:col-span-3", texts: "col-span-full",
       attacks: "mt-2 col-span-full"

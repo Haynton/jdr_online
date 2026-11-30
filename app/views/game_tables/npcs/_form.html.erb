@@ -9,18 +9,15 @@
 <% computed = npc.computed_sheet_values %>
 <%= simple_form_for npc, as: :npc, url: (creating ? game_table_npcs_path(@game_table) : game_table_npc_path(@game_table, npc)),
                          method: (creating ? :post : :patch),
-                         html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col" } do |form| %>
+                         html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col", multipart: true } do |form| %>
   <div class="<%= in_dialog ? "@container min-h-0 flex-1 overflow-y-auto px-6 py-6" : "" %>">
     <%= form_error_notification(form) %>
     <%= hidden_field_tag :copy_of, @copied_npc.id if @copied_npc %>
     <%# Who it is, as at the top of a summary: the picture of its tokens beside its name and its role, then, at its
-        creation only, how it stands on the board %>
+        creation only, how it stands on the board (game_tables/npcs/_on_the_board) %>
     <div class="flex flex-col gap-x-5 gap-y-4 @md:flex-row @md:items-start">
       <% if creating %>
-        <div class="flex size-36 shrink-0 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-field-line px-3 text-center text-muted">
-          <%= render "shared/icons/image_up", css_class: "size-6" %>
-          <p class="text-xs"><%= t("game_tables.npcs.form.picture_after_save") %></p>
-        </div>
+        <%= render "game_tables/npcs/new_picture", npc: npc %>
       <% else %>
         <div class="flex shrink-0 flex-col gap-2">
           <%= render "shared/avatar_picker", picker: npc_avatar_picker(npc), forms_rendered_apart: true %>
@@ -32,11 +29,14 @@
           <%= form.input :kind, collection: npc_kind_choices, include_blank: false, required: false,
                                 label: t("game_tables.npcs.form.kind") %>
         </div>
-        <% if creating %>
-          <%= render "game_tables/npcs/on_the_board", form: form %>
-        <% end %>
       </div>
     </div>
+    <%# Made from the crown of a line put as copies, it is one character: nothing to choose %>
+    <% if @copied_npc %>
+      <%= form.hidden_field :one_of_a_kind, value: true %>
+    <% elsif creating %>
+      <%= render "game_tables/npcs/on_the_board", form: form %>
+    <% end %>
     <%# A long text still empty waits behind its button at the foot of its section (« + Réactions »: decision of 30
         November, five empty boxes made the window long), opened by folded_fields_controller.js; without JavaScript,
         every box is shown %>
@@ -47,7 +47,8 @@
           <h3 class="mb-2 text-xs font-semibold tracking-wider text-brass uppercase"><%= section %></h3>
         <% end %>
         <div class="@container" data-controller="info-notes">
-          <div class="grid grid-cols-1 items-start gap-x-4 gap-y-4 @xl:grid-cols-6 @3xl:grid-cols-8 @xl:[&_fieldset>div]:grid-cols-[repeat(4,max-content)]">
+          <%# Only a gap between the values of a line: each field block keeps 16 px under it (mb-4) %>
+          <div class="flex flex-wrap items-start gap-x-4 @xl:[&_fieldset>div]:grid-cols-[repeat(4,max-content)]">
             <% with_sheet_field_scope("npc[sheet]") do %><% with_help_bubbles do %>
               <% catalog_entry_cells(section_fields).each do |cell_classes, cell_fields| %>
                 <%= tag.div(**npc_cell_attributes(folded_fields, cell_classes, cell_fields)) do %>

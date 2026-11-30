@@ -2472,8 +2472,6 @@ en:
         one_character_hint: "One token a map, keeping its HP from one map to the other. For a chief, a boss, an important NPC."
         kind: "Role"
         name: "Name"
-        picture: "Token picture"
-        picture_after_save: "Save the NPC to give it a picture."
       groups:
         copies: "Copies"
         one_of_a_kind: "One of a kind"
@@ -2485,6 +2483,7 @@ en:
       window:
         close: "Close the sheet"
         new: "New NPC or enemy"
+        new_one_of_a_kind: "New one of a kind character"
     player_invitations:
       create:
         invited: "Invitation sent to %{username}, waiting for their answer."
