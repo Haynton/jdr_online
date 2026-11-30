@@ -53,6 +53,17 @@ module GameTables
       game_table.npc_sheet_fields.reject { |field| field["internal"] }
     end
 
+    def one_of_a_kind_confirm_data(npc)
+      extra_tokens = npc.new_record? || npc.one_of_a_kind_in_database ? 0 : npc.tokens_beyond_one_a_map
+      return {} if extra_tokens.zero?
+
+      { controller: "confirm-when-checked", action: "change->confirm-when-checked#ask",
+        confirm_when_checked_question_value: t("game_tables.npcs.form.one_of_a_kind_confirm",
+                                               name: npc.name_in_database, count: extra_tokens),
+        confirm_button: t("game_tables.npcs.form.one_of_a_kind_confirm_button", count: extra_tokens),
+        confirm_variant: "danger" }
+    end
+
     def npc_kind_choices
       Character::GAME_MASTER_KINDS.map { |kind| [t("game_tables.npcs.kinds.#{kind}"), kind] }
     end

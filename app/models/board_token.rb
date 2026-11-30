@@ -15,8 +15,9 @@ class BoardToken < ApplicationRecord
   validate :cell_not_blocked, on: :create
   validate :character_of_the_table
 
+  before_create :copy_character_sheet, unless: -> { character.one_of_a_kind? }
   before_create :take_placement, unless: -> { character.pc? }
-  before_create :keep_one_token_of_a_player_character
+  before_create :keep_one_token_of_a_one_of_a_kind_character
   before_save :take_number_when_first_shown, unless: -> { character.pc? }
 
   def self.hidden_at_first?(character)
@@ -85,12 +86,16 @@ class BoardToken < ApplicationRecord
     passage ? passage.path(start, arrival) : [start, arrival]
   end
 
+  def copy_character_sheet
+    self.sheet = character.sheet.deep_dup
+  end
+
   def take_placement
     self.placement = game_map.take_token_placement
   end
 
-  def keep_one_token_of_a_player_character
-    return unless character.pc?
+  def keep_one_token_of_a_one_of_a_kind_character
+    return unless character.one_of_a_kind?
 
     game_map.lock!
     return unless game_map.board_tokens.exists?(character:)

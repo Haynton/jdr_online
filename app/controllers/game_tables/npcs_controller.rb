@@ -58,7 +58,7 @@ module GameTables
     # What was sent. The values of the sheet are converted by the type of their field (CharacterSheets::Builder), as on
     # a player character sheet
     def npc_attributes
-      attributes = npc_params.slice(:name, :gm_notes).to_h
+      attributes = npc_params.slice(:name, :gm_notes, :one_of_a_kind).to_h
       attributes[:kind] = npc_params[:kind] if Character::GAME_MASTER_KINDS.include?(npc_params[:kind])
       attributes[:sheet] = submitted_sheet if npc_params.key?(:sheet)
       attributes
@@ -69,7 +69,7 @@ module GameTables
     end
 
     def npc_params
-      params.fetch(:npc, {}).permit(:name, :kind, :gm_notes, sheet: {})
+      params.fetch(:npc, {}).permit(:name, :kind, :gm_notes, :one_of_a_kind, sheet: {})
     end
 
     # The bestiary stays open: the list behind is replaced, and the window says what was added (for screen readers).
