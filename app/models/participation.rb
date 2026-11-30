@@ -1,6 +1,8 @@
 # Links a user to a game table, with their role there. The role lives here, not on the table,
 # so that the game master of a table can change hands later
 class Participation < ApplicationRecord
+  include ParticipationBroadcasts
+
   belongs_to :user
   belongs_to :game_table
   # The character a player plays at this table (none for the game master)

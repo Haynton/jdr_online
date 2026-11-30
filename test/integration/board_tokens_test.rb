@@ -144,7 +144,8 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     end
 
     assert_empty @tavern.board_tokens.reload
-    assert_equal 1, players_broadcasts.size
+    # The game rooms refreshed and the tokens without theirs (ParticipationBroadcasts: the cameras, the strip)
+    assert_equal %w[refresh replace], players_broadcasts.pluck("action")
   end
 
   test "shown to the players, the creature goes live to them; hidden again, it leaves them" do
