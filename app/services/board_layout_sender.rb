@@ -22,7 +22,7 @@ class BoardLayoutSender
   private
 
   def send_layout(game_master:)
-    board_map = @game_table.board_game_map
+    board_map = @game_table.board_map_seen_by(game_master:)
     return unless board_map&.drawn?
 
     audience = game_master ? [@game_table, GameTableChannel::GAME_MASTER_AUDIENCE] : [@game_table]

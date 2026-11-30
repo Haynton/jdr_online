@@ -273,7 +273,29 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_equal new_map, @game_table.reload.board_game_map
     assert_equal "Nouvelle carte", new_map.name
     assert new_map.drawn?
-    assert_select "turbo-stream[target=#{BoardMapChanger::GAME_MASTER_BOARD_ID}] svg[data-room-map-editor-target=map]"
+    assert_not @game_table.board_map_shown?
+    assert_select "turbo-stream[target=#{BoardMapChanger::GAME_MASTER_BOARD_ID}] " \
+                  "svg[data-room-map-editor-target=map][data-hidden-from-players=true]"
+  end
+
+  test "the players keep the message of an empty board until the game master finishes the new map" do
+    BoardMapChanger.new(@game_table, nil).call
+    sign_in @game_master
+    post game_table_board_map_path(@game_table), as: :turbo_stream
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "##{BoardMapChanger::PLAYER_BOARD_ID} svg[data-room-board-target=map]", count: 0
+    assert_select "##{BoardMapChanger::PLAYER_BOARD_ID}", text: /Le MJ n'a pas encore posé de carte/
+
+    sign_in @game_master
+    patch game_table_board_map_layout_path(@game_table), params: { layout: MapTemplate.new.layout.to_json }
+    assert_response :ok
+    assert @game_table.reload.board_map_shown?
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "##{BoardMapChanger::PLAYER_BOARD_ID} svg[data-room-board-target=map]"
   end
 
   test "a map already on the board is never replaced by a new empty one" do

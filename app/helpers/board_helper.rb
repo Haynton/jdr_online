@@ -53,7 +53,7 @@ module BoardHelper
 
   # The tokens of a player's own character hidden from the others: only on their own stream (BoardTokensSender)
   def board_own_tokens_data(game_table, participation)
-    board_map = game_table.board_game_map
+    board_map = game_table.board_map_seen_by(game_master: false)
     character = participation.character
     tokens = board_map && character ? board_map.board_tokens.where(character:, hidden: true) : BoardToken.none
     { room_board_target: "tokens", game_map_id: board_map&.id,
@@ -100,7 +100,8 @@ module BoardHelper
   def game_master_board_data(board_map)
     actions = "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{GAME_MASTER_ACTIONS}"
     layout = board_map.layout.except(*BoardLayoutHelper::KEPT_FROM_GAME_MASTER)
-    shared_board_data(board_map, layout).merge(action: actions, map_preview_show_natural_blocks_value: true)
+    shared_board_data(board_map, layout).merge(action: actions, map_preview_show_natural_blocks_value: true,
+                                               hidden_from_players: !board_map.game_table.board_map_shown?)
   end
 
   def player_board_data(board_map)

@@ -1,4 +1,4 @@
-<% board_map = game_table.board_game_map %>
+<% board_map = game_table.board_map_seen_by(game_master:) %>
 <% if board_map %>
   <div id="<%= BoardMapChanger.board_id(game_master:) %>" class="absolute inset-0"
        <%= tag.attributes(data: board_zoom_data(board_map)) %>>

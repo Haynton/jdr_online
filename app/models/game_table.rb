@@ -158,6 +158,12 @@ class GameTable < ApplicationRecord
     participations.select(&:player?).sort_by(&:created_at)
   end
 
+  # The map of the board as a page shows it: the game master always sees it; the players do not while it is hidden from
+  # them (a new map drawn in the map editor of the room, until « Terminer »: they keep the message of an empty board)
+  def board_map_seen_by(game_master:)
+    board_game_map if game_master || board_map_shown?
+  end
+
   private
 
   # Only one of its own maps, drawn in the editor (or played on its picture): a map sent as an image alone, before the

@@ -67,7 +67,7 @@ class CombatStrip
   end
 
   def placed_fighters
-    board_map = @game_table.board_game_map
+    board_map = @game_table.board_map_seen_by(game_master: @game_room.game_master?)
     return [] unless board_map
 
     tokens = board_map.board_tokens.includes(:character)
