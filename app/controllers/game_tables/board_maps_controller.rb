@@ -2,6 +2,17 @@ module GameTables
   class BoardMapsController < ApplicationController
     include TableOfGameMaster
 
+    # A new map drawn for the table alone, put on the board (Anthony's request: the map editor of the room opens
+    # without a map on the board, to draw one in the middle of the game). Of the size and the empty drawing of a new
+    # map of « Mes cartes »; the players see its empty grid until « Terminer »
+    def create
+      blank_map = MapTemplate.new
+      drawn_map = @game_table.game_maps.create!(name: t(".default_name"), columns: blank_map.columns,
+                                                rows: blank_map.rows, layout: blank_map.layout)
+      BoardMapChanger.new(@game_table, drawn_map).call
+      answer_with_the_board
+    end
+
     def update
       drawn_map = @game_table.game_maps.where.not(layout: nil).find(params.require(:game_map_id))
       BoardMapChanger.new(@game_table, drawn_map).call
