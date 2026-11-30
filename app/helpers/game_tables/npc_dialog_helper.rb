@@ -53,15 +53,46 @@ module GameTables
       game_table.npc_sheet_fields.reject { |field| field["internal"] }
     end
 
-    def one_of_a_kind_confirm_data(npc)
-      extra_tokens = npc.new_record? || npc.one_of_a_kind_in_database ? 0 : npc.tokens_beyond_one_a_map
-      return {} if extra_tokens.zero?
+    # The NPCs and enemies of a table in two groups with their titles (decision of 30 November), in the panel of the
+    # game room and on « Préparer ma campagne »: the characters one of a kind first (a named NPC, a boss, a
+    # companion), then those put as copies. An empty group is left out
+    def npc_groups(npcs)
+      one_of_a_kind, copies = npcs.partition(&:one_of_a_kind?)
+      [[t("game_tables.npcs.groups.one_of_a_kind"), one_of_a_kind], [t("game_tables.npcs.groups.copies"), copies]]
+        .reject { |_title, group| group.empty? }
+    end
 
-      { controller: "confirm-when-checked", action: "change->confirm-when-checked#ask",
-        confirm_when_checked_question_value: t("game_tables.npcs.form.one_of_a_kind_confirm",
-                                               name: npc.name_in_database, count: extra_tokens),
-        confirm_button: t("game_tables.npcs.form.one_of_a_kind_confirm_button", count: extra_tokens),
-        confirm_variant: "danger" }
+    # The long texts still empty of a section (the reactions of a goblin): each waits behind its button at the foot of
+    # the section (game_tables/npcs/_form); never one refused, shown with its error
+    def npc_folded_fields(npc, section_fields)
+      section_fields.select do |field|
+        catalog_flow_group(field) == :texts && npc.sheet[field["key"]].blank? && sheet_field_error(npc, field).blank?
+      end
+    end
+
+    # A cell of the grid; a folded one hidden as the page opens, found by its key when its button opens it
+    # (folded_fields_controller.js)
+    def npc_cell_attributes(folded_fields, cell_classes, cell_fields)
+      field = cell_fields.first
+      return { class: "min-w-0 #{cell_classes}" } unless folded_fields.include?(field)
+
+      { class: "min-w-0 #{cell_classes} scripted:hidden", data: { folded_fields_target: "field", key: field["key"] } }
+    end
+
+    # The buttons of the folded fields, under the others, or alone under the title when every field waits
+    def npc_folded_openers_classes(folded_fields, section_fields)
+      spacing = folded_fields.size == section_fields.size ? "" : "mt-3"
+      "hidden flex-wrap gap-2 scripted:flex #{spacing}"
+    end
+
+    # The two tiles of « Sur le plateau » (game_tables/npcs/_on_the_board): copies, or one character
+    def npc_board_presence_choices
+      [
+        { value: false, icon: "shared/icons/users_round", title: t("game_tables.npcs.form.copies"),
+          description: t("game_tables.npcs.form.copies_hint") },
+        { value: true, icon: "shared/icons/crown", title: t("game_tables.npcs.form.one_character"),
+          description: t("game_tables.npcs.form.one_character_hint") }
+      ]
     end
 
     def npc_kind_choices

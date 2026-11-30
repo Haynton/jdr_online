@@ -10,22 +10,25 @@ module GameTables
     # made for a narrow column, left half the window empty): lists and short texts three per line, switches two per
     # line, long texts and check boxes across (their options on 4 columns), a short group of boxes (V, S, M) on two
     # columns, leaving room beside it. The attacks of an NPC keep 24 px above them (decision: right under a row of
-    # boxes, 16 px looked cramped)
+    # boxes, 16 px looked cramped). Across is the whole row (col-span-full), whatever the grid: the window of an NPC
+    # puts four lists on a line in a grid of 8 (decision of 30 November: five cut « Chaotique neutre » and broke the
+    # labels on two lines)
     CELL_CLASSES = {
-      lists: "@xl:col-span-2", boxes: "@xl:col-span-2", switches: "@xl:col-span-3", texts: "@xl:col-span-6",
-      attacks: "mt-2 @xl:col-span-6"
+      lists: "@xl:col-span-2", boxes: "@xl:col-span-2", switches: "@xl:col-span-3", texts: "col-span-full",
+      attacks: "mt-2 col-span-full"
     }.freeze
     # A short group of boxes (V, S, M) on one line beside the lists, as high as a field, its boxes 24 px apart
     SHORT_PICKS_CELL_CLASSES = "@xl:col-span-2 [&_fieldset>div]:flex [&_fieldset>div]:min-h-10 " \
                                "[&_fieldset>div]:items-center [&_fieldset>div]:gap-x-6".freeze
-    PICKS_CELL_CLASSES = "@xl:col-span-6".freeze
+    PICKS_CELL_CLASSES = "col-span-full".freeze
     SHORT_PICKS_COUNT = 4
     # Boxes that follow each other share one cell, side by side 12 px apart (decision: the weight and the value of an
     # item on one line, beside its category), two thirds of the grid
     BOX_RUN_CLASSES = "flex flex-wrap items-start gap-3 @xl:col-span-4".freeze
-    # A section of boxes only (the abilities of an NPC) takes the whole width of the window, its boxes stretched in a
-    # grid of 3 columns, 2 on a phone (decision: two boxes of 192 px left a third of the window empty)
-    BOX_SECTION_CLASSES = "grid grid-cols-2 gap-3 @xl:col-span-6 @xl:grid-cols-3 [&>*]:w-full!".freeze
+    # A section of boxes only (the abilities of an NPC) takes the whole width of the window, its small tiles six on a
+    # line (decision of 30 November, the abilities of the summary: two rows of large tiles before), three from 448 px,
+    # two on a phone (three left no room for the score between its "−" and "+")
+    BOX_SECTION_CLASSES = "col-span-full grid grid-cols-2 gap-2 @md:grid-cols-3 @xl:grid-cols-6 [&>*]:w-full!".freeze
 
     # Into the window, never prefetched (an answer laid out for the window must not be reused for the whole page)
     def catalog_entry_dialog_link_data

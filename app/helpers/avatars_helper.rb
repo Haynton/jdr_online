@@ -12,6 +12,9 @@ module AvatarsHelper
   # frame that is its own button (the step "Your hero" of the creation)
   PICKER_LAYOUT_CLASSES = { row: "flex items-center gap-4", column: "flex flex-col gap-3",
                             portrait: "flex flex-col items-start gap-3" }.freeze
+  # The square frame of the layout portrait: large on the step « Votre héros », or the size the picker asks
+  # (frame_classes: 144 px beside the name of an NPC, its format hint then left out, the frame being too narrow)
+  PORTRAIT_FRAME_CLASSES = "w-[clamp(12.5rem,32vh,17.5rem)]".freeze
   # What each layout draws beside the framing window (shared/_avatar_picker_body)
   PICKER_CONTROLS = { row: "shared/avatar_picker/controls", column: "shared/avatar_picker/controls",
                       portrait: "shared/avatar_picker/portrait" }.freeze
@@ -44,10 +47,12 @@ module AvatarsHelper
                                            icon_class: "size-10") }
   end
 
+  # The picture of the tokens of an NPC, a square frame beside its name (the portrait of « Votre héros », smaller)
   def npc_avatar_picker(npc, error: nil)
     { id: "npc-avatar", url: game_table_npc_avatar_path(npc.game_table, npc), param: "character[avatar]",
-      shape: :square, layout: :row, attached: npc.avatar.attached?, error: error,
-      preview: render("characters/avatar", character: npc, css_class: "size-20", icon_class: "size-8") }
+      shape: :square, layout: :portrait, frame_classes: "size-36", add_label: t("game_tables.npcs.form.add_picture"),
+      attached: npc.avatar.attached?, error: error,
+      preview: render("characters/avatar", character: npc, css_class: "aspect-square w-full", icon_class: "size-8") }
   end
 
   # A draft by its table (it may not be saved yet: Characters::AvatarsController saves it), a complete one by itself.
