@@ -78,18 +78,22 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     assert_includes game_map.passage.blocked_cells, [5, 5]
   end
 
-  test "the editor of a map of the table lists its non-player characters and enemies for their tokens" do
+  test "the editor of a map of the table lists its NPCs and enemies for their tokens, one of a kind apart" do
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    innkeeper = @game_table.characters.create!(kind: :npc, name: "Hobb", one_of_a_kind: true)
     game_map = MapTemplates::TableCopier.new(@game_master.map_templates.create!(name: "Taverne"), @game_table).call
 
     get edit_game_table_game_map_path(@game_table, game_map)
     assert_select "[role=tab]#map-editor-tab-scene", text: "Mise en scène"
-    assert_select "#map-editor-panel-scene details summary", text: /Ennemis/
+    assert_select "#map-editor-panel-scene details summary", text: /Personnages uniques/
+    assert_select "#map-editor-panel-scene details summary", text: /Exemplaires/
+    assert_select "#map-editor-panel-scene details", text: /Personnages uniques.*Hobb/m
     assert_select "[data-map-help-storage-key-value=map_editor_table_help] p", text: /Carte de votre table/
     assert_select "button[data-tool-kind=token][data-tool-key=?]", goblin.id.to_s, text: /Gobelin\s+Ennemi/
     editor = css_select("main[data-controller=map-editor]").first
     token_characters = JSON.parse(editor["data-map-editor-token-characters-value"])
-    assert_equal({ goblin.id.to_s => { "name" => "Gobelin", "kind" => "monster" } }, token_characters)
+    assert_equal({ goblin.id.to_s => { "name" => "Gobelin", "kind" => "monster" },
+                   innkeeper.id.to_s => { "name" => "Hobb", "kind" => "npc", "one_of_a_kind" => true } }, token_characters)
 
     patch game_table_game_map_layout_path(@game_table, game_map),
           params: { layout: drawing.merge("tokens" => [{ character_id: goblin.id, column: 1, row: 1 }]).to_json }

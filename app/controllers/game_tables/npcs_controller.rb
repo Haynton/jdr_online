@@ -14,13 +14,13 @@ module GameTables
     before_action :set_npc, only: %i[edit update destroy]
 
     def new
-      @npc = new_npc
+      @npc = npc_to_create
     end
 
     def create
       return add_from_bestiary if params[:catalog_key].present?
 
-      @npc = new_npc
+      @npc = npc_to_create
       save_npc(:new)
     end
 
@@ -37,6 +37,15 @@ module GameTables
     end
 
     private
+
+    # A new NPC, or the copy of one put as copies, made one of a kind (copy_of, from the panel of the game room:
+    # OneOfAKindNpcCopier), kept in the form until it is saved
+    def npc_to_create
+      return new_npc if params[:copy_of].blank?
+
+      @copied_npc = @game_table.npcs.find(params[:copy_of])
+      OneOfAKindNpcCopier.new(@copied_npc).call
+    end
 
     # Hidden from the players until the game master shows it (the column says shown, as for a player character)
     def new_npc
@@ -56,9 +65,11 @@ module GameTables
     end
 
     # What was sent. The values of the sheet are converted by the type of their field (CharacterSheets::Builder), as on
-    # a player character sheet
+    # a player character sheet. One of a kind or put as copies is chosen at its creation only (decision of 30
+    # November): a character one of a kind never holds two tokens, none is ever taken away by a change
     def npc_attributes
-      attributes = npc_params.slice(:name, :gm_notes, :one_of_a_kind).to_h
+      attributes = npc_params.slice(:name, :gm_notes).to_h
+      attributes[:one_of_a_kind] = npc_params[:one_of_a_kind] if @npc.new_record? && npc_params.key?(:one_of_a_kind)
       attributes[:kind] = npc_params[:kind] if Character::GAME_MASTER_KINDS.include?(npc_params[:kind])
       attributes[:sheet] = submitted_sheet if npc_params.key?(:sheet)
       attributes
