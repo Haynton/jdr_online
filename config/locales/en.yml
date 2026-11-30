@@ -2465,6 +2465,8 @@ en:
         delete: "Delete"
         gm_notes: "GM notes"
         gm_notes_hint: "What only you see: its part in the story, its secrets."
+        one_of_a_kind: "One of a kind"
+        one_of_a_kind_hint: "One token a map: a named character, like a chief or an innkeeper. Otherwise, each token put is a new one, with a sheet of its own."
         kind: "Role"
         name: "Name"
         picture: "Token picture"

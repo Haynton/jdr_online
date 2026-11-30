@@ -90,6 +90,16 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
                  npc.sheet["attacks"]
   end
 
+  test "the window of an NPC has the box One of a kind, unticked at first, saved when ticked" do
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+    get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
+
+    assert_select "input[type=checkbox][name='npc[one_of_a_kind]']:not([checked])"
+    patch game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS,
+                                                    params: { npc: { name: goblin.name, one_of_a_kind: "1" } }
+    assert_predicate goblin.reload, :one_of_a_kind?
+  end
+
   test "a refused NPC keeps its window with its errors" do
     post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: { npc: {
       name: "", sheet: { armor_class: "99", attacks: { "0" => { name: "", to_hit: "4" } } }

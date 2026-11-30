@@ -12,14 +12,20 @@
                          html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col" } do |form| %>
   <div class="<%= in_dialog ? "@container min-h-0 flex-1 overflow-y-auto px-6 py-6" : "" %>">
     <%= form_error_notification(form) %>
-    <section class="mb-6">
-      <h3 class="mb-3 text-xs font-semibold tracking-wider text-brass uppercase"><%= t("game_tables.npcs.form.picture") %></h3>
-      <% if creating %>
-        <p class="text-sm text-muted"><%= t("game_tables.npcs.form.picture_after_save") %></p>
-      <% else %>
-        <%= render "shared/avatar_picker", picker: npc_avatar_picker(npc), forms_rendered_apart: true %>
-      <% end %>
-    </section>
+    <div class="mb-6 grid gap-x-6 gap-y-4 @xl:grid-cols-2">
+      <section>
+        <h3 class="mb-3 text-xs font-semibold tracking-wider text-brass uppercase"><%= t("game_tables.npcs.form.picture") %></h3>
+        <% if creating %>
+          <p class="text-sm text-muted"><%= t("game_tables.npcs.form.picture_after_save") %></p>
+        <% else %>
+          <%= render "shared/avatar_picker", picker: npc_avatar_picker(npc), forms_rendered_apart: true %>
+        <% end %>
+      </section>
+      <div class="@xl:pt-7">
+        <%= form.input :one_of_a_kind, as: :boolean, required: false, label: t("game_tables.npcs.form.one_of_a_kind"),
+                                       hint: t("game_tables.npcs.form.one_of_a_kind_hint") %>
+      </div>
+    </div>
     <div class="grid gap-x-6 @xl:grid-cols-2">
       <%= form.input :name, required: true, label: t("game_tables.npcs.form.name"), input_html: { maxlength: Character::NAME_MAX_LENGTH, autofocus: creating } %>
       <%= form.input :kind, collection: npc_kind_choices, include_blank: false, required: false,
