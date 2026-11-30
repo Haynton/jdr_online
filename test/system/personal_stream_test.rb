@@ -78,6 +78,19 @@ class PersonalStreamLiveTest < ApplicationSystemTestCase
     assert_text "maitre"
   end
 
+  test "a username changed shows in the cameras of the game room of the others" do
+    participation = @game_table.participations.create!(user: @player, role: :player)
+    participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    log_in_as("joueur")
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector "#game-room-video-places", text: "maitre"
+
+    @game_master.update!(username: "conteur")
+
+    assert_selector "#game-room-video-places", text: "conteur"
+  end
+
   private
 
   def create_user(username)

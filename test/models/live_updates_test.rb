@@ -136,4 +136,15 @@ class LiveUpdatesTest < ActiveSupport::TestCase
     assert_equal ["page_changed"], broadcasts.pluck("action")
     assert_equal "/settings/friends", broadcasts.first["path"]
   end
+
+  test "a username changed shows in the game rooms and on my tables of the others" do
+    @game_table.participations.create!(user: @player, role: "player")
+
+    assert_turbo_stream_broadcasts(@game_table, count: 1) do
+      broadcasts = capture_turbo_stream_broadcasts([@game_master, PersonalStream::NAME]) do
+        @player.update!(username: "barde")
+      end
+      assert_equal ["table_changed"], broadcasts.pluck("action")
+    end
+  end
 end
