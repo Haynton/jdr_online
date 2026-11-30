@@ -298,6 +298,28 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_select "##{BoardMapChanger::PLAYER_BOARD_ID} svg[data-room-board-target=map]"
   end
 
+  test "a new map still hidden from the players is deleted when taken off the board (« Annuler »)" do
+    BoardMapChanger.new(@game_table, nil).call
+    sign_in @game_master
+    post game_table_board_map_path(@game_table), as: :turbo_stream
+    new_map = @game_table.reload.board_game_map
+
+    delete game_table_board_map_path(@game_table), as: :turbo_stream
+
+    assert_response :ok
+    assert_nil @game_table.reload.board_game_map
+    assert_not GameMap.exists?(new_map.id)
+    assert @game_table.board_map_shown?
+  end
+
+  test "a map shown to the players stays in the maps of the table when taken off the board" do
+    sign_in @game_master
+    delete game_table_board_map_path(@game_table), as: :turbo_stream
+
+    assert_nil @game_table.reload.board_game_map
+    assert GameMap.exists?(@crypt.id)
+  end
+
   test "a map already on the board is never replaced by a new empty one" do
     sign_in @game_master
     assert_no_difference -> { GameMap.count } do

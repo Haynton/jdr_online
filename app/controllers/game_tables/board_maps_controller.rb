@@ -24,8 +24,13 @@ module GameTables
       answer_with_the_board
     end
 
+    # A map still hidden from the players (new, drawn in the map editor of the room, never finished) is deleted too
+    # (Anthony's decision of 30 November: « Annuler » gives back the board as it was, without an empty map left in the
+    # maps of the table)
     def destroy
+      hidden_map = @game_table.board_game_map unless @game_table.board_map_shown?
       BoardMapChanger.new(@game_table, nil).call
+      hidden_map&.destroy!
       answer_with_the_board
     end
 
