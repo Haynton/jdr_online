@@ -50,7 +50,7 @@ module GameTables
     # The template is chosen on a draft only (decision: the characters are made with it); copied again only when it
     # changes, not at each change of the name or the cover. Changed, the section is drawn again (@template_changed)
     def assign_details
-      @game_table.assign_attributes(params.fetch(:game_table, {}).permit(:name, :description, :cover_image))
+      @game_table.assign_attributes(params.fetch(:game_table, {}).permit(*GameTableDetails::DETAILS_ATTRIBUTES))
       template = chosen_sheet_template
       return unless @game_table.draft? && template && template.id != @game_table.sheet_template_id
 

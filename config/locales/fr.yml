@@ -117,6 +117,7 @@ fr:
       game_table:
         board_game_map: "Carte du plateau"
         cover_image: "Couverture"
+        custom_cover: "Votre image"
         description: "Description"
         name: "Nom"
         sheet_template: "Modèle de fiche"
@@ -294,6 +295,10 @@ fr:
               spell_known_twice: "« %{spell} » est déjà connu par un autre choix : décochez-le ici."
         game_table:
           attributes:
+            custom_cover:
+              content_type: "doit être une image PNG, JPEG ou WebP"
+              too_big: "ne doit pas dépasser %{count} Mo"
+              wrong_shape: "doit être 2,5 fois plus large que haute (1600 × 640 px, comme les couvertures fournies)"
             board_game_map:
               not_drawn: "doit être une carte dessinée dans l'éditeur"
               not_on_table: "doit être une carte de cette table"
@@ -2383,6 +2388,13 @@ fr:
         saved: "Informations enregistrées."
     destroy:
       deleted: "Table « %{name} » supprimée."
+    custom_cover_choices:
+      crop_hint: "Faites glisser l'image pour choisir ce que montre la couverture, et agrandissez-la si besoin. Elle garde cette forme partout."
+      crop_title: "Cadrer la couverture"
+      import: "Importer"
+      import_hint: "Importer votre image : PNG, JPEG ou WebP, %{count} Mo au plus. Vous la cadrerez ensuite."
+      remove: "Retirer l'image"
+      your_picture: "Votre image"
     details_form:
       cover: "Couverture"
       cover_hint: "L'image de votre table : elle l'illustre dans « Mes tables » et en haut de sa page."
