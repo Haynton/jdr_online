@@ -34,6 +34,7 @@ const clickTolerance = 5
 const noTool = { kind: "none" }
 const toolsLeftByClickingAgain = ["eraser", "remover", "blocker"]
 const menuRoom = 8
+const smallestFittingScreen = 768
 
 export default class extends Controller {
   static targets = ["map", "layout", "editor", "tool", "swatch", "undoButton", "redoButton", "rotationLabel",
@@ -92,6 +93,7 @@ export default class extends Controller {
     this.reloadPanelOfAnotherMap()
     this.readTheBoard()
     this.takeTheTokensInPlay()
+    this.fitBlankMapToScreen()
     this.drawLayout()
     this.history = new DrawingHistory()
     this.editing = true
@@ -128,6 +130,26 @@ export default class extends Controller {
     this.layoutAtOpening = this.mapTarget.dataset.mapPreviewLayoutValue
   }
 
+  // A new map, still empty and hidden from the players, takes the shape of the screen (Anthony's request, like the map
+  // editor of « Mes cartes »): its cells across kept, its rows following the proportions of the board. Never a step to
+  // undo, nor a change to give up; sent at « Terminer » with the rest. Not on a narrow screen (a phone in portrait
+  // would make it a tall strip)
+  fitBlankMapToScreen() {
+    if (!this.hiddenFromPlayers() || this.layout.isPicture() || !this.layout.isEmpty()) return
+    if (window.innerWidth < smallestFittingScreen) return
+
+    const board = this.mapTarget.parentElement
+    this.gridRatio = board.clientHeight / board.clientWidth
+    this.useGridSize(gridSizeFor(this.grid.columns, { currentColumns: this.grid.columns, ratio: this.gridRatio }))
+    // Not a change of the game master: « Annuler » asks nothing for it
+    this.sizeAtOpening = { columns: this.grid.columns, rows: this.grid.rows }
+  }
+
+  // A new map drawn here stays hidden from the players until « Terminer » (BoardMapsController#create)
+  hiddenFromPlayers() {
+    return this.mapTarget.dataset.hiddenFromPlayers === "true"
+  }
+
   // The tokens in play in the drawing being edited, the board hiding its own meanwhile
   takeTheTokensInPlay() {
     this.boardTokensAtOpening = this.boardTokens()
@@ -150,8 +172,9 @@ export default class extends Controller {
     this.showRotation()
   }
 
+  // A map still hidden from the players is saved even unchanged: « Terminer » is what shows it to them
   async finish() {
-    if (!this.hasChanges()) return this.leave()
+    if (!this.hasChanges() && !this.hiddenFromPlayers()) return this.leave()
 
     this.finishButtonTarget.disabled = true
     const response = await this.save().catch(() => null)
