@@ -69,7 +69,7 @@ module MapTemplatesHelper
     aria-pressed:text-primary-soft-ink aria-pressed:ring-1 aria-pressed:ring-brass aria-pressed:ring-inset
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # The grid of a map, in words: « 28 × 21 cases »
+  # The grid of a map, in words: « 45 × 26 cases »
   def map_template_size(map_template)
     t("map_templates.size", columns: map_template.columns, rows: map_template.rows)
   end

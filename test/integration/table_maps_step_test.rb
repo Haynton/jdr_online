@@ -126,7 +126,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     patch game_table_game_map_path(@game_table, game_map),
           params: { game_map: { name: "Taverne basse", columns: "40" } }
     assert_redirected_to edit_game_table_game_map_path(@game_table, game_map)
-    assert_equal ["Taverne basse", 28], game_map.reload.slice(:name, :columns).values
+    assert_equal ["Taverne basse", 45], game_map.reload.slice(:name, :columns).values
 
     patch game_table_game_map_path(@game_table, game_map), params: { game_map: { name: "" } }
     assert_response :unprocessable_content
@@ -137,7 +137,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     post game_table_game_maps_path(@game_table)
     game_map = @game_table.game_maps.sole
     assert_redirected_to edit_game_table_game_map_path(@game_table, game_map)
-    assert_equal ["Nouvelle carte", 28, 21, nil], game_map.slice(:name, :columns, :rows, :map_template).values
+    assert_equal ["Nouvelle carte", 45, 26, nil], game_map.slice(:name, :columns, :rows, :map_template).values
     assert_predicate game_map, :drawn?
   end
 

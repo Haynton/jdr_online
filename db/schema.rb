@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -227,8 +227,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_080000) do
   create_table "map_templates", force: :cascade do |t|
     t.bigint "owner_id", null: false
     t.string "name", limit: 60, null: false
-    t.integer "columns", default: 28, null: false
-    t.integer "rows", default: 21, null: false
+    t.integer "columns", default: 45, null: false
+    t.integer "rows", default: 26, null: false
     t.jsonb "layout", default: {}, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

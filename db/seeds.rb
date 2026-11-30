@@ -67,7 +67,7 @@ end
 
 inn_map = create_map_from_preset(othna, "inn")
 create_map_from_preset(othna, "camp")
-othna.map_templates.create!(name: "Nouvelle carte", columns: 28, rows: 21)
+othna.map_templates.create!(name: "Nouvelle carte")
 
 # ==========================================
 # Templates of othna
