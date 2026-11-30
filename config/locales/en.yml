@@ -2466,10 +2466,10 @@ en:
         gm_notes: "GM notes"
         gm_notes_hint: "What only you see: its part in the story, its secrets."
         one_of_a_kind: "One of a kind"
-        one_of_a_kind_hint: "One token a map: a named character, like a chief or an innkeeper. Otherwise, each token put is a new one, with a sheet of its own."
+        one_of_a_kind_hint: "A one of a kind token allows only one token a map. The same token put later on another map will take back the same sheet, with its HP and its conditions. Tick it for a named character, like an enemy chief, a boss or an important NPC. Otherwise, each token put is a new one, with its own statistics."
         one_of_a_kind_confirm:
-          one: "Make « %{name} » one of a kind? It has 1 token too many on a map: it will be taken away on saving. The first one put stays."
-          other: "Make « %{name} » one of a kind? It has %{count} tokens too many on the maps: they will be taken away on saving. The first one put stays on each map."
+          one: "Make « %{name} » one of a kind? There is 1 token too many on a map: it will be taken away on saving. The first one put stays."
+          other: "Make « %{name} » one of a kind? There are %{count} tokens too many on the maps: they will be taken away on saving. The first one put stays on each map."
         one_of_a_kind_confirm_button:
           one: "Take away the extra token"
           other: "Take away the extra tokens"
