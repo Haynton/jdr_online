@@ -5,12 +5,17 @@ import { Controller } from "@hotwired/stimulus"
 // tools are links to their panel (#game-room-panel-…): without JavaScript the panel shows by :target; here, they
 // become buttons (role, aria-expanded) and the panel shows by data-open, without changing the address.
 // The open panel is remembered for this tab (sessionStorage, one key per table): saved from the panel (the rules, the
-// language), the room comes back with it open
+// language), or refreshed by the server (a player who levels up, a gift), the room comes back with it open, scrolled
+// where it was. Only a click outside it (on the map or anywhere else), its tool, its cross or Escape close it
+// (Anthony's rule of 30 November)
 //
 // « Paramètres », in the island at the top right (game_rooms/_top_bar), opens the window of the settings of the game
 // (game_rooms/_settings_dialog), a native <dialog> (Escape, the cross or a click beside it close it). A section saved
 // there brings back to the room on ?settings=…: the window opens again (settingsOpen), and the address loses that
 // parameter once it is closed
+// The scroll of the open panel when the room is rendered again: read back by the new controller (a module keeps it)
+let keptScroll = null
+
 export default class extends Controller {
   static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar"]
   static values = { settingsOpen: Boolean }
@@ -21,7 +26,10 @@ export default class extends Controller {
       opener.setAttribute("aria-expanded", "false")
     })
     const panelId = this.takeOverTargetedPanel() || this.rememberedPanelId()
-    if (this.panelTargets.some((panel) => panel.id === panelId)) this.open(panelId, { focus: false })
+    if (this.panelTargets.some((panel) => panel.id === panelId)) {
+      this.open(panelId, { focus: false })
+      this.restoreScroll(panelId)
+    }
     if (!this.hasSettingsOpenerTarget) return
 
     this.settingsOpenerTarget.hidden = false
@@ -92,6 +100,33 @@ export default class extends Controller {
     })
     this.remember(panelId)
     if (focus) this.panelTargets.find((panel) => panel.id === panelId)?.focus()
+  }
+
+  // A click outside the open panel closes it. The map decides for itself (closeFromBoard: not after a drag, not with a
+  // creature in hand); a tool toggles its panel; a window opened from the panel (« Donner ») is still the panel
+  closeOnOutsideClick(event) {
+    if (!this.openPanelId || !event.target.isConnected) return
+    const kept = "[data-game-room-panels-target=panel], [data-game-room-panels-target=opener], dialog, " +
+      "[data-room-board-target=map]"
+    if (event.target.closest(kept)) return
+
+    this.close()
+  }
+
+  keepScroll() {
+    const scroller = this.openPanelId && document.querySelector(`#${this.openPanelId} [data-panel-scroll]`)
+    keptScroll = scroller ? { panelId: this.openPanelId, top: scroller.scrollTop } : null
+  }
+
+  // Once the other controllers of the room have shown what they render hidden (its height final): set at once, the
+  // panel came back a few lines further
+  restoreScroll(panelId) {
+    if (keptScroll?.panelId !== panelId) return
+
+    const { top } = keptScroll
+    keptScroll = null
+    const scroller = this.panelTargets.find((panel) => panel.id === panelId).querySelector("[data-panel-scroll]")
+    setTimeout(() => { if (scroller) scroller.scrollTop = top })
   }
 
   // A plain click on the map, or a creature taken in hand to be placed (room_board_controller.js, decision of 29

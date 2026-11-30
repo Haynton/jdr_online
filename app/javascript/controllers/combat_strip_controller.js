@@ -23,6 +23,24 @@ export default class extends Controller {
 
   connect() {
     this.round = 1
+    this.reopenRememberedSheet()
+  }
+
+  // The quick sheet open stays open when the room is refreshed by the server (a player who levels up: Anthony's report
+  // of 30 November), remembered for this tab (sessionStorage, one key per table); only a click elsewhere or Escape
+  // close it
+  reopenRememberedSheet() {
+    const key = readSheetKey(this.sheetStorageKey)
+    const portrait = key && this.portraitTargets.find((candidate) => candidate.dataset.groupKey === key)
+    const sheet = key && this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
+    if (!portrait || !sheet) return
+
+    sheet.hidden = false
+    portrait.setAttribute("aria-expanded", "true")
+  }
+
+  get sheetStorageKey() {
+    return `game_room_sheet:${window.location.pathname}`
   }
 
   disconnect() {
@@ -263,12 +281,14 @@ export default class extends Controller {
 
     sheet.hidden = false
     event.currentTarget.setAttribute("aria-expanded", "true")
+    writeSheetKey(this.sheetStorageKey, key)
   }
 
   closeSheets() {
     if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
 
     this.sheetTargets.forEach((sheet) => { sheet.hidden = true })
+    writeSheetKey(this.sheetStorageKey, null)
     this.portraitTargets.forEach((portrait) => {
       if (portrait.hasAttribute("aria-expanded")) portrait.setAttribute("aria-expanded", "false")
     })
@@ -334,5 +354,23 @@ export default class extends Controller {
   // A click on the backdrop reaches the <dialog> itself; a click inside lands on its content
   closeConditionsOnBackdrop(event) {
     if (event.target === this.conditionsDialogTarget) this.closeConditions()
+  }
+}
+
+// Storage can be blocked (private window): the sheet still opens, only the room forgets it
+function readSheetKey(storageKey) {
+  try {
+    return sessionStorage.getItem(storageKey)
+  } catch {
+    return null
+  }
+}
+
+function writeSheetKey(storageKey, key) {
+  try {
+    if (key) sessionStorage.setItem(storageKey, key)
+    else sessionStorage.removeItem(storageKey)
+  } catch {
+    // Nothing to do: the room opens with no quick sheet next time
   }
 }
