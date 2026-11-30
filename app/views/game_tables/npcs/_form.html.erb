@@ -12,6 +12,14 @@
                          html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col" } do |form| %>
   <div class="<%= in_dialog ? "@container min-h-0 flex-1 overflow-y-auto px-6 py-6" : "" %>">
     <%= form_error_notification(form) %>
+    <section class="mb-6">
+      <h3 class="mb-3 text-xs font-semibold tracking-wider text-brass uppercase"><%= t("game_tables.npcs.form.picture") %></h3>
+      <% if creating %>
+        <p class="text-sm text-muted"><%= t("game_tables.npcs.form.picture_after_save") %></p>
+      <% else %>
+        <%= render "shared/avatar_picker", picker: npc_avatar_picker(npc), forms_rendered_apart: true %>
+      <% end %>
+    </section>
     <div class="grid gap-x-6 @xl:grid-cols-2">
       <%= form.input :name, required: true, label: t("game_tables.npcs.form.name"), input_html: { maxlength: Character::NAME_MAX_LENGTH, autofocus: creating } %>
       <%= form.input :kind, collection: npc_kind_choices, include_blank: false, required: false,
@@ -62,6 +70,7 @@
 <% end %>
 <%# Outside the form above (no form inside a form): deleting an NPC, asked first in the confirm window %>
 <% unless creating %>
+  <%= render "shared/avatar_picker/forms", picker: npc_avatar_picker(npc) %>
   <%= form_with url: game_table_npc_path(@game_table, npc), method: :delete, id: "npc-removal", class: "hidden",
                 data: { turbo_confirm: t("game_tables.npcs.form.confirm_delete", name: npc.name_in_database),
                         confirm_button: t("game_tables.npcs.form.delete"), confirm_variant: "danger" } do %>

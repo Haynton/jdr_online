@@ -2467,6 +2467,8 @@ en:
         gm_notes_hint: "What only you see: its part in the story, its secrets."
         kind: "Role"
         name: "Name"
+        picture: "Token picture"
+        picture_after_save: "Save the NPC to give it a picture."
       kinds:
         companion: "Companion"
         monster: "Enemy"

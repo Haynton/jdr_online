@@ -38,7 +38,9 @@ Rails.application.routes.draw do
       end
       # The NPCs and enemies of the table, listed on « Préparer ma campagne »: each one opens in a window (npcs), added
       # from the bestiary of the catalog (copied) or from nothing
-      resources :npcs, only: %i[new create edit update destroy]
+      resources :npcs, only: %i[new create edit update destroy] do
+        resource :avatar, only: %i[update destroy], controller: "npc_avatars"
+      end
       resource :bestiary, only: :show
       # The maps of the table, listed on « Préparer ma campagne »: each one copied from « Mes cartes » (maps), changed in
       # the map editor (its drawing and its picture saved like those of a map of « Mes cartes »), or, sent as an image
