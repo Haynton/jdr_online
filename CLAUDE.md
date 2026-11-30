@@ -1551,6 +1551,13 @@ Fait dans `feature/p1-room-map-tools` (l'éditeur de carte dans la salle de jeu,
 - **À savoir** : Stimulus appelle les rappels des cibles déjà dans la page (`…TargetConnected`) **avant `connect`** ; ce qu'ils lisent se prépare dans `initialize`. Une erreur dans l'un d'eux arrête l'observateur des cibles du contrôleur, sans message : plus aucun rappel de cible n'est appelé
 - Tests : `test/integration/room_map_tools_test.rb`. Vérifié dans le navigateur côté MJ (ouverture, vignettes, trait d'eau, annuler et rétablir, « Annuler » demandé puis carte remise, zone bloquante enregistrée à « Terminer » puis retirée, menu d'un piège). **Pas vu à l'écran** : la page d'un joueur qui suit en direct (vérifiée par les tests de l'envoi), le téléphone
 
+
+Fait dans `fix/p1-room-map-editor-without-map` :
+
+- **L'éditeur de carte de la salle s'ouvre sans carte sur le plateau** (demande d'Anthony du 30 novembre : dessiner une carte en direct). Avant, il disait « Placez d'abord une carte dessinée sur le plateau ». Maintenant, « Éditeur de carte » demande au serveur une carte vierge (`POST /game_tables/:id/board_map`, `GameTables::BoardMapsController#create`, MJ seulement, 404 sinon) : « Nouvelle carte », de la taille d'une nouvelle carte de « Mes cartes » (28 × 21), créée pour la table et posée sur le plateau (`BoardMapChanger`) ; l'éditeur s'ouvre quand elle arrive (`room_map_editor_controller.js#createMapOnTheBoard`, puis `mapTargetConnected`). Échec : bulle « La carte n'a pas pu être créée. Réessayez. » (`create_failed`, à la place de `no_board`)
+- **Limites acceptées** : les joueurs voient la grille vide dès l'ouverture, pas seulement à « Terminer » ; « Annuler » laisse la carte vierge sur le plateau et dans les cartes de la table
+- Tests : `room_map_tools_test.rb` ; vérifié dans le navigateur sur Valdoria (carte d'essai retirée ensuite)
+
 À savoir :
 
 - Un rafraîchissement de Turbo (`turbo_stream.refresh`, `broadcast_refresh_to`, `Turbo.session.refresh`) attend environ 150 ms avant de partir (il regroupe ceux d'une même page) : un test qui vérifie son effet attend (`page.document.synchronize`), sinon il lit trop tôt et passe par chance. Sur une page sans `turbo_refreshes_with method: :morph` (la salle de jeu), il remplace toute la page : les événements du morphing (`turbo:before-morph-element`) n'y arrivent pas

@@ -1696,11 +1696,11 @@ en:
         cancel_question: "Drop the changes to the map? The players have not seen them."
         changes_pending: "Changes not shown to the players yet"
         copy_failed: "The creature could not be added to the table. Try again."
+        create_failed: "The map could not be created. Try again."
         event_failed: "The trap could not be changed. Try again."
         finish: "Finish"
         hint: "The players will see your changes when you finish."
         label: "Map editor"
-        no_board: "Put a drawn map on the board first, from the Maps panel."
         picture_size: "The picture is over %{count} MB: choose a lighter one."
         picture_type: "Choose a PNG, JPEG or WebP picture."
         picture_hint: "The grid follows the picture: choose how many cells across with « Grid », at the bottom."
@@ -1851,6 +1851,9 @@ en:
         delete: "Delete %{name}"
         empty: "No map yet. Draw one, or import the ones of “My maps”."
         import: "Import from “My maps”"
+    board_maps:
+      create:
+        default_name: "New map"
     game_maps:
       create:
         default_name: "New map"

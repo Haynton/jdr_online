@@ -37,11 +37,11 @@ const menuRoom = 8
 
 export default class extends Controller {
   static targets = ["map", "layout", "editor", "tool", "swatch", "undoButton", "redoButton", "rotationLabel",
-                    "brushButton", "state", "finishButton", "saveFailedMessage", "noBoardMessage", "copyFailedMessage",
-                    "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice", "columnsInput",
-                    "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider", "cellMenu",
-                    "cellChoice", "pictureTypeMessage", "pictureSizeMessage"]
-  static values = { layoutUrl: String, eventLabels: Object }
+                    "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage",
+                    "copyFailedMessage", "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice",
+                    "columnsInput", "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider",
+                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage"]
+  static values = { layoutUrl: String, boardMapUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
   initialize() {
@@ -49,6 +49,15 @@ export default class extends Controller {
     this.tool = noTool
     this.brushSize = 1
     this.placementRotation = 0
+  }
+
+  // The new map drawn for an empty board has come (createMapOnTheBoard): the editor opens on it, once the map has
+  // drawn itself
+  mapTargetConnected() {
+    if (!this.openingOnNewMap) return
+
+    this.openingOnNewMap = false
+    requestAnimationFrame(() => this.open())
   }
 
   // Another map on the board, or none: the editor closes, its changes with it (they belonged to the other map)
@@ -77,7 +86,8 @@ export default class extends Controller {
   // Opening and closing ---------------------------------------------------------------------------------------------
 
   open() {
-    if (!this.hasMapTarget || !this.hasEditorTarget) return showFloatingMessage(this.noBoardMessageTarget)
+    if (!this.hasEditorTarget || this.editing) return
+    if (!this.hasMapTarget) return this.createMapOnTheBoard()
 
     this.reloadPanelOfAnotherMap()
     this.readTheBoard()
@@ -89,6 +99,21 @@ export default class extends Controller {
     this.showTheEditor()
     // The panels close, a creature in hand is put down, the menu of a trap closes: the board is free
     this.dispatch("opened")
+  }
+
+  // No map on the board (Anthony's request: draw one in the middle of the game): the server draws a new empty map for
+  // the table and puts it on the board; the editor opens when it arrives (mapTargetConnected)
+  async createMapOnTheBoard() {
+    if (this.openingOnNewMap) return
+
+    this.openingOnNewMap = true
+    const response = await fetch(this.boardMapUrlValue, {
+      method: "POST", headers: { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
+    }).catch(() => null)
+    if (response?.ok) return Turbo.renderStreamMessage(await response.text())
+
+    this.openingOnNewMap = false
+    showFloatingMessage(this.createFailedMessageTarget)
   }
 
   // The map as the board shows it: its grid, its picture, its drawing

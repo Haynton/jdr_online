@@ -43,7 +43,7 @@ Rails.application.routes.draw do
       # The maps of the table, listed on « Préparer ma campagne »: each one copied from « Mes cartes » (maps), changed in
       # the map editor (its drawing and its picture saved like those of a map of « Mes cartes »), or, sent as an image
       # before the editor, in a window
-      resource :board_map, only: %i[update destroy] do
+      resource :board_map, only: %i[create update destroy] do
         resource :layout, only: :update, module: :board_maps
         resource :editor, only: :show, module: :board_maps
         resource :event, only: :update, module: :board_maps

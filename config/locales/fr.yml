@@ -1667,11 +1667,11 @@ fr:
         cancel_question: "Abandonner les changements de la carte ? Les joueurs ne les ont pas vus."
         changes_pending: "Changements pas encore montrés aux joueurs"
         copy_failed: "La créature n'a pas pu être ajoutée à la table. Réessayez."
+        create_failed: "La carte n'a pas pu être créée. Réessayez."
         event_failed: "Le piège n'a pas pu être changé. Réessayez."
         finish: "Terminer"
         hint: "Les joueurs verront vos changements quand vous terminerez."
         label: "Éditeur de carte"
-        no_board: "Placez d'abord une carte dessinée sur le plateau, depuis le panneau Cartes."
         picture_size: "L'image dépasse %{count} Mo : choisissez-en une plus légère."
         picture_type: "Choisissez une image PNG, JPEG ou WebP."
         picture_hint: "La grille suit l'image : choisissez son nombre de cases en largeur avec « Grille », en bas."
@@ -1822,6 +1822,9 @@ fr:
         delete: "Supprimer %{name}"
         empty: "Aucune carte pour l'instant. Dessinez-en une, ou importez celles de « Mes cartes »."
         import: "Importer depuis « Mes cartes »"
+    board_maps:
+      create:
+        default_name: "Nouvelle carte"
     game_maps:
       create:
         default_name: "Nouvelle carte"

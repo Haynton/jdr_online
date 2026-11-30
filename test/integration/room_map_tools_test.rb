@@ -260,6 +260,40 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
   end
 
+  test "with no map on the board, the game master gets a new empty map put on it, to draw it in the editor" do
+    BoardMapChanger.new(@game_table, nil).call
+    sign_in @game_master
+
+    assert_difference -> { @game_table.game_maps.count } do
+      post game_table_board_map_path(@game_table), as: :turbo_stream
+    end
+
+    assert_response :ok
+    new_map = @game_table.game_maps.order(:id).last
+    assert_equal new_map, @game_table.reload.board_game_map
+    assert_equal "Nouvelle carte", new_map.name
+    assert new_map.drawn?
+    assert_select "turbo-stream[target=#{BoardMapChanger::GAME_MASTER_BOARD_ID}] svg[data-room-map-editor-target=map]"
+  end
+
+  test "a map already on the board is never replaced by a new empty one" do
+    sign_in @game_master
+    assert_no_difference -> { GameMap.count } do
+      post game_table_board_map_path(@game_table), as: :turbo_stream
+    end
+
+    assert_response :ok
+    assert_equal @crypt, @game_table.reload.board_game_map
+  end
+
+  test "a player never puts a new map on the board" do
+    sign_in @player
+    assert_no_difference -> { GameMap.count } do
+      post game_table_board_map_path(@game_table), as: :turbo_stream
+    end
+    assert_response :not_found
+  end
+
   test "a grid made smaller takes the starting tokens away, and every token in play left outside the grid" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole
