@@ -83,7 +83,8 @@ module CustomCoversHelper
 
   # Served by the site itself (proxy of Active Storage): one fixed address, kept by the browser for good, with no
   # redirection to a signed address that expires. Through the redirection, the cover of the chosen table of
-  # « Mes tables » stayed broken in Anthony's browser (a « ? »), the card showing the same picture (decision of 30 November)
+  # « Mes tables » stayed broken in Anthony's browser (a « ? »), the card showing the same picture (decision of
+  # 30 November)
   def custom_cover_path(game_table)
     rails_storage_proxy_path(game_table.custom_cover, only_path: true)
   end
