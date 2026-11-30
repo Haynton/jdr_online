@@ -44,6 +44,12 @@ module AvatarsHelper
                                            icon_class: "size-10") }
   end
 
+  def npc_avatar_picker(npc, error: nil)
+    { id: "npc-avatar", url: game_table_npc_avatar_path(npc.game_table, npc), param: "character[avatar]",
+      shape: :square, layout: :row, attached: npc.avatar.attached?, error: error,
+      preview: render("characters/avatar", character: npc, css_class: "size-20", icon_class: "size-8") }
+  end
+
   # A draft by its table (it may not be saved yet: Characters::AvatarsController saves it), a complete one by itself.
   # The layout goes with it, for the picker the answer puts back
   def character_avatar_address(character, layout = :column)
