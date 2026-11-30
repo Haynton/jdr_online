@@ -49,7 +49,7 @@ class MapTokensTest < ActiveSupport::TestCase
 
     assert game_map.valid?, game_map.errors.full_messages.to_sentence
     assert_equal [false, true], game_map.placed_tokens.pluck(:hidden)
-    refused = { [token(aria, 1, 1), token(aria, 2, 1)] => :player_character_twice,
+    refused = { [token(aria, 1, 1), token(aria, 2, 1)] => :one_of_a_kind_twice,
                 [token(draft, 1, 1)] => :unknown_token_character }
     refused.each do |tokens, error|
       assert map_with(tokens:).tap(&:validate).errors.of_kind?(:layout, error), error
