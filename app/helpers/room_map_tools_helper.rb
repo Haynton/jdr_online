@@ -29,8 +29,8 @@ module RoomMapToolsHelper
   ].join(" ").freeze
 
   # What the page needs (room_map_tools_controller.js, room_map_editor_controller.js): where to show or hide a trap,
-  # where to save the map changed in the editor, where to
-  # draw a new one when the board is empty, the names of the traps of the game
+  # where to save the map changed in the editor, where to draw a new one when the board is empty, the names of the
+  # traps of the game
   def room_map_tools_data(game_table)
     event_labels = game_table.map_events.to_h { |event| [event["key"], event["label"]] }.to_json
     { room_map_tools_event_url_value: game_table_board_map_event_path(game_table),

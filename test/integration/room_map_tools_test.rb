@@ -276,6 +276,16 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=#{BoardMapChanger::GAME_MASTER_BOARD_ID}] svg[data-room-map-editor-target=map]"
   end
 
+  test "a map already on the board is never replaced by a new empty one" do
+    sign_in @game_master
+    assert_no_difference -> { GameMap.count } do
+      post game_table_board_map_path(@game_table), as: :turbo_stream
+    end
+
+    assert_response :ok
+    assert_equal @crypt, @game_table.reload.board_game_map
+  end
+
   test "a player never puts a new map on the board" do
     sign_in @player
     assert_no_difference -> { GameMap.count } do

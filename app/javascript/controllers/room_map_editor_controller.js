@@ -37,10 +37,10 @@ const menuRoom = 8
 
 export default class extends Controller {
   static targets = ["map", "layout", "editor", "tool", "swatch", "undoButton", "redoButton", "rotationLabel",
-                    "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage", "copyFailedMessage",
-                    "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice", "columnsInput",
-                    "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider", "cellMenu",
-                    "cellChoice", "pictureTypeMessage", "pictureSizeMessage"]
+                    "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage",
+                    "copyFailedMessage", "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice",
+                    "columnsInput", "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider",
+                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage"]
   static values = { layoutUrl: String, boardMapUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
