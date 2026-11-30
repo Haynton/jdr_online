@@ -16,6 +16,10 @@ module PlacedOnMaps
     kind.in?(Character::GAME_MASTER_KINDS) || (pc? && complete?)
   end
 
+  def one_of_a_kind?
+    pc? || companion? || super
+  end
+
   # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master
   def send_new_look_to_players
     board_map = game_table.board_game_map
