@@ -17,7 +17,7 @@
 <%= link_to path, class: "group/card relative block h-[310px] w-[220px] text-ink transition-[translate,filter] duration-300 ease-out [--ring:transparent] hover:-translate-y-2 hover:drop-shadow-xl hover:[--ring:var(--color-brass)] aria-[current=true]:[--ring:var(--color-brass)] motion-reduce:transition-none",
             aria: aria, data: local_assigns.fetch(:data, {}) do %>
   <span class="ogive absolute inset-0 isolate block bg-surface" style="<%= cover_veil_style(cover_image) %>">
-    <%= image_tag cover_image_path, alt: "", loading: "lazy",
+    <%= image_tag cover_image_path, alt: "", loading: "lazy", data: cover_fallback_data,
                   class: "absolute inset-0 -z-20 size-full object-cover #{ogive_waiting_cover_classes if local_assigns[:attention_badge]}" %>
     <%# Over a shorter height than before (60 % of the card, 70 % before), in card-veil: less white in the light theme %>
     <span class="absolute inset-0 -z-10 block bg-linear-to-t from-(--cover-veil)/95 from-32% via-(--cover-veil)/50 via-48% to-transparent to-65% dark:from-20% dark:from-card-veil dark:via-38% dark:via-card-veil/80 dark:to-60%"></span>

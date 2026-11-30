@@ -50,12 +50,6 @@ module TableCreationCoverHelper
     CREATION_TITLE_CLASSES
   end
 
-  # The picture behind the name: the default cover while the one sent is refused (it is not a picture of the app)
-  def creation_cover_path(game_table)
-    known = GameTable::COVER_IMAGES.include?(game_table.cover_image)
-    GameTable.cover_image_path(known ? game_table.cover_image : GameTable::DEFAULT_COVER_IMAGE)
-  end
-
   # A cover sent with its radio button: cover_preview_controller.js shows it behind the name at once
   def cover_thumbnail_radio_options(cover_image)
     cover_url = image_path(GameTable.cover_image_path(cover_image))

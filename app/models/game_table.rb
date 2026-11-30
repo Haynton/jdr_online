@@ -104,12 +104,9 @@ class GameTable < ApplicationRecord
   end
 
   # Players join through the invitation link once the creation is over
+  # A cover of the app, by its key. The cover of a table, which may be its own picture: GameTablesHelper#table_cover
   def self.cover_image_path(cover_image)
     "covers/#{cover_image}.webp"
-  end
-
-  def cover_image_path
-    self.class.cover_image_path(cover_image)
   end
 
   def draft?

@@ -1,7 +1,7 @@
 <%# One table of the user. Choosing it shows it large at the top of the page (table_card_data) %>
 <% game_table = participation.game_table %>
 <%= render layout: "game_tables/ogive_card",
-           locals: { path: game_tables_path(table: game_table.id), cover_image_path: game_table.cover_image_path,
+           locals: { path: game_tables_path(table: game_table.id), cover_image_path: table_cover(game_table),
                      cover_image: game_table.cover_image,
                      aria: table_card_aria(participation, chosen_participation), data: table_card_data,
                      attention_badge: table_card_attention_badge(participation) } do %>

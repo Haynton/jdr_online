@@ -1,0 +1,52 @@
+<%# The cover of their own of a table (CustomCover), at the start of the row of the covers (decision of 30 November:
+    importing always comes first): the tile that imports a picture, then its choice « Votre image », shown once a
+    picture is saved or framed (custom_cover_controller.js). Both in one <li> that does not count in the layout
+    (contents): each is an item of the row, of the size of the covers around it (a frame of its own height stretched
+    the whole row).
+    The file chosen opens the window that frames it in the shape of the covers, 5:2 (avatar_cropper_controller.js,
+    keep: the framed picture stays in the file field and leaves with the form). Its change stops at the field (:stop):
+    the form of the settings would save the picture before it is framed. Without JavaScript, the file leaves as it is
+    and the server refuses it unless it has that shape already.
+    « Retirer l'image » (with JavaScript only, scripted:) empties the choice and comes back to the default cover
+    (remove_custom_cover): a table never has a cover without a picture. Its picture comes back to the default cover too
+    if it cannot be shown (cover_fallback_controller.js).
+    Never filtered by the theme of the pills (no data-theme): the picture of the game master has none.
+    form: the form of the table; look: :thumbnail (first step of the creation) or :card (settings, section General) %>
+<% saved_path = saved_custom_cover_path(game_table) %>
+<%= tag.li class: "contents", data: custom_cover_cropper_data do %>
+  <label class="<%= custom_cover_import_classes(look) %>" title="<%= custom_cover_import_title %>">
+    <span class="<%= custom_cover_classes(look, :import_picture) %>">
+      <%= render "shared/icons/image_up", css_class: "size-5" %>
+      <span class="<%= custom_cover_classes(look, :import_word) %>"><%= t(".import") %></span>
+    </span>
+    <span class="<%= custom_cover_classes(look, :import_line) %>"><%= t(".import") %></span>
+    <span class="sr-only"><%= custom_cover_import_title %></span>
+    <%= form.file_field :custom_cover, class: "sr-only", accept: CustomCover::CUSTOM_COVER_CONTENT_TYPES.join(","),
+                                       data: { avatar_cropper_target: "input", custom_cover_target: "file",
+                                               action: "change->avatar-cropper#open:stop" } %>
+  </label>
+  <%= form.hidden_field :remove_custom_cover, value: "", data: { custom_cover_target: "removal" } %>
+
+  <%= tag.span class: "relative block shrink-0 #{custom_cover_classes(look, :choice)}", hidden: saved_path.nil?,
+               data: { custom_cover_target: "choice" } do %>
+    <%= form.radio_button :cover_image, GameTable::CUSTOM_COVER, class: "peer sr-only",
+                                                                 data: custom_cover_radio_data(game_table, look) %>
+    <%= form.label :cover_image, value: GameTable::CUSTOM_COVER, class: custom_cover_choice_classes(look),
+                                 title: t(".your_picture") do %>
+      <%= tag.img src: saved_path || image_path(default_cover_image_path), alt: "",
+                  class: "#{custom_cover_classes(look, :picture)} object-cover",
+                  data: { avatar_cropper_target: "kept", custom_cover_target: "picture", **cover_fallback_data } %>
+      <span class="<%= custom_cover_classes(look, :line) %>"><%= t(".your_picture") %></span>
+    <% end %>
+    <% if look == :card %>
+      <span class="<%= choice_check_classes %>" aria-hidden="true"><%= render "shared/icons/check", css_class: "size-4" %></span>
+    <% else %>
+      <%= render "game_tables/deco_choice_marks" %>
+    <% end %>
+    <button type="button" class="<%= custom_cover_remove_classes(look) %>" title="<%= t(".remove") %>"
+            aria-label="<%= t(".remove") %>" data-action="custom-cover#remove">
+      <%= render "shared/icons/x", css_class: "size-3.5" %>
+    </button>
+  <% end %>
+  <%= render "shared/avatar_picker/crop_dialog", picker: custom_cover_crop_picker %>
+<% end %>

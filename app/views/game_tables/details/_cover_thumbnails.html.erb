@@ -2,7 +2,8 @@
     capitals, its filters by theme on its right (table_filter_controller.js, on the section of the cover; rendered
     hidden, shown by the controller), then one row of thumbnails that scrolls sideways (Anthony's request), with the
     arrows of the rows of cards from 768 px (card_row_controller.js, on the section of the cover). One thumbnail per
-    cover, a real radio button each (sr-only, peer), named by its label for screen readers and as a tooltip.
+    cover, a real radio button each (sr-only, peer), named by its label for screen readers and as a tooltip. At its start,
+    the tile that imports a picture and the picture of the game master (game_tables/_custom_cover_choices).
     form: the form of the table %>
 <fieldset class="mt-3 min-w-0">
   <%# From 1024 px, the legend floats (a legend sits in the border of its fieldset otherwise): the pills line up on its
@@ -31,10 +32,11 @@
     </div>
   </div>
   <%# 12 px between the pills and arrows and the thumbnails, at every width: 8 px above the row, and 4 px inside it
-      for the gold corners of the one chosen (12 px under them for its diamond) %>
+      for the outline of the one chosen (12 px under them for its diamond) %>
   <ul class="no-scrollbar row-edge-fade clear-both -mx-3 mt-2 flex gap-4 overflow-x-auto px-3 pt-1 pb-3 [--row-edge:1.25rem]"
       data-card-row-target="row"
       data-action="scroll->card-row#toggleButtons resize@window->card-row#toggleButtons">
+    <%= render "game_tables/custom_cover_choices", form: form, game_table: form.object, look: :thumbnail %>
     <% GameTable::COVER_IMAGES.each do |cover_image| %>
       <%= tag.li class: "relative shrink-0", data: cover_card_filter_data(cover_image) do %>
         <%= form.radio_button :cover_image, cover_image, **cover_thumbnail_radio_options(cover_image) %>
@@ -49,4 +51,5 @@
       <%= t("game_tables.details_form.no_matching_cover") %>
     </li>
   </ul>
+  <%= form.error :custom_cover, class: choice_error_classes %>
 </fieldset>
