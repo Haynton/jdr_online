@@ -46,7 +46,7 @@
     <%= content %>
   <% end %>
 <% else %>
-  <%= creation_page(current_step: "npcs", game_table: @game_table) do %>
+  <%= creation_page(current_step: "preparation", game_table: @game_table) do %>
     <%= page_header(title: t(".title"), subtitle: t(".count", count: @creatures.size)) do %>
       <%= link_to t(".back"), game_table_preparation_path(@game_table, tab: "npcs"), class: button_classes(:secondary) %>
     <% end %>
