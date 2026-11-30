@@ -44,10 +44,6 @@ export default class extends Controller {
     return `game_room_sheet:${window.location.pathname}`
   }
 
-  disconnect() {
-    this.stopRolls()
-  }
-
   // The ranks sent after a roll of initiative (replaced on the stream of the game master): each place takes its new
   // rank, each portrait the initiative it says to screen readers
   ranksTargetConnected(template) {
@@ -81,8 +77,7 @@ export default class extends Controller {
     if (event.target === this.startDialogTarget) this.closeStartDialog()
   }
 
-  // With a roll: the preparation while the table rolls (simulated here: the NPCs and the enemies at once, as the
-  // server will, each player a moment after the other, their portraits faded until then)
+  // With a roll: the preparation while the table rolls, the players faded until « Prêt »
   startWithRolls() {
     this.closeStartDialog()
     this.withRolls = true
@@ -90,10 +85,6 @@ export default class extends Controller {
     const players = this.orderTarget.querySelectorAll("[data-side=player] [data-combat-strip-target=portrait]")
     players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
     this.showWaiting()
-    this.rollTimers = [...players].map((portrait, index) => {
-      const delay = 900 + index * 900 + Math.random() * 600
-      return setTimeout(() => this.playerRolled(portrait), delay)
-    })
   }
 
   // Without a roll: the preparation alone, the order the one of the strip, which the game master may change
@@ -113,11 +104,6 @@ export default class extends Controller {
     this.showCreatures(true)
     this.startButtonTarget.hidden = true
     this.preparationButtonsTarget.hidden = false
-  }
-
-  playerRolled(portrait) {
-    portrait.removeAttribute("data-waiting")
-    this.showWaiting()
   }
 
   waitingCount() {
@@ -146,7 +132,6 @@ export default class extends Controller {
   // The turns begin: the order of initiative (or the one of the strip, without a roll), round 1, the first in it
   // ringed in gold; the game master may now change the order
   beginFight() {
-    this.stopRolls()
     this.element.removeAttribute("data-preparing")
     this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
     if (this.withRolls) this.sortPortraits("initiativeRank")
@@ -159,11 +144,6 @@ export default class extends Controller {
     this.fightButtonsTarget.hidden = false
   }
 
-  stopRolls() {
-    this.rollTimers?.forEach((timer) => clearTimeout(timer))
-    this.rollTimers = []
-  }
-
   // « Fin du tour par tour », asked first in the confirmation window: the strip stays
   async endFight(event) {
     const button = event.currentTarget
@@ -172,7 +152,6 @@ export default class extends Controller {
 
   // Out of the turns: everyone back in their resting order, without turns
   leaveFight() {
-    this.stopRolls()
     this.setReorderable(false)
     this.element.removeAttribute("data-preparing")
     this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
