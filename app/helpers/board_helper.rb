@@ -117,6 +117,7 @@ module BoardHelper
                                            room_map_tools_target: "map", room_map_editor_target: "map",
                                            game_map_id: board_map.id, **board_passage_data(board_map),
                                            map_preview_layout_value: layout.to_json,
+                                           map_preview_ground_dots_value: false,
                                            map_preview_token_characters_value: {}.to_json)
   end
 end

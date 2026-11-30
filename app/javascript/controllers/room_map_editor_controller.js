@@ -193,6 +193,7 @@ export default class extends Controller {
   showTheEditor() {
     this.element.setAttribute("data-editing-map", "")
     this.element.setAttribute("data-map-tool", "")
+    this.mapTarget.dataset.mapPreviewGroundDotsValue = "true"
     this.editorTarget.hidden = false
     this.showMaking()
     this.showHistory()
@@ -246,6 +247,8 @@ export default class extends Controller {
     if (this.hasEditorTarget) this.editorTarget.hidden = true
     if (!this.hasMapTarget) return
 
+    // The dots of the empty ground help to paint, not to play
+    this.mapTarget.dataset.mapPreviewGroundDotsValue = "false"
     this.showBoardTokens(true)
     if (keepDrawing) {
       this.mapTarget.dataset.mapPreviewLayoutValue = JSON.stringify(withoutTokens(this.layout.toJSON()))

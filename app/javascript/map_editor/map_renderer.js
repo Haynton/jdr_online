@@ -23,8 +23,10 @@ import * as palette from "map_editor/palette"
 const paddingCells = 3
 
 // showGrid: the dots of the empty ground and the faint lines between the cells of a floor; left out of the swatches
-// of the panel (map_editor/floor_sample.js), where they blurred the floor
-export function renderMap(group, { grid, floors, edges, objects = [], showGrid = true }) {
+// of the panel (map_editor/floor_sample.js), where they blurred the floor. showGroundDots: the dots alone, there to
+// paint on; left out of the board of the game room once the map editor is closed (Anthony's report: they stayed after
+// « Terminer »)
+export function renderMap(group, { grid, floors, edges, objects = [], showGrid = true, showGroundDots = showGrid }) {
   group.replaceChildren()
   const floorView = extendBeyondTheGrid(floors, grid)
   const map = { grid, edges, floorView, showGrid,
@@ -35,7 +37,7 @@ export function renderMap(group, { grid, floors, edges, objects = [], showGrid =
   createSvgElement("rect", { x: -grid.width * 4, y: -grid.height * 4, width: grid.width * 9, height: grid.height * 9,
                              fill: palette.voidGround }, group)
   const insideTheGrid = gridFrame(group, grid)
-  if (showGrid) drawGridDots(insideTheGrid, grid)
+  if (showGroundDots) drawGridDots(insideTheGrid, grid)
   drawMarksOutside(insideTheGrid, map, borders)
   drawFloors(insideTheGrid, map)
   drawWater(insideTheGrid, map, insides)
