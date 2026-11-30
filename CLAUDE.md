@@ -1579,6 +1579,11 @@ Fait dans `feature/p1-blank-map-45-by-26` (demande d'Anthony du 30 novembre) :
 - **Une carte vierge part de 45 × 26 cases** au lieu de 28 × 21, dans les trois façons d'en créer une (« Créer une carte » de « Mes cartes », celui de la préparation d'une table, l'éditeur de la salle sans carte) : valeur par défaut des colonnes `map_templates.columns` et `rows` (migration `ChangeBlankMapSizeTo45By26`), lue par `MapTemplate.new` partout. **Ce n'est pas une taille fixe** (décision) : l'ajustement au format de l'écran reste, il garde les 45 colonnes et règle les lignes (45 × 28 en 1440 × 900, environ 45 × 25 sur un écran 16:9 ; 45 × 26 sous 768 px, où rien n'est ajusté). Les cartes déjà créées gardent leur taille
 - Tests : les tailles par défaut dans `map_template_test.rb`, `map_templates_test.rb`, `table_maps_step_test.rb` ; vérifié dans le navigateur en 1440 × 900 (éditeur de « Mes cartes » et de la salle : 45 × 28 ; cartes d'essai supprimées ensuite)
 
+Fait dans `fix/p1-creation-step-of-windows` (bug signalé par Julien dans la PR #187, le 30 novembre) :
+
+- **Les pages des fenêtres de « Préparer ma campagne », ouvertes directement ou sans JavaScript, plantaient** (`comparison of Integer with nil failed` dans `StepsBandHelper#step_state`) : un PNJ (`npcs/_window`), le bestiaire (`bestiaries/show`), une entrée du catalogue (`catalog_entries/_window`), tout le catalogue (`catalog_pickers/show`), une carte (`game_maps/_window`). Elles passaient au bandeau une étape supprimée par la création en trois étapes (`npcs`, `catalog`, `maps`) ; elles nomment maintenant `preparation`. Dans leur fenêtre, elles ne dessinent pas le bandeau : personne ne l'avait vu. **Une page qui appelle `creation_page` nomme une étape de `GameTable::CREATION_STEPS`**
+- Tests : `test/integration/preparation_pages_without_window_test.rb` (ils échouent sans la correction)
+
 À savoir :
 
 - Un rafraîchissement de Turbo (`turbo_stream.refresh`, `broadcast_refresh_to`, `Turbo.session.refresh`) attend environ 150 ms avant de partir (il regroupe ceux d'une même page) : un test qui vérifie son effet attend (`page.document.synchronize`), sinon il lit trop tôt et passe par chance. Sur une page sans `turbo_refreshes_with method: :morph` (la salle de jeu), il remplace toute la page : les événements du morphing (`turbo:before-morph-element`) n'y arrivent pas
