@@ -1,4 +1,4 @@
-<%# The armour class of a fighter in a box that stands out, its initiative rolled beside it (simulated: shown only
+<%# The armour class of a fighter in a box that stands out, its initiative rolled beside it (« — » until it rolls; shown only
     with GameRoom.preview_features?; not in « Ma fiche », initiative_roll: false, which shows the initiative bonus of
     the sheet instead), then, in the panel « Ma fiche », the values a player looks at in a fight (stats:
     PlayerSheetPanelsHelper#own_quick_stats), in boxes of the same size (game_rooms/_stat_box) that go to the line. In
@@ -18,7 +18,7 @@
   <% if GameRoom.preview_features? && local_assigns.fetch(:initiative_roll, true) %>
     <div class="flex min-w-14 flex-col items-center justify-center rounded-lg bg-field px-2.5 py-1">
       <dt class="text-[10px] font-semibold tracking-wider text-muted uppercase"><%= t("game_rooms.combat_strip.initiative_label") %></dt>
-      <dd class="text-xl leading-tight font-bold text-ink tabular-nums"><%= group.initiative %></dd>
+      <dd class="text-xl leading-tight font-bold text-ink tabular-nums"><%= group.initiative || "—" %></dd>
     </div>
   <% end %>
   <% stats.each do |stat| %>

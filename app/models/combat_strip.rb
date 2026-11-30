@@ -2,8 +2,8 @@
 # nothing is saved, nothing is shared yet; the dice of the server, the live updates and the state of the tokens come
 # with the combat branch). The fighters are the characters of the players and the NPCs and enemies with a token on
 # the map of the board (those hidden from the players only for the game master); their order comes from the last
-# initiative rolled for them in the panel « Dés » (DiceRolls::InitiativeRecorder, read in the feed), else from a d20
-# drawn the same on each load (seeded by the character) plus their Dexterity modifier. Each fighter has its own place
+# initiative rolled for them in the panel « Dés » (DiceRolls::InitiativeRecorder, read in the feed); those who have
+# not rolled have no initiative and come after them. Each fighter has its own place
 # and its own initiative (Anthony's requests: one token each, and one roll each, enemies of the same kind too:
 # « Guerrier gobelin 2 » rolls apart from « Guerrier gobelin »); on the same initiative, the enemies of a kind follow
 # each other
@@ -22,7 +22,7 @@ class CombatStrip
     @groups ||= begin
       all_fighters = fighters
       all_fighters.map { |fighter| build_group(fighter, initiative_of(fighter)) }
-                  .sort_by { |group| [-group.initiative, kind_name(group.fighters.first), placement_of(group)] }
+                  .sort_by { |group| turn_order_key(group) }
     end
   end
 
@@ -105,7 +105,7 @@ class CombatStrip
   end
 
   def initiative_of(fighter)
-    rolled_initiatives.fetch(fighter.character.id) { simulated_initiative_of(fighter) }
+    rolled_initiatives[fighter.character.id]
   end
 
   # By the id of the character, its latest roll (the rolls come the oldest first)
@@ -120,12 +120,11 @@ class CombatStrip
     Group.new(key:, name: name.to_s, side: fighter.side, fighters: [fighter], initiative:)
   end
 
-  def placement_of(group)
-    group.fighters.first.token&.placement.to_i
+  def turn_order_key(group)
+    [group.initiative ? 0 : 1, -group.initiative.to_i, kind_name(group.fighters.first), placement_of(group)]
   end
 
-  def simulated_initiative_of(fighter)
-    d20 = Random.new(fighter.token&.id || fighter.character.id).rand(1..20)
-    d20 + ModifierRules.modifier(fighter.character.sheet.to_h["dexterity"].to_i, "half_above_ten")
+  def placement_of(group)
+    group.fighters.first.token&.placement.to_i
   end
 end

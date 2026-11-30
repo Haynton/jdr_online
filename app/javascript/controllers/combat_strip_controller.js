@@ -59,8 +59,9 @@ export default class extends Controller {
       portrait.closest("li").dataset.initiativeRank = rank.rank
       if (!portrait.dataset.fighterName) return
 
-      const label = this.portraitLabelValue
-        .replace("__NAME__", portrait.dataset.fighterName).replace("__INITIATIVE__", rank.initiative)
+      const name = portrait.dataset.fighterName
+      const label = rank.initiative === null ? name
+        : this.portraitLabelValue.replace("__NAME__", name).replace("__INITIATIVE__", rank.initiative)
       portrait.setAttribute("aria-label", label)
       portrait.title = label
     })

@@ -43,10 +43,10 @@ class CombatStripTest < ActiveSupport::TestCase
     assert_equal [["Guerrier gobelin", 15], ["Guerrier gobelin 2", 9]], initiatives
   end
 
-  test "a fighter who has not rolled keeps the simulated roll, never the one of its kind" do
-    roll_initiative(@first_goblin, 30)
+  test "a fighter who has not rolled has no initiative and comes after those who have" do
+    roll_initiative(@second_goblin, 2)
 
-    assert_not_equal 30, initiatives.to_h.fetch("Guerrier gobelin 2")
+    assert_equal [["Guerrier gobelin 2", 2], ["Guerrier gobelin", nil]], initiatives
   end
 
   test "a band put from one sheet gives one place per token, each with its own key, in the order they were put" do

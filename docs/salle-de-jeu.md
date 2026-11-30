@@ -204,7 +204,7 @@ Pour une créature : « Ennemi » ou « PNJ », la CA et l'initiative ; ses PV, 
 
 | Simulé aujourd'hui | Attendu |
 |---|---|
-| Initiative : le dernier jet du panneau Dés de chaque combattant, sinon un d20 tiré pareil à chaque chargement + modificateur de DEX (`CombatStrip`) | Plus de d20 simulé : « Prêt » fait lancer le serveur pour qui n'a pas lancé ; l'initiative enregistrée avec le combattant (son jeton) ; un modèle sans règle : pas de jet proposé |
+| Initiative : le dernier jet du panneau Dés de chaque personnage (les jetons d'une même fiche le partagent) ; sans jet, pas d'initiative (« — »), après ceux qui ont lancé (`CombatStrip`) | Plus de d20 simulé : « Prêt » fait lancer le serveur pour qui n'a pas lancé ; l'initiative enregistrée avec le combattant (son jeton) ; un modèle sans règle : pas de jet proposé |
 | Jets des joueurs arrivant un par un dans la page du MJ | Chaque joueur reçoit en direct « Lancez l'initiative » avec un bouton ; le MJ voit qui a lancé ; « Prêt » fait lancer le serveur pour les retardataires |
 | Préparation, ordre, tours, PV des créatures, états : dans la page du MJ seulement | Enregistrés (état de chaque **combattant**, c'est-à-dire de chaque jeton) et diffusés par `GameTableChannel` (flux de la table ; créatures en préparation : flux du MJ seulement) |
 | Créatures : celles posées sur la première carte qui a des jetons | Celles posées sur la carte du plateau |
