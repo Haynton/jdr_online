@@ -1,6 +1,6 @@
 <%# The chosen table, large, over its cover: what it is, the way in, and who plays there %>
 <% game_table = participation.game_table %>
-<%= render layout: "game_tables/cover", locals: { cover_image_path: game_table.cover_image_path, title_id: "chosen-table-title" } do %>
+<%= render layout: "game_tables/cover", locals: { cover_image_path: table_cover(game_table), title_id: "chosen-table-title" } do %>
   <p class="text-xs font-semibold tracking-widest uppercase">
     <span class="text-brass"><%= table_role_label(participation) %></span>
     <span class="text-muted">· <%= table_detail_label(participation) %></span>

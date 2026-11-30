@@ -4,10 +4,13 @@
 module GameTableDetails
   extend ActiveSupport::Concern
 
+  # What the first step of the creation and the section General of the settings send
+  DETAILS_ATTRIBUTES = %i[name description cover_image custom_cover remove_custom_cover].freeze
+
   private
 
   def game_table_details_params
-    params.expect(game_table: %i[name description cover_image])
+    params.expect(game_table: DETAILS_ATTRIBUTES)
   end
 
   # Looked up only among the templates the user may pick: the id of another game master's template

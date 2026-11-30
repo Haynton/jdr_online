@@ -146,6 +146,7 @@ en:
       game_table:
         board_game_map: "Map on the board"
         cover_image: "Cover"
+        custom_cover: "Your picture"
         description: "Description"
         name: "Name"
         sheet_template: "Sheet template"
@@ -323,6 +324,10 @@ en:
               spell_known_twice: "“%{spell}” is already known through another choice: untick it here."
         game_table:
           attributes:
+            custom_cover:
+              content_type: "must be a PNG, JPEG or WebP picture"
+              too_big: "must not be larger than %{count} MB"
+              wrong_shape: "must be 2.5 times as wide as it is tall (1600 × 640 px, like the covers provided)"
             board_game_map:
               not_drawn: "must be a map drawn in the editor"
               not_on_table: "must be a map of this table"
@@ -2412,6 +2417,13 @@ en:
         saved: "Details saved."
     destroy:
       deleted: "Table “%{name}” deleted."
+    custom_cover_choices:
+      crop_hint: "Drag the picture to choose what the cover shows, and enlarge it if needed. It keeps this shape everywhere."
+      crop_title: "Frame the cover"
+      import: "Import"
+      import_hint: "Import your picture: PNG, JPEG or WebP, %{count} MB at most. You will frame it next."
+      remove: "Remove the picture"
+      your_picture: "Your picture"
     details_form:
       cover: "Cover"
       cover_hint: "The picture of your table: it shows it in “My tables” and at the top of its page."

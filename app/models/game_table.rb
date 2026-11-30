@@ -4,6 +4,7 @@ class GameTable < ApplicationRecord
   include TableProgression
   include TableCreationFinish
   include TableBroadcasts
+  include CustomCover
 
   # 41 characters at most, « Les ballades du troubadour du contrefais. » (decision of 29 November: the name in large
   # on its cover holds on two lines). The column in the database allows 60: the older tables keep their name
@@ -61,7 +62,7 @@ class GameTable < ApplicationRecord
   normalizes :name, with: lambda(&:squish)
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validate :board_game_map_is_a_drawn_map_of_the_table
-  validates :cover_image, inclusion: { in: COVER_IMAGES }
+  validates :cover_image, inclusion: { in: COVER_IMAGES + [CUSTOM_COVER] }
   validates :starting_level, inclusion: { in: STARTING_LEVELS }
   # Asked on the first step of the creation (save(context: :details)), not for the tables made before it
   validates :sheet_template, presence: true, on: :details
@@ -103,12 +104,9 @@ class GameTable < ApplicationRecord
   end
 
   # Players join through the invitation link once the creation is over
+  # A cover of the app, by its key. The cover of a table, which may be its own picture: GameTablesHelper#table_cover
   def self.cover_image_path(cover_image)
     "covers/#{cover_image}.webp"
-  end
-
-  def cover_image_path
-    self.class.cover_image_path(cover_image)
   end
 
   def draft?

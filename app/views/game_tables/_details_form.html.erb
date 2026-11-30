@@ -11,8 +11,8 @@
   <section class="relative isolate -mx-4 flex min-h-[440px] flex-col justify-end overflow-hidden px-4 pb-6 sm:-mx-8 sm:px-8 <%= cover_under_band_classes %>"
            aria-label="<%= t("game_tables.details_form.table") %>" data-controller="cover-preview table-filter card-row"
            data-action="table-filter:changed->card-row#toggleButtons">
-    <%= image_tag creation_cover_path(game_table), alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade",
-                                               data: { cover_preview_target: "picture" } %>
+    <%= image_tag table_cover(game_table), alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade",
+                                           data: { cover_preview_target: "picture", **cover_fallback_data } %>
     <%# On a phone, the text runs from the top of the picture: a veil over all of it keeps its contrast %>
     <div class="absolute inset-0 -z-10 bg-linear-to-t from-page via-page/85 to-page/55 md:bg-linear-to-r md:via-page/75 md:to-transparent"></div>
 

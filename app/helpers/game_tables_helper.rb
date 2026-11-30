@@ -23,8 +23,11 @@ module GameTablesHelper
     "cyberpunk" => "#cbdceb", "metropole" => "#ebcbd8"
   }.freeze
 
+  # A picture sent by the game master (CustomCover) has no tint measured: the parchment of card-veil
+  CUSTOM_COVER_LIGHT_VEIL = "var(--color-card-veil)".freeze
+
   def cover_veil_style(cover_image)
-    "--cover-veil: #{COVER_LIGHT_VEILS.fetch(cover_image)}"
+    "--cover-veil: #{COVER_LIGHT_VEILS.fetch(cover_image, CUSTOM_COVER_LIGHT_VEIL)}"
   end
 
   # The cover of a card that waits for an answer (an invitation): greyed and dimmed, in color again under the pointer

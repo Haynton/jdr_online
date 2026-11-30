@@ -8,7 +8,8 @@
     <% if character.avatar.attached? %>
       <%= image_tag character.avatar, alt: "", class: "size-full object-cover" %>
     <% else %>
-      <%= image_tag character.game_table.cover_image_path, alt: "", class: "size-full object-cover" %>
+      <%= image_tag table_cover(character.game_table), alt: "", class: "size-full object-cover",
+                                                       data: cover_fallback_data %>
     <% end %>
     <% if character.draft? %>
       <span class="absolute top-2 left-2 <%= badge_classes(:pending) %>"><%= t("characters.tile.draft") %></span>

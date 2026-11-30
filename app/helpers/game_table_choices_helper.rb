@@ -14,7 +14,7 @@ module GameTableChoicesHelper
   ].join(" ").freeze
 
   # A sheet template: the tile of a choice, chosen in the art deco of our art direction, a thin gold outline, its
-  # corners and diamond drawn beside it (game_tables/_deco_choice_marks), no check. No shadow: cut by the row that
+  # diamond drawn beside it (game_tables/_deco_choice_marks), no check. No shadow: cut by the row that
   # scrolls, it made a black band under the card
   TEMPLATE_TILE_CLASSES = %w[
     block h-full cursor-pointer overflow-hidden rounded-xl bg-surface ring-1 ring-line transition-shadow
