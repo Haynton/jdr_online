@@ -6,8 +6,10 @@
 <% if @game_room.game_master? %>
   <%# The creature in hand (decision of 29 November: « Placer » alone did not show that something was held): its token
       drawn in the bubble, beside what to do with it; on the map, the same token follows the pointer
-      (room_board_controller.js#followHand) %>
-  <p hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-22 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 py-2 pr-4 pl-2 text-sm text-ink"
+      (room_board_controller.js#followHand). At the bottom, right above the strip of the fighters, from 768 px
+      (decision of 30 November: at the top, it covered the cameras); at the top on a phone, which has no cameras and
+      keeps its bar of tools at the bottom %>
+  <p hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-22 left-1/2 z-40 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 py-2 pr-4 pl-2 text-sm text-ink md:top-auto md:bottom-22"
      role="status" data-room-board-target="hint">
     <svg viewBox="0 0 24 24" class="size-8 shrink-0" aria-hidden="true" data-room-board-target="handToken"></svg>
     <span data-room-board-target="hintName"></span>

@@ -11,6 +11,12 @@ module FieldTypes
       "character_sheets/fields/ability"
     end
 
+    # In a plain form (the window of an NPC): a small tile, six on a line (decision of 30 November: the tiles of a
+    # sheet took two rows of 150 px)
+    def form_partial_for(_field)
+      "character_sheets/fields/ability_field"
+    end
+
     def summary_group(_field)
       :tiles
     end

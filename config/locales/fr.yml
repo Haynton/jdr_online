@@ -213,7 +213,7 @@ fr:
               unknown_token_character: "contient le jeton d'un personnage qui n'est ni un PNJ, ni un ennemi, ni un personnage terminé de la table"
               token_outside_grid: "contient un jeton hors de la grille"
               tokens_overlap: "contient deux jetons sur la même case"
-              player_character_twice: "contient deux jetons du même personnage de joueur"
+              one_of_a_kind_twice: "contient deux jetons d'un personnage qui ne se pose qu'une fois par carte"
               token_on_blocked_cell: "contient un jeton sur une zone bloquante"
               events_without_table: "contient des événements, alors qu'elle n'appartient à aucune table"
               invalid_event: "contient un événement qui n'a pas la forme attendue"
@@ -1070,11 +1070,12 @@ fr:
       bestiary_hint: "Une créature est copiée dans votre table quand vous posez son premier jeton."
       bestiary_title: "Bestiaire"
       empty: "Aucun pour l'instant."
-      enemies_title: "Ennemis"
+      copies_title: "Exemplaires"
       events_hint: "Posez un piège sur une case : vous êtes prévenu, seul, quand le pion d'un joueur y entre. Caché aux joueurs au départ ; un clic dessus, sans outil en main, le montre ou le cache."
       events_title: "Événements et pièges"
       no_match: "Aucun personnage, créature ni piège ne correspond à cette recherche."
-      npcs_title: "PNJ"
+      one_of_a_kind_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Caché aux joueurs au départ."
+      one_of_a_kind_title: "Personnages uniques"
       player_detail: "Joué par %{username}"
       players_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Montré aux joueurs au départ."
       players_title: "Personnages des joueurs"
@@ -1464,8 +1465,8 @@ fr:
       place: "Placer"
       place_creature: "Placer %{name} sur la carte"
       place_player: "Placer sur la carte"
-      player_already_placed: "%{name} est déjà sur la carte."
-      player_hint: "Cliquez sur une case pour placer « %{name} ». Échap pour arrêter."
+      already_placed: "%{name} est déjà sur la carte."
+      one_of_a_kind_hint: "Cliquez sur une case pour placer « %{name} ». Échap pour arrêter."
       place_map: "Placer %{name} sur le plateau"
       remove: "Retirer"
       remove_map: "Retirer %{name} du plateau"
@@ -2244,9 +2245,6 @@ fr:
       edit:
         add_from_bestiary: "Ajouter depuis le bestiaire"
         change: "Modifier %{name}"
-        count:
-          one: "%{count} PNJ ou ennemi"
-          other: "%{count} PNJ et ennemis"
         create: "Créer un PNJ ou un ennemi"
         empty: "Aucun PNJ pour l'instant. Ajoutez des créatures du bestiaire, ou créez vos propres personnages."
     catalog_applications:
@@ -2432,29 +2430,31 @@ fr:
       create:
         added: "Ajouté à la table : %{name}."
       form:
+        add_picture: "Ajouter une image"
         confirm_delete: "Supprimer « %{name} » ?"
         delete: "Supprimer"
+        fill_field: "Remplir « %{label} »"
         gm_notes: "Notes du MJ"
         gm_notes_hint: "Ce que vous seul voyez : son rôle dans l'histoire, ses secrets."
-        one_of_a_kind: "Unique"
-        one_of_a_kind_hint: "Un jeton unique ne permet qu'un seul jeton par carte. Un même jeton posé plus tard sur une autre carte reprendra la même fiche, avec ses PV et ses états. À cocher pour un personnage nommé, comme un chef ennemi, un boss ou un PNJ important. Sinon, chaque jeton posé est un nouvel exemplaire, avec ses propres statistiques."
-        one_of_a_kind_confirm:
-          one: "Rendre « %{name} » unique ? Il y a 1 jeton en trop sur une carte : il sera retiré en enregistrant. Le premier posé reste."
-          other: "Rendre « %{name} » unique ? Il y a %{count} jetons en trop sur les cartes : ils seront retirés en enregistrant. Le premier posé reste sur chaque carte."
-        one_of_a_kind_confirm_button:
-          one: "Retirer le jeton en trop"
-          other: "Retirer les jetons en trop"
+        copies: "Des exemplaires"
+        copies_hint: "Chaque jeton posé est un nouvel exemplaire, avec ses propres PV. Pour une bande de gobelins."
+        on_the_board: "Sur le plateau"
+        one_character: "Un personnage"
+        one_character_hint: "Un seul jeton par carte, qui garde ses PV d'une carte à l'autre. Pour un chef, un boss, un PNJ important."
         kind: "Rôle"
         name: "Nom"
-        picture: "Image du jeton"
-        picture_after_save: "Enregistrez le PNJ pour lui donner une image."
+      groups:
+        copies: "Exemplaires"
+        one_of_a_kind: "Personnages uniques"
       kinds:
         companion: "Compagnon"
         monster: "Ennemi"
         npc: "PNJ"
+      make_one_of_a_kind: "Faire de « %{name} » un personnage unique"
       window:
         close: "Fermer la fiche"
-        new: "Nouveau PNJ"
+        new: "Nouveau PNJ ou ennemi"
+        new_one_of_a_kind: "Nouveau personnage unique"
     player_invitations:
       create:
         invited: "Invitation envoyée à %{username}, en attente de sa réponse."

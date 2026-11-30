@@ -4,15 +4,17 @@ import { Controller } from "@hotwired/stimulus"
 // picture lies behind a frame (round for an account, square for a character). Dragging it (or the arrow keys)
 // places the face, the slider enlarges it. Confirmed, what the frame holds is drawn on a canvas, shrunk to a square of
 // outputSize pixels, and sent in place of the original: a few dozen kilobytes, whatever the photo. The picture always
-// covers the frame (never an empty corner). Without JavaScript, the file field and its button send the photo as it is
+// covers the frame (never an empty corner). Without JavaScript, the file field and its button send the photo as it is.
+// keep: the picture of a record not saved yet (a new NPC, game_tables/npcs/_new_picture): the framed picture stays in
+// the file field of the form of the record and shows in its frame (kept), to leave with the rest when it is saved
 const ARROW_MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const ARROW_STEP = 8
 const ARROW_STEP_WITH_SHIFT = 32
 const MAXIMUM_ZOOM = 4
 
 export default class extends Controller {
-  static targets = ["input", "dialog", "stage", "frame", "image", "zoom", "fallback", "status"]
-  static values = { outputSize: Number, sendingLabel: String }
+  static targets = ["input", "dialog", "stage", "frame", "image", "zoom", "fallback", "status", "kept"]
+  static values = { outputSize: Number, sendingLabel: String, keep: Boolean }
 
   // Also when a Turbo Stream puts back the body of the picker, as the server drew it
   fallbackTargetConnected(button) {
@@ -22,7 +24,7 @@ export default class extends Controller {
   open() {
     const [file] = this.inputTarget.files
     if (!file) return
-    if (!file.type.startsWith("image/")) return this.send()
+    if (!file.type.startsWith("image/")) return this.keepValue ? null : this.send()
 
     this.forgetPicture()
     this.sending = false
@@ -107,7 +109,17 @@ export default class extends Controller {
     this.inputTarget.files = transfer.files
     this.sending = true
     this.dialogTarget.close()
+    if (this.keepValue) return this.showKept(croppedFile)
+
     this.send()
+  }
+
+  showKept(file) {
+    if (this.keptUrl) URL.revokeObjectURL(this.keptUrl)
+    this.keptUrl = URL.createObjectURL(file)
+    this.keptTarget.src = this.keptUrl
+    this.keptTarget.hidden = false
+    this.forgetPicture()
   }
 
   cancel() {
@@ -157,5 +169,6 @@ export default class extends Controller {
 
   disconnect() {
     this.forgetPicture()
+    if (this.keptUrl) URL.revokeObjectURL(this.keptUrl)
   }
 }

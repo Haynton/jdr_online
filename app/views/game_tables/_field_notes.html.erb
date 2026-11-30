@@ -4,7 +4,7 @@
     add a row and its gap to the grid. Nothing when the cell has no help %>
 <% notes = sheet_section_notes(fields) %>
 <% if notes.any? %>
-  <div class="hidden flex-col gap-2 has-[>p:not([hidden])]:flex @xl:col-span-6">
+  <div class="col-span-full hidden basis-full flex-col gap-2 has-[>p:not([hidden])]:flex">
     <% notes.each do |note| %>
       <p id="<%= note[:id] %>" class="rounded-lg bg-field px-4 py-3 text-sm text-ink" data-info-notes-target="note">
         <%= t("game_tables.characters.new.note_html", labels: tag.span(note[:labels], class: "font-semibold"),

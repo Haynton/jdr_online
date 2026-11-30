@@ -184,7 +184,8 @@ export default class extends Controller {
     this.layout = new MapLayout({ ...JSON.parse(this.layoutAtOpening),
                                   tokens: tokensForEditing(this.boardTokensAtOpening) }, this.grid)
     this.drawingAtOpening = JSON.stringify(this.layout.toJSON())
-    this.tokenCharacters = { ...this.sceneCharacters(), ...charactersOfTokens(this.boardTokensAtOpening) }
+    const sceneCharacters = this.sceneCharacters()
+    this.tokenCharacters = { ...sceneCharacters, ...charactersOfTokens(this.boardTokensAtOpening, sceneCharacters) }
     this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
     this.showBoardTokens(false)
   }

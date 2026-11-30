@@ -538,6 +538,19 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the panel of the NPCs lists the characters one of a kind first, then those put as copies" do
+    @game_table.characters.create!(kind: :npc, name: "Maître Hobb", one_of_a_kind: true, visible_to_players: false)
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    titles_and_names = css_select("#game-room-npc-list h3, #game-room-npc-list li a > span:first-child")
+    assert_equal ["Personnages uniques", "Maître Hobb", "Exemplaires", "Gobelin"],
+                 titles_and_names.map { |element| element.text.strip }
+    assert_select "#game-room-npc-list button[data-room-board-name-param='Maître Hobb'][data-room-board-one-of-a-kind-param=true]"
+    assert_select "#game-room-npc-list a[data-turbo-frame=npc_dialog][href*='copy_of=']", count: 1
+    assert_select "#game-room-npc-list a[aria-label=?]", "Faire de « Gobelin » un personnage unique"
+  end
+
   test "adding an NPC, an enemy, an item or a map opens its window in the room, never leaves it" do
     sign_in @game_master
     get game_table_path(@game_table)

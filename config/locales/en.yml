@@ -242,7 +242,7 @@ en:
               unknown_token_character: "holds the token of a character who is neither a non-player character, an enemy nor a complete character of the table"
               token_outside_grid: "holds a token outside the grid"
               tokens_overlap: "holds two tokens on the same cell"
-              player_character_twice: "holds two tokens of the same player character"
+              one_of_a_kind_twice: "holds two tokens of a character who stands only once on a map"
               token_on_blocked_cell: "holds a token on a blocked zone"
               events_without_table: "holds events, though it belongs to no table"
               invalid_event: "holds an event in an unexpected form"
@@ -1099,11 +1099,12 @@ en:
       bestiary_hint: "A creature is copied into your table when you put its first token."
       bestiary_title: "Bestiary"
       empty: "None yet."
-      enemies_title: "Enemies"
+      copies_title: "Copies"
       events_hint: "Put a trap on a cell: you alone are told when the token of a player walks onto it. Hidden from the players at first; a click on it, with no tool in hand, shows or hides it."
       events_title: "Events and traps"
       no_match: "No character, creature or trap matches this search."
-      npcs_title: "Non-player characters"
+      one_of_a_kind_hint: "One token for each character: put elsewhere, it moves there. Hidden from the players at first."
+      one_of_a_kind_title: "One of a kind"
       player_detail: "Played by %{username}"
       players_hint: "One token for each character: put elsewhere, it moves there. Shown to the players at first."
       players_title: "Player characters"
@@ -1493,8 +1494,8 @@ en:
       place: "Place"
       place_creature: "Place %{name} on the map"
       place_player: "Place on the map"
-      player_already_placed: "%{name} is already on the map."
-      player_hint: "Click a cell to place “%{name}”. Escape to stop."
+      already_placed: "%{name} is already on the map."
+      one_of_a_kind_hint: "Click a cell to place “%{name}”. Escape to stop."
       place_map: "Place %{name} on the board"
       remove: "Take off"
       remove_map: "Take %{name} off the board"
@@ -2273,9 +2274,6 @@ en:
       edit:
         add_from_bestiary: "Add from the bestiary"
         change: "Change %{name}"
-        count:
-          one: "%{count} NPC or enemy"
-          other: "%{count} NPCs and enemies"
         create: "Create an NPC or an enemy"
         empty: "No NPC yet. Add creatures from the bestiary, or create your own characters."
     catalog_applications:
@@ -2461,29 +2459,31 @@ en:
       create:
         added: "Added to the table: %{name}."
       form:
+        add_picture: "Add a picture"
         confirm_delete: "Delete “%{name}”?"
         delete: "Delete"
+        fill_field: "Fill in “%{label}”"
         gm_notes: "GM notes"
         gm_notes_hint: "What only you see: its part in the story, its secrets."
-        one_of_a_kind: "One of a kind"
-        one_of_a_kind_hint: "A one of a kind token allows only one token a map. The same token put later on another map will take back the same sheet, with its HP and its conditions. Tick it for a named character, like an enemy chief, a boss or an important NPC. Otherwise, each token put is a new one, with its own statistics."
-        one_of_a_kind_confirm:
-          one: "Make « %{name} » one of a kind? There is 1 token too many on a map: it will be taken away on saving. The first one put stays."
-          other: "Make « %{name} » one of a kind? There are %{count} tokens too many on the maps: they will be taken away on saving. The first one put stays on each map."
-        one_of_a_kind_confirm_button:
-          one: "Take away the extra token"
-          other: "Take away the extra tokens"
+        copies: "Copies"
+        copies_hint: "Each token put is a new copy, with its own HP. For a band of goblins."
+        on_the_board: "On the board"
+        one_character: "One character"
+        one_character_hint: "One token a map, keeping its HP from one map to the other. For a chief, a boss, an important NPC."
         kind: "Role"
         name: "Name"
-        picture: "Token picture"
-        picture_after_save: "Save the NPC to give it a picture."
+      groups:
+        copies: "Copies"
+        one_of_a_kind: "One of a kind"
       kinds:
         companion: "Companion"
         monster: "Enemy"
         npc: "NPC"
+      make_one_of_a_kind: "Make a character one of a kind from “%{name}”"
       window:
         close: "Close the sheet"
-        new: "New NPC"
+        new: "New NPC or enemy"
+        new_one_of_a_kind: "New one of a kind character"
     player_invitations:
       create:
         invited: "Invitation sent to %{username}, waiting for their answer."

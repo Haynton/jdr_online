@@ -5,8 +5,9 @@ module MapLayouts
   # player character, on a cell of the grid, never two on the same cell, never on a blocked zone painted by the game
   # master (the empty ground is refused by the editor only: a map switched from its picture to its drawing could
   # otherwise never be saved again). A character of the game master may have several tokens (Anthony's decision: a
-  # band of goblins), a player character one; both may have tokens on other maps. A map of « Mes cartes » has none:
-  # it belongs to no table. Gives the first error, [type, options], or nil
+  # band of goblins), a character one of a kind one (a player character, a companion, a named NPC or enemy:
+  # Character#one_of_a_kind?); all may have tokens on other maps. A map of « Mes cartes » has none: it belongs to no
+  # table. Gives the first error, [type, options], or nil
   class TokensCheck
     TOKEN_KEYS = %w[character_id column row].freeze
     OPTIONAL_TOKEN_KEYS = %w[hidden].freeze
@@ -21,7 +22,7 @@ module MapLayouts
       return [:tokens_without_table, {}] unless @map.respond_to?(:game_table)
       return [:invalid_token, {}] unless @tokens.all? { |token| well_formed?(token) }
       return [:unknown_token_character, {}] unless (character_ids - table_character_ids).empty?
-      return [:player_character_twice, {}] if player_character_twice?
+      return [:one_of_a_kind_twice, {}] if one_of_a_kind_twice?
 
       placement_error
     end
@@ -51,9 +52,9 @@ module MapLayouts
       !token.key?("hidden") || [true, false].include?(token["hidden"])
     end
 
-    def player_character_twice?
-      player_character_ids = @map.game_table.characters.pc.ids
-      placed_ids = @tokens.map { |token| token["character_id"] }.select { |id| player_character_ids.include?(id) }
+    def one_of_a_kind_twice?
+      one_of_a_kind_ids = @map.game_table.characters.one_of_a_kind_characters.ids
+      placed_ids = @tokens.map { |token| token["character_id"] }.select { |id| one_of_a_kind_ids.include?(id) }
       placed_ids.uniq.size != placed_ids.size
     end
 

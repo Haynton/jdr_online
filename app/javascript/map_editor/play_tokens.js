@@ -12,10 +12,12 @@ export function tokensForEditing(boardTokens) {
   })
 }
 
-// Who they are, for their drawing (name, kind, picture), by the id of their character
-export function charactersOfTokens(boardTokens) {
+// Who they are, for their drawing (name, kind, picture), by the id of their character; whether one stands once a map
+// comes from the characters of the scene (sceneCharacters: map_token_characters), the tokens do not say it
+export function charactersOfTokens(boardTokens, sceneCharacters = {}) {
   return Object.fromEntries(boardTokens.map((token) => {
-    return [token.character_id, { name: token.character_name ?? token.name, kind: token.kind, picture: token.picture }]
+    return [token.character_id, { name: token.character_name ?? token.name, kind: token.kind, picture: token.picture,
+                                  one_of_a_kind: sceneCharacters[token.character_id]?.one_of_a_kind }]
   }))
 }
 
