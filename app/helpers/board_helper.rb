@@ -82,7 +82,7 @@ module BoardHelper
   end
 
   def board_token_picture(character)
-    rails_blob_path(character.avatar, only_path: true) if character.pc? && character.avatar.attached?
+    rails_blob_path(character.avatar, only_path: true) if character.avatar.attached?
   end
 
   private
