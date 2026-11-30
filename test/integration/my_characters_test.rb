@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # « Mes personnages »: the characters of a player on all their tables, the sheet of one of them, and its identity and
 # description changed once it is complete (never its class). Only the player's own characters
 class MyCharactersTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     game_master = User.create!(email: "julien@example.com", username: "Julien", password: TEST_PASSWORD)
     @player = User.create!(email: "player@example.com", username: "player", password: TEST_PASSWORD, locale: "fr")
@@ -93,9 +96,11 @@ class MyCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "saving changes the name and the description, and nothing else" do
-    patch character_path(@character), params: { character: { name: "Aria la Brave", sheet: {
-      notes: "Revenue de la crypte.", class: "Guerrier"
-    } } }
+    assert_turbo_stream_broadcasts(@character.game_table, count: 1) do
+      patch character_path(@character), params: { character: { name: "Aria la Brave", sheet: {
+        notes: "Revenue de la crypte.", class: "Guerrier"
+      } } }
+    end
 
     assert_redirected_to character_path(@character)
     @character.reload

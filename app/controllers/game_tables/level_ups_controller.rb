@@ -16,6 +16,9 @@ module GameTables
       @level_up.assign_attributes(level_up_params)
       return render(:new, status: :unprocessable_content) unless @level_up.save
 
+      # The other rooms of the table follow (the quick sheet and the strip of the game master); this page ignores the
+      # refresh it caused (same request id) and refreshes itself below
+      Turbo::StreamsChannel.broadcast_refresh_to(@game_table)
       render turbo_stream: turbo_stream.refresh(request_id: nil)
     end
 

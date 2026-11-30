@@ -1,9 +1,12 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # A player changes the spells of their character from the game room: the list of the Spells step in the window of the
 # room, checked by the server (the numbers of the class and the level), the change written in the chat; only their
 # own character, only with spells to choose
 class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     @player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
@@ -38,8 +41,13 @@ class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
 
   test "the spells changed are saved, the room refreshed and the change written in the chat" do
     sign_in @player
-    patch game_table_spell_choice_path(@game_table),
-          params: { character: { spell_keys: ["", "light", "magic-missile"] } }, headers: @frame
+    # The other rooms of the table follow (the quick sheet of the game master)
+    # The line of the chat, and the refresh of the other rooms of the table
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      patch game_table_spell_choice_path(@game_table),
+            params: { character: { spell_keys: ["", "light", "magic-missile"] } }, headers: @frame
+    end
+    assert_includes broadcasts.pluck("action"), "refresh"
 
     assert_response :success
     assert_match(/<turbo-stream action="refresh"/, response.body)
