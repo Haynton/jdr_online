@@ -103,6 +103,8 @@ class TableSettingsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, %(action="update" target="table_settings")
+    # Morphed: the section that scrolls keeps its place (the window went back to its top)
+    assert_includes response.body, %(method="morph")
     assert_not_includes response.body, ">Personnages<"
     assert_equal @without_levels, @game_table.reload.sheet_template
   end

@@ -68,7 +68,9 @@ module GameTables
 
       @sections = TableSettingsSections.new(@game_table)
       @player_invitation = PlayerInvitation.new(game_table: @game_table)
-      turbo_stream.update("table_settings", partial: "game_tables/table_settings/frame_content")
+      # Morphed, not replaced: the section that scrolls stays the same element, and the window stays where the game
+      # master was, at the row of the templates (Anthony's report of 30 November: it went back to its top)
+      turbo_stream.update("table_settings", partial: "game_tables/table_settings/frame_content", method: :morph)
     end
   end
 end

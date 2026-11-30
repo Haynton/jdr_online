@@ -18,6 +18,7 @@ class TableSettingsDialogTest < ApplicationSystemTestCase
   JS
 
   setup do
+    @horror = SheetTemplate.create!(name: "Horreur cosmique", locale: "fr", character_fields: { "fields" => [] })
     game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     sheet_template = SheetTemplate.create!(name: "Fantasy héroïque", locale: "fr", character_fields: { "fields" => [] })
     @game_table = GameTableCreator.new(user: game_master, attributes: { name: "La Crypte" },
@@ -38,6 +39,29 @@ class TableSettingsDialogTest < ApplicationSystemTestCase
       raise Capybara::ExpectationNotMet, "no refresh moved the window" unless evaluate_script("window.safariMoveDone")
     end
     assert_dialog_stays_a_window
+  end
+
+  test "a template changed on a draft leaves the window where it was, at the row of the templates" do
+    log_in_as("maitre")
+    visit game_tables_path(table: @game_table.id)
+    find("a[href='#{game_table_table_setting_path(@game_table, 'general')}']").click
+    assert_selector "dialog#table-settings-dialog[open]"
+    scrolled_to = evaluate_script(<<~JS)
+      (() => {
+        const section = document.querySelector("#table-settings-dialog section.overflow-y-auto")
+        section.scrollTop = section.scrollHeight
+        section.dataset.beforeTemplateChange = "true"
+        return section.scrollTop
+      })()
+    JS
+
+    find("label[for='game_table_sheet_template_id_#{@horror.id}']").click
+
+    # The mark put before the change is gone once the window is drawn again, morphed or replaced
+    assert_no_selector "#table-settings-dialog section[data-before-template-change]"
+    assert_equal @horror, @game_table.reload.sheet_template
+    section_scroll = %(document.querySelector("#table-settings-dialog section.overflow-y-auto").scrollTop)
+    assert_equal scrolled_to, evaluate_script(section_scroll)
   end
 
   private
