@@ -55,8 +55,14 @@ export default class extends Controller {
     event.preventDefault()
   }
 
-  // The focus or a click left the field and its list
+  // The focus or a click left the field and its list. Safari never focuses a clicked button: pressing « Inviter »
+  // gave the focus to the window around (the <dialog> of the settings of a table, tabindex="-1"), the list closed
+  // before the click reached its button (Anthony's report). A focus that goes to an element around the list has not
+  // left it
   closeFromOutside(event) {
-    if (!this.element.contains(event.target)) this.close()
+    if (this.element.contains(event.target)) return
+    if (event.type === "focusin" && event.target.contains(this.element)) return
+
+    this.close()
   }
 }
