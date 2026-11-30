@@ -69,10 +69,17 @@ module GameTables
     # November): a character one of a kind never holds two tokens, none is ever taken away by a change
     def npc_attributes
       attributes = npc_params.slice(:name, :gm_notes).to_h
-      attributes[:one_of_a_kind] = npc_params[:one_of_a_kind] if @npc.new_record? && npc_params.key?(:one_of_a_kind)
       attributes[:kind] = npc_params[:kind] if Character::GAME_MASTER_KINDS.include?(npc_params[:kind])
       attributes[:sheet] = submitted_sheet if npc_params.key?(:sheet)
-      attributes
+      attributes.merge(creation_attributes)
+    end
+
+    # Given at its creation only: how it stands on the board, and its picture, framed in the window and sent with the
+    # rest (game_tables/npcs/_new_picture); once saved, its picture is changed apart (NpcAvatarsController)
+    def creation_attributes
+      return {} unless @npc.new_record?
+
+      npc_params.slice(:one_of_a_kind, :avatar).to_h.compact_blank.symbolize_keys
     end
 
     def submitted_sheet
@@ -80,7 +87,7 @@ module GameTables
     end
 
     def npc_params
-      params.fetch(:npc, {}).permit(:name, :kind, :gm_notes, :one_of_a_kind, sheet: {})
+      params.fetch(:npc, {}).permit(:name, :kind, :gm_notes, :one_of_a_kind, :avatar, sheet: {})
     end
 
     # The bestiary stays open: the list behind is replaced, and the window says what was added (for screen readers).
