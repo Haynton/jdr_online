@@ -31,11 +31,14 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
     within("#combat-sheet-character-#{@character.id}") do
       find("button[aria-label='Ajouter 1 à PV temporaires de Aria']").click
       assert_selector "#character-#{@character.id}-temporary-hit-points", text: "1"
-      3.times do
+      # Each click waits for its answer: a click while the last one was still sent was lost when the page was slow
+      # (the temporary point goes first)
+      find("button[aria-label='Retirer 1 PV à Aria']").click
+      assert_selector "#character-#{@character.id}-temporary-hit-points", text: "0"
+      %w[9/12 8/12].each do |hit_points|
         find("button[aria-label='Retirer 1 PV à Aria']").click
-        sleep 0.2
+        assert_selector "#character-#{@character.id}-hit-points", text: hit_points
       end
-      assert_selector "#character-#{@character.id}-hit-points", text: "8/12"
     end
 
     using_session(:player) do

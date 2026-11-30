@@ -10,4 +10,20 @@ ENV["SE_AVOID_STATS"] = "true"
 # a theme chosen in one test never leaks into the next one, so no setup is needed to clear it.
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [1400, 900]
+
+  # The system tests run in parallel, one Chrome per process: loaded, a page took up to 6 s to sign in or to connect
+  # its controllers, past the 2 s Capybara waits by default, and tests failed at random (seen in the CI and on main)
+  Capybara.default_max_wait_time = 5
+
+  private
+
+  # A click before the Stimulus controller of an element is connected does nothing: wait for it first
+  def wait_for_controller(selector, identifier)
+    page.document.synchronize do
+      connected = page.evaluate_script(<<~JS)
+        Boolean(window.Stimulus?.getControllerForElementAndIdentifier(document.querySelector(#{selector.to_json}), #{identifier.to_json}))
+      JS
+      raise Capybara::ExpectationNotMet, "#{identifier} not connected on #{selector}" unless connected
+    end
+  end
 end
