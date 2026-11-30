@@ -2438,6 +2438,8 @@ fr:
         gm_notes_hint: "Ce que vous seul voyez : son rôle dans l'histoire, ses secrets."
         kind: "Rôle"
         name: "Nom"
+        picture: "Image du jeton"
+        picture_after_save: "Enregistrez le PNJ pour lui donner une image."
       kinds:
         companion: "Compagnon"
         monster: "Ennemi"

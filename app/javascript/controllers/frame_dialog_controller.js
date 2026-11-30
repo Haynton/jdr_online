@@ -30,7 +30,7 @@ export default class extends Controller {
 
   // A refused form stays in the window, with its errors
   closeOnSuccess(event) {
-    if (event.detail.success) this.close()
+    if (event.detail.success && !event.target.dataset.keepsDialogOpen) this.close()
   }
 
   noteSaved(event) {

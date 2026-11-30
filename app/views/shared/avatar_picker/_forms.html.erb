@@ -1,0 +1,4 @@
+<%= form_with url: picker[:url], method: :patch, multipart: true, id: "#{picker[:id]}-form",
+              data: { keeps_dialog_open: true } do %><% end %>
+<%= form_with url: picker[:url], method: :delete, id: "#{picker[:id]}-remove-form",
+              data: { keeps_dialog_open: true } do %><% end %>
