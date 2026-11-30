@@ -16,14 +16,17 @@ class BoardMapChanger
     )
   end
 
-  def initialize(game_table, game_map)
+  # shown: false puts the map on the board hidden from the players (a new map drawn in the map editor of the room, until
+  # « Terminer »)
+  def initialize(game_table, game_map, shown: true)
     @game_table = game_table
     @game_map = game_map
+    @shown = shown
   end
 
   def call
     GameTable.transaction do
-      @game_table.update!(board_game_map: @game_map)
+      @game_table.update!(board_game_map: @game_map, board_map_shown: @shown)
       BoardTokenCopier.new(@game_map).call if @game_map
     end
     self.class.send_board(@game_table)

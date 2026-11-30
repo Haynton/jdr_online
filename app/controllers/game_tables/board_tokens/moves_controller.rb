@@ -29,7 +29,12 @@ module GameTables
         @game_table = @participation.game_table
         set_board_map
         @token = @board_map.board_tokens.find(params[:board_token_id])
-        raise ActiveRecord::RecordNotFound unless @token.movable_by?(@participation)
+        raise ActiveRecord::RecordNotFound unless @token.movable_by?(@participation) && map_seen?
+      end
+
+      # A map still hidden from the players (drawn in the map editor of the room, until « Terminer »): none for them
+      def map_seen?
+        @game_table.board_map_seen_by(game_master: @participation.game_master?).present?
       end
 
       # The cells the token goes over: straight there for the game master, the way of a player otherwise

@@ -11,7 +11,10 @@ class BoardTokensSender
     @game_table = game_table
   end
 
+  # Nothing to the players while the map is hidden from them: their page has no map to put tokens on
   def call(changed_characters = [])
+    return unless @game_table.board_map_seen_by(game_master: false)
+
     Turbo::StreamsChannel.broadcast_replace_to(
       @game_table,
       target: PLAYER_TOKENS_ID,

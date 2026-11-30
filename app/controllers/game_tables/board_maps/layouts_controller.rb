@@ -46,9 +46,10 @@ module GameTables
         { columns: params[:columns]&.to_i, rows: params[:rows]&.to_i, picture: params[:picture].presence }
       end
 
-      # Another size, another way of making it, a new picture: the whole board drawn again on every page
+      # Another size, another way of making it, a new picture, a map still hidden from the players (shown now, at
+      # « Terminer »): the whole board drawn again on every page
       def board_redrawn?(drawing)
-        params[:picture].present? || grid_resized? || way_changed?(drawing)
+        params[:picture].present? || grid_resized? || way_changed?(drawing) || !@game_table.board_map_shown?
       end
 
       def grid_resized?
