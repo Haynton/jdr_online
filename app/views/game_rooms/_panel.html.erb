@@ -15,7 +15,7 @@
       <%= render "shared/icons/x", css_class: "size-5" %>
     <% end %>
   </header>
-  <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+  <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4" data-panel-scroll>
     <%= render game_room_panel_partial(game_room, panel), game_room: game_room, panel: panel %>
   </div>
 </section>

@@ -72,7 +72,7 @@ class SettingsAccountTest < ActionDispatch::IntegrationTest
     assert_equal "Barde", @user.reload.username
     assert_redirected_to settings_account_path
     follow_redirect!
-    assert_select ".sr-only [role=status]", text: "Pseudo modifié."
+    assert_select "div.fixed [data-controller=toast][role=status]", text: "Pseudo modifié."
     assert_select "#side-nav div[title=?]", "Barde", text: /Barde/
   end
 

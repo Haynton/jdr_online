@@ -14,7 +14,7 @@
     data-turbo-permanent: the container of the call must never be removed or reloaded (rule of the project) %>
 <section class="<%= GameRoomHelper::VIDEO_CLASSES %>"
          aria-labelledby="game-room-video-title" data-size="small" data-controller="video-island"
-         data-action="game-room-video:change@window->video-island#refresh resize@window->video-island#refresh keydown.esc@window->video-island#leaveStage">
+         data-action="turbo:before-render@document->video-island#takeNewPlaces game-room-video:change@window->video-island#refresh resize@window->video-island#refresh keydown.esc@window->video-island#leaveStage">
   <h2 id="game-room-video-title" class="sr-only"><%= t(".title") %> (<%= t("game_rooms.coming_soon") %>)</h2>
   <ul id="game-room-video-places" data-turbo-permanent class="<%= GameRoomHelper::VIDEO_PLACES_CLASSES %>"
       data-video-island-target="places">

@@ -46,7 +46,7 @@ Sur téléphone (simplifié, décision) : la barre d'outils en bas, un panneau p
 - **Elle se replie dès qu'on choisit un outil**, jusqu'à ce que la souris la quitte (les noms couvraient le panneau ouvert). Fermer un panneau à la souris ne la redéplie pas.
 - Le dépliage au survol se coupe dans Paramètres › Affichage (« Déplier la barre au survol », le clavier la déplie toujours).
 - Un outil à venir porte un petit point et « (bientôt) ».
-- Chaque outil ouvre son panneau, un seul à la fois ; le même outil, la croix, Échap ou **un simple clic sur la carte** le ferment (pas un glisser ni un déplacement de la carte ; jamais quand une créature est en main : le clic la pose), et le focus revient à l'outil. **Prendre une créature en main (« Placer ») ferme le panneau** et la fiche rapide, pour libérer la carte (décision du 29 novembre ; `room-board:plain-click`, `room-board:creature-taken`, `game_room_panels_controller.js#closeFromBoard`). Un outil de carte, quand il y en aura, gardera aussi les panneaux ouverts. Le panneau ouvert est retenu pour l'onglet (`sessionStorage`) : un rafraîchissement le rouvre.
+- Chaque outil ouvre son panneau, un seul à la fois ; le même outil, la croix, Échap, **un simple clic sur la carte** ou **un clic n'importe où en dehors du panneau** (le chat, les îlots du haut, la barre des combattants ; pas dans une fenêtre ouverte depuis lui, « Donner » ; règle d'Anthony du 30 novembre, `closeOnOutsideClick`) le ferment (pas un glisser ni un déplacement de la carte ; jamais quand une créature est en main : le clic la pose), et le focus revient à l'outil. **Prendre une créature en main (« Placer ») ferme le panneau** et la fiche rapide, pour libérer la carte (décision du 29 novembre ; `room-board:plain-click`, `room-board:creature-taken`, `game_room_panels_controller.js#closeFromBoard`). Un outil de carte, quand il y en aura, gardera aussi les panneaux ouverts. Le panneau ouvert est retenu pour l'onglet (`sessionStorage`) : un rafraîchissement le rouvre, **défilé où il était** (un joueur qui monte de niveau, un cadeau rafraîchissent la salle : rien ne doit se fermer chez le MJ, `keepScroll`, `restoreScroll`).
 
 ## Panneaux (MJ)
 
@@ -181,7 +181,7 @@ Toujours là, 60 px de haut, à gauche du chat (contre le bord droit de 768 à 1
 
 ### Fiche rapide (au clic sur un portrait)
 
-Au-dessus de la barre, une à la fois ; Échap ou un clic ailleurs la ferment. **Le MJ seulement**, **en ligne aussi** : un joueur ouvre son panneau « Ma fiche » depuis son portrait, les autres portraits n'ouvrent rien.
+Au-dessus de la barre, une à la fois ; Échap ou un clic ailleurs la ferment. **Retenue pour l'onglet** (`sessionStorage`, comme les panneaux) : un rafraîchissement de la salle par le serveur la rouvre. **Le MJ seulement**, **en ligne aussi** : un joueur ouvre son panneau « Ma fiche » depuis son portrait, les autres portraits n'ouvrent rien.
 
 Pour le personnage d'un joueur (décision du 26 novembre : ce dont le MJ a besoin, et il ne change que ce qui sert à mener la partie) :
 - En tête : le nom ; dessous, **classe, espèce et niveau** (« Barde · Halfelin · Niveau 3 ») ; puis, sur toute la largeur, **la CA dans une case dorée**, l'initiative, **la vitesse** et **la perception passive** (10 + Perception, écrite pour D&D comme la CA).

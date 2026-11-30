@@ -17,6 +17,11 @@ class Friendship < ApplicationRecord
   }
 
   validate :not_with_oneself
+
+  # A request received, accepted, refused or cancelled changes the bell of the addressee, and the friends of both in
+  # their settings, at once
+  after_commit :ring_bell_of_the_addressee
+  after_commit :reload_friends_of_both
   validate :one_per_pair, on: :create
 
   # The other user of the pair, seen from one of them
@@ -25,6 +30,15 @@ class Friendship < ApplicationRecord
   end
 
   private
+
+  def ring_bell_of_the_addressee
+    NotificationsBell.ring(addressee)
+  end
+
+  def reload_friends_of_both
+    friends_path = Rails.application.routes.url_helpers.settings_friends_path
+    [requester, addressee].each { |user| PersonalStream.page_changed(user, friends_path) }
+  end
 
   def not_with_oneself
     errors.add(:addressee, :oneself) if requester_id.present? && requester_id == addressee_id

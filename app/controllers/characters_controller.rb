@@ -23,6 +23,8 @@ class CharactersController < ApplicationController
     @character.fill_description(name: description_params[:name], sheet_values: description_params[:sheet])
     return render(:edit, status: :unprocessable_content) unless @character.save
 
+    # The rooms of its table follow (its name in the strip of the fighters), wherever it was changed
+    Turbo::StreamsChannel.broadcast_refresh_to(@character.game_table)
     return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if saved_from_game_room?
 
     redirect_to character_path(@character), flash: { screen_reader_notice: t(".saved") }
