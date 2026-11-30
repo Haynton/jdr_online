@@ -18,7 +18,8 @@ export default class extends Controller {
   ]
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
-    preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String
+    preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String,
+    creaturesAlwaysShown: Boolean
   }
 
   connect() {
@@ -184,9 +185,10 @@ export default class extends Controller {
     this.startButtonTarget.hidden = false
   }
 
-  // Out of a fight, the strip shows the players alone; the NPCs and the enemies join it at the preparation
+  // Out of a fight, a player sees the players alone; the NPCs and the enemies join at the preparation
   showCreatures(shown) {
-    this.orderTarget.querySelectorAll("li:not([data-side=player])").forEach((place) => { place.hidden = !shown })
+    const hidden = !shown && !this.creaturesAlwaysShownValue
+    this.orderTarget.querySelectorAll("li:not([data-side=player])").forEach((place) => { place.hidden = hidden })
   }
 
   // During the turns (and from the preparation without a roll), the game master drags a place of the strip with the

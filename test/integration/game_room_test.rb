@@ -88,6 +88,27 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "out of the turns, the game master sees every creature of the board, the hidden one with a crossed eye" do
+    wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    tavern.board_tokens.create!(character: wolf, column: 1, row: 1, hidden: false)
+    tavern.board_tokens.create!(character: wolf, column: 2, row: 1, hidden: true)
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "[data-controller=combat-strip][data-combat-strip-creatures-always-shown-value=true]"
+    assert_select "li[data-side=enemy]:not([hidden])", count: 2
+    assert_select "li[data-side=enemy] [data-hidden-mark]", count: 1
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "[data-combat-strip-creatures-always-shown-value=false]"
+    assert_select "li[data-side=enemy][hidden]", count: 1
+  end
+
   test "a player sees the strip, their own portrait opens their panel, no quick sheet, no turns" do
     sign_in @player
     get game_table_path(@game_table)

@@ -8,7 +8,7 @@
 # « Guerrier gobelin 2 » rolls apart from « Guerrier gobelin »); on the same initiative, the enemies of a kind follow
 # each other
 class CombatStrip
-  Fighter = Data.define(:character, :side, :gauge, :armor_class, :attacks, :spell_slots)
+  Fighter = Data.define(:character, :token, :side, :gauge, :armor_class, :attacks, :spell_slots)
   Group = Data.define(:key, :name, :side, :fighters, :initiative)
 
   NUMBERED_NAME = /\s+\d+\z/
@@ -21,15 +21,15 @@ class CombatStrip
   def groups
     @groups ||= begin
       all_fighters = fighters
-      all_fighters.map { |fighter| build_group(fighter, initiative_of(fighter.character)) }
-                  .sort_by { |group| [-group.initiative, kind_name(group.fighters.first), group.name] }
+      all_fighters.map { |fighter| build_group(fighter, initiative_of(fighter)) }
+                  .sort_by { |group| [-group.initiative, kind_name(group.fighters.first), placement_of(group)] }
     end
   end
 
   # Out of a fight, the strip shows everyone without an order of initiative: the players, then the NPCs and the
   # enemies, each by name
   def resting_groups
-    groups.sort_by { |group| [group.side == :player ? 0 : 1, group.name] }
+    groups.sort_by { |group| [group.side == :player ? 0 : 1, group.name, placement_of(group)] }
   end
 
   def conditions
@@ -70,16 +70,15 @@ class CombatStrip
     board_map = @game_table.board_map_seen_by(game_master: @game_room.game_master?)
     return [] unless board_map
 
-    tokens = board_map.board_tokens.includes(:character)
+    tokens = board_map.board_tokens.includes(:character).reject { |token| token.character.pc? }
     seen_tokens = @game_room.game_master? ? tokens : tokens.reject(&:hidden?)
-    seen_tokens.map(&:character).uniq.reject(&:pc?).map do |character|
-      fighter_of(character, character.npc? ? :npc : :enemy)
-    end
+    seen_tokens.map { |token| fighter_of(token.character, token.character.npc? ? :npc : :enemy, token:) }
   end
 
-  def fighter_of(character, side)
+  def fighter_of(character, side, token: nil)
     fields = side == :player ? @game_table.character_sheet_fields : @game_table.npc_sheet_fields
-    Fighter.new(character:, side:, gauge: gauge_of(character, fields), armor_class: character.armor_class_shown,
+    Fighter.new(character:, token:, side:, gauge: gauge_of(character, fields),
+                armor_class: character.armor_class_shown,
                 attacks: attacks_of(character, fields),
                 spell_slots: (side == :player ? character.spell_slot_pools : []))
   end
@@ -105,9 +104,8 @@ class CombatStrip
     fighter.character.name.to_s.sub(NUMBERED_NAME, "")
   end
 
-  # Its latest roll in the panel « Dés », else the simulated one
-  def initiative_of(character)
-    rolled_initiatives.fetch(character.id) { simulated_initiative_of(character) }
+  def initiative_of(fighter)
+    rolled_initiatives.fetch(fighter.character.id) { simulated_initiative_of(fighter) }
   end
 
   # By the id of the character, its latest roll (the rolls come the oldest first)
@@ -116,12 +114,18 @@ class CombatStrip
   end
 
   def build_group(fighter, initiative)
-    Group.new(key: "character-#{fighter.character.id}", name: fighter.character.name.to_s, side: fighter.side,
-              fighters: [fighter], initiative:)
+    token = fighter.token
+    key = token ? "token-#{token.id}" : "character-#{fighter.character.id}"
+    name = token ? token.displayed_name : fighter.character.name
+    Group.new(key:, name: name.to_s, side: fighter.side, fighters: [fighter], initiative:)
   end
 
-  def simulated_initiative_of(character)
-    d20 = Random.new(character.id).rand(1..20)
-    d20 + ModifierRules.modifier(character.sheet.to_h["dexterity"].to_i, "half_above_ten")
+  def placement_of(group)
+    group.fighters.first.token&.placement.to_i
+  end
+
+  def simulated_initiative_of(fighter)
+    d20 = Random.new(fighter.token&.id || fighter.character.id).rand(1..20)
+    d20 + ModifierRules.modifier(fighter.character.sheet.to_h["dexterity"].to_i, "half_above_ten")
   end
 end

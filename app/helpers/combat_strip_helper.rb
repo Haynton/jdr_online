@@ -11,14 +11,16 @@ module CombatStripHelper
     @room_combat_strip ||= CombatStrip.new(@game_room)
   end
 
-  # The number of a numbered creature (« Guerrier gobelin 2 » is 2), 1 for the first of a kind that has others
   def combat_fighter_number(group)
-    return unless group.side == :enemy
+    group.fighters.first.token&.shown_number
+  end
 
-    number = group.name[/\s(\d+)\z/, 1]
-    return number if number
+  def combat_fighter_letter(game_room, group)
+    group.fighters.first.token&.letter if game_room.game_master?
+  end
 
-    "1" if room_combat_strip.groups.any? { |other| other.name.start_with?("#{group.name} ") }
+  def combat_hidden_from_players?(group)
+    group.fighters.first.token&.hidden? || false
   end
 
   def combat_portrait_classes(group)
