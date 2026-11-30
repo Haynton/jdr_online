@@ -100,6 +100,21 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     assert_predicate goblin.reload, :one_of_a_kind?
   end
 
+  test "ticking One of a kind asks first when the NPC has tokens too many, then keeps the first one of each map" do
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+    floors = (0..4).to_a.product((0..4).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    first = tavern.board_tokens.create!(character: goblin, column: 1, row: 1)
+    tavern.board_tokens.create!(character: goblin, column: 2, row: 1)
+    get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
+
+    assert_select "[data-controller=confirm-when-checked][data-confirm-when-checked-question-value*='1 jeton en trop']"
+    patch game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS,
+                                                    params: { npc: { name: goblin.name, one_of_a_kind: "1" } }
+    assert_equal [first], tavern.board_tokens.reload.to_a
+  end
+
   test "a refused NPC keeps its window with its errors" do
     post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: { npc: {
       name: "", sheet: { armor_class: "99", attacks: { "0" => { name: "", to_hit: "4" } } }

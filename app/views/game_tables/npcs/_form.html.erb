@@ -21,7 +21,7 @@
           <%= render "shared/avatar_picker", picker: npc_avatar_picker(npc), forms_rendered_apart: true %>
         <% end %>
       </section>
-      <div class="@xl:pt-7">
+      <div class="@xl:pt-7" <%= tag.attributes(data: one_of_a_kind_confirm_data(npc)) %>>
         <%= form.input :one_of_a_kind, as: :boolean, required: false, label: t("game_tables.npcs.form.one_of_a_kind"),
                                        hint: t("game_tables.npcs.form.one_of_a_kind_hint") %>
       </div>

@@ -2438,6 +2438,12 @@ fr:
         gm_notes_hint: "Ce que vous seul voyez : son rôle dans l'histoire, ses secrets."
         one_of_a_kind: "Unique"
         one_of_a_kind_hint: "Un seul jeton par carte : un personnage nommé, comme un chef ou un aubergiste. Sinon, chaque jeton posé est un nouvel exemplaire, avec sa propre fiche."
+        one_of_a_kind_confirm:
+          one: "Rendre « %{name} » unique ? Il a 1 jeton en trop sur une carte : il sera retiré en enregistrant. Le premier posé reste."
+          other: "Rendre « %{name} » unique ? Il a %{count} jetons en trop sur les cartes : ils seront retirés en enregistrant. Le premier posé reste sur chaque carte."
+        one_of_a_kind_confirm_button:
+          one: "Retirer le jeton en trop"
+          other: "Retirer les jetons en trop"
         kind: "Rôle"
         name: "Nom"
         picture: "Image du jeton"

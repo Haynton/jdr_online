@@ -9,7 +9,10 @@ module PlacedOnMaps
 
     after_destroy :take_away_map_tokens
     after_destroy_commit :send_board_tokens_to_players, unless: :destroyed_with_its_table?
-    after_update_commit :send_new_look_to_players, if: -> { saved_change_to_name? || saved_change_to_kind? }
+    after_update :keep_one_token_a_map, if: -> { saved_change_to_one_of_a_kind?(to: true) }
+    after_update_commit :send_new_look_to_players, if: lambda {
+      saved_change_to_name? || saved_change_to_kind? || saved_change_to_one_of_a_kind?(to: true)
+    }
   end
 
   def placeable_on_the_board?
@@ -18,6 +21,14 @@ module PlacedOnMaps
 
   def one_of_a_kind?
     pc? || companion? || super
+  end
+
+  def tokens_beyond_one_a_map
+    in_play = board_tokens.group(:game_map_id).count.values
+    starting = game_table.game_maps.map do |game_map|
+      game_map.layout.to_h.fetch("tokens", []).count { |token| token["character_id"] == id }
+    end
+    (in_play + starting).sum { |count| [count - 1, 0].max }
   end
 
   # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master
@@ -38,6 +49,20 @@ module PlacedOnMaps
 
   def send_board_tokens_to_players
     BoardTokensSender.new(game_table).call if game_table.board_game_map
+  end
+
+  def keep_one_token_a_map
+    first_tokens = board_tokens.group(:game_map_id).minimum(:id).values
+    board_tokens.where.not(id: first_tokens).destroy_all
+    game_table.game_maps.where.not(layout: nil).find_each { |game_map| keep_first_starting_token(game_map) }
+  end
+
+  def keep_first_starting_token(game_map)
+    starting_tokens = game_map.layout.fetch("tokens", [])
+    own_tokens = starting_tokens.select { |token| token["character_id"] == id }
+    return if own_tokens.size < 2
+
+    game_map.update_columns(layout: game_map.layout.merge("tokens" => starting_tokens - own_tokens.drop(1)))
   end
 
   def take_away_map_tokens
