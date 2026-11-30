@@ -9,7 +9,8 @@ module PlacedOnMaps
 
     after_destroy :take_away_map_tokens
     after_destroy_commit :send_board_tokens_to_players, unless: :destroyed_with_its_table?
-    after_update :keep_one_token_a_map, if: -> { saved_change_to_one_of_a_kind?(to: true) }
+    after_update :become_one_of_a_kind, if: -> { saved_change_to_one_of_a_kind?(to: true) }
+    after_update :give_each_token_its_own_sheet, if: -> { saved_change_to_one_of_a_kind?(to: false) }
     after_update_commit :send_new_look_to_players, if: lambda {
       saved_change_to_name? || saved_change_to_kind? || saved_change_to_one_of_a_kind?(to: true)
     }
@@ -49,6 +50,21 @@ module PlacedOnMaps
 
   def send_board_tokens_to_players
     BoardTokensSender.new(game_table).call if game_table.board_game_map
+  end
+
+  def become_one_of_a_kind
+    keep_one_token_a_map
+    take_the_sheet_of_its_token_on_the_board
+    board_tokens.update_all(sheet: {})
+  end
+
+  def take_the_sheet_of_its_token_on_the_board
+    board_sheet = board_tokens.find_by(game_map_id: game_table.board_game_map_id)&.sheet
+    update_columns(sheet: board_sheet) if board_sheet.present?
+  end
+
+  def give_each_token_its_own_sheet
+    board_tokens.update_all(sheet:)
   end
 
   def keep_one_token_a_map

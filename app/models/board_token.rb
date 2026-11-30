@@ -15,7 +15,7 @@ class BoardToken < ApplicationRecord
   validate :cell_not_blocked, on: :create
   validate :character_of_the_table
 
-  before_create :copy_character_sheet
+  before_create :copy_character_sheet, unless: -> { character.one_of_a_kind? }
   before_create :take_placement, unless: -> { character.pc? }
   before_create :keep_one_token_of_a_one_of_a_kind_character
   before_save :take_number_when_first_shown, unless: -> { character.pc? }

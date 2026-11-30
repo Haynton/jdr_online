@@ -33,12 +33,12 @@ class BoardTokenSheetTest < ActiveSupport::TestCase
     assert_equal 12, @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1).sheet.dig("hp", "max")
   end
 
-  test "a character one of a kind gets a copy of its sheet too, and one token on the map" do
+  test "a character one of a kind gets no copy: its token reads its sheet, and one token on the map" do
     @goblin.update_columns(one_of_a_kind: true)
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
     second = @tavern.board_tokens.build(character: @goblin, column: 2, row: 1)
 
-    assert_equal @goblin.sheet, token.sheet
+    assert_empty token.sheet
     assert_not second.save
     assert second.errors.of_kind?(:character, :already_on_the_map)
   end

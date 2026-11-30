@@ -3,7 +3,8 @@ require "test_helper"
 class OneOfAKindTokensTest < ActiveSupport::TestCase
   setup do
     owner = User.create!(email: "unique@example.com", username: "uniquekeeper", password: TEST_PASSWORD)
-    sheet_template = SheetTemplate.create!(name: "Fantasy", locale: "fr")
+    hit_points = { "key" => "hp", "label" => "PV", "type" => "resource" }
+    sheet_template = SheetTemplate.create!(name: "Fantasy", locale: "fr", npc_fields: { "fields" => [hit_points] })
     @game_table = GameTableCreator.new(user: owner, attributes: { name: "La Crypte" }, sheet_template:).call
     @innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste")
     @tavern = add_map("Taverne")
@@ -39,6 +40,39 @@ class OneOfAKindTokensTest < ActiveSupport::TestCase
     @innkeeper.update!(one_of_a_kind: true)
 
     assert_equal 2, @tavern.board_tokens.where(character: goblin).count
+  end
+
+  test "made one of a kind, it takes the sheet of its token on the board, shared by all its tokens" do
+    board_token, = put_tokens(@tavern, 1)
+    board_token.update_columns(sheet: { "hp" => { "current" => 3, "max" => 9 } })
+    cellar_token, = put_tokens(@cellar, 1)
+    @game_table.update_columns(board_game_map_id: @tavern.id)
+
+    @innkeeper.update!(one_of_a_kind: true)
+
+    assert_equal({ "hp" => { "current" => 3, "max" => 9 } }, @innkeeper.reload.sheet)
+    assert_empty board_token.reload.sheet
+    assert_empty cellar_token.reload.sheet
+  end
+
+  test "made one of a kind without a token on the board, it keeps its own sheet" do
+    @innkeeper.update_columns(sheet: { "hp" => { "current" => 9, "max" => 9 } })
+    cellar_token, = put_tokens(@cellar, 1)
+    cellar_token.update_columns(sheet: { "hp" => { "current" => 1, "max" => 9 } })
+    @game_table.update_columns(board_game_map_id: @tavern.id)
+
+    @innkeeper.update!(one_of_a_kind: true)
+
+    assert_equal 9, @innkeeper.reload.sheet.dig("hp", "current")
+  end
+
+  test "no longer one of a kind, each of its tokens gets a copy of the shared sheet" do
+    @innkeeper.update_columns(one_of_a_kind: true, sheet: { "hp" => { "current" => 4, "max" => 9 } })
+    tavern_token, = put_tokens(@tavern, 1)
+
+    @innkeeper.update!(one_of_a_kind: false)
+
+    assert_equal 4, tavern_token.reload.sheet.dig("hp", "current")
   end
 
   private
