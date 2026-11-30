@@ -1,7 +1,8 @@
 require "application_system_test_case"
 
 # The map editor of the game room: a refresh of the room sent by the server while the game master edits the map (a
-# level given, broadcast_refresh_to) waits until the editor closes, rather than closing it and losing its changes
+# level given, broadcast_refresh_to) waits until the editor closes, rather than closing it and losing its changes; a
+# pawn a player moves meanwhile moves in the editor too, and stays where the player put it at « Terminer »
 class RoomMapEditorLiveTest < ApplicationSystemTestCase
   setup do
     @game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
@@ -36,7 +37,34 @@ class RoomMapEditorLiveTest < ApplicationSystemTestCase
     assert_no_selector "[data-editing-map]"
   end
 
+  test "a pawn moved by a player while the map is edited moves in the editor, and stays there at « Terminer »" do
+    player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
+    aria = @game_table.participations.create!(user: player, role: :player)
+                      .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    token = @game_table.board_game_map.board_tokens.create!(character: aria, column: 1, row: 1, hidden: false)
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, minimum: 2
+    find("button[aria-label='Éditeur de carte']").click
+    assert_selector "[data-editing-map]"
+
+    token.update!(column: 4, row: 2)
+    BoardTokensSender.new(@game_table).send_game_master_tokens
+
+    assert_edited_token_at(token, [4, 2])
+    click_on "Terminer"
+    assert_no_selector "[data-editing-map]"
+    assert_equal [4, 2], token.reload.values_at(:column, :row)
+  end
+
   private
+
+  def assert_edited_token_at(token, cell)
+    page.document.synchronize do
+      layout = JSON.parse(find("[data-room-map-editor-target=map]", visible: :all)["data-map-preview-layout-value"])
+      edited = layout["tokens"].find { |edited_token| edited_token["board_token_id"] == token.id }
+      raise Capybara::ExpectationNotMet, "the pawn is not followed" unless edited&.values_at("column", "row") == cell
+    end
+  end
 
   def assert_refresh_announced
     page.document.synchronize do

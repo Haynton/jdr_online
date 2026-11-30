@@ -42,7 +42,10 @@ module BoardHelper
 
   def board_tokens_data(game_map, game_master:)
     data = { room_board_target: "tokens", tokens: board_tokens_json(game_map, game_master:) }
-    game_master ? data.merge(blocked_cells: board_blocked_cells_json(game_map)) : data
+    return data unless game_master
+
+    # The map editor of the room follows the pawns moved by the players while it is open (room_map_editor_controller.js)
+    data.merge(blocked_cells: board_blocked_cells_json(game_map), room_map_editor_target: "boardTokens")
   end
 
   def board_tokens_json(game_map, game_master:)

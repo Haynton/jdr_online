@@ -12,6 +12,7 @@ import { mapToolOf, worksOnPicture } from "map_tools"
 import { showFloatingMessage } from "floating_messages"
 import { confirmWithDialog } from "confirm_dialog"
 import { tokensForEditing, charactersOfTokens, tokenChanges, withoutTokens } from "map_editor/play_tokens"
+import { rememberCellsInPlay, followMoves, withCellsInPlay } from "map_editor/followed_moves"
 import { gridSizeFor } from "map_editor/grid_size"
 import { defaultPicture, fittedPicture, isFitted, sliders } from "map_editor/picture_settings"
 
@@ -41,7 +42,7 @@ export default class extends Controller {
                     "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage",
                     "copyFailedMessage", "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice",
                     "columnsInput", "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider",
-                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage"]
+                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage", "boardTokens"]
   static values = { layoutUrl: String, boardMapUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
@@ -59,6 +60,31 @@ export default class extends Controller {
 
     this.openingOnNewMap = false
     requestAnimationFrame(() => this.open())
+  }
+
+  // The tokens in play sent again by the server (a player moved a pawn, game_rooms/_board_tokens): while the editor is
+  // open, the pawns the game master left where they were follow (map_editor/followed_moves.js); not in the middle of
+  // a stroke or a drag, but once it ends
+  boardTokensTargetConnected() {
+    if (!this.editing) return
+
+    this.movesWaiting = true
+    if (!this.stroke && !this.press) this.followMovesInPlay()
+  }
+
+  followMovesInPlay() {
+    if (!this.movesWaiting || !this.editing) return
+
+    this.movesWaiting = false
+    const boardTokens = this.boardTokens()
+    rememberCellsInPlay(this.cellsInPlay, boardTokens)
+    this.layout.tokens = followMoves(this.layout.tokens, boardTokens, this.cellsInPlay)
+    this.boardTokensAtOpening = withCellsInPlay(this.boardTokensAtOpening, boardTokens)
+    const atOpening = JSON.parse(this.drawingAtOpening)
+    atOpening.tokens = followMoves(atOpening.tokens ?? [], boardTokens, this.cellsInPlay)
+    this.drawingAtOpening = JSON.stringify(atOpening)
+    this.drawLayout()
+    this.showHistory()
   }
 
   // Another map on the board, or none: the editor closes, its changes with it (they belonged to the other map)
@@ -153,6 +179,8 @@ export default class extends Controller {
   // The tokens in play in the drawing being edited, the board hiding its own meanwhile
   takeTheTokensInPlay() {
     this.boardTokensAtOpening = this.boardTokens()
+    this.cellsInPlay = new Map()
+    rememberCellsInPlay(this.cellsInPlay, this.boardTokensAtOpening)
     this.layout = new MapLayout({ ...JSON.parse(this.layoutAtOpening),
                                   tokens: tokensForEditing(this.boardTokensAtOpening) }, this.grid)
     this.drawingAtOpening = JSON.stringify(this.layout.toJSON())
@@ -394,6 +422,8 @@ export default class extends Controller {
 
     this.closeCellMenu()
     this.useGridSize(this.layout.restore(snapshot))
+    // A pawn a player moved meanwhile stays where it is in play: the undo gives back the game master's changes only
+    this.layout.tokens = followMoves(this.layout.tokens, this.boardTokens(), this.cellsInPlay)
     this.drawLayout()
     this.showMaking()
     this.showHistory()
@@ -628,9 +658,12 @@ export default class extends Controller {
 
   endStroke(event) {
     this.pressedPointers.delete(event.pointerId)
-    if (this.press) return this.releaseCell(event)
-    if (!this.stroke) return
+    if (this.press) this.releaseCell(event)
+    else if (this.stroke) this.endTheStroke()
+    this.followMovesInPlay()
+  }
 
+  endTheStroke() {
     if (this.stroke.changed) this.history.record(this.stroke.before)
     this.stroke = null
     this.showHistory()
