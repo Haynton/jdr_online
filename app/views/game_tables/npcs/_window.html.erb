@@ -18,7 +18,7 @@
     <%= render "game_tables/npcs/form", npc: @npc, in_dialog: true %>
   <% end %>
 <% else %>
-  <%= creation_page(current_step: "npcs", game_table: @game_table) do %>
+  <%= creation_page(current_step: "preparation", game_table: @game_table) do %>
     <%= page_header(title: title, subtitle: subtitle) %>
     <%= render "game_tables/npcs/form", npc: @npc, in_dialog: false %>
   <% end %>

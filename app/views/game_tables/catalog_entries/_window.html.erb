@@ -20,7 +20,7 @@
     <%= render "game_tables/catalog_entries/form", entry: @entry, in_dialog: true %>
   <% end %>
 <% else %>
-  <%= creation_page(current_step: "catalog", game_table: @game_table) do %>
+  <%= creation_page(current_step: "preparation", game_table: @game_table) do %>
     <%= page_header(title: title, subtitle: subtitle) %>
     <%= render "game_tables/catalog_entries/form", entry: @entry, in_dialog: false %>
   <% end %>

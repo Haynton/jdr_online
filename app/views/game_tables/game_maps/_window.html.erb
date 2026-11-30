@@ -15,7 +15,7 @@
     <%= render content, game_map: @game_map, in_dialog: true %>
   <% end %>
 <% else %>
-  <%= creation_page(current_step: "maps", game_table: @game_table) do %>
+  <%= creation_page(current_step: "preparation", game_table: @game_table) do %>
     <%= page_header(title: title) %>
     <%= render content, game_map: @game_map, in_dialog: false %>
   <% end %>
