@@ -1,0 +1,3 @@
+<%# The stream of the signed in user (PersonalStream), in every layout: the bell, a table left or changed elsewhere.
+    Hidden: in a flex bar, it would take a gap %>
+<%= turbo_stream_from current_user, PersonalStream::NAME, hidden: true if user_signed_in? %>

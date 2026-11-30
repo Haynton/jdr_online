@@ -153,7 +153,9 @@ Rails.application.routes.draw do
   end
 
   # What waits for an answer (the bell of the navigation): friend requests, invitations to a table
-  resource :notifications, only: :show
+  resource :notifications, only: :show do
+    resource :bell, only: :show, module: :notifications
+  end
 
   # Settings: one address per section, so the section menu is made of plain links
   get "settings", to: "settings/sections#index", as: :settings
