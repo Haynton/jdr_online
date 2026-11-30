@@ -1,8 +1,8 @@
 <%# How an NPC or an enemy stands on the board, a section « Sur le plateau » of two tiles (decision of 30 November: the
     choice is put forward at its creation, a box with a long help was not understood): copies, each token put with
     its own sheet, or one character, one token a map, its sheet kept from one map to the other (one_of_a_kind). Drawn
-    as the choice of a template on the first step of a table (template_tile_classes, its diamond once chosen, without
-    its corners: game_tables/_deco_choice_marks), small, across the window so that a description holds on two lines.
+    as the choice of a template on the first step of a table (template_tile_classes, its diamond once chosen:
+    game_tables/_deco_choice_marks), small, across the window so that a description holds on two lines.
     Hidden for a companion, always one of a kind: by the role chosen in the same form, without JavaScript (:has).
     At its creation only (GameTables::NpcsController#npc_attributes): a character one of a kind never holds two
     tokens, so none is ever taken away. form: the form of the NPC %>
@@ -23,7 +23,7 @@
             </span>
           </span>
         <% end %>
-        <%= render "game_tables/deco_choice_marks", corners: false %>
+        <%= render "game_tables/deco_choice_marks" %>
       </div>
     <% end %>
   </div>
