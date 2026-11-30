@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The groups of choices of a class in the screens: a step of their own offers the invocations of a warlock, and
 # « Changer mes choix de classe » in the game room changes them, written in the chat; a class without choices, a 404
 class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     template_file = Rails.root.join("db/seeds/sheet_templates/heroic_fantasy.fr.json")
     template = SheetTemplate.find_or_create_by!(JSON.parse(template_file.read(encoding: "UTF-8")))
@@ -49,9 +52,13 @@ class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     assert_select "a[href=?]", edit_game_table_class_choice_path(@game_table), text: /Changer mes choix de classe/
 
-    patch game_table_class_choice_path(@game_table),
-          params: { character: { class_choices: { eldritch_invocations: ["", "devils-sight", "eldritch-mind"] } } },
-          as: :turbo_stream
+    # The line of the chat, and the refresh of the other rooms of the table
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      patch game_table_class_choice_path(@game_table),
+            params: { character: { class_choices: { eldritch_invocations: ["", "devils-sight", "eldritch-mind"] } } },
+            as: :turbo_stream
+    end
+    assert_includes broadcasts.pluck("action"), "refresh"
     assert_equal %w[devils-sight eldritch-mind], character.reload.class_choices["eldritch_invocations"]
     assert_equal "class_choices_changed", ChatMessage.last.event_key
 

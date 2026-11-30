@@ -3,6 +3,7 @@ require "application_system_test_case"
 class SwitchBehaviorTest < ApplicationSystemTestCase
   setup do
     visit dev_components_path
+    wait_for_controller("#switch-noise", "switch")
     # Records every switch:change event so the test can read what the page was told
     page.execute_script(<<~JS)
       window.switchChanges = [];

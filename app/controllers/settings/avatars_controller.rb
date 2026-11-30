@@ -7,6 +7,7 @@ module Settings
       # A copy from the database, not current_user: on a refusal, the navigation keeps showing the saved picture
       user = User.find(current_user.id)
       if user.change_avatar(params.dig(:user, :avatar))
+        user.show_new_look_to_tables
         return redirect_to(settings_account_path, flash: { screen_reader_notice: t(".updated") })
       end
 
@@ -18,6 +19,7 @@ module Settings
 
     def destroy
       current_user.remove_avatar
+      current_user.show_new_look_to_tables
       redirect_to settings_account_path, flash: { screen_reader_notice: t(".removed") }
     end
   end

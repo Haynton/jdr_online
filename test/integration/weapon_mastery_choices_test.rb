@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # « Changer mes maîtrises » in the game room: the player of a complete character whose class gives them changes their
 # fighting style and weapon masteries, written in the chat; more than the class gives is refused; anyone else, a 404
 class WeaponMasteryChoicesTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS,
                                     template_snapshot: WeaponMasteryTemplate.snapshot)
@@ -21,8 +24,13 @@ class WeaponMasteryChoicesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='character[fighting_style]'][value=archery]"
 
-    patch game_table_weapon_mastery_choice_path(@game_table),
-          params: { character: { fighting_style: "archery", weapon_mastery_keys: ["", "longbows"] } }, as: :turbo_stream
+    # The line of the chat, and the refresh of the other rooms of the table
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      patch game_table_weapon_mastery_choice_path(@game_table),
+            params: { character: { fighting_style: "archery", weapon_mastery_keys: ["", "longbows"] } },
+            as: :turbo_stream
+    end
+    assert_includes broadcasts.pluck("action"), "refresh"
 
     assert_equal ["archery", ["longbows"]], @character.reload.values_at(:fighting_style, :weapon_masteries)
     assert_equal "weapon_masteries_changed", ChatMessage.last.event_key

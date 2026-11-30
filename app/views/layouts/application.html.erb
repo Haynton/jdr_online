@@ -25,5 +25,6 @@
     <%= render "shared/confirm_dialog" if user_signed_in? %>
     <%# The forms of a control placed inside another form (shared/_avatar_picker, detached): a form cannot hold one %>
     <%= yield :detached_forms %>
+    <%= render "shared/personal_stream" %>
   </body>
 </html>

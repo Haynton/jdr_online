@@ -43,7 +43,8 @@ class RoomMapEditorLiveTest < ApplicationSystemTestCase
                       .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
     token = @game_table.board_game_map.board_tokens.create!(character: aria, column: 1, row: 1, hidden: false)
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, minimum: 2
+    # The stream of the table, the one of the game master or of the player, and the personal one
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
     find("button[aria-label='Éditeur de carte']").click
     assert_selector "[data-editing-map]"
 

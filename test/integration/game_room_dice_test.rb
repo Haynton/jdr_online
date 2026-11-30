@@ -107,11 +107,12 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
   test "the game master rolls hidden: the line goes to them alone and stays out of the feed of the players" do
     sign_in @game_master
 
-    assert_no_turbo_stream_broadcasts(@game_table) do
+    players_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
       assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE], count: 1) do
         roll(count: 1, sides: 20, hidden: true)
       end
     end
+    assert_empty players_broadcasts
 
     line = @game_table.chat_messages.last
     assert line.game_master_only?

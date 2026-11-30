@@ -1,6 +1,8 @@
 # Links a user to a game table, with their role there. The role lives here, not on the table,
 # so that the game master of a table can change hands later
 class Participation < ApplicationRecord
+  include ParticipationBroadcasts
+
   belongs_to :user
   belongs_to :game_table
   # The character a player plays at this table (none for the game master)
@@ -26,7 +28,9 @@ class Participation < ApplicationRecord
   # "My tables": the tables of the user, and the invitations they have not answered yet
   scope :shown_in_my_tables, -> { joins(:game_table).accepted.or(invitations_to_ready_tables) }
 
-  # Someone who leaves a table (removed by the game master, table or account deleted) stops hearing it at once
+  # Someone who leaves a table (removed by the game master, table or account deleted) stops hearing it, a second
+  # later (reconnect_live_streams)
+  RECONNECTION_DELAY = 1
   after_destroy_commit :reconnect_live_streams
 
   validates :role, presence: true
@@ -56,8 +60,13 @@ class Participation < ApplicationRecord
   private
 
   # Their browser reconnects and subscribes again to the streams of its page: GameTableChannel refuses this table now,
-  # their other tables go on
+  # their other tables go on. A second later: the message that sends them away from the table (PersonalStream) and the
+  # disconnection leave together, in no set order; when the disconnection came first, the message was lost and the
+  # player stayed on the page (seen in the CI)
   def reconnect_live_streams
-    ActionCable.server.remote_connections.where(current_user: user).disconnect(reconnect: true)
+    removed_user = user
+    Concurrent::ScheduledTask.execute(RECONNECTION_DELAY) do
+      ActionCable.server.remote_connections.where(current_user: removed_user).disconnect(reconnect: true)
+    end
   end
 end

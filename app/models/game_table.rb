@@ -2,6 +2,8 @@ class GameTable < ApplicationRecord
   include TemplateCopy
   include TableRules
   include TableProgression
+  include TableCreationFinish
+  include TableBroadcasts
 
   # 41 characters at most, « Les ballades du troubadour du contrefais. » (decision of 29 November: the name in large
   # on its cover holds on two lines). The column in the database allows 60: the older tables keep their name
@@ -128,14 +130,6 @@ class GameTable < ApplicationRecord
   def reach_creation_step(step)
     step_number = CREATION_STEPS.index(step) + 1
     update!(creation_step: step_number) if step_number > creation_step.to_i
-  end
-
-  # The last step: the table is ready, players may join it
-  # The players waiting for the table (the waiting page listens to it, GameTableChannel) are sent on to their
-  # character at once: the page refreshes and its controller sends them there
-  def finish_creation!
-    update!(status: READY_STATUS, creation_step: CREATION_STEPS.size)
-    Turbo::StreamsChannel.broadcast_refresh_to(self)
   end
 
   # Read in Ruby: "My tables" loads the participations of every table at once, without a query per card.

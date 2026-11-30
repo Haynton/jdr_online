@@ -15,7 +15,7 @@ import { renderEvents } from "map_editor/event_renderer"
 // they are). The textures of the floors are added once to the page, shared by every preview
 export default class extends Controller {
   static values = { layout: Object, columns: Number, rows: Number, pictureUrl: String, tokenCharacters: Object,
-                    showNaturalBlocks: Boolean }
+                    showNaturalBlocks: Boolean, groundDots: { type: Boolean, default: true } }
 
   connect() {
     addSharedPatternsOnce()
@@ -60,6 +60,11 @@ export default class extends Controller {
     this.drawAgain()
   }
 
+  // The dots of the empty ground: shown by the map editor of the game room while it is open, hidden on the board
+  groundDotsValueChanged() {
+    this.drawAgain()
+  }
+
   drawAgain() {
     if (!this.drawing) return
 
@@ -73,7 +78,8 @@ export default class extends Controller {
 
     const floors = new Map(Object.entries(this.layoutValue.floors))
     const edges = new Map(Object.entries(this.layoutValue.edges))
-    renderMap(this.drawing, { grid: this.grid, floors, edges, objects: this.layoutValue.objects || [] })
+    renderMap(this.drawing, { grid: this.grid, floors, edges, objects: this.layoutValue.objects || [],
+                              showGroundDots: this.groundDotsValue })
     if (this.showNaturalBlocksValue) {
       renderNaturalBlocks(this.drawing, this.grid, naturalBlocks({ grid: this.grid, floors, edges }))
     }

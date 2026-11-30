@@ -16,10 +16,10 @@ class BoardMapLiveTest < ApplicationSystemTestCase
 
   test "the map put on the board by the game master shows live in the room of the player" do
     using_session(:player) do
-      open_room_as("joueur", streams: 2) # the stream of the table, and the player's own (their hidden token)
+      open_room_as("joueur", streams: 3) # the table, the player's own (their hidden token), the personal one
       assert_text "Le MJ n'a pas encore posé de carte sur le plateau."
     end
-    open_room_as("maitre", streams: 2) # the stream of the table, and the one of the game master (hidden rolls)
+    open_room_as("maitre", streams: 3) # the table, the game master's (hidden rolls), the personal one
 
     find("a[aria-label=Cartes]").click
     find("button[aria-label='Placer Taverne sur le plateau']").click

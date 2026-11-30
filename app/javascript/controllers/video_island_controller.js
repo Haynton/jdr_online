@@ -51,6 +51,16 @@ export default class extends Controller {
     this.refresh()
   }
 
+  // Being permanent, the list would keep the people of the page before: someone who joined the table, refreshed in by
+  // the server (ParticipationBroadcasts), would never show. The places of the new page come into the list before it
+  // is rendered; the list itself stays (the call, when it comes, must never be reloaded)
+  takeNewPlaces(event) {
+    if (!this.hasPlacesTarget) return
+
+    const newPlaces = event.detail.newBody.querySelector(`#${this.placesTarget.id}`)
+    if (newPlaces) this.placesTarget.replaceChildren(...newPlaces.children)
+  }
+
   smaller() {
     this.changeSize(-1)
   }

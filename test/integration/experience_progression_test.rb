@@ -61,14 +61,16 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
                   game_table_experience_gift_path(@game_table, character_id: @character.id)
     assert_select "p", text: "0 sur 300"
 
-    post game_table_experience_gift_path(@game_table, character_id: @character.id), params: { amount: 120 },
-                                                                                    as: :turbo_stream
+    players_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      post game_table_experience_gift_path(@game_table, character_id: @character.id), params: { amount: 120 },
+                                                                                      as: :turbo_stream
+    end
 
     assert_equal 120, @character.reload.experience_points
     assert_predicate ChatMessage.last, :game_master_only?
     assert_equal({ "character" => "Aria", "count" => 120 }, ChatMessage.last.event_params)
     # Nothing to the table: the players never see their points
-    assert_empty capture_turbo_stream_broadcasts(@game_table)
+    assert_empty players_broadcasts
     assert_select "turbo-stream[action=refresh]"
   end
 

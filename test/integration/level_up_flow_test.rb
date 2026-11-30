@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The game master gives a level from the quick sheet of a player in the game room; the player makes its choices in the
 # window of the room. Nobody else does either
 class LevelUpFlowTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     template_file = Rails.root.join("db/seeds/sheet_templates/heroic_fantasy.fr.json")
     template = SheetTemplate.find_or_create_by!(JSON.parse(template_file.read(encoding: "UTF-8")))
@@ -38,8 +41,13 @@ class LevelUpFlowTest < ActionDispatch::IntegrationTest
 
     post game_table_level_up_path(@game_table), params: { level_up: { ability_increases: { strength: "1" } } }
     assert_response :unprocessable_content
-    post game_table_level_up_path(@game_table), params: { level_up: { ability_increases: { strength: "2" } } },
-                                                as: :turbo_stream
+    # The quick sheet of the game master follows: no more « level waiting »
+    # The line of the chat, and the refresh of the other rooms of the table
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      post game_table_level_up_path(@game_table), params: { level_up: { ability_increases: { strength: "2" } } },
+                                                  as: :turbo_stream
+    end
+    assert_includes broadcasts.pluck("action"), "refresh"
     assert_equal [4, nil, 36], [@character.reload.sheet["level"], @character.level_up_to, @character.sheet.dig("hp", "max")]
   end
 
