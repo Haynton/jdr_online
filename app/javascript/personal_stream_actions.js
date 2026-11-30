@@ -1,11 +1,11 @@
 import { Turbo } from "@hotwired/turbo-rails"
+import { pageRefreshesByMorphing } from "page_refresh"
 
 // The turbo stream actions of the personal stream of a user (PersonalStream): what changed for them elsewhere
 
 const myTablesPath = (stream) => stream.getAttribute("fallback-path")
 const onPagesOf = (tablePath) => window.location.pathname === tablePath ||
   window.location.pathname.startsWith(`${tablePath}/`)
-const refreshesByMorphing = () => document.querySelector("meta[name='turbo-refresh-method']")?.content === "morph"
 
 // A frame loaded again from the server (the bell): its old content stays until the new one arrives
 Turbo.StreamActions.load_frame = function () {
@@ -29,7 +29,7 @@ Turbo.StreamActions.table_changed = function () {
   const playersPath = `${tablePath}/table_settings/players`
   const followed = window.location.pathname === myTablesPath(this) || onPagesOf(tablePath)
   // The section Players opened as a page: nothing typed to lose there
-  if ((followed && refreshesByMorphing()) || window.location.pathname === playersPath) {
+  if ((followed && pageRefreshesByMorphing()) || window.location.pathname === playersPath) {
     Turbo.session.refresh(window.location.href)
   }
 

@@ -4,8 +4,8 @@
 module ParticipationBroadcasts
   extend ActiveSupport::Concern
 
-  # Run before the reconnection of a removed player (Participation, defined after: callbacks run in the order they are
-  # defined), so that the message leaves while they still listen
+  # A removed player is reconnected a second later (Participation#reconnect_live_streams): the message that sends them
+  # away leaves while they still listen
   included do
     after_commit :refresh_rooms_of_the_table, if: :changes_who_plays?
     after_commit :tell_the_invited_player, if: :invitation_changed?

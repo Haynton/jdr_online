@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { pageRefreshesByMorphing } from "page_refresh"
 
 // A window around a Turbo Frame (sheet_templates/fields/_dialog): a native <dialog>, opened once a page has loaded
 // into the frame. Escape (native), a close button or a click beside it close it; closed, the frame is emptied, so that
@@ -63,8 +64,4 @@ export default class extends Controller {
     this.savedSomething = false
     Turbo.visit(window.location.href, { action: "replace" })
   }
-}
-
-function pageRefreshesByMorphing() {
-  return document.querySelector("meta[name='turbo-refresh-method']")?.content === "morph"
 }
