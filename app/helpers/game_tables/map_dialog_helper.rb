@@ -14,7 +14,7 @@ module GameTables
       turbo_frame_request_id == MAP_FRAME
     end
 
-    # A map copied from « Mes cartes »: « 28 × 21 cases ». A map sent as an image: « Grid of 50 px, shown », or hidden
+    # A map copied from « Mes cartes »: « 45 × 26 cases ». A map sent as an image: « Grid of 50 px, shown », or hidden
     def game_map_grid_text(game_map)
       return t("game_tables.game_maps.grid.cells", columns: game_map.columns, rows: game_map.rows) if game_map.drawn?
 

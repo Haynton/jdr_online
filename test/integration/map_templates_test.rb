@@ -40,7 +40,7 @@ class MapTemplatesTest < ActionDispatch::IntegrationTest
     @game_master.map_templates.create!(name: "Vide")
     get map_templates_path
 
-    assert_select "li a[href=?] svg[data-controller=map-preview][data-map-preview-columns-value='28']",
+    assert_select "li a[href=?] svg[data-controller=map-preview][data-map-preview-columns-value='45']",
                   edit_map_template_path(drawn)
     assert_select "li a[href=?] svg[data-controller=map-preview]", edit_map_template_path(MapTemplate.last), count: 0
   end
@@ -52,7 +52,7 @@ class MapTemplatesTest < ActionDispatch::IntegrationTest
 
     map_template = MapTemplate.last
     assert_redirected_to edit_map_template_path(map_template)
-    assert_equal ["Nouvelle carte", 28, 21], [map_template.name, map_template.columns, map_template.rows]
+    assert_equal ["Nouvelle carte", 45, 26], [map_template.name, map_template.columns, map_template.rows]
     assert_equal MapTemplate::BLANK_LAYOUT, map_template.layout
   end
 
@@ -79,7 +79,7 @@ class MapTemplatesTest < ActionDispatch::IntegrationTest
 
     patch map_template_path(map_template), params: { map_template: { name: "L'auberge", columns: "40" } }
     assert_redirected_to edit_map_template_path(map_template)
-    assert_equal ["L'auberge", 28], [map_template.reload.name, map_template.columns]
+    assert_equal ["L'auberge", 45], [map_template.reload.name, map_template.columns]
 
     patch map_template_path(map_template), params: { map_template: { name: "" } }
     assert_response :unprocessable_content

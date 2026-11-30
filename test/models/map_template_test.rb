@@ -9,7 +9,7 @@ class MapTemplateTest < ActiveSupport::TestCase
     map_template = MapTemplate.new(name: "La taverne", owner: @owner)
 
     assert map_template.valid?
-    assert_equal [28, 21], [map_template.columns, map_template.rows]
+    assert_equal [45, 26], [map_template.columns, map_template.rows]
     assert_equal MapTemplate::BLANK_LAYOUT, map_template.layout
   end
 
