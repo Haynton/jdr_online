@@ -5,8 +5,23 @@ module AvatarsHelper
   # The side of the square the page sends (avatar_cropper_controller.js): sharp up to 192 px on a fine screen
   AVATAR_OUTPUT_SIZE = 384
 
-  # Round in the cropping window for an account, square for a character, as each is shown
-  FRAME_SHAPE_CLASSES = { circle: "rounded-full", square: "rounded-2xl" }.freeze
+  # The cropping window (shared/avatar_picker/_crop_dialog) by the shape of its frame: round for an account, square for
+  # a character, as each is shown; 5:2 for the cover of a table (CustomCover), in a wider window. The frame lies in
+  # the stage, 24 px from its edges (p-6): its size, read by avatar_cropper_controller.js, is the one drawn here
+  CROP_SHAPES = {
+    circle: { dialog: "w-[min(400px,calc(100vw-2rem))]", stage: "size-72", frame: "aspect-square rounded-full" },
+    square: { dialog: "w-[min(400px,calc(100vw-2rem))]", stage: "size-72", frame: "aspect-square rounded-2xl" },
+    cover: { dialog: "w-[min(720px,calc(100vw-2rem))]", stage: "w-full", frame: "aspect-[5/2] rounded-lg" }
+  }.freeze
+
+  def crop_shape_classes(picker, part)
+    CROP_SHAPES.fetch(picker[:shape]).fetch(part)
+  end
+
+  # Its title and its help: those of an avatar (« placer le visage »), or the ones the picker gives
+  def crop_dialog_text(picker, key)
+    picker.fetch(:"crop_#{key}") { t("shared.avatar_picker.crop_#{key}") }
+  end
 
   # Beside its buttons in the settings, above them in a narrow column (the page "Change" of a character), or a square
   # frame that is its own button (the step "Your hero" of the creation)
