@@ -80,6 +80,8 @@ fr:
               not_found: "aucun joueur n'a ce pseudo"
   activerecord:
     attributes:
+      turn_by_turn:
+        current_board_token: "Combattant en cours"
       board_token:
         character: "Personnage"
         column: "Colonne"
@@ -171,6 +173,10 @@ fr:
           one: "trop de compétences cochées : %{count} au plus parmi celles proposées"
           other: "trop de compétences cochées : %{count} au plus parmi celles proposées"
       models:
+        turn_by_turn:
+          attributes:
+            current_board_token:
+              not_on_the_board: "doit être un jeton de la carte du plateau"
         board_token:
           attributes:
             base:

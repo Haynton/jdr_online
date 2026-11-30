@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,6 +54,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "sheet", default: {}, null: false
+    t.integer "initiative"
+    t.integer "turn_position"
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
@@ -445,6 +447,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "turn_by_turns", force: :cascade do |t|
+    t.bigint "game_table_id", null: false
+    t.string "status", default: "preparing", null: false
+    t.boolean "with_initiative", default: false, null: false
+    t.integer "round", default: 1, null: false
+    t.bigint "current_board_token_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["current_board_token_id"], name: "index_turn_by_turns_on_current_board_token_id"
+    t.index ["game_table_id"], name: "index_turn_by_turns_on_game_table_id", unique: true
+    t.check_constraint "round >= 1", name: "turn_by_turns_round_check"
+    t.check_constraint "status::text = ANY (ARRAY['preparing'::character varying, 'running'::character varying]::text[])", name: "turn_by_turns_status_check"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -491,4 +507,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_140000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "turn_by_turns", "board_tokens", column: "current_board_token_id", on_delete: :nullify
+  add_foreign_key "turn_by_turns", "game_tables", on_delete: :cascade
 end

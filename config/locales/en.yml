@@ -109,6 +109,8 @@ en:
               not_found: "no player has this username"
   activerecord:
     attributes:
+      turn_by_turn:
+        current_board_token: "Current fighter"
       board_token:
         character: "Character"
         column: "Column"
@@ -200,6 +202,10 @@ en:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
       models:
+        turn_by_turn:
+          attributes:
+            current_board_token:
+              not_on_the_board: "must be a token of the board map"
         board_token:
           attributes:
             base:

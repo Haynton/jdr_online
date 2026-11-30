@@ -56,6 +56,7 @@ class GameTable < ApplicationRecord
   # The map on the board of the game room, put there by the game master and seen by everyone at the table. Emptied by
   # the database when that map is deleted
   belongs_to :board_game_map, class_name: "GameMap", optional: true
+  has_one :turn_by_turn, dependent: :destroy
 
   # Typed in a text area of one line on the first step of the creation: a line break or spaces around are taken away
   normalizes :name, with: lambda(&:squish)
