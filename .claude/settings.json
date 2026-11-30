@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "ruby \"$CLAUDE_PROJECT_DIR/.claude/hooks/history_lookup.rb\"",
+            "timeout": 10,
+            "statusMessage": "Recherche dans docs/historique.md"
+          }
+        ]
+      }
+    ]
+  }
+}
