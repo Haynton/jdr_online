@@ -32,6 +32,8 @@ class Participation < ApplicationRecord
   # later (reconnect_live_streams)
   RECONNECTION_DELAY = 1
   after_destroy_commit :reconnect_live_streams
+  # and leaves the video call of the table, their camera and their sound cut for everyone (VideoCalls::RoomAdmin)
+  after_destroy_commit :remove_from_video_call
 
   validates :role, presence: true
   validates :user_id, uniqueness: { scope: :game_table_id, message: :already_at_table }
@@ -68,5 +70,14 @@ class Participation < ApplicationRecord
     Concurrent::ScheduledTask.execute(RECONNECTION_DELAY) do
       ActionCable.server.remote_connections.where(current_user: removed_user).disconnect(reconnect: true)
     end
+  end
+
+  # Out of the request: LiveKit may take a moment to answer, the page of the game master does not wait for it
+  def remove_from_video_call
+    return unless VideoCalls::Server.configured?
+
+    room_admin = VideoCalls::RoomAdmin.new(game_table.video_room_token)
+    identity = VideoCalls::AccessToken.identity_of(self)
+    Concurrent::Promises.future { room_admin.remove(identity) }
   end
 end

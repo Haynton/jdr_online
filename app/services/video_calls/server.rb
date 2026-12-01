@@ -15,6 +15,11 @@ module VideoCalls
       ENV.fetch("LIVEKIT_API_SECRET", nil).presence
     end
 
+    # The API of the server answers on the same address as its calls, by HTTPS (wss:// becomes https://)
+    def self.http_url
+      url&.sub(/\Aws/, "http")
+    end
+
     def self.configured?
       [url, api_key, api_secret].all?
     end
