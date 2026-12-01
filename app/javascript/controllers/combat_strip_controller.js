@@ -163,7 +163,7 @@ export default class extends Controller {
   // of the strip, which the game master may change
   showPreparation() {
     this.withRolls = this.withRollsValue
-    this.openPreparation()
+    this.showPreparationButtons()
     this.setReorderable(true)
     if (this.withRolls) return this.waitForThePlayers()
 
@@ -177,11 +177,10 @@ export default class extends Controller {
     this.showWaiting()
   }
 
-  // The game master sets the board; the creatures join the strip, hidden from the players (data-preparing) until
-  // « Prêt »
-  openPreparation() {
-    this.element.setAttribute("data-preparing", "")
-    this.showCreatures()
+  // The buttons of the game master; a player has none, and the creatures stay hidden from them until « Prêt »
+  showPreparationButtons() {
+    if (!this.hasPreparationButtonsTarget) return
+
     this.startButtonTarget.hidden = true
     this.preparationButtonsTarget.hidden = false
   }
@@ -209,11 +208,6 @@ export default class extends Controller {
     if (this.hasFightButtonsTarget) this.fightButtonsTarget.hidden = false
     const current = this.portraitTargets.find((portrait) => portrait.hasAttribute("data-current"))
     if (current) this.showCurrent(current)
-  }
-
-  // Out of a fight, a player sees the players alone; the NPCs and the enemies join at the preparation
-  showCreatures() {
-    this.orderTarget.querySelectorAll("li:not([data-side=player])").forEach((place) => { place.hidden = false })
   }
 
   // During the turns (and from the preparation without a roll), the game master drags a place of the strip with the
