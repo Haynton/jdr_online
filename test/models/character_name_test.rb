@@ -24,6 +24,8 @@ class CharacterNameTest < ActiveSupport::TestCase
     assert yuki.tap(&:validate).errors.exclude?(:name)
     assert_not_equal PlayedName.key("Дмитрий"), PlayedName.key("Алексей")
     assert_equal PlayedName.key("Ἀχιλλεύς"), PlayedName.key("αχιλλευς")
+    assert_not_equal PlayedName.key("がく"), PlayedName.key("かく")
+    assert_not_equal PlayedName.key("कुमार"), PlayedName.key("कमार")
   end
 
   test "« MJ » and « GM » are kept for the game master" do
