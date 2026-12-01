@@ -20,7 +20,7 @@ module BoardTokensHelper
   def board_own_tokens_data(game_table, participation)
     board_map = game_table.board_map_seen_by(game_master: false)
     character = participation.character
-    tokens = board_map && character ? board_map.board_tokens.where(character:, hidden: true) : BoardToken.none
+    tokens = board_map && character ? own_hidden_tokens(board_map, character) : BoardToken.none
     { room_board_target: "tokens", game_map_id: board_map&.id,
       tokens: tokens.map { |token| board_token_data(token, game_master: false) }.to_json,
       movable_character_ids: board_movable_character_ids(character).to_json }
@@ -41,6 +41,11 @@ module BoardTokensHelper
   end
 
   private
+
+  def own_hidden_tokens(board_map, character)
+    board_map.board_tokens.where(character:, hidden: true)
+             .includes(character: [:participation, { avatar_attachment: :blob }])
+  end
 
   def board_token_data(token, game_master:)
     character = token.character

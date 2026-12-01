@@ -154,10 +154,15 @@ export default class extends Controller {
     if (!this.stage || !this.hasPlacesTarget) return
 
     const count = this.placesShown().length
+    if (count === 0) return
+
     const room = this.element.getBoundingClientRect()
     const height = room.height - STAGE_PILL_HEIGHT
-    const best = Array.from({ length: count }, (_, index) => stageLayout(index + 1, count, room.width, height))
-                      .reduce((largest, layout) => (layout.width > largest.width ? layout : largest))
+    let best = stageLayout(1, count, room.width, height)
+    for (let columns = 2; columns <= count; columns += 1) {
+      const layout = stageLayout(columns, count, room.width, height)
+      if (layout.width > best.width) best = layout
+    }
     this.element.style.setProperty("--stage-place-width", `${best.width}px`)
     this.element.style.setProperty("--stage-row-width", `${best.rowWidth}px`)
   }

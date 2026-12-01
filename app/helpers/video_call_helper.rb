@@ -84,7 +84,8 @@ module VideoCallHelper
   VIDEO_JOIN_BUTTON_CLASSES = %w[
     absolute top-1 right-1 hidden size-7 cursor-pointer items-center justify-center rounded-md bg-primary-soft
     text-primary-soft-ink ring-1 ring-brass group-data-[call=off]/video:inline-flex
-    group-data-[call=joining]/video:inline-flex group-data-[call=joining]/video:animate-pulse
+    group-data-[call=joining]/video:inline-flex group-data-[call=joining]/video:pointer-events-none
+    group-data-[call=joining]/video:animate-pulse
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   # One's microphone or camera in the call: a button of the pill, red while it is cut (aria-pressed)

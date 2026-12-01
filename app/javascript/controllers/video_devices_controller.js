@@ -22,8 +22,13 @@ export default class extends Controller {
     navigator.mediaDevices?.removeEventListener("devicechange", this.listDevices)
   }
 
-  choose({ currentTarget }) {
-    writeVideoDevice(currentTarget.dataset.kind, currentTarget.value)
+  // Kept even when the call cannot take the device (unplugged, refused): the call keeps its device, the list says it
+  async choose({ currentTarget }) {
+    try {
+      await writeVideoDevice(currentTarget.dataset.kind, currentTarget.value)
+    } catch {
+      this.showDevices()
+    }
   }
 
   async showDevices() {

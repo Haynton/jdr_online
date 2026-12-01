@@ -211,11 +211,11 @@ export default class extends Controller {
     }))
   }
 
-  // The player of a token, when one is in the video call and it is someone else
+  // The player of a token, when one is in the video call and it is someone else, there too
   otherPersonInCall(token) {
     const identity = token?.dataset.videoIdentity
     const call = currentCall()
-    return identity && call && identity !== call.identity ? identity : null
+    return identity && call?.room.remoteParticipants.has(identity) ? identity : null
   }
 
   toggleTokenAside() {

@@ -26,7 +26,8 @@
 <section class="<%= GameRoomHelper::VIDEO_CLASSES %>"
          aria-labelledby="game-room-video-title" data-size="small"
          data-controller="video-island<%= " video-call" if call_available %>"
-         <% if call_available %>data-video-call-token-url-value="<%= game_table_video_token_path(game_room.game_table) %>"<% end %>
+         <% if call_available %>data-video-call-token-url-value="<%= game_table_video_token_path(game_room.game_table) %>"
+         data-video-call-aside-url-value="<%= game_table_video_aside_path(game_room.game_table) %>"<% end %>
          <% if call_available && game_room.game_master? %>data-video-call-mute-url-value="<%= game_table_video_mute_path(game_room.game_table) %>"<% end %>
          data-action="video-call:person-menu@window->video-call#openPersonMenuFromBoard video-call:aside@window->video-call#toggleAsideFromBoard turbo:before-render@document->video-island#takeNewPlaces game-room-video:change@window->video-island#refresh resize@window->video-island#refresh keydown.esc@window->video-island#leaveStage">
   <h2 id="game-room-video-title" class="sr-only">

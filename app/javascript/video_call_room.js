@@ -16,6 +16,9 @@ const PERSON_VOLUMES_KEY = "game_room_video_volumes"
 const FULL_VOLUME = 100
 
 let activeCall = null
+// The call being joined: a second click (or a second controller) waits for it instead of opening a second room with the
+// same identity, which LiveKit would answer by putting one of them out (Julien's review of 1 December)
+let pendingJoin = null
 
 // The call of this page, whatever its table (the board asks whom one talks to in an aside), or nothing
 export function currentCall() {
@@ -38,8 +41,17 @@ export function releaseCall(controller) {
   activeCall.leaveTimer = setTimeout(() => { if (!activeCall?.controller) leaveCall() }, LEAVE_DELAY)
 }
 
-export async function joinCall(tokenUrl, controller) {
-  if (activeCall) return activeCall
+// asideUrl: where our server announces an aside to the others (GameTables::VideoAsidesController)
+export function joinCall(tokenUrl, controller, asideUrl) {
+  if (activeCall?.tokenUrl === tokenUrl) return Promise.resolve(activeCall)
+
+  pendingJoin ??= openCall(tokenUrl, controller, asideUrl).finally(() => { pendingJoin = null })
+  return pendingJoin
+}
+
+async function openCall(tokenUrl, controller, asideUrl) {
+  // The call of the room left a moment ago, still waiting for its leave timer: left now, a person is in one call only
+  if (activeCall) await leaveCall()
 
   const livekit = await import("livekit-client")
   const { url, token, identity } = await fetchToken(tokenUrl)
@@ -47,7 +59,7 @@ export async function joinCall(tokenUrl, controller) {
     adaptiveStream: true, dynacast: true,
     videoCaptureDefaults: chosenDevice("videoinput"), audioCaptureDefaults: chosenDevice("audioinput")
   })
-  const call = { tokenUrl, room, livekit, identity, controller, joined: false, leaveTimer: null,
+  const call = { tokenUrl, asideUrl, room, livekit, identity, controller, joined: false, leaveTimer: null,
                  asideWith: null, silenced: new Set() }
   activeCall = call
   try {
@@ -102,17 +114,28 @@ export function asideOf(participant) {
 }
 
 // One's microphone reaches the other person only: the LiveKit server refuses it to everyone else. One's camera stays
-// seen by all, and one goes on hearing the table. The others see « Aparté » on one's place (the attribute)
+// seen by all, and one goes on hearing the table. The others see « Aparté » on one's place: our server announces it
+// (the attribute), the browser has no right to write it
 export async function startAside(call, identity) {
   call.asideWith = identity
   await applyAsidePermissions(call)
-  await call.room.localParticipant.setAttributes({ [ASIDE_ATTRIBUTE]: identity })
+  await announceAside(call, identity)
 }
 
 export async function endAside(call) {
   call.asideWith = null
   await call.room.localParticipant.setTrackSubscriptionPermissions(true)
-  await call.room.localParticipant.setAttributes({ [ASIDE_ATTRIBUTE]: "" })
+  await announceAside(call, "")
+}
+
+async function announceAside(call, identity) {
+  const response = await fetch(call.asideUrl, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json",
+               "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
+    body: JSON.stringify({ with: identity })
+  })
+  if (!response.ok) throw new Error(`The aside could not be announced (${response.status})`)
 }
 
 // No longer hearing someone, for oneself only: their voice set to nothing in this browser (they still talk to the

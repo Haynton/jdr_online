@@ -20,7 +20,7 @@ export default class extends Controller {
     "places", "microphoneButton", "cameraButton", "personMenu", "personMenuName", "silenceItem", "asideItem",
     "muteItem", "personAbsent", "personVolume", "personVolumeValue", "failedMessage", "deniedMessage", "muteFailedMessage", "asideFailedMessage"
   ]
-  static values = { tokenUrl: String, muteUrl: String }
+  static values = { tokenUrl: String, muteUrl: String, asideUrl: String }
 
   connect() {
     const call = callOfTable(this.tokenUrlValue)
@@ -50,11 +50,11 @@ export default class extends Controller {
   }
 
   async join() {
-    if (this.call) return
+    if (this.call || this.element.dataset.call === "joining") return
 
     this.showCallState("joining")
     try {
-      await joinCall(this.tokenUrlValue, this)
+      await joinCall(this.tokenUrlValue, this, this.asideUrlValue)
     } catch {
       this.showCallState("off")
       return showFloatingMessage(this.failedMessageTarget)
@@ -134,8 +134,10 @@ export default class extends Controller {
     await this.toggleAsideWith(this.menuIdentity)
   }
 
+  // Only with someone in the call: an aside with an absent person would give one's voice to nobody
   async toggleAsideWith(identity) {
     if (!this.call) return
+    if (this.call.asideWith !== identity && !this.call.room.remoteParticipants.has(identity)) return
 
     try {
       if (this.call.asideWith === identity) {
