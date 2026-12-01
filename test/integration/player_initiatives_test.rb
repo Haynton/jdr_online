@@ -52,13 +52,17 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     assert_select "##{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}", count: 0
   end
 
-  test "the player rolls with the server: the token gets its initiative, the prompt goes" do
+  test "the player rolls with the server: the token gets its initiative, the prompt goes, on their other pages too" do
     start_with_initiative
     sign_in @player
 
-    post game_table_player_initiative_path(@game_table), as: :turbo_stream
+    own_stream = capture_turbo_stream_broadcasts([@game_table, @participation]) do
+      post game_table_player_initiative_path(@game_table), as: :turbo_stream
+    end
 
     assert @aria_token.reload.initiative
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert_nil prompt.at_css("dialog"), "closed on every tab and device of the player"
     assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog", count: 0
     assert_select "turbo-stream[target=#{GameRoomDiceHelper::INITIATIVE_ID}] template" do
       assert_select "button[name='dice_roll[initiative]']", count: 0
@@ -99,10 +103,11 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     assert_nil @aria_token.reload.initiative
   end
 
-  test "nothing awaited, or the game master: not found" do
+  test "nothing awaited any more (rolled elsewhere): the window closes, without an error; the game master: not found" do
     sign_in @player
     post game_table_player_initiative_path(@game_table), as: :turbo_stream
-    assert_response :not_found
+    assert_response :ok
+    assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog", count: 0
 
     start_with_initiative
     sign_in @game_master

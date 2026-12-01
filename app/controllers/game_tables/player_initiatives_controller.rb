@@ -5,10 +5,11 @@ module GameTables
     def create
       @player_initiative = TurnByTurns::PlayerInitiative.new(@participation, typed_die:)
       @player_initiative.call
-      send_the_strips
+      tell_the_table
       show_prompt(awaited: false)
     rescue TurnByTurns::PlayerInitiative::NotAwaited
-      head :not_found
+      # Rolled meanwhile (another tab or device of the player), or no longer awaited: the window closes
+      show_prompt(awaited: false)
     rescue TurnByTurns::PlayerInitiative::InvalidDie
       show_prompt(awaited: true, status: :unprocessable_content,
                   error: t(".invalid_die", sides: @player_initiative.sides), typed_die:)
@@ -16,10 +17,13 @@ module GameTables
 
     private
 
-    def send_the_strips
-      strips = TurnByTurns::StripSender.new(@participation.game_table)
+    # The strips of everyone, and the window closed on every tab and device of the player, not only this one
+    def tell_the_table
+      game_table = @participation.game_table
+      strips = TurnByTurns::StripSender.new(game_table)
       strips.to_game_master(rolled: CombatStrip.place_key(@participation.character, nil))
       strips.to_players
+      TurnByTurns::InitiativePromptsSender.new(game_table).to(@participation)
     end
 
     def set_participation
