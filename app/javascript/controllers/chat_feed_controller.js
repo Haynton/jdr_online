@@ -9,7 +9,8 @@ import { Controller } from "@hotwired/stimulus"
 // While the reader is further up, the feed stays where it is and a pill takes them down. The last line seen is kept
 // in this browser for each table (localStorage): back in the room, what came meanwhile is still unread.
 // The field grows with its text; Enter sends, Shift + Enter goes to the line; a message sent, the field is emptied
-// and keeps the focus
+// and keeps the focus. A message leaves once: until the server answers, Enter and the button do nothing (pressed
+// twice quickly, Enter sent the message twice)
 const BOTTOM_MARGIN = 48
 const CONTINUED_WITHIN_MS = 5 * 60 * 1000
 const MAX_SHOWN_COUNT = 9
@@ -67,7 +68,18 @@ export default class extends Controller {
     this.focusAfterSend = false
   }
 
+  // On the submit of the form: a second one while the first is on its way is stopped before Turbo sends it
+  sendOnce(event) {
+    if (this.sending) {
+      event.preventDefault()
+      return
+    }
+
+    this.sending = true
+  }
+
   sent() {
+    this.sending = false
     this.focusAfterSend = true
   }
 

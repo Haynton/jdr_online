@@ -5,7 +5,7 @@
 <% refused_message = local_assigns[:refused_message] %>
 <%= form_with url: game_table_chat_messages_path(game_table), scope: :chat_message, id: "game-room-chat-form",
               class: "shrink-0 border-t border-line p-3",
-              data: { chat_feed_target: "form", action: "turbo:submit-end->chat-feed#sent" } do |form| %>
+              data: { chat_feed_target: "form", action: "submit->chat-feed#sendOnce turbo:submit-end->chat-feed#sent" } do |form| %>
   <div class="flex items-end gap-2">
     <%= form.text_area :body, value: refused_message&.body, rows: 1, required: true,
                               maxlength: ChatMessage::BODY_MAX_LENGTH, autocomplete: "off",
