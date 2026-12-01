@@ -1,6 +1,10 @@
 <%# The lines of the settings of the game room, as the template declares them: the weight carried (in the words of the
     template, off by default) and whether the panel of the encounters reads the board. Only the lines the template
     offers (table_game_rules? says whether there is one). Rendered inside a list of lines; form: the form of the table %>
+<%# The faces typed by hand in the panel « Dés » (the tile « À la main »), whatever the template: off by default %>
+<%= render "game_tables/settings/switch", form: form, attribute: :manual_dice_rolls,
+                                           label: t("game_tables.settings.edit.manual_dice_rolls"),
+                                           hint: t("game_tables.settings.edit.manual_dice_rolls_hint") %>
 <% if game_table.asks_encumbrance? %>
   <%= render "game_tables/settings/switch", form: form, attribute: :encumbrance,
                                              label: game_table.encumbrance_rule["label"],

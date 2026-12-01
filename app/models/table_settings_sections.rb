@@ -40,8 +40,9 @@ class TableSettingsSections
       @game_table.asks_feats? || @game_table.asks_multiclassing?
   end
 
-  # A rule of the game room: the weight carried, the encounters read on the board
+  # A rule of the game room: the weight carried, the encounters read on the board, and for every template the dice
+  # typed by hand (manual_dice_rolls): the section Partie is always offered
   def game_rules?
-    @game_table.asks_encumbrance? || @game_table.encounters.present?
+    true
   end
 end

@@ -150,6 +150,8 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-dice form[action=?]", game_table_dice_roll_path(@game_table) do
       assert_select "input[type=radio][name='dice_roll[sides]']", count: DiceRolls::Roller::SIDES.size
       assert_select "input[type=radio][name='dice_roll[sides]'][value='20'][checked]"
+      # Dice typed by hand are off by default: no tile « À la main »
+      assert_select "dialog[aria-labelledby=dice-roll-manual-title]", count: 0
       assert_select "input[name='dice_roll[count]'][min='1'][max='20']"
       assert_select "input[name='dice_roll[bonus]'][min='-50'][max='50']"
       assert_select "input[type=radio][name='dice_roll[mode]']", count: 2
@@ -172,6 +174,43 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
 
     post game_table_dice_roll_path(@game_table), params: { dice_roll: { count: 1, sides: 20 } }
     assert_redirected_to game_table_path(@game_table, anchor: "game-room-panel-dice")
+  end
+
+  test "the faces typed by hand are refused until the game master allows them, then show like any roll" do
+    sign_in @player
+    assert_no_difference("ChatMessage.count") { roll(count: 2, sides: 6, bonus: 1, faces: [6, 6]) }
+    assert_response :unprocessable_content
+
+    @game_table.update!(manual_dice_rolls: true)
+    get game_table_path(@game_table)
+    assert_select "#game-room-panel-dice dialog[aria-labelledby=dice-roll-manual-title] template input[name='dice_roll[faces][]']"
+    # The fields are made when the window opens: none is sent by « Lancer »
+    assert_select "#game-room-panel-dice [data-manual-roll-target=fields] input", count: 0
+
+    roll(count: 2, sides: 6, bonus: 1, faces: [6, 5])
+    line = @game_table.chat_messages.last
+    assert_equal [[6, 5], 12, "2d6+1"], line.event_params.values_at("dice", "total", "notation")
+    assert_not line.event_params.key?("manual")
+  end
+
+  test "the game master allows the dice typed by hand in the section Partie of the settings, off by default" do
+    sign_in @game_master
+    get game_table_table_setting_path(@game_table, "game")
+    assert_select "label[for=game_table_manual_dice_rolls]", text: "Dés entrés à la main"
+    assert_select "input[type=checkbox][role=switch]#game_table_manual_dice_rolls:not([checked])"
+
+    patch game_table_table_setting_path(@game_table, "game"), params: { game_table: { manual_dice_rolls: "1" } }
+    assert_predicate @game_table.reload, :manual_dice_rolls?
+  end
+
+  test "the faces typed by hand must be one for each die, each within the die" do
+    @game_table.update!(manual_dice_rolls: true)
+    sign_in @player
+
+    [[6], [7, 1], [0, 3]].each do |faces|
+      assert_no_difference("ChatMessage.count") { roll(count: 2, sides: 6, faces:) }
+      assert_response :unprocessable_content
+    end
   end
 
   test "a template without modes shows no mode" do
