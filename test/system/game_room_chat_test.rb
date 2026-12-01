@@ -73,6 +73,14 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     end
   end
 
+  test "someone who comes into the room is written live in the chat of the others" do
+    open_room_as("maitre")
+
+    using_session(:player) { open_room_as("joueur") }
+
+    assert_selector "#game-room-chat-feed li[data-kind=event]", text: "Aria arrive dans la salle."
+  end
+
   test "a message that follows one of the same author shortly after shows without its header again" do
     ChatMessage.post(@game_table, @player, "Bonsoir !")
     ChatMessage.post(@game_table, @player, "Je suis prêt.")
@@ -80,7 +88,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
 
     open_room_as("maitre")
 
-    lines = all("#game-room-chat-feed li")
+    lines = all("#game-room-chat-feed li[data-kind=message]")
     assert_equal [false, true, false], lines.map { |line| line.matches_css?("[data-continued]") }
     assert lines.last.matches_css?("[data-own]")
   end
