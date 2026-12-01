@@ -24,8 +24,8 @@ class ChatMessage < ApplicationRecord
   belongs_to :recipient, class_name: "User", optional: true
 
   # Set by post: what was typed (given back in the field when the message is refused), and the name typed after « /mp »
-  # when nobody at the table has it
-  attr_accessor :typed_text, :unknown_recipient
+  # when nobody at the table has it, or when two people have it
+  attr_accessor :typed_text, :unknown_recipient, :shared_recipient
 
   validates :kind, inclusion: { in: KINDS }
   # Before the text: « /mp » alone has no text either, and the name is what is missing
@@ -54,7 +54,8 @@ class ChatMessage < ApplicationRecord
     command = PrivateMessageCommand.new(author, typed).call
     game_table.chat_messages.create(kind: "message", user: user, body: command.text, typed_text: typed,
                                     author_name: author.played_name, author_game_master: author.game_master?,
-                                    **recipient_attributes(command), unknown_recipient: command.unknown_name)
+                                    **recipient_attributes(command), unknown_recipient: command.unknown_name,
+                                    shared_recipient: command.shared_name)
   end
 
   def self.recipient_attributes(command)
@@ -111,8 +112,9 @@ class ChatMessage < ApplicationRecord
     participation.game_master? ? [game_table, GameTableChannel::GAME_MASTER_AUDIENCE] : [game_table, participation]
   end
 
-  # « /mp » with a name nobody at the table has, or with no name
+  # « /mp » with a name nobody at the table has, with no name, or with a name two people have
   def recipient_known
+    return errors.add(:body, :shared_recipient, name: shared_recipient) if shared_recipient
     return if unknown_recipient.nil?
 
     errors.add(:body, unknown_recipient.empty? ? :no_recipient : :unknown_recipient, name: unknown_recipient)

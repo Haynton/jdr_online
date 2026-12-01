@@ -15,6 +15,7 @@ class Character < ApplicationRecord
   include CharacterSpellbook
   include CharacterHitPoints
   include CharacterHigherLevelEquipment
+  include CharacterName
   include CharacterStartingEquipment
   include CharacterInPlay
   include PlacedOnMaps

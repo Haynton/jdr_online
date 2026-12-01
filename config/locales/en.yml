@@ -205,6 +205,7 @@ en:
           attributes:
             body:
               no_recipient: "Write who it is for after “/w”: /w Name message"
+              shared_recipient: "Two people at this table are called “%{name}”: the message was not sent"
               unknown_recipient: "Nobody at this table is called “%{name}”"
         board_token:
           attributes:
@@ -312,6 +313,9 @@ en:
               too_many_points:
                 one: "Take off 1 point to continue."
                 other: "Take off %{count} points to continue."
+            name:
+              reserved: "is kept for the GM of the table"
+              taken_at_table: "is already the name of another character at this table"
             owner_character:
               not_a_player_of_the_table: "must be the character of a player of this table"
               only_for_companion: "can only be chosen for a companion"
