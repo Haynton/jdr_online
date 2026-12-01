@@ -40,7 +40,9 @@ class AbilityRollTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /4d6 par caractéristique, en gardant les 3 meilleurs/
     assert_select "template[data-ability-roll-target=chipTemplate] button[data-kind=value]"
     assert_select "[data-ability-roll-target=results] span[aria-hidden=true]", count: 3, text: "?"
-    assert_select "[data-ability-roll-target=afterRoll][hidden] button[data-action='ability-tokens#startAgain']"
+    assert_select "button[data-action='ability-tokens#startAgain']", count: 0
+    assert_select "[data-ability-tokens-target=card] button[data-action~='ability-tokens#place']" \
+                  "[data-take-back-label=?]", "Retirer de Strength"
     assert_select "[data-ability-tokens-target=card][data-score-input=character_sheet_strength] " \
                   "button[data-action~='ability-tokens#place'][aria-label=?][disabled]", "Poser sur Strength"
   end
