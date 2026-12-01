@@ -5,7 +5,7 @@
     attribute: ability_method_choice, hit_point_method_choice, starting_equipment_method_choice or
     higher_level_equipment_method_choice %>
 <% hint_id = "#{attribute.dasherize}-hint" %>
-<div class="<%= setting_line_classes %>">
+<div class="<%= wide_setting_line_classes %>">
   <div class="min-w-0">
     <%= form.label attribute, class: "text-sm font-semibold text-ink" %>
     <p id="<%= hint_id %>" class="mt-1 text-sm text-muted"><%= t("game_tables.settings.edit.#{attribute}_hint") %></p>
@@ -22,7 +22,7 @@
       </dl>
     <% end %>
   </div>
-  <span class="relative block w-full shrink-0 @md:w-64">
+  <span class="relative block <%= GameTableCreationHelper::WIDE_SETTING_CONTROL_CLASSES %>">
     <%= form.select attribute, rule_method_options(attribute.delete_suffix("_choice"), methods), {}, aria: { describedby: hint_id },
                     class: coming_soon_choice_classes %>
     <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>

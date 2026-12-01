@@ -34,8 +34,22 @@ module GameTableCreationHelper
     flex min-h-18 flex-col gap-3 py-4 @md:flex-row @md:items-center @md:justify-between @md:gap-8
   ].join(" ").freeze
 
+  # A line with a wide control (a list, the choice of the theme, the sizes of the cameras, a stepper): its control under
+  # its text, beside it only when the list of settings is wide enough for the text to keep its room (576 px, a
+  # container query). With the lines of switches, from 448 px, the text went one word per line beside a list in the
+  # window of the settings of the game (Anthony's request of 1 December); a switch is small enough to stay beside it
+  WIDE_SETTING_LINE_CLASSES = %w[
+    flex min-h-18 flex-col gap-3 py-4 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-8
+  ].join(" ").freeze
+  # The control of such a line: the whole width under the text, 256 px beside it
+  WIDE_SETTING_CONTROL_CLASSES = "w-full shrink-0 @xl:w-64".freeze
+
   def setting_line_classes
     SETTING_LINE_CLASSES
+  end
+
+  def wide_setting_line_classes
+    WIDE_SETTING_LINE_CLASSES
   end
 
   # The title of a group of settings (gold small capitals, like the sections of the template editor), then its lines
