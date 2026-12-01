@@ -106,6 +106,9 @@
     <template data-video-call-target="asideFailedMessage" data-stack-classes="<%= toast_stack_classes %>">
       <%= render "shared/toast", variant: :error, message: t(".aside_failed") %>
     </template>
+    <template data-video-call-target="asideEndFailedMessage" data-stack-classes="<%= toast_stack_classes %>">
+      <%= render "shared/toast", variant: :error, message: t(".aside_end_failed") %>
+    </template>
     <%= render "game_rooms/video_person_menu", game_room: game_room %>
   <% end %>
   <%# 40 px high, the height of the buttons, without « Bientôt » (Anthony's request: 60 px and the badge were too much

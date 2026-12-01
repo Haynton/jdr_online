@@ -18,7 +18,8 @@ import { formatPercent } from "controllers/video_volume_controller"
 export default class extends Controller {
   static targets = [
     "places", "microphoneButton", "cameraButton", "personMenu", "personMenuName", "silenceItem", "asideItem",
-    "muteItem", "personAbsent", "personVolume", "personVolumeValue", "failedMessage", "deniedMessage", "muteFailedMessage", "asideFailedMessage"
+    "muteItem", "personAbsent", "personVolume", "personVolumeValue", "failedMessage", "deniedMessage",
+    "muteFailedMessage", "asideFailedMessage", "asideEndFailedMessage"
   ]
   static values = { tokenUrl: String, muteUrl: String, asideUrl: String }
 
@@ -139,14 +140,11 @@ export default class extends Controller {
     if (!this.call) return
     if (this.call.asideWith !== identity && !this.call.room.remoteParticipants.has(identity)) return
 
+    const ending = this.call.asideWith === identity
     try {
-      if (this.call.asideWith === identity) {
-        await endAside(this.call)
-      } else {
-        await startAside(this.call, identity)
-      }
+      await (ending ? endAside(this.call) : startAside(this.call, identity))
     } catch {
-      showFloatingMessage(this.asideFailedMessageTarget)
+      showFloatingMessage(ending ? this.asideEndFailedMessageTarget : this.asideFailedMessageTarget)
     }
     this.showCall()
   }

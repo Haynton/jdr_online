@@ -1808,6 +1808,7 @@ fr:
       increase: "Ajouter 1 à %{label} de %{name}"
     video:
       aside: "Aparté"
+      aside_end_failed: "Votre voix est bien rendue à toute la table, mais les autres voient peut-être encore « Aparté » sur votre vignette."
       aside_failed: "L'aparté n'a pas pu commencer. Réessayez dans un instant."
       devices_denied: "Votre caméra ou votre micro n'est pas accessible : vérifiez l'autorisation du navigateur. Vous voyez et entendez quand même la table."
       fold: "Replier les caméras"

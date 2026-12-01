@@ -1837,6 +1837,7 @@ en:
       increase: "Add 1 to %{label} of %{name}"
     video:
       aside: "Aside"
+      aside_end_failed: "Your voice is back to the whole table, but the others may still see « Aside » on your camera."
       aside_failed: "The aside could not start. Try again in a moment."
       devices_denied: "Your camera or microphone cannot be reached: check the permission of the browser. You still see and hear the table."
       fold: "Fold the cameras"
