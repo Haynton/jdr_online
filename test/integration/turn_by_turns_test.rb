@@ -209,6 +209,23 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_not hidden_wolf.hidden?
   end
 
+  test "once the turns run, the game master gets the roll of a reinforcement alone, to show it a moment" do
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+    patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_board_token_path(@game_table, hidden_wolf), params: { hidden: "false" }, as: :turbo_stream
+    end
+    strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+
+    marks = strip.css("[data-initiative-mark]")
+    assert_equal [hidden_wolf.reload.initiative.to_s], marks.map { |mark| mark["data-final"] }
+    fresh_rolls = strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
+    assert_equal "token-#{hidden_wolf.id}", fresh_rolls
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }

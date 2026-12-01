@@ -4,7 +4,7 @@
     from the players). For a player, their own portrait opens the panel « Ma fiche »; for the game master, a button
     that opens its quick sheet (online too); anyone else's, a picture alone %>
 <% percent = combat_group_percent(group) if combat_gauge_shown?(game_room, group) %>
-<% shown_initiative = combat_shown_initiative(game_room, group) %>
+<% shown_initiative = combat_shown_initiative(game_room, group, fresh_rolls: local_assigns[:fresh_rolls]) %>
 <% label = shown_initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative: shown_initiative) : group.name %>
 <% portrait = capture do %>
   <span class="relative flex size-10 items-center justify-center">

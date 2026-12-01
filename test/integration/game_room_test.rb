@@ -108,7 +108,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "li[data-side=enemy][hidden]", count: 1
   end
 
-  test "the initiatives show to the game master alone, never to a player, even once the turns run" do
+  test "the initiatives show to the game master alone while the order is set, to nobody once the turns run" do
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
     tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
@@ -125,6 +125,10 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[data-initiative-mark]", count: 0
 
     turn_by_turn.running!
+    get game_table_path(@game_table)
+    assert_select "[data-initiative-mark]", count: 0
+
+    sign_in @game_master
     get game_table_path(@game_table)
     assert_select "[data-initiative-mark]", count: 0
   end

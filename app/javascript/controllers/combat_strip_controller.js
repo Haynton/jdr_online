@@ -13,6 +13,8 @@ import { Controller } from "@hotwired/stimulus"
 const SLIDE_DURATION = 450
 const DRAG_SLIDE_DURATION = 200
 const SHUFFLE_DURATION = 900
+const SHOWN_BEFORE_FADING = 3000
+const FADE_DURATION = 600
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
 
@@ -73,12 +75,40 @@ export default class extends Controller {
     this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
   }
 
-  // Once, right after the rolls (of the creatures, of the players, or of one reinforcement, by its key): the strip is
-  // sent again by the server with freshRolls, a reload never plays it
+  // Once, right after the rolls (of the creatures, of the players, or of reinforcements, by their keys): the strip is
+  // sent again by the server with freshRolls, a reload never plays it. Once the turns run, the result of a
+  // reinforcement shows a few seconds, then fades away (the game master no longer needs the rolls)
   showTheRolls() {
-    const sides = { players: "li[data-side=player]", creatures: "li:not([data-side=player])" }
-    const places = sides[this.freshRollsValue] ?? `li:has([data-group-key="${this.freshRollsValue}"])`
-    this.shuffleInitiatives(this.orderTarget.querySelectorAll(`${places} [data-initiative-mark]`))
+    const sides = { players: ["li[data-side=player]"], creatures: ["li:not([data-side=player])"] }
+    const places = sides[this.freshRollsValue] ?? this.freshRollsValue.split(" ").map((key) => `li:has([data-group-key="${key}"])`)
+    const marks = [...this.orderTarget.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
+    this.shuffleInitiatives(marks)
+    if (this.stateValue === "running") this.fadeAwayAfterShowing(marks)
+  }
+
+  fadeAwayAfterShowing(marks) {
+    this.shuffleTimers ??= []
+    const shownFor = (this.motionReduced() ? 0 : SHUFFLE_DURATION) + SHOWN_BEFORE_FADING
+    this.shuffleTimers.push(setTimeout(() => marks.forEach((mark) => this.fadeAway(mark)), shownFor))
+  }
+
+  // The mark goes, and the portrait says its name alone again
+  fadeAway(mark) {
+    const portrait = mark.closest("[data-combat-strip-target=portrait]")
+    const forget = () => {
+      mark.remove()
+      if (!portrait?.dataset.fighterName) return
+
+      portrait.setAttribute("aria-label", portrait.dataset.fighterName)
+      portrait.title = portrait.dataset.fighterName
+    }
+    if (this.motionReduced()) return forget()
+
+    mark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_DURATION }).finished.then(forget, forget)
+  }
+
+  motionReduced() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
   }
 
   // Numbers of the die drawn faster then slower, before the result rolled by the server (also for a reinforcement)

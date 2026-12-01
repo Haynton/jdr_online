@@ -20,8 +20,13 @@ module CombatStripHelper
     token.letter if game_room.game_master? && token&.placement
   end
 
-  def combat_shown_initiative(game_room, group)
-    group.initiative if game_room.game_master?
+  # The game master sees the initiatives while the order is set; once the turns run, only those of reinforcements that
+  # have just rolled (fresh_rolls: their keys), for a moment (combat_strip_controller.js fades them away)
+  def combat_shown_initiative(game_room, group, fresh_rolls: nil)
+    return unless game_room.game_master?
+    return group.initiative unless combat_running?(game_room)
+
+    group.initiative if fresh_rolls.to_s.split.include?(group.key)
   end
 
   def combat_hidden_from_players?(group)

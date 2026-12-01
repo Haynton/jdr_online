@@ -170,6 +170,26 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_equal 0, goblin_token.reload.turn_position
   end
 
+  test "reinforcements shown in the editor with initiative roll, and the game master gets their keys to show them" do
+    sign_in @game_master
+    @game_table.sheet_template.update!(character_fields: @game_table.sheet_template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    goblin_token = @crypt.board_tokens.sole
+    @game_table.create_turn_by_turn!(status: :running, with_initiative: true)
+
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json,
+                      tokens: { "shown" => [{ "id" => goblin_token.id, "hidden" => false }] }.to_json }
+    end
+    strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+
+    assert goblin_token.reload.initiative
+    assert_equal "token-#{goblin_token.id}",
+                 strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
+  end
+
   test "a « Terminer » refused leaves the order as it was" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole

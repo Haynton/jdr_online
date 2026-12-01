@@ -52,7 +52,7 @@
         <% in_fight, out_of_fight = combat_order_parts(@game_room) %>
         <% in_fight.each do |group| %>
           <%= render "game_rooms/combat_place", game_room: @game_room, group: group, initiative_ranks: initiative_ranks,
-                                                out_of_fight: false %>
+                                                out_of_fight: false, fresh_rolls: local_assigns[:rolled] %>
         <% end %>
         <% if out_of_fight.any? %>
           <li class="flex shrink-0 items-center gap-2 self-stretch" data-out-of-fight-separator>
@@ -61,7 +61,7 @@
           </li>
           <% out_of_fight.each do |group| %>
             <%= render "game_rooms/combat_place", game_room: @game_room, group: group, initiative_ranks: initiative_ranks,
-                                                  out_of_fight: true %>
+                                                  out_of_fight: true, fresh_rolls: local_assigns[:rolled] %>
           <% end %>
         <% end %>
       </ol>

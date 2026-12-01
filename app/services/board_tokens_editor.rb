@@ -15,6 +15,12 @@ class BoardTokensEditor
   def initialize(game_table, board_map)
     @game_table = game_table
     @board_map = board_map
+    @rolled_tokens = []
+  end
+
+  # The keys of the places of the strip whose tokens just rolled their initiative (« token-12 token-13 »)
+  def rolled_keys
+    @rolled_tokens.map { |token| "token-#{token.id}" }.join(" ").presence
   end
 
   def call(added: [], removed: [], moved: [], shown: [])
@@ -64,7 +70,7 @@ class BoardTokensEditor
 
   def show_token(change)
     token = @board_map.board_tokens.find_by(id: change["id"])
-    token if token && TurnByTurns::Visibility.new(token).change(hidden: change["hidden"] == true)
+    token if token && with_the_turns(token) { |visibility| visibility.change(hidden: change["hidden"] == true) }
   end
 
   def put_token(token)
@@ -75,7 +81,14 @@ class BoardTokensEditor
                                            hidden: BoardToken.hidden_at_first?(character))
     return nil unless placed.save_on_its_cell
 
-    TurnByTurns::Visibility.new(placed).put
+    with_the_turns(placed, &:put)
     placed
+  end
+
+  # A token shown or put during a turn by turn joins it as a reinforcement; those which rolled are kept, for the strip
+  # of the game master to show their rolls a moment
+  def with_the_turns(token)
+    visibility = TurnByTurns::Visibility.new(token)
+    yield(visibility).tap { @rolled_tokens << token if visibility.rolled? }
   end
 end

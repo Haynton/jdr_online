@@ -34,10 +34,10 @@ module GameTables
       def save_changes(drawing, tokens)
         return nil unless drawing.is_a?(Hash) && tokens.is_a?(Hash)
 
-        tokens_editor = BoardTokensEditor.new(@game_table, @board_map)
+        @tokens_editor = BoardTokensEditor.new(@game_table, @board_map)
         GameMap.transaction do
           characters = @board_map.change_drawing_in_play(drawing, **grid_and_picture) &&
-                       tokens_editor.call(**tokens.slice("added", "removed", "moved", "shown").symbolize_keys)
+                       @tokens_editor.call(**tokens.slice("added", "removed", "moved", "shown").symbolize_keys)
           characters || raise(ActiveRecord::Rollback)
         end
       end
@@ -71,7 +71,7 @@ module GameTables
 
       def send_the_strips
         strips = TurnByTurns::StripSender.new(@game_table)
-        strips.to_game_master
+        strips.to_game_master(rolled: @tokens_editor.rolled_keys)
         strips.to_players
       end
     end
