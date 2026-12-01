@@ -56,6 +56,7 @@ module GameRoomHelper
   VIDEO_PLACE_CLASSES = %w[
     relative flex aspect-video w-[107px] min-w-0 items-center justify-center overflow-hidden
     group-data-[size=medium]/video:w-40 group-data-[size=large]/video:w-60 group-data-[size=stage]/video:w-80
+    data-speaking:ring-2 data-speaking:ring-brass
   ].join(" ").freeze
   # A small button of an island header (the cameras: smaller, larger, fold): an icon alone in 28 px, the size of the
   # quiet buttons of the app would leave no room for the name of the island at its smallest

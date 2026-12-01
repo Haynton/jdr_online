@@ -1,0 +1,23 @@
+<%# One's own microphone and camera in the call, each turned off and on on its own, and leaving the call: in the pill
+    under the cameras, only while one is in the call (data-call="on" on the cameras, set by video_call_controller.js).
+    A fixed name and aria-pressed (as the eye of a password): pressed, the microphone or the camera is cut, its icon
+    crossed out and its button red, then a line before « Quitter la visio » %>
+<span class="hidden group-data-[call=on]/video:contents">
+  <button type="button" class="<%= VideoCallHelper::VIDEO_TOGGLE_BUTTON_CLASSES %>" aria-pressed="false"
+          aria-label="<%= t(".microphone") %>" title="<%= t(".microphone") %>"
+          data-video-call-target="microphoneButton" data-action="video-call#toggleMicrophone">
+    <%= render "shared/icons/mic", css_class: "size-4 group-aria-pressed/toggle:hidden" %>
+    <%= render "shared/icons/mic_off", css_class: "hidden size-4 group-aria-pressed/toggle:block" %>
+  </button>
+  <button type="button" class="<%= VideoCallHelper::VIDEO_TOGGLE_BUTTON_CLASSES %>" aria-pressed="false"
+          aria-label="<%= t(".camera") %>" title="<%= t(".camera") %>"
+          data-video-call-target="cameraButton" data-action="video-call#toggleCamera">
+    <%= render "shared/icons/video", css_class: "size-4 group-aria-pressed/toggle:hidden" %>
+    <%= render "shared/icons/video_off", css_class: "hidden size-4 group-aria-pressed/toggle:block" %>
+  </button>
+  <button type="button" class="<%= GameRoomHelper::ISLAND_HEADER_BUTTON_CLASSES %> hover:text-error-ink"
+          aria-label="<%= t(".leave") %>" title="<%= t(".leave") %>" data-action="video-call#leave">
+    <%= render "shared/icons/phone_off", css_class: "size-4" %>
+  </button>
+  <span class="mx-1 h-4 w-px bg-line" aria-hidden="true"></span>
+</span>

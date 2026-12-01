@@ -1783,14 +1783,22 @@ fr:
       decrease: "Retirer 1 à %{label} de %{name}"
       increase: "Ajouter 1 à %{label} de %{name}"
     video:
+      devices_denied: "Votre caméra ou votre micro n'est pas accessible : vérifiez l'autorisation du navigateur. Vous voyez et entendez quand même la table."
       fold: "Replier les caméras"
+      join: "Rejoindre la visio"
+      join_failed: "La visio n'a pas pu démarrer. Réessayez dans un instant."
       larger: "Agrandir les caméras"
       leave_stage: "Revenir en haut"
+      microphone_off: "Micro coupé"
       smaller: "Réduire les caméras"
       stage: "Visio au centre"
       title: "Visio"
       unfold: "Déplier les caméras"
       you: "Vous"
+    video_call_buttons:
+      camera: "Couper ma caméra"
+      leave: "Quitter la visio"
+      microphone: "Couper mon micro"
   game_tables:
     waiting_rooms:
       show:

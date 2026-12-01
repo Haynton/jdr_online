@@ -1812,14 +1812,22 @@ en:
       decrease: "Take 1 off %{label} of %{name}"
       increase: "Add 1 to %{label} of %{name}"
     video:
+      devices_denied: "Your camera or microphone cannot be reached: check the permission of the browser. You still see and hear the table."
       fold: "Fold the cameras"
+      join: "Join the video call"
+      join_failed: "The video call could not start. Try again in a moment."
       larger: "Make the cameras larger"
       leave_stage: "Back to the top"
+      microphone_off: "Microphone off"
       smaller: "Make the cameras smaller"
       stage: "Video in the middle"
       title: "Video"
       unfold: "Unfold the cameras"
       you: "You"
+    video_call_buttons:
+      camera: "Turn off my camera"
+      leave: "Leave the video call"
+      microphone: "Turn off my microphone"
   game_tables:
     waiting_rooms:
       show:

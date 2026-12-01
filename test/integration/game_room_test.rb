@@ -6,6 +6,7 @@ require "turbo/broadcastable/test_helper"
 # game master, their own for a player)
 class GameRoomTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
+  include LivekitEnvironment
 
   GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "PNJ et ennemis", "Objets", "Dés"].freeze
   # The fields of the game the template declares, as the heroic fantasy: hit points, temporary ones, inspiration
@@ -313,13 +314,36 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   end
 
   test "the cameras have a place per person of the table at the top, sized and shown from their buttons and the settings" do
-    sign_in @player
-    get game_table_path(@game_table)
+    without_livekit_server do
+      sign_in @player
+      get game_table_path(@game_table)
+    end
 
     assert_select "section[data-controller=video-island] ul#game-room-video-places[data-turbo-permanent] li", count: 3
     assert_select "#game-room-video-places li", text: /Vous/, count: 1
     assert_select "section[data-controller=video-island] button[data-action='video-island#larger']"
     assert_select "#game-room-settings [data-controller=video-settings] [data-video-settings-target=size]", count: 3
+    assert_select "[data-action='video-call#join']", count: 0
+  end
+
+  test "with a LiveKit server, the cameras join the call from one's own place, with its buttons in the pill" do
+    with_livekit_server do
+      sign_in @player
+      get game_table_path(@game_table)
+    end
+
+    assert_select "section[data-controller='video-island video-call'][data-video-call-token-url-value=?]",
+                  game_table_video_token_path(@game_table)
+    own_identity = "participation-#{@game_table.participations.find_by(user: @player).id}"
+    assert_select "#game-room-video-places li[data-video-identity]", count: 3
+    assert_select "#game-room-video-places li[data-video-identity=?] button[data-action='video-call#join']",
+                  own_identity, count: 1
+    assert_select "button[data-action='video-call#join']", count: 1
+    assert_select "div#game-room-video-sounds[data-turbo-permanent][hidden]"
+    assert_select "button[data-video-call-target=microphoneButton][aria-pressed=false][aria-label='Couper mon micro']"
+    assert_select "button[data-video-call-target=cameraButton][aria-label='Couper ma caméra']"
+    assert_select "button[data-action='video-call#leave'][aria-label='Quitter la visio']"
+    assert_not_includes response.body, LivekitEnvironment::TEST_SERVER["LIVEKIT_API_SECRET"]
   end
 
   test "the display lets each viewer hide the chat altogether" do
