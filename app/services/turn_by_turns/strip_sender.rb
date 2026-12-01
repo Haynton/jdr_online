@@ -18,7 +18,7 @@ module TurnByTurns
     private
 
     def send_to(participation, audience, rolled: nil)
-      I18n.with_locale(participation.user.locale || I18n.default_locale) do
+      I18n.with_locale(participation.live_locale) do
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, audience,
           target: "game-room-combat-strip", partial: "game_rooms/combat_strip", locals: { rolled: },
