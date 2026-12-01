@@ -8,13 +8,14 @@ module TurnByTurns
     end
 
     # from: the fighter whose turn it was on the page of the game master; a second click (the turn already moved on)
-    # changes nothing
+    # changes nothing. The pause is read under the lock: a reinforcement joining at the same moment (Order, under the
+    # same lock) either pauses this turn or the next one, never neither
     def call(from: nil)
       turn_by_turn = @game_table.turn_by_turn
       raise NotRunning unless turn_by_turn&.running?
-      raise WaitingForRolls if AwaitedInitiative.new(@game_table).any?
 
       turn_by_turn.with_lock do
+        raise WaitingForRolls if AwaitedInitiative.new(@game_table).any?
         next if from.present? && turn_by_turn.current_board_token_id != from.to_i
 
         move_on(turn_by_turn)
