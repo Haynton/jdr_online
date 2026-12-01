@@ -291,6 +291,22 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=game-room-combat-strip] template #game-room-combat-strip[hidden]"
   end
 
+  test "a token shown during the preparation is shown to the players when the game master cancels it" do
+    @wolf_token.update_columns(hidden: true)
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    patch game_table_board_token_path(@game_table, @wolf_token), params: { hidden: false }
+    assert_predicate @wolf_token.reload, :hidden?
+
+    players_board = capture_turbo_stream_broadcasts(@game_table) do
+      delete game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    end
+
+    assert_nil @game_table.reload.turn_by_turn
+    assert_not @wolf_token.reload.hidden?
+    assert(players_board.any? { |stream| stream["target"] == BoardTokensSender::PLAYER_TOKENS_ID })
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }

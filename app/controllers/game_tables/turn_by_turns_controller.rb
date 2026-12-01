@@ -22,7 +22,8 @@ module GameTables
     end
 
     def destroy
-      @game_table.turn_by_turn&.destroy!
+      shown_characters = TurnByTurns::Ending.new(@game_table).call
+      BoardTokensSender.new(@game_table).call(shown_characters) if shown_characters.any?
       tell_the_players
       show_combat_strip
     end

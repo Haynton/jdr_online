@@ -27,7 +27,7 @@ class BoardMapChanger
   def call
     ends_the_fight = ends_the_fight?
     GameTable.transaction do
-      @game_table.turn_by_turn.destroy! if ends_the_fight
+      TurnByTurns::Ending.new(@game_table).call if ends_the_fight
       @game_table.update!(board_game_map: @game_map, board_map_shown: @shown)
       BoardTokenCopier.new(@game_map).call if @game_map
     end
