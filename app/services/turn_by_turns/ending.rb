@@ -6,16 +6,19 @@ module TurnByTurns
       @game_table = game_table
     end
 
-    # Gives the characters whose tokens the players see now
+    # Gives the characters whose tokens the players see now. Read from the database, and gone meanwhile (ended by
+    # another request at the same moment): nothing left to do
     def call
-      turn_by_turn = @game_table.turn_by_turn
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
       return [] unless turn_by_turn
 
-      shown_characters = turn_by_turn.with_lock do
+      turn_by_turn.with_lock do
         PendingShows.new(@game_table).call.tap { turn_by_turn.destroy! }
       end
+    rescue ActiveRecord::RecordNotFound
+      []
+    ensure
       forget_the_turn_by_turn
-      shown_characters
     end
 
     private

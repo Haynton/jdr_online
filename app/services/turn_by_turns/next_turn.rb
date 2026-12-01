@@ -22,12 +22,15 @@ module TurnByTurns
       end
     end
 
-    # A fighter leaving the fight on its turn: the turn goes to the one after it; nobody left, it is nobody's turn
+    # A fighter leaving the fight on its turn: the turn goes to the one after it; nobody left, it is nobody's turn.
+    # The turn by turn ended meanwhile by another request: nothing to pass on
     def pass_over(token)
-      turn_by_turn = @game_table.turn_by_turn
-      turn_by_turn.with_lock do
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
+      turn_by_turn&.with_lock do
         move_on(turn_by_turn, leaving: token) if turn_by_turn.current_board_token_id == token.id
       end
+    rescue ActiveRecord::RecordNotFound
+      nil
     end
 
     private
