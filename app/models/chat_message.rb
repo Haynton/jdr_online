@@ -39,7 +39,6 @@ class ChatMessage < ApplicationRecord
     game_table.chat_messages.create(kind: "message", user: user, author_name: user.username, body: body)
   end
 
-  # The initiatives rolled at the table, the oldest first: [id of the character, total] (CombatStrip)
   def self.record_event(game_table, event_key, game_master_only: false, **event_params)
     game_table.chat_messages.create!(kind: "event", event_key: event_key.to_s, event_params: event_params,
                                      game_master_only: game_master_only)

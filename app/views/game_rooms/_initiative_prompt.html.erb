@@ -3,7 +3,7 @@
     rendered again by the room while the roll is awaited; it neither closes with Escape nor beside: the player rolls %>
 <div id="<%= GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID %>">
   <% if awaited %>
-    <% rule = game_table.dice_rolls["initiative"] %>
+    <% rule = initiative_prompt_rule(game_table) %>
     <dialog aria-labelledby="initiative-prompt-title" aria-describedby="initiative-prompt-intro" tabindex="-1"
             class="m-auto w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
             data-controller="initiative-prompt"

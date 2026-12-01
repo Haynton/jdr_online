@@ -28,6 +28,11 @@ module CombatTurnsHelper
     game_room.game_table.turn_by_turn&.running? || false
   end
 
+  # The creatures stay hidden from the players during the preparation: they see them once the turns run (« Prêt »)
+  def combat_place_hidden?(game_room, group)
+    group.side != :player && !game_room.game_master? && !combat_running?(game_room)
+  end
+
   def combat_turn_position(group)
     group.fighters.first.token&.turn_position
   end
