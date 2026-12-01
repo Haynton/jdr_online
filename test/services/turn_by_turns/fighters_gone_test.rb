@@ -30,6 +30,20 @@ class TurnByTurnFightersGoneTest < ActiveSupport::TestCase
     assert(strips.any? { |stream| stream["target"] == "game-room-combat-strip" })
   end
 
+  test "every fighter leaving at once, the one whose turn it is listed first: nobody plays, the round stays" do
+    @turn_by_turn.update!(current_board_token: @third)
+
+    TurnByTurns::Visibility.leave_all([@third, @first, @second])
+
+    assert_equal [nil, 1], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]
+  end
+
+  test "some fighters leaving at once with the one whose turn it is: the turn passes once, to one who stays" do
+    TurnByTurns::Visibility.leave_all([@second, @first])
+
+    assert_equal [@third, 1], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]
+  end
+
   test "a grid made smaller: the fighters left outside leave the order, the turn passes on" do
     @tavern.update!(columns: 10, rows: 10, layout:)
 

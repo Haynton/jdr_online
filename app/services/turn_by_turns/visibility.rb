@@ -6,9 +6,14 @@ module TurnByTurns
   class Visibility
     HIDDEN_VALUES = { true => true, "true" => true, false => false, "false" => false }.freeze
 
-    # Tokens about to be deleted together: those in the order leave it first. Gives them
+    # Tokens about to be deleted together: those in the order leave it first, the one whose turn it is last, so that
+    # the turn passes once, to a fighter who stays (or to nobody, the round unchanged). Gives them
     def self.leave_all(tokens)
-      tokens.select(&:turn_position).each { |token| new(token).leave }
+      fighters = tokens.select(&:turn_position)
+      table_id = fighters.first&.game_map&.game_table_id
+      current_id = TurnByTurn.where(game_table_id: table_id).pick(:current_board_token_id)
+      others, current = fighters.partition { |token| token.id != current_id }
+      (others + current).each { |token| new(token).leave }
     end
 
     def initialize(token, random: Random.new)
