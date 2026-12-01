@@ -71,6 +71,15 @@ export default class extends Controller {
 
   disconnect() {
     this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
+    this.stopFollowingThePointer()
+  }
+
+  // A drag still held when the strip is sent again (a roll moved the places): it ends here, and the order it started
+  // from, now out of date, is never saved; the game master drags again on the new strip
+  stopFollowingThePointer() {
+    window.removeEventListener("pointermove", this.followPointer)
+    window.removeEventListener("pointerup", this.releasePointer)
+    this.dragged = null
   }
 
   // Once, right after the rolls (of the creatures, of the players, or of reinforcements, by their keys): the strip is
