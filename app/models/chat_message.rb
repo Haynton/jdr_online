@@ -36,8 +36,11 @@ class ChatMessage < ApplicationRecord
     lines.order(created_at: :desc, id: :desc).limit(FEED_SIZE).includes(:user).reverse
   end
 
+  # The author is written under the name of their character (« MJ » for the game master, shown in each language)
   def self.post(game_table, user, body)
-    game_table.chat_messages.create(kind: "message", user: user, author_name: user.username, body: body)
+    author = game_table.participations.includes(:character).find_by!(user: user)
+    game_table.chat_messages.create(kind: "message", user: user, body: body, author_name: author.played_name,
+                                    author_game_master: author.game_master?)
   end
 
   # The initiatives rolled at the table, the oldest first: [id of the character, total] (CombatStrip)

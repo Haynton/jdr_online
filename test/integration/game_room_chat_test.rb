@@ -39,7 +39,7 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_select "turbo-stream[action=append][target=game-room-chat-feed]", text: /J'ouvre la porte\./
     assert_select "turbo-stream[action=replace][target=game-room-chat-form] textarea[name='chat_message[body]']", text: ""
-    assert_equal "joueur", @game_table.chat_messages.last.author_name
+    assert_equal "Aria", @game_table.chat_messages.last.author_name
   end
 
   test "an empty message is refused, with its error under the field" do
@@ -87,6 +87,21 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     line = broadcasts.sole
     assert_equal "Le MJ a donné 3 × « Dague » à Aria.", line.at_css("[data-chat-language=fr]").text
     assert_equal "The GM gave 3 × “Dague” to Aria.", line.at_css("[data-chat-language=en]").text
+  end
+
+  test "the game master writes as « MJ », in the language of each reader when the line comes live" do
+    sign_in @game_master
+
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "Commençons." } },
+                                                       as: :turbo_stream
+    end
+
+    line = broadcasts.sole
+    names = %w[fr en].map { |language| line.at_css("[data-chat-language=#{language}]").text }
+    assert_equal %w[MJ GM], names
+    get game_table_path(@game_table)
+    assert_select "#game-room-chat-feed li p span", text: "MJ"
   end
 
   test "a roll of dice reads as who rolled, the notation and the total in bold" do

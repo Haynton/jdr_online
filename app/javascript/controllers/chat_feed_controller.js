@@ -94,14 +94,15 @@ export default class extends Controller {
     if (event.target.value.trim() !== "") this.formTarget.requestSubmit()
   }
 
-  // The text in the language of the page, else the first one (never a line left empty)
+  // Each text of the line (the event, the name « MJ ») in the language of the page; all of them in a language the
+  // line does not carry (never a line left empty)
   keepReaderLanguage(line) {
     const translations = [...line.querySelectorAll("[data-chat-language]")]
-    if (translations.length < 2) return
-
     const readerLanguage = document.documentElement.lang
-    const kept = translations.find((translation) => translation.dataset.chatLanguage === readerLanguage) ?? translations[0]
-    translations.filter((translation) => translation !== kept).forEach((translation) => translation.remove())
+    if (!translations.some((translation) => translation.dataset.chatLanguage === readerLanguage)) return
+
+    translations.filter((translation) => translation.dataset.chatLanguage !== readerLanguage)
+                .forEach((translation) => translation.remove())
   }
 
   // As high as its text, up to its maximum height (max-h-32): beyond, it scrolls

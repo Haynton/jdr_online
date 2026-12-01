@@ -5,12 +5,12 @@
     stays without JavaScript). The text keeps its line breaks (whitespace-pre-wrap). An event: a framed line on the
     whole width, to stand out from the messages; a line for the game master only (game_master_only, only ever sent
     to them: a hidden roll, a spell slot spent) says so with an eye crossed out. Sent live (every_language), an event
-    carries its text in every language, and each reader keeps theirs (chat_event_translations) %>
+    carries its text in every language, and each reader keeps theirs (chat_translations) %>
 <% if line.event? %>
   <li id="<%= dom_id(line) %>" class="<%= GameRoomChatHelper::EVENT_CLASSES %>" data-chat-feed-target="line"
       data-kind="event" data-line-id="<%= line.id %>">
     <%= render chat_event_icon(line), css_class: "mt-0.5 size-4 shrink-0 text-brass" %>
-    <%= chat_event_translations(line, every_language: local_assigns[:every_language]) %>
+    <%= chat_translations(local_assigns[:every_language]) { chat_event_sentence(line) } %>
   </li>
 <% else %>
   <li id="<%= dom_id(line) %>" class="group flex flex-col items-start data-continued:-mt-2 data-own:items-end"
@@ -18,7 +18,7 @@
       data-author-id="<%= line.user_id %>"
       data-created-at="<%= line.created_at.iso8601 %>">
     <p class="mb-1 flex items-baseline gap-2 px-1 text-xs group-data-continued:sr-only">
-      <span class="truncate font-semibold text-ink group-data-own:sr-only"><%= chat_author_name(line) %></span>
+      <span class="truncate font-semibold text-ink group-data-own:sr-only"><%= chat_author_name(line, every_language: local_assigns[:every_language]) %></span>
       <time datetime="<%= line.created_at.iso8601 %>" class="shrink-0 text-muted tabular-nums"
             data-chat-feed-target="time"><%= l(line.created_at, format: :chat_time) %></time>
     </p>

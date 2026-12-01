@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_144419) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -133,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "game_master_only", default: false, null: false
+    t.boolean "author_game_master", default: false, null: false
     t.index ["game_table_id", "created_at"], name: "index_chat_messages_on_game_table_id_and_created_at"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
     t.check_constraint "kind::text <> 'event'::text OR event_key IS NOT NULL", name: "chat_messages_event_key_check"

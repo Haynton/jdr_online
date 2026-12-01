@@ -101,10 +101,11 @@ class GameRoom
     VideoCalls::AccessToken.identity_of(participation)
   end
 
-  # The people of the table in the video call: the game master, then the players who have accepted, by username
+  # The people of the table in the video call: the game master, then the players who have accepted, by the name the
+  # table knows them by (Participation#played_name)
   def video_participations
-    game_table.participations.accepted.includes(user: { avatar_attachment: :blob })
-              .sort_by { |participation| [participation.game_master? ? 0 : 1, participation.user.username.downcase] }
+    game_table.participations.accepted.includes(:character, user: { avatar_attachment: :blob })
+              .sort_by { |participation| [participation.game_master? ? 0 : 1, participation.played_name.downcase] }
   end
 
   # The budget of an encounter, the rule sheets and the prices only when the template declares them

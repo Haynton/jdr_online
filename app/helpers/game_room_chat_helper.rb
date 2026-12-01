@@ -62,14 +62,13 @@ module GameRoomChatHelper
     %w[min-h-10 max-h-32 min-w-0 flex-1 resize-none py-[9px] leading-5]
   ).join(" ").freeze
 
-  # The text of an event, in the language of the page; sent live, in every language of the application: the line is
+  # A text of a line in the language of the page; sent live, in every language of the application: the line is
   # rendered once for the whole table, in the language of who acted, and chat_feed_controller.js keeps the one of its
   # reader (data-chat-language)
-  def chat_event_translations(line, every_language: false)
+  def chat_translations(every_language, &text)
     languages = every_language ? I18n.available_locales : [I18n.locale]
     translations = languages.map do |language|
-      sentence = I18n.with_locale(language) { chat_event_sentence(line) }
-      tag.span(sentence, lang: language, data: { chat_language: language })
+      tag.span(I18n.with_locale(language, &text), lang: language, data: { chat_language: language })
     end
     safe_join(translations)
   end
@@ -94,8 +93,11 @@ module GameRoomChatHelper
     t(CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
   end
 
-  # The name of the author, kept on the line: the line stays when the account is deleted
-  def chat_author_name(line)
+  # The name of the author, kept on the line: the line stays when the account is deleted. The game master is « MJ »,
+  # in the language of each reader
+  def chat_author_name(line, every_language: false)
+    return chat_translations(every_language) { t("game_tables.roles.game_master") } if line.author_game_master?
+
     line.author_name.presence || t("game_rooms.chat.former_player")
   end
 

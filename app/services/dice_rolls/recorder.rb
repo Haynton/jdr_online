@@ -33,7 +33,7 @@ module DiceRolls
     def roller
       return {} if @participation.game_master?
 
-      { roller: @participation.character&.name.presence || @participation.user.username }
+      { roller: @participation.played_name }
     end
   end
 end

@@ -27,7 +27,7 @@
           <% slider_id = "game-room-video-volume-#{participation.id}" %>
           <li class="flex items-center gap-3">
             <%= render "shared/avatar", user: participation.user, css_class: "size-7 text-[10px]" %>
-            <label for="<%= slider_id %>" class="w-28 shrink-0 truncate text-sm text-ink"><%= participation.user.username %></label>
+            <label for="<%= slider_id %>" class="w-28 shrink-0 truncate text-sm text-ink"><%= room_name(participation) %></label>
             <input type="range" id="<%= slider_id %>" min="0" max="100" step="5" value="100"
                    class="min-w-0 flex-1 accent-brass" data-video-volume-target="slider"
                    data-identity="<%= game_room.video_identity(participation) %>" data-action="input->video-volume#change">
