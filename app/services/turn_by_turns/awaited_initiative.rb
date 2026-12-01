@@ -27,20 +27,33 @@ module TurnByTurns
     end
 
     # The total saved on the token, which slips to its place (during the turns, among those who have not played yet);
-    # under the lock of the turn by turn, one change of the order at a time. False when the token got a roll meanwhile
+    # under the lock of the turn by turn, one change of the order at a time. Both are read again under the lock: false
+    # when the roll is no longer awaited (rolled, hidden or taken away meanwhile, the turn by turn ended)
     def fill(token, total)
-      turn_by_turn = @game_table.turn_by_turn
-      turn_by_turn.with_lock do
-        next false if token.reload.initiative
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
+      return false unless turn_by_turn
 
-        token.update_columns(initiative: total)
-        current = turn_by_turn.current_board_token if turn_by_turn.running?
-        Order.new(@game_table).place_by_roll(token, after: current)
+      turn_by_turn.with_lock do
+        next false unless still_awaited?(token.reload)
+
+        save_the_roll(turn_by_turn, token, total)
         true
       end
+    rescue ActiveRecord::RecordNotFound
+      false
     end
 
     private
+
+    def still_awaited?(token)
+      token.turn_position.present? && token.initiative.nil?
+    end
+
+    def save_the_roll(turn_by_turn, token, total)
+      token.update_columns(initiative: total)
+      current = turn_by_turn.current_board_token if turn_by_turn.running?
+      Order.new(@game_table).place_by_roll(token, after: current)
+    end
 
     def awaited_tokens
       board_map = @game_table.board_game_map
