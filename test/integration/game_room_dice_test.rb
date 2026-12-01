@@ -200,6 +200,22 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_equal params["total"], @character_token.reload.initiative
   end
 
+  test "a player rolling here closes their own window of the roll, never the one of another player" do
+    borin = @game_table.participations.create!(user: create_user("autre"), role: :player)
+    borin.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Borin")
+    await_initiatives
+    @character_token.game_map.board_tokens.create!(character: borin.character, column: 3, row: 1, hidden: false,
+                                                  turn_position: 5)
+    sign_in @player
+
+    others = capture_turbo_stream_broadcasts([@game_table, borin]) do
+      own = capture_turbo_stream_broadcasts([@game_table, @character.participation]) { roll(initiative: 1) }
+      assert(own.any? { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID })
+    end
+
+    assert_not(others.any? { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID })
+  end
+
   test "the game master rolls the initiative of an NPC awaited, hidden if they wish" do
     await_initiatives
     sign_in @game_master

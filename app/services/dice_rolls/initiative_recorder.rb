@@ -40,12 +40,13 @@ module DiceRolls
       Roller.new(count: 1, sides: @rule["sides"], bonus: modifier, mode:, random: @random).call
     end
 
-    # The strip of the game master shows the roll a moment; the window of a player who rolled here closes
+    # The strip of the game master shows the roll a moment; the window of the player who rolled here closes, the
+    # others stay as they are (another player may be typing a roll)
     def tell_the_table(token)
       strips = TurnByTurns::StripSender.new(@game_table)
       strips.to_game_master(rolled: CombatStrip.place_key(token.character, token))
       strips.to_players
-      TurnByTurns::InitiativePromptsSender.new(@game_table).call
+      TurnByTurns::InitiativePromptsSender.new(@game_table).to(token.character.participation) if token.character.pc?
     end
 
     def record(character, result, mode)
