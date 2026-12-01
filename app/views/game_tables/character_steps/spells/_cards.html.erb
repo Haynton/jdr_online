@@ -8,7 +8,8 @@
     reached the other cards fade, a spell picked in a row fades in the others (spell_hand_controller.js; without
     JavaScript every row shows and the boxes still tick, the server checks: CharacterSpellsValidator,
     CharacterFeatSpellsValidator). « Lire la carte » opens the big card in a window (spell_card_dialog_controller.js) %>
-<% rows = spell_card_rows(character) %>
+<% rows = spell_card_rows(character, choices: local_assigns[:spell_choices] || character.spell_choices,
+                                      in_game: local_assigns[:in_game]) %>
 <% browse_field = spell_browse_field(character) %>
 <% all_spells = rows.flat_map(&:spells) %>
 <%= tag.div class: "mx-auto flex w-full max-w-[1240px] min-w-0 flex-col gap-2", data: { controller: "spell-hand spell-card-dialog", action: "change->spell-hand#refresh resize@window->spell-hand#fillPackets",
@@ -29,7 +30,7 @@
   <% else %>
     <%# The search by name (Anthony's request), then what the player wants to do (one intent at a time, « Tout »
         first): both together filter the cards. Only with JavaScript (scripted:) %>
-    <div class="-mt-2 mb-4 hidden min-w-0 scripted:flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:-mt-5">
+    <div class="<%= spell_search_bar_margin_classes(in_game: local_assigns[:in_game]) %> mb-4 hidden min-w-0 scripted:flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
       <div class="relative w-full shrink-0 sm:w-56">
         <%= label_tag "spell_search", t("#{CharacterSheets::SpellChoicesHelper::SCOPE}.search"), class: "sr-only" %>
         <%= render "shared/icons/search", css_class: "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" %>
