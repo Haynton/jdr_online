@@ -1,0 +1,5 @@
+<%# Whether someone is in the game room (Participation#in_room, RoomPresences), an empty marker sent again live when it
+    changes: the green dot after it shows while it carries data-in-room (game_rooms/_presence_dot). Empty, so that a
+    line sent once for the whole table carries no word of any language %>
+<span id="<%= RoomPresences.marker_id(participation, place) %>" class="peer hidden"
+      <%= "data-in-room" if participation.in_room? %>></span>

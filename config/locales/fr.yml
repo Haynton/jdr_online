@@ -1489,12 +1489,12 @@ fr:
       whole_map: "Afficher toute la carte"
       zoom_in: "Zoomer"
       zoom_out: "Dézoomer"
+    presence:
+      in_room: "Dans la salle"
     chat:
       events:
         entered_room: "%{person} arrive dans la salle."
-        left_room: "%{person} quitte la salle."
         game_master_entered_room: "Le MJ arrive dans la salle."
-        game_master_left_room: "Le MJ quitte la salle."
         level_granted: "Le MJ donne le niveau %{level} à %{character}."
         map_event_triggered: "%{character} marche sur « %{event} ». %{rule}"
         experience_given:

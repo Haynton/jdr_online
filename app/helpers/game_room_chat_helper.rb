@@ -26,9 +26,8 @@ module GameRoomChatHelper
     "level_reached_rolled" => "game_rooms.chat.events.level_reached_rolled",
     "class_choices_changed" => "game_rooms.chat.events.class_choices_changed",
     "experience_given" => "game_rooms.chat.events.experience_given",
-    "entered_room" => "game_rooms.chat.events.entered_room", "left_room" => "game_rooms.chat.events.left_room",
-    "game_master_entered_room" => "game_rooms.chat.events.game_master_entered_room",
-    "game_master_left_room" => "game_rooms.chat.events.game_master_left_room"
+    "entered_room" => "game_rooms.chat.events.entered_room",
+    "game_master_entered_room" => "game_rooms.chat.events.game_master_entered_room"
   }.freeze
 
   # A message in a bubble, rectangular with rounded corners (decision): the others on surface-raised, the reader's own

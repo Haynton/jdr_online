@@ -43,6 +43,7 @@
         <%= render "shared/avatar", user: participation.user,
                                     css_class: "size-8 text-[11px] in-data-camera-on:hidden group-data-[size=stage]/video:size-16 group-data-[size=stage]/video:text-lg" %>
         <span class="<%= VideoCallHelper::VIDEO_NAME_CLASSES %>">
+          <%= render "game_rooms/presence_dot", participation: participation, place: :video, css_class: "self-center" %>
           <span class="truncate"><%= you ? t(".you") : room_name(participation) %></span>
           <% if participation.game_master? && you %>
             <span class="<%= VideoCallHelper::VIDEO_NAME_EXTRA_CLASSES %> font-semibold text-brass"><%= t("game_tables.roles.game_master") %></span>

@@ -10,6 +10,8 @@
   <span class="relative flex size-10 items-center justify-center">
     <% if group.side == :player %>
       <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!", icon_class: "size-4" %>
+      <%= render "game_rooms/presence_dot", participation: group.fighters.first.character.participation, place: :combat,
+                                            css_class: "absolute right-0 bottom-0" %>
     <% else %>
       <span class="flex size-8 items-center justify-center rounded-full text-xs font-semibold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
     <% end %>

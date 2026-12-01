@@ -1518,12 +1518,12 @@ en:
       whole_map: "Show the whole map"
       zoom_in: "Zoom in"
       zoom_out: "Zoom out"
+    presence:
+      in_room: "In the room"
     chat:
       events:
         entered_room: "%{person} comes into the room."
-        left_room: "%{person} leaves the room."
         game_master_entered_room: "The GM comes into the room."
-        game_master_left_room: "The GM leaves the room."
         level_granted: "The GM gives level %{level} to %{character}."
         map_event_triggered: "%{character} walks onto “%{event}”. %{rule}"
         experience_given:

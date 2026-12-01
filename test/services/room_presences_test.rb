@@ -1,8 +1,12 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
-# Who comes into the game room and who leaves, written in its chat: coming back within 15 seconds (a refresh, a short
-# cut of the network, a restart of all the servers) says nothing
+# Who is in the game room: the chat says who comes in, a green dot says who is there (its marker sent again to the
+# table when it changes); leaving only turns the dot off, never written in the chat. Coming back within 15 seconds
+# (a refresh, a short cut of the network, a restart of all the servers) changes nothing
 class RoomPresencesTest < ActiveSupport::TestCase
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_table = GameTable.create!(name: "La Crypte")
     @game_master = join("maitre", :game_master)
@@ -19,37 +23,36 @@ class RoomPresencesTest < ActiveSupport::TestCase
     assert_equal [["entered_room", { "person" => "Aria" }], ["game_master_entered_room", {}]], events
   end
 
-  test "leaving is written once the room has said nothing for 15 seconds, by a room still open" do
-    arrive(@player, at: @start)
-    arrive(@game_master, at: @start)
+  test "coming in lights the dot of both places, for the whole table" do
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) { arrive(@player, at: @start) }
 
-    arrive(@game_master, at: @start + 14.seconds)
-    assert_equal 2, events.size
-
-    arrive(@game_master, at: @start + 20.seconds)
-    assert_equal ["left_room", { "person" => "Aria" }], events.last
-    assert_not @player.reload.in_room?
+    markers = broadcasts.select { |stream| stream["action"] == "replace" }
+    assert_equal %W[video-presence-#{@player.id} combat-presence-#{@player.id}], markers.map { |stream| stream["target"] }
+    assert markers.all? { |stream| stream.at_css("template span[data-in-room]") }
   end
 
-  test "a room opened again within 15 seconds says nothing" do
+  test "who has said nothing for 15 seconds has left: the dot goes off, nothing is written in the chat" do
     arrive(@player, at: @start)
-    arrive(@player, at: @start + 12.seconds)
+    arrive(@game_master, at: @start)
+    arrive(@game_master, at: @start + 14.seconds)
+    assert @player.reload.in_room?
 
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) { arrive(@game_master, at: @start + 20.seconds) }
+
+    assert_not @player.reload.in_room?
+    assert_equal 2, events.size
+    assert_equal 2, broadcasts.size
+    assert broadcasts.none? { |stream| stream.at_css("template span[data-in-room]") }
+  end
+
+  test "a room opened again within 15 seconds changes nothing" do
+    arrive(@player, at: @start)
+
+    assert_empty capture_turbo_stream_broadcasts(@game_table) { arrive(@player, at: @start + 12.seconds) }
     assert_equal 1, events.size
   end
 
-  # Nobody in any room for an hour, no beat either: it reads as an outage, the one who left is written 15 seconds later
-  test "with nobody left in the room, the last one to leave is written once someone else is there" do
-    arrive(@player, at: @start)
-
-    arrive(@game_master, at: @start + 1.hour)
-    assert_equal %w[entered_room game_master_entered_room], events.map(&:first)
-
-    keep_room_open(@game_master, from: @start + 1.hour, to: @start + 1.hour + 16.seconds)
-    assert_equal ["left_room", { "person" => "Aria" }], events.last
-  end
-
-  test "after a restart of all the servers, nobody counts as gone before 15 seconds, who comes back says nothing" do
+  test "after a restart of all the servers, nobody counts as gone before 15 seconds, who comes back changes nothing" do
     arrive(@player, at: @start)
     arrive(@game_master, at: @start)
 
@@ -57,6 +60,7 @@ class RoomPresencesTest < ActiveSupport::TestCase
     arrive(@player, at: @start + 50.seconds)
     keep_room_open(@game_master, @player, from: @start + 50.seconds, to: @start + 70.seconds)
 
+    assert @player.reload.in_room?
     assert_equal %w[entered_room game_master_entered_room], events.map(&:first)
   end
 
@@ -65,10 +69,10 @@ class RoomPresencesTest < ActiveSupport::TestCase
     arrive(@game_master, at: @start)
 
     arrive(@game_master, at: @start + 40.seconds)
-    assert_equal 2, events.size
+    assert @player.reload.in_room?
 
     keep_room_open(@game_master, from: @start + 40.seconds, to: @start + 56.seconds)
-    assert_equal ["left_room", { "person" => "Aria" }], events.last
+    assert_not @player.reload.in_room?
   end
 
   private
