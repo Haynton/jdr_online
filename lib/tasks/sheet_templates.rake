@@ -7,4 +7,14 @@ namespace :sheet_templates do
       puts "#{sheet_template.name} (#{sheet_template.locale}): #{sheet_template.catalog_entries.count} catalog entries"
     end
   end
+
+  # After a label of a field changed in a template (sheet_templates:load first): the tables made before keep their
+  # copy of the template; this copies the new label of that one field into them.
+  # bin/rails "sheet_templates:refresh_field_label[inspiration]", or on Heroku:
+  # heroku run bin/rails "sheet_templates:refresh_field_label[inspiration]" -a fumble-quest
+  desc "Copy the label of one field of the sheet from its template into the tables made before"
+  task :refresh_field_label, [:field_key] => :environment do |_task, arguments|
+    changed = SheetTemplates::FieldLabelRefresher.new(arguments.fetch(:field_key)).call
+    puts "#{changed} table(s) changed"
+  end
 end
