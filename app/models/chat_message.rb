@@ -9,7 +9,7 @@ class ChatMessage < ApplicationRecord
   BODY_MAX_LENGTH = 1000
   FEED_SIZE = 50
   EVENT_KEYS = %w[
-    item_given money_given spells_changed dice_rolled dice_rolled_by_game_master initiative_rolled
+    item_given money_given spells_changed dice_rolled dice_rolled_by_game_master initiative_rolled initiative_typed
     death_save_success death_save_failure death_save_critical_failure death_save_revived death_save_stable
     death_save_dead death_save_hit resource_used resource_pool_used spell_slot_spent hit_die_spent
     weapon_masteries_changed level_granted level_reached level_reached_rolled class_choices_changed spell_copied

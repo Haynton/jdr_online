@@ -8,6 +8,7 @@ module GameRoomChatHelper
     "dice_rolled" => "game_rooms.chat.events.dice_rolled",
     "dice_rolled_by_game_master" => "game_rooms.chat.events.dice_rolled_by_game_master",
     "initiative_rolled" => "game_rooms.chat.events.initiative_rolled",
+    "initiative_typed" => "game_rooms.chat.events.initiative_typed",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",
     "death_save_critical_failure" => "game_rooms.chat.events.death_save_critical_failure",
