@@ -182,13 +182,14 @@ export default class MapLayout {
     return true
   }
 
-  // A player character has one token: put elsewhere, it moves there, keeping whether it starts hidden (shown at first)
-  placePlayerToken(characterId, column, row) {
+  // A character one of a kind has one token: put elsewhere, it moves there, keeping whether it starts hidden (when
+  // nothing says it, a player character is shown at first, a creature hidden: BoardToken.hidden_at_first?)
+  placeSingleToken(characterId, column, row, shownAtFirst) {
     if (!this.mayHoldToken(column, row)) return false
 
     const placed = this.tokens.find((token) => token.character_id === characterId)
     this.tokens = this.tokens.filter((token) => token !== placed)
-    this.tokens.push({ character_id: characterId, column, row, hidden: placed?.hidden ?? false })
+    this.tokens.push({ character_id: characterId, column, row, hidden: placed?.hidden ?? !shownAtFirst })
     return true
   }
 

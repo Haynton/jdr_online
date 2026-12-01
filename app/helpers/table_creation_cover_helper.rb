@@ -11,23 +11,6 @@ module TableCreationCoverHelper
     peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus-ring
   ].join(" ").freeze
 
-  # The art deco touch of a choice made (our art direction, the corners of the cards of a class): a square gold corner
-  # just away from each corner of the picture or the card (decision of 29 November: rounded like it, it looked
-  # pressed against it), and a small diamond on the middle of its bottom edge. Siblings of the radio button, shown once
-  # it is checked (game_tables/_deco_choice_marks): the covers of the first step and the sheet templates
-  DECO_CORNER_CLASSES = [
-    "-top-1 -left-1 border-t border-l",
-    "-top-1 -right-1 border-t border-r",
-    "-bottom-1 -left-1 border-b border-l",
-    "-bottom-1 -right-1 border-b border-r"
-  ].freeze
-
-  def deco_corners
-    DECO_CORNER_CLASSES.map do |position_classes|
-      "pointer-events-none absolute hidden size-2.5 border-brass peer-checked:block #{position_classes}"
-    end
-  end
-
   # The name and the description typed straight on the cover (decision of 29 November): no frame, no underline, a
   # light background on hover and while typing shows the room of the field; red once refused
   TYPED_ON_COVER_CLASSES = %w[
@@ -48,12 +31,6 @@ module TableCreationCoverHelper
 
   def creation_title_classes
     CREATION_TITLE_CLASSES
-  end
-
-  # The picture behind the name: the default cover while the one sent is refused (it is not a picture of the app)
-  def creation_cover_path(game_table)
-    known = GameTable::COVER_IMAGES.include?(game_table.cover_image)
-    GameTable.cover_image_path(known ? game_table.cover_image : GameTable::DEFAULT_COVER_IMAGE)
   end
 
   # A cover sent with its radio button: cover_preview_controller.js shows it behind the name at once

@@ -19,7 +19,10 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     assert_select "ol[aria-label=?] > li:not([aria-hidden])", "Étapes de la création", count: 3
     assert_select "ol > li[aria-current=step]", text: /Informations/
     assert_select "ol > li", text: /Bientôt/, count: 0
-    assert_select "input[type=radio][name='game_table[cover_image]']", count: GameTable::COVER_IMAGES.size
+    # The covers of the app, then « Votre image », hidden until a picture is framed
+    assert_select "input[type=radio][name='game_table[cover_image]']", count: GameTable::COVER_IMAGES.size + 1
+    assert_select "[data-custom-cover-target=choice][hidden] input[value=custom]"
+    assert_select "input[type=file][name='game_table[custom_cover]']"
     assert_select "input[type=radio][name='game_table[sheet_template_id]']", count: 2
     assert_select "input[type=radio][name='game_table[sheet_template_id]'][checked]", count: 0
     assert_select "label", text: "Heroic fantasy", count: 0

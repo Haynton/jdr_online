@@ -50,7 +50,7 @@ module GameTables
     # The template is chosen on a draft only (decision: the characters are made with it); copied again only when it
     # changes, not at each change of the name or the cover. Changed, the section is drawn again (@template_changed)
     def assign_details
-      @game_table.assign_attributes(params.fetch(:game_table, {}).permit(:name, :description, :cover_image))
+      @game_table.assign_attributes(params.fetch(:game_table, {}).permit(*GameTableDetails::DETAILS_ATTRIBUTES))
       template = chosen_sheet_template
       return unless @game_table.draft? && template && template.id != @game_table.sheet_template_id
 
@@ -68,7 +68,9 @@ module GameTables
 
       @sections = TableSettingsSections.new(@game_table)
       @player_invitation = PlayerInvitation.new(game_table: @game_table)
-      turbo_stream.update("table_settings", partial: "game_tables/table_settings/frame_content")
+      # Morphed, not replaced: the section that scrolls stays the same element, and the window stays where the game
+      # master was, at the row of the templates (Anthony's report of 30 November: it went back to its top)
+      turbo_stream.update("table_settings", partial: "game_tables/table_settings/frame_content", method: :morph)
     end
   end
 end

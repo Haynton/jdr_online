@@ -1,9 +1,9 @@
 <%# The tab « Mise en scène » of a map of a table (decision of 29 November, like the panels of Figma): a search by name
     without accents (catalog_search_controller.js; rendered hidden, shown by it: without JavaScript every line stays),
-    then sections that fold (map_templates/_panel_section): the complete characters of its players (one token each:
-    put elsewhere, it moves), its non-player characters (and companions), its enemies (those of the table, then the
-    whole bestiary the table offers, Anthony's decision: any creature, copied into the table when its first token is
-    put), and the events to come (traps of the template, set off by a token: a branch of their own). A line: its token
+    then sections that fold (map_templates/_panel_section), like the panel of the game room: the complete characters
+    of its players and its characters one of a kind (one token each: put elsewhere, it moves), its NPCs and enemies put
+    as copies, the whole bestiary the table offers (Anthony's decision: any creature, copied into the table when its
+    first token is put), and the events to come (traps of the template, set off by a token: a branch of their own). A line: its token
     drawn by the editor, its name, its role or its facts. Chosen, a click on the board puts its token (a band: as many
     as wanted, the copy of a creature shared by its band), a click on a token takes it away. A creature copied joins
     the enemies of the table (map_editor_controller.js, from the template). prefix keeps the ids apart. controller:
@@ -12,7 +12,7 @@
 <% scope = "map_templates.token_tools" %>
 <% game_table = map_template.game_table %>
 <% groups = map_token_groups(game_table) %>
-<% player_characters, npcs, enemies, creatures = groups.players, groups.npcs, groups.enemies, groups.creatures %>
+<% player_characters, one_of_a_kind, copies, creatures = groups.players, groups.one_of_a_kind, groups.copies, groups.creatures %>
 <% events = groups.events %>
 <div data-controller="catalog-search">
   <div hidden class="sticky top-0 z-10 bg-surface px-3 pt-3 pb-2" data-catalog-search-target="tools">
@@ -34,29 +34,33 @@
       <% end %>
     <% end %>
 
-    <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.npcs_title"), group: "map-scene" } do %>
-      <% if npcs.empty? %>
-        <p class="text-xs text-muted"><%= t("#{scope}.empty") %></p>
+    <% if one_of_a_kind.any? %>
+      <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.one_of_a_kind_title"), group: "map-scene",
+                                                                 open: player_characters.none? } do %>
+        <p class="mb-2 text-xs text-muted"><%= t("#{scope}.one_of_a_kind_hint") %></p>
+        <ul class="flex flex-col gap-1.5">
+          <% one_of_a_kind.each do |character| %>
+            <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
+                                                    detail: t("game_tables.npcs.kinds.#{character.kind}") %>
+          <% end %>
+        </ul>
       <% end %>
-      <ul class="flex flex-col gap-1.5 empty:hidden">
-        <% npcs.each do |character| %>
+    <% end %>
+
+    <%# A creature copied from the bestiary joins this list (map_editor_controller.js, room_map_editor_controller.js) %>
+    <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.copies_title"), group: "map-scene",
+                                                               open: player_characters.none? && one_of_a_kind.none? } do %>
+      <p <%= "hidden" if copies.any? %> class="mb-2 text-xs text-muted" data-<%= controller %>-target="tableTokensEmpty"><%= t("#{scope}.empty") %></p>
+      <ul class="flex flex-col gap-1.5 empty:hidden" data-<%= controller %>-target="tableTokens">
+        <% copies.each do |character| %>
           <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
                                                   detail: t("game_tables.npcs.kinds.#{character.kind}") %>
         <% end %>
       </ul>
     <% end %>
 
-    <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.enemies_title"), group: "map-scene",
-                                                               open: player_characters.none? } do %>
-      <p <%= "hidden" if enemies.any? %> class="mb-2 text-xs text-muted" data-<%= controller %>-target="tableTokensEmpty"><%= t("#{scope}.empty") %></p>
-      <ul class="mb-3 flex flex-col gap-1.5 empty:hidden" data-<%= controller %>-target="tableTokens">
-        <% enemies.each do |character| %>
-          <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
-                                                  detail: t("game_tables.npcs.kinds.#{character.kind}") %>
-        <% end %>
-      </ul>
-      <% if creatures.any? %>
-        <p class="mb-1 text-[11px] font-semibold text-ink"><%= t("#{scope}.bestiary_title") %></p>
+    <% if creatures.any? %>
+      <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.bestiary_title"), group: "map-scene" } do %>
         <p class="mb-2 text-xs text-muted"><%= t("#{scope}.bestiary_hint") %></p>
         <ul class="flex flex-col gap-1.5">
           <% creatures.each do |creature| %>

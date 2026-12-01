@@ -12,7 +12,8 @@
          aria-labelledby="<%= title_id %>">
   <%# No fade on the picture (decision of 29 November): fading in from nothing, the dark page showed for a moment
       between two covers, like a flash. The picture of the card chosen is in the browser already; only the text fades %>
-  <%= image_tag cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade" %>
+  <%= image_tag cover_image_path, alt: "", class: "absolute inset-0 -z-20 size-full object-cover cover-fade",
+                                  data: cover_fallback_data %>
   <div class="absolute inset-0 -z-10 bg-linear-to-t from-page-deep via-page-deep/80 to-transparent md:bg-linear-to-r md:via-page-deep/70"></div>
 
   <div class="flex flex-wrap items-center justify-between gap-3">

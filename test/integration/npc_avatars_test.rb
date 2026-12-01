@@ -31,13 +31,13 @@ class NpcAvatarsTest < ActionDispatch::IntegrationTest
     assert_select "form#npc-avatar-form[action=?]", game_table_npc_avatar_path(@game_table, @goblin)
   end
 
-  test "a new NPC says to save it first" do
+  test "a new NPC takes its picture in its own form, sent with the rest when it is saved" do
     sign_in @game_master
 
     get new_game_table_npc_path(@game_table), headers: IN_THE_WINDOW
 
     assert_select "#npc-avatar", count: 0
-    assert_select "p", text: "Enregistrez le PNJ pour lui donner une image."
+    assert_select "#npc-form [data-avatar-cropper-keep-value=true] input[type=file][name='npc[avatar]']"
   end
 
   test "the game master gives a picture to an enemy, and its tokens show it to the players at once" do

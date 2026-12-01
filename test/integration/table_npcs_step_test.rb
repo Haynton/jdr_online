@@ -90,29 +90,99 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
                  npc.sheet["attacks"]
   end
 
-  test "the window of an NPC has the box One of a kind, unticked at first, saved when ticked" do
-    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
-    get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
+  test "a new NPC offers copies or one character on the board, copies at first, saved as chosen" do
+    get new_game_table_npc_path(@game_table), headers: NPC_HEADERS
 
-    assert_select "input[type=checkbox][name='npc[one_of_a_kind]']:not([checked])"
-    patch game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS,
-                                                    params: { npc: { name: goblin.name, one_of_a_kind: "1" } }
-    assert_predicate goblin.reload, :one_of_a_kind?
+    assert_select "input[type=radio][name='npc[one_of_a_kind]'][value=false][checked]"
+    assert_select "input[type=radio][name='npc[one_of_a_kind]'][value=true]:not([checked])"
+    post game_table_npcs_path(@game_table), headers: NPC_HEADERS,
+                                            params: { npc: { name: "Grishnak", kind: "monster", one_of_a_kind: "true" } }
+    assert_predicate @game_table.npcs.find_by!(name: "Grishnak"), :one_of_a_kind?
   end
 
-  test "ticking One of a kind asks first when the NPC has tokens too many, then keeps the first one of each map" do
+  test "once created, the choice is no longer offered nor changed: no token is ever taken away" do
     goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
     floors = (0..4).to_a.product((0..4).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
     tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
-    first = tavern.board_tokens.create!(character: goblin, column: 1, row: 1)
-    tavern.board_tokens.create!(character: goblin, column: 2, row: 1)
+    2.times { |column| tavern.board_tokens.create!(character: goblin, column:, row: 1) }
     get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
 
-    assert_select "[data-controller=confirm-when-checked][data-confirm-when-checked-question-value*='1 jeton en trop']"
+    assert_select "input[name='npc[one_of_a_kind]']", count: 0
     patch game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS,
-                                                    params: { npc: { name: goblin.name, one_of_a_kind: "1" } }
-    assert_equal [first], tavern.board_tokens.reload.to_a
+                                                    params: { npc: { name: goblin.name, one_of_a_kind: "true" } }
+    assert_not_predicate goblin.reload, :one_of_a_kind?
+    assert_equal 2, tavern.board_tokens.count
+  end
+
+  test "an NPC put as copies opens a new window to make a character one of a kind from it, created once saved" do
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+    goblin.avatar.attach(io: file_fixture("map.png").open, filename: "map.png", content_type: "image/png")
+    get new_game_table_npc_path(@game_table, copy_of: goblin.id), headers: NPC_HEADERS
+
+    assert_select "input[name='npc[name]'][value=?]", goblin.name
+    assert_select "#npc-dialog-title", text: "Nouveau personnage unique"
+    assert_select "input[type=radio][name='npc[one_of_a_kind]']", count: 0
+    assert_select "input[type=hidden][name='npc[one_of_a_kind]'][value=true]"
+    assert_select "input[type=hidden][name=copy_of][value=?]", goblin.id.to_s
+    assert_no_difference -> { @game_table.characters.count } do
+      get new_game_table_npc_path(@game_table, copy_of: goblin.id), headers: NPC_HEADERS
+    end
+
+    post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: {
+      copy_of: goblin.id, npc: { name: "Grishnak", kind: "monster", one_of_a_kind: "true" }
+    }
+    chief = @game_table.npcs.find_by!(name: "Grishnak")
+    assert_predicate chief, :one_of_a_kind?
+    assert_equal goblin.avatar.blob, chief.avatar.blob
+    assert_not_predicate goblin.reload, :one_of_a_kind?
+  end
+
+  test "the window of an NPC is a compact sheet: an empty long text waits behind its button, a filled one is shown" do
+    compact_fields = [
+      { "key" => "strength", "label" => "Force", "type" => "ability", "modifier" => "half_above_ten", "min" => 1,
+        "max" => 30, "section" => "Caractéristiques" },
+      { "key" => "actions", "label" => "Actions", "type" => "text", "section" => "Capacités" },
+      { "key" => "reactions", "label" => "Réactions", "type" => "text", "section" => "Capacités" }
+    ]
+    @game_table.sheet_template.update!(npc_fields: { "fields" => NPC_FIELDS + compact_fields })
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin", sheet: { "actions" => "Cimeterre" })
+    get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
+
+    reactions = css_select("[data-folded-fields-target=field][data-key=reactions]").first
+    assert_includes reactions["class"], "scripted:hidden"
+    assert_select reactions, "textarea[name='npc[sheet][reactions]']"
+    assert_select "button[data-folded-fields-target=opener][data-folded-fields-key-param=reactions]", text: /Réactions/
+    assert_select "[data-folded-fields-target=field][data-key=actions]", count: 0
+    assert_select "textarea[name='npc[sheet][actions]']", text: "Cimeterre"
+    assert_select "button[data-action='number-stepper#increase'][aria-label=?]", "Augmenter Force"
+  end
+
+  test "the list of « Préparer ma campagne » shows the characters one of a kind first, the crown on the copies only" do
+    @game_table.characters.create!(kind: :npc, name: "Hobb", one_of_a_kind: true)
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+    get game_table_preparation_path(@game_table, tab: "npcs")
+
+    assert_equal ["Personnages uniques", "Exemplaires"], css_select("#cast-list h2").map { |title| title.text.strip }
+    assert_select "#cast-list a[href=?]", new_game_table_npc_path(@game_table, copy_of: goblin.id), count: 1
+    assert_select "#cast-list a[href*='copy_of=']", count: 1
+  end
+
+  test "a new NPC takes its picture with it when it is saved; a file that is no picture refuses it" do
+    get new_game_table_npc_path(@game_table), headers: NPC_HEADERS
+    assert_select "#npc-form[enctype='multipart/form-data'] input[type=file][name='npc[avatar]']"
+
+    post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: {
+      npc: { name: "Grishnak", kind: "monster", avatar: fixture_file_upload("map.png", "image/png") }
+    }
+    assert_predicate @game_table.npcs.find_by!(name: "Grishnak").avatar, :attached?
+
+    assert_no_difference -> { @game_table.characters.count } do
+      post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: {
+        npc: { name: "Faux", kind: "monster", avatar: fixture_file_upload("notes.txt", "text/plain") }
+      }
+    end
+    assert_response :unprocessable_content
   end
 
   test "a refused NPC keeps its window with its errors" do

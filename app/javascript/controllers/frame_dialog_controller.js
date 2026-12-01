@@ -56,7 +56,28 @@ export default class extends Controller {
     if (event.target === this.element && this.element.open) event.preventDefault()
   }
 
+  rememberOpen() {
+    this.openBeforeRender = this.element.open
+  }
+
+  // A morphing may move the window among the elements of the page. Chrome moves it as it is (moveBefore); a browser
+  // without moveBefore (Safari) takes it out and puts it back, and a <dialog> taken out of the page loses its place
+  // above it: still open, it lay in the flow at the bottom of the page, out of sight, as if closed (Anthony's report of
+  // 30 November, choosing a cover in the settings of a table). Open before the render, it is shown as a window again,
+  // its content kept
+  keepAsWindow() {
+    const wasOpen = this.openBeforeRender
+    this.openBeforeRender = false
+    if (!wasOpen || !this.element.isConnected || this.element.matches(":modal")) return
+
+    if (this.element.open) this.element.close()
+    this.open()
+  }
+
+  // A close event that arrives once the window is open again (keepAsWindow) changes nothing
   empty() {
+    if (this.element.open) return
+
     this.frameTarget.removeAttribute("src")
     this.frameTarget.replaceChildren()
     if (!this.refreshAfterSaveValue || !this.savedSomething) return

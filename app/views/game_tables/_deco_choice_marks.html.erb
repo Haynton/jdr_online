@@ -1,7 +1,5 @@
-<%# The marks of a choice made, in the art deco of our art direction: a gold square at each corner and a small diamond
-    on the middle of the bottom edge (TableCreationCoverHelper). Rendered right after the radio button and its label,
-    inside a relative parent: shown once the radio button is checked (peer-checked) %>
-<% deco_corners.each do |corner_classes| %>
-  <span class="<%= corner_classes %>" aria-hidden="true"></span>
-<% end %>
+<%# The mark of a choice made, in the art deco of our art direction: a small gold diamond on the middle of the bottom
+    edge. Rendered right after the radio button and its label, inside a relative parent: shown once the radio button is
+    checked (peer-checked). The gold squares at each corner were taken away (decision of 30 November, Anthony's
+    request): the covers, the sheet templates and « Sur le plateau » of an NPC keep the diamond alone %>
 <span class="pointer-events-none absolute -bottom-[5px] left-1/2 hidden size-2.5 -translate-x-1/2 rotate-45 bg-brass peer-checked:block" aria-hidden="true"></span>

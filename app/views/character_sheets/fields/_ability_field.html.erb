@@ -1,0 +1,30 @@
+<%# An ability in a plain form (the window of an NPC; FieldTypes::Ability#form_partial_for), a small tile six on a line
+    (decision of 30 November, the look of the abilities of the summary): its name, its modifier worked out by the
+    server, then its score in a field like a number, its "−" and "+" inside it (number_stepper_controller.js, shown by
+    it: without JavaScript, the score is typed) %>
+<% error = sheet_field_error(character, field) %>
+<div class="flex min-w-0 flex-col items-center gap-1 rounded-xl border border-line bg-surface px-1.5 pt-2 pb-1.5">
+  <%= label_tag sheet_field_id(field), field["label"],
+                class: "w-full truncate text-center text-[11px] font-semibold tracking-wider text-muted uppercase",
+                title: field["label"] %>
+  <p class="text-xl leading-7 font-bold text-ink tabular-nums">
+    <span class="sr-only"><%= t("game_tables.characters.new.modifier") %></span>
+    <output><%= format_bonus(modifier) %></output>
+  </p>
+  <%= tag.div class: CharacterSheets::NumberFieldHelper::FIELD_CLASSES, data: number_field_stepper_data(field) do %>
+    <button type="button" hidden class="<%= CharacterSheets::NumberFieldHelper::BUTTON_CLASSES %>"
+            aria-label="<%= t("game_tables.characters.new.decrease", label: field["label"]) %>"
+            data-number-stepper-target="button" data-action="number-stepper#decrease">
+      <%= render "shared/icons/minus", css_class: "size-3.5" %>
+    </button>
+    <%= number_field_input(character, field) %>
+    <button type="button" hidden class="<%= CharacterSheets::NumberFieldHelper::BUTTON_CLASSES %>"
+            aria-label="<%= t("game_tables.characters.new.increase", label: field["label"]) %>"
+            data-number-stepper-target="button" data-action="number-stepper#increase">
+      <%= render "shared/icons/plus", css_class: "size-3.5" %>
+    </button>
+  <% end %>
+  <% if error %>
+    <p id="<%= sheet_field_id(field) %>_error" class="<%= SimpleFormFieldClasses::ERROR %> text-center"><%= error %></p>
+  <% end %>
+</div>

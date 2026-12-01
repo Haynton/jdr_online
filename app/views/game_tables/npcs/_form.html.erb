@@ -1,7 +1,7 @@
 <%# The values of an NPC or an enemy: its name, what it is (an NPC or an enemy), the notes of the game master, then
-    every value of the NPC sheet of the template, by the sections it gives them under gold titles, drawn by the fields
-    of a character sheet (under the scope npc[sheet]: the same look and checks as on a sheet; its attacks one line
-    each). In the window, the values scroll and the buttons stay at its foot: "Cancel" closes it; an NPC saved already
+    every value of the NPC sheet of the template, by the sections it gives them under gold titles, drawn as in a plain
+    form (catalog_field_partial, decision of 30 November: a compact sheet, the numbers as fields, the abilities six on
+    a line; under the scope npc[sheet], the same checks as on a sheet; its attacks one line each). In the window, the values scroll and the buttons stay at its foot: "Cancel" closes it; an NPC saved already
     has "Delete", asked first. Full keys: the partial is rendered from two templates %>
 <% creating = npc.new_record? %>
 <% fields = game_table_npc_fields(@game_table) %>
@@ -9,53 +9,77 @@
 <% computed = npc.computed_sheet_values %>
 <%= simple_form_for npc, as: :npc, url: (creating ? game_table_npcs_path(@game_table) : game_table_npc_path(@game_table, npc)),
                          method: (creating ? :post : :patch),
-                         html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col" } do |form| %>
+                         html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col", multipart: true } do |form| %>
   <div class="<%= in_dialog ? "@container min-h-0 flex-1 overflow-y-auto px-6 py-6" : "" %>">
     <%= form_error_notification(form) %>
-    <div class="mb-6 grid gap-x-6 gap-y-4 @xl:grid-cols-2">
-      <section>
-        <h3 class="mb-3 text-xs font-semibold tracking-wider text-brass uppercase"><%= t("game_tables.npcs.form.picture") %></h3>
-        <% if creating %>
-          <p class="text-sm text-muted"><%= t("game_tables.npcs.form.picture_after_save") %></p>
-        <% else %>
+    <%= hidden_field_tag :copy_of, @copied_npc.id if @copied_npc %>
+    <%# Who it is, as at the top of a summary: the picture of its tokens beside its name and its role, then, at its
+        creation only, how it stands on the board (game_tables/npcs/_on_the_board) %>
+    <div class="flex flex-col gap-x-5 gap-y-4 @md:flex-row @md:items-start">
+      <% if creating %>
+        <%= render "game_tables/npcs/new_picture", npc: npc %>
+      <% else %>
+        <div class="flex shrink-0 flex-col gap-2">
           <%= render "shared/avatar_picker", picker: npc_avatar_picker(npc), forms_rendered_apart: true %>
-        <% end %>
-      </section>
-      <div class="@xl:pt-7" <%= tag.attributes(data: one_of_a_kind_confirm_data(npc)) %>>
-        <%= form.input :one_of_a_kind, as: :boolean, required: false, label: t("game_tables.npcs.form.one_of_a_kind"),
-                                       hint: t("game_tables.npcs.form.one_of_a_kind_hint") %>
+        </div>
+      <% end %>
+      <div class="min-w-0 flex-1">
+        <div>
+          <%= form.input :name, required: true, label: t("game_tables.npcs.form.name"), input_html: { maxlength: Character::NAME_MAX_LENGTH, autofocus: creating } %>
+          <%= form.input :kind, collection: npc_kind_choices, include_blank: false, required: false,
+                                label: t("game_tables.npcs.form.kind") %>
+        </div>
       </div>
     </div>
-    <div class="grid gap-x-6 @xl:grid-cols-2">
-      <%= form.input :name, required: true, label: t("game_tables.npcs.form.name"), input_html: { maxlength: Character::NAME_MAX_LENGTH, autofocus: creating } %>
-      <%= form.input :kind, collection: npc_kind_choices, include_blank: false, required: false,
-                            label: t("game_tables.npcs.form.kind") %>
-    </div>
+    <%# Made from the crown of a line put as copies, it is one character: nothing to choose %>
+    <% if @copied_npc %>
+      <%= form.hidden_field :one_of_a_kind, value: true %>
+    <% elsif creating %>
+      <%= render "game_tables/npcs/on_the_board", form: form %>
+    <% end %>
+    <%# A long text still empty waits behind its button at the foot of its section (« + Réactions »: decision of 30
+        November, five empty boxes made the window long), opened by folded_fields_controller.js; without JavaScript,
+        every box is shown %>
     <% catalog_entry_sections(fields).each do |section, section_fields| %>
-      <section class="mt-6 border-t border-line pt-5">
+      <% folded_fields = npc_folded_fields(npc, section_fields) %>
+      <section class="mt-5 border-t border-line pt-4" data-controller="folded-fields">
         <% if section %>
-          <h3 class="mb-3 text-xs font-semibold tracking-wider text-brass uppercase"><%= section %></h3>
+          <h3 class="mb-2 text-xs font-semibold tracking-wider text-brass uppercase"><%= section %></h3>
         <% end %>
         <div class="@container" data-controller="info-notes">
-          <div class="grid grid-cols-1 items-start gap-x-6 gap-y-4 @xl:grid-cols-6 @xl:[&_fieldset>div]:grid-cols-[repeat(4,max-content)]">
-            <% with_sheet_field_scope("npc[sheet]") do %>
+          <%# Only a gap between the values of a line: each field block keeps 16 px under it (mb-4) %>
+          <div class="flex flex-wrap items-start gap-x-4 @xl:[&_fieldset>div]:grid-cols-[repeat(4,max-content)]">
+            <% with_sheet_field_scope("npc[sheet]") do %><% with_help_bubbles do %>
               <% catalog_entry_cells(section_fields).each do |cell_classes, cell_fields| %>
-                <div class="min-w-0 <%= cell_classes %>">
+                <%= tag.div(**npc_cell_attributes(folded_fields, cell_classes, cell_fields)) do %>
                   <% cell_fields.each do |field| %>
-                    <%= render sheet_field_partial(field), character: npc, field: field,
+                    <%= render catalog_field_partial(field), character: npc, field: field,
                                                            computed: computed, all_fields: fields,
                                                            modifier: computed[:modifiers][field["key"]],
                                                            value: computed[:values][field["key"]] %>
                   <% end %>
-                </div>
+                <% end %>
                 <%= render "game_tables/field_notes", fields: cell_fields %>
               <% end %>
-            <% end %>
+            <% end %><% end %>
           </div>
         </div>
+        <% if folded_fields.any? %>
+          <div class="<%= npc_folded_openers_classes(folded_fields, section_fields) %>">
+            <% folded_fields.each do |field| %>
+              <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-1.5"
+                      aria-label="<%= t("game_tables.npcs.form.fill_field", label: field["label"]) %>"
+                      data-folded-fields-target="opener" data-action="folded-fields#open"
+                      data-folded-fields-key-param="<%= field["key"] %>">
+                <%= render "shared/icons/plus" %>
+                <%= field["label"] %>
+              </button>
+            <% end %>
+          </div>
+        <% end %>
       </section>
     <% end %>
-    <section class="mt-6 border-t border-line pt-5">
+    <section class="mt-5 border-t border-line pt-4">
       <%= form.input :gm_notes, as: :text, required: false, label: t("game_tables.npcs.form.gm_notes"),
                                 hint: t("game_tables.npcs.form.gm_notes_hint"), input_html: { class: "min-h-24", rows: 3 } %>
     </section>

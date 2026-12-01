@@ -2,12 +2,13 @@
     is cut round on the tokens of the game (decision). Without a picture, the whole frame, dashed, is the button that
     picks one; with one, the picture fills it and a dark band at its foot holds "Change" and "Remove". The file field
     hides in its label (its focus ring shown on the frame or on the label). "Send" without JavaScript, the status read
-    by screen readers and the error under the frame %>
+    by screen readers and the error under the frame. The picker may name the button of the empty frame itself
+    (add_label: « Ajouter une image » for the token of an NPC) %>
 <% id = picker[:id] %>
 <% file_field = file_field_tag(picker[:param], id: "#{id}-input", form: "#{id}-form", class: "sr-only",
                                                accept: HasAvatar::AVATAR_CONTENT_TYPES.join(","),
                                                data: { avatar_cropper_target: "input", action: "change->avatar-cropper#open" }) %>
-<div class="relative aspect-square w-[clamp(12.5rem,32vh,17.5rem)] overflow-hidden rounded-xl">
+<div class="relative aspect-square <%= picker.fetch(:frame_classes, AvatarsHelper::PORTRAIT_FRAME_CLASSES) %> overflow-hidden rounded-xl">
   <% if picker[:attached] %>
     <%= picker[:preview] %>
     <div class="absolute inset-x-0 bottom-0 flex h-12 items-center justify-between bg-black/60 px-3 text-sm font-semibold text-[#fbf5e8]">
@@ -22,8 +23,10 @@
   <% else %>
     <label class="flex size-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-field-line bg-surface px-4 text-center text-muted transition-colors hover:border-brass hover:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring">
       <%= render "shared/icons/image_up", css_class: "size-7" %>
-      <span class="font-semibold text-ink"><%= t("shared.avatar_picker.add") %></span>
-      <span class="text-xs"><%= t("shared.avatar_picker.square_hint", count: HasAvatar::AVATAR_MAX_SIZE / 1.megabyte) %></span>
+      <span class="font-semibold text-ink"><%= picker.fetch(:add_label) { t("shared.avatar_picker.add") } %></span>
+      <% unless picker[:frame_classes] %>
+        <span class="text-xs"><%= t("shared.avatar_picker.square_hint", count: HasAvatar::AVATAR_MAX_SIZE / 1.megabyte) %></span>
+      <% end %>
       <%= file_field %>
     </label>
   <% end %>

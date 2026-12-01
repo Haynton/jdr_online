@@ -14,6 +14,16 @@ module FieldTypes
       true
     end
 
+    # In a plain form (the window of an NPC): its maximum in a field like a number, beside the lists (decision of 30
+    # November: the box of a sheet left the window of an NPC with gaps)
+    def form_partial_for(_field)
+      Number::FORM_PARTIAL
+    end
+
+    def form_flow_group(_field)
+      :lists
+    end
+
     def summary_group(_field)
       :boxes
     end

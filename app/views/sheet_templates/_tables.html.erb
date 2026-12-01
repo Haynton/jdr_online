@@ -9,7 +9,8 @@
       <% tables.each do |game_table| %>
         <li>
           <%= link_to game_tables_path(table: game_table.id), class: "-mx-2 flex min-h-14 items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-raised" do %>
-            <%= image_tag game_table.cover_image_path, alt: "", class: "size-10 shrink-0 rounded-md object-cover" %>
+            <%= image_tag table_cover(game_table), alt: "", class: "size-10 shrink-0 rounded-md object-cover",
+                                                  data: cover_fallback_data %>
             <span class="min-w-0 truncate text-sm font-medium text-ink"><%= game_table.name %></span>
             <span class="ml-auto shrink-0 text-xs text-muted"><%= table_status_label(game_table) %></span>
           <% end %>
