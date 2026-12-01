@@ -89,6 +89,16 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     assert_equal "The GM gave 3 × “Dague” to Aria.", line.at_css("[data-chat-language=en]").text
   end
 
+  test "a roll of dice reads as who rolled, the notation and the total in bold" do
+    line = ChatMessage.record_event(@game_table, :dice_rolled, roller: "<b>Aria</b>",
+                                                               notation: "1d20+5 (Avantage)", dice: [7, 15], total: 20)
+    sign_in @player
+    get game_table_path(@game_table)
+
+    assert_select "##{ActionView::RecordIdentifier.dom_id(line)}", text: "<b>Aria</b> lance 1d20+5 (Avantage) : 20"
+    assert_select "##{ActionView::RecordIdentifier.dom_id(line)} strong", text: "20"
+  end
+
   private
 
   def create_user(username)

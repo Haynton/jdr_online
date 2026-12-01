@@ -5,9 +5,9 @@ module GameRoomChatHelper
     "item_given" => "game_rooms.chat.events.item_given", "money_given" => "game_rooms.chat.events.money_given",
     "spells_changed" => "game_rooms.chat.events.spells_changed",
     "spell_copied" => "game_rooms.chat.events.spell_copied",
-    "dice_rolled" => "game_rooms.chat.events.dice_rolled",
-    "dice_rolled_by_game_master" => "game_rooms.chat.events.dice_rolled_by_game_master",
-    "initiative_rolled" => "game_rooms.chat.events.initiative_rolled",
+    "dice_rolled" => "game_rooms.chat.events.dice_rolled_html",
+    "dice_rolled_by_game_master" => "game_rooms.chat.events.dice_rolled_by_game_master_html",
+    "initiative_rolled" => "game_rooms.chat.events.initiative_rolled_html",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",
     "death_save_critical_failure" => "game_rooms.chat.events.death_save_critical_failure",
@@ -37,9 +37,11 @@ module GameRoomChatHelper
     group-data-own:ring-inset
   ].join(" ").freeze
 
-  # An event stands out from the messages (decision): the whole width, on the page color, framed, in ink
+  # An event stands out from the messages (decision): the whole width, on the page color, framed, in ink. The total of
+  # a roll of dice is its only number in bold, a size up (decision of 1 December: its dice and arrow were unreadable)
   EVENT_CLASSES = %w[
     flex items-start gap-2 rounded-lg border border-line bg-page px-3 py-2 text-xs leading-5 text-ink
+    [&_strong]:text-sm [&_strong]:font-bold
   ].join(" ").freeze
 
   # The number of unread lines on the folded chat, drawn like the count of the bell (side_nav_count): a gold round
