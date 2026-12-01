@@ -19,12 +19,13 @@ export default class extends Controller {
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
     preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String,
-    creaturesAlwaysShown: Boolean
+    state: String, withRolls: Boolean
   }
 
   connect() {
     this.round = 1
     this.reopenRememberedSheet()
+    if (this.stateValue === "preparing") this.showPreparation()
   }
 
   // The quick sheet open stays open when the room is refreshed by the server (a player who levels up: Anthony's report
@@ -77,31 +78,29 @@ export default class extends Controller {
     if (event.target === this.startDialogTarget) this.closeStartDialog()
   }
 
-  // With a roll: the preparation while the table rolls, the players faded until « Prêt »
-  startWithRolls() {
-    this.closeStartDialog()
-    this.withRolls = true
+  // The preparation saved by the server: with a roll, the players faded until « Prêt »; without, the order is the one
+  // of the strip, which the game master may change
+  showPreparation() {
+    this.withRolls = this.withRollsValue
     this.openPreparation()
-    const players = this.orderTarget.querySelectorAll("[data-side=player] [data-combat-strip-target=portrait]")
-    players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
-    this.showWaiting()
-  }
+    if (this.withRolls) return this.waitForThePlayers()
 
-  // Without a roll: the preparation alone, the order the one of the strip, which the game master may change
-  startWithoutRolls() {
-    this.closeStartDialog()
-    this.withRolls = false
-    this.openPreparation()
     this.setReorderable(true)
     this.roundTarget.textContent = this.preparingValue
     this.roundTarget.hidden = false
+  }
+
+  waitForThePlayers() {
+    const players = this.orderTarget.querySelectorAll("[data-side=player] [data-combat-strip-target=portrait]")
+    players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
+    this.showWaiting()
   }
 
   // The game master sets the board; the creatures join the strip, hidden from the players (data-preparing) until
   // « Prêt »
   openPreparation() {
     this.element.setAttribute("data-preparing", "")
-    this.showCreatures(true)
+    this.showCreatures()
     this.startButtonTarget.hidden = true
     this.preparationButtonsTarget.hidden = false
   }
@@ -124,11 +123,6 @@ export default class extends Controller {
     this.beginFight()
   }
 
-  // « Annuler »: back out of the turns, nothing begun
-  cancelPreparation() {
-    this.leaveFight()
-  }
-
   // The turns begin: the order of initiative (or the one of the strip, without a roll), round 1, the first in it
   // ringed in gold; the game master may now change the order
   beginFight() {
@@ -144,31 +138,9 @@ export default class extends Controller {
     this.fightButtonsTarget.hidden = false
   }
 
-  // « Fin du tour par tour », asked first in the confirmation window: the strip stays
-  async endFight(event) {
-    const button = event.currentTarget
-    if (await confirmWithDialog(button.dataset.confirmQuestion, button)) this.leaveFight()
-  }
-
-  // Out of the turns: everyone back in their resting order, without turns
-  leaveFight() {
-    this.setReorderable(false)
-    this.element.removeAttribute("data-preparing")
-    this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
-    this.sortPortraits("restRank")
-    this.showCreatures(false)
-    this.roundTarget.hidden = true
-    this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-current"))
-    this.orderTarget.scrollTo({ left: 0 })
-    this.preparationButtonsTarget.hidden = true
-    this.fightButtonsTarget.hidden = true
-    this.startButtonTarget.hidden = false
-  }
-
   // Out of a fight, a player sees the players alone; the NPCs and the enemies join at the preparation
-  showCreatures(shown) {
-    const hidden = !shown && !this.creaturesAlwaysShownValue
-    this.orderTarget.querySelectorAll("li:not([data-side=player])").forEach((place) => { place.hidden = hidden })
+  showCreatures() {
+    this.orderTarget.querySelectorAll("li:not([data-side=player])").forEach((place) => { place.hidden = false })
   }
 
   // During the turns (and from the preparation without a roll), the game master drags a place of the strip with the

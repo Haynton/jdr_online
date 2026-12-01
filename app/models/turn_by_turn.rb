@@ -12,7 +12,14 @@ class TurnByTurn < ApplicationRecord
   validates :game_table_id, uniqueness: true
   validate :current_token_on_the_board
 
+  after_destroy :clear_the_order
+
   private
+
+  def clear_the_order
+    BoardToken.joins(:game_map).where(game_maps: { game_table_id: })
+              .update_all(initiative: nil, turn_position: nil)
+  end
 
   def current_token_on_the_board
     return unless current_board_token

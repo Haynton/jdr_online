@@ -81,8 +81,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
       assert_select "li[data-side=player]", count: 2
       assert_select "button[data-combat-strip-target=portrait][aria-label^=?]", "Aria"
       assert_select "button[data-action='combat-strip#askInitiative']", text: /Lancer le tour par tour/
-      assert_select "button[data-action^='combat-strip#endFight'][data-confirm-question^=?]", "Mettre fin au tour par tour ?"
-      assert_select "dialog button[data-action='combat-strip#startWithoutRolls']", text: /Sans jet/
+      assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'][data-turbo-confirm^=?]",
+                    "Mettre fin au tour par tour ?"
+      assert_select "dialog form[action='#{game_table_turn_by_turn_path(@game_table)}'] button", text: /Sans jet/
       assert_select "ol[data-action*='combat-strip#pointerDown']"
       assert_select "section[data-combat-strip-target=sheet]", count: 2
     end
@@ -99,13 +100,11 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_select "[data-controller=combat-strip][data-combat-strip-creatures-always-shown-value=true]"
     assert_select "li[data-side=enemy]:not([hidden])", count: 2
     assert_select "li[data-side=enemy] [data-hidden-mark]", count: 1
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "[data-combat-strip-creatures-always-shown-value=false]"
     assert_select "li[data-side=enemy][hidden]", count: 1
   end
 
