@@ -1,0 +1,43 @@
+<%# Sending a picture, the same everywhere (ImageUploadsHelper#image_upload, which says what each value is). The frame
+    takes a picture dropped on it (image_drop_controller.js, data-dragging while a file is over it). Empty: the whole
+    frame is the label of the file field (its focus ring shown on it); on a touch screen, where nothing is dropped, it
+    says « Choisir une image »; in a form sent later, the name of the file chosen (shows_file_name). Filled: the
+    picture, and the band with « Changer » (the label of the field) and « Retirer ». The rest (« Envoyer » without JavaScript, the status, the error) stays with the page %>
+<div class="group/upload relative shrink-0 overflow-hidden <%= frame_class %>" data-controller="image-drop"
+     data-action="dragenter->image-drop#showDragging dragover->image-drop#showDragging dragleave->image-drop#hideDragging drop->image-drop#drop change->image-drop#showFileName">
+  <% if picture %>
+    <%= picture %>
+    <div class="<%= image_upload_band_classes(compact) %>">
+      <label class="<%= ImageUploadsHelper::BAND_BUTTON_CLASSES %>" title="<%= t("shared.image_upload.change") %>">
+        <%= render "shared/icons/image_up" %>
+        <span class="<%= image_upload_band_label_classes(compact) %>"><%= t("shared.image_upload.change") %></span>
+        <%= field %>
+      </label>
+      <% if remove %>
+        <%= tag.button class: ImageUploadsHelper::BAND_BUTTON_CLASSES, title: t("shared.image_upload.remove"), **remove do %>
+          <%= render "shared/icons/trash_2" %>
+          <span class="<%= image_upload_band_label_classes(compact) %>"><%= t("shared.image_upload.remove") %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <label class="<%= ImageUploadsHelper::EMPTY_FRAME_CLASSES %>" <%= tag.attributes(title: (image_upload_tooltip(hint) if compact)) %>>
+      <%= kept %>
+      <% if compact %>
+        <%= render "shared/icons/image_up", css_class: "size-5 text-brass" %>
+        <span class="text-xs font-semibold text-ink" aria-hidden="true"><%= t("shared.image_upload.upload") %></span>
+        <span class="sr-only"><%= image_upload_tooltip(hint) %></span>
+      <% else %>
+        <%= render "shared/icons/image_up", css_class: "size-7 text-brass" %>
+        <span class="text-[13px] font-semibold text-ink pointer-coarse:hidden"><%= t("shared.image_upload.drop_here") %></span>
+        <span class="hidden text-[13px] font-semibold text-ink pointer-coarse:inline"><%= t("shared.image_upload.choose") %></span>
+        <span class="text-xs pointer-coarse:hidden"><%= subtitle %></span>
+        <span class="text-xs"><%= hint %></span>
+        <% if shows_file_name %>
+          <span class="text-xs font-semibold text-ink empty:hidden" role="status" data-image-drop-target="fileName"></span>
+        <% end %>
+      <% end %>
+      <%= field %>
+    </label>
+  <% end %>
+</div>

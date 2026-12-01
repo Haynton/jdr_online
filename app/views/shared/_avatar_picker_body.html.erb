@@ -1,10 +1,10 @@
-<%# The body of an avatar picker (shared/_avatar_picker), replaced as a whole once a picture is sent or removed.
-    The file field hides in its button-looking label (its focus ring shown on the label). Without JavaScript, "Send"
-    sends the picture as it is; the controller hides it (fallback) and opens the framing window as soon as a file is
-    chosen. The window: the picture behind a frame, the page veiled around it (a black veil and a white ring, over a
-    photo of any colour, like the backdrop of the windows), moved by dragging, the arrow keys (Shift: further) or
-    enlarged by the slider and the wheel. "Use this framing" sends the square it holds %>
-<div id="<%= picker[:id] %>-body" class="<%= AvatarsHelper::PICKER_LAYOUT_CLASSES.fetch(picker[:layout]) %>">
-  <%= render AvatarsHelper::PICKER_CONTROLS.fetch(picker[:layout]), picker: picker %>
+<%# The body of an avatar picker (shared/_avatar_picker), replaced as a whole once a picture is sent or removed: its
+    frame (shared/avatar_picker/_frame), then the window that frames the picture before it is sent. Without
+    JavaScript, "Send" sends the picture as it is; the controller hides it (fallback) and opens the framing window as
+    soon as a file is chosen or dropped. The window: the picture behind a frame, the page veiled around it (a black veil
+    and a white ring, over a photo of any colour, like the backdrop of the windows), moved by dragging, the arrow keys
+    (Shift: further) or enlarged by the slider and the wheel. "Use this framing" sends the square it holds %>
+<div id="<%= picker[:id] %>-body" class="flex flex-col items-start gap-3">
+  <%= render "shared/avatar_picker/frame", picker: picker %>
   <%= render "shared/avatar_picker/crop_dialog", picker: picker %>
 </div>

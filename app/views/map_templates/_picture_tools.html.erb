@@ -7,23 +7,19 @@
 <h2 class="mb-2 text-[11px] font-bold tracking-widest text-brass uppercase"><%= t(".title") %></h2>
 <p class="mb-3 text-xs leading-normal text-muted"><%= t(".intro") %></p>
 
-<%# A zone to drop the picture on (file_drop_controller.js): sent as soon as it is dropped or chosen (Anthony's
-    request), the page comes back with it. The whole zone is the label of the field (his request: clickable without a
-    button to see); the field itself is read by screen readers and the keyboard, the zone ringed while it has the focus.
-    Without JavaScript, the zone and the button « Envoyer l'image » %>
+<%# The frame of every picture to send (shared/_image_upload), which takes a picture dropped on it: sent as soon as
+    it is dropped or chosen (Anthony's request, file_drop_controller.js), the page comes back with it. The whole zone
+    is the label of the field (his request: clickable without a button to see). The picture shows on the board, not
+    here: the zone stays empty and says it replaces it. Without JavaScript, the zone and the button « Envoyer l'image » %>
 <%= form_with url: polymorphic_path([*map_editor_record(map_template), :picture]), method: :post, multipart: true,
               class: "grid gap-2",
               data: { controller: "file-drop", file_drop_sending_label_value: t(".sending"),
-                      action: "dragenter->file-drop#showDragging dragover->file-drop#showDragging dragleave->file-drop#hideDragging drop->file-drop#drop turbo:morph@document->file-drop#hideSubmit" } do |form| %>
-  <%= form.file_field :picture, id: "map-picture-file", required: true,
-                      accept: GameMap::IMAGE_CONTENT_TYPES.join(","), aria: { describedby: "map-picture-hint" },
-                      class: "peer sr-only", data: { file_drop_target: "input", action: "change->file-drop#send" } %>
-  <label for="map-picture-file" class="<%= MapTemplatesHelper::PICTURE_DROP_ZONE_CLASSES %> cursor-pointer hover:border-brass hover:bg-surface-raised peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
-    <%= render "shared/icons/image_up", css_class: "size-7 text-brass" %>
-    <span class="text-[13px] font-semibold text-ink"><%= t(".drop_here") %></span>
-    <span class="text-xs text-muted"><%= map_template.picture.attached? ? t(".click_to_replace") : t(".click_to_choose") %></span>
-    <span id="map-picture-hint" class="text-xs text-muted"><%= t(".hint", count: GameMap::IMAGE_MAX_SIZE / 1.megabyte) %></span>
-  </label>
+                      action: "turbo:morph@document->file-drop#hideSubmit" } do |form| %>
+  <%= image_upload field: form.file_field(:picture, id: "map-picture-file", required: true, class: "sr-only",
+                                                    accept: GameMap::IMAGE_CONTENT_TYPES.join(","),
+                                                    data: { file_drop_target: "input", action: "change->file-drop#send" }),
+                   frame_class: ImageUploadsHelper::FREE_FRAME_CLASSES, hint: t(".hint", count: GameMap::IMAGE_MAX_SIZE / 1.megabyte),
+                   subtitle: (t(".click_to_replace") if map_template.picture.attached?) %>
   <p class="text-center text-xs font-semibold text-ink empty:hidden" role="status" data-file-drop-target="status"></p>
   <%= form.button t(".send"), type: :submit, class: button_classes(:secondary, size: :compact, full_width: true),
                               data: { file_drop_target: "submit" } %>

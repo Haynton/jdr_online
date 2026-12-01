@@ -2,7 +2,8 @@
     importing always comes first): the tile that imports a picture, then its choice « Votre image », shown once a
     picture is saved or framed (custom_cover_controller.js). Both in one <li> that does not count in the layout
     (contents): each is an item of the row, of the size of the covers around it (a frame of its own height stretched
-    the whole row).
+    the whole row). The tile that imports is the frame of every picture to send (shared/_image_upload, compact): a
+    picture dropped on it is framed like one chosen.
     The file chosen opens the window that frames it in the shape of the covers, 5:2 (avatar_cropper_controller.js,
     keep: the framed picture stays in the file field and leaves with the form). Its change stops at the field (:stop):
     the form of the settings would save the picture before it is framed. Without JavaScript, the file leaves as it is
@@ -14,17 +15,10 @@
     form: the form of the table; look: :thumbnail (first step of the creation) or :card (settings, section General) %>
 <% saved_path = saved_custom_cover_path(game_table) %>
 <%= tag.li class: "contents", data: custom_cover_cropper_data do %>
-  <label class="<%= custom_cover_import_classes(look) %>" title="<%= custom_cover_import_title %>">
-    <span class="<%= custom_cover_classes(look, :import_picture) %>">
-      <%= render "shared/icons/image_up", css_class: "size-5" %>
-      <span class="<%= custom_cover_classes(look, :import_word) %>"><%= t(".import") %></span>
-    </span>
-    <span class="<%= custom_cover_classes(look, :import_line) %>"><%= t(".import") %></span>
-    <span class="sr-only"><%= custom_cover_import_title %></span>
-    <%= form.file_field :custom_cover, class: "sr-only", accept: CustomCover::CUSTOM_COVER_CONTENT_TYPES.join(","),
-                                       data: { avatar_cropper_target: "input", custom_cover_target: "file",
-                                               action: "change->avatar-cropper#open:stop" } %>
-  </label>
+  <%= image_upload field: form.file_field(:custom_cover, class: "sr-only", accept: CustomCover::CUSTOM_COVER_CONTENT_TYPES.join(","),
+                                                      data: { avatar_cropper_target: "input", custom_cover_target: "file",
+                                                              action: "change->avatar-cropper#open:stop" }),
+                   frame_class: custom_cover_classes(look, :import), hint: custom_cover_hint, compact: true %>
   <%= form.hidden_field :remove_custom_cover, value: "", data: { custom_cover_target: "removal" } %>
 
   <%= tag.span class: "relative block shrink-0 #{custom_cover_classes(look, :choice)}", hidden: saved_path.nil?,

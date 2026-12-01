@@ -1,22 +1,21 @@
 <%# The picture of a new NPC, chosen before it exists (decision of 30 November: « Enregistrez le PNJ pour lui donner une
-    image » made the game master save twice): the dashed frame of the portrait (shared/avatar_picker/_portrait), whose
-    file field belongs to the form of the NPC (npc[avatar]). The picture is framed in the same window as any avatar
-    (avatar_cropper_controller.js, keep: true), then kept in the field and shown in the frame instead of being sent:
-    it leaves with the rest at « Enregistrer » (GameTables::NpcsController#creation_attributes, checked by HasAvatar).
+    image » made the game master save twice): the frame of every picture (shared/_image_upload, the size of the token
+    of an NPC, AvatarsHelper::PICKER_FRAMES), whose file field belongs to the form of the NPC (npc[avatar]). The
+    picture is framed in the same window as any avatar (avatar_cropper_controller.js, keep: true), then kept in the
+    field and shown in the frame instead of being sent: it leaves with the rest at « Enregistrer »
+    (GameTables::NpcsController#creation_attributes, checked by HasAvatar).
     Made from the crown of a line put as copies, the frame shows its picture, copied with it. Without JavaScript, the
     file is sent as it is. Refused for something else, the window comes back without the file: a browser never fills
     a file field again. npc: the new NPC %>
 <% picture_url = new_npc_picture_url(npc) %>
 <div class="flex shrink-0 flex-col gap-2" data-controller="avatar-cropper" data-avatar-cropper-keep-value="true"
      data-avatar-cropper-output-size-value="<%= AvatarsHelper::AVATAR_OUTPUT_SIZE %>">
-  <label class="relative flex size-36 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-field-line bg-surface px-3 text-center text-muted transition-colors hover:border-brass hover:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring">
-    <img src="<%= picture_url %>" alt="" <%= "hidden" unless picture_url %> class="absolute inset-0 size-full object-cover"
-         data-avatar-cropper-target="kept">
-    <%= render "shared/icons/image_up", css_class: "size-6" %>
-    <span class="text-sm font-semibold text-ink"><%= t("game_tables.npcs.form.add_picture") %></span>
-    <%= file_field_tag "npc[avatar]", class: "sr-only", accept: HasAvatar::AVATAR_CONTENT_TYPES.join(","),
-                                      data: { avatar_cropper_target: "input", action: "change->avatar-cropper#open" } %>
-  </label>
+  <%= image_upload field: file_field_tag("npc[avatar]", class: "sr-only", accept: HasAvatar::AVATAR_CONTENT_TYPES.join(","),
+                                                        data: { avatar_cropper_target: "input", action: "change->avatar-cropper#open" }),
+                   frame_class: AvatarsHelper::PICKER_FRAMES.dig(:token, :frame), compact: true,
+                   hint: t("shared.avatar_picker.square_hint", count: HasAvatar::AVATAR_MAX_SIZE / 1.megabyte),
+                   kept: tag.img(src: picture_url, alt: "", hidden: picture_url.nil?, class: "absolute inset-0 size-full object-cover",
+                                 data: { avatar_cropper_target: "kept" }) %>
   <% if npc.errors[:avatar].any? %>
     <p class="max-w-36 text-xs text-error-ink" role="alert"><%= npc.errors[:avatar].first %></p>
   <% end %>

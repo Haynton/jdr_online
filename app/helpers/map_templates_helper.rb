@@ -16,12 +16,6 @@ module MapTemplatesHelper
     has-checked:text-primary-soft-ink has-checked:ring-1 has-checked:ring-brass has-checked:ring-inset
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # The zone to drop the picture of a map on (the tab Image): dashed like the cards still to fill, gold while a file is
-  # dragged over it
-  PICTURE_DROP_ZONE_CLASSES = %w[
-    grid justify-items-center gap-2 rounded-xl border-2 border-dashed border-field-line px-4 py-5 text-center
-    transition-colors data-dragging:border-brass data-dragging:bg-primary-soft
-  ].join(" ").freeze
   # A family of the tab Objects, a pill like the filters of « Mes tables »: tonal gold once chosen
   MAP_FAMILY_TAB_CLASSES = %w[
     h-7 flex-1 rounded-full border border-line bg-surface px-2 text-xs font-semibold text-muted transition-colors
