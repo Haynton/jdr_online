@@ -33,6 +33,8 @@
 
       <%= render "game_rooms/top_bar", game_room: @game_room %>
       <%= render "game_rooms/combat_strip" %>
+      <%= render "game_rooms/initiative_prompt", game_table: @game_room.game_table,
+                                                 awaited: initiative_prompt_awaited?(@game_room) unless @game_room.game_master? %>
       <%= render "game_rooms/toolbar", game_room: @game_room %>
       <% @game_room.panels.each do |panel| %>
         <%= render "game_rooms/panel", game_room: @game_room, panel: panel %>

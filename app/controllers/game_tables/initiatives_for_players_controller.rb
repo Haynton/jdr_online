@@ -5,6 +5,7 @@ module GameTables
 
     def create
       TurnByTurns::PlayersInitiatives.new(@game_table).call
+      TurnByTurns::InitiativePromptsSender.new(@game_table).call
       show_combat_strip(rolled: "players")
     end
   end

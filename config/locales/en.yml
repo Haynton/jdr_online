@@ -1555,6 +1555,13 @@ en:
         one: "%{count} new message"
         other: "%{count} new messages"
     coming_soon: "Soon"
+    initiative_prompt:
+      intro: "The GM starts the turn by turn. Roll your die here, or roll a real die and type its result."
+      or: "or"
+      roll: "Roll the die (d%{sides})"
+      title: "%{label}: your roll"
+      typed_die: "Result of your die (1 to %{sides})"
+      validate: "Validate"
     combat_strip:
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -1824,6 +1831,9 @@ en:
       unfold: "Unfold the cameras"
       you: "You"
   game_tables:
+    player_initiatives:
+      create:
+        invalid_die: "type a whole number from 1 to %{sides}"
     waiting_rooms:
       show:
         opens_by_itself: "This page will open the creation of your character by itself once the table is ready."

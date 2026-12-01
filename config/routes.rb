@@ -125,6 +125,7 @@ Rails.application.routes.draw do
       resource :dice_roll, only: :create
       resource :turn_by_turn, only: %i[create destroy]
       resource :initiatives_for_players, only: :create
+      resource :player_initiative, only: :create
     end
   end
   # The invitation link given to the players: the page shows the table, join makes the user a player

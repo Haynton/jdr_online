@@ -1526,6 +1526,13 @@ fr:
         one: "%{count} nouveau message"
         other: "%{count} nouveaux messages"
     coming_soon: "Bientôt"
+    initiative_prompt:
+      intro: "Le MJ lance le tour par tour. Lancez votre dé ici, ou lancez un vrai dé et tapez son résultat."
+      or: "ou"
+      roll: "Lancer le dé (d%{sides})"
+      title: "%{label} : à vous de lancer"
+      typed_die: "Résultat de votre dé (1 à %{sides})"
+      validate: "Valider"
     combat_strip:
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
@@ -1795,6 +1802,9 @@ fr:
       unfold: "Déplier les caméras"
       you: "Vous"
   game_tables:
+    player_initiatives:
+      create:
+        invalid_die: "tapez un nombre entier de 1 à %{sides}"
     waiting_rooms:
       show:
         opens_by_itself: "Cette page s'ouvrira toute seule sur la création de votre personnage quand la table sera prête."

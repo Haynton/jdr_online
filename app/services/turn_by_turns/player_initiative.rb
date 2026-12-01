@@ -11,6 +11,15 @@ module TurnByTurns
       @random = random
     end
 
+    def sides
+      @rule["sides"]
+    end
+
+    def awaited?
+      token = awaited_token
+      token.present? && token.initiative.nil?
+    end
+
     def call
       token = awaited_token
       raise NotAwaited unless token
@@ -49,7 +58,7 @@ module TurnByTurns
     end
 
     def typed?
-      @typed_die.present?
+      !@typed_die.nil?
     end
 
     def typed_die_value
@@ -57,10 +66,6 @@ module TurnByTurns
       raise InvalidDie unless die&.between?(1, sides)
 
       die
-    end
-
-    def sides
-      @rule["sides"]
     end
 
     def record(character, result)
