@@ -46,6 +46,10 @@ module CharacterSheets
     LEVEL_PILL_CLASSES = "h-6 cursor-pointer rounded-full border border-line px-2 text-[11px] font-semibold " \
                          "whitespace-nowrap text-muted hover:border-field-line aria-pressed:border-chosen-line " \
                          "aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink".freeze
+    # On the step, the search and the intents come up close to the title of the page; in the window of the game room,
+    # they keep the margin of the window under its title bar (decision of 1 December: they touched its line)
+    SEARCH_BAR_STEP_MARGIN_CLASSES = "-mt-2 lg:-mt-5".freeze
+
     # The search field of the step, a pill as high as the intents beside it (the style of the fields, rounder)
     SEARCH_CLASSES = "h-8 w-full rounded-full border border-line bg-field pr-3 pl-9 text-sm text-ink " \
                      "placeholder:text-muted focus:border-ink focus:outline-none".freeze
@@ -57,6 +61,10 @@ module CharacterSheets
               "bottom-2.5 right-2.5 -scale-100"],
       big: ["top-3 left-3", "top-3 right-3 -scale-x-100", "bottom-3 left-3 -scale-y-100", "bottom-3 right-3 -scale-100"]
     }.freeze
+
+    def spell_search_bar_margin_classes(in_game:)
+      in_game ? "" : SEARCH_BAR_STEP_MARGIN_CLASSES
+    end
 
     # The field of the spells the template marks to browse them by (the intents), nil when it has none
     def spell_browse_field(character)
@@ -83,10 +91,14 @@ module CharacterSheets
     # [[label, value, icon], ...]: what it takes to cast it, its range, its duration, each value whole
     def spell_card_marks(spell)
       MARKS.filter_map do |key, icon|
-        value = spell.properties[key].to_s
-        value = value.split(",").first if key == "casting_time"
+        value = key == "casting_time" ? spell_card_casting_time(spell) : spell.properties[key].to_s
         [t("#{SCOPE}.marks.#{key}"), value, icon] if value.present?
       end
+    end
+
+    # « Action », « Action bonus », « Réaction »: what it takes to cast it, without the trigger of a reaction
+    def spell_card_casting_time(spell)
+      spell.properties["casting_time"].to_s.split(",").first.to_s
     end
 
     # The box the card toggles counts for its group (pick), or for the spellbook of a wizard (book)

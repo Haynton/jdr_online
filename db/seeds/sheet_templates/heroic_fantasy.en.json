@@ -472,7 +472,7 @@
         "help": "One die per level, by class. Spend them during a short rest to regain hit points (the die, plus the Constitution modifier)." },
       { "key": "proficiency_bonus", "label": "Proficiency bonus", "abbreviation": "Prof.", "type": "computed", "rule": "proficiency_by_level", "level_from": "level", "section": "Combat",
         "help": "Computed from the level: +2 at levels 1 to 4, +3 at levels 5 to 8, +4 at levels 9 to 12, +5 at levels 13 to 16, +6 at levels 17 to 20." },
-      { "key": "inspiration", "label": "Inspiration", "type": "boolean", "at_creation": false, "section": "Combat" },
+      { "key": "inspiration", "label": "Heroic Inspiration", "type": "boolean", "at_creation": false, "section": "Combat" },
 
       { "key": "spell_save_dc", "summary_only": true, "label": "Spell save DC", "abbreviation": "Spell DC", "type": "computed", "rule": "spell_save_dc", "class_from": "class", "proficiency": "proficiency_bonus", "section": "Spells",
         "help": "8 + proficiency bonus + the modifier of the spellcasting ability of your class." },

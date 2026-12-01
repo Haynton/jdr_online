@@ -8,7 +8,7 @@
   <%= form_with url: game_table_weapon_mastery_choice_path(@game_table), method: :patch,
                 class: character_sheet_in_dialog? ? "flex min-h-0 flex-1 flex-col" : "flex flex-1 flex-col" do %>
     <div class="<%= character_sheet_in_dialog? ? "min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-8" : "contents" %>">
-      <%= render "game_tables/character_steps/weapon_mastery_choices", character: @character %>
+      <%= render "game_tables/character_steps/weapon_mastery_choices", character: @character, in_game: true %>
     </div>
     <div class="<%= character_sheet_in_dialog? ? "flex shrink-0 flex-wrap justify-end gap-3 border-t border-line px-6 py-4" : "mt-auto flex flex-wrap justify-end gap-3 pt-10" %>">
       <%= submit_tag t(".save"), class: "#{button_classes(:primary)} order-last" %>

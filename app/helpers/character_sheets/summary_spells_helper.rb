@@ -27,9 +27,12 @@ module CharacterSheets
     end
 
     # A spell chosen (a copy in the character, a hash) read as an entry of the catalog, so that its details are
-    # written by the same partial as at the Spells step (game_tables/character_steps/spells/_details). Never saved
+    # written by the same partial as at the Spells step (game_tables/character_steps/spells/_details). Never saved. Its
+    # level, kept beside its properties in the character, is put back among them, where an entry reads it (the big
+    # card of the panel « Sorts » says it)
     def summary_spell_entry(spell)
-      CatalogEntry.new(spell.slice("key", "name", "description", "properties"))
+      properties = spell["properties"].to_h.reverse_merge("level" => spell["level"])
+      CatalogEntry.new(spell.slice("key", "name", "description").merge("properties" => properties))
     end
 
     private

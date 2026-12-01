@@ -1,14 +1,15 @@
 <%# The features, traits and feats of a player's character (decision of 26 November), by the option that gives them,
-    up to its level, as on its summary sheet (character_sheets/summary/_features): each line opens its short summary in
-    the window of the room (shared/_details_dialog of layouts/game_room). Only when its options name some
-    (GameRoom#tool_groups) %>
-<div class="flex flex-col gap-5">
+    up to its level, as on its summary sheet (character_sheets/summary/_features): one line each, in the art direction
+    of the summary of the creation (decision of 1 December: gold titles, thin lines, no info icon), the whole line
+    opening its short summary in the window of the room (shared/_details_dialog of layouts/game_room). Only when its
+    options name some (GameRoom#tool_groups) %>
+<div class="flex flex-col gap-6">
   <% character_feature_groups(game_room.own_character).each do |group| %>
-    <section aria-label="<%= feature_group_title(group) %>">
-      <h3 class="text-xs font-semibold tracking-wider text-muted uppercase"><%= feature_group_title(group) %></h3>
-      <ul class="mt-2 flex flex-col gap-1">
+    <section class="flex flex-col gap-1.5" aria-label="<%= feature_group_title(group) %>">
+      <h3 class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>" aria-hidden="true"><%= feature_group_title(group) %></h3>
+      <ul class="flex flex-col">
         <% group.features.each do |feature| %>
-          <li><%= render "character_sheets/features/line", feature: feature %></li>
+          <li><%= render "character_sheets/features/line", feature: feature, look: :row %></li>
         <% end %>
       </ul>
     </section>

@@ -40,6 +40,10 @@
       <%= render "game_rooms/settings_dialog", game_room: @game_room %>
       <%= render "shared/details_dialog" unless @game_room.game_master? %>
       <%= dice_roll_stage %>
+      <%# A player's own death saving throws in a window, at 0 hit points (game_rooms/vitals/_death_saves_window) %>
+      <% if !@game_room.game_master? && @game_room.own_character %>
+        <%= render "game_rooms/vitals/death_saves_window", character: @game_room.own_character %>
+      <% end %>
     </div>
 
     <%= render "game_rooms/sheet_dialog" %>

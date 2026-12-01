@@ -69,7 +69,8 @@ class WizardSpellbookTest < ActionDispatch::IntegrationTest
     @character.update_columns(status: "complete", name: "Mirabelle", sheet: @character.sheet.merge("gold" => 60))
     sign_in @player
     get edit_game_table_spell_choice_path(@game_table)
-    assert_select "input[name='character[spell_keys][]'][data-prepared-box][value=?]", "sleep"
+    assert_select "input[name='character[spell_keys][]'][data-card-box][value=?]", "sleep"
+    assert_select "input[name='character[spellbook_keys][]']", count: 0
     assert_select "input[name='character[spell_keys][]'][value=?]", "burning-hands", count: 0
     assert_select "option[value=?]", "burning-hands", text: "Mains brûlantes · niveau 1 · 50 po"
 

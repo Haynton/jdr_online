@@ -42,6 +42,15 @@ module CharacterSheets
       4 => "lg:grid-cols-[repeat(4,13.5rem)]", 5 => "lg:grid-cols-[repeat(4,13.5rem)] xl:grid-cols-[repeat(5,13.5rem)]"
     }.freeze
 
+    # Under other sections, a margin; on its own step, brought up to the title of the page; in the window of the game
+    # room, none: the window keeps its own under its title bar (decision of 1 December: it touched its line)
+    def weapon_choices_margin_classes(after_sections:, in_game:)
+      return "mt-12" if after_sections
+      return "" if in_game
+
+      "-mt-4"
+    end
+
     def weapon_style_tiles_classes(styles)
       columns = STYLE_COLUMNS.fetch(styles.size.clamp(1, 5))
       "clear-left grid grid-cols-1 justify-center gap-1.5 pt-3 sm:grid-cols-2 #{columns}"

@@ -1,0 +1,25 @@
+<%# The death saving throws of a player's own character in a window (decision of 1 December, Anthony's request): it
+    opens by itself at 0 hit points and closes when they come back. Its player may reduce it (« Réduire », Escape) to
+    read the chat or see the map, remembered for the tab (death_saves_window_controller.js); the block of « Ma fiche »
+    stays to roll again, and a roll opens the window again with its die. The streams replace its two parts only
+    (_death_saves_window_content, which says whether it is shown): the window and the place of its die between them
+    stay, the die keeps falling while the change reaches the whole table. The die is put there by the answer to the
+    roll, for who rolled only, in the flow of the window (shared/_dice_roll_card, bare: true). Rendered in the room
+    of a player only (layouts/game_room), for a template that has death saving throws %>
+<div id="character-<%= character.id %>-death-saves-window" data-controller="death-saves-window"
+     data-death-saves-window-character-value="<%= character.id %>">
+  <% if character.death_saves_settings %>
+    <dialog aria-labelledby="character-<%= character.id %>-death-saves-window-title" tabindex="-1"
+            class="m-auto w-[min(360px,calc(100vw-2rem))] overflow-visible rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/55"
+            data-death-saves-window-target="dialog" data-action="cancel->death-saves-window#reduce:prevent">
+      <div class="p-5">
+        <%= render "game_rooms/vitals/death_saves_window_content", character: character, part: :top %>
+        <%# The die of a roll, in the window (Anthony's request: not in a card over it), for its player only; it stays
+            until the next roll %>
+        <div id="character-<%= character.id %>-death-save-stage" aria-hidden="true" data-death-saves-window-target="stage"
+             class="mt-3 flex justify-center empty:hidden"></div>
+        <%= render "game_rooms/vitals/death_saves_window_content", character: character, part: :bottom %>
+      </div>
+    </dialog>
+  <% end %>
+</div>

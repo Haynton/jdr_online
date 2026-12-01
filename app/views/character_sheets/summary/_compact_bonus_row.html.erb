@@ -1,0 +1,15 @@
+<%# A saving throw or a skill as a line of the compact summary (CharacterSheets::CompactSummaryHelper): a small diamond,
+    filled in gold when proficient, its name, the abbreviation of its ability, its bonus on the right (in gold when
+    proficient), a thin line under it. The summary of the creation and the panel « Compétences » of the game room %>
+<% proficient = summary_proficient?(character, field) %>
+<li class="<%= CharacterSheets::CompactSummaryHelper::ROW_CLASSES %> <%= proficient ? "font-semibold text-ink" : "text-ink/80" %>">
+  <span class="<%= compact_diamond_classes(proficient) %>" aria-hidden="true"></span>
+  <span class="truncate"><%= field["label"] %></span>
+  <span class="text-[10px] font-semibold text-muted"><%= sheet_ability_abbreviation(character.sheet_fields, field["based_on"]) %></span>
+  <% if summary_expertise?(character, field) %>
+    <span class="sr-only"><%= t("game_tables.characters.new.expertise") %></span>
+  <% elsif proficient %>
+    <span class="sr-only"><%= t("game_tables.characters.new.proficient") %></span>
+  <% end %>
+  <span class="ml-auto tabular-nums <%= "text-brass" if proficient %>"><%= format_bonus(computed[:values][field["key"]]) %></span>
+</li>

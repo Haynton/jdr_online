@@ -18,12 +18,15 @@ module CharacterSheets
     # the key of its row, whose cards it counts
     SpellCounter = Data.define(:key, :row, :count_for, :allowed, :label, :chosen)
 
-    def spell_card_rows(character)
-      choices = character.spell_choices
-      decks = character.feat_spell_decks
+    # in_game: « Changer mes sorts » of the game room (decision of 1 December, D&D rules): the spells of one class
+    # (choices: its tab), never those of a feat (they change at a level gained, LevelUpFeatSpellSwaps), and for a wizard
+    # no row of the book (a spell is written in it by its copy, game_tables/spell_choices/_spellbook_copy): only the
+    # spells written in it, to prepare
+    def spell_card_rows(character, choices: character.spell_choices, in_game: false)
+      decks = in_game ? [] : character.feat_spell_decks
       rows = []
       rows << always_prepared_row(choices.always_prepared) if choices.always_prepared.any?
-      rows += choices.groups.flat_map { |group| class_spell_rows(character, group, decks) }
+      rows += choices.groups.flat_map { |group| class_spell_rows(character, group, decks, in_game: in_game) }
       rows + decks.map { |deck| feat_spell_row(character, deck) }
     end
 
@@ -92,17 +95,30 @@ module CharacterSheets
 
     # The spells the feats picked here already are not given cards of the class: they are picked on this page. The
     # group a spellbook prepares from gives two rows: the book first, then the spells prepared from it
-    def class_spell_rows(character, group, decks)
+    def class_spell_rows(character, group, decks, in_game: false)
       book = character.spellbook_of_class
       book = nil unless book.any? && book.group.key == group.key
-      known = class_spells_known_elsewhere(character, decks)
+      return [prepared_from_book_row(character, group, book)] if book && in_game
+
+      row = class_spell_row(character, group, decks, book)
+      book ? [spellbook_row(row, book), row] : [row]
+    end
+
+    def class_spell_row(character, group, decks, book)
       counter = SpellCounter.new(key: group.key, row: group.key, count_for: book ? "prepared" : "pick",
                                  allowed: group.allowed_count, label: nil,
                                  chosen: spell_cards_chosen_count(character, group))
-      row = SpellCardRow.new(key: group.key, title: group.label, hint: spell_group_hint(group),
-                             spells: in_level_order(group.spells), group: group, book: nil, from_book: book,
-                             given: false, known: known, counters: [counter], feat: nil)
-      book ? [spellbook_row(row, book), row] : [row]
+      SpellCardRow.new(key: group.key, title: group.label, hint: spell_group_hint(group),
+                       spells: in_level_order(group.spells), group: group, book: nil, from_book: book,
+                       given: false, known: class_spells_known_elsewhere(character, decks), counters: [counter],
+                       feat: nil)
+    end
+
+    # In the game room, a wizard prepares among the spells written in its book only: the others are not offered, and
+    # the row is one to pick from like any other (its packet in the hand: there is no packet of the book here)
+    def prepared_from_book_row(character, group, book)
+      row = class_spell_row(character, group, [], nil)
+      row.with(spells: row.spells.select { |spell| book.include?(spell.key) })
     end
 
     def class_spells_known_elsewhere(character, decks)

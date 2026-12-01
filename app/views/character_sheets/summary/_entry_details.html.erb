@@ -5,18 +5,23 @@
     (title) and its short line (subtitle) in the title bar. Without JavaScript, a native details opens them under the
     line. Rendered as a layout around the line:
     render layout: "character_sheets/summary/entry_details", locals: { title:, subtitle:, description:, details: } do ... end
-    details: what the window shows (the details of a spell), else the description. Without either, the line alone %>
+    details: what the window shows (the details of a spell), else the description. Without either, the line alone.
+    look: :row (the panels of the game room, decision of 1 December: no info icon) makes the whole line the button,
+    with a thin line under it, as on the summary of the creation %>
 <% line = yield %>
+<% row = local_assigns[:look] == :row %>
 <% details = local_assigns[:details].presence ||
              (tag.p(description, class: "whitespace-pre-line leading-relaxed text-sm text-ink") if description.present?) %>
 <% if details %>
   <div>
     <button type="button" hidden aria-haspopup="dialog"
-            class="flex cursor-pointer items-baseline gap-2 rounded-sm text-left text-sm [&:hover>span:first-child]:underline"
+            class="<%= row ? CharacterSheets::CompactSummaryHelper::ENTRY_ROW_CLASSES : "flex cursor-pointer items-baseline gap-2 rounded-sm text-left text-sm [&:hover>span:first-child]:underline" %>"
             data-details-dialog-target="opener" data-action="details-dialog#open"
             data-details-dialog-name-param="<%= title %>" data-details-dialog-summary-param="<%= local_assigns[:subtitle] %>">
       <%= line %>
-      <span class="shrink-0 self-center text-muted" aria-hidden="true"><%= render "shared/icons/info", css_class: "size-3.5" %></span>
+      <% unless row %>
+        <span class="shrink-0 self-center text-muted" aria-hidden="true"><%= render "shared/icons/info", css_class: "size-3.5" %></span>
+      <% end %>
     </button>
     <details class="group text-sm" data-details-dialog-target="fold">
       <summary class="flex cursor-pointer list-none items-baseline gap-2 rounded-sm [&::-webkit-details-marker]:hidden">
@@ -31,5 +36,5 @@
     </details>
   </div>
 <% else %>
-  <p class="flex items-baseline gap-2 text-sm"><%= line %></p>
+  <p class="<%= row ? CharacterSheets::CompactSummaryHelper::ENTRY_ROW_TEXT_CLASSES : "flex items-baseline gap-2 text-sm" %>"><%= line %></p>
 <% end %>

@@ -7,12 +7,23 @@ module CharacterSheets
   module CompactSummaryHelper
     SCOPE = "character_sheets.compact_summary".freeze
     TITLE_CLASSES = "text-[11px] font-bold tracking-[0.14em] text-brass uppercase".freeze
+    # A key number (points de vie, CA...): large, its name in small capitals under it, without a box. Also the panels
+    # « Ma fiche » and « Sorts » of the game room (decision of 1 December)
+    NUMBER_LABEL_CLASSES = "text-[9px] font-bold tracking-[0.1em] text-muted uppercase".freeze
+    NUMBER_VALUE_CLASSES = "text-2xl leading-tight font-extrabold tabular-nums".freeze
     # A small diamond before a saving throw or a skill: filled in gold when proficient
     DIAMOND_CLASSES = {
       true => "size-[7px] shrink-0 rotate-45 rounded-[1px] border-[1.5px] border-brass bg-brass",
       false => "size-[7px] shrink-0 rotate-45 rounded-[1px] border-[1.5px] border-field-line"
     }.freeze
     ROW_CLASSES = "flex h-7 items-center gap-2 border-b border-line text-[13px]".freeze
+    # A line of a panel of the game room that opens its details (summary/_entry_details, look: :row): the whole line
+    # is the button, a thin line under it, its name in gold on hover (no info icon, decision of 1 December)
+    ENTRY_ROW_TEXT_CLASSES = "flex min-h-9 w-full items-baseline gap-2 border-b border-line py-2 text-left " \
+                             "text-[13px]".freeze
+    ENTRY_ROW_CLASSES = "#{ENTRY_ROW_TEXT_CLASSES} cursor-pointer [&:hover>span:first-child]:text-brass " \
+                        "focus-visible:outline-2 focus-visible:outline-offset-2 " \
+                        "focus-visible:outline-focus-ring".freeze
 
     # Under the name: the options that shape the character and its level, then the other lists that describe it (its
     # size, its alignment, its languages)

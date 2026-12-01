@@ -51,29 +51,6 @@
     <%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.read") %><span class="sr-only"> <%= spell.name %></span>
   </button>
   <template data-spell-card-big>
-    <div class="flex flex-col items-center px-6.5 pt-7 pb-5 text-center">
-      <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-16" %>
-      <span class="mt-2.5 text-[11px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= spell_card_kind(spell) %></span>
-      <h3 id="spell-card-title" class="mt-2.5 w-full text-2xl leading-tight font-extrabold text-balance wrap-anywhere"><%= spell_card_name(spell) %></h3>
-      <span class="mt-5 flex justify-center gap-5">
-        <% spell_card_marks(spell).each do |label, value, icon| %>
-          <span class="flex max-w-24 flex-col items-center gap-1 text-xs text-muted" title="<%= "#{label} : #{value}" %>">
-            <%= render icon, css_class: "size-4 text-(--tone)" %>
-            <span class="line-clamp-3"><span class="sr-only"><%= label %> : </span><%= value %></span>
-          </span>
-        <% end %>
-      </span>
-      <% chips = spell_intents(spell, browse_field) + spell_tags(spell) %>
-      <% if chips.any? %>
-        <span class="mt-4 flex flex-wrap justify-center gap-1.5">
-          <% chips.each do |chip| %>
-            <span class="rounded-full border border-line px-2 py-0.5 text-[11px] font-semibold text-muted"><%= chip %></span>
-          <% end %>
-        </span>
-      <% end %>
-    </div>
-    <div class="min-h-0 flex-1 overflow-y-auto px-6.5 pt-3 pb-4" tabindex="0">
-      <%= render "game_tables/character_steps/spells/details", spell: spell %>
-    </div>
+    <%= render "game_tables/character_steps/spells/card_big_face", spell: spell, browse_field: browse_field %>
   </template>
 <% end %>

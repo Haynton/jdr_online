@@ -1,0 +1,39 @@
+<%# A spell of a player's character in the panel « Sorts » of the game room, as a small card (decision of 1 December:
+    the art direction of the cards of the Spells step, two per line): its frame and stepped corners in the tone of its
+    school, its fan, its school, its name, then at its foot what is looked for while casting: its casting time
+    (action, bonus action...), Concentration and Ritual in full. The whole card opens its big card (spell_card_dialog_controller.js,
+    from its <template>), with nothing to put in a hand: the panel only reads the spells %>
+<% entry = summary_spell_entry(spell) %>
+<% casting_time = spell_card_casting_time(entry) %>
+<% tags = spell_tags(entry) %>
+<li class="<%= spell_card_tone(entry, character) %>">
+  <button type="button" class="<%= GameRoomSpellCardsHelper::SMALL_CARD_CLASSES %>" aria-haspopup="dialog"
+          data-spell-card-dialog-target="opener" data-action="spell-card-dialog#open">
+    <span class="pointer-events-none absolute inset-1.5 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-2.5", inset: :small %>
+    <%= render "game_tables/character_steps/spells/card_fan", css_class: "mt-1 w-7" %>
+    <span class="mt-1 max-w-full truncate text-[9px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= entry.properties["school"] %></span>
+    <span class="mt-1 line-clamp-2 w-full text-[13px] leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(entry) %></span>
+    <%# What a player looks for while casting, at a glance (Anthony's request): action or bonus action, concentration,
+        ritual, written in full %>
+    <span class="mt-auto flex max-w-full flex-col items-center gap-1">
+      <% if casting_time.present? %>
+        <span class="flex max-w-full items-center gap-1 text-[11px] font-semibold text-ink">
+          <%= render "shared/icons/hourglass", css_class: "size-3 shrink-0 text-(--tone)" %>
+          <span class="sr-only"><%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.marks.casting_time") %> : </span>
+          <span class="truncate"><%= casting_time %></span>
+        </span>
+      <% end %>
+      <% if tags.any? %>
+        <span class="flex flex-wrap justify-center gap-1">
+          <% tags.each do |tag_text| %>
+            <span class="<%= CharacterSheets::SpellCardsHelper::TAG_CLASSES %>"><%= tag_text %></span>
+          <% end %>
+        </span>
+      <% end %>
+    </span>
+  </button>
+  <template data-spell-card-big>
+    <%= render "game_tables/character_steps/spells/card_big_face", spell: entry, browse_field: spell_browse_field(character) %>
+  </template>
+</li>

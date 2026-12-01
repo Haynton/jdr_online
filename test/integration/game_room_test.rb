@@ -112,12 +112,17 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller~=details-dialog] dialog#details-dialog", count: 1
 
     @character.update_columns(spells: [{ "key" => "fire-bolt", "name" => "Trait de feu", "level" => 0,
-                                         "properties" => { "school" => "Évocation" } }])
+                                         "properties" => { "school" => "Évocation", "casting_time" => "Action",
+                                                           "concentration" => true } }])
     sign_in @player
     get game_table_path(@game_table)
 
     assert_includes tool_names, "Sorts"
-    assert_select "#game-room-panel-spells", text: /Trait de feu/
+    assert_select "#game-room-panel-spells button[data-action='spell-card-dialog#open']", text: /Trait de feu/ do
+      assert_select "span", text: "Action"
+      assert_select "span", text: "Concentration"
+    end
+    assert_select "#game-room-panel-spells template[data-spell-card-big]", text: /Évocation · Sort mineur/
   end
 
   test "a player has their features only when their options name some, each with its summary" do
@@ -523,6 +528,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     assert_select "#character-#{@character.id}-death-saves form[action=?]",
                   death_save_game_table_character_vital_path(@game_table, @character)
+    assert_select "#character-#{@character.id}-death-saves-window-bottom[data-shown=true] form[action=?]",
+                  death_save_game_table_character_vital_path(@game_table, @character)
 
     post death_save_game_table_character_vital_path(@game_table, @character), as: :turbo_stream
 
@@ -530,8 +537,15 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_equal 1, @character.reload.sheet.values_at("death_successes", "death_failures").compact.sum
     assert_match(/\Adeath_save_/, ChatMessage.last.event_key)
     assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-death-saves"
+    # The content of the window only: the stage of its die stays while the change reaches the table
+    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-death-saves-window-bottom"
+    # The die falls in the window of who rolled
+    assert_select "turbo-stream[action=update][target=?] template [data-controller=dice-roll-animation]",
+                  "character-#{@character.id}-death-save-stage"
 
     sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "[id$=-death-saves-window]", count: 0
     patch game_table_character_vital_path(@game_table, @character), params: { hit_points_delta: -1 }, as: :turbo_stream
     assert_operator @character.reload.sheet["death_failures"].to_i, :>=, 1
   end

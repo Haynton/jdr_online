@@ -1,24 +1,26 @@
-<%# The armour class of a fighter in a box that stands out, its initiative rolled beside it (simulated: shown only
+<%# The armour class of a fighter in gold, as the key numbers of the summary of the creation (decision of 1 December:
+    large, their name in small capitals under them, without a box), its initiative rolled beside it (simulated: shown only
     with GameRoom.preview_features?, for a template that declares an initiative, combat_initiative_shown?; not in « Ma fiche », initiative_roll: false, which shows the initiative bonus of
     the sheet instead), then, in the panel « Ma fiche », the values a player looks at in a fight (stats:
-    PlayerSheetPanelsHelper#own_quick_stats), in boxes of the same size (game_rooms/_stat_box) that go to the line. In
+    PlayerSheetPanelsHelper#own_quick_stats, game_rooms/_stat_box), which go to the line. In
     the quick sheet of the strip of the fighters and in the panel « Ma fiche » %>
 <% stats = local_assigns.fetch(:stats, []) %>
-<dl class="flex flex-wrap gap-2 text-center">
+<% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
+<dl class="flex flex-wrap justify-center gap-x-4 gap-y-3 text-center">
   <% if fighter.armor_class %>
-    <div class="flex min-w-14 flex-col items-center justify-center rounded-lg border border-brass/60 bg-primary-soft px-2.5 py-1">
-      <dt class="text-[10px] font-semibold tracking-wider text-primary-soft-ink uppercase"><%= t("game_rooms.combat_strip.armor_class_label") %></dt>
+    <div class="flex flex-col-reverse items-center">
+      <dt class="<%= label_classes %>"><%= t("game_rooms.combat_strip.armor_class_label") %></dt>
       <% if fighter.side == :player %>
         <%= render "game_rooms/vitals/armor_class", character: fighter.character %>
       <% else %>
-        <dd class="text-xl leading-tight font-bold text-ink tabular-nums"><%= fighter.armor_class %></dd>
+        <dd class="<%= CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %> text-brass"><%= fighter.armor_class %></dd>
       <% end %>
     </div>
   <% end %>
   <% if combat_initiative_shown?(fighter.character.game_table, group) && local_assigns.fetch(:initiative_roll, true) %>
-    <div class="flex min-w-14 flex-col items-center justify-center rounded-lg bg-field px-2.5 py-1">
-      <dt class="text-[10px] font-semibold tracking-wider text-muted uppercase"><%= t("game_rooms.combat_strip.initiative_label") %></dt>
-      <dd class="text-xl leading-tight font-bold text-ink tabular-nums"><%= group.initiative %></dd>
+    <div class="flex flex-col-reverse items-center">
+      <dt class="<%= label_classes %>"><%= t("game_rooms.combat_strip.initiative_label") %></dt>
+      <dd class="<%= CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %> text-ink"><%= group.initiative %></dd>
     </div>
   <% end %>
   <% stats.each do |stat| %>
