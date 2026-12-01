@@ -344,6 +344,23 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "button[data-video-call-target=cameraButton][aria-label='Couper ma caméra']"
     assert_select "button[data-action='video-call#leave'][aria-label='Quitter la visio']"
     assert_not_includes response.body, LivekitEnvironment::TEST_SERVER["LIVEKIT_API_SECRET"]
+    assert_select "#game-room-video-places li[data-video-identity] button[data-action='video-call#openPersonMenu']",
+                  count: 2
+    assert_select "#game-room-video-person-menu[popover] [data-action='video-call#toggleSilence']"
+    assert_select "#game-room-video-person-menu [data-action='video-call#toggleAside']"
+    assert_select "#game-room-video-person-menu [data-action='video-call#muteForAll']", count: 0
+    assert_select "section[data-video-call-mute-url-value]", count: 0
+  end
+
+  test "with a LiveKit server, the game master may cut the microphone of someone for everyone" do
+    with_livekit_server do
+      sign_in @game_master
+      get game_table_path(@game_table)
+    end
+
+    assert_select "section[data-video-call-mute-url-value=?]", game_table_video_mute_path(@game_table)
+    assert_select "#game-room-video-person-menu button[data-action='video-call#muteForAll']",
+                  text: /Couper son micro pour tous/
   end
 
   test "the display lets each viewer hide the chat altogether" do

@@ -17,13 +17,17 @@
     The call (only with a LiveKit server, GameRoom#video_call_available?): nothing starts by itself, « Rejoindre la
     visio » on one's own place joins it (data-call: off, joining, on, set by video_call_controller.js); then the pill
     turns one's microphone and camera off and on, each on its own, and leaves the call. A place shows its camera over
-    the avatar (data-camera-on), its microphone cut (data-microphone-off) and a golden ring while its person speaks
-    (data-speaking) %>
+    the avatar (data-camera-on), its microphone cut (data-microphone-off), a golden ring while its person speaks
+    (data-speaking), a dashed golden frame and « Aparté » while they talk in an aside (data-aside), and a crossed
+    speaker when one no longer hears them (data-silenced). On the place of each other person, a small menu
+    (game_rooms/_video_person_menu): no longer hear them, talk to them in an aside, and for the game master, cut their
+    microphone for everyone %>
 <% call_available = game_room.video_call_available? %>
 <section class="<%= GameRoomHelper::VIDEO_CLASSES %>"
          aria-labelledby="game-room-video-title" data-size="small"
          data-controller="video-island<%= " video-call" if call_available %>"
          <% if call_available %>data-video-call-token-url-value="<%= game_table_video_token_path(game_room.game_table) %>"<% end %>
+         <% if call_available && game_room.game_master? %>data-video-call-mute-url-value="<%= game_table_video_mute_path(game_room.game_table) %>"<% end %>
          data-action="turbo:before-render@document->video-island#takeNewPlaces game-room-video:change@window->video-island#refresh resize@window->video-island#refresh keydown.esc@window->video-island#leaveStage">
   <h2 id="game-room-video-title" class="sr-only">
     <%= t(".title") %><% unless call_available %> (<%= t("game_rooms.coming_soon") %>)<% end %>
@@ -32,7 +36,7 @@
       data-video-island-target="places" data-video-call-target="places">
     <% game_room.video_participations.each do |participation| %>
       <% you = participation == game_room.participation %>
-      <li class="<%= GameRoomHelper::ISLAND_CLASSES %> <%= GameRoomHelper::VIDEO_PLACE_CLASSES %>"
+      <li class="<%= GameRoomHelper::ISLAND_CLASSES %> <%= GameRoomHelper::VIDEO_PLACE_CLASSES %> <%= VideoCallHelper::VIDEO_PLACE_CALL_CLASSES %>"
           data-video-identity="<%= game_room.video_identity(participation) %>">
         <%= render "shared/avatar", user: participation.user,
                                     css_class: "size-8 text-[11px] in-data-camera-on:hidden group-data-[size=stage]/video:size-16 group-data-[size=stage]/video:text-lg" %>
@@ -41,12 +45,32 @@
           <% if participation.game_master? %>
             <span class="shrink-0 font-semibold text-brass"><%= t("game_tables.roles.game_master") %></span>
           <% end %>
+          <% if call_available %>
+            <span class="hidden shrink-0 font-semibold text-brass in-data-aside:inline"><%= t(".aside") %></span>
+          <% end %>
         </span>
         <% if call_available %>
-          <span class="<%= VideoCallHelper::VIDEO_MICROPHONE_OFF_CLASSES %>" title="<%= t(".microphone_off") %>">
-            <%= render "shared/icons/mic_off", css_class: "size-3.5" %>
-            <span class="sr-only"><%= t(".microphone_off") %></span>
+          <span class="absolute top-1 right-1 flex gap-1">
+            <span class="<%= VideoCallHelper::VIDEO_SILENCED_CLASSES %>" title="<%= t(".silenced") %>">
+              <%= render "shared/icons/volume_x", css_class: "size-3.5" %>
+              <span class="sr-only"><%= t(".silenced") %></span>
+            </span>
+            <span class="<%= VideoCallHelper::VIDEO_MICROPHONE_OFF_CLASSES %>" title="<%= t(".microphone_off") %>">
+              <%= render "shared/icons/mic_off", css_class: "size-3.5" %>
+              <span class="sr-only"><%= t(".microphone_off") %></span>
+            </span>
           </span>
+          <% unless you %>
+            <button type="button" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_BUTTON_CLASSES %>"
+                    aria-controls="game-room-video-person-menu"
+                    aria-label="<%= t(".person_menu", name: participation.user.username) %>"
+                    title="<%= t(".person_menu", name: participation.user.username) %>"
+                    data-action="video-call#openPersonMenu"
+                    data-video-call-identity-param="<%= game_room.video_identity(participation) %>"
+                    data-video-call-name-param="<%= participation.user.username %>">
+              <%= render "shared/icons/ellipsis", css_class: "size-4" %>
+            </button>
+          <% end %>
           <% if you %>
             <button type="button" class="<%= VideoCallHelper::VIDEO_JOIN_BUTTON_CLASSES %>"
                     aria-label="<%= t(".join") %>" title="<%= t(".join") %>" data-action="video-call#join">
@@ -65,6 +89,13 @@
     <template data-video-call-target="deniedMessage" data-stack-classes="<%= toast_stack_classes %>">
       <%= render "shared/toast", variant: :error, message: t(".devices_denied") %>
     </template>
+    <template data-video-call-target="muteFailedMessage" data-stack-classes="<%= toast_stack_classes %>">
+      <%= render "shared/toast", variant: :error, message: t(".mute_failed") %>
+    </template>
+    <template data-video-call-target="asideFailedMessage" data-stack-classes="<%= toast_stack_classes %>">
+      <%= render "shared/toast", variant: :error, message: t(".aside_failed") %>
+    </template>
+    <%= render "game_rooms/video_person_menu", game_room: game_room %>
   <% end %>
   <%# 40 px high, the height of the buttons, without « Bientôt » (Anthony's request: 60 px and the badge were too much
       for a folded line; the hidden title still says it to screen readers) %>

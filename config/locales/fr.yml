@@ -1783,6 +1783,8 @@ fr:
       decrease: "Retirer 1 à %{label} de %{name}"
       increase: "Ajouter 1 à %{label} de %{name}"
     video:
+      aside: "Aparté"
+      aside_failed: "L'aparté n'a pas pu commencer. Réessayez dans un instant."
       devices_denied: "Votre caméra ou votre micro n'est pas accessible : vérifiez l'autorisation du navigateur. Vous voyez et entendez quand même la table."
       fold: "Replier les caméras"
       join: "Rejoindre la visio"
@@ -1790,6 +1792,9 @@ fr:
       larger: "Agrandir les caméras"
       leave_stage: "Revenir en haut"
       microphone_off: "Micro coupé"
+      mute_failed: "Le micro n'a pas pu être coupé. Réessayez dans un instant."
+      person_menu: "Visio : %{name}"
+      silenced: "Vous ne l'entendez plus"
       smaller: "Réduire les caméras"
       stage: "Visio au centre"
       title: "Visio"
@@ -1799,6 +1804,12 @@ fr:
       camera: "Couper ma caméra"
       leave: "Quitter la visio"
       microphone: "Couper mon micro"
+    video_person_menu:
+      aside: "Lui parler en aparté"
+      end_aside: "Finir l'aparté"
+      hear_again: "L'entendre de nouveau"
+      mute_for_all: "Couper son micro pour tous"
+      silence: "Ne plus l'entendre"
   game_tables:
     waiting_rooms:
       show:

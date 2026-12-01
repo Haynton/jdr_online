@@ -1812,6 +1812,8 @@ en:
       decrease: "Take 1 off %{label} of %{name}"
       increase: "Add 1 to %{label} of %{name}"
     video:
+      aside: "Aside"
+      aside_failed: "The aside could not start. Try again in a moment."
       devices_denied: "Your camera or microphone cannot be reached: check the permission of the browser. You still see and hear the table."
       fold: "Fold the cameras"
       join: "Join the video call"
@@ -1819,6 +1821,9 @@ en:
       larger: "Make the cameras larger"
       leave_stage: "Back to the top"
       microphone_off: "Microphone off"
+      mute_failed: "The microphone could not be turned off. Try again in a moment."
+      person_menu: "Video call: %{name}"
+      silenced: "You no longer hear them"
       smaller: "Make the cameras smaller"
       stage: "Video in the middle"
       title: "Video"
@@ -1828,6 +1833,12 @@ en:
       camera: "Turn off my camera"
       leave: "Leave the video call"
       microphone: "Turn off my microphone"
+    video_person_menu:
+      aside: "Talk to them in an aside"
+      end_aside: "End the aside"
+      hear_again: "Hear them again"
+      mute_for_all: "Turn off their microphone for everyone"
+      silence: "Stop hearing them"
   game_tables:
     waiting_rooms:
       show:
