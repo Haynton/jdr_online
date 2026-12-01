@@ -125,6 +125,8 @@ Rails.application.routes.draw do
       resource :dice_roll, only: :create
       # The token that lets someone of the table into its video call (LiveKit, VideoCalls::AccessToken)
       resource :video_token, only: :create
+      # The game master cuts the microphone of someone for the whole table (VideoCalls::RoomAdmin)
+      resource :video_mute, only: :create
     end
   end
   # The invitation link given to the players: the page shows the table, join makes the user a player
