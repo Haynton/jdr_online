@@ -30,6 +30,18 @@ module CombatStripHelper
     group.initiative if game_room.game_master?
   end
 
+  def combat_awaited?(game_room, group)
+    turn_by_turn = game_room.game_table.turn_by_turn
+    token = group.fighters.first.token
+    return false unless turn_by_turn&.preparing? && turn_by_turn.with_initiative && group.side == :player
+
+    token&.turn_position.present? && token.initiative.nil?
+  end
+
+  def combat_players_awaited?(game_room)
+    room_combat_strip.groups.any? { |group| combat_awaited?(game_room, group) }
+  end
+
   def combat_hidden_from_players?(group)
     group.fighters.first.token&.hidden? || false
   end

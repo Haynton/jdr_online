@@ -23,23 +23,25 @@ export default class extends Controller {
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
     preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String,
-    state: String, withRolls: Boolean, initiativeSides: Number, justRolled: Boolean
+    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String
   }
 
   connect() {
     this.round = 1
     this.reopenRememberedSheet()
     if (this.stateValue === "preparing") this.showPreparation()
-    if (this.justRolledValue) this.showTheRolls()
+    if (this.freshRollsValue) this.showTheRolls()
   }
 
   disconnect() {
     this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
   }
 
-  // Once, right after the rolls: the strip is sent again by the server with justRolled, a reload never plays it
+  // Once, right after the rolls (of the creatures, or of the players): the strip is sent again by the server with
+  // freshRolls, a reload never plays it
   showTheRolls() {
-    this.shuffleInitiatives(this.orderTarget.querySelectorAll("li:not([data-side=player]) [data-initiative-mark]"))
+    const places = this.freshRollsValue === "players" ? "li[data-side=player]" : "li:not([data-side=player])"
+    this.shuffleInitiatives(this.orderTarget.querySelectorAll(`${places} [data-initiative-mark]`))
   }
 
   // Numbers of the die drawn faster then slower, before the result rolled by the server (also for a reinforcement)
@@ -124,7 +126,7 @@ export default class extends Controller {
   }
 
   waitForThePlayers() {
-    const players = this.orderTarget.querySelectorAll("[data-side=player] [data-combat-strip-target=portrait]")
+    const players = this.orderTarget.querySelectorAll("li[data-awaited] [data-combat-strip-target=portrait]")
     players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
     this.showWaiting()
   }

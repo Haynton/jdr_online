@@ -19,6 +19,9 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     BoardMapChanger.new(@game_table, tavern).call
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
     @wolf_token = tavern.board_tokens.create!(character: wolf, column: 1, row: 1, hidden: false)
+    @aria = @game_table.participations.find_by(user: @player)
+                       .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    @aria_token = tavern.board_tokens.create!(character: @aria, column: 2, row: 1, hidden: false)
   end
 
   test "the game master starts the turn by turn with initiative: the shown creatures roll, the strip comes back alone" do
@@ -29,7 +32,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert @wolf_token.reload.initiative
     assert_select "turbo-stream[action=replace][target=game-room-combat-strip] template" do
       assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=true]" \
-                    "[data-combat-strip-just-rolled-value=true][data-combat-strip-initiative-sides-value='20']"
+                    "[data-combat-strip-fresh-rolls-value=creatures][data-combat-strip-initiative-sides-value='20']"
       assert_select "[data-initiative-mark][data-final='#{@wolf_token.initiative}']"
     end
   end
@@ -40,7 +43,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to game_table_path(@game_table)
     follow_redirect!
-    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-just-rolled-value=false]"
+    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-fresh-rolls-value='']"
   end
 
   test "without initiative, nobody rolls" do
@@ -73,6 +76,30 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_equal [nil, nil], @wolf_token.reload.values_at(:initiative, :turn_position)
   end
 
+  test "the game master rolls for the players still awaited: their places stop waiting, the button goes" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+    assert_select "li[data-awaited]", count: 1
+    assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}'] button",
+                  text: "Lancer pour les joueurs"
+
+    post game_table_initiatives_for_players_path(@game_table), as: :turbo_stream
+
+    assert @aria_token.reload.initiative
+    assert_equal "initiative_rolled", @game_table.chat_messages.last.event_key
+    assert_select "[data-combat-strip-fresh-rolls-value=players]"
+    assert_select "li[data-awaited]", count: 0
+    assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']", count: 0
+  end
+
+  test "without initiative, nobody is awaited and there is no button to roll for the players" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+
+    assert_select "li[data-awaited]", count: 0
+    assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']", count: 0
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
@@ -82,6 +109,10 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     delete game_table_turn_by_turn_path(@game_table)
     assert_response :not_found
     assert_nil @game_table.reload.turn_by_turn
+
+    sign_in @player
+    post game_table_initiatives_for_players_path(@game_table)
+    assert_response :not_found
   end
 
   private
