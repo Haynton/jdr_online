@@ -5,12 +5,18 @@ module CombatTurnsHelper
     game_table.dice_rolls.dig("initiative", "sides") || DEFAULT_INITIATIVE_SIDES
   end
 
-  # During a preparation with initiative, the order of the rolls (those who rolled first, the highest first); else
-  # the order of the strip at rest
+  # During a turn by turn, the order saved on the tokens (TurnByTurns::Order), then those out of it (a hidden token,
+  # a player without a token on the map); else the order of the strip at rest
   def combat_shown_groups(game_room)
-    turn_by_turn = game_room.game_table.turn_by_turn
-    rolling = turn_by_turn&.preparing? && turn_by_turn.with_initiative
-    rolling ? room_combat_strip.groups : room_combat_strip.resting_groups
+    groups = room_combat_strip.resting_groups
+    return groups unless game_room.game_table.turn_by_turn
+
+    in_order, out_of_order = groups.partition { |group| combat_turn_position(group) }
+    in_order.sort_by { |group| combat_turn_position(group) } + out_of_order
+  end
+
+  def combat_turn_position(group)
+    group.fighters.first.token&.turn_position
   end
 
   def combat_awaited?(game_room, group)

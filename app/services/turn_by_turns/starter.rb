@@ -11,6 +11,7 @@ module TurnByTurns
       GameTable.transaction do
         turn_by_turn = @game_table.create_turn_by_turn!(with_initiative: @with_initiative)
         place_the_fighters
+        Order.new(@game_table).sort_by_rolls if @with_initiative
         turn_by_turn
       end
     end

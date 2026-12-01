@@ -44,6 +44,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
     @wolf_token.update_columns(initiative: 3)
     second_wolf.update_columns(initiative: 18)
+    TurnByTurns::Order.new(@game_table).sort_by_rolls
 
     get game_table_path(@game_table)
 
@@ -104,6 +105,32 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_select "[data-combat-strip-fresh-rolls-value=players]"
     assert_select "li[data-awaited]", count: 0
     assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']", count: 0
+  end
+
+  test "rolling for the players leaves alone a player who has already rolled" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+    @aria_token.update_columns(initiative: 19)
+
+    assert_no_difference("ChatMessage.count") { post game_table_initiatives_for_players_path(@game_table), as: :turbo_stream }
+    assert_equal 19, @aria_token.reload.initiative
+  end
+
+  test "the game master saves the order by hand; a wrong list is refused; a player never" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+
+    patch game_table_turn_order_path(@game_table), params: { token_ids: [@wolf_token.id, @aria_token.id] }
+    assert_response :no_content
+    assert_equal [0, 1], [@wolf_token.reload.turn_position, @aria_token.reload.turn_position]
+
+    patch game_table_turn_order_path(@game_table), params: { token_ids: [@wolf_token.id] }
+    assert_response :unprocessable_content
+
+    sign_in @player
+    patch game_table_turn_order_path(@game_table), params: { token_ids: [@aria_token.id, @wolf_token.id] }
+    assert_response :not_found
+    assert_equal 0, @wolf_token.reload.turn_position
   end
 
   test "without initiative, nobody is awaited and there is no button to roll for the players" do

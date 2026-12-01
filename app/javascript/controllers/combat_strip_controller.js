@@ -27,7 +27,7 @@ export default class extends Controller {
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
     preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String,
-    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String
+    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String, orderUrl: String
   }
 
   connect() {
@@ -147,9 +147,9 @@ export default class extends Controller {
   showPreparation() {
     this.withRolls = this.withRollsValue
     this.openPreparation()
+    this.setReorderable(true)
     if (this.withRolls) return this.waitForThePlayers()
 
-    this.setReorderable(true)
     this.roundTarget.textContent = this.preparingValue
     this.roundTarget.hidden = false
   }
@@ -192,7 +192,6 @@ export default class extends Controller {
   beginFight() {
     this.element.removeAttribute("data-preparing")
     this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
-    if (this.withRolls) this.sortPortraits("initiativeRank")
     this.setReorderable(true)
     this.round = 1
     this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
@@ -278,14 +277,16 @@ export default class extends Controller {
     if (!changed) return
 
     const confirmed = await confirmWithDialog(this.reorderQuestionValue, { dataset: { confirmButton: this.reorderButtonValue } })
-    if (!confirmed) this.orderTarget.append(...this.orderBefore)
+    if (!confirmed || !(await this.saveOrder())) this.orderTarget.append(...this.orderBefore)
     focused?.focus()
   }
 
-  sortPortraits(rank) {
-    const places = [...this.orderTarget.children]
-    places.sort((first, second) => Number(first.dataset[rank]) - Number(second.dataset[rank]))
-    this.orderTarget.append(...places)
+  // The order of the fighters saved by the server; true once saved
+  async saveOrder() {
+    const body = new FormData()
+    this.orderTarget.querySelectorAll("li[data-token-id]").forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
+    const response = await fetch(this.orderUrlValue, { method: "PATCH", body, headers: requestHeaders() }).catch(() => null)
+    return response?.ok === true
   }
 
   toggleSheet(event) {
@@ -391,4 +392,8 @@ function writeSheetKey(storageKey, key) {
   } catch {
     // Nothing to do: the room opens with no quick sheet next time
   }
+}
+
+function requestHeaders() {
+  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
 }

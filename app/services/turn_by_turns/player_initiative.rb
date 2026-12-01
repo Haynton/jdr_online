@@ -29,6 +29,7 @@ module TurnByTurns
 
         result = rolled_result(token.character)
         token.update_columns(initiative: result.total)
+        Order.new(@game_table).place_by_roll(token)
         record(token.character, result)
       end
     end
