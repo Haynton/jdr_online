@@ -70,6 +70,15 @@ class TurnByTurnFightersGoneTest < ActiveSupport::TestCase
     assert strip.at_css("[data-combat-strip-state-value='']"), "the strip leaves the fight"
   end
 
+  test "the map of the board deleted ends the turn by turn, and every strip leaves the fight" do
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      @tavern.destroy!
+    end
+
+    assert_nil @game_table.reload.turn_by_turn
+    assert(strips.any? { |stream| stream["target"] == "game-room-combat-strip" })
+  end
+
   test "the same map sent again keeps the turn by turn" do
     BoardMapChanger.new(@game_table, @tavern).call
 
