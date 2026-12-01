@@ -53,7 +53,7 @@
   <% end %>
   <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-xs">
     <%= combat_full_sheet_link(game_room, fighter) %>
-    <% if player %>
+    <% if player && game_room.game_table.takes_rests? %>
       <%# What a rest does to each field and resource, as the template declares it: saved, for the whole table %>
       <div class="flex shrink-0 gap-2">
       <%= button_to t("game_rooms.combat_strip.short_rest"),

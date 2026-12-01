@@ -21,6 +21,30 @@ module CombatStripHelper
     "1" if room_combat_strip.groups.any? { |other| other.name.start_with?("#{group.name} ") }
   end
 
+  # The initiative of a fighter on the strip (in development only, GameRoom.preview_features?), only for a template
+  # that declares one (dice_rolls.initiative: « Plateau libre » has none) and once it is rolled (Anthony's report of
+  # 1 December: « INIT. 5 » drawn at random on its quick sheet)
+  def combat_initiative_shown?(game_table, group = nil)
+    return false unless GameRoom.preview_features? && game_table.dice_rolls["initiative"].present?
+
+    group.nil? || !group.initiative.nil?
+  end
+
+  # The name of a portrait, with its initiative when the strip shows one (« Elowen, initiative 13 »)
+  def combat_portrait_label(game_room, group)
+    return group.name unless combat_initiative_shown?(game_room.game_table, group)
+
+    t("game_rooms.combat_strip.portrait", name: group.name, initiative: group.initiative)
+  end
+
+  # The same, for combat_strip_controller.js, which fills it after each roll of initiative: the name alone without
+  # an initiative shown
+  def combat_portrait_label_template(game_room)
+    return "__NAME__" unless combat_initiative_shown?(game_room.game_table)
+
+    t("game_rooms.combat_strip.portrait", name: "__NAME__", initiative: "__INITIATIVE__")
+  end
+
   def combat_portrait_classes(group)
     PORTRAIT_SIDE_CLASSES.fetch(group.side)
   end

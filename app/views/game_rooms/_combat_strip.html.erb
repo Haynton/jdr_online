@@ -37,7 +37,7 @@
        data-combat-strip-reorder-question-value="<%= t(".reorder_confirm") %>"
        data-combat-strip-reorder-button-value="<%= t(".reorder_button") %>"
        data-combat-strip-reorderable-value="<%= @game_room.game_master? %>"
-       data-combat-strip-portrait-label-value="<%= t(".portrait", name: "__NAME__", initiative: "__INITIATIVE__") %>"
+       data-combat-strip-portrait-label-value="<%= combat_portrait_label_template(@game_room) %>"
        data-action="keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:hit-points@window->combat-strip#updateRing fighter-card:open-conditions@window->combat-strip#openConditions">
     <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"
          aria-label="<%= t(".label") %>">

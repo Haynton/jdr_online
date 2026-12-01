@@ -43,10 +43,11 @@ class CombatStripTest < ActiveSupport::TestCase
     assert_equal [["Guerrier gobelin", 15], ["Guerrier gobelin 2", 9]], initiatives
   end
 
-  test "a fighter who has not rolled keeps the simulated roll, never the one of its kind" do
+  test "a fighter who has not rolled has no initiative, never the one of its kind, and comes after those who have" do
     roll_initiative(@first_goblin, 30)
 
-    assert_not_equal 30, initiatives.to_h.fetch("Guerrier gobelin 2")
+    assert_nil initiatives.to_h.fetch("Guerrier gobelin 2")
+    assert_equal ["Guerrier gobelin", 30], initiatives.first
   end
 
   private

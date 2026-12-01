@@ -2,8 +2,9 @@
 # nothing is saved, nothing is shared yet; the dice of the server, the live updates and the state of the tokens come
 # with the combat branch). The fighters are the characters of the players and the NPCs and enemies with a token on
 # the map of the board (those hidden from the players only for the game master); their order comes from the last
-# initiative rolled for them in the panel « Dés » (DiceRolls::InitiativeRecorder, read in the feed), else from a d20
-# drawn the same on each load (seeded by the character) plus their Dexterity modifier. Each fighter has its own place
+# initiative rolled for them in the panel « Dés » (DiceRolls::InitiativeRecorder, read in the feed); a fighter who has
+# not rolled has none (nil) and comes after those who have, in the order out of a fight (decision of 1 December: a
+# d20 drawn at random stood for it, « INIT. 5 » on a template without initiative). Each fighter has its own place
 # and its own initiative (Anthony's requests: one token each, and one roll each, enemies of the same kind too:
 # « Guerrier gobelin 2 » rolls apart from « Guerrier gobelin »); on the same initiative, the enemies of a kind follow
 # each other
@@ -22,14 +23,14 @@ class CombatStrip
     @groups ||= begin
       all_fighters = fighters
       all_fighters.map { |fighter| build_group(fighter, initiative_of(fighter.character)) }
-                  .sort_by { |group| [-group.initiative, kind_name(group.fighters.first), group.name] }
+                  .sort_by { |group| initiative_rank(group) }
     end
   end
 
   # Out of a fight, the strip shows everyone without an order of initiative: the players, then the NPCs and the
   # enemies, each by name
   def resting_groups
-    groups.sort_by { |group| [group.side == :player ? 0 : 1, group.name] }
+    groups.sort_by { |group| resting_rank(group) }
   end
 
   def conditions
@@ -57,6 +58,18 @@ class CombatStrip
   end
 
   private
+
+  # Those who rolled first, the highest first (the enemies of a kind one after the other), then the others in the order
+  # out of a fight
+  def initiative_rank(group)
+    return [1, *resting_rank(group)] if group.initiative.nil?
+
+    [0, -group.initiative, kind_name(group.fighters.first), group.name]
+  end
+
+  def resting_rank(group)
+    [group.side == :player ? 0 : 1, 0, group.name]
+  end
 
   def fighters
     player_fighters + placed_fighters
@@ -105,9 +118,9 @@ class CombatStrip
     fighter.character.name.to_s.sub(NUMBERED_NAME, "")
   end
 
-  # Its latest roll in the panel « Dés », else the simulated one
+  # Its latest roll in the panel « Dés », nil before any
   def initiative_of(character)
-    rolled_initiatives.fetch(character.id) { simulated_initiative_of(character) }
+    rolled_initiatives[character.id]
   end
 
   # By the id of the character, its latest roll (the rolls come the oldest first)
@@ -118,10 +131,5 @@ class CombatStrip
   def build_group(fighter, initiative)
     Group.new(key: "character-#{fighter.character.id}", name: fighter.character.name.to_s, side: fighter.side,
               fighters: [fighter], initiative:)
-  end
-
-  def simulated_initiative_of(character)
-    d20 = Random.new(character.id).rand(1..20)
-    d20 + ModifierRules.modifier(character.sheet.to_h["dexterity"].to_i, "half_above_ten")
   end
 end
