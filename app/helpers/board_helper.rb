@@ -40,34 +40,6 @@ module BoardHelper
       board_zoom_columns_value: board_map.columns, board_zoom_rows_value: board_map.rows }
   end
 
-  def board_tokens_data(game_map, game_master:)
-    data = { room_board_target: "tokens", tokens: board_tokens_json(game_map, game_master:) }
-    return data unless game_master
-
-    # The map editor of the room follows the pawns moved by the players while it is open (room_map_editor_controller.js)
-    data.merge(blocked_cells: board_blocked_cells_json(game_map), room_map_editor_target: "boardTokens")
-  end
-
-  def board_tokens_json(game_map, game_master:)
-    tokens = game_map.board_tokens.includes(character: { avatar_attachment: :blob })
-    seen_tokens = game_master ? tokens : tokens.reject(&:hidden?)
-    seen_tokens.map { |token| board_token_data(token, game_master:) }.to_json
-  end
-
-  # The tokens of a player's own character hidden from the others: only on their own stream (BoardTokensSender)
-  def board_own_tokens_data(game_table, participation)
-    board_map = game_table.board_map_seen_by(game_master: false)
-    character = participation.character
-    tokens = board_map && character ? board_map.board_tokens.where(character:, hidden: true) : BoardToken.none
-    { room_board_target: "tokens", game_map_id: board_map&.id,
-      tokens: tokens.map { |token| board_token_data(token, game_master: false) }.to_json,
-      movable_character_ids: board_movable_character_ids(character).to_json }
-  end
-
-  def board_blocked_cells_json(game_map)
-    (game_map.drawn? ? game_map.passage.blocked_cells : []).to_json
-  end
-
   def empty_board_text(game_master:)
     game_master ? t("game_rooms.board.empty_for_game_master") : t("game_rooms.board.empty_for_players")
   end
@@ -81,24 +53,7 @@ module BoardHelper
       "aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink"
   end
 
-  def board_token_picture(character)
-    rails_blob_path(character.avatar, only_path: true) if character.avatar.attached?
-  end
-
   private
-
-  def board_token_data(token, game_master:)
-    character = token.character
-    { id: token.id, name: token.displayed_name, kind: character.kind, column: token.column, row: token.row,
-      number: token.shown_number, letter: (token.letter if game_master), hidden: token.hidden?,
-      picture: board_token_picture(character), character_id: board_token_character_id(character, game_master:),
-      custom_name: (token.name if game_master), character_name: (character.name if game_master) }
-  end
-
-  # A player needs the id only to drag the tokens they move: on a creature, it would tell two renamed tokens apart.
-  def board_token_character_id(character, game_master:)
-    character.id if game_master || character.pc? || character.companion?
-  end
 
   def game_master_board_data(board_map)
     actions = "#{ZOOM_ACTIONS} #{BoardMovesHelper::MOVE_ACTIONS} #{GAME_MASTER_ACTIONS}"

@@ -22,6 +22,14 @@
             data-room-board-target="tokenVisibilityButton" data-action="room-board#toggleTokenVisibility"></button>
     <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-ink"
             data-room-board-target="tokenRenameButton" data-action="room-board#openTokenRename"><%= t("game_rooms.board.rename_token") %></button>
+    <%# A player's token, while in the video call: talk to them in an aside, or end it (Anthony's request of
+        1 December; the call does it, video_call_controller.js) %>
+    <button type="button" role="menuitem" hidden aria-pressed="false"
+            class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> group/aside text-ink"
+            data-room-board-target="tokenAsideButton" data-action="room-board#toggleTokenAside">
+      <span class="group-aria-pressed/aside:hidden"><%= t("game_rooms.board.aside") %></span>
+      <span class="hidden group-aria-pressed/aside:inline"><%= t("game_rooms.board.end_aside") %></span>
+    </button>
     <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-error-ink"
             data-action="room-board#removeToken"><%= t("game_rooms.board.remove_token") %></button>
     <form hidden class="flex flex-col gap-2 px-2.5 pt-1 pb-1.5" data-room-board-target="tokenRenameForm"

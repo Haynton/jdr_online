@@ -4,6 +4,7 @@ import { createSvgElement } from "map_editor/svg"
 import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
 import { passageOf, walkTowards, pathCost, sameCell } from "map_editor/board_moves"
+import { currentCall } from "video_call_room"
 
 const CELL_SIZE = 24
 const ghostOpacity = 0.4
@@ -14,7 +15,7 @@ const clickMovementTolerance = 5
 const menuGap = 8
 
 export default class extends Controller {
-  static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle",
+  static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
                     "tokenVisibilityButton", "tokenRenameButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
                     "handToken"]
   static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
@@ -194,11 +195,33 @@ export default class extends Controller {
     token ? this.openTokenMenu(token) : this.closeTokenMenu()
   }
 
-  // A player has no menu of tokens nor creature to place: a plain click only closes the open panels
+  // A player has no menu of tokens nor creature to place: a plain click only closes the open panels. On the token of
+  // another player, while in the video call, it opens the menu of that player in the call, beside the token (talk in
+  // an aside, stop hearing them, their volume: Anthony's request of 1 December)
   clickBoardAsPlayer(event) {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
 
     this.dispatch("plain-click")
+    const token = this.tokenUnder(event)
+    const identity = this.otherPersonInCall(token)
+    if (!identity) return
+
+    window.dispatchEvent(new CustomEvent("video-call:person-menu", {
+      detail: { identity, name: token.dataset.name, box: token.getBoundingClientRect() }
+    }))
+  }
+
+  // The player of a token, when one is in the video call and it is someone else, there too
+  otherPersonInCall(token) {
+    const identity = token?.dataset.videoIdentity
+    const call = currentCall()
+    return identity && call?.room.remoteParticipants.has(identity) ? identity : null
+  }
+
+  toggleTokenAside() {
+    const identity = this.menuToken?.videoIdentity
+    this.closeTokenMenu()
+    if (identity) window.dispatchEvent(new CustomEvent("video-call:aside", { detail: { identity } }))
   }
 
   // With the pointer capture of the board, the events reach the board itself: the token is the one under the pointer
@@ -381,7 +404,11 @@ export default class extends Controller {
 
   openTokenMenu(token) {
     this.menuToken = { id: token.dataset.boardTokenId, hidden: token.dataset.hidden === "true",
-                       customName: token.dataset.customName, characterName: token.dataset.characterName }
+                       customName: token.dataset.customName, characterName: token.dataset.characterName,
+                       videoIdentity: this.otherPersonInCall(token) }
+    this.tokenAsideButtonTarget.hidden = !this.menuToken.videoIdentity
+    this.tokenAsideButtonTarget.setAttribute("aria-pressed", String(Boolean(this.menuToken.videoIdentity) &&
+                                                                    currentCall()?.asideWith === this.menuToken.videoIdentity))
     this.tokenMenuTitleTarget.textContent = token.dataset.name
     this.tokenRenameFormTarget.hidden = true
     this.tokenRenameButtonTarget.hidden = token.dataset.kind === "pc"

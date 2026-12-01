@@ -38,7 +38,8 @@ export function renderBoardTokens(layer, tokens) {
     const tokenGroup = createSvgElement("g", { "data-board-token-id": token.id, "data-hidden": token.hidden,
                                                "data-name": token.name, "data-kind": token.kind,
                                                "data-custom-name": token.custom_name ?? "",
-                                               "data-character-name": token.character_name ?? "" }, layer)
+                                               "data-character-name": token.character_name ?? "",
+                                               "data-video-identity": token.video_identity ?? "" }, layer)
     const centerX = (token.column + 0.5) * cellSize
     const centerY = (token.row + 0.5) * cellSize
     const drawing = createSvgElement("g", { opacity: token.hidden ? hiddenTokenOpacity : 1 }, tokenGroup)

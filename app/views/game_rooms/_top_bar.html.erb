@@ -4,8 +4,10 @@
     table (the title of the page) and the role of who plays. On the right,
     « Paramètres » (the window of the settings of the game; rendered hidden, shown by the controller: without
     JavaScript a window cannot open), « Quitter la partie » (asked first in the confirmation window) and who plays,
-    their name in the tooltip of their avatar (from 768 px: on a phone, the name of the table needs the room) %>
-<div class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 left-3 z-20 flex h-15 max-w-[calc(100%-9rem)] items-center gap-3 pr-4 pl-2 md:top-4 md:left-4 md:max-w-72">
+    their name in the tooltip of their avatar (from 768 px: on a phone, the name of the table needs the room). The
+    island on the left gives its room to the cameras at their largest (data-video-covers-title, Anthony's request of
+    1 December: larger cameras rather than the name of the table, which is also the title of the page) %>
+<div class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 left-3 z-20 flex h-15 max-w-[calc(100%-9rem)] items-center gap-3 pr-4 pl-2 md:top-4 md:left-4 md:max-w-72 md:group-has-[[data-video-covers-title]]/room:hidden">
   <%= render "shared/logo", mark_only: true %>
   <div class="min-w-0">
     <h1 class="truncate text-sm font-semibold text-ink" title="<%= game_room.game_table.name %>"><%= game_room.game_table.name %></h1>
