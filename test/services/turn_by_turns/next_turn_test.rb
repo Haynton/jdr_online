@@ -40,6 +40,28 @@ class TurnByTurnNextTurnTest < ActiveSupport::TestCase
     assert_equal [@second, 1], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]
   end
 
+  test "the last fighter leaving on its turn: the first plays, in the next round" do
+    @turn_by_turn.update!(current_board_token: @second)
+
+    TurnByTurns::NextTurn.new(@game_table).pass_over(@second)
+
+    assert_equal [@first, 2], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]
+  end
+
+  test "the only fighter leaving on its turn: nobody plays, the round stays" do
+    @second.update_columns(turn_position: nil)
+
+    TurnByTurns::NextTurn.new(@game_table).pass_over(@first)
+
+    assert_equal [nil, 1], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]
+  end
+
+  test "a fighter leaving when it is not its turn changes nothing to the turn" do
+    TurnByTurns::NextTurn.new(@game_table).pass_over(@second)
+
+    assert_equal [@first, 1], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]
+  end
+
   test "only running turns move on" do
     @turn_by_turn.update!(status: :preparing)
 

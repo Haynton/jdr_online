@@ -6,6 +6,11 @@ module TurnByTurns
   class Visibility
     HIDDEN_VALUES = { true => true, "true" => true, false => false, "false" => false }.freeze
 
+    # Tokens about to be deleted together: those in the order leave it first. Gives them
+    def self.leave_all(tokens)
+      tokens.select(&:turn_position).each { |token| new(token).leave }
+    end
+
     def initialize(token, random: Random.new)
       @token = token
       @game_table = token.game_map.game_table
@@ -49,7 +54,7 @@ module TurnByTurns
     def leave
       return unless fight_on_the_board? && @token.turn_position
 
-      NextTurn.new(@game_table).call(from: @token.id) if @turn_by_turn.running?
+      NextTurn.new(@game_table).pass_over(@token) if @turn_by_turn.running?
       Order.new(@game_table).remove(@token)
     end
 

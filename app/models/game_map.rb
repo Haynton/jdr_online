@@ -128,11 +128,7 @@ class GameMap < ApplicationRecord
   end
 
   def drop_board_tokens_outside_the_grid
-    outside = board_tokens.where(column: columns..).or(board_tokens.where(row: rows..))
-    characters = outside.includes(:character).map(&:character).uniq
-    return if outside.delete_all.zero?
-
-    BoardTokensSender.new(game_table).call(characters) if game_table.board_game_map_id == id
+    BoardTokensOutsideTheGrid.new(self).call
   end
 
   # Required for an image alone. A copy needs none: a map of « Mes cartes » may be played on a picture not sent yet

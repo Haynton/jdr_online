@@ -17,6 +17,7 @@ class Character < ApplicationRecord
   include CharacterHigherLevelEquipment
   include CharacterStartingEquipment
   include CharacterInPlay
+  include CharacterFighter
   include PlacedOnMaps
   include CharacterDescription
   include HasAvatar

@@ -19,17 +19,27 @@ module TurnByTurns
       end
     end
 
+    # A fighter leaving the fight on its turn: the turn goes to the one after it; nobody left, it is nobody's turn
+    def pass_over(token)
+      turn_by_turn = @game_table.turn_by_turn
+      turn_by_turn.with_lock do
+        move_on(turn_by_turn, leaving: token) if turn_by_turn.current_board_token_id == token.id
+      end
+    end
+
     private
 
     # Only the fighters, those with a place in the order: a hidden token or a player without a token on the map is not
     # in it; after the last one, the first again, in the next round
-    def move_on(turn_by_turn)
+    def move_on(turn_by_turn, leaving: nil)
       fighters = Order.new(@game_table).fighters.to_a
       index = fighters.index(turn_by_turn.current_board_token)
       following = index && fighters[index + 1]
       return turn_by_turn.update!(current_board_token: following) if following
 
-      turn_by_turn.update!(current_board_token: fighters.first, round: turn_by_turn.round + (index ? 1 : 0))
+      staying = fighters - [leaving]
+      next_round = index && staying.any? ? 1 : 0
+      turn_by_turn.update!(current_board_token: staying.first, round: turn_by_turn.round + next_round)
     end
   end
 end

@@ -4,6 +4,11 @@ module TurnByTurns
       @game_table = game_table
     end
 
+    def to_everyone
+      to_game_master
+      to_players
+    end
+
     def to_game_master(rolled: nil)
       participation = @game_table.participations.includes(:user).find_by(role: :game_master)
       send_to(participation, GameTableChannel::GAME_MASTER_AUDIENCE, rolled:) if participation

@@ -240,6 +240,19 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=game-room-map-list]"
   end
 
+  test "removing all the tokens during the turns empties the order, nobody plays, the players get their strip" do
+    token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false, turn_position: 0)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: token)
+    sign_in @game_master
+
+    players_strips = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      post game_table_board_clearing_path(@game_table), as: :turbo_stream
+    end
+
+    assert_equal [nil, 1], [turn_by_turn.reload.current_board_token, turn_by_turn.round]
+    assert(players_strips.any? { |stream| stream["target"] == "game-room-combat-strip" })
+  end
+
   test "without JavaScript, removing all the tokens comes back to the room" do
     sign_in @game_master
 
