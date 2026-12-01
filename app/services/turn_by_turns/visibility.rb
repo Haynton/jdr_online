@@ -49,12 +49,14 @@ module TurnByTurns
       @turn_by_turn.present? && @token.game_map_id == @game_table.board_game_map_id
     end
 
+    # Without a roll (no initiative, or its rule gone from the template since), right after the one whose turn it is
     def join_the_order
       order = Order.new(@game_table)
       current = @turn_by_turn.current_board_token if @turn_by_turn.running?
-      return order.place_after(@token, current) unless @turn_by_turn.with_initiative
+      initiative = TokenInitiative.new(@game_table, random: @random).roll(@token) if @turn_by_turn.with_initiative
+      return order.place_after(@token, current) unless initiative
 
-      @token.update_columns(initiative: TokenInitiative.new(@game_table, random: @random).roll(@token))
+      @token.update_columns(initiative:)
       @rolled = true
       order.place_by_roll(@token, after: current)
     end

@@ -58,6 +58,19 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@first, @second, @third, @reinforcement], fighters
   end
 
+  test "the rule of initiative gone from the template, a reinforcement plays right after the one whose turn it is" do
+    running(with_initiative: true, current: @second)
+    @game_table.sheet_template.character_fields["dice_rolls"] = {}
+    @game_table.sheet_template.save!
+
+    shown = visibility(@reinforcement)
+    shown.show
+
+    assert_not shown.rolled?
+    assert_nil @reinforcement.reload.initiative
+    assert_equal [@first, @second, @reinforcement, @third], fighters
+  end
+
   test "a token hidden during the turns leaves the order; if it was its turn, the turn passes on" do
     turn_by_turn = running(with_initiative: false, current: @second)
 
