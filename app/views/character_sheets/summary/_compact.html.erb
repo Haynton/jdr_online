@@ -153,6 +153,14 @@
         </section>
       <% end %>
 
+      <%# The long texts the template marks in_summary, with their line breaks (the notes of « Plateau libre ») %>
+      <% compact_summary_texts(character).each do |label, text| %>
+        <section class="flex min-w-0 flex-col gap-1.5" aria-label="<%= label %>">
+          <h3 class="<%= title_classes %>" aria-hidden="true"><%= label %></h3>
+          <p class="text-[13px] leading-snug break-words whitespace-pre-line text-ink"><%= text %></p>
+        </section>
+      <% end %>
+
       <% feat_names = compact_feat_names(character) %>
       <% if feat_names.any? %>
         <section class="flex min-w-0 flex-col gap-1.5" aria-labelledby="compact-feats">
