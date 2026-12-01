@@ -8,15 +8,27 @@ module TurnByTurns
       @game_table.participations.player.accepted.includes(:user).each { |participation| to(participation) }
     end
 
-    # One player only: the window of another one, maybe typing a roll, stays as it is
+    # One player only: the window of another one, maybe typing a roll, stays as it is. The initiative of their panel
+    # « Dés » goes with it: both are there while the roll is awaited
     def to(participation)
       I18n.with_locale(participation.live_locale) do
+        send_the_window(participation)
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, participation,
-          target: GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID, partial: "game_rooms/initiative_prompt",
-          locals: { game_table: @game_table, awaited: PlayerInitiative.new(participation).awaited? }
+          target: GameRoomDiceHelper::INITIATIVE_ID, partial: "game_rooms/panels/dice_initiative",
+          locals: { game_room: GameRoom.new(participation) }
         )
       end
+    end
+
+    private
+
+    def send_the_window(participation)
+      Turbo::StreamsChannel.broadcast_replace_to(
+        @game_table, participation,
+        target: GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID, partial: "game_rooms/initiative_prompt",
+        locals: { game_table: @game_table, awaited: PlayerInitiative.new(participation).awaited? }
+      )
     end
   end
 end

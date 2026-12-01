@@ -27,9 +27,14 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
   test "the game master starting with initiative sends the prompt to the player, on their own stream" do
     sign_in @game_master
 
-    assert_turbo_stream_broadcasts([@game_table, @participation]) do
+    own_stream = capture_turbo_stream_broadcasts([@game_table, @participation]) do
       post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
     end
+
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert prompt.at_css("dialog")
+    dice_initiative = own_stream.find { |stream| stream["target"] == GameRoomDiceHelper::INITIATIVE_ID }
+    assert dice_initiative.at_css("button[name='dice_roll[initiative]']"), "the panel « Dés » offers the roll too"
   end
 
   test "an awaited player finds the prompt in the room, the game master never" do
@@ -55,6 +60,9 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
 
     assert @aria_token.reload.initiative
     assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog", count: 0
+    assert_select "turbo-stream[target=#{GameRoomDiceHelper::INITIATIVE_ID}] template" do
+      assert_select "button[name='dice_roll[initiative]']", count: 0
+    end
   end
 
   test "a player who rolls sends the strip to the game master at once, on the stream of the game master" do

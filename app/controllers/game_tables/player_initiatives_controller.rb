@@ -30,12 +30,19 @@ module GameTables
       params[:player_initiative]&.fetch(:typed_die, "")
     end
 
+    # The initiative of the panel « Dés » goes once rolled, like the window
+    def dice_initiative_stream
+      turbo_stream.replace(GameRoomDiceHelper::INITIATIVE_ID, partial: "game_rooms/panels/dice_initiative",
+                                                              locals: { game_room: GameRoom.new(@participation) })
+    end
+
     def show_prompt(awaited:, status: :ok, **form)
       locals = { game_table: @participation.game_table, awaited:, **form }
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.replace(GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID,
-                                                    partial: "game_rooms/initiative_prompt", locals:), status:
+          render turbo_stream: [turbo_stream.replace(GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID,
+                                                     partial: "game_rooms/initiative_prompt", locals:),
+                                dice_initiative_stream], status:
         end
         format.html { redirect_to game_table_path(@participation.game_table) }
       end

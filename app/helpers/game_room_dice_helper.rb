@@ -20,6 +20,7 @@ module GameRoomDiceHelper
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
   RESULT_ID = "dice-roll-result".freeze
+  INITIATIVE_ID = "dice-roll-initiative".freeze
 
   def dice_modes(game_table)
     Array(game_table.dice_rolls["modes"])
