@@ -242,14 +242,25 @@ export default class extends Controller {
 
       this.dragged = place
       this.orderBefore = [...this.orderTarget.children]
+      this.grabOffset = this.pointerX(startX) - this.middleOf(place)
       place.setAttribute("data-dragged", "")
     }
-    const pointerX = event.clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+    const pointerX = this.pointerX(event.clientX)
     const others = [...this.orderTarget.children].filter((other) => other !== place)
-    const next = others.find((other) => pointerX < other.offsetLeft + other.offsetWidth / 2) ?? null
-    if (place.nextElementSibling === next) return
+    const next = others.find((other) => pointerX < this.middleOf(other)) ?? null
+    if (place.nextElementSibling !== next) {
+      this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
+    }
+    place.style.transform = `translateX(${pointerX - this.grabOffset - this.middleOf(place)}px)`
+  }
 
-    this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
+  // In the list (relative: its places are measured from it), scroll included
+  pointerX(clientX) {
+    return clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+  }
+
+  middleOf(place) {
+    return place.offsetLeft + place.offsetWidth / 2
   }
 
   // A change of the order, each place sliding from where it stood to its new place
@@ -259,15 +270,20 @@ export default class extends Controller {
     change()
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
-    places.forEach((place) => this.slidePlace(place, before.get(place) - place.getBoundingClientRect().left, duration))
+    places.filter((place) => place !== this.dragged)
+          .forEach((place) => this.slidePlace(place, before.get(place) - place.getBoundingClientRect().left, duration))
   }
 
   pointerUp() {
     window.removeEventListener("pointermove", this.followPointer)
     if (!this.dragged) return
 
-    this.dragged.removeAttribute("data-dragged")
+    const place = this.dragged
+    const shift = new DOMMatrix(getComputedStyle(place).transform).m41
+    place.style.transform = ""
+    place.removeAttribute("data-dragged")
     this.dragged = null
+    this.slidePlace(place, shift, DRAG_SLIDE_DURATION)
     // The release ends the drag: it must not open the quick sheet of the portrait
     this.draggedJustNow = true
     setTimeout(() => { this.draggedJustNow = false }, 0)

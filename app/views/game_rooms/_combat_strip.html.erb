@@ -46,10 +46,10 @@
          aria-label="<%= t(".label") %>">
       <%# Digits of one width and room for « Tour 99 »: the strip never moves when the round changes %>
       <span hidden class="min-w-14 shrink-0 pl-2 text-xs font-semibold whitespace-nowrap text-ink tabular-nums" data-combat-strip-target="round"><%= t(".round", count: 1) %></span>
-      <ol class="flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar" data-combat-strip-target="order"
+      <ol class="relative flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar" data-combat-strip-target="order"
           data-action="pointerdown->combat-strip#pointerDown">
         <% combat_shown_groups(@game_room).each do |group| %>
-          <li data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>"
+          <li class="data-dragged:relative data-dragged:z-10" data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>"
               <%= tag.attributes(data: { token_id: (group.fighters.first.token.id if combat_turn_position(group)) }) %>
               data-side="<%= group.side %>" <%= "hidden" unless group.side == :player || @game_room.game_master? %>
               <%= "data-awaited" if combat_awaited?(@game_room, group) %>>
