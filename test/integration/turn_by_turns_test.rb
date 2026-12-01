@@ -123,7 +123,10 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
 
-    patch game_table_turn_order_path(@game_table), params: { token_ids: [@wolf_token.id, @aria_token.id] }
+    player = @game_table.participations.find_by(user: @player)
+    assert_turbo_stream_broadcasts([@game_table, player]) do
+      patch game_table_turn_order_path(@game_table), params: { token_ids: [@wolf_token.id, @aria_token.id] }
+    end
     assert_response :no_content
     assert_equal [0, 1], [@wolf_token.reload.turn_position, @aria_token.reload.turn_position]
 
