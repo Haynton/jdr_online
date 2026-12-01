@@ -23,6 +23,7 @@ module TurnByTurns
     private
 
     def send_to(participation, audience, rolled: nil)
+      forget_the_turn_by_turn(participation)
       I18n.with_locale(participation.live_locale) do
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, audience,
@@ -30,6 +31,11 @@ module TurnByTurns
           assigns: { game_room: GameRoom.new(participation) }
         )
       end
+    end
+
+    # Read afresh before drawing: the table of the participation may be another copy in memory
+    def forget_the_turn_by_turn(participation)
+      [@game_table, participation.game_table].uniq(&:object_id).each(&:forget_the_turn_by_turn)
     end
   end
 end

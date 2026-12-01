@@ -45,7 +45,11 @@ class TurnByTurnFightersGoneTest < ActiveSupport::TestCase
   end
 
   test "a grid made smaller: the fighters left outside leave the order, the turn passes on" do
-    @tavern.update!(columns: 10, rows: 10, layout:)
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      @tavern.update!(columns: 10, rows: 10, layout:)
+    end
+    strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert strip.at_css("[data-group-key='token-#{@third.id}'][data-current]"), "the strip rings the one who plays now"
 
     assert_not BoardToken.exists?(@second.id)
     assert_equal [@third, 1], [@turn_by_turn.reload.current_board_token, @turn_by_turn.round]

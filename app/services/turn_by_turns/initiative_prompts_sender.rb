@@ -11,6 +11,7 @@ module TurnByTurns
     # One player only: the window of another one, maybe typing a roll, stays as it is. The initiative of their panel
     # « Dés » goes with it: both are there while the roll is awaited
     def to(participation)
+      forget_the_turn_by_turn(participation)
       I18n.with_locale(participation.live_locale) do
         send_the_window(participation)
         Turbo::StreamsChannel.broadcast_replace_to(
@@ -29,6 +30,11 @@ module TurnByTurns
         target: GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID, partial: "game_rooms/initiative_prompt",
         locals: { game_table: @game_table, awaited: PlayerInitiative.new(participation).awaited? }
       )
+    end
+
+    # Read afresh before drawing: the table of the participation may be another copy in memory
+    def forget_the_turn_by_turn(participation)
+      [@game_table, participation.game_table].uniq(&:object_id).each(&:forget_the_turn_by_turn)
     end
   end
 end

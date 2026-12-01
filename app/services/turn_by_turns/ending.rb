@@ -18,15 +18,8 @@ module TurnByTurns
     rescue ActiveRecord::RecordNotFound
       []
     ensure
-      forget_the_turn_by_turn
-    end
-
-    private
-
-    # The table keeps the destroyed turn by turn in memory, and so do its participations (the same table): every
-    # strip sent next would still show the fight
-    def forget_the_turn_by_turn
-      @game_table.association(:turn_by_turn).reset
+      # The table keeps the destroyed turn by turn in memory, and so do its participations (the same table)
+      @game_table.forget_the_turn_by_turn
     end
   end
 end

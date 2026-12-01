@@ -158,6 +158,10 @@ class GameTable < ApplicationRecord
     board_game_map if game_master || board_map_shown?
   end
 
+  # The turn by turn read again from the database at its next use: this copy of the table may hold it as it was
+  # before another copy moved it on or ended it (TurnByTurns::NextTurn#pass_over, TurnByTurns::Ending)
+  def forget_the_turn_by_turn = association(:turn_by_turn).reset
+
   private
 
   # Only one of its own maps, drawn in the editor (or played on its picture): a map sent as an image alone, before the
