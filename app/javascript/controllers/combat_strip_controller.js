@@ -11,6 +11,11 @@ import { confirmWithDialog } from "confirm_dialog"
 // panel « Dés »: after each one, the server sends the new ranks to the game master (ranksTargetConnected), which
 // « Prêt » sorts by; an order already begun is never shuffled. The rest is not saved, nothing reaches the others: it
 // all stays in this page
+const SHUFFLE_DURATION = 900
+const FIRST_SHUFFLE_DELAY = 40
+const SHUFFLE_DELAY_GROWTH = 1.2
+const ROLLED_PARAMETER = "initiatives_rolled"
+
 export default class extends Controller {
   static targets = [
     "portrait", "sheet", "ring", "round", "order", "startButton", "startDialog", "preparationButtons", "fightButtons",
@@ -19,13 +24,45 @@ export default class extends Controller {
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
     preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String,
-    state: String, withRolls: Boolean
+    state: String, withRolls: Boolean, initiativeSides: Number, justRolled: Boolean
   }
 
   connect() {
     this.round = 1
     this.reopenRememberedSheet()
     if (this.stateValue === "preparing") this.showPreparation()
+    if (this.justRolledValue) this.showTheRolls()
+  }
+
+  disconnect() {
+    this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
+  }
+
+  // Once, right after the rolls: the address loses its mark, a reload does not play it again
+  showTheRolls() {
+    const url = new URL(window.location.href)
+    url.searchParams.delete(ROLLED_PARAMETER)
+    window.history.replaceState(window.history.state, "", url)
+    this.shuffleInitiatives(this.orderTarget.querySelectorAll("li:not([data-side=player]) [data-initiative-mark]"))
+  }
+
+  // Numbers of the die drawn faster then slower, before the result rolled by the server (also for a reinforcement)
+  shuffleInitiatives(marks) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    this.shuffleTimers ??= []
+    const stopTime = performance.now() + SHUFFLE_DURATION
+    marks.forEach((mark) => this.shuffle(mark, stopTime, FIRST_SHUFFLE_DELAY))
+  }
+
+  shuffle(mark, stopTime, delay) {
+    if (performance.now() + delay >= stopTime) {
+      mark.textContent = mark.dataset.final
+      return
+    }
+
+    mark.textContent = Math.floor(Math.random() * this.initiativeSidesValue) + 1
+    this.shuffleTimers.push(setTimeout(() => this.shuffle(mark, stopTime, delay * SHUFFLE_DELAY_GROWTH), delay))
   }
 
   // The quick sheet open stays open when the room is refreshed by the server (a player who levels up: Anthony's report

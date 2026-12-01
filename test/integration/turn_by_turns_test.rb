@@ -25,11 +25,13 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
 
-    assert_redirected_to game_table_path(@game_table)
+    assert_redirected_to game_table_path(@game_table, initiatives_rolled: true)
     assert_predicate @game_table.reload.turn_by_turn, :preparing?
     assert @wolf_token.reload.initiative
     follow_redirect!
-    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=true]"
+    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=true]" \
+                  "[data-combat-strip-just-rolled-value=true][data-combat-strip-initiative-sides-value='20']"
+    assert_select "[data-initiative-mark][data-final='#{@wolf_token.initiative}']"
   end
 
   test "without initiative, nobody rolls" do

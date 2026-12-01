@@ -39,6 +39,8 @@
        data-combat-strip-reorderable-value="<%= @game_room.game_master? %>"
        data-combat-strip-state-value="<%= @game_room.game_table.turn_by_turn&.status %>"
        data-combat-strip-with-rolls-value="<%= @game_room.game_table.turn_by_turn&.with_initiative == true %>"
+       data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
+       data-combat-strip-just-rolled-value="<%= @game_room.game_master? && params[:initiatives_rolled].present? %>"
        data-combat-strip-portrait-label-value="<%= t(".portrait", name: "__NAME__", initiative: "__INITIATIVE__") %>"
        data-action="keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:hit-points@window->combat-strip#updateRing fighter-card:open-conditions@window->combat-strip#openConditions">
     <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"

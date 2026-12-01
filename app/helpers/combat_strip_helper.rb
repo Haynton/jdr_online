@@ -20,6 +20,12 @@ module CombatStripHelper
     token.letter if game_room.game_master? && token&.placement
   end
 
+  DEFAULT_INITIATIVE_SIDES = 20
+
+  def combat_initiative_sides(game_table)
+    game_table.dice_rolls.dig("initiative", "sides") || DEFAULT_INITIATIVE_SIDES
+  end
+
   def combat_shown_initiative(game_room, group)
     group.initiative if game_room.game_master?
   end
