@@ -209,6 +209,24 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert prompt.at_css("dialog")
   end
 
+  test "a player character taken away in the editor while its roll is awaited: the window of its player closes" do
+    sign_in @game_master
+    @game_table.sheet_template.update!(character_fields: @game_table.sheet_template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    aria = @game_table.characters.find_by(name: "Aria")
+    aria_token = @crypt.board_tokens.create!(character: aria, column: 2, row: 3, hidden: false)
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, aria.participation]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json, tokens: { "removed" => [aria_token.id] }.to_json }
+    end
+
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert_nil prompt.at_css("dialog")
+  end
+
   test "a « Terminer » refused leaves the order as it was" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole

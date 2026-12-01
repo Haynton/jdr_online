@@ -54,8 +54,10 @@ module TurnByTurns
     def leave
       return unless fight_on_the_board? && @token.turn_position
 
+      roll_awaited = @token.character.pc? && @token.initiative.nil?
       NextTurn.new(@game_table).pass_over(@token) if @turn_by_turn.running?
       Order.new(@game_table).remove(@token)
+      tell_the_player if roll_awaited
     end
 
     private
@@ -86,6 +88,14 @@ module TurnByTurns
     def await_the_players_roll(order)
       @awaited = true
       order.place_after(@token, nil)
+      tell_the_player
+    end
+
+    # Once saved, the window of the roll opens for its player, or closes when the roll is no longer awaited; never
+    # if the change is rolled back
+    def tell_the_player
+      participation = @token.character.participation
+      ActiveRecord.after_all_transactions_commit { InitiativePromptsSender.new(@game_table).to(participation) }
     end
   end
 end
