@@ -9,6 +9,20 @@ class CustomCoverTest < ApplicationSystemTestCase
                                             character_fields: { "fields" => [] })
   end
 
+  # A picture of 16:9 drawn by the page, dropped as a file would be from the desktop (drop_picture_on)
+  DROP_A_PICTURE = <<~JS.freeze
+    const frame = document.querySelector(arguments[0])
+    const canvas = document.createElement("canvas")
+    canvas.width = 1600
+    canvas.height = 900
+    canvas.getContext("2d").fillRect(0, 0, 1600, 900)
+    canvas.toBlob((blob) => {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File([blob], "dropped.png", { type: "image/png" }))
+      frame.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer }))
+    }, "image/png")
+  JS
+
   test "a picture of 16:9 is framed, then saved as a cover of 5:2" do
     log_in_as("maitre")
     visit new_game_table_path
@@ -21,10 +35,22 @@ class CustomCoverTest < ApplicationSystemTestCase
     find("label[for='game_table_sheet_template_id_#{@sheet_template.id}']").click
     click_on "Continuer"
 
-    assert_text "Invitation"
+    # « Invitation » is in the band of the steps from the start: wait until it is the current step
+    assert_selector "[aria-current=step]", text: "Invitation"
     game_table = GameTable.find_by!(name: "La Crypte")
     assert_predicate game_table, :custom_cover_chosen?
     game_table.custom_cover.blob.open { |file| assert_equal [1600, 640], ImageDimensions.new(file).call }
+  end
+
+  test "a picture dropped on the tile that imports is framed like one chosen (shared/_image_upload)" do
+    log_in_as("maitre")
+    visit new_game_table_path
+    wait_for_controller("[data-controller~='image-drop']", "image-drop")
+
+    drop_picture_on("[data-controller~='image-drop']")
+    within("dialog[open]") { click_on "Utiliser ce cadrage" }
+
+    assert_selector "#game_table_cover_image_custom:checked", visible: :all
   end
 
   test "the chosen table of « Mes tables » shows its own picture, not the default cover" do
@@ -66,5 +92,10 @@ class CustomCoverTest < ApplicationSystemTestCase
     fill_in "user_password", with: TEST_PASSWORD
     find("input[type=submit]").click
     assert_selector "#side-nav"
+  end
+
+  # A picture of 16:9 drawn by the page, dropped as a file would be from the desktop
+  def drop_picture_on(selector)
+    page.execute_script(DROP_A_PICTURE, selector)
   end
 end
