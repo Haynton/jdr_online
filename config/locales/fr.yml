@@ -516,7 +516,7 @@ fr:
       raise: "Monter un score"
       lower: "Baisser un score"
       place_on: "Poser sur %{label}"
-      start_again: "Recommencer"
+      take_back_from: "Retirer de %{label}"
     skill_rows:
       legend:
         to_pick: "À choisir"

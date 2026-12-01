@@ -29,8 +29,6 @@
         </button>
       <% end %>
     </span>
-    <%# As on the abilities step: the points taken back, to place them again %>
-    <span class="ml-2"><%= render "character_sheets/ability_methods/start_again" %></span>
   </div>
   <%# Two lines kept: the hint written while a token is held is longer than the one at rest %>
   <p class="mt-2 min-h-10 text-center text-sm text-muted" aria-live="polite" data-ability-tokens-target="hint"><%= t("#{CharacterSheets::LevelFeatsHelper::SCOPE}.idle") %></p>

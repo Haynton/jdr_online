@@ -50,6 +50,13 @@ module CharacterSheets
                                             readonly: ability_score_placed_only?(character))
     end
 
+    # The button at the right of the tray (Roll the dice), said by the way in use; none without a way or for the others
+    def ability_tray_action_partial(ability_method)
+      return unless ability_method
+
+      AbilityMethods.find(ability_method["type"]).tray_action_partial
+    end
+
     # The score is placed from the tokens (the standard array, a roll the table does not let the player type) or set by
     # the "+" and "−" of a point buy
     def ability_score_placed_only?(character)

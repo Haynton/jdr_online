@@ -545,7 +545,7 @@ en:
       raise: "Raise a score"
       lower: "Lower a score"
       place_on: "Place on %{label}"
-      start_again: "Start again"
+      take_back_from: "Take back from %{label}"
     skill_rows:
       legend:
         to_pick: "To pick"

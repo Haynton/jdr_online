@@ -3,7 +3,8 @@
     diamond astride the foot of the card ("?" while empty). Under it, the bonus of the background it holds ("incl. +2
     Acolyte", written by character_sheet_controller.js) and what the ability is for (the help of the field, in the words
     of the game). Picked (a score in it), the tonal gold of a card picked.
-    The whole card is a button while a token is held (ability_tokens_controller.js): it receives the token. A card the
+    The whole card is a button while a token is held (ability_tokens_controller.js): it receives the token; with none
+    in hand, a card that holds something gives it back when touched (its score emptied, its bonus back in the tray). A card the
     bonus held cannot go on (not raised by the background) is faded. The diamond holds the field the step sends: read only
     when the score is only placed from the tokens, or set by the "+" and "−" of a point buy (decision: no "−" and "+" on
     the cards, they weighed them down); typed in the diamond for a roll the table lets the player type.
@@ -20,6 +21,8 @@
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-3", inset: :small %>
     <button type="button" disabled class="absolute inset-0 rounded-[10px] enabled:cursor-pointer enabled:hover:border enabled:hover:border-brass"
             data-action="ability-tokens#place"
+            data-place-label="<%= t("character_sheets.ability_cards.place_on", label: field["label"]) %>"
+            data-take-back-label="<%= t("character_sheets.ability_cards.take_back_from", label: field["label"]) %>"
             aria-label="<%= t("character_sheets.ability_cards.place_on", label: field["label"]) %>"></button>
     <span class="text-xs font-bold tracking-widest text-muted uppercase group-has-[input:not(:placeholder-shown)]/card:text-primary-soft-ink"><%= field["abbreviation"] || field["label"] %></span>
     <p class="text-[clamp(1.6rem,3.9vh,2.25rem)] leading-tight font-extrabold text-ink tabular-nums">
