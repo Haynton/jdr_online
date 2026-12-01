@@ -13,6 +13,8 @@
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-3", inset: :small %>
     <button type="button" disabled class="absolute inset-0 rounded-[10px] enabled:cursor-pointer enabled:hover:border enabled:hover:border-brass"
             data-action="ability-tokens#place"
+            data-place-label="<%= t("character_sheets.ability_cards.place_on", label: field["label"]) %>"
+            data-take-back-label="<%= t("character_sheets.ability_cards.take_back_from", label: field["label"]) %>"
             aria-label="<%= t("character_sheets.ability_cards.place_on", label: field["label"]) %>"></button>
     <span class="text-xs font-bold tracking-widest text-muted uppercase group-data-gained/card:text-primary-soft-ink"><%= field["abbreviation"] || field["label"] %></span>
     <p class="text-[clamp(1.5rem,3.6vh,2rem)] leading-tight font-extrabold text-ink tabular-nums">

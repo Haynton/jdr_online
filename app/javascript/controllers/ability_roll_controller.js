@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // table allows it (decision: an aid, not a check). Rendered hidden and shown here: nothing without JavaScript. The standard array uses it too, given its values (preset) instead of rolling them:
 // offered from the start, nothing to roll (the server checks each value is placed once, AbilityMethods::StandardArray)
 export default class extends Controller {
-  static targets = ["controls", "button", "buttonLabel", "results", "chipTemplate", "afterRoll"]
+  static targets = ["controls", "button", "buttonLabel", "results", "chipTemplate"]
   static values = { url: String, rerollLabel: String, preset: Array, rolled: Array,
                     rerolls: { type: Boolean, default: true } }
 
@@ -55,7 +55,6 @@ export default class extends Controller {
     })
     this.resultsTarget.replaceChildren(...tokens)
     this.resultsTarget.hidden = false
-    if (this.hasAfterRollTarget) this.afterRollTarget.hidden = false
   }
 }
 
