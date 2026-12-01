@@ -17,6 +17,15 @@ class CharacterNameTest < ActiveSupport::TestCase
     end
   end
 
+  test "names in other alphabets are told apart, and still without their accents" do
+    @elise.update!(name: "さくら")
+    yuki = @other.build_character(game_table: @game_table, kind: :pc, status: :complete, name: "ゆうき")
+
+    assert yuki.tap(&:validate).errors.exclude?(:name)
+    assert_not_equal PlayedName.key("Дмитрий"), PlayedName.key("Алексей")
+    assert_equal PlayedName.key("Ἀχιλλεύς"), PlayedName.key("αχιλλευς")
+  end
+
   test "« MJ » and « GM » are kept for the game master" do
     %w[MJ mj GM Gm].each do |name|
       character = @other.build_character(game_table: @game_table, kind: :pc, status: :complete, name: name)

@@ -1,9 +1,14 @@
 # How the names of a table are compared (decision of 1 December): without the case nor the accents, « Élise », « elise »
 # and « ELISE » are the same name. Two player characters of a table never share one, and « MJ » / « GM » are kept for
-# the game master (CharacterName): « /mp Élise » always finds one person (PrivateMessageCommand)
+# the game master (CharacterName): « /mp Élise » always finds one person (PrivateMessageCommand).
+# The accents are taken off the letters (Unicode decomposition: « É » is « E » and an accent over it), never the
+# letters themselves: I18n.transliterate wrote any letter outside the Latin alphabet as « ? », and two names in
+# Japanese or Russian of the same length were the same name (Julien's review of 1 December)
 module PlayedName
+  ACCENTS = /\p{Mn}/
+
   def self.key(name)
-    I18n.transliterate(name.to_s).downcase.squish
+    name.to_s.unicode_normalize(:nfkd).gsub(ACCENTS, "").downcase.squish
   end
 
   # The name of the game master in every language of the application
