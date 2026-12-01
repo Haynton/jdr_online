@@ -14,40 +14,55 @@ module TurnByTurns
     end
 
     def sort_by_rolls
-      renumber(fighters.to_a.sort_by.with_index { |token, index| roll_order_key(token, index) })
+      locked { renumber(fighters.to_a.sort_by.with_index { |token, index| roll_order_key(token, index) }) }
     end
 
     # A roll arriving later: the token alone slips before the first fighter with a lower roll, or without one yet;
     # the others keep their places (an order changed by the game master stays). after: the fighter whose turn it is,
     # for a reinforcement, which slips only among those who have not played yet this round
     def place_by_roll(token, after: nil)
-      others = fighters.where.not(id: token.id).to_a
-      start = after && others.index(after) ? others.index(after) + 1 : 0
-      index = others.drop(start).index { |other| other.initiative.nil? || other.initiative < token.initiative }
-      renumber(others.insert(index ? start + index : others.size, token))
+      locked do
+        others = fighters.where.not(id: token.id).to_a
+        start = after && others.index(after) ? others.index(after) + 1 : 0
+        index = others.drop(start).index { |other| other.initiative.nil? || other.initiative < token.initiative }
+        renumber(others.insert(index ? start + index : others.size, token))
+      end
     end
 
     # Right after the fighter whose turn it is, or at the end without one
     def place_after(token, other)
-      others = fighters.where.not(id: token.id).to_a
-      index = other && others.index(other)
-      renumber(others.insert(index ? index + 1 : others.size, token))
+      locked do
+        others = fighters.where.not(id: token.id).to_a
+        index = other && others.index(other)
+        renumber(others.insert(index ? index + 1 : others.size, token))
+      end
     end
 
     def remove(token)
-      token.update_columns(turn_position: nil, initiative: nil)
-      renumber(fighters.to_a)
+      locked do
+        token.update_columns(turn_position: nil, initiative: nil)
+        renumber(fighters.to_a)
+      end
     end
 
     def reorder(token_ids)
-      tokens = fighters.index_by(&:id)
-      ids = token_ids.map(&:to_i)
-      raise InvalidOrder unless ids.sort == tokens.keys.sort
+      locked do
+        tokens = fighters.index_by(&:id)
+        ids = token_ids.map(&:to_i)
+        raise InvalidOrder unless ids.sort == tokens.keys.sort
 
-      renumber(ids.map { |id| tokens.fetch(id) })
+        renumber(ids.map { |id| tokens.fetch(id) })
+      end
     end
 
     private
+
+    # One change of the order at a time: the order is read, then written again, under the lock of the turn by turn
+    # (read afresh: locking reloads it, which must not drop a change the caller is making on its own copy)
+    def locked(&)
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
+      turn_by_turn ? turn_by_turn.with_lock(&) : yield
+    end
 
     # Those who rolled first, the highest first; on the same roll, or without one, the order they had
     def roll_order_key(token, index)

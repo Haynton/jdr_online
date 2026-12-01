@@ -36,6 +36,8 @@ module GameTables
 
         @tokens_editor = BoardTokensEditor.new(@game_table, @board_map)
         GameMap.transaction do
+          # The turn by turn locked first, as everywhere: then the tokens, never the other way round
+          TurnByTurn.lock.find_by(game_table_id: @game_table.id)
           characters = @board_map.change_drawing_in_play(drawing, **grid_and_picture) &&
                        @tokens_editor.call(**tokens.slice("added", "removed", "moved", "shown").symbolize_keys)
           characters || raise(ActiveRecord::Rollback)
