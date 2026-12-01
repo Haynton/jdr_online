@@ -5,6 +5,7 @@ export function confirmWithDialog(question, form, submitter) {
   const dialog = document.getElementById("confirm-dialog")
   if (!dialog) return Promise.resolve(window.confirm(question))
 
+  const opener = submitter || form.querySelector("button, [type=submit]")
   prepare(dialog, question, settingsFrom(form, submitter))
   dialog.returnValue = ""
   dialog.showModal()
@@ -12,8 +13,31 @@ export function confirmWithDialog(question, form, submitter) {
   dialog.focus()
 
   return new Promise((resolve) => {
-    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true })
+    dialog.addEventListener("close", () => {
+      giveFocusBack(dialog, opener)
+      resolve(dialog.returnValue === "confirm")
+    }, { once: true })
   })
+}
+
+// Closed, the window gives the focus back to the button that asked; the browser then drew its focus ring even after a
+// click on « Annuler » (seen by Anthony, 1 December, on « Retirer »). The ring only after an answer given with the
+// keyboard (Escape, Enter): someone who uses the keyboard must see where they are
+function giveFocusBack(dialog, opener) {
+  if (!opener?.isConnected) return
+
+  // The browser has already given it back with its ring: given again, it is drawn as asked
+  opener.blur()
+  opener.focus({ focusVisible: dialog.dataset.answeredWith === "keyboard" })
+}
+
+// How the last question was answered: by the keyboard or by a click (listened to once for the window)
+function followAnswerWay(dialog) {
+  if (dialog.dataset.answerWayListening) return
+
+  dialog.dataset.answerWayListening = "true"
+  dialog.addEventListener("keydown", () => { dialog.dataset.answeredWith = "keyboard" })
+  dialog.addEventListener("pointerdown", () => { dialog.dataset.answeredWith = "pointer" })
 }
 
 // The button that was clicked (delete the account) or its form (log out) says how to confirm
@@ -32,6 +56,8 @@ function prepare(dialog, question, { label, variant }) {
   confirmButton.textContent = label || dialog.dataset.defaultLabel
   confirmButton.className = variant === "danger" ? dialog.dataset.dangerClasses : dialog.dataset.primaryClasses
   closeOnBackdropClick(dialog)
+  followAnswerWay(dialog)
+  dialog.dataset.answeredWith = "pointer"
 }
 
 // The question up to its question mark, then what it adds under it, smaller (Anthony's request): « Supprimer la
