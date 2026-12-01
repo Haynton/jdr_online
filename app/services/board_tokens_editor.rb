@@ -58,9 +58,10 @@ class BoardTokensEditor
     take_away(off_the_map)
   end
 
-  # Each leaves the turn by turn first (TurnByTurns::Visibility: the turn passes on if it was its)
+  # Each leaves the turn by turn first, the one whose turn it is last (TurnByTurns::Visibility.leave_all: the turn
+  # passes once, to a fighter who stays)
   def take_away(tokens)
-    tokens.each { |token| TurnByTurns::Visibility.new(token).leave }
+    TurnByTurns::Visibility.leave_all(tokens)
     tokens.each(&:destroy)
   end
 

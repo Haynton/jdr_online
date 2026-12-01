@@ -161,6 +161,15 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@second, @reinforcement, @third], fighters, "right after the one who plays now"
   end
 
+  test "every fighter taken away in one save of the map editor: nobody plays, the round stays" do
+    TurnByTurns::Order.new(@game_table).reorder([@second.id, @third.id, @first.id])
+    turn_by_turn = running(with_initiative: false, current: @first)
+
+    BoardTokensEditor.new(@game_table, @tavern).call(removed: [@first.id, @second.id, @third.id])
+
+    assert_equal [nil, 1], [turn_by_turn.reload.current_board_token, turn_by_turn.round]
+  end
+
   test "out of a turn by turn, showing a token only shows it" do
     visibility(@reinforcement).show
 
