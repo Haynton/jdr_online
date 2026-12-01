@@ -6,7 +6,8 @@
     <% rule = game_table.dice_rolls["initiative"] %>
     <dialog aria-labelledby="initiative-prompt-title" aria-describedby="initiative-prompt-intro" tabindex="-1"
             class="m-auto w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
-            data-controller="initiative-prompt" data-action="cancel->initiative-prompt#keepOpen">
+            data-controller="initiative-prompt"
+            data-action="cancel->initiative-prompt#keepOpen close->initiative-prompt#reopen">
       <header class="flex h-14 shrink-0 items-center border-b border-line px-6">
         <h2 id="initiative-prompt-title" class="text-base font-semibold text-ink"><%= t(".title", label: rule["label"]) %></h2>
       </header>

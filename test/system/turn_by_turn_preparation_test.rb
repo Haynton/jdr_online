@@ -37,6 +37,25 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     assert_no_selector "[data-combat-strip-target=startButton]"
   end
 
+  test "the window of the roll of initiative stays open, even after Escape pressed twice" do
+    @game_table.turn_by_turn.destroy!
+    template = @game_table.sheet_template
+    template.update!(character_fields: template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+    open_room_as("joueur")
+    assert_selector "dialog[open][aria-labelledby=initiative-prompt-title]"
+
+    2.times do
+      find("dialog[open][aria-labelledby=initiative-prompt-title]").send_keys(:escape)
+      assert_selector "dialog[open][aria-labelledby=initiative-prompt-title]"
+    end
+
+    click_on "Lancer le dé (d20)"
+    assert_no_selector "dialog[aria-labelledby=initiative-prompt-title]", visible: :all
+  end
+
   private
 
   def open_room_as(username)

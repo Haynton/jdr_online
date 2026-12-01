@@ -11,4 +11,13 @@ export default class extends Controller {
   keepOpen(event) {
     event.preventDefault()
   }
+
+  // Chrome closes it anyway on Escape while the page has had no click or key since it opened (its cancel cannot be
+  // prevented then): it opens again. Once rolled, the server replaces the whole window
+  reopen() {
+    if (!this.element.isConnected) return
+
+    this.element.showModal()
+    this.element.focus()
+  }
 }
