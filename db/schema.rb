@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_145039) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_153419) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_145039) do
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
+  end
+
+  create_table "cable_heartbeats", force: :cascade do |t|
+    t.datetime "beat_at", null: false
+    t.datetime "outage_ended_at"
   end
 
   create_table "catalog_entries", force: :cascade do |t|
