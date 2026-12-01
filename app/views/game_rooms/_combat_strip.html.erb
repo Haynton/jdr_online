@@ -112,4 +112,7 @@
       <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
     <% end %>
   </div>
+<% else %>
+  <%# Nobody to show: the place stays, so that a strip sent later (a token put back) finds where to go %>
+  <div id="game-room-combat-strip" hidden></div>
 <% end %>

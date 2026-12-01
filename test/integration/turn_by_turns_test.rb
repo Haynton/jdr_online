@@ -281,6 +281,16 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_nil strip.at_css("[data-combat-strip-target=fightButtons] button[disabled]")
   end
 
+  test "a strip with nobody keeps its place, for the strips sent once a fighter is back" do
+    @aria.participation.destroy!
+    @wolf_token.destroy!
+    sign_in @game_master
+
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+
+    assert_select "turbo-stream[target=game-room-combat-strip] template #game-room-combat-strip[hidden]"
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
