@@ -16,37 +16,24 @@ module TurnByTurns
     end
 
     def awaited?
-      token = awaited_token
-      token.present? && token.initiative.nil?
+      awaited_token.present?
     end
 
     def call
       token = awaited_token
       raise NotAwaited unless token
 
-      token.with_lock do
-        raise NotAwaited if token.initiative
+      result = rolled_result(token.character)
+      raise NotAwaited unless AwaitedInitiative.new(@game_table).fill(token, result.total)
 
-        result = rolled_result(token.character)
-        token.update_columns(initiative: result.total)
-        Order.new(@game_table).place_by_roll(token)
-        record(token.character, result)
-      end
+      record(token.character, result)
     end
 
     private
 
     def awaited_token
       character = @participation.character
-      board_map = @game_table.board_game_map
-      return unless awaiting_rolls? && character&.complete? && board_map
-
-      board_map.board_tokens.where.not(turn_position: nil).find_by(character:)
-    end
-
-    def awaiting_rolls?
-      turn_by_turn = @game_table.turn_by_turn
-      turn_by_turn&.preparing? && turn_by_turn.with_initiative
+      AwaitedInitiative.new(@game_table).token_of(character) if character&.complete?
     end
 
     def rolled_result(character)

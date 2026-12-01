@@ -6,10 +6,8 @@ import { Controller } from "@hotwired/stimulus"
 // brings everyone back without an order. A portrait opens its quick sheet above the strip (one at a time; Escape or a
 // click elsewhere closes it), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
 // points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait, and a
-// condition is added to a card from the window of the conditions. The order of initiative comes from the rolls of the
-// panel « Dés »: after each one, the server sends the new ranks to the game master (ranksTargetConnected), which
-// « Prêt » sorts by; an order already begun is never shuffled. The rest is not saved, nothing reaches the others: it
-// all stays in this page
+// condition is added to a card from the window of the conditions. The turn by turn is saved by the server, which
+// sends the strip again (TurnByTurns::StripSender); the conditions and the hit points of a creature stay in this page
 const SLIDE_DURATION = 450
 const DRAG_SLIDE_DURATION = 200
 const SHUFFLE_DURATION = 900
@@ -24,7 +22,7 @@ let positionsBeforeSwap = null
 export default class extends Controller {
   static targets = [
     "portrait", "sheet", "ring", "round", "order", "startButton", "startDialog", "preparationButtons", "fightButtons",
-    "conditionChip", "conditionsDialog", "conditionsTitle", "ranks"
+    "conditionChip", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
@@ -145,25 +143,6 @@ export default class extends Controller {
 
   get sheetStorageKey() {
     return `game_room_sheet:${window.location.pathname}`
-  }
-
-  // The ranks sent after a roll of initiative (replaced on the stream of the game master): each place takes its new
-  // rank, each portrait the initiative it says to screen readers
-  ranksTargetConnected(template) {
-    const ranks = JSON.parse(template.dataset.ranks)
-    this.portraitTargets.forEach((portrait) => {
-      const rank = ranks[portrait.dataset.groupKey]
-      if (!rank) return
-
-      portrait.closest("li").dataset.initiativeRank = rank.rank
-      if (!portrait.dataset.fighterName) return
-
-      const name = portrait.dataset.fighterName
-      const label = rank.initiative === null ? name
-        : this.portraitLabelValue.replace("__NAME__", name).replace("__INITIATIVE__", rank.initiative)
-      portrait.setAttribute("aria-label", label)
-      portrait.title = label
-    })
   }
 
   // « Lancer le tour par tour » first asks whether the whole table rolls its initiative; the window takes the focus

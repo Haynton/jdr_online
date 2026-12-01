@@ -35,12 +35,12 @@ class CombatStripTest < ActiveSupport::TestCase
     assert_equal [["Guerrier gobelin 2", 18], ["Guerrier gobelin", 3]], initiatives
   end
 
-  test "the latest roll of a fighter counts" do
-    roll_initiative(@first_goblin, 3)
-    roll_initiative(@first_goblin, 15)
-    roll_initiative(@second_goblin, 9)
+  test "a roll written in the feed is not an initiative of the strip: only the token's counts" do
+    ChatMessage.record_event(@game_table, :initiative_rolled, label: "Initiative", character: @first_goblin.name,
+                                                              character_id: @first_goblin.id, notation: "1d20",
+                                                              dice: [15], total: 15)
 
-    assert_equal [["Guerrier gobelin", 15], ["Guerrier gobelin 2", 9]], initiatives
+    assert_nil initiatives.to_h.fetch("Guerrier gobelin")
   end
 
   test "a fighter who has not rolled has no initiative and comes after those who have" do
@@ -113,9 +113,7 @@ class CombatStripTest < ActiveSupport::TestCase
   end
 
   def roll_initiative(character, total)
-    ChatMessage.record_event(@game_table, :initiative_rolled, label: "Initiative", character: character.name,
-                                                              character_id: character.id, notation: "1d20",
-                                                              dice: [total], total: total)
+    @game_table.board_game_map.board_tokens.where(character:).update_all(initiative: total)
   end
 
   def initiatives

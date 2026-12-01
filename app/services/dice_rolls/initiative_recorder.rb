@@ -4,9 +4,8 @@ module DiceRolls
   # an NPC): rolled by the server (Roller), then written in the feed of the table (ChatMessage) under the name of the
   # character. A player rolls for their own character; the game master for the NPCs and enemies of the table only
   # (decision of 26 November: each player rolls their own), and may roll hidden. The mode of the panel (advantage)
-  # applies on the die of the initiative. Anything else raises Roller::InvalidRoll. The roll keeps the id of the
-  # character: the strip of the fighters reads it (CombatStrip), and the game master's strip gets the new order at
-  # once (CombatStrip#broadcast_initiative_ranks)
+  # applies on the die of the initiative. Anything else raises Roller::InvalidRoll. A roll of the feed only: the order
+  # of the turn by turn comes from the rolls it asks for (TurnByTurns)
   class InitiativeRecorder
     include Modes
 
@@ -22,17 +21,33 @@ module DiceRolls
     def call
       raise Roller::InvalidRoll, "the template has no initiative" unless @rule
 
-      line = record(rolling_character)
-      CombatStrip.broadcast_initiative_ranks(@game_table)
-      line
+      character = rolling_character
+      awaited = TurnByTurns::AwaitedInitiative.new(@game_table)
+      token = awaited.token_of(character)
+      raise Roller::InvalidRoll, "no roll of initiative awaited" unless token
+
+      mode = declared_mode(@game_table, @asked[:mode_key])
+      result = roll(character, mode)
+      raise Roller::InvalidRoll, "rolled meanwhile" unless awaited.fill(token, result.total)
+
+      record(character, result, mode).tap { tell_the_table(token) }
     end
 
     private
 
-    def record(character)
-      mode = declared_mode(@game_table, @asked[:mode_key])
+    def roll(character, mode)
       modifier = InitiativeModifier.new(@rule).of(character)
-      result = Roller.new(count: 1, sides: @rule["sides"], bonus: modifier, mode:, random: @random).call
+      Roller.new(count: 1, sides: @rule["sides"], bonus: modifier, mode:, random: @random).call
+    end
+
+    # The strip of the game master shows the roll a moment; the window of a player who rolled here closes
+    def tell_the_table(token)
+      key = token.character.pc? ? "character-#{token.character_id}" : "token-#{token.id}"
+      TurnByTurns::StripSender.new(@game_table).to_game_master(rolled: key)
+      TurnByTurns::InitiativePromptsSender.new(@game_table).call
+    end
+
+    def record(character, result, mode)
       ChatMessage.record_event(@game_table, :initiative_rolled, game_master_only: hidden?,
                                                                 label: @rule["label"], character: character.name,
                                                                 character_id: character.id,

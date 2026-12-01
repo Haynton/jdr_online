@@ -19,7 +19,6 @@
     moment. The conditions and the hit points of the creatures are still simulated (GameRoom.preview_features?) %>
 <% groups = room_combat_strip.groups %>
 <% if groups.any? %>
-  <% initiative_ranks = room_combat_strip.initiative_ranks %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
        data-controller="combat-strip" data-combat-strip-round-text-value="<%= t(".round", count: "__ROUND__") %>"
        data-combat-strip-conditions-title-value="<%= t(".conditions_title", name: "__NAME__") %>"
@@ -44,7 +43,7 @@
           data-action="pointerdown->combat-strip#pointerDown">
         <% in_fight, out_of_fight = combat_order_parts(@game_room) %>
         <% in_fight.each do |group| %>
-          <%= render "game_rooms/combat_place", game_room: @game_room, group: group, initiative_ranks: initiative_ranks,
+          <%= render "game_rooms/combat_place", game_room: @game_room, group: group,
                                                 out_of_fight: false, fresh_rolls: local_assigns[:rolled] %>
         <% end %>
         <% if out_of_fight.any? %>
@@ -53,12 +52,11 @@
             <span class="text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t(".out_of_fight") %></span>
           </li>
           <% out_of_fight.each do |group| %>
-            <%= render "game_rooms/combat_place", game_room: @game_room, group: group, initiative_ranks: initiative_ranks,
+            <%= render "game_rooms/combat_place", game_room: @game_room, group: group,
                                                   out_of_fight: true, fresh_rolls: local_assigns[:rolled] %>
           <% end %>
         <% end %>
       </ol>
-      <%= render "game_rooms/combat_initiative_ranks", combat_strip: room_combat_strip if @game_room.game_master? %>
       <% if @game_room.game_master? %>
         <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
                 aria-haspopup="dialog" data-combat-strip-target="startButton" data-action="combat-strip#askInitiative">

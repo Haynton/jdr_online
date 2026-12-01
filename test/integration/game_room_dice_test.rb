@@ -186,6 +186,7 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
   end
 
   test "a player rolls the initiative of their character: the die of the template plus the value of its sheet" do
+    await_initiatives
     sign_in @player
 
     roll(initiative: 1, mode: "advantage", count: 3, sides: 6, bonus: 9, character_id: @goblin.id)
@@ -196,9 +197,11 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_equal "1d20+2 (Avantage)", params["notation"]
     assert_equal params["dice"].max + 2, params["total"]
     assert_select "turbo-stream[target=game-room-chat-feed]", text: /Aria · Initiative : 1d20\+2 \(Avantage\)/
+    assert_equal params["total"], @character_token.reload.initiative
   end
 
-  test "the game master rolls the initiative of an NPC, hidden if they wish" do
+  test "the game master rolls the initiative of an NPC awaited, hidden if they wish" do
+    await_initiatives
     sign_in @game_master
 
     roll(initiative: 1, character_id: @goblin.id, hidden: true)
@@ -206,9 +209,20 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     line = @game_table.chat_messages.last
     assert line.game_master_only?
     assert_equal ["Gobelin", "1d20"], line.event_params.values_at("character", "notation")
+    assert_equal line.event_params["total"], @goblin_token.reload.initiative
   end
 
-  test "the panel offers the initiative of the NPCs to the game master, their own to a player" do
+  test "out of a turn by turn, the panel offers no initiative, and the server refuses it" do
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "#game-room-panel-dice button[name='dice_roll[initiative]']", count: 0
+
+    assert_no_difference("ChatMessage.count") { roll(initiative: 1) }
+    assert_response :unprocessable_content
+  end
+
+  test "during a preparation with initiative, the panel offers the awaited rolls: NPCs to the game master" do
+    await_initiatives
     sign_in @game_master
     get game_table_path(@game_table)
     assert_select "#game-room-panel-dice select[name='dice_roll[character_id]']" do
@@ -230,23 +244,18 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test "a roll of initiative orders the strip of the fighters, and reaches the strip of the game master at once" do
+  test "a roll of the panel fills the turn by turn: the strip of the game master at once, the player's window closes" do
+    await_initiatives
     sign_in @player
+    participation = @game_table.participations.find_by(user: @player)
 
-    assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE], count: 1) do
-      roll(initiative: 1)
+    assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      assert_turbo_stream_broadcasts([@game_table, participation]) { roll(initiative: 1) }
     end
+    assert @character_token.reload.initiative
 
-    total = @game_table.chat_messages.last.event_params["total"]
-    assert_equal @character.id, @game_table.chat_messages.last.event_params["character_id"]
-    game_master_room = GameRoom.new(@game_table.participations.find_by(role: :game_master))
-    assert_equal({ "character-#{@character.id}" => { rank: 0, initiative: total } },
-                 CombatStrip.new(game_master_room).initiative_ranks)
-    assert_select "template#combat-initiative-ranks", count: 0
-
-    sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "template#combat-initiative-ranks[data-combat-strip-target=ranks]"
+    assert_no_difference("ChatMessage.count") { roll(initiative: 1) }
+    assert_response :unprocessable_content
   end
 
   test "the initiative is refused without a finished character, or for a character of another table" do
@@ -275,6 +284,18 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # A preparation with initiative where the player and the goblin still wait for their roll
+  def await_initiatives
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    @character_token = tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false)
+    @goblin_token = tavern.board_tokens.create!(character: @goblin, column: 2, row: 1, hidden: false)
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+    @goblin_token.update_columns(initiative: nil)
+  end
 
   def roll(**dice_roll)
     post game_table_dice_roll_path(@game_table), params: { dice_roll: }, as: :turbo_stream

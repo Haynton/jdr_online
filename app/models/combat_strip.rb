@@ -1,9 +1,7 @@
-# The strip of the fighters of the game room, first version (tried on the local branch style/testing-combat-strip:
-# nothing is saved, nothing is shared yet; the dice of the server, the live updates and the state of the tokens come
-# with the combat branch). The fighters are the characters of the players and the NPCs and enemies with a token on
-# the map of the board (those hidden from the players only for the game master); their order comes from the last
-# initiative rolled for them in the panel « Dés » (DiceRolls::InitiativeRecorder, read in the feed); those who have
-# not rolled have no initiative and come after them. Each fighter has its own place
+# The strip of the fighters of the game room. The fighters are the characters of the players and the NPCs and enemies
+# with a token on the map of the board (those hidden from the players only for the game master); the initiative of
+# each is the one saved on its token by the turn by turn (TurnByTurns), never a roll read in the feed: once the turn
+# by turn ends, no roll stays. Those who have not rolled come after the others. Each fighter has its own place
 # and its own initiative (Anthony's requests: one token each, and one roll each, enemies of the same kind too:
 # « Guerrier gobelin 2 » rolls apart from « Guerrier gobelin »); on the same initiative, the enemies of a kind follow
 # each other
@@ -34,26 +32,6 @@ class CombatStrip
 
   def conditions
     @game_table.conditions
-  end
-
-  RANKS_ID = "combat-initiative-ranks".freeze
-
-  # After a roll of initiative, the strip of the game master gets the new order at once, on their own stream: the rank
-  # of each place and the name said to screen readers (« Elowen, initiative 13 »)
-  def self.broadcast_initiative_ranks(game_table)
-    participation = game_table.participations.find_by(role: :game_master)
-    return unless participation
-
-    Turbo::StreamsChannel.broadcast_replace_to(
-      game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
-      target: RANKS_ID, partial: "game_rooms/combat_initiative_ranks",
-      locals: { combat_strip: new(GameRoom.new(participation)) }
-    )
-  end
-
-  # By the key of each group: its rank in the order of initiative and its initiative
-  def initiative_ranks
-    groups.each_with_index.to_h { |group, index| [group.key, { rank: index, initiative: group.initiative }] }
   end
 
   private
@@ -115,12 +93,7 @@ class CombatStrip
   end
 
   def initiative_of(fighter)
-    fighter.token&.initiative || rolled_initiatives[fighter.character.id]
-  end
-
-  # By the id of the character, its latest roll (the rolls come the oldest first)
-  def rolled_initiatives
-    @rolled_initiatives ||= ChatMessage.initiative_rolls_of(@game_table).to_h
+    fighter.token&.initiative
   end
 
   def build_group(fighter, initiative)

@@ -78,10 +78,14 @@ class GameRoom
   # Who may roll initiative from the panel « Dés »: the game master for the NPCs and enemies of the table (decision:
   # each player rolls their own), a player for their own finished character (DiceRolls::InitiativeRecorder checks
   # it again)
+  # The characters whose roll of initiative a turn by turn waits for (TurnByTurns::AwaitedInitiative): for the game
+  # master, its NPCs and enemies; for a player, their own. None out of a preparation with initiative: the panel « Dés »
+  # then offers no initiative
   def initiative_characters
-    return game_table.npcs.to_a if game_master?
+    characters = TurnByTurns::AwaitedInitiative.new(game_table).characters
+    return characters.reject(&:pc?) if game_master?
 
-    [participation.character].compact.reject(&:draft?)
+    characters.select { |character| character.id == participation.character&.id }
   end
 
   # The characters the game master may give an item to (the panel « Objets »): the finished characters of the
