@@ -128,6 +128,8 @@ Rails.application.routes.draw do
       resource :player_initiative, only: :create
       resource :turn_order, only: :update
       resource :next_turn, only: :create
+      # What the turn by turn shows someone, asked again by their page after a lost connection (stream_resync_controller.js)
+      resource :turn_by_turn_state, only: :show
       # The token that lets someone of the table into its video call (LiveKit, VideoCalls::AccessToken)
       resource :video_token, only: :create
       # The game master cuts the microphone of someone for the whole table (VideoCalls::RoomAdmin)

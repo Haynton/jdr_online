@@ -56,6 +56,21 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     assert_no_selector "dialog[aria-labelledby=initiative-prompt-title]", visible: :all
   end
 
+  test "a page whose connection came back asks for the turn by turn again: the strip follows what it missed" do
+    open_room_as("maitre")
+    TurnByTurns::Ready.new(@game_table.reload).call
+    assert_selector "[data-combat-strip-state-value=preparing]"
+
+    execute_script(<<~JS)
+      const streams = document.querySelectorAll("turbo-cable-stream-source")
+      streams.forEach((stream) => stream.removeAttribute("connected"))
+      setTimeout(() => streams.forEach((stream) => stream.setAttribute("connected", "")), 50)
+    JS
+
+    assert_selector "[data-combat-strip-state-value=running]"
+    assert_selector "[data-combat-strip-target=fightButtons] button", text: "Tour suivant"
+  end
+
   private
 
   def open_room_as(username)

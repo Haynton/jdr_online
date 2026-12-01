@@ -1,0 +1,8 @@
+<%= turbo_stream.replace "game-room-combat-strip", partial: "game_rooms/combat_strip", locals: { rolled: nil } %>
+<% unless @game_room.game_master? %>
+  <%= turbo_stream.replace GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID, partial: "game_rooms/initiative_prompt",
+                                                                           locals: { game_table: @game_room.game_table,
+                                                                                     awaited: initiative_prompt_awaited?(@game_room) } %>
+<% end %>
+<%= turbo_stream.replace GameRoomDiceHelper::INITIATIVE_ID, partial: "game_rooms/panels/dice_initiative",
+                                                            locals: { game_room: @game_room } %>
