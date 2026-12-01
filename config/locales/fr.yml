@@ -778,22 +778,23 @@ fr:
         updated: "Pseudo modifié."
   shared:
     avatar_picker:
-      add: "Ajouter une photo"
       cancel: "Annuler"
-      change: "Changer l'image"
-      change_short: "Changer"
-      choose: "Choisir une image"
       confirm: "Utiliser ce cadrage"
       crop_hint: "Faites glisser l'image pour placer le visage dans le cadre, et agrandissez-la si besoin."
       crop_title: "Cadrer l'image"
       hint: "PNG, JPEG ou WebP, %{count} Mo au plus."
-      remove: "Retirer l'image"
-      remove_short: "Retirer"
       send: "Envoyer"
       sending: "Envoi de l'image…"
       square_hint: "Carrée de préférence · PNG, JPEG ou WebP, %{count} Mo au plus."
       stage_label: "Image à cadrer : faites-la glisser, ou déplacez-la avec les flèches du clavier"
       zoom: "Agrandir l'image"
+    image_upload:
+      change: "Changer"
+      choose: "Choisir une image"
+      click_to_choose: "ou cliquez pour en choisir une"
+      drop_here: "Déposez une image ici"
+      remove: "Retirer"
+      upload: "Importer"
     notifications_bell:
       label: "Notifications"
       waiting:
@@ -952,10 +953,8 @@ fr:
       edges_title: "Murs"
       floors_title: "Sols"
     picture_tools:
-      click_to_choose: "ou cliquez pour en choisir une"
       click_to_replace: "ou cliquez pour la remplacer"
       cell_pixels: "Une case fait environ %{pixels} px de l'image."
-      drop_here: "Déposez une image ici"
       grid_hint: "La grille suit l'image : choisissez le nombre de cases en largeur avec « Grille », en haut à gauche de la carte. Les lignes suivent les proportions de l'image."
       grid_title: "Grille et image"
       hint: "PNG, JPEG ou WebP, %{count} Mo au plus."
@@ -1915,7 +1914,7 @@ fr:
         grid: "Grille"
         grid_cell_size_hint: "La taille d'une case, en pixels de l'image : la largeur d'un carré dessiné sur la carte."
         grid_visible_hint: "Les lignes de la grille se voient sur le plateau."
-        image_change_hint: "Choisissez une image pour remplacer celle-ci : PNG, JPEG ou WebP, %{size} Mo au plus."
+        image_hint: "PNG, JPEG ou WebP, %{size} Mo au plus."
       grid:
         cells: "%{columns} × %{rows} cases"
         hidden: "Grille de %{size} px, masquée"
@@ -2467,8 +2466,7 @@ fr:
     custom_cover_choices:
       crop_hint: "Faites glisser l'image pour choisir ce que montre la couverture, et agrandissez-la si besoin. Elle garde cette forme partout."
       crop_title: "Cadrer la couverture"
-      import: "Importer"
-      import_hint: "Importer votre image : PNG, JPEG ou WebP, %{count} Mo au plus. Vous la cadrerez ensuite."
+      hint: "PNG, JPEG ou WebP, %{count} Mo au plus. Vous la cadrerez ensuite."
       remove: "Retirer l'image"
       your_picture: "Votre image"
     details_form:
@@ -2518,7 +2516,6 @@ fr:
       create:
         added: "Ajouté à la table : %{name}."
       form:
-        add_picture: "Ajouter une image"
         confirm_delete: "Supprimer « %{name} » ?"
         delete: "Supprimer"
         fill_field: "Remplir « %{label} »"

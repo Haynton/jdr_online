@@ -1,23 +1,17 @@
 <%# The picture of a map of the board played on a picture, in the tab « Construire » of the map editor of the room
-    (Anthony's request: like the tab Image of the map editor, map_templates/_picture_tools). A picture chosen or dropped
+    (Anthony's request: like the tab Image of the map editor, map_templates/_picture_tools, the frame of every picture
+    to send, shared/_image_upload). A picture chosen or dropped
     is shown at once over the grid, which follows it, and sent with the rest at « Terminer » (the players see it then);
     then how big a cell is in pixels of the picture and its opacity, undone like a stroke
     (room_map_editor_controller.js). Without a name: nothing is sent by a form %>
 <% scope = "map_templates.picture_tools" %>
 <div class="grid gap-3 px-3.5 py-3">
   <p class="text-xs leading-normal text-muted"><%= t("game_rooms.panels.map_editor.picture_hint") %></p>
-  <div data-action="dragover->room-map-editor#allowDrop drop->room-map-editor#dropPicture">
-    <input type="file" id="room-map-picture-file" accept="<%= GameMap::IMAGE_CONTENT_TYPES.join(",") %>"
-           aria-describedby="room-map-picture-hint" class="peer sr-only"
-           data-accepted="<%= GameMap::IMAGE_CONTENT_TYPES.join(",") %>" data-max-size="<%= GameMap::IMAGE_MAX_SIZE %>"
-           data-room-map-editor-target="pictureInput" data-action="change->room-map-editor#choosePicture">
-    <label for="room-map-picture-file" class="<%= MapTemplatesHelper::PICTURE_DROP_ZONE_CLASSES %> cursor-pointer hover:border-brass hover:bg-surface-raised peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus-ring">
-      <%= render "shared/icons/image_up", css_class: "size-7 text-brass" %>
-      <span class="text-[13px] font-semibold text-ink"><%= t("#{scope}.drop_here") %></span>
-      <span class="text-xs text-muted"><%= t("#{scope}.click_to_choose") %></span>
-      <span id="room-map-picture-hint" class="text-xs text-muted"><%= t("#{scope}.hint", count: GameMap::IMAGE_MAX_SIZE / 1.megabyte) %></span>
-    </label>
-  </div>
+  <%= image_upload field: tag.input(type: "file", id: "room-map-picture-file", accept: GameMap::IMAGE_CONTENT_TYPES.join(","),
+                                     class: "sr-only",
+                                     data: { accepted: GameMap::IMAGE_CONTENT_TYPES.join(","), max_size: GameMap::IMAGE_MAX_SIZE,
+                                             room_map_editor_target: "pictureInput", action: "change->room-map-editor#choosePicture" }),
+                   frame_class: ImageUploadsHelper::FREE_FRAME_CLASSES, hint: t("#{scope}.hint", count: GameMap::IMAGE_MAX_SIZE / 1.megabyte) %>
   <p hidden class="text-xs font-semibold text-ink" role="status" data-room-map-editor-target="picturePending"><%= t("game_rooms.panels.map_editor.picture_pending") %></p>
   <p hidden class="text-[13px] font-semibold text-ink" data-room-map-editor-target="cellPixels"
      data-template="<%= t("#{scope}.cell_pixels", pixels: "%{pixels}") %>"></p>
