@@ -15,9 +15,10 @@ module CombatStripHelper
     group.fighters.first.token&.shown_number
   end
 
+  # A player's token has no letter (placement 0 gives an empty one): no badge, like on the board
   def combat_fighter_letter(game_room, group)
     token = group.fighters.first.token
-    token.letter if game_room.game_master? && token&.placement
+    token.letter.presence if game_room.game_master? && token
   end
 
   # The game master sees the initiatives while the order is set; once the turns run, only those of reinforcements that
