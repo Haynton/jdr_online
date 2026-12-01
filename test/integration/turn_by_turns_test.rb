@@ -170,6 +170,24 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_select "[data-initiative-mark]", count: 0
   end
 
+  test "next turn: the gold ring moves on, the players get the strip; a hidden token stays out of the fight" do
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    first = @game_table.reload.turn_by_turn.current_board_token
+    player = @game_table.participations.find_by(user: @player)
+
+    assert_turbo_stream_broadcasts([@game_table, player]) do
+      post game_table_next_turn_path(@game_table), params: { from: first.id }, as: :turbo_stream
+    end
+
+    assert_not_equal first, @game_table.reload.turn_by_turn.current_board_token
+    assert_select "li[data-out-of-fight-separator]", text: "Hors combat"
+    assert_select "li[data-out-of-fight-separator] ~ li [data-group-key='token-#{hidden_wolf.id}']"
+    assert_select "li[data-token-id='#{hidden_wolf.id}']", count: 0
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
@@ -186,6 +204,10 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     patch game_table_turn_by_turn_path(@game_table)
+    assert_response :not_found
+
+    sign_in @player
+    post game_table_next_turn_path(@game_table)
     assert_response :not_found
   end
 

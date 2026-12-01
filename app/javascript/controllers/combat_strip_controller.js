@@ -217,7 +217,7 @@ export default class extends Controller {
   pointerDown(event) {
     if (!this.reordering || event.button !== 0) return
 
-    const place = event.target.closest("li")
+    const place = event.target.closest("li[data-token-id]")
     if (!place) return
 
     this.pressed = { place, startX: event.clientX }
@@ -240,8 +240,8 @@ export default class extends Controller {
       place.setAttribute("data-dragged", "")
     }
     const pointerX = this.pointerX(event.clientX)
-    const others = [...this.orderTarget.children].filter((other) => other !== place)
-    const next = others.find((other) => pointerX < this.middleOf(other)) ?? null
+    const others = [...this.orderTarget.querySelectorAll("li[data-token-id]")].filter((other) => other !== place)
+    const next = others.find((other) => pointerX < this.middleOf(other)) ?? this.outOfFightStart()
     if (place.nextElementSibling !== next) {
       this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
     }
@@ -251,6 +251,11 @@ export default class extends Controller {
   // In the list (relative: its places are measured from it), scroll included
   pointerX(clientX) {
     return clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+  }
+
+  // The first place after the fighters (the part out of the fight), where a dragged fighter stops; none: the end
+  outOfFightStart() {
+    return this.orderTarget.querySelector(":scope > li:not([data-token-id])")
   }
 
   middleOf(place) {
@@ -288,10 +293,11 @@ export default class extends Controller {
     if (!this.reordering || !event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return
 
     event.preventDefault()
-    const place = event.currentTarget.closest("li")
+    const place = event.currentTarget.closest("li[data-token-id]")
+    const neighbour = event.key === "ArrowLeft" ? place?.previousElementSibling : place?.nextElementSibling
+    if (!neighbour?.hasAttribute("data-token-id")) return
+
     this.orderBefore = [...this.orderTarget.children]
-    const neighbour = event.key === "ArrowLeft" ? place.previousElementSibling : place.nextElementSibling
-    if (!neighbour) return
 
     this.slideWhile(() => {
       if (event.key === "ArrowLeft") neighbour.before(place)
@@ -347,17 +353,6 @@ export default class extends Controller {
     // A condition just removed by this click is no longer in the page: not a click elsewhere
     if (!event.target.isConnected) return
     if (!this.element.contains(event.target)) this.closeSheets()
-  }
-
-  nextTurn() {
-    const current = this.portraitTargets.findIndex((portrait) => portrait.hasAttribute("data-current"))
-    const next = (current + 1) % this.portraitTargets.length
-    this.portraitTargets.forEach((portrait, index) => portrait.toggleAttribute("data-current", index === next))
-    this.showCurrent(this.portraitTargets[next])
-    if (next !== 0) return
-
-    this.round += 1
-    this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
   }
 
   // On a narrow screen the portraits scroll: the one whose turn it is is brought into view, in the middle

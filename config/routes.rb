@@ -127,6 +127,7 @@ Rails.application.routes.draw do
       resource :initiatives_for_players, only: :create
       resource :player_initiative, only: :create
       resource :turn_order, only: :update
+      resource :next_turn, only: :create
     end
   end
   # The invitation link given to the players: the page shows the table, join makes the user a player

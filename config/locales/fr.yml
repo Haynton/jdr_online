@@ -1554,6 +1554,7 @@ fr:
       initiative_label: "Init."
       label: "Combattants"
       next_turn: "Tour suivant"
+      out_of_fight: "Hors combat"
       open_own_panel: "Ouvrir ma fiche (%{name})"
       portrait: "%{name}, initiative %{initiative}"
       preparing: "Préparation"

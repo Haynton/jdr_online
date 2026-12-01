@@ -49,14 +49,20 @@
       <span hidden class="min-w-14 shrink-0 pl-2 text-xs font-semibold whitespace-nowrap text-ink tabular-nums" data-combat-strip-target="round"><%= t(".round", count: 1) %></span>
       <ol class="relative flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar" data-combat-strip-target="order"
           data-action="pointerdown->combat-strip#pointerDown">
-        <% combat_shown_groups(@game_room).each do |group| %>
-          <li class="data-dragged:relative data-dragged:z-10" data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>"
-              <%= tag.attributes(data: { token_id: (group.fighters.first.token.id if combat_turn_position(group)) }) %>
-              data-side="<%= group.side %>" <%= "hidden" unless group.side == :player || @game_room.game_master? || combat_running?(@game_room) %>
-              <%= "data-awaited" if combat_awaited?(@game_room, group) %>>
-            <%= render "game_rooms/combat_portrait", game_room: @game_room, group: group,
-                                                     current: combat_current?(@game_room, group) %>
+        <% in_fight, out_of_fight = combat_order_parts(@game_room) %>
+        <% in_fight.each do |group| %>
+          <%= render "game_rooms/combat_place", game_room: @game_room, group: group, initiative_ranks: initiative_ranks,
+                                                out_of_fight: false %>
+        <% end %>
+        <% if out_of_fight.any? %>
+          <li class="flex shrink-0 items-center gap-2 self-stretch" data-out-of-fight-separator>
+            <span class="h-8 w-px bg-line" aria-hidden="true"></span>
+            <span class="text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t(".out_of_fight") %></span>
           </li>
+          <% out_of_fight.each do |group| %>
+            <%= render "game_rooms/combat_place", game_room: @game_room, group: group, initiative_ranks: initiative_ranks,
+                                                  out_of_fight: true %>
+          <% end %>
         <% end %>
       </ol>
       <%= render "game_rooms/combat_initiative_ranks", combat_strip: room_combat_strip if @game_room.game_master? %>
@@ -82,11 +88,12 @@
                         class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap" %>
         </span>
         <span hidden class="flex shrink-0 items-center gap-2" data-combat-strip-target="fightButtons">
-          <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-1 whitespace-nowrap"
-                  data-action="combat-strip#nextTurn">
+          <%= button_to game_table_next_turn_path(@game_room.game_table),
+                        params: { from: combat_current_token_id(@game_room) },
+                        class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap" do %>
             <%= t(".next_turn") %>
             <%= render "shared/icons/chevron_right", css_class: "size-4" %>
-          </button>
+          <% end %>
           <%= button_to t(".end_turns"), game_table_turn_by_turn_path(@game_room.game_table), method: :delete,
                         class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap",
                         form: { data: { turbo_confirm: t(".end_turns_confirm"), confirm_button: t(".end_turns") } } %>

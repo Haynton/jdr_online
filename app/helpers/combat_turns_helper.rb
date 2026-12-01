@@ -5,14 +5,18 @@ module CombatTurnsHelper
     game_table.dice_rolls.dig("initiative", "sides") || DEFAULT_INITIATIVE_SIDES
   end
 
-  # During a turn by turn, the order saved on the tokens (TurnByTurns::Order), then those out of it (a hidden token,
-  # a player without a token on the map); else the order of the strip at rest
-  def combat_shown_groups(game_room)
+  # During a turn by turn, the fighters in the order saved on their tokens (TurnByTurns::Order), and those out of the
+  # fight (a hidden token, a player without a token on the map); else everyone at rest, nobody out of the fight
+  def combat_order_parts(game_room)
     groups = room_combat_strip.resting_groups
-    return groups unless game_room.game_table.turn_by_turn
+    return [groups, []] unless game_room.game_table.turn_by_turn
 
-    in_order, out_of_order = groups.partition { |group| combat_turn_position(group) }
-    in_order.sort_by { |group| combat_turn_position(group) } + out_of_order
+    in_fight, out_of_fight = groups.partition { |group| combat_turn_position(group) }
+    [in_fight.sort_by { |group| combat_turn_position(group) }, out_of_fight]
+  end
+
+  def combat_current_token_id(game_room)
+    game_room.game_table.turn_by_turn&.current_board_token_id
   end
 
   def combat_current?(game_room, group)

@@ -1,0 +1,9 @@
+<%# One place of the strip of the fighters: a fighter of the turn by turn (its token in the order, which the game
+    master drags), or one out of the fight (a hidden token, a player without a token on the map), faded %>
+<li class="data-dragged:relative data-dragged:z-10 <%= "opacity-60" if out_of_fight %>"
+    data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>"
+    <%= tag.attributes(data: { token_id: (group.fighters.first.token.id if combat_turn_position(group)) }) %>
+    data-side="<%= group.side %>" <%= "hidden" unless group.side == :player || game_room.game_master? || combat_running?(game_room) %>
+    <%= "data-awaited" if combat_awaited?(game_room, group) %>>
+  <%= render "game_rooms/combat_portrait", game_room: game_room, group: group, current: combat_current?(game_room, group) %>
+</li>
