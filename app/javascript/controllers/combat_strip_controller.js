@@ -11,9 +11,13 @@ import { confirmWithDialog } from "confirm_dialog"
 // panel « Dés »: after each one, the server sends the new ranks to the game master (ranksTargetConnected), which
 // « Prêt » sorts by; an order already begun is never shuffled. The rest is not saved, nothing reaches the others: it
 // all stays in this page
+const SLIDE_DURATION = 450
 const SHUFFLE_DURATION = 900
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
+
+// Where each portrait stood before the server sent the strip again: the new strip slides them from there
+let positionsBeforeSwap = null
 
 export default class extends Controller {
   static targets = [
@@ -31,6 +35,31 @@ export default class extends Controller {
     this.reopenRememberedSheet()
     if (this.stateValue === "preparing") this.showPreparation()
     if (this.freshRollsValue) this.showTheRolls()
+    this.slideFromNotedPositions()
+  }
+
+  notePositions(event) {
+    if (event.target.getAttribute("target") !== this.element.id) return
+
+    positionsBeforeSwap = new Map(this.portraitTargets.map((portrait) => {
+      return [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]
+    }))
+  }
+
+  // Each portrait set back where it stood, then slid to its new place (the order of the rolls)
+  slideFromNotedPositions() {
+    const positions = positionsBeforeSwap
+    positionsBeforeSwap = null
+    if (!positions || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    this.portraitTargets.forEach((portrait) => {
+      const before = positions.get(portrait.dataset.groupKey)
+      const shift = before === undefined ? 0 : before - portrait.getBoundingClientRect().left
+      if (shift === 0) return
+
+      portrait.closest("li").animate([{ transform: `translateX(${shift}px)` }, { transform: "none" }],
+        { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
+    })
   }
 
   disconnect() {

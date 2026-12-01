@@ -57,6 +57,15 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog", count: 0
   end
 
+  test "a player who rolls sends the strip to the game master at once, on the stream of the game master" do
+    start_with_initiative
+    sign_in @player
+
+    assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_player_initiative_path(@game_table), as: :turbo_stream
+    end
+  end
+
   test "the player types the result of a real die" do
     start_with_initiative
     sign_in @player

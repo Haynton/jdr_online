@@ -37,6 +37,20 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "during a preparation with initiative, the strip follows the rolls: the highest first, the awaited after" do
+    second_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 5, row: 5,
+                                                            hidden: false)
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
+    @wolf_token.update_columns(initiative: 3)
+    second_wolf.update_columns(initiative: 18)
+
+    get game_table_path(@game_table)
+
+    keys = css_select("ol[data-combat-strip-target=order] [data-group-key]").map { |portrait| portrait["data-group-key"] }
+    assert_equal ["token-#{second_wolf.id}", "token-#{@wolf_token.id}", "character-#{@aria.id}"], keys
+  end
+
   test "without JavaScript, the room is loaded again, without the shuffle" do
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }

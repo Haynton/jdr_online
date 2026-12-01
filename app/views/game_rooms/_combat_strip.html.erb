@@ -42,15 +42,15 @@
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
        data-combat-strip-portrait-label-value="<%= t(".portrait", name: "__NAME__", initiative: "__INITIATIVE__") %>"
-       data-action="keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:hit-points@window->combat-strip#updateRing fighter-card:open-conditions@window->combat-strip#openConditions">
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:hit-points@window->combat-strip#updateRing fighter-card:open-conditions@window->combat-strip#openConditions">
     <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"
          aria-label="<%= t(".label") %>">
       <%# Digits of one width and room for « Tour 99 »: the strip never moves when the round changes %>
       <span hidden class="min-w-14 shrink-0 pl-2 text-xs font-semibold whitespace-nowrap text-ink tabular-nums" data-combat-strip-target="round"><%= t(".round", count: 1) %></span>
       <ol class="flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar" data-combat-strip-target="order"
           data-action="pointerdown->combat-strip#pointerDown">
-        <% room_combat_strip.resting_groups.each_with_index do |group, index| %>
-          <li data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>" data-rest-rank="<%= index %>"
+        <% combat_shown_groups(@game_room).each do |group| %>
+          <li data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>"
               data-side="<%= group.side %>" <%= "hidden" unless group.side == :player || @game_room.game_master? %>
               <%= "data-awaited" if combat_awaited?(@game_room, group) %>>
             <%= render "game_rooms/combat_portrait", game_room: @game_room, group: group, current: false %>
