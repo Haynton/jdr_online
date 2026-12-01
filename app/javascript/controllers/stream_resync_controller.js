@@ -9,7 +9,7 @@ export default class extends Controller {
   static values = { url: String }
 
   connect() {
-    this.connectedOnce = this.allConnected()
+    this.hasConnectedOnce = this.allConnected()
     this.observer = new MutationObserver(() => this.followTheStreams())
     this.observer.observe(this.element, { subtree: true, attributes: true, attributeFilter: ["connected"] })
   }
@@ -20,14 +20,14 @@ export default class extends Controller {
 
   followTheStreams() {
     if (!this.allConnected()) {
-      if (this.connectedOnce) this.dropped = true
+      if (this.hasConnectedOnce) this.wasDropped = true
       return
     }
 
-    this.connectedOnce = true
-    if (!this.dropped) return
+    this.hasConnectedOnce = true
+    if (!this.wasDropped) return
 
-    this.dropped = false
+    this.wasDropped = false
     this.askAgain()
   }
 

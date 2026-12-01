@@ -1,7 +1,7 @@
 <%# One place of the strip of the fighters: a fighter of the turn by turn (its token in the order, which the game
     master drags), or one out of the fight (a hidden token, a player without a token on the map), faded %>
 <li class="data-dragged:relative data-dragged:z-10 <%= "opacity-60" if out_of_fight %>"
-    <%= tag.attributes(data: { token_id: (group.fighters.first.token.id if combat_turn_position(group)) }) %>
+    <%= tag.attributes(data: { token_id: combat_place_token_id(group) }) %>
     data-side="<%= group.side %>" <%= "hidden" if combat_place_hidden?(game_room, group) %>
     <%= "data-awaited" if combat_awaited?(game_room, group) %>>
   <%= render "game_rooms/combat_portrait", game_room: game_room, group: group, current: combat_current?(game_room, group),

@@ -28,9 +28,7 @@
        data-combat-strip-preparing-value="<%= t(".preparing") %>"
        data-combat-strip-reorderable-value="<%= @game_room.game_master? %>"
        data-combat-strip-order-url-value="<%= game_table_turn_order_path(@game_room.game_table) %>"
-       data-combat-strip-state-value="<%= @game_room.game_table.turn_by_turn&.status %>"
-       data-combat-strip-round-value="<%= @game_room.game_table.turn_by_turn&.round || 1 %>"
-       data-combat-strip-with-rolls-value="<%= @game_room.game_table.turn_by_turn&.with_initiative == true %>"
+       <%= tag.attributes(data: combat_turn_data(@game_room)) %>
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
        data-combat-strip-portrait-label-value="<%= t(".portrait", name: "__NAME__", initiative: "__INITIATIVE__") %>"

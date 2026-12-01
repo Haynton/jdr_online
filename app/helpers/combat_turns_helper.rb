@@ -15,6 +15,18 @@ module CombatTurnsHelper
     [in_fight.sort_by { |group| combat_turn_position(group) }, out_of_fight]
   end
 
+  # The state of the turn by turn the strip starts from (combat_strip_controller.js): none out of a turn by turn
+  def combat_turn_data(game_room)
+    turn_by_turn = game_room.game_table.turn_by_turn
+    { combat_strip_state_value: turn_by_turn&.status.to_s, combat_strip_round_value: turn_by_turn&.round || 1,
+      combat_strip_with_rolls_value: turn_by_turn&.with_initiative == true }
+  end
+
+  # The token of a fighter, which the game master drags in the order; none out of the fight
+  def combat_place_token_id(group)
+    group.fighters.first.token.id if combat_turn_position(group)
+  end
+
   def combat_current_token_id(game_room)
     game_room.game_table.turn_by_turn&.current_board_token_id
   end
