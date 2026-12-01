@@ -113,11 +113,15 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
 
-    delete game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    players_strips = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      delete game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    end
 
     assert_select "turbo-stream[target=game-room-combat-strip] [data-combat-strip-state-value='']"
     assert_nil @game_table.reload.turn_by_turn
     assert_equal [nil, nil], @wolf_token.reload.values_at(:initiative, :turn_position)
+    players_strip = players_strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert players_strip.at_css("[data-combat-strip-state-value='']"), "the players' strips leave the fight too"
   end
 
   test "the game master rolls for the players still awaited: their places stop waiting, the button goes" do

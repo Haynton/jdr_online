@@ -40,11 +40,16 @@ class TurnByTurnFightersGoneTest < ActiveSupport::TestCase
 
   test "another map on the board ends the turn by turn" do
     crypt = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10, layout: layout)
+    crypt.board_tokens.create!(character: @wolf, column: 3, row: 3, hidden: false)
 
-    BoardMapChanger.new(@game_table, crypt).call
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      BoardMapChanger.new(@game_table, crypt).call
+    end
 
     assert_nil @game_table.reload.turn_by_turn
     assert_nil @first.reload.turn_position
+    strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert strip.at_css("[data-combat-strip-state-value='']"), "the strip leaves the fight"
   end
 
   test "the same map sent again keeps the turn by turn" do

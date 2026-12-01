@@ -11,9 +11,19 @@ module TurnByTurns
       turn_by_turn = @game_table.turn_by_turn
       return [] unless turn_by_turn
 
-      turn_by_turn.with_lock do
+      shown_characters = turn_by_turn.with_lock do
         PendingShows.new(@game_table).call.tap { turn_by_turn.destroy! }
       end
+      forget_the_turn_by_turn
+      shown_characters
+    end
+
+    private
+
+    # The table keeps the destroyed turn by turn in memory, and so do its participations (the same table): every
+    # strip sent next would still show the fight
+    def forget_the_turn_by_turn
+      @game_table.association(:turn_by_turn).reset
     end
   end
 end
