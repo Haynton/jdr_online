@@ -132,7 +132,7 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     assert_equal ["Je triche.", @game_master, "maitre", true],
                  [line.body, line.recipient, line.recipient_name, line.recipient_game_master]
     assert_select "turbo-stream[target=game-room-chat-feed] li", text: /en privé à MJ/
-    assert_select "#game-room-chat-form textarea", text: "/mp MJ "
+    assert_select "#game-room-chat-form textarea", text: ""
     assert_includes ChatMessage.feed_of(@game_table, game_master: true, reader: @game_master), line
     assert_not_includes ChatMessage.feed_of(@game_table, reader: other_player), line
   end

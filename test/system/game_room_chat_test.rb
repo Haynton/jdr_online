@@ -67,7 +67,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     field.send_keys("Le coffre est piégé.", :enter)
 
     assert_selector "#game-room-chat-feed li[data-own]", text: "en privé à Aria"
-    assert_equal "/mp Aria ", find("#game-room-chat-form textarea[name='chat_message[body]']").value
+    assert_equal "", find("#game-room-chat-form textarea[name='chat_message[body]']").value
     using_session(:player) do
       assert_selector "#game-room-chat-feed li", text: /MJ\s+en privé à Aria.*Le coffre est piégé\./m
     end

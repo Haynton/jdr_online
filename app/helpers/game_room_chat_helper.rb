@@ -109,18 +109,6 @@ module GameRoomChatHelper
     line.recipient_game_master? ? t("game_tables.roles.game_master") : line.recipient_name
   end
 
-  # What the field starts with to write privately to someone (the command of the language of the page): « /mp Aria »
-  def chat_private_command(name)
-    "#{t('game_rooms.chat.private_command')} #{name} "
-  end
-
-  # After a private message, the field starts again with the command to the same person: the conversation goes on
-  def chat_field_start(sent_message)
-    return unless sent_message&.private?
-
-    chat_private_command(chat_recipient_name(sent_message))
-  end
-
   def chat_field_described_by(refused_message)
     ["game-room-chat-hint", ("game-room-chat-error" if refused_message)].compact.join(" ")
   end

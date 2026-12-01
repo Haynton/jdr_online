@@ -11,7 +11,7 @@ import { Controller } from "@hotwired/stimulus"
 // An event sent live carries its text in every language (the server renders it once for the whole table): each reader
 // keeps the one of their page.
 // The field grows with its text; Enter sends, Shift + Enter goes to the line; a message sent, the field is emptied
-// and keeps the focus (after a private message, it starts again with « /mp » and the same name). « Message privé »
+// and keeps the focus, after a private message too. « Message privé »
 // on the sheet, the token or the place in the call of someone (chat:whisper) starts the field with « /mp » and their
 // name. A message leaves once: until the server answers, Enter and the button do nothing (pressed
 // twice quickly, Enter sent the message twice)
