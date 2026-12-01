@@ -95,6 +95,20 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_equal first, @game_table.reload.turn_by_turn
   end
 
+  test "a second click at the same moment finds the turn by turn started meanwhile: no error, the strip comes back" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    first = @game_table.reload.turn_by_turn
+
+    while_the_check_sees_no_turn_by_turn do
+      post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+    end
+
+    assert_response :ok
+    assert_equal first, @game_table.reload.turn_by_turn
+    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=false]"
+  end
+
   test "the game master ends the turn by turn: the order and the initiatives are cleared" do
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
@@ -262,6 +276,15 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # Two requests at the same moment: the second checked before the first saved, the index of the database refuses it
+  def while_the_check_sees_no_turn_by_turn
+    check = TurnByTurn.validators_on(:game_table_id).grep(ActiveRecord::Validations::UniquenessValidator).sole
+    check.define_singleton_method(:validate_each) { |*| nil }
+    yield
+  ensure
+    check.singleton_class.remove_method(:validate_each)
+  end
 
   def create_user(username)
     User.create!(email: "#{username}@example.com", username:, password: TEST_PASSWORD, locale: "fr")

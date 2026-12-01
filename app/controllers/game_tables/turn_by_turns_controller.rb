@@ -7,7 +7,8 @@ module GameTables
       turn_by_turn = TurnByTurns::Starter.new(@game_table, with_initiative: params[:with_initiative] == "true").call
       tell_the_players
       show_combat_strip(rolled: ("creatures" if turn_by_turn.with_initiative))
-    rescue ActiveRecord::RecordInvalid
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique
+      # Already started, or started by a second click at the same moment: the strip of the one which won
       show_combat_strip
     end
 
