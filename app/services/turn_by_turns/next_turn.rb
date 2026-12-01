@@ -9,9 +9,10 @@ module TurnByTurns
 
     # from: the fighter whose turn it was on the page of the game master; a second click (the turn already moved on)
     # changes nothing. The pause is read under the lock: a reinforcement joining at the same moment (Order, under the
-    # same lock) either pauses this turn or the next one, never neither
+    # same lock) either pauses this turn or the next one, never neither. Read from the database: ended meanwhile, it
+    # is not running
     def call(from: nil)
-      turn_by_turn = @game_table.turn_by_turn
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
       raise NotRunning unless turn_by_turn&.running?
 
       turn_by_turn.with_lock do
@@ -20,6 +21,8 @@ module TurnByTurns
 
         move_on(turn_by_turn)
       end
+    rescue ActiveRecord::RecordNotFound
+      raise NotRunning
     end
 
     # A fighter leaving the fight on its turn: the turn goes to the one after it; nobody left, it is nobody's turn.

@@ -29,4 +29,18 @@ class TurnByTurnEndingTest < ActiveSupport::TestCase
 
     assert_nothing_raised { TurnByTurns::NextTurn.new(@second_request_table).pass_over(@wolf) }
   end
+
+  test "« Tour suivant » when the turn by turn ended elsewhere: not running, which the strip answers" do
+    TurnByTurns::Ending.new(@game_table).call
+
+    assert_raises(TurnByTurns::NextTurn::NotRunning) { TurnByTurns::NextTurn.new(@second_request_table).call }
+  end
+
+  test "« Prêt » when the preparation was cancelled elsewhere: not preparing, which the strip answers" do
+    @game_table.turn_by_turn.update!(status: :preparing)
+    @second_request_table.turn_by_turn.reload
+    TurnByTurns::Ending.new(@game_table).call
+
+    assert_raises(TurnByTurns::Ready::NotPreparing) { TurnByTurns::Ready.new(@second_request_table).call }
+  end
 end

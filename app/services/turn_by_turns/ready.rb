@@ -8,9 +8,9 @@ module TurnByTurns
     end
 
     # Under the lock of the turn by turn: a second « Prêt » waits, then finds the turns running; the first fighter is
-    # read on the order once every roll is in
+    # read on the order once every roll is in. Read from the database: cancelled meanwhile, it is not preparing
     def call
-      turn_by_turn = @game_table.turn_by_turn
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
       raise NotPreparing unless turn_by_turn
 
       turn_by_turn.with_lock do
@@ -20,6 +20,8 @@ module TurnByTurns
         turn_by_turn.update!(status: :running, round: 1, current_board_token: Order.new(@game_table).fighters.first)
         PendingShows.new(@game_table).call
       end
+    rescue ActiveRecord::RecordNotFound
+      raise NotPreparing
     end
   end
 end
