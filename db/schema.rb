@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_144419) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_144641) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -134,7 +134,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_144419) do
     t.datetime "updated_at", null: false
     t.boolean "game_master_only", default: false, null: false
     t.boolean "author_game_master", default: false, null: false
+    t.bigint "recipient_id"
+    t.string "recipient_name", limit: 60
+    t.boolean "recipient_game_master", default: false, null: false
     t.index ["game_table_id", "created_at"], name: "index_chat_messages_on_game_table_id_and_created_at"
+    t.index ["recipient_id"], name: "index_chat_messages_on_recipient_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
     t.check_constraint "kind::text <> 'event'::text OR event_key IS NOT NULL", name: "chat_messages_event_key_check"
     t.check_constraint "kind::text <> 'message'::text OR body IS NOT NULL", name: "chat_messages_message_body_check"
@@ -473,6 +477,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_144419) do
   add_foreign_key "characters", "game_tables"
   add_foreign_key "characters", "participations"
   add_foreign_key "chat_messages", "game_tables", on_delete: :cascade
+  add_foreign_key "chat_messages", "users", column: "recipient_id", on_delete: :nullify
   add_foreign_key "chat_messages", "users", on_delete: :nullify
   add_foreign_key "friendships", "users", column: "addressee_id"
   add_foreign_key "friendships", "users", column: "requester_id"

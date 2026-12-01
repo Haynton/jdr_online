@@ -30,6 +30,11 @@ export default class extends Controller {
     this.element.hidden = this.read(HIDDEN_KEY) === "true"
   }
 
+  // A « Message privé » button (chat:whisper): the chat opens on its field
+  unfold() {
+    if (this.folded) this.toggle()
+  }
+
   toggle() {
     this.setFolded(!this.folded)
     this.write(FOLDED_KEY, this.folded ? "true" : null)

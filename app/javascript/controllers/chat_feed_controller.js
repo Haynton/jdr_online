@@ -11,7 +11,9 @@ import { Controller } from "@hotwired/stimulus"
 // An event sent live carries its text in every language (the server renders it once for the whole table): each reader
 // keeps the one of their page.
 // The field grows with its text; Enter sends, Shift + Enter goes to the line; a message sent, the field is emptied
-// and keeps the focus. A message leaves once: until the server answers, Enter and the button do nothing (pressed
+// and keeps the focus (after a private message, it starts again with « /mp » and the same name). « Message privé »
+// on the sheet, the token or the place in the call of someone (chat:whisper) starts the field with « /mp » and their
+// name. A message leaves once: until the server answers, Enter and the button do nothing (pressed
 // twice quickly, Enter sent the message twice)
 const BOTTOM_MARGIN = 48
 const CONTINUED_WITHIN_MS = 5 * 60 * 1000
@@ -22,7 +24,9 @@ export default class extends Controller {
     "scroller", "line", "time", "form", "field", "badge", "unreadText", "newMessagesButton", "dividerTemplate"
   ]
 
-  static values = { currentUserId: String, tableId: String, unreadOne: String, unreadOther: String }
+  static values = {
+    currentUserId: String, tableId: String, unreadOne: String, unreadOther: String, privateCommand: String
+  }
 
   connect() {
     this.newestLineId = this.lastLineId()
@@ -67,8 +71,20 @@ export default class extends Controller {
   // The answer of the server replaces the form (empty, or with its error): the new field takes the focus back
   fieldTargetConnected(field) {
     this.fitField({ target: field })
-    if (this.focusAfterSend) field.focus()
+    if (this.focusAfterSend) this.focusAtEnd(field)
     this.focusAfterSend = false
+  }
+
+  // Told by a « Message privé » button (chat:whisper on window, with the name the table knows them by)
+  startWhisper({ detail: { name } }) {
+    this.fieldTarget.value = `${this.privateCommandValue} ${name} `
+    this.fitField({ target: this.fieldTarget })
+    this.focusAtEnd(this.fieldTarget)
+  }
+
+  focusAtEnd(field) {
+    field.focus()
+    field.setSelectionRange(field.value.length, field.value.length)
   }
 
   // On the submit of the form: a second one while the first is on its way is stopped before Turbo sends it
@@ -173,6 +189,7 @@ export default class extends Controller {
     const previous = line.previousElementSibling
     if (!previous || previous.dataset.kind !== "message" || line.dataset.kind !== "message") return false
     if (!line.dataset.authorId || previous.dataset.authorId !== line.dataset.authorId) return false
+    if (previous.dataset.privateTo !== line.dataset.privateTo) return false
 
     return new Date(line.dataset.createdAt) - new Date(previous.dataset.createdAt) < CONTINUED_WITHIN_MS
   }

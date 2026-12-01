@@ -40,6 +40,13 @@
   </div>
   <% if player %>
     <%= render "game_rooms/level_grant", character: fighter.character, game_table: game_room.game_table %>
+    <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
+    <button type="button" class="<%= button_classes(:secondary, size: :compact) %> mt-3 gap-2"
+            data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
+            data-action="private-message-button#start">
+      <%= render "shared/icons/lock", css_class: "size-4" %>
+      <%= t("game_rooms.chat.private_message") %>
+    </button>
   <% end %>
   <% if player %>
     <%= render "game_rooms/save_row", character: fighter.character, computed: computed %>

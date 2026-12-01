@@ -172,6 +172,11 @@ fr:
           one: "trop de compétences cochées : %{count} au plus parmi celles proposées"
           other: "trop de compétences cochées : %{count} au plus parmi celles proposées"
       models:
+        chat_message:
+          attributes:
+            body:
+              no_recipient: "Écrivez à qui après « /mp » : /mp Nom message"
+              unknown_recipient: "Personne à cette table ne s'appelle « %{name} »"
         board_token:
           attributes:
             base:
@@ -1515,8 +1520,11 @@ fr:
       field: "Message à la table"
       fold: "Replier le chat"
       former_player: "Ancien joueur"
+      private_command: "/mp"
+      private_message: "Message privé"
+      private_to: "en privé à %{name}"
       game_master_only: "Vu par vous seul"
-      hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne"
+      hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"
       resize: "Changer la hauteur du chat"

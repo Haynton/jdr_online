@@ -114,6 +114,41 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     assert_select "##{ActionView::RecordIdentifier.dom_id(line)} strong", text: "20"
   end
 
+  test "a private message goes to its author and to who it is for only, and stays out of the feed of the others" do
+    other_player = create_user("autre")
+    other = @game_table.participations.create!(user: other_player, role: :player)
+    other.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Bruno")
+    sign_in @player
+
+    table_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE], count: 1) do
+        post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "/mp MJ Je triche." } },
+                                                         as: :turbo_stream
+      end
+    end
+    assert_empty table_broadcasts
+
+    line = @game_table.chat_messages.last
+    assert_equal ["Je triche.", @game_master, "maitre", true],
+                 [line.body, line.recipient, line.recipient_name, line.recipient_game_master]
+    assert_select "turbo-stream[target=game-room-chat-feed] li", text: /en privé à MJ/
+    assert_select "#game-room-chat-form textarea", text: "/mp MJ "
+    assert_includes ChatMessage.feed_of(@game_table, game_master: true, reader: @game_master), line
+    assert_not_includes ChatMessage.feed_of(@game_table, reader: other_player), line
+  end
+
+  test "a private message to someone nobody at the table is comes back with its error and the text typed" do
+    sign_in @player
+
+    post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "/mp Gandalf Bonjour" } },
+                                                     as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_select "#game-room-chat-error", text: "Personne à cette table ne s'appelle « Gandalf »"
+    assert_select "#game-room-chat-form textarea", text: "/mp Gandalf Bonjour"
+    assert_equal 0, @game_table.chat_messages.count
+  end
+
   private
 
   def create_user(username)

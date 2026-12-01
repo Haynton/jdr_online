@@ -201,6 +201,11 @@ en:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
       models:
+        chat_message:
+          attributes:
+            body:
+              no_recipient: "Write who it is for after “/w”: /w Name message"
+              unknown_recipient: "Nobody at this table is called “%{name}”"
         board_token:
           attributes:
             base:
@@ -1544,8 +1549,11 @@ en:
       field: "Message to the table"
       fold: "Fold the chat"
       former_player: "Former player"
+      private_command: "/w"
+      private_message: "Private message"
+      private_to: "privately to %{name}"
       game_master_only: "Seen by you only"
-      hint: "Enter to send, Shift + Enter for a new line"
+      hint: "Enter to send, Shift + Enter for a new line. Private message: /w followed by the name"
       new_messages: "New messages"
       placeholder: "Write to the table…"
       resize: "Change the height of the chat"

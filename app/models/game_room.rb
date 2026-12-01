@@ -39,7 +39,7 @@ class GameRoom
 
   # The last lines of the feed of the table, the oldest first (the chat); the hidden rolls for the game master only
   def chat_feed
-    ChatMessage.feed_of(game_table, game_master: game_master?)
+    ChatMessage.feed_of(game_table, game_master: game_master?, reader: participation.user)
   end
 
   # A tool with nothing in it is left out: « Sorts » for a character without spells, « Compétences » for a template

@@ -56,6 +56,23 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     end
   end
 
+  test "« Message privé » on the quick sheet of a player starts the field with « /mp », the message reaches them" do
+    using_session(:player) { open_room_as("joueur") }
+    open_room_as("maitre")
+
+    find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
+    within("#combat-sheet-character-#{@game_table.characters.find_by!(name: 'Aria').id}") { click_on "Message privé" }
+    field = find("#game-room-chat-form textarea[name='chat_message[body]']")
+    assert_equal "/mp Aria ", field.value
+    field.send_keys("Le coffre est piégé.", :enter)
+
+    assert_selector "#game-room-chat-feed li[data-own]", text: "en privé à Aria"
+    assert_equal "/mp Aria ", find("#game-room-chat-form textarea[name='chat_message[body]']").value
+    using_session(:player) do
+      assert_selector "#game-room-chat-feed li", text: /MJ\s+en privé à Aria.*Le coffre est piégé\./m
+    end
+  end
+
   test "a message that follows one of the same author shortly after shows without its header again" do
     ChatMessage.post(@game_table, @player, "Bonsoir !")
     ChatMessage.post(@game_table, @player, "Je suis prêt.")

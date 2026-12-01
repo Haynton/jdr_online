@@ -20,8 +20,16 @@ class ChatMessage < ApplicationRecord
 
   belongs_to :game_table
   belongs_to :user, optional: true
+  # Who a private message is for (PrivateMessageCommand); their name stays on the line (recipient_name)
+  belongs_to :recipient, class_name: "User", optional: true
+
+  # Set by post: what was typed (given back in the field when the message is refused), and the name typed after « /mp »
+  # when nobody at the table has it
+  attr_accessor :typed_text, :unknown_recipient
 
   validates :kind, inclusion: { in: KINDS }
+  # Before the text: « /mp » alone has no text either, and the name is what is missing
+  validate :recipient_known, if: :message?
   validates :body, presence: true, length: { maximum: BODY_MAX_LENGTH }, if: :message?
   validates :event_key, inclusion: { in: EVENT_KEYS }, if: :event?
 
@@ -29,19 +37,34 @@ class ChatMessage < ApplicationRecord
 
   after_create_commit :send_to_table
 
-  # The last lines of the feed of a table, the oldest first (the order in which they are read)
-  def self.feed_of(game_table, game_master: false)
+  # The last lines of the feed of a table, the oldest first (the order in which they are read). A private message only
+  # for its author and the one it is for (reader)
+  def self.feed_of(game_table, game_master: false, reader: nil)
     lines = game_table.chat_messages
     lines = lines.where(game_master_only: false) unless game_master
-    lines.order(created_at: :desc, id: :desc).limit(FEED_SIZE).includes(:user).reverse
+    visible = lines.where(recipient_name: nil)
+    visible = visible.or(lines.where(user: reader)).or(lines.where(recipient: reader)) if reader
+    visible.order(created_at: :desc, id: :desc).limit(FEED_SIZE).includes(:user).reverse
   end
 
-  # The author is written under the name of their character (« MJ » for the game master, shown in each language)
-  def self.post(game_table, user, body)
+  # The author is written under the name of their character (« MJ » for the game master, shown in each language);
+  # « /mp Aria … » is a private message to Aria (PrivateMessageCommand)
+  def self.post(game_table, user, typed)
     author = game_table.participations.includes(:character).find_by!(user: user)
-    game_table.chat_messages.create(kind: "message", user: user, body: body, author_name: author.played_name,
-                                    author_game_master: author.game_master?)
+    command = PrivateMessageCommand.new(author, typed).call
+    game_table.chat_messages.create(kind: "message", user: user, body: command.text, typed_text: typed,
+                                    author_name: author.played_name, author_game_master: author.game_master?,
+                                    **recipient_attributes(command), unknown_recipient: command.unknown_name)
   end
+
+  def self.recipient_attributes(command)
+    recipient = command.recipient
+    return {} unless recipient
+
+    { recipient: recipient.user, recipient_name: recipient.played_name,
+      recipient_game_master: recipient.game_master? }
+  end
+  private_class_method :recipient_attributes
 
   # The initiatives rolled at the table, the oldest first: [id of the character, total] (CombatStrip)
   def self.initiative_rolls_of(game_table)
@@ -62,15 +85,36 @@ class ChatMessage < ApplicationRecord
     kind == "event"
   end
 
+  def private?
+    recipient_name.present?
+  end
+
   private
 
   def send_to_table
-    Turbo::StreamsChannel.broadcast_append_to(*audience, target: FEED_TARGET,
-                                                         partial: "game_rooms/chat_line",
-                                                         locals: { line: self, every_language: true })
+    audiences.each do |audience|
+      Turbo::StreamsChannel.broadcast_append_to(*audience, target: FEED_TARGET, partial: "game_rooms/chat_line",
+                                                           locals: { line: self, every_language: true })
+    end
   end
 
-  def audience
-    game_master_only? ? [game_table, GameTableChannel::GAME_MASTER_AUDIENCE] : [game_table]
+  # A private message goes to the stream of its author and to the one of who it is for: their own participation for a
+  # player, the stream of the game master for the game master (GameTableChannel)
+  def audiences
+    return [[game_table, GameTableChannel::GAME_MASTER_AUDIENCE]] if game_master_only?
+    return [[game_table]] unless private?
+
+    game_table.participations.where(user_id: [user_id, recipient_id]).map { |participation| audience_of(participation) }
+  end
+
+  def audience_of(participation)
+    participation.game_master? ? [game_table, GameTableChannel::GAME_MASTER_AUDIENCE] : [game_table, participation]
+  end
+
+  # « /mp » with a name nobody at the table has, or with no name
+  def recipient_known
+    return if unknown_recipient.nil?
+
+    errors.add(:body, unknown_recipient.empty? ? :no_recipient : :unknown_recipient, name: unknown_recipient)
   end
 end
