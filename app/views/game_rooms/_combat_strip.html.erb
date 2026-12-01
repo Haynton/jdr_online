@@ -1,29 +1,22 @@
-<%# The strip of the fighters (first version, tried on the local branch style/testing-combat-strip: nothing saved or
-    shared yet): an island at the bottom, left of the chat (decision: it holds the players, no more in the bar of
+<%# The strip of the fighters: an island at the bottom, left of the chat (decision: it holds the players, no more in the bar of
     tools), from 768 px (on the right edge until the chat shows, from 1024 px), always there, 60 px high like the
     islands at the top; its quick sheets open above it, for the game master (game_rooms/_combat_sheet); a player's own
     portrait opens the panel « Ma fiche » instead, with more of their sheet (decision of 26 November), the others
     open nothing. Its portraits (40 px, their gold ring 4 px around, inside the 6 px margin of the list) scroll when
     they do not fit.
-    - Out of the turns (the start): the players alone, without an order (CombatStrip#resting_groups; decision: the
-      creatures join at the preparation) and, for the game master, « Lancer le tour par tour » (decision: turns are
-      not only for a fight).
-    - It first asks whether the whole table rolls its initiative (game_rooms/_turn_start_dialog): with a roll, the
-      order follows the rolls (simulated for now: the creatures at once, the players one after the other, each
-      portrait faded until it has rolled, the count of those awaited in the strip); without, it stays the one of the
-      strip.
-    - Then the preparation: the game master sets the board; the creatures join the strip, hidden from the players
-      (a crossed eye) until « Prêt » (a player who has not rolled is rolled for, by the server in the real version);
-      « Annuler » goes back.
-    - The turns: the order (CombatStrip#groups, each goblin its own place), the round, the place whose turn it is
-      ringed in gold, « Tour suivant », and « Fin du tour par tour » (asked first in the confirmation window), which
-      brings the strip back out of the turns (decision: the strip stays, only the turns go). The game master changes
-      the order (during the turns, and from the preparation without a roll) by dragging a portrait, or Alt and an
-      arrow on it; the new order is asked first in the confirmation
-      window, the one before comes back when it is refused (decision).
-    The turns change in this page only (combat_strip_controller.js) and are shown in development and in the tests only
-    (GameRoom.preview_features?). The quick sheets of the game master show online too: the hit points, the temporary
-    ones and the inspiration of a player are saved (game_rooms/vitals); a player's own portrait opens « Ma fiche » %>
+    - Out of the turns: the players alone for them, every creature of the board for the game master, and his
+      « Lancer le tour par tour » (decision: turns are not only for a fight).
+    - It first asks whether the whole table rolls its initiative (game_rooms/_turn_start_dialog). The turn by turn is
+      saved (TurnByTurn, the place and the roll of each token: TurnByTurns::Order) and sent to everyone on their own
+      stream (TurnByTurns::StripSender): the strip shown is the one saved (state, round, whose turn it is).
+    - The preparation: the shown creatures rolled by the server, each player asked in a window
+      (game_rooms/_initiative_prompt), « Lancer pour les joueurs », the order dragged by the game master, « Prêt »
+      (the players not rolled are rolled for) and « Annuler ».
+    - The turns: the round, the place whose turn it is ringed in gold, « Tour suivant » (fighters only), « Fin du tour
+      par tour ». A token out of the fight (hidden, a player without a token on the map) comes after « Hors combat »;
+      shown, it joins as a reinforcement (TurnByTurns::Visibility).
+    The rolls show to the game master alone, while the order is set; once the turns run, only a reinforcement's, a
+    moment. The conditions and the hit points of the creatures are still simulated (GameRoom.preview_features?) %>
 <% groups = room_combat_strip.groups %>
 <% if groups.any? %>
   <% initiative_ranks = room_combat_strip.initiative_ranks %>
@@ -66,7 +59,7 @@
         <% end %>
       </ol>
       <%= render "game_rooms/combat_initiative_ranks", combat_strip: room_combat_strip if @game_room.game_master? %>
-      <% if @game_room.game_master? && GameRoom.preview_features? %>
+      <% if @game_room.game_master? %>
         <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
                 aria-haspopup="dialog" data-combat-strip-target="startButton" data-action="combat-strip#askInitiative">
           <%= render "shared/icons/swords", css_class: "size-4" %>
@@ -105,7 +98,7 @@
         <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
       <% end %>
     <% end %>
-    <% if @game_room.game_master? && GameRoom.preview_features? %>
+    <% if @game_room.game_master? %>
       <%= render "game_rooms/turn_start_dialog" %>
     <% end %>
     <% if GameRoom.preview_features? && room_combat_strip.conditions.any? %>

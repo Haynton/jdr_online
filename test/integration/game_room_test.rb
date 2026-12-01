@@ -396,13 +396,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[data-action~='room-board:creature-taken@window->combat-strip#closeSheets']"
   end
 
-  test "online, the simulated parts are hidden: no turns, no conditions; the quick sheets and placing are saved" do
+  test "online, the simulated parts are hidden: no conditions; the turns, the quick sheets and placing are saved" do
     original_environment = Rails.env
     Rails.env = "production"
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "[data-action='combat-strip#askInitiative']", count: 0
+    assert_select "[data-action='combat-strip#askInitiative']", text: /Lancer le tour par tour/
+    assert_select "dialog form[action='#{game_table_turn_by_turn_path(@game_table)}']", count: 2
     assert_select "[data-room-board-target=creaturePlacer]:not([data-room-board-kind-param=pc])", count: 1
     assert_select "section#combat-sheet-character-#{@character.id} [data-room-board-target=creaturePlacer]" \
                   "[data-room-board-kind-param=pc][data-room-board-id-param='#{@character.id}']", count: 1
