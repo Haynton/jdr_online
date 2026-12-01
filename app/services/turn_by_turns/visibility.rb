@@ -16,10 +16,12 @@ module TurnByTurns
       (others + current).each { |token| new(token).leave }
     end
 
+    # The turn by turn read from the database, not from the table in memory: in one save of the map editor, its tokens
+    # share that table, and each one must see the turn as the one before left it (moved on by NextTurn#pass_over)
     def initialize(token, random: Random.new)
       @token = token
       @game_table = token.game_map.game_table
-      @turn_by_turn = @game_table.turn_by_turn
+      @turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
       @random = random
     end
 

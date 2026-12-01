@@ -152,6 +152,15 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@first, 2], [turn_by_turn.reload.current_board_token, turn_by_turn.round]
   end
 
+  test "in one save of the map editor, the one whose turn it is hidden then a reinforcement shown: it plays next" do
+    running(with_initiative: false, current: @first)
+
+    BoardTokensEditor.new(@game_table, @tavern).call(shown: [{ "id" => @first.id, "hidden" => true },
+                                                             { "id" => @reinforcement.id, "hidden" => false }])
+
+    assert_equal [@second, @reinforcement, @third], fighters, "right after the one who plays now"
+  end
+
   test "out of a turn by turn, showing a token only shows it" do
     visibility(@reinforcement).show
 
