@@ -17,6 +17,10 @@ module TurnByTurns
       awaited_tokens.includes(:character).map(&:character).uniq
     end
 
+    def tokens
+      awaited_tokens.to_a
+    end
+
     def any?
       awaited_tokens.exists?
     end

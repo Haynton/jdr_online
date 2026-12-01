@@ -32,16 +32,17 @@ module TurnByTurns
     private
 
     # Only the fighters, those with a place in the order: a hidden token or a player without a token on the map is not
-    # in it; after the last one, the first again, in the next round
+    # in it; after the last one, the first again, in the next round. A reinforcement whose roll is awaited never takes
+    # the turn: it plays once rolled, at the place its roll gives it
     def move_on(turn_by_turn, leaving: nil)
       fighters = Order.new(@game_table).fighters.to_a
       index = fighters.index(turn_by_turn.current_board_token)
-      following = index && fighters[index + 1]
+      ready = fighters - [leaving] - AwaitedInitiative.new(@game_table).tokens
+      following = index && fighters.drop(index + 1).find { |fighter| ready.include?(fighter) }
       return turn_by_turn.update!(current_board_token: following) if following
 
-      staying = fighters - [leaving]
-      next_round = index && staying.any? ? 1 : 0
-      turn_by_turn.update!(current_board_token: staying.first, round: turn_by_turn.round + next_round)
+      next_round = index && ready.any? ? 1 : 0
+      turn_by_turn.update!(current_board_token: ready.first, round: turn_by_turn.round + next_round)
     end
   end
 end

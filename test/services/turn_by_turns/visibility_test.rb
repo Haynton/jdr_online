@@ -139,6 +139,19 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal aria_token, turn_by_turn.reload.current_board_token
   end
 
+  test "the one whose turn it is hidden while a player's reinforcement awaits its roll: the turn never goes to it" do
+    player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD)
+    aria = @game_table.participations.create!(user: player, role: :player)
+                      .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    turn_by_turn = running(with_initiative: true, current: @third)
+    aria_token = @tavern.board_tokens.create!(character: aria, column: 5, row: 5, hidden: false)
+    visibility(aria_token).put
+
+    visibility(@third).hide
+
+    assert_equal [@first, 2], [turn_by_turn.reload.current_board_token, turn_by_turn.round]
+  end
+
   test "out of a turn by turn, showing a token only shows it" do
     visibility(@reinforcement).show
 
