@@ -117,13 +117,13 @@ export function asideOf(participant) {
 // seen by all, and one goes on hearing the table. The others see « Aparté » on one's place: our server announces it
 // (the attribute), the browser has no right to write it
 // The voice is kept to the other person first, then the aside announced: the other way round, a refusal of the
-// permissions would leave someone believing they talk aside while the whole table hears them. The announcement
-// refused, everything goes back as it was (Julien's review of 1 December: otherwise nobody but one heard them, and
-// nothing said so)
+// permissions would leave someone believing they talk aside while the whole table hears them. Either refused,
+// everything goes back as it was (Julien's reviews of 1 December: otherwise nobody but one heard them, and nothing
+// said so; and a permission refused left asideWith set, which the next person to come in applied again)
 export async function startAside(call, identity) {
   call.asideWith = identity
-  await applyAsidePermissions(call)
   try {
+    await applyAsidePermissions(call)
     await announceAside(call, identity)
   } catch (error) {
     await endAside(call).catch(() => {})
