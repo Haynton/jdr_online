@@ -9,6 +9,12 @@ class CombatStrip
   Fighter = Data.define(:character, :token, :side, :gauge, :armor_class, :attacks, :spell_slots)
   Group = Data.define(:key, :name, :side, :fighters, :initiative)
 
+  # The key of a place of the strip, the one a fresh roll is shown by: a player's character by its character (one
+  # place, with or without its token), a creature by its token
+  def self.place_key(character, token)
+    character.pc? ? "character-#{character.id}" : "token-#{token.id}"
+  end
+
   NUMBERED_NAME = /\s+\d+\z/
 
   def initialize(game_room)
@@ -98,9 +104,9 @@ class CombatStrip
 
   def build_group(fighter, initiative)
     token = fighter.side == :player ? nil : fighter.token
-    key = token ? "token-#{token.id}" : "character-#{fighter.character.id}"
     name = token ? token.displayed_name : fighter.character.name
-    Group.new(key:, name: name.to_s, side: fighter.side, fighters: [fighter], initiative:)
+    Group.new(key: self.class.place_key(fighter.character, token), name: name.to_s, side: fighter.side,
+              fighters: [fighter], initiative:)
   end
 
   def turn_order_key(group)

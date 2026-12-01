@@ -42,8 +42,9 @@ module DiceRolls
 
     # The strip of the game master shows the roll a moment; the window of a player who rolled here closes
     def tell_the_table(token)
-      key = token.character.pc? ? "character-#{token.character_id}" : "token-#{token.id}"
-      TurnByTurns::StripSender.new(@game_table).to_game_master(rolled: key)
+      strips = TurnByTurns::StripSender.new(@game_table)
+      strips.to_game_master(rolled: CombatStrip.place_key(token.character, token))
+      strips.to_players
       TurnByTurns::InitiativePromptsSender.new(@game_table).call
     end
 

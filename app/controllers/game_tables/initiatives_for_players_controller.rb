@@ -4,9 +4,10 @@ module GameTables
     include ShowsCombatStrip
 
     def create
-      TurnByTurns::PlayersInitiatives.new(@game_table).call
+      rolled = TurnByTurns::PlayersInitiatives.new(@game_table).call
       TurnByTurns::InitiativePromptsSender.new(@game_table).call
-      show_combat_strip(rolled: "players")
+      TurnByTurns::StripSender.new(@game_table).to_players
+      show_combat_strip(rolled: rolled.map { |character| CombatStrip.place_key(character, nil) }.join(" "))
     end
   end
 end

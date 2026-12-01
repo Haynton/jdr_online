@@ -5,11 +5,13 @@ module TurnByTurns
       @random = random
     end
 
+    # Gives the characters rolled for
     def call
-      @game_table.participations.player.accepted.each do |participation|
+      @game_table.participations.player.accepted.includes(:character).filter_map do |participation|
         PlayerInitiative.new(participation, random: @random).call
+        participation.character
       rescue PlayerInitiative::NotAwaited
-        next
+        nil
       end
     end
   end

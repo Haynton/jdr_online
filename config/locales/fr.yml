@@ -1562,6 +1562,7 @@ fr:
       initiative_label: "Init."
       label: "Combattants"
       next_turn: "Tour suivant"
+      next_turn_waiting: "En attente du jet d'initiative d'un joueur"
       out_of_fight: "Hors combat"
       open_own_panel: "Ouvrir ma fiche (%{name})"
       portrait: "%{name}, initiative %{initiative}"

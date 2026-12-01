@@ -32,10 +32,12 @@ module CombatTurnsHelper
     group.fighters.first.token&.turn_position
   end
 
+  # A player whose roll of initiative the turn by turn waits for (TurnByTurns::AwaitedInitiative): during the
+  # preparation, or come as a reinforcement during the turns, which pause meanwhile
   def combat_awaited?(game_room, group)
-    turn_by_turn = game_room.game_table.turn_by_turn
     token = group.fighters.first.token
-    return false unless turn_by_turn&.preparing? && turn_by_turn.with_initiative && group.side == :player
+    return false unless group.side == :player
+    return false unless TurnByTurns::AwaitedInitiative.new(game_room.game_table).awaiting_rolls?
 
     token&.turn_position.present? && token.initiative.nil?
   end

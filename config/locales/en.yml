@@ -1591,6 +1591,7 @@ en:
       initiative_label: "Init."
       label: "Fighters"
       next_turn: "Next turn"
+      next_turn_waiting: "Waiting for a player's roll of initiative"
       out_of_fight: "Out of the fight"
       open_own_panel: "Open my sheet (%{name})"
       portrait: "%{name}, initiative %{initiative}"

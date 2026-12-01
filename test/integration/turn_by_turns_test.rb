@@ -131,7 +131,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     assert @aria_token.reload.initiative
     assert_equal "initiative_rolled", @game_table.chat_messages.last.event_key
-    assert_select "[data-combat-strip-fresh-rolls-value=players]"
+    assert_select "[data-combat-strip-fresh-rolls-value='character-#{@aria.id}']"
     assert_select "li[data-awaited]", count: 0
     assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']", count: 0
   end
@@ -250,6 +250,35 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_equal [hidden_wolf.reload.initiative.to_s], marks.map { |mark| mark["data-final"] }
     fresh_rolls = strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
     assert_equal "token-#{hidden_wolf.id}", fresh_rolls
+  end
+
+  test "a player put during the turns rolls in their window, the turns pause until then, then go on" do
+    @aria_token.update_columns(hidden: true)
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+    TurnByTurns::Ready.new(@game_table.reload).call
+    sign_in @game_master
+    participation = @aria.participation
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, participation]) do
+      patch game_table_board_token_path(@game_table, @aria_token), params: { hidden: false }
+    end
+    assert(own_stream.any? { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID })
+
+    get game_table_path(@game_table)
+    assert_select "[data-combat-strip-target=fightButtons] button[disabled]", text: "Tour suivant"
+    assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']"
+    post game_table_next_turn_path(@game_table), params: { from: @wolf_token.id }, as: :turbo_stream
+    assert_equal @wolf_token, @game_table.turn_by_turn.reload.current_board_token
+
+    sign_in @player
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_player_initiative_path(@game_table), params: { player_initiative: { typed_die: 15 } },
+                                                           as: :turbo_stream
+    end
+    strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert_equal "character-#{@aria.id}",
+                 strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
+    assert_nil strip.at_css("[data-combat-strip-target=fightButtons] button[disabled]")
   end
 
   test "a player neither starts nor ends a turn by turn" do

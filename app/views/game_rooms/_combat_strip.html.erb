@@ -78,10 +78,19 @@
           <%= button_to t(".cancel_preparation"), game_table_turn_by_turn_path(@game_room.game_table), method: :delete,
                         class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap" %>
         </span>
-        <span hidden class="flex shrink-0 items-center gap-2" data-combat-strip-target="fightButtons">
+        <span hidden class="relative flex shrink-0 items-center gap-2" data-combat-strip-target="fightButtons">
+          <%# A player come as a reinforcement rolls first: the turns pause meanwhile (decision of 1 December) %>
+          <% players_awaited = combat_players_awaited?(@game_room) %>
+          <% if players_awaited %>
+            <%= button_to t(".roll_for_players"), game_table_initiatives_for_players_path(@game_room.game_table),
+                          form_class: "absolute right-0 bottom-full mb-6",
+                          class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap shadow-lg",
+                          title: t(".roll_for_players_hint"), aria: { label: t(".roll_for_players_hint") } %>
+          <% end %>
           <%= button_to game_table_next_turn_path(@game_room.game_table),
-                        params: { from: combat_current_token_id(@game_room) },
-                        class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap" do %>
+                        params: { from: combat_current_token_id(@game_room) }, disabled: players_awaited,
+                        title: (t(".next_turn_waiting") if players_awaited),
+                        class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap disabled:opacity-50" do %>
             <%= t(".next_turn") %>
             <%= render "shared/icons/chevron_right", css_class: "size-4" %>
           <% end %>

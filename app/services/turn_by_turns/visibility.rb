@@ -22,7 +22,7 @@ module TurnByTurns
       @rolled == true
     end
 
-    # A player's character which joined a preparation with initiative: its player rolls, in their window
+    # A player's character which joined a turn by turn with initiative: its player rolls, in their window
     def awaits_roll?
       @awaited == true
     end
@@ -79,7 +79,7 @@ module TurnByTurns
     end
 
     def players_roll?
-      @turn_by_turn.preparing? && @turn_by_turn.with_initiative && @token.character.pc?
+      @token.character.pc? && AwaitedInitiative.new(@game_table).awaiting_rolls?
     end
 
     # At the end of the order, like the other players awaited: its roll slips it to its place

@@ -42,7 +42,7 @@ module GameTables
 
     def send_the_strips(token, visibility)
       strips = TurnByTurns::StripSender.new(@game_table)
-      strips.to_game_master(rolled: ("token-#{token.id}" if visibility.rolled?))
+      strips.to_game_master(rolled: (CombatStrip.place_key(token.character, token) if visibility.rolled?))
       strips.to_players
       TurnByTurns::InitiativePromptsSender.new(@game_table).to(token.character.participation) if visibility.awaits_roll?
     end

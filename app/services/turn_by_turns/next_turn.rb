@@ -1,6 +1,7 @@
 module TurnByTurns
   class NextTurn
     class NotRunning < StandardError; end
+    class WaitingForRolls < StandardError; end
 
     def initialize(game_table)
       @game_table = game_table
@@ -11,6 +12,7 @@ module TurnByTurns
     def call(from: nil)
       turn_by_turn = @game_table.turn_by_turn
       raise NotRunning unless turn_by_turn&.running?
+      raise WaitingForRolls if AwaitedInitiative.new(@game_table).any?
 
       turn_by_turn.with_lock do
         next if from.present? && turn_by_turn.current_board_token_id != from.to_i

@@ -21,7 +21,7 @@ class BoardTokensEditor
 
   # The keys of the places of the strip whose tokens just rolled their initiative (« token-12 token-13 »)
   def rolled_keys
-    @rolled_tokens.map { |token| "token-#{token.id}" }.join(" ").presence
+    @rolled_tokens.map { |token| CombatStrip.place_key(token.character, token) }.join(" ").presence
   end
 
   # The players whose characters just joined a preparation with initiative: each gets the window of the roll

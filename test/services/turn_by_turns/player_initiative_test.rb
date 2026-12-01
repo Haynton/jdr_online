@@ -61,12 +61,14 @@ class TurnByTurnPlayerInitiativeTest < ActiveSupport::TestCase
     assert_raises(TurnByTurns::PlayerInitiative::NotAwaited) { roll_for_aria }
   end
 
-  test "no roll awaited: without initiative, once the turns run, or without a token in the order" do
+  test "no roll awaited: without initiative, once rolled, or without a token in the order" do
     start(with_initiative: false)
     assert_raises(TurnByTurns::PlayerInitiative::NotAwaited) { roll_for_aria }
 
     @game_table.turn_by_turn.update!(with_initiative: true, status: :running)
+    @aria_token.update_columns(initiative: 12)
     assert_raises(TurnByTurns::PlayerInitiative::NotAwaited) { roll_for_aria }
+    @aria_token.update_columns(initiative: nil)
 
     @game_table.turn_by_turn.update!(status: :preparing)
     @aria_token.update_columns(turn_position: nil)

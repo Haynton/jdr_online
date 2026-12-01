@@ -5,7 +5,7 @@ module GameTables
     def create
       @player_initiative = TurnByTurns::PlayerInitiative.new(@participation, typed_die:)
       @player_initiative.call
-      TurnByTurns::StripSender.new(@participation.game_table).to_game_master(rolled: "players")
+      send_the_strips
       show_prompt(awaited: false)
     rescue TurnByTurns::PlayerInitiative::NotAwaited
       head :not_found
@@ -15,6 +15,12 @@ module GameTables
     end
 
     private
+
+    def send_the_strips
+      strips = TurnByTurns::StripSender.new(@participation.game_table)
+      strips.to_game_master(rolled: CombatStrip.place_key(@participation.character, nil))
+      strips.to_players
+    end
 
     def set_participation
       @participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])

@@ -172,9 +172,14 @@ export default class extends Controller {
   }
 
   waitForThePlayers() {
+    this.fadeTheAwaited()
+    this.showWaiting()
+  }
+
+  // The players whose roll is awaited (data-awaited, from the server), during the preparation or the turns
+  fadeTheAwaited() {
     const players = this.orderTarget.querySelectorAll("li[data-awaited] [data-combat-strip-target=portrait]")
     players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
-    this.showWaiting()
   }
 
   // The buttons of the game master; a player has none, and the creatures stay hidden from them until « Prêt »
@@ -199,9 +204,11 @@ export default class extends Controller {
   }
 
   // The turns saved by the server (after « Prêt »): the round, the one whose turn it is ringed in gold (data-current,
-  // from the server) and brought into view; the game master may change the order
+  // from the server) and brought into view, a reinforcement whose roll is awaited faded; the game master may change
+  // the order
   showTheTurns() {
     this.setReorderable(true)
+    this.fadeTheAwaited()
     this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
     this.roundTarget.hidden = false
     if (this.hasStartButtonTarget) this.startButtonTarget.hidden = true
