@@ -14,7 +14,6 @@ import { confirmWithDialog } from "confirm_dialog"
 const SHUFFLE_DURATION = 900
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
-const ROLLED_PARAMETER = "initiatives_rolled"
 
 export default class extends Controller {
   static targets = [
@@ -38,11 +37,8 @@ export default class extends Controller {
     this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
   }
 
-  // Once, right after the rolls: the address loses its mark, a reload does not play it again
+  // Once, right after the rolls: the strip is sent again by the server with justRolled, a reload never plays it
   showTheRolls() {
-    const url = new URL(window.location.href)
-    url.searchParams.delete(ROLLED_PARAMETER)
-    window.history.replaceState(window.history.state, "", url)
     this.shuffleInitiatives(this.orderTarget.querySelectorAll("li:not([data-side=player]) [data-initiative-mark]"))
   }
 

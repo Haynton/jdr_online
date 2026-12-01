@@ -27,7 +27,7 @@
 <% groups = room_combat_strip.groups %>
 <% if groups.any? %>
   <% initiative_ranks = room_combat_strip.initiative_ranks %>
-  <div class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
+  <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
        data-controller="combat-strip" data-combat-strip-round-text-value="<%= t(".round", count: "__ROUND__") %>"
        data-combat-strip-conditions-title-value="<%= t(".conditions_title", name: "__NAME__") %>"
        data-combat-strip-waiting-one-value="<%= t(".preparing_waiting", count: 1) %>"
@@ -40,7 +40,7 @@
        data-combat-strip-state-value="<%= @game_room.game_table.turn_by_turn&.status %>"
        data-combat-strip-with-rolls-value="<%= @game_room.game_table.turn_by_turn&.with_initiative == true %>"
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
-       data-combat-strip-just-rolled-value="<%= @game_room.game_master? && params[:initiatives_rolled].present? %>"
+       data-combat-strip-just-rolled-value="<%= local_assigns.fetch(:just_rolled, false) %>"
        data-combat-strip-portrait-label-value="<%= t(".portrait", name: "__NAME__", initiative: "__INITIATIVE__") %>"
        data-action="keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:hit-points@window->combat-strip#updateRing fighter-card:open-conditions@window->combat-strip#openConditions">
     <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"

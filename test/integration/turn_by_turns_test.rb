@@ -21,17 +21,26 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     @wolf_token = tavern.board_tokens.create!(character: wolf, column: 1, row: 1, hidden: false)
   end
 
-  test "the game master starts the turn by turn with initiative: the shown creatures roll, the room opens prepared" do
+  test "the game master starts the turn by turn with initiative: the shown creatures roll, the strip comes back alone" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+
+    assert_predicate @game_table.reload.turn_by_turn, :preparing?
+    assert @wolf_token.reload.initiative
+    assert_select "turbo-stream[action=replace][target=game-room-combat-strip] template" do
+      assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=true]" \
+                    "[data-combat-strip-just-rolled-value=true][data-combat-strip-initiative-sides-value='20']"
+      assert_select "[data-initiative-mark][data-final='#{@wolf_token.initiative}']"
+    end
+  end
+
+  test "without JavaScript, the room is loaded again, without the shuffle" do
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
 
-    assert_redirected_to game_table_path(@game_table, initiatives_rolled: true)
-    assert_predicate @game_table.reload.turn_by_turn, :preparing?
-    assert @wolf_token.reload.initiative
+    assert_redirected_to game_table_path(@game_table)
     follow_redirect!
-    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=true]" \
-                  "[data-combat-strip-just-rolled-value=true][data-combat-strip-initiative-sides-value='20']"
-    assert_select "[data-initiative-mark][data-final='#{@wolf_token.initiative}']"
+    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-just-rolled-value=false]"
   end
 
   test "without initiative, nobody rolls" do
@@ -57,9 +66,9 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
 
-    delete game_table_turn_by_turn_path(@game_table)
+    delete game_table_turn_by_turn_path(@game_table), as: :turbo_stream
 
-    assert_redirected_to game_table_path(@game_table)
+    assert_select "turbo-stream[target=game-room-combat-strip] [data-combat-strip-state-value='']"
     assert_nil @game_table.reload.turn_by_turn
     assert_equal [nil, nil], @wolf_token.reload.values_at(:initiative, :turn_position)
   end
