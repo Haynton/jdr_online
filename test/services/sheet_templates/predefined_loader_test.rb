@@ -4,7 +4,7 @@ class PredefinedLoaderTest < ActiveSupport::TestCase
   test "it creates every predefined template of its files, with its catalog" do
     templates = SheetTemplates::PredefinedLoader.new.call
 
-    assert_equal 4, templates.size
+    assert_equal 6, templates.size
     assert templates.all?(&:predefined?)
     heroic_fantasy = SheetTemplate.predefined.find_by!(name: "Fantasy héroïque", locale: "fr")
     assert_predicate heroic_fantasy.catalog_entries.spells, :any?

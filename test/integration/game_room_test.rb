@@ -330,7 +330,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-settings", text: /Caméra, micro et son/
   end
 
-  test "with a LiveKit server, the cameras join the call from one's own place, with its buttons in the pill" do
+  test "with a LiveKit server, the cameras join the call from the pill under them, with its buttons" do
     with_livekit_server do
       sign_in @player
       get game_table_path(@game_table)
@@ -338,10 +338,10 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     assert_select "section[data-controller='video-island video-call'][data-video-call-token-url-value=?]",
                   game_table_video_token_path(@game_table)
-    own_identity = "participation-#{@game_table.participations.find_by(user: @player).id}"
     assert_select "#game-room-video-places li[data-video-identity]", count: 3
-    assert_select "#game-room-video-places li[data-video-identity=?] button[data-action='video-call#join']",
-                  own_identity, count: 1
+    # « Rejoindre » in the pill under the cameras, never on a place (decision of 1 December)
+    assert_select "[data-video-island-target=controls] button[data-action='video-call#join']", text: /Rejoindre/
+    assert_select "#game-room-video-places button[data-action='video-call#join']", count: 0
     assert_select "button[data-action='video-call#join']", count: 1
     assert_select "div#game-room-video-sounds[data-turbo-permanent][hidden]"
     assert_select "button[data-video-call-target=microphoneButton][aria-pressed=false][aria-label='Couper mon micro']"
@@ -456,6 +456,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   end
 
   test "the game master changes the hit points, temporary hit points and inspiration of a player, shared at once" do
+    @game_table.sheet_template.update!(rest_rules: [{ "key" => "long_rest", "label" => "Repos long" }])
     @character.update_columns(sheet: @character.sheet.merge("hp" => { "current" => 10, "max" => 12 }))
     sign_in @game_master
     get game_table_path(@game_table)
@@ -638,6 +639,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   end
 
   test "adding an NPC, an enemy, an item or a map opens its window in the room, never leaves it" do
+    @game_table.sheet_template.catalog_entries.create!(kind: "monster", key: "wolf", name: "Loup", properties: {})
     sign_in @game_master
     get game_table_path(@game_table)
 
@@ -763,6 +765,32 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     sign_in invited
     get game_table_character_sheet_path(@game_table, @character)
     assert_response :not_found
+  end
+
+  test "a table of « Plateau libre » leaves out the bestiary, the items, the rests and the empty groups" do
+    free_board = SheetTemplates::Loader.new(Rails.root.join("db/seeds/sheet_templates/free_board.fr.json")).call
+    @game_table.update!(sheet_template: free_board, template_snapshot: free_board.snapshot)
+    @character.update!(sheet: { "notes" => "Une corde" })
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-panel-npcs a[href=?]", game_table_bestiary_path(@game_table), count: 0
+    assert_select "#game-room-panel-npcs a[href=?]", new_game_table_npc_path(@game_table), text: /Créer un PNJ/
+    assert_not_includes tool_names, "Objets"
+    assert_select "form[action=?]", long_rest_game_table_character_vital_path(@game_table, @character), count: 0
+    assert_select "form[action=?]", short_rest_game_table_character_vital_path(@game_table, @character), count: 0
+    # No initiative in the template: none simulated on the strip (« INIT. 5 » before), the portraits say the name alone
+    assert_select "section#combat-sheet-character-#{@character.id} dt", text: /init/i, count: 0
+    assert_select "[data-combat-strip-portrait-label-value='__NAME__']"
+    assert_select "[aria-label*=initiative]", count: 0
+
+    sign_in @player
+    get game_table_path(@game_table)
+
+    assert_not_includes tool_names, "Inventaire"
+    assert_not_includes css_select("nav [role=group] > span[id^=game-room-tool-group]").map(&:text), "Biblio."
+    assert_select "#game-room-panel-details", text: /Une corde/
   end
 
   private

@@ -16,8 +16,8 @@ module GameTables
     layout :preparation_layout
 
     def show
-      @tab = TAB_LOADERS.key?(params[:tab]) ? params[:tab] : TAB_LOADERS.keys.first
       @preparation = TablePreparation.new(@game_table)
+      @tab = @preparation.tabs.include?(params[:tab]) ? params[:tab] : @preparation.tabs.first
       @participation = current_user.participations.find_by!(game_table: @game_table)
       @table_settings_sections = TableSettingsSections.new(@game_table)
       send(TAB_LOADERS.fetch(@tab))

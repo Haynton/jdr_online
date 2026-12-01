@@ -67,6 +67,12 @@ module CharacterSheets
       values
     end
 
+    # The long texts the template shows on the summary (in_summary: the notes of « Plateau libre »), [label, text]
+    # each; an empty one is left out
+    def compact_summary_texts(character)
+      summary_texts(character, character.sheet_fields.select { |field| field["in_summary"] })
+    end
+
     # The fighting style picked, nil without one
     def compact_fighting_style(character)
       character.weapon_mastery_choices.fighting_styles.find { |style| style.key == character.fighting_style }

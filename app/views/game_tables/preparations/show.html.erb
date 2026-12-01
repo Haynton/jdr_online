@@ -16,7 +16,7 @@
 <% end %>
 <% if in_creation? %>
   <%= creation_page(current_step: "preparation", game_table: @game_table) do %>
-    <%= page_header(title: t(".title"), subtitle: t(".subtitle")) %>
+    <%= page_header(title: t(".title"), subtitle: preparation_subtitle(@preparation)) %>
     <%= render "game_tables/preparations/content" %>
     <%= render "game_tables/preparations/creation_actions", game_table: @game_table %>
   <% end %>
@@ -29,7 +29,7 @@
     <main class="px-4 pt-10 pb-12 sm:px-8 lg:px-16">
       <%= render "shared/flashes" %>
       <p class="text-xs font-semibold tracking-widest text-brass uppercase"><%= @game_table.name %></p>
-      <%= page_header(title: t(".title"), subtitle: t(".subtitle")) do %>
+      <%= page_header(title: t(".title"), subtitle: preparation_subtitle(@preparation)) do %>
         <%= link_to t(".back"), game_tables_path(table: @game_table.id), class: button_classes(:secondary) %>
         <%= link_to stage_main_action_label(@participation), stage_main_action_path(@participation), class: button_classes(:primary) %>
       <% end %>

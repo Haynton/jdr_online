@@ -23,18 +23,24 @@ module DiceRolls
       end
     end
 
-    # random: given by the tests, to know the dice in advance
-    def initialize(count:, sides:, bonus: 0, mode: nil, random: Random.new)
+    # random: given by the tests, to know the dice in advance. faces: the faces typed by hand in the panel (the tile
+    # « À la main », when the table allows it: DiceRolls::Recorder), one for each die rolled, instead of rolling
+    # rubocop:disable Metrics/ParameterLists -- the roll (count, sides, bonus, mode) and where its faces come from
+    # (typed, or random), each named where it is called: an object around them would only hide them
+    def initialize(count:, sides:, bonus: 0, mode: nil, faces: nil, random: Random.new)
       @count = count
       @sides = sides
       @bonus = bonus
       @mode = mode
+      @faces = faces
       @random = random
     end
+    # rubocop:enable Metrics/ParameterLists
 
     def call
       check_roll
-      dice = Array.new(rolled_dice_count) { @random.rand(1..@sides) }
+      check_faces if @faces
+      dice = @faces || Array.new(rolled_dice_count) { @random.rand(1..@sides) }
       kept = kept_dice(dice)
       Result.new(count: @count, sides: @sides, bonus: @bonus, mode_key: @mode&.fetch("key"), dice:, kept:,
                  total: kept.sum + @bonus)
@@ -47,6 +53,11 @@ module DiceRolls
       raise InvalidRoll, "count out of range: #{@count}" unless COUNTS.cover?(@count)
       raise InvalidRoll, "bonus out of range: #{@bonus}" unless BONUSES.cover?(@bonus)
       raise InvalidRoll, "a mode rolls a single die" if @mode && @count != 1
+    end
+
+    def check_faces
+      raise InvalidRoll, "one face for each die" unless @faces.size == rolled_dice_count
+      raise InvalidRoll, "a face out of the die" unless @faces.all? { |face| (1..@sides).cover?(face) }
     end
 
     def rolled_dice_count

@@ -9,6 +9,8 @@ module FieldParameters
     "label" => :text, "abbreviation" => :text, "help" => :long_text, "section" => :section,
     "required" => :boolean, "visible_to_others" => :boolean, "summary_only" => :boolean, "internal" => :boolean,
     "short" => :boolean, "receives_damage" => :boolean,
+    # A long text shown on the summary of the creation and in « Détails » of the game room (FieldTypes::Text)
+    "in_summary" => :boolean,
     # Shown beside the name of an NPC in the list of the table (its challenge, its armour class, its hit points)
     "listed" => :boolean,
     # A list beside the search of the window of a catalog (the level and the school of a spell, the type of a creature)

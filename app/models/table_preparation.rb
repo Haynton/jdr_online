@@ -8,8 +8,35 @@ class TablePreparation
     end
   end
 
+  # The tabs of the page and the facts of the summary, in the order of the work. "catalog": the spells and items
+  ALL_TABS = %w[npcs catalog maps].freeze
+  # The kinds of the tab "catalog", each with the part of the template that declares its fields
+  CATALOG_FIELDS = { "spell" => "spell_fields", "item" => "item_fields" }.freeze
+
   def initialize(game_table)
     @game_table = game_table
+  end
+
+  # Without a bestiary nor spells and items in its template (« Plateau libre »), the page shows no empty tab for them
+  def tabs
+    ALL_TABS.select { |tab| tab != "catalog" || offers_catalog? }
+  end
+
+  # Creatures to add from the catalog of the template, or of the table
+  def offers_bestiary?
+    return @offers_bestiary if defined?(@offers_bestiary)
+
+    @offers_bestiary = Catalogs::TableCatalog.new(@game_table).entries("monster").exists?
+  end
+
+  # Spells or items to remove or change, or a template that tells what a new one is made of (its fields): the game
+  # master of « Horreur cosmique » creates items without a catalog of them
+  def offers_catalog?
+    return @offers_catalog if defined?(@offers_catalog)
+
+    @offers_catalog = CATALOG_FIELDS.any? do |kind, fields|
+      @game_table.current_template_fields(fields).any? || Catalogs::TableCatalog.new(@game_table).entries(kind).exists?
+    end
   end
 
   # Its NPCs, its enemies and its companions: the creatures of the bestiary stay offered without being added

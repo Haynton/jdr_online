@@ -1,0 +1,28 @@
+{
+  "name": "Plateau libre",
+  "locale": "fr",
+  "icon": "scroll_text",
+  "banner_color": "stone",
+  "description": "Juste la carte et des jetons, sans règles ni fiche : chacun garde ses notes.",
+  "character_fields": {
+    "grid": {"cell_length": 1.5, "unit": "m"},
+    "creation_steps": [
+      {"key": "identity", "label": "Votre personnage", "intro": "Donnez-lui un nom et, si vous voulez, un visage : c'est son jeton sur la carte.", "sections": [], "asks_name": true},
+      {"key": "notes", "label": "Notes", "intro": "Tout ce que vous voulez garder sous la main. Rien n'est obligatoire.", "sections": ["Notes"]}
+    ],
+    "fields": [
+      { "key": "notes", "label": "Notes", "type": "text", "section": "Notes", "in_summary": true, "help": "Ce que vous voulez garder sous la main : description, histoire, objets, points de vie." }
+    ]
+  },
+  "npc_fields": {
+    "fields": [
+      { "key": "notes", "label": "Notes", "type": "text", "section": "Notes" }
+    ]
+  },
+  "item_fields": {
+    "fields": []
+  },
+  "rest_rules": [],
+  "level_thresholds": [],
+  "preset_items": []
+}

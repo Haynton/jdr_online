@@ -53,8 +53,10 @@ class EncumbranceTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_table_setting_path(@game_table, "game")
 
-    # Without the weight nor the encounters, the template has no rule of the game room: no section « Partie »
-    assert_response :not_found
+    # The section « Partie » stays, for the dice typed by hand (every template), without a line for the weight
+    assert_response :success
+    assert_select "#game_table_encumbrance", count: 0
+    assert_select "#game_table_manual_dice_rolls"
   end
 
   test "off, the inventory says nothing of the weight and the speed stays" do

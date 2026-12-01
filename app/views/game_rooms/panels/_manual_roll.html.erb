@@ -1,0 +1,46 @@
+<%# The eighth tile of the dice, « À la main » (decision of 1 December): for a player who rolls real dice, or who wants
+    to choose them, when the game master allows it (game_tables.manual_dice_rolls, off by default, section Partie of
+    the settings of the table). It opens a window that takes the die, the count, the bonus and the mode chosen in the
+    panel, with one field for the face of each die; « Lancer avec ces valeurs » sends them with the form, and the
+    roll shows like any other. The server refuses them when the game master does not allow it, and checks each face
+    (DiceRolls::Recorder, Roller#check_faces). The fields are made by manual_roll_controller.js when the window opens
+    and taken away when it closes: a roll of « Lancer » never carries them. Only with JavaScript (scripted:).
+    Its texts live with those of the panel: full keys %>
+<% scope = "game_rooms.panels.dice" %>
+<%# An incognito hat and glasses, a little sly (Anthony's request of 1 December: « À la main » written in the tile read
+    poorly); its name for screen readers and in a tooltip %>
+<button type="button" class="<%= GameRoomDiceHelper::MANUAL_ROLL_TILE_CLASSES %>" aria-haspopup="dialog"
+        aria-label="<%= t("#{scope}.manual_roll_open") %>" title="<%= t("#{scope}.manual_roll_open") %>"
+        data-manual-roll-target="opener" data-action="manual-roll#open">
+  <%= render "shared/icons/hat_glasses", css_class: "size-5" %>
+</button>
+
+<dialog aria-labelledby="dice-roll-manual-title" aria-describedby="dice-roll-manual-hint" tabindex="-1"
+        class="m-auto w-[min(400px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50"
+        data-manual-roll-target="dialog" data-action="close->manual-roll#clear">
+  <div class="border-b border-line px-6 py-4">
+    <p id="dice-roll-manual-title" class="text-base font-semibold text-ink">
+      <%= t("#{scope}.manual_roll_title") %> · <span data-manual-roll-target="notation"></span>
+    </p>
+    <p id="dice-roll-manual-hint" class="mt-1 text-sm text-muted"><%= t("#{scope}.manual_roll_hint") %></p>
+  </div>
+  <div class="flex flex-col gap-4 p-6">
+    <%# Two fields side by side; a die alone takes the whole width (Anthony's request of 1 December) %>
+    <div class="grid grid-cols-2 gap-3 *:only:col-span-2" data-manual-roll-target="fields"></div>
+    <template data-manual-roll-target="fieldTemplate">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold text-muted"></label>
+        <input type="number" name="dice_roll[faces][]" min="1" step="1" required inputmode="numeric"
+               class="<%= GameRoomDiceHelper::MANUAL_FACE_INPUT_CLASSES %>">
+      </div>
+    </template>
+    <div class="flex flex-col-reverse gap-3 sm:flex-row">
+      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="manual-roll#close">
+        <%= t("#{scope}.manual_roll_cancel") %>
+      </button>
+      <button type="submit" class="<%= button_classes(:primary, full_width: true) %>">
+        <%= t("#{scope}.manual_roll_submit") %>
+      </button>
+    </div>
+  </div>
+</dialog>

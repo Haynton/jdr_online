@@ -1,0 +1,28 @@
+{
+  "name": "Free board",
+  "locale": "en",
+  "icon": "scroll_text",
+  "banner_color": "stone",
+  "description": "Just the map and tokens, no rules and no sheet: everyone keeps their own notes.",
+  "character_fields": {
+    "grid": {"cell_length": 5, "unit": "ft"},
+    "creation_steps": [
+      {"key": "identity", "label": "Your character", "intro": "Give them a name and, if you like, a face: it is their token on the map.", "sections": [], "asks_name": true},
+      {"key": "notes", "label": "Notes", "intro": "Whatever you want to keep at hand. Nothing is required.", "sections": ["Notes"]}
+    ],
+    "fields": [
+      { "key": "notes", "label": "Notes", "type": "text", "section": "Notes", "in_summary": true, "help": "Whatever you want at hand: looks, story, gear, hit points." }
+    ]
+  },
+  "npc_fields": {
+    "fields": [
+      { "key": "notes", "label": "Notes", "type": "text", "section": "Notes" }
+    ]
+  },
+  "item_fields": {
+    "fields": []
+  },
+  "rest_rules": [],
+  "level_thresholds": [],
+  "preset_items": []
+}

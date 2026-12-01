@@ -33,9 +33,9 @@ class TableSettingsTest < ActionDispatch::IntegrationTest
       assert_select "a", text: "Joueurs"
       assert_select "a", text: "Personnages"
       assert_select "a", text: "Fonctions IA"
-      # Nothing of the levels after the first nor of the game room in this template
+      # Nothing of the levels after the first in this template; « Partie » for every table (the dice typed by hand)
       assert_select "a", text: "Progression", count: 0
-      assert_select "a", text: "Partie", count: 0
+      assert_select "a", text: "Partie"
     end
     assert_select "input#game_table_name[value=?]", "Les Marches du Nord"
     assert_select "form[data-controller=auto-submit]"
