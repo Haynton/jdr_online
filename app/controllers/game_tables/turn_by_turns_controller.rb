@@ -12,7 +12,8 @@ module GameTables
     end
 
     def update
-      TurnByTurns::Ready.new(@game_table).call
+      shown_characters = TurnByTurns::Ready.new(@game_table).call
+      BoardTokensSender.new(@game_table).call(shown_characters)
       tell_the_players
       show_combat_strip(rolled: "players")
     rescue TurnByTurns::Ready::NotPreparing

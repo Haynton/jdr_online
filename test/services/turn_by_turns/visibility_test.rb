@@ -1,0 +1,115 @@
+require "test_helper"
+
+class TurnByTurnVisibilityTest < ActiveSupport::TestCase
+  INITIATIVE = { "label" => "Initiative", "sides" => 20, "modifier_from" => "intelligence" }.freeze
+
+  class FixedDie
+    def initialize(face)
+      @face = face
+    end
+
+    def rand(_range)
+      @face
+    end
+  end
+
+  setup do
+    sheet_template = EquipmentSpellsTemplateBuilder.create_template
+    sheet_template.character_fields["dice_rolls"] = { "initiative" => INITIATIVE }
+    sheet_template.save!
+    @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
+                                    template_snapshot: sheet_template.snapshot)
+    @wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, @tavern).call
+    @first, @second, @third = [18, 12, 6].each_with_index.map do |initiative, position|
+      @tavern.board_tokens.create!(character: @wolf, column: position, row: 1, hidden: false, initiative:,
+                                   turn_position: position)
+    end
+    @reinforcement = @tavern.board_tokens.create!(character: @wolf, column: 8, row: 8, hidden: true)
+  end
+
+  test "during the turns without initiative, a token shown plays right after the one whose turn it is" do
+    running(with_initiative: false, current: @second)
+
+    visibility(@reinforcement).show
+
+    assert_equal [@first, @second, @reinforcement, @third], fighters
+    assert_not @reinforcement.reload.hidden?
+  end
+
+  test "during the turns with initiative, a token shown rolls and slips among those who have not played yet" do
+    running(with_initiative: true, current: @second)
+
+    shown = visibility(@reinforcement, face: 20)
+    shown.show
+
+    assert shown.rolled?
+    assert_equal [@first, @second, @reinforcement, @third], fighters, "never before the one whose turn it is"
+  end
+
+  test "a low roll of a reinforcement puts it after those who rolled higher, still this round" do
+    running(with_initiative: true, current: @first)
+
+    visibility(@reinforcement, face: 1).show
+
+    assert_equal [@first, @second, @third, @reinforcement], fighters
+  end
+
+  test "a token hidden during the turns leaves the order; if it was its turn, the turn passes on" do
+    turn_by_turn = running(with_initiative: false, current: @second)
+
+    visibility(@second).hide
+
+    assert_equal [@first, @third], fighters
+    assert_equal @third, turn_by_turn.reload.current_board_token
+    assert @second.reload.hidden?
+  end
+
+  test "during the preparation, a token shown takes its place but stays hidden until ready" do
+    @game_table.create_turn_by_turn!(with_initiative: false)
+
+    visibility(@reinforcement).show
+
+    assert_equal [@first, @second, @third, @reinforcement], fighters
+    assert @reinforcement.reload.hidden?
+
+    assert_equal [@wolf], TurnByTurns::Ready.new(@game_table.reload).call
+    assert_not @reinforcement.reload.hidden?
+  end
+
+  test "a player's character put during the turns joins as a reinforcement" do
+    player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD)
+    aria = @game_table.participations.create!(user: player, role: :player)
+                      .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    running(with_initiative: false, current: @first)
+    aria_token = @tavern.board_tokens.create!(character: aria, column: 5, row: 5, hidden: false)
+
+    visibility(aria_token).put
+
+    assert_equal [@first, aria_token, @second, @third], fighters
+  end
+
+  test "out of a turn by turn, showing a token only shows it" do
+    visibility(@reinforcement).show
+
+    assert_not @reinforcement.reload.hidden?
+    assert_nil @reinforcement.turn_position
+  end
+
+  private
+
+  def running(with_initiative:, current:)
+    @game_table.create_turn_by_turn!(status: :running, with_initiative:, current_board_token: current)
+  end
+
+  def visibility(token, face: 10)
+    TurnByTurns::Visibility.new(token.reload, random: FixedDie.new(face))
+  end
+
+  def fighters
+    TurnByTurns::Order.new(@game_table.reload).fighters.to_a
+  end
+end

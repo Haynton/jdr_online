@@ -73,10 +73,11 @@ export default class extends Controller {
     this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
   }
 
-  // Once, right after the rolls (of the creatures, or of the players): the strip is sent again by the server with
-  // freshRolls, a reload never plays it
+  // Once, right after the rolls (of the creatures, of the players, or of one reinforcement, by its key): the strip is
+  // sent again by the server with freshRolls, a reload never plays it
   showTheRolls() {
-    const places = this.freshRollsValue === "players" ? "li[data-side=player]" : "li:not([data-side=player])"
+    const sides = { players: "li[data-side=player]", creatures: "li:not([data-side=player])" }
+    const places = sides[this.freshRollsValue] ?? `li:has([data-group-key="${this.freshRollsValue}"])`
     this.shuffleInitiatives(this.orderTarget.querySelectorAll(`${places} [data-initiative-mark]`))
   }
 

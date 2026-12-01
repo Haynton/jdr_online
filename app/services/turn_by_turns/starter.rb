@@ -38,10 +38,7 @@ module TurnByTurns
     end
 
     def initiative_of(token)
-      return unless @with_initiative && !token.character.pc?
-
-      modifier = DiceRolls::InitiativeModifier.new(@rule).of(token.character)
-      DiceRolls::Roller.new(count: 1, sides: @rule["sides"], bonus: modifier, random: @random).call.total
+      TokenInitiative.new(@game_table, random: @random).roll(token) if @with_initiative && !token.character.pc?
     end
   end
 end

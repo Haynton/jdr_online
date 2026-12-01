@@ -1,0 +1,62 @@
+module TurnByTurns
+  # A token of the board shown, hidden, put or taken away while a turn by turn goes on (decisions of 30 November):
+  # shown during the turns, it joins as a reinforcement; shown during the preparation, it takes its place but the
+  # players see it only at « Prêt » (Ready); hidden or taken away, it leaves the order, the turn passing on if it was
+  # its turn
+  class Visibility
+    def initialize(token, random: Random.new)
+      @token = token
+      @game_table = token.game_map.game_table
+      @turn_by_turn = @game_table.turn_by_turn
+      @random = random
+    end
+
+    def rolled?
+      @rolled == true
+    end
+
+    def change(hidden:)
+      ActiveModel::Type::Boolean.new.cast(hidden) ? hide : show
+    end
+
+    def show
+      return @token.update(hidden: false) unless fight_on_the_board?
+
+      join_the_order unless @token.turn_position
+      @turn_by_turn.preparing? || @token.update(hidden: false)
+    end
+
+    def hide
+      leave if fight_on_the_board?
+      @token.update(hidden: true)
+    end
+
+    # A token put during a turn by turn and shown at once (a player's character) joins as a reinforcement
+    def put
+      join_the_order if fight_on_the_board? && !@token.hidden?
+    end
+
+    def leave
+      return unless fight_on_the_board? && @token.turn_position
+
+      NextTurn.new(@game_table).call(from: @token.id) if @turn_by_turn.running?
+      Order.new(@game_table).remove(@token)
+    end
+
+    private
+
+    def fight_on_the_board?
+      @turn_by_turn.present? && @token.game_map_id == @game_table.board_game_map_id
+    end
+
+    def join_the_order
+      order = Order.new(@game_table)
+      current = @turn_by_turn.current_board_token if @turn_by_turn.running?
+      return order.place_after(@token, current) unless @turn_by_turn.with_initiative
+
+      @token.update_columns(initiative: TokenInitiative.new(@game_table, random: @random).roll(@token))
+      @rolled = true
+      order.place_by_roll(@token, after: current)
+    end
+  end
+end

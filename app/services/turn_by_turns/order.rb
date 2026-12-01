@@ -18,11 +18,25 @@ module TurnByTurns
     end
 
     # A roll arriving later: the token alone slips before the first fighter with a lower roll, or without one yet;
-    # the others keep their places (an order changed by the game master stays)
-    def place_by_roll(token)
+    # the others keep their places (an order changed by the game master stays). after: the fighter whose turn it is,
+    # for a reinforcement, which slips only among those who have not played yet this round
+    def place_by_roll(token, after: nil)
       others = fighters.where.not(id: token.id).to_a
-      index = others.index { |other| other.initiative.nil? || other.initiative < token.initiative } || others.size
-      renumber(others.insert(index, token))
+      start = after && others.index(after) ? others.index(after) + 1 : 0
+      index = others.drop(start).index { |other| other.initiative.nil? || other.initiative < token.initiative }
+      renumber(others.insert(index ? start + index : others.size, token))
+    end
+
+    # Right after the fighter whose turn it is, or at the end without one
+    def place_after(token, other)
+      others = fighters.where.not(id: token.id).to_a
+      index = other && others.index(other)
+      renumber(others.insert(index ? index + 1 : others.size, token))
+    end
+
+    def remove(token)
+      token.update_columns(turn_position: nil, initiative: nil)
+      renumber(fighters.to_a)
     end
 
     def reorder(token_ids)

@@ -11,25 +11,39 @@ module GameTables
                                             hidden: BoardToken.hidden_at_first?(character))
       return head :unprocessable_content unless token.save_on_its_cell
 
-      answer_with_the_tokens(token)
+      visibility = TurnByTurns::Visibility.new(token)
+      visibility.put
+      answer_with_the_tokens(token, visibility)
     end
 
     def update
       token = @board_map.board_tokens.find(params[:id])
-      return head :unprocessable_content unless token.update(params.permit(:hidden, :name))
+      visibility = TurnByTurns::Visibility.new(token)
+      changed = params.key?(:hidden) ? visibility.change(hidden: params[:hidden]) : token.update(params.permit(:name))
+      return head :unprocessable_content unless changed
 
-      answer_with_the_tokens(token)
+      answer_with_the_tokens(token, visibility)
     end
 
     def destroy
-      answer_with_the_tokens(@board_map.board_tokens.find(params[:id]).destroy!)
+      token = @board_map.board_tokens.find(params[:id])
+      visibility = TurnByTurns::Visibility.new(token)
+      visibility.leave
+      answer_with_the_tokens(token.destroy!, visibility)
     end
 
     private
 
-    def answer_with_the_tokens(token)
+    def answer_with_the_tokens(token, visibility)
       send_tokens_to_players([token.character])
+      send_the_strips(token, visibility) if @game_table.turn_by_turn
       render :show, formats: :turbo_stream
+    end
+
+    def send_the_strips(token, visibility)
+      strips = TurnByTurns::StripSender.new(@game_table)
+      strips.to_game_master(rolled: ("token-#{token.id}" if visibility.rolled?))
+      strips.to_players
     end
   end
 end

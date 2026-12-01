@@ -188,6 +188,24 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_select "li[data-token-id='#{hidden_wolf.id}']", count: 0
   end
 
+  test "a reinforcement shown by the game master during the turns joins the order, the strips go to everyone" do
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+    patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    player = @game_table.participations.find_by(user: @player)
+
+    assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      assert_turbo_stream_broadcasts([@game_table, player]) do
+        patch game_table_board_token_path(@game_table, hidden_wolf), params: { hidden: "false" }, as: :turbo_stream
+      end
+    end
+
+    assert hidden_wolf.reload.turn_position
+    assert hidden_wolf.initiative
+    assert_not hidden_wolf.hidden?
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
