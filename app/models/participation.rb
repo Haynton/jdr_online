@@ -72,12 +72,12 @@ class Participation < ApplicationRecord
     end
   end
 
-  # Out of the request: LiveKit may take a moment to answer, the page of the game master does not wait for it
+  # An invitation still pending never let anyone into the call; a table deleted closes its whole room at once
+  # (VideoCallOfTable)
   def remove_from_video_call
-    return unless VideoCalls::Server.configured?
+    return if pending? || destroyed_with_its_table?
 
-    room_admin = VideoCalls::RoomAdmin.new(game_table.video_room_token)
     identity = VideoCalls::AccessToken.identity_of(self)
-    Concurrent::Promises.future { room_admin.remove(identity) }
+    VideoCalls::RoomAdmin.later(game_table.video_room_token) { |room_admin| room_admin.remove(identity) }
   end
 end

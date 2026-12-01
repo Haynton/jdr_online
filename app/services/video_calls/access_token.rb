@@ -33,16 +33,16 @@ module VideoCalls
       }
     end
 
-    # Everyone at the table may show their camera and their voice and see and hear the others, and say who they talk
-    # to in an aside (their own attributes); nobody manages the room from the browser (removing someone or muting them
-    # for all goes through our server, which checks the role)
+    # Everyone at the table may show their camera and their voice and see and hear the others; nobody manages the room
+    # or writes their own name or attributes from the browser (Julien's review of 1 December: that right also let them
+    # change their name in LiveKit). Removing someone, muting them for all, announcing an aside go through our
+    # server, which checks first
     def room_permissions
       {
         room: @participation.game_table.video_room_token,
         roomJoin: true,
         canPublish: true,
-        canSubscribe: true,
-        canUpdateOwnMetadata: true
+        canSubscribe: true
       }
     end
   end

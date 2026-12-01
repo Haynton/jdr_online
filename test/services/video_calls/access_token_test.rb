@@ -25,7 +25,7 @@ class VideoCallAccessTokenTest < ActiveSupport::TestCase
       assert_equal now.to_i, claims["nbf"]
       assert_equal (now + 10.minutes).to_i, claims["exp"]
       assert_equal({ "room" => @game_table.video_room_token, "roomJoin" => true, "canPublish" => true,
-                     "canSubscribe" => true, "canUpdateOwnMetadata" => true }, claims["video"])
+                     "canSubscribe" => true }, claims["video"])
     end
   end
 

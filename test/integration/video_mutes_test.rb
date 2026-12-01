@@ -78,6 +78,34 @@ class VideoMutesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an invitation taken back asks nothing of LiveKit: it never let anyone into the call" do
+    with_livekit_server do
+      with_livekit_requests do |requests|
+        invited = @game_table.participations.create!(user: create_user("invite"), role: :player, status: :pending)
+
+        invited.destroy!
+
+        assert requests.empty?
+      end
+    end
+  end
+
+  test "a table deleted closes its room in the call at once, with one request" do
+    with_livekit_server do
+      with_livekit_requests do |requests|
+        room_name = @game_table.video_room_token
+
+        @game_table.destroy!
+
+        request = Timeout.timeout(5) { requests.pop }
+        assert request.uri.path.end_with?("/DeleteRoom")
+        assert_equal({ room: room_name }, request.body)
+        sleep 0.2
+        assert requests.empty?, "no request for each person of the table"
+      end
+    end
+  end
+
   test "without a LiveKit server, nobody is muted and nothing is asked" do
     without_livekit_server do
       with_livekit_requests do |requests|

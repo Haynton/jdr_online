@@ -16,6 +16,14 @@ module VideoCalls
     # What sends the requests to LiveKit: Net::HTTP, unless a test gives its own (the tests never reach LiveKit)
     class << self
       attr_accessor :sender
+
+      # Out of the request that asks: LiveKit may take a moment to answer, the page does not wait for it
+      def later(room_name, &request)
+        return unless Server.configured?
+
+        room_admin = new(room_name)
+        Concurrent::Promises.future { request.call(room_admin) }
+      end
     end
 
     def initialize(room_name)
@@ -27,6 +35,18 @@ module VideoCalls
     # the room (a removed player gets no new one from our server)
     def remove(identity)
       call("RemoveParticipant", { room: @room_name, identity: identity })
+    end
+
+    # The room closed, everyone out at once: a table deleted (one request rather than one per person)
+    def delete_room
+      call("DeleteRoom", { room: @room_name })
+    end
+
+    # Whom they talk to in an aside (an identity, or nothing when it ends), written by our server in their attributes,
+    # which every page of the call reads (Julien's review of 1 December: the browser no longer has the right to write
+    # its own attributes, which also let it change its name in LiveKit)
+    def announce_aside(identity, aside_with)
+      call("UpdateParticipant", { room: @room_name, identity: identity, attributes: { aside_with: aside_with.to_s } })
     end
 
     # Their microphone cut for everyone; only they can turn it back on (LiveKit lets nobody else do it)
