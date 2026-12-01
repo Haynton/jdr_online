@@ -63,16 +63,26 @@ class CombatStrip
   end
 
   def player_fighters
-    @game_room.party.reject(&:draft?).map { |character| fighter_of(character, :player) }
+    @game_room.party.reject(&:draft?).map do |character|
+      fighter_of(character, :player, token: seen_tokens.find { |token| token.character_id == character.id })
+    end
   end
 
   def placed_fighters
+    seen_tokens.reject { |token| token.character.pc? }
+               .map { |token| fighter_of(token.character, token.character.npc? ? :npc : :enemy, token:) }
+  end
+
+  def seen_tokens
+    @seen_tokens ||= tokens_of_the_board_seen
+  end
+
+  def tokens_of_the_board_seen
     board_map = @game_table.board_map_seen_by(game_master: @game_room.game_master?)
     return [] unless board_map
 
-    tokens = board_map.board_tokens.includes(:character).reject { |token| token.character.pc? }
-    seen_tokens = @game_room.game_master? ? tokens : tokens.reject(&:hidden?)
-    seen_tokens.map { |token| fighter_of(token.character, token.character.npc? ? :npc : :enemy, token:) }
+    tokens = board_map.board_tokens.includes(:character).to_a
+    @game_room.game_master? ? tokens : tokens.reject(&:hidden?)
   end
 
   def fighter_of(character, side, token: nil)
@@ -105,7 +115,7 @@ class CombatStrip
   end
 
   def initiative_of(fighter)
-    rolled_initiatives[fighter.character.id]
+    fighter.token&.initiative || rolled_initiatives[fighter.character.id]
   end
 
   # By the id of the character, its latest roll (the rolls come the oldest first)
@@ -114,7 +124,7 @@ class CombatStrip
   end
 
   def build_group(fighter, initiative)
-    token = fighter.token
+    token = fighter.side == :player ? nil : fighter.token
     key = token ? "token-#{token.id}" : "character-#{fighter.character.id}"
     name = token ? token.displayed_name : fighter.character.name
     Group.new(key:, name: name.to_s, side: fighter.side, fighters: [fighter], initiative:)

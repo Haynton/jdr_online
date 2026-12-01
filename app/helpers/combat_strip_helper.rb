@@ -16,7 +16,12 @@ module CombatStripHelper
   end
 
   def combat_fighter_letter(game_room, group)
-    group.fighters.first.token&.letter if game_room.game_master?
+    token = group.fighters.first.token
+    token.letter if game_room.game_master? && token&.placement
+  end
+
+  def combat_shown_initiative(game_room, group)
+    group.initiative if game_room.game_master?
   end
 
   def combat_hidden_from_players?(group)

@@ -4,8 +4,8 @@
     from the players). For a player, their own portrait opens the panel « Ma fiche »; for the game master, a button
     that opens its quick sheet (online too); anyone else's, a picture alone %>
 <% percent = combat_group_percent(group) if combat_gauge_shown?(game_room, group) %>
-<% previews = GameRoom.preview_features? %>
-<% label = previews && group.initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative: group.initiative) : group.name %>
+<% shown_initiative = combat_shown_initiative(game_room, group) %>
+<% label = shown_initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative: shown_initiative) : group.name %>
 <% portrait = capture do %>
   <span class="relative flex size-10 items-center justify-center">
     <% if group.side == :player %>
@@ -24,6 +24,10 @@
     <% end %>
     <% if (number = combat_fighter_number(group)) %>
       <span class="absolute -right-1.5 -bottom-1 rounded-md border border-line bg-surface px-1 text-[11px] font-semibold text-ink" aria-hidden="true"><%= number %></span>
+    <% end %>
+    <% if shown_initiative %>
+      <span class="absolute -bottom-1 -left-1.5 rounded-md bg-primary-soft px-1 text-[11px] font-semibold text-primary-soft-ink tabular-nums ring-1 ring-primary-soft-ink/50 ring-inset"
+            aria-hidden="true" data-initiative-mark><%= shown_initiative %></span>
     <% end %>
     <% if (letter = combat_fighter_letter(game_room, group)) %>
       <span class="absolute -top-1 -right-1.5 rounded-md border border-line bg-surface px-1 text-[11px] font-semibold text-muted" aria-hidden="true"><%= letter %></span>
