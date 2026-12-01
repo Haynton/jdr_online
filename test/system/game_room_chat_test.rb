@@ -42,6 +42,20 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     assert_equal 1, @game_table.chat_messages.where(body: "Une seule fois.").count
   end
 
+  test "an event sent live reads in the language of each reader" do
+    @player.update!(locale: "en")
+    using_session(:player) { open_room_as("joueur") }
+    open_room_as("maitre")
+
+    ChatMessage.record_event(@game_table, :item_given, item: "Dague", character: "Aria", count: 3)
+
+    assert_selector "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
+    using_session(:player) do
+      assert_selector "#game-room-chat-feed li", text: "The GM gave 3 × “Dague” to Aria."
+      assert_no_selector "#game-room-chat-feed [data-chat-language=fr]", visible: :all
+    end
+  end
+
   test "a message that follows one of the same author shortly after shows without its header again" do
     ChatMessage.post(@game_table, @player, "Bonsoir !")
     ChatMessage.post(@game_table, @player, "Je suis prêt.")

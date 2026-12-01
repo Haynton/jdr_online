@@ -60,6 +60,30 @@ module GameRoomChatHelper
     %w[min-h-10 max-h-32 min-w-0 flex-1 resize-none py-[9px] leading-5]
   ).join(" ").freeze
 
+  # The text of an event, in the language of the page; sent live, in every language of the application: the line is
+  # rendered once for the whole table, in the language of who acted, and chat_feed_controller.js keeps the one of its
+  # reader (data-chat-language)
+  def chat_event_translations(line, every_language: false)
+    languages = every_language ? I18n.available_locales : [I18n.locale]
+    translations = languages.map do |language|
+      sentence = I18n.with_locale(language) { chat_event_sentence(line) }
+      tag.span(sentence, lang: language, data: { chat_language: language })
+    end
+    safe_join(translations)
+  end
+
+  # An eye crossed out for a line the game master alone reads
+  def chat_event_icon(line)
+    line.game_master_only? ? "shared/icons/eye_off" : "shared/icons/scroll_text"
+  end
+
+  # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so
+  def chat_event_sentence(line)
+    return chat_event_text(line) unless line.game_master_only?
+
+    safe_join([tag.span(t("game_rooms.chat.game_master_only"), class: "font-semibold"), chat_event_text(line)], " · ")
+  end
+
   # A list among the values (the dice of a roll) reads « 7, 15 »
   def chat_event_text(line)
     values = line.event_params.transform_values { |value| value.is_a?(Array) ? value.join(", ") : value }

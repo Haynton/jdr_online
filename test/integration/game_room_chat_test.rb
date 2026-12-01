@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The chat of the game room: its feed (the last lines of the table), the field to write, the messages sent by someone
 # accepted at the table only, and the events the server writes in it (an item given)
 class GameRoomChatTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
@@ -72,6 +75,18 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
     assert_select "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
+  end
+
+  test "an event sent live carries its text in every language, the reader's page keeps theirs" do
+    sign_in @game_master
+
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: @character.id, quantity: 3 }
+    end
+
+    line = broadcasts.sole
+    assert_equal "Le MJ a donné 3 × « Dague » à Aria.", line.at_css("[data-chat-language=fr]").text
+    assert_equal "The GM gave 3 × “Dague” to Aria.", line.at_css("[data-chat-language=en]").text
   end
 
   private

@@ -3,7 +3,8 @@
 # kept as a key and its values and translated when it is shown, so that each reader sees it in their language. The
 # feed is only read and written through feed_of and record_event: if the AI calls get their own table one day
 # (ai_requests), nothing else changes. Each new line is sent live to the table (GameTableChannel); a line for the
-# game master only (a hidden roll of dice) goes to the stream of the game master, and is never read by a player
+# game master only (a hidden roll of dice) goes to the stream of the game master, and is never read by a player. Sent
+# live, a line is rendered once for everyone: an event then carries its text in every language (GameRoomChatHelper)
 class ChatMessage < ApplicationRecord
   KINDS = %w[message event].freeze
   BODY_MAX_LENGTH = 1000
@@ -62,7 +63,8 @@ class ChatMessage < ApplicationRecord
 
   def send_to_table
     Turbo::StreamsChannel.broadcast_append_to(*audience, target: FEED_TARGET,
-                                                         partial: "game_rooms/chat_line", locals: { line: self })
+                                                         partial: "game_rooms/chat_line",
+                                                         locals: { line: self, every_language: true })
   end
 
   def audience

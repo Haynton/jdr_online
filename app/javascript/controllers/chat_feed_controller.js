@@ -8,6 +8,8 @@ import { Controller } from "@hotwired/stimulus"
 // header says how many; unfolded, a « Nouveaux messages » line comes before the first one and the feed goes to it.
 // While the reader is further up, the feed stays where it is and a pill takes them down. The last line seen is kept
 // in this browser for each table (localStorage): back in the room, what came meanwhile is still unread.
+// An event sent live carries its text in every language (the server renders it once for the whole table): each reader
+// keeps the one of their page.
 // The field grows with its text; Enter sends, Shift + Enter goes to the line; a message sent, the field is emptied
 // and keeps the focus. A message leaves once: until the server answers, Enter and the button do nothing (pressed
 // twice quickly, Enter sent the message twice)
@@ -32,6 +34,7 @@ export default class extends Controller {
   }
 
   lineTargetConnected(line) {
+    this.keepReaderLanguage(line)
     const own = this.isOwn(line)
     line.toggleAttribute("data-own", own)
     line.toggleAttribute("data-continued", this.continuesPrevious(line))
@@ -89,6 +92,16 @@ export default class extends Controller {
 
     event.preventDefault()
     if (event.target.value.trim() !== "") this.formTarget.requestSubmit()
+  }
+
+  // The text in the language of the page, else the first one (never a line left empty)
+  keepReaderLanguage(line) {
+    const translations = [...line.querySelectorAll("[data-chat-language]")]
+    if (translations.length < 2) return
+
+    const readerLanguage = document.documentElement.lang
+    const kept = translations.find((translation) => translation.dataset.chatLanguage === readerLanguage) ?? translations[0]
+    translations.filter((translation) => translation !== kept).forEach((translation) => translation.remove())
   }
 
   // As high as its text, up to its maximum height (max-h-32): beyond, it scrolls
