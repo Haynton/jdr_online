@@ -18,7 +18,7 @@ class BoardTokensEditor
   end
 
   def call(added: [], removed: [], moved: [], shown: [])
-    taken_away = @board_map.board_tokens.where(id: Array(removed)).includes(:character).destroy_all
+    taken_away = take_away(@board_map.board_tokens.where(id: Array(removed)).includes(:character).to_a)
     shifted = move_tokens(Array(moved))
     seen = Array(shown).map { |token| show_token(token) }
     put = Array(added).map { |token| put_token(token) }
@@ -49,7 +49,13 @@ class BoardTokensEditor
     off_the_map = @board_map.board_tokens.includes(:character).select do |token|
       !inside_the_grid?(token) || blocked.include?("#{token.column},#{token.row}")
     end
-    off_the_map.each(&:destroy)
+    take_away(off_the_map)
+  end
+
+  # Each leaves the turn by turn first (TurnByTurns::Visibility: the turn passes on if it was its)
+  def take_away(tokens)
+    tokens.each { |token| TurnByTurns::Visibility.new(token).leave }
+    tokens.each(&:destroy)
   end
 
   def inside_the_grid?(token)
@@ -58,7 +64,7 @@ class BoardTokensEditor
 
   def show_token(change)
     token = @board_map.board_tokens.find_by(id: change["id"])
-    token if token&.update(hidden: change["hidden"] == true)
+    token if token && TurnByTurns::Visibility.new(token).change(hidden: change["hidden"] == true)
   end
 
   def put_token(token)
@@ -67,6 +73,9 @@ class BoardTokensEditor
 
     placed = @board_map.board_tokens.build(character:, column: token["column"], row: token["row"],
                                            hidden: BoardToken.hidden_at_first?(character))
-    placed.save_on_its_cell ? placed : nil
+    return nil unless placed.save_on_its_cell
+
+    TurnByTurns::Visibility.new(placed).put
+    placed
   end
 end

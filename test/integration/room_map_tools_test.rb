@@ -148,6 +148,42 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_equal [1, 2, false], [goblin_token.column, goblin_token.row, goblin_token.hidden?]
   end
 
+  test "during the turns, a token shown in the editor joins the order; one taken away on its turn passes it on" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    wolf_token = @crypt.board_tokens.create!(character: @game_table.npcs.create!(kind: :monster, name: "Loup"),
+                                             column: 7, row: 7, hidden: false, turn_position: 0)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: wolf_token)
+    player = @game_table.participations.find_by(user: @player)
+
+    assert_turbo_stream_broadcasts([@game_table, player]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json,
+                      tokens: { "shown" => [{ "id" => goblin_token.id, "hidden" => false }] }.to_json }
+    end
+    assert_equal 1, goblin_token.reload.turn_position
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, tokens: { "removed" => [wolf_token.id] }.to_json }
+
+    assert_equal goblin_token, turn_by_turn.reload.current_board_token
+    assert_equal 0, goblin_token.reload.turn_position
+  end
+
+  test "a « Terminer » refused leaves the order as it was" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    @game_table.create_turn_by_turn!(status: :running)
+    tokens = { "shown" => [{ "id" => goblin_token.id, "hidden" => false }], "moved" => [{ "id" => 0 }] }
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, tokens: tokens.to_json }
+
+    assert_response :unprocessable_content
+    assert_nil goblin_token.reload.turn_position
+    assert goblin_token.hidden?
+  end
+
   test "a token moved onto a cell taken meanwhile is refused, and nothing is saved" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole

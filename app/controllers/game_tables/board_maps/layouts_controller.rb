@@ -62,10 +62,17 @@ module GameTables
       end
 
       def send_to_every_page(changed_characters)
+        send_the_strips if @game_table.turn_by_turn
         return BoardMapChanger.new(@game_table, @board_map).call if @board_redrawn
 
         BoardLayoutSender.new(@game_table).call
         send_tokens_to_players(changed_characters)
+      end
+
+      def send_the_strips
+        strips = TurnByTurns::StripSender.new(@game_table)
+        strips.to_game_master
+        strips.to_players
       end
     end
   end
