@@ -1,9 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
-import { confirmWithDialog } from "confirm_dialog"
 
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
 // table rolls its initiative, then opens the preparation; « Prêt » begins the turns (in the order of initiative, or
-// the one of the strip without a roll), which the game master may reorder (asked first); « Fin du tour par tour »
+// the one of the strip without a roll), which the game master may reorder (saved at once); « Fin du tour par tour »
 // brings everyone back without an order. A portrait opens its quick sheet above the strip (one at a time; Escape or a
 // click elsewhere closes it), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
 // points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait, and a
@@ -27,7 +26,7 @@ export default class extends Controller {
   ]
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
-    preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String,
+    preparing: String, reorderable: Boolean, portraitLabel: String,
     state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String, orderUrl: String
   }
 
@@ -272,7 +271,7 @@ export default class extends Controller {
     // The release ends the drag: it must not open the quick sheet of the portrait
     this.draggedJustNow = true
     setTimeout(() => { this.draggedJustNow = false }, 0)
-    this.confirmNewOrder()
+    this.saveNewOrder()
   }
 
   moveWithKeys(event) {
@@ -289,18 +288,15 @@ export default class extends Controller {
       else neighbour.after(place)
     }, DRAG_SLIDE_DURATION)
     event.currentTarget.focus()
-    this.confirmNewOrder(event.currentTarget)
+    this.saveNewOrder(event.currentTarget)
   }
 
-  // The new order is asked first; refused, the order before comes back
-  async confirmNewOrder(focused = null) {
+  // The new order saved at once; refused by the server, the order before slides back
+  async saveNewOrder(focused = null) {
     const changed = this.orderBefore.some((place, index) => this.orderTarget.children[index] !== place)
     if (!changed) return
 
-    const confirmed = await confirmWithDialog(this.reorderQuestionValue, { dataset: { confirmButton: this.reorderButtonValue } })
-    if (!confirmed || !(await this.saveOrder())) {
-      this.slideWhile(() => this.orderTarget.append(...this.orderBefore), SLIDE_DURATION)
-    }
+    if (!(await this.saveOrder())) this.slideWhile(() => this.orderTarget.append(...this.orderBefore), SLIDE_DURATION)
     focused?.focus()
   }
 

@@ -34,8 +34,6 @@
        data-combat-strip-waiting-other-value="<%= t(".preparing_waiting", count: "__COUNT__") %>"
        data-combat-strip-rolled-value="<%= t(".preparing_rolled") %>"
        data-combat-strip-preparing-value="<%= t(".preparing") %>"
-       data-combat-strip-reorder-question-value="<%= t(".reorder_confirm") %>"
-       data-combat-strip-reorder-button-value="<%= t(".reorder_button") %>"
        data-combat-strip-reorderable-value="<%= @game_room.game_master? %>"
        data-combat-strip-order-url-value="<%= game_table_turn_order_path(@game_room.game_table) %>"
        data-combat-strip-state-value="<%= @game_room.game_table.turn_by_turn&.status %>"

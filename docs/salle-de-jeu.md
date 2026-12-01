@@ -177,7 +177,7 @@ Toujours là, 60 px de haut, à gauche du chat (contre le bord droit de 768 à 1
 ### Ordre
 
 - Chaque créature a **son propre portrait** (chaque gobelin le sien). Chacune a **son propre jet d'initiative**, même de la même sorte (décision du 26 novembre) ; à initiative égale, celles d'une même sorte se suivent.
-- **Le MJ réordonne** (pendant les tours, et dès la préparation sans jet) : il **fait glisser un portrait** à la souris ou au doigt (au-delà de 6 px, le portrait suit le pointeur, à moitié transparent ; le relâcher n'ouvre pas sa fiche), ou **Alt + ← / →** sur un portrait. **« Valider le nouvel ordre ? »** est demandé ; « Annuler » remet l'ordre d'avant.
+- **Le MJ réordonne** (dès la préparation, avec ou sans jet, et pendant les tours) : il **fait glisser un portrait** à la souris ou au doigt (au-delà de 6 px, le portrait suit le pointeur, à moitié transparent, et les autres glissent pour lui faire place ; le relâcher n'ouvre pas sa fiche), ou **Alt + ← / →** sur un portrait. Le nouvel ordre est **enregistré aussitôt, sans question** (décision du 1er décembre) ; refusé par le serveur, l'ordre d'avant revient en glissant.
 
 ### Fiche rapide (au clic sur un portrait)
 
