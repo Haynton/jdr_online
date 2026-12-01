@@ -65,7 +65,7 @@ class CombatStrip
     board_map = @game_table.board_map_seen_by(game_master: @game_room.game_master?)
     return [] unless board_map
 
-    tokens = board_map.board_tokens.includes(:character).to_a
+    tokens = board_map.board_tokens.includes(character: { avatar_attachment: :blob }).to_a
     @game_room.game_master? ? tokens : tokens.reject(&:hidden?)
   end
 

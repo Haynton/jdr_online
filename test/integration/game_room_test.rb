@@ -98,6 +98,17 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the strip shows a picture when the character has one, else its initials like its token on the board" do
+    @other_character.avatar.attach(io: file_fixture("map.png").open, filename: "map.png", content_type: "image/png")
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "[data-controller=combat-strip]" do
+      assert_select "[data-group-key='character-#{@character.id}'] span[aria-hidden=true]", text: "AR"
+      assert_select "[data-group-key='character-#{@other_character.id}'] img"
+    end
+  end
+
   test "out of the turns, the game master sees every creature of the board, the hidden one with a crossed eye" do
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }

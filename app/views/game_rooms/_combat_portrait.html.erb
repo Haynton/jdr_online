@@ -1,15 +1,15 @@
-<%# One place in the strip of the fighters: the avatar of a player or the initials of a creature, in the ring of
-    what is left of its hit points (never for a player looking at an NPC or an enemy), its number for a
-    numbered creature (« Guerrier gobelin 2 »), a crossed eye on a creature while the fight is prepared (hidden
-    from the players). For a player, their own portrait opens the panel « Ma fiche »; for the game master, a button
+<%# One place in the strip of the fighters: the picture of the character, or its initials like its token on the
+    board (a player, an NPC or an enemy alike), in the ring of what is left of its hit points (never for a player
+    looking at an NPC or an enemy), its number for a numbered creature (« Guerrier gobelin 2 »), a crossed eye on a
+    creature while the fight is prepared (hidden from the players). For a player, their own portrait opens the panel « Ma fiche »; for the game master, a button
     that opens its quick sheet (online too); anyone else's, a picture alone %>
 <% percent = combat_group_percent(group) if combat_gauge_shown?(game_room, group) %>
 <% shown_initiative = combat_shown_initiative(game_room, group, fresh_rolls: local_assigns[:fresh_rolls]) %>
 <% label = shown_initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative: shown_initiative) : group.name %>
 <% portrait = capture do %>
   <span class="relative flex size-10 items-center justify-center">
-    <% if group.side == :player %>
-      <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!", icon_class: "size-4" %>
+    <% if combat_picture?(group) %>
+      <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!" %>
     <% else %>
       <span class="flex size-8 items-center justify-center rounded-full text-xs font-semibold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
     <% end %>

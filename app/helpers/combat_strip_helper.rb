@@ -37,8 +37,18 @@ module CombatStripHelper
     PORTRAIT_SIDE_CLASSES.fetch(group.side)
   end
 
+  # Like a token on the board (initialsOf, map_editor/token_renderer.js): « Guerrier gobelin » gives « GG »,
+  # « Aubergiste » « AU »; the number of a numbered creature is shown apart
   def combat_initials(name)
-    name.to_s.sub(/\s+\d+\z/, "").split.first(2).map { |word| word[0] }.join.upcase
+    words = name.to_s.sub(/\s+\d+\z/, "").split
+    return words.first(2).map { |word| word[0] }.join.upcase if words.size > 1
+
+    (words.first || "?")[0, 2].upcase
+  end
+
+  # Its picture when it has one, like its token on the board; else its initials
+  def combat_picture?(group)
+    group.fighters.first.character.avatar.attached?
   end
 
   def combat_gauge_shown?(game_room, group)
