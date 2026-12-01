@@ -28,25 +28,26 @@
          data-controller="video-island<%= " video-call" if call_available %>"
          <% if call_available %>data-video-call-token-url-value="<%= game_table_video_token_path(game_room.game_table) %>"<% end %>
          <% if call_available && game_room.game_master? %>data-video-call-mute-url-value="<%= game_table_video_mute_path(game_room.game_table) %>"<% end %>
-         data-action="turbo:before-render@document->video-island#takeNewPlaces game-room-video:change@window->video-island#refresh resize@window->video-island#refresh keydown.esc@window->video-island#leaveStage">
+         data-action="video-call:person-menu@window->video-call#openPersonMenuFromBoard video-call:aside@window->video-call#toggleAsideFromBoard turbo:before-render@document->video-island#takeNewPlaces game-room-video:change@window->video-island#refresh resize@window->video-island#refresh keydown.esc@window->video-island#leaveStage">
   <h2 id="game-room-video-title" class="sr-only">
     <%= t(".title") %><% unless call_available %> (<%= t("game_rooms.coming_soon") %>)<% end %>
   </h2>
+  <div class="<%= VideoCallHelper::VIDEO_LINE_CLASSES %>">
   <ul id="game-room-video-places" data-turbo-permanent class="<%= GameRoomHelper::VIDEO_PLACES_CLASSES %>"
       data-video-island-target="places" data-video-call-target="places">
     <% game_room.video_participations.each do |participation| %>
       <% you = participation == game_room.participation %>
       <li class="<%= GameRoomHelper::ISLAND_CLASSES %> <%= GameRoomHelper::VIDEO_PLACE_CLASSES %> <%= VideoCallHelper::VIDEO_PLACE_CALL_CLASSES %>"
-          data-video-identity="<%= game_room.video_identity(participation) %>">
+          data-video-identity="<%= game_room.video_identity(participation) %>" <%= "data-video-own" if you %>>
         <%= render "shared/avatar", user: participation.user,
                                     css_class: "size-8 text-[11px] in-data-camera-on:hidden group-data-[size=stage]/video:size-16 group-data-[size=stage]/video:text-lg" %>
-        <span class="absolute bottom-1 left-1 flex max-w-[calc(100%-0.5rem)] items-center gap-1 rounded bg-well/80 px-1 text-[11px] leading-4 font-medium text-ink group-data-[size=stage]/video:bottom-2 group-data-[size=stage]/video:left-2 group-data-[size=stage]/video:text-sm">
+        <span class="<%= VideoCallHelper::VIDEO_NAME_CLASSES %>">
           <span class="truncate"><%= you ? t(".you") : participation.user.username %></span>
           <% if participation.game_master? %>
-            <span class="shrink-0 font-semibold text-brass"><%= t("game_tables.roles.game_master") %></span>
+            <span class="<%= VideoCallHelper::VIDEO_NAME_EXTRA_CLASSES %> font-semibold text-brass"><%= t("game_tables.roles.game_master") %></span>
           <% end %>
           <% if call_available %>
-            <span class="hidden shrink-0 font-semibold text-brass in-data-aside:inline"><%= t(".aside") %></span>
+            <span class="hidden <%= VideoCallHelper::VIDEO_NAME_EXTRA_CLASSES %> font-semibold text-brass in-data-aside:inline"><%= t(".aside") %></span>
           <% end %>
         </span>
         <% if call_available %>
@@ -68,7 +69,7 @@
                     data-action="video-call#openPersonMenu"
                     data-video-call-identity-param="<%= game_room.video_identity(participation) %>"
                     data-video-call-name-param="<%= participation.user.username %>">
-              <%= render "shared/icons/ellipsis", css_class: "size-4" %>
+              <%= render "shared/icons/sliders_horizontal", css_class: "size-4" %>
             </button>
           <% end %>
           <% if you %>
@@ -81,6 +82,15 @@
       </li>
     <% end %>
   </ul>
+  <%# Beyond 7 people, the line shows 7 places (one's own always) and this button, which opens the call in the middle,
+      where everyone shows (decision of 1 December: larger places rather than a line of 8 small ones; a speaker in
+      a larger place was refused, too much movement) %>
+  <button type="button" hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> <%= VideoCallHelper::VIDEO_MORE_PLACES_CLASSES %>"
+          title="<%= t(".more_places") %>" data-video-island-target="morePlaces" data-action="video-island#enterStage">
+    <span aria-hidden="true" data-video-island-target="morePlacesCount"></span>
+    <span class="sr-only"><%= t(".more_places") %></span>
+  </button>
+  </div>
   <% if call_available %>
     <div id="game-room-video-sounds" data-turbo-permanent hidden></div>
     <template data-video-call-target="failedMessage" data-stack-classes="<%= toast_stack_classes %>">

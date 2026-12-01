@@ -76,6 +76,8 @@ export default class extends Controller {
   setFolded(folded) {
     this.folded = folded
     this.bodyTarget.hidden = folded
+    // The call in the middle keeps out of the chat only while it is unfolded (GameRoomHelper::VIDEO_CLASSES)
+    this.element.toggleAttribute("data-folded", folded)
     this.handleTarget.hidden = folded
     this.toggleTarget.setAttribute("aria-expanded", String(!folded))
     const label = folded ? this.unfoldLabelValue : this.foldLabelValue

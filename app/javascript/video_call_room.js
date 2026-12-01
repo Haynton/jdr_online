@@ -6,8 +6,21 @@
 const LEAVE_DELAY = 1000
 // The attribute of a person in the room that names who they talk to in an aside (seen by everyone in the room)
 const ASIDE_ATTRIBUTE = "aside_with"
+// The camera and the microphone chosen in the settings of the game, kept in this browser (a device belongs to one
+// computer); nothing kept: the one of the system
+const DEVICE_KEYS = { videoinput: "game_room_video_camera", audioinput: "game_room_video_microphone" }
+// The volume of the call (the others, 0 to 100) and of each person (by their identity), kept in this browser: what one
+// hears, never what the others hear (Anthony's request of 1 December)
+const VOLUME_KEY = "game_room_video_volume"
+const PERSON_VOLUMES_KEY = "game_room_video_volumes"
+const FULL_VOLUME = 100
 
 let activeCall = null
+
+// The call of this page, whatever its table (the board asks whom one talks to in an aside), or nothing
+export function currentCall() {
+  return activeCall?.joined ? activeCall : null
+}
 
 export function callOfTable(tokenUrl) {
   return activeCall?.tokenUrl === tokenUrl ? activeCall : null
@@ -30,7 +43,10 @@ export async function joinCall(tokenUrl, controller) {
 
   const livekit = await import("livekit-client")
   const { url, token, identity } = await fetchToken(tokenUrl)
-  const room = new livekit.Room({ adaptiveStream: true, dynacast: true })
+  const room = new livekit.Room({
+    adaptiveStream: true, dynacast: true,
+    videoCaptureDefaults: chosenDevice("videoinput"), audioCaptureDefaults: chosenDevice("audioinput")
+  })
   const call = { tokenUrl, room, livekit, identity, controller, joined: false, leaveTimer: null,
                  asideWith: null, silenced: new Set() }
   activeCall = call
@@ -52,6 +68,28 @@ export async function leaveCall() {
   clearTimeout(call.leaveTimer)
   await call.room.disconnect()
   forgetCall(call)
+}
+
+export function readVideoDevice(kind) {
+  try {
+    return localStorage.getItem(DEVICE_KEYS[kind]) || ""
+  } catch {
+    return ""
+  }
+}
+
+// Kept for the next calls, and changed at once in the call (the camera or the microphone turned on stays on)
+export async function writeVideoDevice(kind, deviceId) {
+  try {
+    if (deviceId) {
+      localStorage.setItem(DEVICE_KEYS[kind], deviceId)
+    } else {
+      localStorage.removeItem(DEVICE_KEYS[kind])
+    }
+  } catch {
+    // Storage blocked (private window): the choice lasts for the call
+  }
+  if (activeCall?.joined) await activeCall.room.switchActiveDevice(kind, deviceId || await systemDevice(kind))
 }
 
 export function allParticipants(room) {
@@ -85,7 +123,75 @@ export function toggleSilence(call, identity) {
   } else {
     call.silenced.add(identity)
   }
-  call.room.remoteParticipants.get(identity)?.setVolume(call.silenced.has(identity) ? 0 : 1)
+  applyVolume(call, call.room.remoteParticipants.get(identity))
+}
+
+export function readCallVolume() {
+  return volumeFrom(readStored(VOLUME_KEY))
+}
+
+export function writeCallVolume(percent) {
+  writeStored(VOLUME_KEY, percent === FULL_VOLUME ? null : String(percent))
+  if (activeCall) activeCall.room.remoteParticipants.forEach((participant) => applyVolume(activeCall, participant))
+}
+
+export function readPersonVolume(identity) {
+  return volumeFrom(personVolumes()[identity])
+}
+
+export function writePersonVolume(identity, percent) {
+  const volumes = personVolumes()
+  if (percent === FULL_VOLUME) {
+    delete volumes[identity]
+  } else {
+    volumes[identity] = percent
+  }
+  writeStored(PERSON_VOLUMES_KEY, Object.keys(volumes).length ? JSON.stringify(volumes) : null)
+  if (activeCall) applyVolume(activeCall, activeCall.room.remoteParticipants.get(identity))
+  // The settings and the menu of a place show the same volume
+  window.dispatchEvent(new CustomEvent("game-room-video-volume:change"))
+}
+
+// What one hears of someone: the volume of the call times theirs, nothing while one no longer hears them
+function applyVolume(call, participant) {
+  if (!participant) return
+
+  const silenced = call.silenced.has(participant.identity)
+  const level = (readCallVolume() / FULL_VOLUME) * (readPersonVolume(participant.identity) / FULL_VOLUME)
+  participant.setVolume(silenced ? 0 : level)
+}
+
+function personVolumes() {
+  try {
+    return JSON.parse(readStored(PERSON_VOLUMES_KEY) || "{}")
+  } catch {
+    return {}
+  }
+}
+
+function volumeFrom(stored) {
+  const percent = Number(stored)
+  return stored === null || stored === undefined || Number.isNaN(percent) ? FULL_VOLUME : percent
+}
+
+function readStored(key) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStored(key, value) {
+  try {
+    if (value === null) {
+      localStorage.removeItem(key)
+    } else {
+      localStorage.setItem(key, value)
+    }
+  } catch {
+    // Storage blocked (private window): the volume lasts for the call
+  }
 }
 
 // While in an aside, every other person may see one's camera, and only the one of the aside may hear one's voice.
@@ -101,6 +207,20 @@ async function applyAsidePermissions(call) {
     return { participantIdentity: identity, allowAll: false, allowedTrackSids: cameraSid ? [cameraSid] : [] }
   })
   await local.setTrackSubscriptionPermissions(false, permissions)
+}
+
+// The device chosen, asked for without failing when it is unplugged: the browser then takes another one
+function chosenDevice(kind) {
+  const deviceId = readVideoDevice(kind)
+  return deviceId ? { deviceId: { ideal: deviceId } } : {}
+}
+
+// The device of the system: « default » for a microphone, the first camera (cameras have no « default »)
+async function systemDevice(kind) {
+  if (kind === "audioinput") return "default"
+
+  const devices = await navigator.mediaDevices.enumerateDevices()
+  return devices.find((device) => device.kind === kind)?.deviceId ?? ""
 }
 
 async function fetchToken(tokenUrl) {
@@ -141,7 +261,7 @@ function playSound(call, track, participant) {
   if (track.kind !== call.livekit.Track.Kind.Audio) return
 
   soundsList()?.append(track.attach())
-  if (call.silenced.has(participant.identity)) participant.setVolume(0)
+  applyVolume(call, participant)
 }
 
 function stopSound(call, track) {

@@ -1,7 +1,7 @@
 <%# One's own microphone and camera in the call, each turned off and on on its own, and leaving the call: in the pill
     under the cameras, only while one is in the call (data-call="on" on the cameras, set by video_call_controller.js).
     A fixed name and aria-pressed (as the eye of a password): pressed, the microphone or the camera is cut, its icon
-    crossed out and its button red, then a line before « Quitter la visio » %>
+    crossed out and its button red; one's own place hidden or shown; then « Quitter la visio » and a line %>
 <span class="hidden group-data-[call=on]/video:contents">
   <button type="button" class="<%= VideoCallHelper::VIDEO_TOGGLE_BUTTON_CLASSES %>" aria-pressed="false"
           aria-label="<%= t(".microphone") %>" title="<%= t(".microphone") %>"
@@ -14,6 +14,14 @@
           data-video-call-target="cameraButton" data-action="video-call#toggleCamera">
     <%= render "shared/icons/video", css_class: "size-4 group-aria-pressed/toggle:hidden" %>
     <%= render "shared/icons/video_off", css_class: "hidden size-4 group-aria-pressed/toggle:block" %>
+  </button>
+  <%# One's own place hidden or shown again (Anthony's request: a player may not want to see themself), the same choice
+      as « Afficher ma vignette » in the settings; pressed, it is hidden %>
+  <button type="button" class="<%= VideoCallHelper::VIDEO_OWN_PLACE_BUTTON_CLASSES %>" aria-pressed="false"
+          aria-label="<%= t(".hide_own_place") %>" title="<%= t(".hide_own_place") %>"
+          data-video-island-target="ownPlaceButton" data-action="video-island#toggleOwnPlace">
+    <%= render "shared/icons/eye", css_class: "size-4 group-aria-pressed/toggle:hidden" %>
+    <%= render "shared/icons/eye_off", css_class: "hidden size-4 group-aria-pressed/toggle:block" %>
   </button>
   <button type="button" class="<%= GameRoomHelper::ISLAND_HEADER_BUTTON_CLASSES %> hover:text-error-ink"
           aria-label="<%= t(".leave") %>" title="<%= t(".leave") %>" data-action="video-call#leave">

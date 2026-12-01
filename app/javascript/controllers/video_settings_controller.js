@@ -5,7 +5,7 @@ import { VIDEO_KEYS, VIDEO_SIZES, readVideoSetting, writeVideoSetting } from "co
 // choices as the buttons of their island (video_island_controller.js), kept in this browser; both follow
 // game-room-video:change. The lines are rendered hidden and shown here
 export default class extends Controller {
-  static targets = ["line", "switch", "size"]
+  static targets = ["line", "switch", "ownSwitch", "size"]
 
   connect() {
     this.lineTargets.forEach((line) => { line.hidden = false })
@@ -14,6 +14,10 @@ export default class extends Controller {
 
   showCameras(event) {
     writeVideoSetting(VIDEO_KEYS.hidden, event.detail.checked ? null : "true")
+  }
+
+  showOwnPlace(event) {
+    writeVideoSetting(VIDEO_KEYS.ownHidden, event.detail.checked ? null : "true")
   }
 
   chooseSize(event) {
@@ -29,5 +33,10 @@ export default class extends Controller {
     })
     const shown = readVideoSetting(VIDEO_KEYS.hidden) !== "true"
     this.switchTarget.querySelector("[role=switch]").setAttribute("aria-checked", String(shown))
+    // Only with a video call on this site: one's own place shows in the call only
+    if (!this.hasOwnSwitchTarget) return
+
+    const ownShown = readVideoSetting(VIDEO_KEYS.ownHidden) !== "true"
+    this.ownSwitchTarget.querySelector("[role=switch]").setAttribute("aria-checked", String(ownShown))
   }
 }

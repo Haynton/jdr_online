@@ -1,7 +1,8 @@
 <%# The small menu of the place of someone else in the call (decisions of 1 December), a popover over everything,
     one for the page, filled with the person chosen and placed under their place by video_call_controller.js. Each
     line a button with a fixed name and aria-pressed, its text saying what it does now:
-    - no longer hear them, for oneself only (their voice set to nothing in this browser), or hear them again;
+    - no longer hear them, for oneself only (their voice set to nothing in this browser), or hear them again; their
+      volume, for oneself only too (times the volume of the call, in the settings);
     - talk to them in an aside: one's microphone reaches them only (the LiveKit server refuses it to the others), one's
       camera stays seen by all, and one goes on hearing the table; they see « Aparté » on one's place and answer the
       same way; or end the aside;
@@ -11,12 +12,26 @@
      class="<%= VideoCallHelper::VIDEO_PERSON_MENU_CLASSES %>" data-video-call-target="personMenu">
   <p id="game-room-video-person-name" class="truncate px-3 pt-2 pb-1 text-xs font-semibold text-muted"
      data-video-call-target="personMenuName"></p>
+  <%# The person is not in the call (yet): the lines that act on the call wait for them, their volume can be set now %>
+  <p hidden class="mx-3 mb-1 rounded-md bg-surface-raised px-2 py-1.5 text-xs text-ink"
+     data-video-call-target="personAbsent"><%= t(".absent") %></p>
   <button type="button" aria-pressed="false" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_ITEM_CLASSES %>"
           data-video-call-target="silenceItem" data-action="video-call#toggleSilence">
     <%= render "shared/icons/volume_x", css_class: "size-4 shrink-0 text-muted" %>
     <span class="group-aria-pressed/item:hidden"><%= t(".silence") %></span>
     <span class="hidden group-aria-pressed/item:inline"><%= t(".hear_again") %></span>
   </button>
+  <%# Their volume, for oneself only, multiplied by the volume of the call (Paramètres › Visio et son) %>
+  <div class="px-3 pt-1 pb-2">
+    <label for="game-room-video-person-volume" class="text-xs font-medium text-muted"><%= t(".volume") %></label>
+    <div class="mt-1 flex items-center gap-2">
+      <input type="range" id="game-room-video-person-volume" min="0" max="100" step="5" value="100"
+             class="min-w-0 flex-1 accent-brass" data-video-call-target="personVolume"
+             data-action="input->video-call#changePersonVolume">
+      <output for="game-room-video-person-volume" class="w-10 shrink-0 text-right text-xs text-ink tabular-nums"
+              data-video-call-target="personVolumeValue"></output>
+    </div>
+  </div>
   <button type="button" aria-pressed="false" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_ITEM_CLASSES %>"
           data-video-call-target="asideItem" data-action="video-call#toggleAside">
     <%= render "shared/icons/message_square_text", css_class: "size-4 shrink-0 text-muted" %>

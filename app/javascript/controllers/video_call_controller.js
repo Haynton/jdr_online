@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 import { showFloatingMessage } from "floating_messages"
 import {
-  allParticipants, asideOf, callOfTable, endAside, joinCall, leaveCall, releaseCall, startAside, takeCall,
-  toggleSilence
+  allParticipants, asideOf, callOfTable, endAside, joinCall, leaveCall, readPersonVolume, releaseCall, startAside,
+  takeCall, toggleSilence, writePersonVolume
 } from "video_call_room"
+import { formatPercent } from "controllers/video_volume_controller"
 
 // The video call on the page of the game room (game_rooms/_video), by LiveKit (decision of 1 December: a camera in
 // the place of each person, as on the mock-up). Nothing starts by itself: « Rejoindre la visio » asks the server for
@@ -17,7 +18,7 @@ import {
 export default class extends Controller {
   static targets = [
     "places", "microphoneButton", "cameraButton", "personMenu", "personMenuName", "silenceItem", "asideItem",
-    "muteItem", "failedMessage", "deniedMessage", "muteFailedMessage", "asideFailedMessage"
+    "muteItem", "personAbsent", "personVolume", "personVolumeValue", "failedMessage", "deniedMessage", "muteFailedMessage", "asideFailedMessage"
   ]
   static values = { tokenUrl: String, muteUrl: String }
 
@@ -27,7 +28,7 @@ export default class extends Controller {
       takeCall(call, this)
       this.showCall()
     } else {
-      this.element.dataset.call = "off"
+      this.showCallState("off")
     }
   }
 
@@ -51,14 +52,16 @@ export default class extends Controller {
   async join() {
     if (this.call) return
 
-    this.element.dataset.call = "joining"
+    this.showCallState("joining")
     try {
       await joinCall(this.tokenUrlValue, this)
     } catch {
-      this.element.dataset.call = "off"
+      this.showCallState("off")
       return showFloatingMessage(this.failedMessageTarget)
     }
     await this.changeDevice(() => this.call.room.localParticipant.enableCameraAndMicrophone())
+    // The devices are allowed now: the settings of the game can name them
+    window.dispatchEvent(new CustomEvent("game-room-video:joined"))
   }
 
   async leave() {
@@ -86,15 +89,30 @@ export default class extends Controller {
     this.showCall()
   }
 
-  // The menu of the place of someone else, under their place (the places cut what overflows them)
+  // The menu of the place of someone else, under their place (the places cut what overflows them), or above it when
+  // the screen has no room under it (Anthony's request: in the middle, it was cut at the bottom of the screen)
   openPersonMenu({ params: { identity, name }, currentTarget }) {
+    this.showPersonMenu(identity, name, currentTarget.closest("[data-video-identity]").getBoundingClientRect())
+  }
+
+  // A player clicked the token of another player on the board (room_board_controller.js): the same menu, beside it
+  openPersonMenuFromBoard({ detail: { identity, name, box } }) {
+    this.showPersonMenu(identity, name, box)
+  }
+
+  // The game master chose « Parler en aparté » in the menu of a token (room_board_controller.js)
+  async toggleAsideFromBoard({ detail: { identity } }) {
+    await this.toggleAsideWith(identity)
+  }
+
+  showPersonMenu(identity, name, box) {
+    if (!this.call) return
+
     this.menuIdentity = identity
     this.personMenuNameTarget.textContent = name
     this.showPersonMenuItems()
-    const place = currentTarget.closest("[data-video-identity]").getBoundingClientRect()
-    this.personMenuTarget.style.top = `${place.bottom + 4}px`
-    this.personMenuTarget.style.left = `${Math.max(8, Math.min(place.left, innerWidth - 248))}px`
     this.personMenuTarget.showPopover()
+    placeMenu(this.personMenuTarget, box)
   }
 
   toggleSilence() {
@@ -105,15 +123,25 @@ export default class extends Controller {
     this.showCall()
   }
 
+  changePersonVolume() {
+    const percent = Number(this.personVolumeTarget.value)
+    writePersonVolume(this.menuIdentity, percent)
+    this.personVolumeValueTarget.textContent = formatPercent(percent)
+  }
+
   async toggleAside() {
+    this.personMenuTarget.hidePopover()
+    await this.toggleAsideWith(this.menuIdentity)
+  }
+
+  async toggleAsideWith(identity) {
     if (!this.call) return
 
-    this.personMenuTarget.hidePopover()
     try {
-      if (this.call.asideWith === this.menuIdentity) {
+      if (this.call.asideWith === identity) {
         await endAside(this.call)
       } else {
-        await startAside(this.call, this.menuIdentity)
+        await startAside(this.call, identity)
       }
     } catch {
       showFloatingMessage(this.asideFailedMessageTarget)
@@ -142,7 +170,7 @@ export default class extends Controller {
     const call = this.call
     if (!call || call.controller !== this) return
 
-    this.element.dataset.call = call.joined ? "on" : "joining"
+    this.showCallState(call.joined ? "on" : "joining")
     if (!this.hasPlacesTarget) return
 
     allParticipants(call.room).forEach((participant) => this.showParticipant(participant, call))
@@ -172,11 +200,15 @@ export default class extends Controller {
     this.asideItemTarget.setAttribute("aria-pressed", call?.asideWith === this.menuIdentity)
     this.silenceItemTarget.disabled = !participant
     this.asideItemTarget.disabled = !participant
+    this.personAbsentTarget.hidden = Boolean(participant)
     if (this.hasMuteItemTarget) this.muteItemTarget.disabled = !participant?.isMicrophoneEnabled
+    const percent = readPersonVolume(this.menuIdentity)
+    this.personVolumeTarget.value = percent
+    this.personVolumeValueTarget.textContent = formatPercent(percent)
   }
 
   resetPlaces() {
-    this.element.dataset.call = "off"
+    this.showCallState("off")
     if (!this.hasPlacesTarget) return
 
     this.placesTarget.querySelectorAll("[data-video-identity]").forEach((place) => {
@@ -185,9 +217,28 @@ export default class extends Controller {
     })
   }
 
+  // In or out of the call: the line of the cameras shows one's own place or not (video_island_controller.js)
+  showCallState(state) {
+    if (this.element.dataset.call === state) return
+
+    this.element.dataset.call = state
+    window.dispatchEvent(new CustomEvent("game-room-video:change"))
+  }
+
   get call() {
     return callOfTable(this.tokenUrlValue)
   }
+}
+
+const MENU_MARGIN = 8
+const MENU_GAP = 4
+
+function placeMenu(menu, place) {
+  const height = menu.offsetHeight
+  const roomUnder = innerHeight - place.bottom - MENU_GAP - MENU_MARGIN
+  const top = roomUnder >= height ? place.bottom + MENU_GAP : place.top - MENU_GAP - height
+  menu.style.top = `${Math.max(MENU_MARGIN, Math.min(top, innerHeight - height - MENU_MARGIN))}px`
+  menu.style.left = `${Math.max(MENU_MARGIN, Math.min(place.left, innerWidth - menu.offsetWidth - MENU_MARGIN))}px`
 }
 
 const PLACE_STATES = ["data-camera-on", "data-microphone-off", "data-speaking", "data-aside", "data-silenced"]
