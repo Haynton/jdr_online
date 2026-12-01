@@ -105,6 +105,22 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@first, aria_token, @second, @third], fighters
   end
 
+  test "a player's character put during a preparation with initiative waits for its player's roll, at the end" do
+    player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD)
+    aria = @game_table.participations.create!(user: player, role: :player)
+                      .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    @game_table.create_turn_by_turn!(with_initiative: true)
+    aria_token = @tavern.board_tokens.create!(character: aria, column: 5, row: 5, hidden: false)
+
+    joined = visibility(aria_token)
+    joined.put
+
+    assert joined.awaits_roll?
+    assert_not joined.rolled?
+    assert_nil aria_token.reload.initiative
+    assert_equal [@first, @second, @third, aria_token], fighters
+  end
+
   test "out of a turn by turn, showing a token only shows it" do
     visibility(@reinforcement).show
 

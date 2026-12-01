@@ -190,6 +190,25 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
                  strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
   end
 
+  test "a player character put in the editor during a preparation with initiative: its player rolls, not the server" do
+    sign_in @game_master
+    @game_table.sheet_template.update!(character_fields: @game_table.sheet_template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    aria = @game_table.characters.find_by(name: "Aria")
+    @game_table.create_turn_by_turn!(with_initiative: true)
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, aria.participation]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json,
+                      tokens: { "added" => [{ "character_id" => aria.id, "column" => 2, "row" => 3 }] }.to_json }
+    end
+
+    assert_nil @crypt.board_tokens.find_by(character: aria).initiative
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert prompt.at_css("dialog")
+  end
+
   test "a « Terminer » refused leaves the order as it was" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole

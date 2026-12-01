@@ -16,11 +16,17 @@ class BoardTokensEditor
     @game_table = game_table
     @board_map = board_map
     @rolled_tokens = []
+    @awaiting_tokens = []
   end
 
   # The keys of the places of the strip whose tokens just rolled their initiative (« token-12 token-13 »)
   def rolled_keys
     @rolled_tokens.map { |token| "token-#{token.id}" }.join(" ").presence
+  end
+
+  # The players whose characters just joined a preparation with initiative: each gets the window of the roll
+  def awaited_participations
+    @awaiting_tokens.map { |token| token.character.participation }
   end
 
   def call(added: [], removed: [], moved: [], shown: [])
@@ -86,9 +92,12 @@ class BoardTokensEditor
   end
 
   # A token shown or put during a turn by turn joins it as a reinforcement; those which rolled are kept, for the strip
-  # of the game master to show their rolls a moment
+  # of the game master to show their rolls a moment, and the players' characters whose roll is awaited
   def with_the_turns(token)
     visibility = TurnByTurns::Visibility.new(token)
-    yield(visibility).tap { @rolled_tokens << token if visibility.rolled? }
+    yield(visibility).tap do
+      @rolled_tokens << token if visibility.rolled?
+      @awaiting_tokens << token if visibility.awaits_roll?
+    end
   end
 end

@@ -5,12 +5,11 @@ module TurnByTurns
     end
 
     def call
-      @game_table.participations.player.accepted.includes(:user).each { |participation| send_to(participation) }
+      @game_table.participations.player.accepted.includes(:user).each { |participation| to(participation) }
     end
 
-    private
-
-    def send_to(participation)
+    # One player only: the window of another one, maybe typing a roll, stays as it is
+    def to(participation)
       I18n.with_locale(participation.live_locale) do
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, participation,

@@ -15,6 +15,11 @@ module TurnByTurns
       @rolled == true
     end
 
+    # A player's character which joined a preparation with initiative: its player rolls, in their window
+    def awaits_roll?
+      @awaited == true
+    end
+
     def change(hidden:)
       ActiveModel::Type::Boolean.new.cast(hidden) ? hide : show
     end
@@ -52,6 +57,8 @@ module TurnByTurns
     # Without a roll (no initiative, or its rule gone from the template since), right after the one whose turn it is
     def join_the_order
       order = Order.new(@game_table)
+      return await_the_players_roll(order) if players_roll?
+
       current = @turn_by_turn.current_board_token if @turn_by_turn.running?
       initiative = TokenInitiative.new(@game_table, random: @random).roll(@token) if @turn_by_turn.with_initiative
       return order.place_after(@token, current) unless initiative
@@ -59,6 +66,16 @@ module TurnByTurns
       @token.update_columns(initiative:)
       @rolled = true
       order.place_by_roll(@token, after: current)
+    end
+
+    def players_roll?
+      @turn_by_turn.preparing? && @turn_by_turn.with_initiative && @token.character.pc?
+    end
+
+    # At the end of the order, like the other players awaited: its roll slips it to its place
+    def await_the_players_roll(order)
+      @awaited = true
+      order.place_after(@token, nil)
     end
   end
 end

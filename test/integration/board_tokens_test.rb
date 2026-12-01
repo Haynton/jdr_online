@@ -50,6 +50,21 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_equal 1, @tavern.board_tokens.count
   end
 
+  test "a player character put during a preparation with initiative: its player gets the window of the roll" do
+    @game_table.sheet_template.character_fields["dice_rolls"] = { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    @game_table.sheet_template.save!
+    @game_table.create_turn_by_turn!(with_initiative: true)
+    sign_in @game_master
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      post game_table_board_tokens_path(@game_table), params: { character_id: @aria.id, column: 2, row: 2 }
+    end
+
+    assert_nil @tavern.board_tokens.sole.initiative
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert prompt.at_css("dialog")
+  end
+
   test "hidden by the game master, a player character leaves the others but stays, faded, for its own player" do
     token = @tavern.board_tokens.create!(character: @aria, column: 2, row: 2, hidden: false)
     participation = @aria.participation

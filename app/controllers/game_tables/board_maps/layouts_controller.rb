@@ -75,6 +75,8 @@ module GameTables
         strips = TurnByTurns::StripSender.new(@game_table)
         strips.to_game_master(rolled: @tokens_editor.rolled_keys)
         strips.to_players
+        prompts = TurnByTurns::InitiativePromptsSender.new(@game_table)
+        @tokens_editor.awaited_participations.each { |participation| prompts.to(participation) }
       end
     end
   end
