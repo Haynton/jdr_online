@@ -31,7 +31,8 @@ module DiceRolls
 
     def record(character)
       mode = declared_mode(@game_table, @asked[:mode_key])
-      result = Roller.new(count: 1, sides: @rule["sides"], bonus: modifier_of(character), mode:, random: @random).call
+      modifier = InitiativeModifier.new(@rule).of(character)
+      result = Roller.new(count: 1, sides: @rule["sides"], bonus: modifier, mode:, random: @random).call
       ChatMessage.record_event(@game_table, :initiative_rolled, game_master_only: hidden?,
                                                                 label: @rule["label"], character: character.name,
                                                                 character_id: character.id,
@@ -48,17 +49,6 @@ module DiceRolls
 
     def table_character
       @game_table.npcs.find_by(id: @asked[:character_id])
-    end
-
-    # The value of the field the rule names, worked out like the sheet shows it (a calculated value, the modifier of
-    # an ability, a number typed); 0 when the rule names none, or while it has no number yet
-    def modifier_of(character)
-      key = character.pc? ? @rule["modifier_from"] : @rule["npc_modifier_from"]
-      return 0 if key.nil?
-
-      calculated = character.computed_sheet_values
-      value = calculated[:values].fetch(key) { calculated[:modifiers].fetch(key) { character.sheet.to_h[key] } }
-      value.is_a?(Integer) ? value : 0
     end
 
     def hidden?
