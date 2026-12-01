@@ -1,23 +1,19 @@
 <%# What changes on a player's character during the game, saved (CharacterVitals, GameTables::CharacterVitalsController;
-    decision of 26 November): its hit points between − and +, their bar, its temporary hit points between − and +
+    decision of 26 November): its hit points between − and + (in a pill, game_rooms/vitals/_stepper_pill), their bar, its temporary hit points between − and +
     (a loss takes them first), for the game master the numbers they adjust (the bonus to the armour class), its
     switches granted in play (the inspiration). In the quick sheet of the game master
     and in the panel « Ma fiche » of the player; the values are replaced at once for the whole table (game_rooms/vitals/
     _hit_points_value, _hit_points_bar, _temporary_hit_points_value, _switch). Online too: nothing here is simulated %>
 <% name = character.name %>
 <% path = game_table_character_vital_path(character.game_table, character) %>
-<% step_button = "#{button_classes(:secondary, size: :compact_icon)} size-8" %>
+<% title_classes = CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>
 <% if character.hit_points %>
   <div class="flex items-center gap-2">
-    <span class="flex-1 text-xs font-semibold tracking-wider text-muted uppercase"><%= t("game_rooms.combat_strip.hit_points") %></span>
-    <%= button_to path, method: :patch, params: { hit_points_delta: -1 }, class: step_button, form_class: "inline-flex",
-                        aria: { label: t("game_rooms.combat_strip.decrease", name: name) } do %>
-      <%= render "shared/icons/minus", css_class: "size-4" %>
-    <% end %>
-    <%= render "game_rooms/vitals/hit_points_value", character: %>
-    <%= button_to path, method: :patch, params: { hit_points_delta: 1 }, class: step_button, form_class: "inline-flex",
-                        aria: { label: t("game_rooms.combat_strip.increase", name: name) } do %>
-      <%= render "shared/icons/plus", css_class: "size-4" %>
+    <span class="flex-1 <%= title_classes %>"><%= t("game_rooms.combat_strip.hit_points") %></span>
+    <%= render layout: "game_rooms/vitals/stepper_pill",
+               locals: { minus: { path: path, params: { hit_points_delta: -1 }, label: t("game_rooms.combat_strip.decrease", name: name) },
+                         plus: { path: path, params: { hit_points_delta: 1 }, label: t("game_rooms.combat_strip.increase", name: name) } } do %>
+      <%= render "game_rooms/vitals/hit_points_value", character: %>
     <% end %>
   </div>
   <%= render "game_rooms/vitals/hit_points_bar", character: %>
@@ -26,15 +22,13 @@
 <% if (temporary_field = character.temporary_hit_points_field) %>
   <div class="mt-3 flex items-center gap-2">
     <%# Its abbreviation (« PV temp. »): its label did not fit beside its buttons %>
-    <span class="flex-1 truncate text-xs font-semibold tracking-wider text-muted uppercase" title="<%= temporary_field["label"] %>"><%= temporary_field["abbreviation"] || temporary_field["label"] %></span>
-    <%= button_to path, method: :patch, params: { temporary_hit_points_delta: -1 }, class: step_button, form_class: "inline-flex",
-                        aria: { label: t("game_rooms.vitals.decrease", label: temporary_field["label"], name: name) } do %>
-      <%= render "shared/icons/minus", css_class: "size-4" %>
-    <% end %>
-    <%= render "game_rooms/vitals/temporary_hit_points_value", character: %>
-    <%= button_to path, method: :patch, params: { temporary_hit_points_delta: 1 }, class: step_button, form_class: "inline-flex",
-                        aria: { label: t("game_rooms.vitals.increase", label: temporary_field["label"], name: name) } do %>
-      <%= render "shared/icons/plus", css_class: "size-4" %>
+    <span class="flex-1 truncate <%= title_classes %>" title="<%= temporary_field["label"] %>"><%= temporary_field["abbreviation"] || temporary_field["label"] %></span>
+    <%= render layout: "game_rooms/vitals/stepper_pill",
+               locals: { minus: { path: path, params: { temporary_hit_points_delta: -1 },
+                                  label: t("game_rooms.vitals.decrease", label: temporary_field["label"], name: name) },
+                         plus: { path: path, params: { temporary_hit_points_delta: 1 },
+                                 label: t("game_rooms.vitals.increase", label: temporary_field["label"], name: name) } } do %>
+      <%= render "game_rooms/vitals/temporary_hit_points_value", character: %>
     <% end %>
   </div>
 <% end %>
@@ -42,25 +36,27 @@
 <% if local_assigns.fetch(:game_master_view, false) %>
   <% character.adjusted_fields.each do |field| %>
     <div class="mt-3 flex items-center gap-2">
-      <span class="flex-1 truncate text-xs font-semibold tracking-wider text-muted uppercase" title="<%= field["help"] %>"><%= field["label"] %></span>
-      <%= button_to path, method: :patch, params: { adjust: field["key"], adjust_delta: -1 }, class: step_button, form_class: "inline-flex",
-                          aria: { label: t("game_rooms.vitals.decrease", label: field["label"], name: name) } do %>
-        <%= render "shared/icons/minus", css_class: "size-4" %>
-      <% end %>
-      <%= render "game_rooms/vitals/adjusted_value", character:, field: %>
-      <%= button_to path, method: :patch, params: { adjust: field["key"], adjust_delta: 1 }, class: step_button, form_class: "inline-flex",
-                          aria: { label: t("game_rooms.vitals.increase", label: field["label"], name: name) } do %>
-        <%= render "shared/icons/plus", css_class: "size-4" %>
+      <span class="flex-1 truncate <%= title_classes %>" title="<%= field["help"] %>"><%= field["label"] %></span>
+      <%= render layout: "game_rooms/vitals/stepper_pill",
+                 locals: { minus: { path: path, params: { adjust: field["key"], adjust_delta: -1 },
+                                    label: t("game_rooms.vitals.decrease", label: field["label"], name: name) },
+                           plus: { path: path, params: { adjust: field["key"], adjust_delta: 1 },
+                                   label: t("game_rooms.vitals.increase", label: field["label"], name: name) } } do %>
+        <%= render "game_rooms/vitals/adjusted_value", character:, field: %>
       <% end %>
     </div>
   <% end %>
 <% end %>
 <%= render "game_rooms/vitals/hit_dice", character: %>
 <%= render "game_rooms/vitals/resources", character: %>
-<% if character.play_switch_fields.any? %>
-  <div class="mt-3 flex flex-wrap gap-2">
+<%# The switches (the inspiration), and on their line what the card puts beside them (beside_switches: « Ajouter un
+    état », game_rooms/_fighter_status) %>
+<% beside_switches = local_assigns[:beside_switches] %>
+<% if character.play_switch_fields.any? || beside_switches.present? %>
+  <div class="mt-3 flex flex-wrap items-center gap-2">
     <% character.play_switch_fields.each do |field| %>
       <%= render "game_rooms/vitals/switch", character:, field: %>
     <% end %>
+    <%= beside_switches %>
   </div>
 <% end %>

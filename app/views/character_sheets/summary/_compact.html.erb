@@ -9,7 +9,6 @@
 <% other_values = compact_other_values(character, computed) %>
 <% scope = CharacterSheets::CompactSummaryHelper::SCOPE %>
 <% title_classes = CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>
-<% row_classes = CharacterSheets::CompactSummaryHelper::ROW_CLASSES %>
 
 <article class="mx-auto w-full max-w-6xl">
   <header class="flex flex-wrap items-center gap-x-6 gap-y-4 lg:flex-nowrap">
@@ -23,18 +22,14 @@
     <dl class="grid shrink-0 grid-cols-3 gap-y-3 sm:grid-cols-6 lg:self-end">
       <% creation_hero_numbers(character, computed).each do |label, value| %>
         <div class="flex w-20 flex-col-reverse items-center">
-          <dt class="text-[9px] font-bold tracking-[0.1em] text-muted uppercase"><%= label %></dt>
-          <dd class="text-2xl leading-tight font-extrabold text-ink tabular-nums"><%= value %></dd>
+          <dt class="<%= CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>"><%= label %></dt>
+          <dd class="<%= CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %> text-ink"><%= value %></dd>
         </div>
       <% end %>
     </dl>
   </header>
 
-  <div class="my-6 flex items-center gap-3" aria-hidden="true">
-    <span class="h-px flex-1 bg-brass/40"></span>
-    <span class="size-2 rotate-45 rounded-[1px] border border-brass"></span>
-    <span class="h-px flex-1 bg-brass/40"></span>
-  </div>
+  <%= render "shared/diamond_rule", css_class: "my-6 gap-3" %>
 
   <div class="grid gap-x-10 gap-y-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_minmax(0,24rem)] xl:grid-rows-[auto_1fr]">
     <% abilities = compact_abilities(character) %>
@@ -72,18 +67,7 @@
         <h3 class="<%= title_classes %>" aria-hidden="true"><%= section %></h3>
         <ul class="grid min-w-0 sm:grid-flow-col sm:gap-x-6" style="<%= compact_skill_rows_style(fields) %>">
           <% fields.each do |field| %>
-            <% proficient = summary_proficient?(character, field) %>
-            <li class="<%= row_classes %> <%= proficient ? "font-semibold text-ink" : "text-ink/80" %>">
-              <span class="<%= compact_diamond_classes(proficient) %>" aria-hidden="true"></span>
-              <span class="truncate"><%= field["label"] %></span>
-              <span class="text-[10px] font-semibold text-muted"><%= sheet_ability_abbreviation(character.sheet_fields, field["based_on"]) %></span>
-              <% if summary_expertise?(character, field) %>
-                <span class="sr-only"><%= t("game_tables.characters.new.expertise") %></span>
-              <% elsif proficient %>
-                <span class="sr-only"><%= t("game_tables.characters.new.proficient") %></span>
-              <% end %>
-              <span class="ml-auto tabular-nums <%= "text-brass" if proficient %>"><%= format_bonus(computed[:values][field["key"]]) %></span>
-            </li>
+            <%= render "character_sheets/summary/compact_bonus_row", character: character, field: field, computed: computed %>
           <% end %>
         </ul>
       </section>

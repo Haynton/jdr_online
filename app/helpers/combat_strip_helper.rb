@@ -97,6 +97,8 @@ module CombatStripHelper
   # like the armour class: the template will declare it
   PASSIVE_SKILL_KEY = "perception".freeze
   PASSIVE_SCORE_BASE = 10
+  # Above half of its hit points, a bar in green; at half or under, in red (hit_points_bar_color)
+  HEALTHY_ABOVE_PERCENT = 50
 
   # Beside the armour class in the quick sheet of a player's character (decision of 26 November: what the game master
   # needs): its speed, its passive perception
@@ -119,6 +121,12 @@ module CombatStripHelper
 
   def combat_gauge_percent(gauge)
     (100.0 * gauge[:current] / gauge[:max]).round
+  end
+
+  # The bar of the hit points green above half of them, red at half or under (decision of 1 December: green and red
+  # only; half, the « bloodied » of the game). The colors in full: Tailwind reads them here
+  def hit_points_bar_color(percent)
+    percent.to_i > HEALTHY_ABOVE_PERCENT ? "bg-health" : "bg-error-ink"
   end
 
   def combat_attack_text(attack)

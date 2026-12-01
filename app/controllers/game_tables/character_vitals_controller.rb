@@ -44,15 +44,24 @@ module GameTables
       end
     end
 
-    # A death saving throw, rolled by the server, for a character at 0 hit points who is neither stable nor dead
+    # A death saving throw, rolled by the server, for a character at 0 hit points who is neither stable nor dead. Its
+    # die falls in the window of its player (game_rooms/vitals/_death_saves_window), for who rolled only
     def death_save
       raise ActiveRecord::RecordNotFound unless @character.dying?
 
-      roll = DiceRolls::Roller.new(count: 1, sides: @character.death_saves_settings["sides"]).call.total
-      save_and_share(roll: roll, outcome: @character.take_death_save(roll))
+      result = DiceRolls::Roller.new(count: 1, sides: @character.death_saves_settings["sides"]).call
+      save_and_share(roll: result.total, outcome: @character.take_death_save(result.total),
+                     roller_streams: death_save_card(result))
     end
 
     private
+
+    def death_save_card(result)
+      turbo_stream.update("character-#{@character.id}-death-save-stage",
+                          partial: "shared/dice_roll_card",
+                          locals: { roll: DiceRolls::Animation.params(result).stringify_keys, bare: true,
+                                    stays: true }).to_s
+    end
 
     def apply_changes
       @character.change_hit_points(params[:hit_points_delta].to_i) if params[:hit_points_delta]
