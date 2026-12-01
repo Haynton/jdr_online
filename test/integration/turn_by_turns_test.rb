@@ -40,6 +40,18 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "starting the turn by turn sends the players their strip, in preparation, without a reload" do
+    sign_in @game_master
+    player = @game_table.participations.find_by(user: @player)
+
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, player]) do
+      post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    end
+
+    strip = broadcasts.find { |broadcast| broadcast["target"] == "game-room-combat-strip" }
+    assert_includes strip.to_html, 'data-combat-strip-state-value="preparing"'
+  end
+
   test "during a preparation with initiative, the strip follows the rolls: the highest first, the awaited after" do
     second_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 5, row: 5,
                                                             hidden: false)
