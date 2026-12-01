@@ -123,6 +123,8 @@ Rails.application.routes.draw do
       resources :chat_messages, only: :create
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create
+      # The token that lets someone of the table into its video call (LiveKit, VideoCalls::AccessToken)
+      resource :video_token, only: :create
     end
   end
   # The invitation link given to the players: the page shows the table, join makes the user a player
