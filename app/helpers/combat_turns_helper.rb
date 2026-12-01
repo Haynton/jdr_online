@@ -15,6 +15,15 @@ module CombatTurnsHelper
     in_order.sort_by { |group| combat_turn_position(group) } + out_of_order
   end
 
+  def combat_current?(game_room, group)
+    current = game_room.game_table.turn_by_turn&.current_board_token_id
+    current.present? && group.fighters.first.token&.id == current
+  end
+
+  def combat_running?(game_room)
+    game_room.game_table.turn_by_turn&.running? || false
+  end
+
   def combat_turn_position(group)
     group.fighters.first.token&.turn_position
   end

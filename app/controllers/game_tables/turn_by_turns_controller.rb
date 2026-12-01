@@ -11,10 +11,25 @@ module GameTables
       show_combat_strip
     end
 
+    def update
+      TurnByTurns::Ready.new(@game_table).call
+      tell_the_players
+      show_combat_strip(rolled: "players")
+    rescue TurnByTurns::Ready::NotPreparing
+      show_combat_strip
+    end
+
     def destroy
       @game_table.turn_by_turn&.destroy!
-      TurnByTurns::InitiativePromptsSender.new(@game_table).call
+      tell_the_players
       show_combat_strip
+    end
+
+    private
+
+    def tell_the_players
+      TurnByTurns::InitiativePromptsSender.new(@game_table).call
+      TurnByTurns::StripSender.new(@game_table).to_players
     end
   end
 end

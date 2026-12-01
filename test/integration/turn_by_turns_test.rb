@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class TurnByTurnsTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   INITIATIVE = { "label" => "Initiative", "sides" => 20, "modifier_from" => "intelligence" }.freeze
 
   setup do
@@ -141,6 +144,32 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']", count: 0
   end
 
+  test "ready: the turns begin, the strip comes back running, the players get theirs on their own stream" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    player = @game_table.participations.find_by(user: @player)
+
+    assert_turbo_stream_broadcasts([@game_table, player]) do
+      patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    end
+
+    assert_predicate @game_table.reload.turn_by_turn, :running?
+    assert_select "[data-combat-strip-state-value=running][data-combat-strip-round-value='1']"
+    assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
+  end
+
+  test "once the turns run, a player sees the creatures shown and whose turn it is, never the rolls" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+    patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "li[data-side=enemy]:not([hidden])", count: 1
+    assert_select "[data-combat-strip-target=portrait][data-current]", count: 1
+    assert_select "[data-initiative-mark]", count: 0
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
@@ -153,6 +182,10 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     post game_table_initiatives_for_players_path(@game_table)
+    assert_response :not_found
+
+    sign_in @player
+    patch game_table_turn_by_turn_path(@game_table)
     assert_response :not_found
   end
 

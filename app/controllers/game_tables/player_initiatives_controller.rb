@@ -5,7 +5,7 @@ module GameTables
     def create
       @player_initiative = TurnByTurns::PlayerInitiative.new(@participation, typed_die:)
       @player_initiative.call
-      TurnByTurns::GameMasterStripSender.new(@participation.game_table).call(rolled: "players")
+      TurnByTurns::StripSender.new(@participation.game_table).to_game_master(rolled: "players")
       show_prompt(awaited: false)
     rescue TurnByTurns::PlayerInitiative::NotAwaited
       head :not_found

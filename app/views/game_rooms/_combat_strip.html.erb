@@ -37,6 +37,7 @@
        data-combat-strip-reorderable-value="<%= @game_room.game_master? %>"
        data-combat-strip-order-url-value="<%= game_table_turn_order_path(@game_room.game_table) %>"
        data-combat-strip-state-value="<%= @game_room.game_table.turn_by_turn&.status %>"
+       data-combat-strip-round-value="<%= @game_room.game_table.turn_by_turn&.round || 1 %>"
        data-combat-strip-with-rolls-value="<%= @game_room.game_table.turn_by_turn&.with_initiative == true %>"
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
@@ -51,9 +52,10 @@
         <% combat_shown_groups(@game_room).each do |group| %>
           <li class="data-dragged:relative data-dragged:z-10" data-initiative-rank="<%= initiative_ranks.fetch(group.key)[:rank] %>"
               <%= tag.attributes(data: { token_id: (group.fighters.first.token.id if combat_turn_position(group)) }) %>
-              data-side="<%= group.side %>" <%= "hidden" unless group.side == :player || @game_room.game_master? %>
+              data-side="<%= group.side %>" <%= "hidden" unless group.side == :player || @game_room.game_master? || combat_running?(@game_room) %>
               <%= "data-awaited" if combat_awaited?(@game_room, group) %>>
-            <%= render "game_rooms/combat_portrait", game_room: @game_room, group: group, current: false %>
+            <%= render "game_rooms/combat_portrait", game_room: @game_room, group: group,
+                                                     current: combat_current?(@game_room, group) %>
           </li>
         <% end %>
       </ol>
@@ -71,11 +73,11 @@
                           class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap shadow-lg",
                           title: t(".roll_for_players_hint"), aria: { label: t(".roll_for_players_hint") } %>
           <% end %>
-          <button type="button" class="<%= button_classes(:attention, size: :compact) %> gap-1.5 whitespace-nowrap"
-                  data-action="combat-strip#ready">
+          <%= button_to game_table_turn_by_turn_path(@game_room.game_table), method: :patch,
+                        class: "#{button_classes(:attention, size: :compact)} gap-1.5 whitespace-nowrap" do %>
             <%= render "shared/icons/check", css_class: "size-4" %>
             <%= t(".ready") %>
-          </button>
+          <% end %>
           <%= button_to t(".cancel_preparation"), game_table_turn_by_turn_path(@game_room.game_table), method: :delete,
                         class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap" %>
         </span>

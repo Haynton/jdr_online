@@ -27,13 +27,14 @@ export default class extends Controller {
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
     preparing: String, reorderable: Boolean, portraitLabel: String,
-    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String, orderUrl: String
+    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String, orderUrl: String, round: Number
   }
 
   connect() {
-    this.round = 1
+    this.round = this.roundValue
     this.reopenRememberedSheet()
     if (this.stateValue === "preparing") this.showPreparation()
+    if (this.stateValue === "running") this.showTheTurns()
     if (this.freshRollsValue) this.showTheRolls()
     this.slideFromNotedPositions()
   }
@@ -188,23 +189,16 @@ export default class extends Controller {
     this.roundTarget.hidden = false
   }
 
-  // « Prêt »: the creatures show to the players and the turns begin; a player who has not rolled yet is rolled for
-  ready() {
-    this.beginFight()
-  }
-
-  // The turns begin: the order of initiative (or the one of the strip, without a roll), round 1, the first in it
-  // ringed in gold; the game master may now change the order
-  beginFight() {
-    this.element.removeAttribute("data-preparing")
-    this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
+  // The turns saved by the server (after « Prêt »): the round, the one whose turn it is ringed in gold (data-current,
+  // from the server) and brought into view; the game master may change the order
+  showTheTurns() {
     this.setReorderable(true)
-    this.round = 1
     this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
-    this.portraitTargets.forEach((portrait, index) => portrait.toggleAttribute("data-current", index === 0))
-    this.showCurrent(this.portraitTargets[0])
-    this.preparationButtonsTarget.hidden = true
-    this.fightButtonsTarget.hidden = false
+    this.roundTarget.hidden = false
+    if (this.hasStartButtonTarget) this.startButtonTarget.hidden = true
+    if (this.hasFightButtonsTarget) this.fightButtonsTarget.hidden = false
+    const current = this.portraitTargets.find((portrait) => portrait.hasAttribute("data-current"))
+    if (current) this.showCurrent(current)
   }
 
   // Out of a fight, a player sees the players alone; the NPCs and the enemies join at the preparation

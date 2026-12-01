@@ -1,0 +1,18 @@
+module TurnByTurns
+  class Ready
+    class NotPreparing < StandardError; end
+
+    def initialize(game_table, random: Random.new)
+      @game_table = game_table
+      @random = random
+    end
+
+    def call
+      turn_by_turn = @game_table.turn_by_turn
+      raise NotPreparing unless turn_by_turn&.preparing?
+
+      PlayersInitiatives.new(@game_table, random: @random).call if turn_by_turn.with_initiative
+      turn_by_turn.update!(status: :running, round: 1, current_board_token: Order.new(@game_table).fighters.first)
+    end
+  end
+end
