@@ -180,6 +180,18 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_not_includes hidden.first.to_html, "Gobelin"
   end
 
+  test "an empty or unknown value of hidden is refused: the token stays hidden" do
+    token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: true)
+    sign_in @game_master
+
+    ["", "peut-être"].each do |value|
+      patch game_table_board_token_path(@game_table, token), params: { hidden: value }
+
+      assert_response :unprocessable_content
+      assert_predicate token.reload, :hidden?
+    end
+  end
+
   test "the game master renames a token, live for the players when it is shown; a player may not" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
     sign_in @game_master

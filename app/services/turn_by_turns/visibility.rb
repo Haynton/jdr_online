@@ -4,6 +4,8 @@ module TurnByTurns
   # players see it only at « Prêt » (Ready); hidden or taken away, it leaves the order, the turn passing on if it was
   # its turn
   class Visibility
+    HIDDEN_VALUES = { true => true, "true" => true, false => false, "false" => false }.freeze
+
     def initialize(token, random: Random.new)
       @token = token
       @game_table = token.game_map.game_table
@@ -20,8 +22,11 @@ module TurnByTurns
       @awaited == true
     end
 
+    # Only a clear answer: an empty or unknown value is refused (false), never taken for « shown »
     def change(hidden:)
-      ActiveModel::Type::Boolean.new.cast(hidden) ? hide : show
+      return false unless HIDDEN_VALUES.key?(hidden)
+
+      HIDDEN_VALUES[hidden] ? hide : show
     end
 
     def show
