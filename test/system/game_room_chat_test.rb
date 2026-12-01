@@ -31,6 +31,60 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     end
   end
 
+  test "Enter pressed twice quickly sends the message once" do
+    open_room_as("maitre")
+
+    find("#game-room-chat-form textarea[name='chat_message[body]']").send_keys("Une seule fois.", :enter, :enter)
+
+    assert_selector "#game-room-chat-feed li[data-own]", text: "Une seule fois."
+    assert_equal "", find("#game-room-chat-form textarea[name='chat_message[body]']").value
+    assert_selector "#game-room-chat-feed li", text: "Une seule fois.", count: 1
+    assert_equal 1, @game_table.chat_messages.where(body: "Une seule fois.").count
+  end
+
+  test "an event sent live reads in the language of each reader" do
+    @player.update!(locale: "en")
+    using_session(:player) { open_room_as("joueur") }
+    open_room_as("maitre")
+
+    ChatMessage.record_event(@game_table, :item_given, item: "Dague", character: "Aria", count: 3)
+
+    assert_selector "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
+    using_session(:player) do
+      assert_selector "#game-room-chat-feed li", text: "The GM gave 3 × “Dague” to Aria."
+      assert_no_selector "#game-room-chat-feed [data-chat-language=fr]", visible: :all
+    end
+  end
+
+  test "« Message privé » on the quick sheet of a player starts the field with « /mp », the message reaches them" do
+    using_session(:player) { open_room_as("joueur") }
+    open_room_as("maitre")
+
+    find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
+    within("#combat-sheet-character-#{@game_table.characters.find_by!(name: 'Aria').id}") { click_on "Message privé" }
+    field = find("#game-room-chat-form textarea[name='chat_message[body]']")
+    assert_equal "/mp Aria ", field.value
+    field.send_keys("Le coffre est piégé.", :enter)
+
+    assert_selector "#game-room-chat-feed li[data-own]", text: "en privé à Aria"
+    assert_equal "", find("#game-room-chat-form textarea[name='chat_message[body]']").value
+    using_session(:player) do
+      assert_selector "#game-room-chat-feed li", text: /MJ\s+en privé à Aria.*Le coffre est piégé\./m
+    end
+  end
+
+  test "someone who comes into the room is written live in the chat of the others, and their dot lights up" do
+    player = @game_table.participations.find_by!(user: @player)
+    open_room_as("maitre")
+    assert_no_selector "#video-presence-#{player.id} + span", visible: true
+
+    using_session(:player) { open_room_as("joueur") }
+
+    assert_selector "#game-room-chat-feed li[data-kind=event]", text: "Aria arrive dans la salle."
+    assert_selector "#video-presence-#{player.id} + span[title='Dans la salle']", visible: true
+    assert_selector "#combat-presence-#{player.id} + span[title='Dans la salle']", visible: true
+  end
+
   test "a message that follows one of the same author shortly after shows without its header again" do
     ChatMessage.post(@game_table, @player, "Bonsoir !")
     ChatMessage.post(@game_table, @player, "Je suis prêt.")
@@ -38,7 +92,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
 
     open_room_as("maitre")
 
-    lines = all("#game-room-chat-feed li")
+    lines = all("#game-room-chat-feed li[data-kind=message]")
     assert_equal [false, true, false], lines.map { |line| line.matches_css?("[data-continued]") }
     assert lines.last.matches_css?("[data-own]")
   end

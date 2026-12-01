@@ -30,6 +30,9 @@
       <span class="group-aria-pressed/aside:hidden"><%= t("game_rooms.board.aside") %></span>
       <span class="hidden group-aria-pressed/aside:inline"><%= t("game_rooms.board.end_aside") %></span>
     </button>
+    <%# A player's token: write to them alone in the chat (« /mp » and the name of their character) %>
+    <button type="button" role="menuitem" hidden class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-ink"
+            data-room-board-target="tokenPrivateMessageButton" data-action="room-board#writePrivately"><%= t("game_rooms.chat.private_message") %></button>
     <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-error-ink"
             data-action="room-board#removeToken"><%= t("game_rooms.board.remove_token") %></button>
     <form hidden class="flex flex-col gap-2 px-2.5 pt-1 pb-1.5" data-room-board-target="tokenRenameForm"

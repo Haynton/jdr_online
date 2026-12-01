@@ -38,6 +38,12 @@
     <span class="group-aria-pressed/item:hidden"><%= t(".aside") %></span>
     <span class="hidden group-aria-pressed/item:inline"><%= t(".end_aside") %></span>
   </button>
+  <%# Write to them alone in the chat (« /mp » and their name), in the call or not %>
+  <button type="button" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_ITEM_CLASSES %>"
+          data-action="video-call#writePrivately">
+    <%= render "shared/icons/lock", css_class: "size-4 shrink-0 text-muted" %>
+    <%= t("game_rooms.chat.private_message") %>
+  </button>
   <% if game_room.game_master? %>
     <button type="button" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_ITEM_CLASSES %>"
             data-video-call-target="muteItem" data-action="video-call#muteForAll">

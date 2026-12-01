@@ -3,6 +3,11 @@
 # left, the party at the bottom left, the chat at the bottom right. Each tool opens its panel beside the bar
 # (game_room_panels_controller.js), the sheet of a character opens in a window
 module GameRoomHelper
+  # The name of someone at the table in the game room: « MJ » for the game master, else the name of their character
+  def room_name(participation)
+    participation.game_master? ? t("game_tables.roles.game_master") : participation.played_name
+  end
+
   PANEL_ICONS = {
     "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/skull", "maps" => "shared/icons/map",
     "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/dices",

@@ -89,6 +89,20 @@ class GameTableChannelTest < ActionCable::Channel::TestCase
     assert subscription.rejected?
   end
 
+  test "the stream of the table heard from the game room says who comes in; the other streams and pages do not" do
+    stub_connection current_user: @player
+    subscribe signed_stream_name: GameTableChannel.signed_stream_name_for(@game_table), room_presence: "true"
+
+    assert_equal "entered_room", @game_table.chat_messages.last.event_key
+    assert @game_table.participations.find_by!(user: @player).in_room?
+
+    assert_no_difference("ChatMessage.count") do
+      listen_as(@game_master, GameTableChannel.signed_stream_name_for(@game_table))
+      subscribe signed_stream_name: GameTableChannel.signed_stream_name_for(@game_table, game_master_only: true),
+                room_presence: "true"
+    end
+  end
+
   private
 
   def create_user(username)

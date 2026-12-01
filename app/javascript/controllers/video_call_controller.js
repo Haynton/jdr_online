@@ -116,6 +116,13 @@ export default class extends Controller {
     placeMenu(this.personMenuTarget, box)
   }
 
+  // « Message privé »: the chat opens on « /mp » and their name
+  writePrivately() {
+    const name = this.personMenuNameTarget.textContent
+    this.personMenuTarget.hidePopover()
+    window.dispatchEvent(new CustomEvent("chat:whisper", { detail: { name } }))
+  }
+
   toggleSilence() {
     if (!this.call) return
 

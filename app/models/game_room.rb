@@ -39,7 +39,7 @@ class GameRoom
 
   # The last lines of the feed of the table, the oldest first (the chat); the hidden rolls for the game master only
   def chat_feed
-    ChatMessage.feed_of(game_table, game_master: game_master?)
+    ChatMessage.feed_of(game_table, game_master: game_master?, reader: participation.user)
   end
 
   # A tool with nothing in it is left out: « Sorts » for a character without spells, « Compétences » for a template
@@ -101,10 +101,11 @@ class GameRoom
     VideoCalls::AccessToken.identity_of(participation)
   end
 
-  # The people of the table in the video call: the game master, then the players who have accepted, by username
+  # The people of the table in the video call: the game master, then the players who have accepted, by the name the
+  # table knows them by (Participation#played_name)
   def video_participations
-    game_table.participations.accepted.includes(user: { avatar_attachment: :blob })
-              .sort_by { |participation| [participation.game_master? ? 0 : 1, participation.user.username.downcase] }
+    game_table.participations.accepted.includes(:character, user: { avatar_attachment: :blob })
+              .sort_by { |participation| [participation.game_master? ? 0 : 1, participation.played_name.downcase] }
   end
 
   # The budget of an encounter, the rule sheets and the prices only when the template declares them

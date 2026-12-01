@@ -172,6 +172,12 @@ fr:
           one: "trop de compétences cochées : %{count} au plus parmi celles proposées"
           other: "trop de compétences cochées : %{count} au plus parmi celles proposées"
       models:
+        chat_message:
+          attributes:
+            body:
+              no_recipient: "Écrivez à qui après « /mp » : /mp Nom message"
+              shared_recipient: "Deux personnes de cette table s'appellent « %{name} » : le message n'est pas parti"
+              unknown_recipient: "Personne à cette table ne s'appelle « %{name} »"
         board_token:
           attributes:
             base:
@@ -278,6 +284,9 @@ fr:
               too_many_points:
                 one: "Retirez 1 point pour continuer."
                 other: "Retirez %{count} points pour continuer."
+            name:
+              reserved: "est réservé au MJ de la table"
+              taken_at_table: "est déjà celui d'un autre personnage de cette table"
             owner_character:
               not_a_player_of_the_table: "doit être un personnage d'un joueur de cette table"
               only_for_companion: "ne se choisit que pour un compagnon"
@@ -1480,8 +1489,12 @@ fr:
       whole_map: "Afficher toute la carte"
       zoom_in: "Zoomer"
       zoom_out: "Dézoomer"
+    presence:
+      in_room: "Dans la salle"
     chat:
       events:
+        entered_room: "%{person} arrive dans la salle."
+        game_master_entered_room: "Le MJ arrive dans la salle."
         level_granted: "Le MJ donne le niveau %{level} à %{character}."
         map_event_triggered: "%{character} marche sur « %{event} ». %{rule}"
         experience_given:
@@ -1508,15 +1521,18 @@ fr:
         money_given: "Le MJ a donné %{count} %{coin} à %{character}."
         spell_copied: "%{character} copie « %{spell} » dans son grimoire (%{count} %{coin})."
         spells_changed: "%{character} change ses sorts : %{changes}."
-        dice_rolled: "%{roller} lance %{notation} : %{dice} → %{total}"
-        dice_rolled_by_game_master: "Le MJ lance %{notation} : %{dice} → %{total}"
-        initiative_rolled: "%{character} · %{label} : %{notation} : %{dice} → %{total}"
+        dice_rolled_html: "%{roller} lance %{notation} : <strong>%{total}</strong>"
+        dice_rolled_by_game_master_html: "Le MJ lance %{notation} : <strong>%{total}</strong>"
+        initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
       empty: "Aucun message pour l'instant. Écrivez à la table : chacun le voit en direct."
       field: "Message à la table"
       fold: "Replier le chat"
       former_player: "Ancien joueur"
+      private_command: "/mp"
+      private_message: "Message privé"
+      private_to: "en privé à %{name}"
       game_master_only: "Vu par vous seul"
-      hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne"
+      hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"
       resize: "Changer la hauteur du chat"

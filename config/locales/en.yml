@@ -201,6 +201,12 @@ en:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
       models:
+        chat_message:
+          attributes:
+            body:
+              no_recipient: "Write who it is for after “/w”: /w Name message"
+              shared_recipient: "Two people at this table are called “%{name}”: the message was not sent"
+              unknown_recipient: "Nobody at this table is called “%{name}”"
         board_token:
           attributes:
             base:
@@ -307,6 +313,9 @@ en:
               too_many_points:
                 one: "Take off 1 point to continue."
                 other: "Take off %{count} points to continue."
+            name:
+              reserved: "is kept for the GM of the table"
+              taken_at_table: "is already the name of another character at this table"
             owner_character:
               not_a_player_of_the_table: "must be the character of a player of this table"
               only_for_companion: "can only be chosen for a companion"
@@ -1509,8 +1518,12 @@ en:
       whole_map: "Show the whole map"
       zoom_in: "Zoom in"
       zoom_out: "Zoom out"
+    presence:
+      in_room: "In the room"
     chat:
       events:
+        entered_room: "%{person} comes into the room."
+        game_master_entered_room: "The GM comes into the room."
         level_granted: "The GM gives level %{level} to %{character}."
         map_event_triggered: "%{character} walks onto “%{event}”. %{rule}"
         experience_given:
@@ -1537,15 +1550,18 @@ en:
         money_given: "The GM gave %{count} %{coin} to %{character}."
         spell_copied: "%{character} copies “%{spell}” into their spellbook (%{count} %{coin})."
         spells_changed: "%{character} changes their spells: %{changes}."
-        dice_rolled: "%{roller} rolls %{notation}: %{dice} → %{total}"
-        dice_rolled_by_game_master: "The GM rolls %{notation}: %{dice} → %{total}"
-        initiative_rolled: "%{character} · %{label}: %{notation}: %{dice} → %{total}"
+        dice_rolled_html: "%{roller} rolls %{notation}: <strong>%{total}</strong>"
+        dice_rolled_by_game_master_html: "The GM rolls %{notation}: <strong>%{total}</strong>"
+        initiative_rolled_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
       empty: "No messages yet. Write to the table: everyone sees it live."
       field: "Message to the table"
       fold: "Fold the chat"
       former_player: "Former player"
+      private_command: "/w"
+      private_message: "Private message"
+      private_to: "privately to %{name}"
       game_master_only: "Seen by you only"
-      hint: "Enter to send, Shift + Enter for a new line"
+      hint: "Enter to send, Shift + Enter for a new line. Private message: /w followed by the name"
       new_messages: "New messages"
       placeholder: "Write to the table…"
       resize: "Change the height of the chat"

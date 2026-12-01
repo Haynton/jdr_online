@@ -16,7 +16,7 @@ const menuGap = 8
 
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
-                    "tokenVisibilityButton", "tokenRenameButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
+                    "tokenVisibilityButton", "tokenRenameButton", "tokenPrivateMessageButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
                     "handToken"]
   static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object }
@@ -218,6 +218,13 @@ export default class extends Controller {
     return identity && call?.room.remoteParticipants.has(identity) ? identity : null
   }
 
+  // « Message privé » on a player's token: the chat opens on « /mp » and the name of their character
+  writePrivately() {
+    const name = this.menuToken?.characterName
+    this.closeTokenMenu()
+    if (name) window.dispatchEvent(new CustomEvent("chat:whisper", { detail: { name } }))
+  }
+
   toggleTokenAside() {
     const identity = this.menuToken?.videoIdentity
     this.closeTokenMenu()
@@ -405,6 +412,7 @@ export default class extends Controller {
   openTokenMenu(token) {
     this.menuToken = { id: token.dataset.boardTokenId, hidden: token.dataset.hidden === "true",
                        customName: token.dataset.customName, characterName: token.dataset.characterName,
+                       player: token.dataset.kind === "pc",
                        videoIdentity: this.otherPersonInCall(token) }
     this.tokenAsideButtonTarget.hidden = !this.menuToken.videoIdentity
     this.tokenAsideButtonTarget.setAttribute("aria-pressed", String(Boolean(this.menuToken.videoIdentity) &&
@@ -412,6 +420,7 @@ export default class extends Controller {
     this.tokenMenuTitleTarget.textContent = token.dataset.name
     this.tokenRenameFormTarget.hidden = true
     this.tokenRenameButtonTarget.hidden = token.dataset.kind === "pc"
+    this.tokenPrivateMessageButtonTarget.hidden = !this.menuToken.player
     this.tokenVisibilityButtonTarget.textContent = this.menuToken.hidden ? this.showLabelValue : this.hideLabelValue
     this.placeTokenMenuBeside(token)
     this.tokenMenuTarget.hidden = false

@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The chat of the game room: its feed (the last lines of the table), the field to write, the messages sent by someone
 # accepted at the table only, and the events the server writes in it (an item given)
 class GameRoomChatTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
@@ -36,7 +39,7 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_select "turbo-stream[action=append][target=game-room-chat-feed]", text: /J'ouvre la porte\./
     assert_select "turbo-stream[action=replace][target=game-room-chat-form] textarea[name='chat_message[body]']", text: ""
-    assert_equal "joueur", @game_table.chat_messages.last.author_name
+    assert_equal "Aria", @game_table.chat_messages.last.author_name
   end
 
   test "an empty message is refused, with its error under the field" do
@@ -72,6 +75,78 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
     assert_select "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
+  end
+
+  test "an event sent live carries its text in every language, the reader's page keeps theirs" do
+    sign_in @game_master
+
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: @character.id, quantity: 3 }
+    end
+
+    line = broadcasts.sole
+    assert_equal "Le MJ a donné 3 × « Dague » à Aria.", line.at_css("[data-chat-language=fr]").text
+    assert_equal "The GM gave 3 × “Dague” to Aria.", line.at_css("[data-chat-language=en]").text
+  end
+
+  test "the game master writes as « MJ », in the language of each reader when the line comes live" do
+    sign_in @game_master
+
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "Commençons." } },
+                                                       as: :turbo_stream
+    end
+
+    line = broadcasts.sole
+    names = %w[fr en].map { |language| line.at_css("[data-chat-language=#{language}]").text }
+    assert_equal %w[MJ GM], names
+    get game_table_path(@game_table)
+    assert_select "#game-room-chat-feed li p span", text: "MJ"
+  end
+
+  test "a roll of dice reads as who rolled, the notation and the total in bold" do
+    line = ChatMessage.record_event(@game_table, :dice_rolled, roller: "<b>Aria</b>",
+                                                               notation: "1d20+5 (Avantage)", dice: [7, 15], total: 20)
+    sign_in @player
+    get game_table_path(@game_table)
+
+    assert_select "##{ActionView::RecordIdentifier.dom_id(line)}", text: "<b>Aria</b> lance 1d20+5 (Avantage) : 20"
+    assert_select "##{ActionView::RecordIdentifier.dom_id(line)} strong", text: "20"
+  end
+
+  test "a private message goes to its author and to who it is for only, and stays out of the feed of the others" do
+    other_player = create_user("autre")
+    other = @game_table.participations.create!(user: other_player, role: :player)
+    other.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Bruno")
+    sign_in @player
+
+    table_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE], count: 1) do
+        post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "/mp MJ Je triche." } },
+                                                         as: :turbo_stream
+      end
+    end
+    assert_empty table_broadcasts
+
+    line = @game_table.chat_messages.last
+    assert_equal ["Je triche.", @game_master, "maitre", true],
+                 [line.body, line.recipient, line.recipient_name, line.recipient_game_master]
+    assert_select "turbo-stream[target=game-room-chat-feed] li", text: /en privé à MJ/
+    assert_select "#game-room-chat-form textarea", text: ""
+    assert_includes ChatMessage.feed_of(@game_table, game_master: true, reader: @game_master), line
+    assert_not_includes ChatMessage.feed_of(@game_table, reader: other_player), line
+  end
+
+  test "a private message to someone nobody at the table is comes back with its error and the text typed" do
+    sign_in @player
+
+    post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "/mp Gandalf Bonjour" } },
+                                                     as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_select "#game-room-chat-error", text: "Personne à cette table ne s'appelle « Gandalf »"
+    assert_select "#game-room-chat-form textarea", text: "/mp Gandalf Bonjour"
+    assert_equal 0, @game_table.chat_messages.count
   end
 
   private

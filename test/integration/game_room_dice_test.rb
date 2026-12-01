@@ -35,7 +35,7 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_equal "Aria", line.event_params["roller"]
     assert_equal "3d6+2", line.event_params["notation"]
     assert_equal line.event_params["dice"].sum + 2, line.event_params["total"]
-    assert_select "turbo-stream[action=append][target=game-room-chat-feed]", text: /Aria lance 3d6\+2 :/
+    assert_select "turbo-stream[action=append][target=game-room-chat-feed]", text: /Aria lance 3d6\+2 : \d+/
   end
 
   test "advantage is a mode of the template, on any single die" do
@@ -117,7 +117,7 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     line = @game_table.chat_messages.last
     assert line.game_master_only?
     assert_equal "dice_rolled_by_game_master", line.event_key
-    assert_select "turbo-stream li", text: /Vu par vous seul · Le MJ lance 1d20 :/
+    assert_select "turbo-stream li", text: /Vu par vous seul · Le MJ lance 1d20 : \d+/
     assert_equal [line], ChatMessage.feed_of(@game_table, game_master: true)
     assert_empty ChatMessage.feed_of(@game_table)
   end
@@ -195,7 +195,7 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_equal "Aria", params["character"]
     assert_equal "1d20+2 (Avantage)", params["notation"]
     assert_equal params["dice"].max + 2, params["total"]
-    assert_select "turbo-stream[target=game-room-chat-feed]", text: /Aria · Initiative : 1d20\+2 \(Avantage\)/
+    assert_select "turbo-stream[target=game-room-chat-feed]", text: /Aria · Initiative 1d20\+2 \(Avantage\) : \d+/
   end
 
   test "the game master rolls the initiative of an NPC, hidden if they wish" do

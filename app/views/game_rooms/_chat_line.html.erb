@@ -4,25 +4,29 @@
     minutes (data-continued: no header again), and writes the time in the time zone of the reader (the server one
     stays without JavaScript). The text keeps its line breaks (whitespace-pre-wrap). An event: a framed line on the
     whole width, to stand out from the messages; a line for the game master only (game_master_only, only ever sent
-    to them: a hidden roll, a spell slot spent) says so with an eye crossed out %>
+    to them: a hidden roll, a spell slot spent) says so with an eye crossed out. A private message (sent only to its
+    author and the one it is for) says who it is for, with a padlock, and keeps its header after one to someone else
+    (data-private-to). Sent live (every_language), an event
+    carries its text in every language, and each reader keeps theirs (chat_translations) %>
 <% if line.event? %>
   <li id="<%= dom_id(line) %>" class="<%= GameRoomChatHelper::EVENT_CLASSES %>" data-chat-feed-target="line"
       data-kind="event" data-line-id="<%= line.id %>">
-    <% if line.game_master_only? %>
-      <%= render "shared/icons/eye_off", css_class: "mt-0.5 size-4 shrink-0 text-brass" %>
-      <span><span class="font-semibold"><%= t("game_rooms.chat.game_master_only") %></span> · <%= chat_event_text(line) %></span>
-    <% else %>
-      <%= render "shared/icons/scroll_text", css_class: "mt-0.5 size-4 shrink-0 text-brass" %>
-      <span><%= chat_event_text(line) %></span>
-    <% end %>
+    <%= render chat_event_icon(line), css_class: "mt-0.5 size-4 shrink-0 text-brass" %>
+    <%= chat_translations(local_assigns[:every_language]) { chat_event_sentence(line) } %>
   </li>
 <% else %>
   <li id="<%= dom_id(line) %>" class="group flex flex-col items-start data-continued:-mt-2 data-own:items-end"
       data-chat-feed-target="line" data-kind="message" data-line-id="<%= line.id %>"
-      data-author-id="<%= line.user_id %>"
+      data-author-id="<%= line.user_id %>" data-private-to="<%= line.recipient_name %>"
       data-created-at="<%= line.created_at.iso8601 %>">
     <p class="mb-1 flex items-baseline gap-2 px-1 text-xs group-data-continued:sr-only">
-      <span class="truncate font-semibold text-ink group-data-own:sr-only"><%= chat_author_name(line) %></span>
+      <span class="truncate font-semibold text-ink group-data-own:sr-only"><%= chat_author_name(line, every_language: local_assigns[:every_language]) %></span>
+      <% if line.private? %>
+        <span class="flex min-w-0 items-center gap-1 font-medium text-brass">
+          <%= render "shared/icons/lock", css_class: "size-3 shrink-0" %>
+          <span class="truncate"><%= chat_translations(local_assigns[:every_language]) { t("game_rooms.chat.private_to", name: chat_recipient_name(line)) } %></span>
+        </span>
+      <% end %>
       <time datetime="<%= line.created_at.iso8601 %>" class="shrink-0 text-muted tabular-nums"
             data-chat-feed-target="time"><%= l(line.created_at, format: :chat_time) %></time>
     </p>
