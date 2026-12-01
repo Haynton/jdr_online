@@ -108,6 +108,19 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_equal ["", "A"], [aria_token["letter"], goblin_token["letter"]]
   end
 
+  test "the token of a player names its player in the video call, a creature names nobody, and the menu can aside" do
+    @tavern.board_tokens.create!(character: @aria, column: 2, row: 2, hidden: false)
+    @tavern.board_tokens.create!(character: @goblin, column: 3, row: 2)
+    sign_in @game_master
+
+    get game_table_path(@game_table)
+
+    aria_token, goblin_token = JSON.parse(css_select("#game-room-board-tokens-game-master").first["data-tokens"])
+    assert_equal "participation-#{@aria.participation_id}", aria_token["video_identity"]
+    assert_nil goblin_token["video_identity"]
+    assert_select "[data-room-board-target=tokenAsideButton][hidden]", text: /Parler en aparté/
+  end
+
   test "a player changes or removes the picture of their character: its token changes at once for the whole table" do
     @tavern.board_tokens.create!(character: @aria, column: 2, row: 2, hidden: false)
     sign_in @player

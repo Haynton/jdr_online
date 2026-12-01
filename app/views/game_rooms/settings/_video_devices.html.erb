@@ -1,0 +1,26 @@
+<%# The camera and the microphone of the video call (decision of 1 December), each chosen among those of this device,
+    « Par défaut » first (the one of the system). Kept in this browser (a device belongs to one computer), used when
+    joining the call and changed at once while in it (video_devices_controller.js, writeVideoDevice of
+    video_call_room.js). The browser only names its devices once the camera and the microphone
+    are allowed: before, the lists say « Caméra 1 », and a line says why. The lines are rendered hidden and shown by
+    the controller: without JavaScript, there is no call to set %>
+<div class="contents" data-controller="video-devices" data-action="game-room-video:joined@window->video-devices#showDevices">
+  <% { camera: "videoinput", microphone: "audioinput" }.each do |device, kind| %>
+    <div hidden class="<%= wide_setting_line_classes %>" data-video-devices-target="line">
+      <div class="min-w-0">
+        <label for="game-room-video-<%= device %>" class="text-sm font-semibold text-ink"><%= t(".#{device}") %></label>
+        <p class="mt-1 text-sm text-muted"><%= t(".#{device}_hint") %></p>
+      </div>
+      <div class="<%= VideoCallHelper::DEVICE_LIST_CLASSES %>">
+        <select id="game-room-video-<%= device %>" class="<%= GameRoomDiceHelper::SELECT_CLASSES %>"
+                data-video-devices-target="list" data-kind="<%= kind %>"
+                data-default-label="<%= t(".default") %>" data-unnamed-label="<%= t(".unnamed_#{device}") %>"
+                data-action="video-devices#choose">
+          <option value=""><%= t(".default") %></option>
+        </select>
+        <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
+      </div>
+    </div>
+  <% end %>
+  <p hidden class="py-4 text-sm text-muted" data-video-devices-target="unnamedHint"><%= t(".unnamed_hint") %></p>
+</div>

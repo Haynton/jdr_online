@@ -8,7 +8,7 @@
     same action as the settings of the account, which brings back to the room with the window open on this section
     (game_table_id) %>
 <div class="<%= settings_group_lines_classes %>">
-  <div class="<%= setting_line_classes %>">
+  <div class="<%= wide_setting_line_classes %>">
     <div class="min-w-0">
       <p id="game-room-theme-label" class="text-sm font-semibold text-ink"><%= t("settings.displays.show.theme") %></p>
       <p class="mt-1 text-sm text-muted"><%= t("settings.displays.show.theme_description") %></p>
@@ -56,12 +56,12 @@
     <%= render "shared/switch", labelled_by: "game-room-dice-sound-label", checked: true %>
   </div>
 
-  <div class="<%= setting_line_classes %>">
+  <div class="<%= wide_setting_line_classes %>">
     <div class="min-w-0">
       <p id="game-room-language-label" class="text-sm font-semibold text-ink"><%= t("settings.displays.show.language") %></p>
       <p class="mt-1 text-sm text-muted"><%= t("settings.displays.show.language_description") %></p>
     </div>
-    <%= simple_form_for current_user, url: settings_locale_path, method: :patch, html: { class: "w-full shrink-0 @md:w-64" },
+    <%= simple_form_for current_user, url: settings_locale_path, method: :patch, html: { class: GameTableCreationHelper::WIDE_SETTING_CONTROL_CLASSES },
                                       data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
       <%= hidden_field_tag :game_table_id, game_room.game_table.id %>
       <%= form.input :locale, wrapper: :setting, collection: locale_options,

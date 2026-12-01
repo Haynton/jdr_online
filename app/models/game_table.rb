@@ -41,6 +41,7 @@ class GameTable < ApplicationRecord
 
   # The secret part of the invitation link, given to each new table. Regenerating it disables the old link
   has_secure_token :invite_token
+  include VideoCallOfTable
 
   # The template the table was made from, for information only: the table plays with template_snapshot
   belongs_to :sheet_template, optional: true

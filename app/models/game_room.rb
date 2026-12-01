@@ -94,8 +94,18 @@ class GameRoom
     game_master? ? party.reject(&:draft?) : []
   end
 
-  # The people of the table in the video call (its places for now, the call comes with Jitsi): the game master, then
-  # the players who have accepted, by username
+  # The video call needs a LiveKit server (VideoCalls::Server); without one, the places show the people of the table
+  # without their cameras
+  def video_call_available?
+    VideoCalls::Server.configured?
+  end
+
+  # The name of a person in the call, the same for their place on the page and in the room of LiveKit
+  def video_identity(participation)
+    VideoCalls::AccessToken.identity_of(participation)
+  end
+
+  # The people of the table in the video call: the game master, then the players who have accepted, by username
   def video_participations
     game_table.participations.accepted.includes(user: { avatar_attachment: :blob })
               .sort_by { |participation| [participation.game_master? ? 0 : 1, participation.user.username.downcase] }
