@@ -12,6 +12,7 @@ import { confirmWithDialog } from "confirm_dialog"
 // « Prêt » sorts by; an order already begun is never shuffled. The rest is not saved, nothing reaches the others: it
 // all stays in this page
 const SLIDE_DURATION = 450
+const DRAG_SLIDE_DURATION = 200
 const SHUFFLE_DURATION = 900
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
@@ -54,12 +55,18 @@ export default class extends Controller {
 
     this.portraitTargets.forEach((portrait) => {
       const before = positions.get(portrait.dataset.groupKey)
-      const shift = before === undefined ? 0 : before - portrait.getBoundingClientRect().left
-      if (shift === 0) return
+      if (before === undefined) return
 
-      portrait.closest("li").animate([{ transform: `translateX(${shift}px)` }, { transform: "none" }],
-        { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
+      this.slidePlace(portrait.closest("li"), before - portrait.getBoundingClientRect().left, SLIDE_DURATION)
     })
+  }
+
+  // A place set back by its shift, then slid to where it stands
+  slidePlace(place, shift, duration) {
+    if (shift === 0) return
+
+    place.animate([{ transform: `translateX(${shift}px)` }, { transform: "none" }],
+      { duration, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
   }
 
   disconnect() {
@@ -227,7 +234,8 @@ export default class extends Controller {
     window.addEventListener("pointerup", this.releasePointer, { once: true })
   }
 
-  // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle
+  // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle. The middles
+  // are read in the layout (offsetLeft), never where a sliding place is drawn: it would flee from under the pointer
   pointerMove(event) {
     const { place, startX } = this.pressed
     if (!this.dragged) {
@@ -237,11 +245,22 @@ export default class extends Controller {
       this.orderBefore = [...this.orderTarget.children]
       place.setAttribute("data-dragged", "")
     }
-    const other = document.elementFromPoint(event.clientX, event.clientY)?.closest("li")
-    if (!other || other === place || other.parentNode !== this.orderTarget) return
+    const pointerX = event.clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+    const others = [...this.orderTarget.children].filter((other) => other !== place)
+    const next = others.find((other) => pointerX < other.offsetLeft + other.offsetWidth / 2) ?? null
+    if (place.nextElementSibling === next) return
 
-    const box = other.getBoundingClientRect()
-    this.orderTarget.insertBefore(place, event.clientX < box.left + box.width / 2 ? other : other.nextSibling)
+    this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
+  }
+
+  // A change of the order, each place sliding from where it stood to its new place
+  slideWhile(change, duration) {
+    const places = [...this.orderTarget.children]
+    const before = new Map(places.map((place) => [place, place.getBoundingClientRect().left]))
+    change()
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    places.forEach((place) => this.slidePlace(place, before.get(place) - place.getBoundingClientRect().left, duration))
   }
 
   pointerUp() {
@@ -265,8 +284,10 @@ export default class extends Controller {
     const neighbour = event.key === "ArrowLeft" ? place.previousElementSibling : place.nextElementSibling
     if (!neighbour) return
 
-    if (event.key === "ArrowLeft") neighbour.before(place)
-    else neighbour.after(place)
+    this.slideWhile(() => {
+      if (event.key === "ArrowLeft") neighbour.before(place)
+      else neighbour.after(place)
+    }, DRAG_SLIDE_DURATION)
     event.currentTarget.focus()
     this.confirmNewOrder(event.currentTarget)
   }
@@ -277,7 +298,9 @@ export default class extends Controller {
     if (!changed) return
 
     const confirmed = await confirmWithDialog(this.reorderQuestionValue, { dataset: { confirmButton: this.reorderButtonValue } })
-    if (!confirmed || !(await this.saveOrder())) this.orderTarget.append(...this.orderBefore)
+    if (!confirmed || !(await this.saveOrder())) {
+      this.slideWhile(() => this.orderTarget.append(...this.orderBefore), SLIDE_DURATION)
+    }
     focused?.focus()
   }
 
