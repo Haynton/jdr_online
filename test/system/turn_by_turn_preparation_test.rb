@@ -45,6 +45,8 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     fill_in "user_password", with: TEST_PASSWORD
     find("input[type=submit]").click
     assert_selector "#side-nav"
+    # The browser is the one of the earlier tests: its console is emptied, only the errors of this room count
+    page.driver.browser.logs.get(:browser)
     visit game_table_path(@game_table)
     assert_selector "[data-combat-strip-state-value=preparing]"
   end
