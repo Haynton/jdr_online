@@ -322,8 +322,12 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "section[data-controller=video-island] ul#game-room-video-places[data-turbo-permanent] li", count: 3
     assert_select "#game-room-video-places li", text: /Vous/, count: 1
     assert_select "section[data-controller=video-island] button[data-action='video-island#larger']"
-    assert_select "#game-room-settings [data-controller=video-settings] [data-video-settings-target=size]", count: 3
+    assert_select "#game-room-settings [data-controller=video-settings] [data-video-settings-target=size]", count: 4
+    assert_select "#game-room-settings [data-video-settings-target=ownSwitch]", count: 0
+    assert_select "#game-room-video-places li[data-video-own]", count: 1
     assert_select "[data-action='video-call#join']", count: 0
+    assert_select "#game-room-settings [data-controller=video-devices]", count: 0
+    assert_select "#game-room-settings", text: /Caméra, micro et son/
   end
 
   test "with a LiveKit server, the cameras join the call from one's own place, with its buttons in the pill" do
@@ -343,6 +347,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "button[data-video-call-target=microphoneButton][aria-pressed=false][aria-label='Couper mon micro']"
     assert_select "button[data-video-call-target=cameraButton][aria-label='Couper ma caméra']"
     assert_select "button[data-action='video-call#leave'][aria-label='Quitter la visio']"
+    assert_select "button[data-action='video-island#toggleOwnPlace'][aria-pressed=false][aria-label='Masquer ma vignette']"
+    assert_select "#game-room-settings [data-controller=video-volume] input#game-room-video-volume[type=range][max='100']"
+    other_identity = "participation-#{@game_table.participations.find_by(user: @other_player).id}"
+    assert_select "#game-room-settings [data-controller=video-volume] input[type=range][data-identity=?]", other_identity
+    assert_select "#game-room-settings [data-controller=video-volume] input[type=range][data-identity]", count: 2
+    assert_select "#game-room-video-person-menu input#game-room-video-person-volume[type=range]"
+    assert_select "#game-room-settings [data-video-settings-target=ownSwitch] [role=switch][aria-labelledby=?]",
+                  "game-room-video-own-shown-label"
     assert_not_includes response.body, LivekitEnvironment::TEST_SERVER["LIVEKIT_API_SECRET"]
     assert_select "#game-room-video-places li[data-video-identity] button[data-action='video-call#openPersonMenu']",
                   count: 2
@@ -350,6 +362,11 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-video-person-menu [data-action='video-call#toggleAside']"
     assert_select "#game-room-video-person-menu [data-action='video-call#muteForAll']", count: 0
     assert_select "section[data-video-call-mute-url-value]", count: 0
+    assert_select "#game-room-settings [data-controller=video-devices]" do
+      assert_select "select#game-room-video-camera[data-kind=videoinput] option[value='']", text: "Par défaut"
+      assert_select "select#game-room-video-microphone[data-kind=audioinput]"
+      assert_select "label[for=game-room-video-camera]", text: "Caméra"
+    end
   end
 
   test "with a LiveKit server, the game master may cut the microphone of someone for everyone" do
@@ -361,6 +378,34 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "section[data-video-call-mute-url-value=?]", game_table_video_mute_path(@game_table)
     assert_select "#game-room-video-person-menu button[data-action='video-call#muteForAll']",
                   text: /Couper son micro pour tous/
+  end
+
+  test "the game master removes a player from the settings of the room, asked first, and comes back to them" do
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    participation = @game_table.participations.find_by(user: @player)
+    assert_select "#game-room-settings form[action=?][data-turbo-confirm=?][data-confirm-variant=danger]",
+                  game_table_player_invitation_path(@game_table, participation),
+                  "Retirer joueur de la table ? Son personnage « Aria » est supprimé, et joueur quitte la partie et la visio."
+    assert_select "#game-room-settings button[aria-label=?]", "Retirer joueur de la table"
+    assert_select "#game-room-settings button[aria-label=?]", "Retirer maitre de la table", count: 0
+
+    assert_difference -> { @game_table.participations.count } => -1, -> { Character.count } => -1 do
+      delete game_table_player_invitation_path(@game_table, participation), params: { back_to: "game_room" }
+    end
+    assert_redirected_to game_table_path(@game_table, settings: "participants")
+  end
+
+  test "a player cannot remove anyone from the settings of the room" do
+    sign_in @player
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-settings button[aria-label^=Retirer]", count: 0
+    other = @game_table.participations.find_by(user: @other_player)
+    delete game_table_player_invitation_path(@game_table, other), params: { back_to: "game_room" }
+    assert_response :not_found
+    assert @game_table.participations.exists?(other.id)
   end
 
   test "the display lets each viewer hide the chat altogether" do
