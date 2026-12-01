@@ -2345,6 +2345,7 @@ en:
         change: "Change %{name}"
         create: "Create an NPC or an enemy"
         empty: "No NPC yet. Add creatures from the bestiary, or create your own characters."
+        empty_without_bestiary: "No NPC yet. Create your own characters and creatures."
     catalog_applications:
       create:
         already_applied: "The characters already have the table's version."
@@ -2678,6 +2679,7 @@ en:
           open: "Open the settings"
           sentence: "The rules of the template. Change the settings for more freedom."
         subtitle: "Your table is playable already: the template provides its bestiary, its spells and its items. Customize only what you want, now or later."
+        subtitle_without_catalog: "Your table is playable already. Add your NPCs, your enemies and your maps, now or later."
         tabs:
           catalog:
             name: "Spells and items"
@@ -2703,6 +2705,7 @@ en:
         modified:
           one: "1 changed"
           other: "%{count} changed"
+        no_creature: "None"
         no_map: "None"
         removed:
           one: "1 removed"

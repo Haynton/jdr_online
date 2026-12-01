@@ -3,7 +3,7 @@
     box while there is none. Replaced as a whole when a creature is added from the bestiary (id cast-list) %>
 <div id="cast-list" class="mt-8">
   <% if npcs.empty? %>
-    <p class="max-w-xl rounded-xl border border-dashed border-line px-6 py-8 text-sm text-muted"><%= t("game_tables.casts.edit.empty") %></p>
+    <p class="max-w-xl rounded-xl border border-dashed border-line px-6 py-8 text-sm text-muted"><%= cast_empty_message(table_preparation(@game_table)) %></p>
   <% else %>
     <% npc_groups(npcs).each do |title, group| %>
       <h2 class="mt-8 text-xs font-semibold tracking-wider text-brass uppercase first:mt-0"><%= title %></h2>

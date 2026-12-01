@@ -84,7 +84,7 @@ module TablePreparationHelper
   # template (decision of 29 November: « Tel quel » was not clear enough), « Aucune » for the maps
   def preparation_state(tab, preparation)
     case tab
-    when "npcs" then creature_state(preparation.creature_count)
+    when "npcs" then creature_state(preparation)
     when "catalog" then catalog_state(preparation.catalog_changes)
     else map_state(preparation.map_count)
     end
@@ -113,10 +113,12 @@ module TablePreparationHelper
 
   private
 
-  def creature_state(count)
-    return t("game_tables.preparations.states.template_bestiary") if count.zero?
+  def creature_state(preparation)
+    count = preparation.creature_count
+    return t("game_tables.preparations.states.creatures", count: count) if count.positive?
 
-    t("game_tables.preparations.states.creatures", count: count)
+    state = preparation.offers_bestiary? ? "template_bestiary" : "no_creature"
+    t("game_tables.preparations.states.#{state}")
   end
 
   def catalog_state(changes)

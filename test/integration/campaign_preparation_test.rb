@@ -179,4 +179,34 @@ class CampaignPreparationTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", game_table_preparation_path(@game_table), count: 0
     assert_select "section[aria-labelledby=preparation-summary-title]", count: 0
   end
+
+  test "a table of « Plateau libre » shows neither a bestiary nor spells and items, only its NPCs and its maps" do
+    free_board = SheetTemplates::Loader.new(Rails.root.join("db/seeds/sheet_templates/free_board.fr.json")).call
+    free_table = GameTableCreator.new(user: @game_master, attributes: { name: "Le Plateau" },
+                                      sheet_template: free_board).call
+
+    get game_table_preparation_path(free_table, tab: "catalog")
+
+    assert_select "h1 + p", text: /Ajoutez vos PNJ, vos ennemis et vos cartes/
+    assert_select "nav[aria-label=?]", "Ce que vous préparez" do
+      assert_select "a[aria-current=page][href=?]", game_table_preparation_path(free_table, tab: "npcs"),
+                    text: /PNJ et ennemis.*Aucun/m
+      assert_select "a[href=?]", game_table_preparation_path(free_table, tab: "catalog"), count: 0
+      assert_select "a[href=?]", game_table_preparation_path(free_table, tab: "maps")
+    end
+    assert_select "a[href=?]", game_table_bestiary_path(free_table), count: 0
+    assert_select "a[href=?]", new_game_table_npc_path(free_table), text: /Créer un PNJ/
+    assert_select "#cast-list", text: /Créez vos propres personnages et créatures/
+  end
+
+  test "the summary of « Mes tables » leaves out the spells and items of a table of « Plateau libre »" do
+    free_board = SheetTemplates::Loader.new(Rails.root.join("db/seeds/sheet_templates/free_board.fr.json")).call
+    free_table = GameTableCreator.new(user: @game_master, attributes: { name: "Le Plateau" },
+                                      sheet_template: free_board).call
+
+    get game_table_preparation_summary_path(free_table)
+
+    assert_select "dt", text: "PNJ et ennemis"
+    assert_select "dt", text: "Sorts et objets", count: 0
+  end
 end
