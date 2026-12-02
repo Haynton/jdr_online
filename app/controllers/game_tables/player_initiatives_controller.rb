@@ -31,7 +31,7 @@ module GameTables
     end
 
     def typed_die
-      params[:player_initiative]&.fetch(:typed_die, "")
+      params.permit(player_initiative: [:typed_die]).dig(:player_initiative, :typed_die)
     end
 
     # The initiative of the panel « Dés » goes once rolled, like the window

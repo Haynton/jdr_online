@@ -15,6 +15,11 @@ module CombatTurnsHelper
     [in_fight.sort_by { |group| combat_turn_position(group) }, out_of_fight]
   end
 
+  # With its fighters, or with nobody while a turn by turn goes on: the game master keeps « Fin du tour par tour »
+  def combat_strip_shown?(game_room, groups)
+    groups.any? || game_room.game_table.turn_by_turn.present?
+  end
+
   # The state of the turn by turn the strip starts from (combat_strip_controller.js): none out of a turn by turn
   def combat_turn_data(game_room)
     turn_by_turn = game_room.game_table.turn_by_turn

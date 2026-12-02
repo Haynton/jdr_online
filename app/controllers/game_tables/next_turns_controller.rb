@@ -5,7 +5,7 @@ module GameTables
 
     def create
       TurnByTurns::NextTurn.new(@game_table).call(from: params[:from])
-      TurnByTurns::StripSender.new(@game_table).to_players
+      TurnByTurns::StripSender.new(@game_table).to_everyone
       show_combat_strip
     rescue TurnByTurns::NextTurn::NotRunning, TurnByTurns::NextTurn::WaitingForRolls
       show_combat_strip

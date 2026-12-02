@@ -18,6 +18,11 @@ const SHUFFLE_DELAY_GROWTH = 1.2
 
 // Where each portrait stood before the server sent the strip again: the new strip slides them from there
 let positionsBeforeSwap = null
+// The place that had the keyboard focus before the strip was sent again (Alt and an arrow): it gets it back
+let focusedKeyBeforeSwap = null
+// The fresh rolls last played, and when: the tab of the game master hears its answer and the stream of its other
+// tabs, the same strip twice; the second one does not play them again
+let lastRollsPlayed = null
 
 export default class extends Controller {
   static targets = [
@@ -37,6 +42,7 @@ export default class extends Controller {
     if (this.stateValue === "running") this.showTheTurns()
     if (this.freshRollsValue) this.showTheRolls()
     this.slideFromNotedPositions()
+    this.giveFocusBack()
   }
 
   notePositions(event) {
@@ -45,6 +51,14 @@ export default class extends Controller {
     positionsBeforeSwap = new Map(this.portraitTargets.map((portrait) => {
       return [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]
     }))
+    const focused = this.element.contains(document.activeElement) ? document.activeElement : null
+    focusedKeyBeforeSwap = focused?.closest("[data-group-key]")?.dataset.groupKey ?? null
+  }
+
+  giveFocusBack() {
+    const key = focusedKeyBeforeSwap
+    focusedKeyBeforeSwap = null
+    if (key) this.portraitTargets.find((portrait) => portrait.dataset.groupKey === key)?.focus()
   }
 
   // Each portrait set back where it stood, then slid to its new place (the order of the rolls)
@@ -77,9 +91,15 @@ export default class extends Controller {
   // A drag still held when the strip is sent again (a roll moved the places): it ends here, and the order it started
   // from, now out of date, is never saved; the game master drags again on the new strip
   stopFollowingThePointer() {
+    this.stopListeningToThePointer()
+    this.dragged = null
+  }
+
+  stopListeningToThePointer() {
     window.removeEventListener("pointermove", this.followPointer)
     window.removeEventListener("pointerup", this.releasePointer)
-    this.dragged = null
+    window.removeEventListener("pointercancel", this.releasePointer)
+    this.pressed = null
   }
 
   // Once, right after the rolls (of the creatures, of the players, or of reinforcements, by their keys): the strip is
@@ -89,14 +109,26 @@ export default class extends Controller {
     const sides = { players: ["li[data-side=player]"], creatures: ["li:not([data-side=player])"] }
     const places = sides[this.freshRollsValue] ?? this.freshRollsValue.split(" ").map((key) => `li:has([data-group-key="${key}"])`)
     const marks = [...this.orderTarget.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
-    this.shuffleInitiatives(marks)
-    if (this.stateValue === "running") this.fadeAwayAfterShowing(marks)
+    const alreadyShownFor = this.timeSinceTheSameRollsPlayed()
+    if (alreadyShownFor === null) {
+      this.shuffleInitiatives(marks)
+      lastRollsPlayed = { rolls: this.freshRollsValue, state: this.stateValue, at: performance.now() }
+    }
+    if (this.stateValue === "running") this.fadeAwayAfterShowing(marks, alreadyShownFor ?? 0)
   }
 
-  fadeAwayAfterShowing(marks) {
+  // The same rolls just played by the strip this one replaces: how long ago, or null
+  timeSinceTheSameRollsPlayed() {
+    if (lastRollsPlayed?.rolls !== this.freshRollsValue || lastRollsPlayed.state !== this.stateValue) return null
+
+    const elapsed = performance.now() - lastRollsPlayed.at
+    return elapsed < SHUFFLE_DURATION + SHOWN_BEFORE_FADING ? elapsed : null
+  }
+
+  fadeAwayAfterShowing(marks, alreadyShownFor) {
     this.shuffleTimers ??= []
-    const shownFor = (this.motionReduced() ? 0 : SHUFFLE_DURATION) + SHOWN_BEFORE_FADING
-    this.shuffleTimers.push(setTimeout(() => marks.forEach((mark) => this.fadeAway(mark)), shownFor))
+    const shownFor = (this.motionReduced() ? 0 : SHUFFLE_DURATION) + SHOWN_BEFORE_FADING - alreadyShownFor
+    this.shuffleTimers.push(setTimeout(() => marks.forEach((mark) => this.fadeAway(mark)), Math.max(shownFor, 0)))
   }
 
   // The mark goes, and the portrait says its name alone again
@@ -234,17 +266,21 @@ export default class extends Controller {
     this.element.toggleAttribute("data-reordering", this.reordering)
   }
 
+  // One place dragged at a time: a second finger, or a press during a drag, is left alone
   pointerDown(event) {
-    if (!this.reordering || event.button !== 0) return
+    if (!this.reordering || event.button !== 0 || !event.isPrimary || this.dragged) return
 
     const place = event.target.closest("li[data-token-id]")
     if (!place) return
 
+    this.stopListeningToThePointer()
     this.pressed = { place, startX: event.clientX }
     this.followPointer = (moveEvent) => this.pointerMove(moveEvent)
     this.releasePointer = () => this.pointerUp()
     window.addEventListener("pointermove", this.followPointer)
+    // A touch the browser takes back (to scroll the page) ends the press like a release
     window.addEventListener("pointerup", this.releasePointer, { once: true })
+    window.addEventListener("pointercancel", this.releasePointer, { once: true })
   }
 
   // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle. The middles
@@ -294,7 +330,7 @@ export default class extends Controller {
   }
 
   pointerUp() {
-    window.removeEventListener("pointermove", this.followPointer)
+    this.stopListeningToThePointer()
     if (!this.dragged) return
 
     const place = this.dragged

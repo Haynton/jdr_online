@@ -44,6 +44,20 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert_equal server_order, TurnByTurns::Order.new(@game_table.reload).fighters.to_a
   end
 
+  test "with the keyboard, a place moved twice in a row: the strip sent again between keeps its focus" do
+    fighters = open_the_room
+    last = find("li[data-token-id='#{fighters.last.id}'] [data-combat-strip-target=portrait]")
+
+    last.send_keys(%i[alt left])
+    assert_selector "li[data-token-id]:nth-child(2)[data-token-id='#{fighters.last.id}']"
+    saved_once = [fighters[0], fighters[2], fighters[1]]
+    page.document.synchronize { raise Capybara::ExpectationNotMet unless saved_order == saved_once }
+    page.active_element.send_keys(%i[alt left])
+
+    moved_twice = [fighters[2], *fighters.first(2)]
+    page.document.synchronize { raise Capybara::ExpectationNotMet unless saved_order == moved_twice }
+  end
+
   private
 
   def open_the_room
@@ -54,6 +68,10 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     wait_for_controller("[data-controller~=combat-strip]", "combat-strip")
+    TurnByTurns::Order.new(@game_table.reload).fighters.to_a
+  end
+
+  def saved_order
     TurnByTurns::Order.new(@game_table.reload).fighters.to_a
   end
 

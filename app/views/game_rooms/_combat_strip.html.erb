@@ -18,7 +18,7 @@
     The rolls show to the game master alone, while the order is set; once the turns run, only a reinforcement's, a
     moment. The conditions and the hit points of the creatures are still simulated (GameRoom.preview_features?) %>
 <% groups = room_combat_strip.groups %>
-<% if groups.any? %>
+<% if combat_strip_shown?(@game_room, groups) %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
        data-controller="combat-strip" data-combat-strip-round-text-value="<%= t(".round", count: "__ROUND__") %>"
        data-combat-strip-conditions-title-value="<%= t(".conditions_title", name: "__NAME__") %>"

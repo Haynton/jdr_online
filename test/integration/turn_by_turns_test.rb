@@ -191,6 +191,18 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
   end
 
+  test "ready rolls for the players still awaited: the game master sees their rolls, on every tab" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
+
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+    end
+
+    assert_select "[data-combat-strip-fresh-rolls-value='character-#{@aria.id}'] [data-initiative-mark]"
+    assert(strips.any? { |stream| stream.at_css("[data-combat-strip-state-value=running]") }, "the other tabs follow")
+  end
+
   test "once the turns run, a player sees the creatures shown and whose turn it is, never the rolls" do
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
@@ -212,7 +224,9 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     player = @game_table.participations.find_by(user: @player)
 
     assert_turbo_stream_broadcasts([@game_table, player]) do
-      post game_table_next_turn_path(@game_table), params: { from: first.id }, as: :turbo_stream
+      assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+        post game_table_next_turn_path(@game_table), params: { from: first.id }, as: :turbo_stream
+      end
     end
 
     assert_not_equal first, @game_table.reload.turn_by_turn.current_board_token
@@ -285,14 +299,17 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_nil strip.at_css("[data-combat-strip-target=fightButtons] button[disabled]")
   end
 
-  test "a strip with nobody keeps its place, for the strips sent once a fighter is back" do
+  test "a strip with nobody keeps its place out of the turns, and its buttons while a turn by turn goes on" do
     @aria.participation.destroy!
     @wolf_token.destroy!
     sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "#game-room-combat-strip[hidden]"
 
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
 
-    assert_select "turbo-stream[target=game-room-combat-strip] template #game-room-combat-strip[hidden]"
+    strip = "turbo-stream[target=game-room-combat-strip] template [data-combat-strip-state-value=preparing]"
+    assert_select "#{strip} form[action='#{game_table_turn_by_turn_path(@game_table)}']"
   end
 
   test "a token shown during the preparation is shown to the players when the game master cancels it" do

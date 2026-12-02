@@ -107,6 +107,8 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     sign_in @player
     post game_table_player_initiative_path(@game_table), as: :turbo_stream
     assert_response :ok
+    # A malformed request too: an error would be raised here
+    post game_table_player_initiative_path(@game_table), params: { player_initiative: "20" }, as: :turbo_stream
     assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog", count: 0
 
     start_with_initiative
