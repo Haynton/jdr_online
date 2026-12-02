@@ -52,7 +52,7 @@ export default class extends Controller {
       return [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]
     }))
     const focused = this.element.contains(document.activeElement) ? document.activeElement : null
-    focusedKeyBeforeSwap = focused?.closest("[data-group-key]")?.dataset.groupKey ?? null
+    focusedKeyBeforeSwap = focused?.closest("[data-combat-strip-target=portrait]")?.dataset.groupKey ?? null
   }
 
   giveFocusBack() {

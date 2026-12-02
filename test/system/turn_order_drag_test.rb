@@ -58,6 +58,21 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     page.document.synchronize { raise Capybara::ExpectationNotMet unless saved_order == moved_twice }
   end
 
+  test "a control of an open quick sheet keeps the focus when the strip is sent again" do
+    fighters = open_the_room
+    find("[data-group-key='token-#{fighters.first.id}'][data-combat-strip-target=portrait]").click
+    sheet = find("section#combat-sheet-token-#{fighters.first.id}")
+    sheet.first("button, a, input", minimum: 1).execute_script("this.focus()")
+    assert evaluate_script("document.activeElement?.closest('section[id^=combat-sheet]') !== null"), "in the sheet"
+
+    TurnByTurns::StripSender.new(@game_table.reload).to_game_master
+
+    assert_selector "section#combat-sheet-token-#{fighters.first.id}"
+    sleep 0.5
+    on_a_portrait = "document.activeElement?.closest('[data-combat-strip-target=portrait]') !== null"
+    assert_not evaluate_script(on_a_portrait), "the focus stays out of the portrait"
+  end
+
   private
 
   def open_the_room

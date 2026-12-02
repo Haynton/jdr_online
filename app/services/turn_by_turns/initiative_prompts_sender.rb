@@ -5,7 +5,7 @@ module TurnByTurns
     end
 
     def call
-      @game_table.participations.player.accepted.includes(:user).each { |participation| to(participation) }
+      @game_table.participations.player.accepted.includes(:user, :character).each { |participation| to(participation) }
     end
 
     # One player only: the window of another one, maybe typing a roll, stays as it is. The initiative of their panel
