@@ -34,8 +34,9 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_predicate @game_table.reload.turn_by_turn, :preparing?
     assert @wolf_token.reload.initiative
     assert_select "turbo-stream[action=replace][target=game-room-combat-strip] template" do
-      assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=true]" \
-                    "[data-combat-strip-fresh-rolls-value=creatures][data-combat-strip-initiative-sides-value='20']"
+      assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-fresh-rolls-value=creatures]" \
+                    "[data-combat-strip-initiative-sides-value='20']"
+      assert_select "[data-strip-part=status]", text: "Préparation · 1 joueur en attente"
       assert_select "[data-initiative-mark][data-final='#{@wolf_token.initiative}']"
     end
   end
@@ -106,7 +107,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal first, @game_table.reload.turn_by_turn
-    assert_select "[data-combat-strip-state-value=preparing][data-combat-strip-with-rolls-value=false]"
+    assert_select "[data-combat-strip-state-value=preparing] [data-strip-part=status]", text: "Préparation"
   end
 
   test "the game master ends the turn by turn: the order and the initiatives are cleared" do
@@ -187,8 +188,21 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_predicate @game_table.reload.turn_by_turn, :running?
-    assert_select "[data-combat-strip-state-value=running][data-combat-strip-round-value='1']"
+    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status]", text: "Tour 1"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
+  end
+
+  test "the strip comes drawn for its state: during the turns, neither the start nor the buttons of the preparation" do
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    assert_select "[data-strip-part=preparation] button", text: "Prêt"
+    assert_select "[data-strip-part=fight]", count: 0
+
+    patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
+
+    assert_select "#game-room-combat-strip[data-reordering] [data-strip-part=fight] button", text: "Tour suivant"
+    assert_select "[data-strip-part=preparation]", count: 0
+    assert_select "button", text: "Lancer le tour par tour", count: 0
   end
 
   test "ready rolls for the players still awaited: the game master sees their rolls, on every tab" do
@@ -283,7 +297,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert(own_stream.any? { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID })
 
     get game_table_path(@game_table)
-    assert_select "[data-combat-strip-target=fightButtons] button[disabled]", text: "Tour suivant"
+    assert_select "[data-strip-part=fight] button[disabled]", text: "Tour suivant"
     assert_select "form[action='#{game_table_initiatives_for_players_path(@game_table)}']"
     post game_table_next_turn_path(@game_table), params: { from: @wolf_token.id }, as: :turbo_stream
     assert_equal @wolf_token, @game_table.turn_by_turn.reload.current_board_token
@@ -296,7 +310,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
     assert_equal "character-#{@aria.id}",
                  strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
-    assert_nil strip.at_css("[data-combat-strip-target=fightButtons] button[disabled]")
+    assert_nil strip.at_css("[data-strip-part=fight] button[disabled]")
   end
 
   test "a strip with nobody keeps its place out of the turns, and its buttons while a turn by turn goes on" do

@@ -26,22 +26,21 @@ let lastRollsPlayed = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "ring", "round", "order", "startButton", "startDialog", "preparationButtons", "fightButtons",
-    "conditionChip", "conditionsDialog", "conditionsTitle"
+    "portrait", "sheet", "ring", "order", "startDialog", "conditionChip", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
-    roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
-    preparing: String, reorderable: Boolean, portraitLabel: String,
-    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String, orderUrl: String, round: Number
+    conditionsTitle: String, portraitLabel: String, state: String, initiativeSides: Number, freshRolls: String,
+    orderUrl: String
   }
 
+  // The buttons, the round and the faded players come drawn by the server for the state of the turn by turn: the
+  // strip sent again shows at once as it is (data-reordering: the game master may change the order)
   connect() {
-    this.round = this.roundValue
+    this.reordering = this.element.hasAttribute("data-reordering")
     this.reopenRememberedSheet()
-    if (this.stateValue === "preparing") this.showPreparation()
-    if (this.stateValue === "running") this.showTheTurns()
     if (this.freshRollsValue) this.showTheRolls()
     this.slideFromNotedPositions()
+    this.bringTheCurrentIntoView()
     this.giveFocusBack()
   }
 
@@ -200,73 +199,9 @@ export default class extends Controller {
     if (event.target === this.startDialogTarget) this.closeStartDialog()
   }
 
-  // The preparation saved by the server: with a roll, the players faded until « Prêt »; without, the order is the one
-  // of the strip, which the game master may change
-  showPreparation() {
-    this.withRolls = this.withRollsValue
-    this.showPreparationButtons()
-    this.setReorderable(true)
-    if (this.withRolls) return this.waitForThePlayers()
-
-    this.roundTarget.textContent = this.preparingValue
-    this.roundTarget.hidden = false
-  }
-
-  waitForThePlayers() {
-    this.fadeTheAwaited()
-    this.showWaiting()
-  }
-
-  // The players whose roll is awaited (data-awaited, from the server), during the preparation or the turns
-  fadeTheAwaited() {
-    const players = this.orderTarget.querySelectorAll("li[data-awaited] [data-combat-strip-target=portrait]")
-    players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
-  }
-
-  // The buttons of the game master; a player has none, and the creatures stay hidden from them until « Prêt »
-  showPreparationButtons() {
-    if (!this.hasPreparationButtonsTarget) return
-
-    this.startButtonTarget.hidden = true
-    this.preparationButtonsTarget.hidden = false
-  }
-
-  waitingCount() {
-    return this.orderTarget.querySelectorAll("[data-waiting]").length
-  }
-
-  showWaiting() {
-    const count = this.waitingCount()
-    let text = this.rolledValue
-    if (count === 1) text = this.waitingOneValue
-    if (count > 1) text = this.waitingOtherValue.replace("__COUNT__", count)
-    this.roundTarget.textContent = text
-    this.roundTarget.hidden = false
-  }
-
-  // The turns saved by the server (after « Prêt »): the round, the one whose turn it is ringed in gold (data-current,
-  // from the server) and brought into view, a reinforcement whose roll is awaited faded; the game master may change
-  // the order
-  showTheTurns() {
-    this.setReorderable(true)
-    this.fadeTheAwaited()
-    this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
-    this.roundTarget.hidden = false
-    if (this.hasStartButtonTarget) this.startButtonTarget.hidden = true
-    if (this.hasFightButtonsTarget) this.fightButtonsTarget.hidden = false
-    const current = this.portraitTargets.find((portrait) => portrait.hasAttribute("data-current"))
-    if (current) this.showCurrent(current)
-  }
-
-  // During the turns (and from the preparation without a roll), the game master drags a place of the strip with the
-  // mouse or a finger, or moves it with Alt and an arrow. A drag made by hand rather than the native drag and drop:
-  // a portrait is a button, from which a browser starts no native drag
-  setReorderable(reorderable) {
-    this.reordering = reorderable && this.reorderableValue
-    this.element.toggleAttribute("data-reordering", this.reordering)
-  }
-
-  // One place dragged at a time: a second finger, or a press during a drag, is left alone
+  // During a turn by turn, the game master drags a place of the strip with the mouse or a finger, or moves it with Alt
+  // and an arrow. A drag made by hand rather than the native drag and drop: a portrait is a button, from which a
+  // browser starts no native drag. One place dragged at a time: a second finger, or a press during a drag, is left alone
   pointerDown(event) {
     if (!this.reordering || event.button !== 0 || !event.isPrimary || this.dragged) return
 
@@ -411,7 +346,13 @@ export default class extends Controller {
     if (!this.element.contains(event.target)) this.closeSheets()
   }
 
-  // On a narrow screen the portraits scroll: the one whose turn it is is brought into view, in the middle
+  // On a narrow screen the portraits scroll: the one whose turn it is (data-current, from the server) is brought into
+  // view, in the middle
+  bringTheCurrentIntoView() {
+    const current = this.portraitTargets.find((portrait) => portrait.hasAttribute("data-current"))
+    if (current) this.showCurrent(current)
+  }
+
   showCurrent(portrait) {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const list = portrait.closest("ol")
