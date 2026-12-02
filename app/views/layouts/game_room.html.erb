@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" data-table-language>
+<html lang="<%= I18n.locale %>">
   <head>
     <%= render "layouts/head" %>
   </head>
@@ -10,7 +10,7 @@
       tools and, at its foot, the players (game_rooms/_toolbar), whose panels open beside it, over the board, which
       never moves (game_room_panels_controller.js), at the bottom right the chat. On a phone (simplified, decision),
       the bar runs along the bottom and a panel takes the screen above it; the chat waits for a wider screen %>
-  <body class="h-dvh overflow-hidden bg-well text-ink">
+  <body class="h-dvh overflow-hidden bg-well text-ink" data-table-language>
     <%# A player's spells and items open their details in one window (shared/_details_dialog, below), the room the
         scope of its controller %>
     <div class="group/room relative h-full" data-controller="game-room-panels room-board room-map-tools room-map-editor<%= " details-dialog" unless @game_room.game_master? %>"

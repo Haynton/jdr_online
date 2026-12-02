@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<%= I18n.locale %>" data-table-language>
+<html lang="<%= I18n.locale %>">
   <head>
     <%= render "layouts/head" %>
   </head>
@@ -12,7 +12,7 @@
       From 1024 px, the rail is 160 px wide: its diamonds sit under the diamond of the way back, 80 px from the edge
       (decision of 29 November: they were too close to the edge). The band of the hero is 80 px high, like the band of
       the steps of the creation of a table %>
-  <body class="h-dvh overflow-clip bg-page text-ink">
+  <body class="h-dvh overflow-clip bg-page text-ink" data-table-language>
     <div class="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[5rem_auto_minmax(0,1fr)] md:grid-cols-[4.5rem_minmax(0,1fr)] lg:grid-cols-[10rem_minmax(0,1fr)] md:grid-rows-[5rem_minmax(0,1fr)]">
       <%= render "game_tables/character_steps/hero", character: @character,
                                                      computed: @computed_sheet_values || @character.computed_sheet_values %>

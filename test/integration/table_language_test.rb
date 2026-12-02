@@ -16,7 +16,7 @@ class TableLanguageTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "html[lang=en][data-table-language]"
+    assert_select "html[lang=en] body[data-table-language]"
   end
 
   test "a window the room shares with « Préparer ma campagne » follows the page that asks for it" do
@@ -33,7 +33,7 @@ class TableLanguageTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_preparation_path(@game_table), headers: { Locale::TABLE_LANGUAGE_HEADER => "1" }
 
-    assert_select "html[lang=fr]:not([data-table-language])"
+    assert_select "html[lang=fr] body:not([data-table-language])"
   end
 
   test "the creation of a character plays in the language of the table" do
@@ -43,7 +43,7 @@ class TableLanguageTest < ActionDispatch::IntegrationTest
 
     get game_table_character_step_path(@game_table, "sheet")
 
-    assert_select "html[lang=en][data-table-language]"
+    assert_select "html[lang=en] body[data-table-language]"
   end
 
   test "a table without a language opens in the language of the account" do
