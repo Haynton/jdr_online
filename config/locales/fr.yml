@@ -1737,7 +1737,9 @@ fr:
         title: "Cartes"
       npcs:
         empty: "Cette table n'a encore ni PNJ ni ennemi."
-        title: "PNJ et ennemis"
+        title: "Jetons"
+      player_tokens:
+        title: "Joueurs"
       features:
         title: "Capacités"
       prices:

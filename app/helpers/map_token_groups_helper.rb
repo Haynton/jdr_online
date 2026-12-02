@@ -8,10 +8,16 @@ module MapTokenGroupsHelper
   def map_token_groups(game_table)
     one_of_a_kind, copies = game_table.npcs.partition(&:one_of_a_kind?)
     MapTokenGroups.new(
-      players: game_table.characters.pc.complete.includes(participation: :user).order(:name),
+      players: room_token_players(game_table),
       one_of_a_kind: one_of_a_kind, copies: copies,
       creatures: Catalogs::TableCatalog.new(game_table).entries("monster").to_a,
       events: game_table.map_events
     )
+  end
+
+  # The finished characters of the players, with who plays them: in the editor, and in the group « Joueurs » of the
+  # panel « Jetons » of the game room (game_rooms/panels/_player_tokens)
+  def room_token_players(game_table)
+    game_table.characters.pc.complete.includes(participation: :user).order(:name)
   end
 end

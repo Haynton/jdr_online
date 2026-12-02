@@ -23,11 +23,12 @@ class RoomPresencesTest < ActiveSupport::TestCase
     assert_equal [["entered_room", { "person" => "Aria" }], ["game_master_entered_room", {}]], events
   end
 
-  test "coming in lights the dot of both places, for the whole table" do
+  test "coming in lights the marker of every place, for the whole table" do
     broadcasts = capture_turbo_stream_broadcasts(@game_table) { arrive(@player, at: @start) }
 
     markers = broadcasts.select { |stream| stream["action"] == "replace" }
-    assert_equal %W[video-presence-#{@player.id} combat-presence-#{@player.id}], markers.map { |stream| stream["target"] }
+    assert_equal %W[video-presence-#{@player.id} combat-presence-#{@player.id} tokens-presence-#{@player.id}
+                    map_editor-presence-#{@player.id}], markers.map { |stream| stream["target"] }
     assert markers.all? { |stream| stream.at_css("template span[data-in-room]") }
   end
 
@@ -41,7 +42,7 @@ class RoomPresencesTest < ActiveSupport::TestCase
 
     assert_not @player.reload.in_room?
     assert_equal 2, events.size
-    assert_equal 2, broadcasts.size
+    assert_equal RoomPresences::PLACES.size, broadcasts.size
     assert broadcasts.none? { |stream| stream.at_css("template span[data-in-room]") }
   end
 

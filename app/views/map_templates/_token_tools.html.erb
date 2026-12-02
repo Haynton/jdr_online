@@ -9,6 +9,7 @@
     the enemies of the table (map_editor_controller.js, from the template). prefix keeps the ids apart. controller:
     the Stimulus controller that holds the tools (the map editor, or the map editor of the game room). Full keys %>
 <% controller = local_assigns.fetch(:controller, "map-editor") %>
+<% in_room = controller == "room-map-editor" %>
 <% scope = "map_templates.token_tools" %>
 <% game_table = map_template.game_table %>
 <% groups = map_token_groups(game_table) %>
@@ -22,15 +23,20 @@
            data-catalog-search-target="search" data-action="input->catalog-search#filter">
   </div>
   <div class="px-3 pb-2">
+    <%# In the game room, only the players in the room (decision of Anthony, 2 December): each line carries the marker
+        of their presence (RoomPresences, place :map_editor, sent again live), the section shows while one does %>
     <% if player_characters.any? %>
-      <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.players_title"), group: "map-scene", open: true } do %>
-        <p class="mb-2 text-xs text-muted"><%= t("#{scope}.players_hint") %></p>
-        <ul class="flex flex-col gap-1.5">
-          <% player_characters.each do |character| %>
-            <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
-                                                    detail: t("#{scope}.player_detail", username: character.participation.user.username) %>
-          <% end %>
-        </ul>
+      <%= tag.div class: ("hidden has-data-in-room:block" if in_room) do %>
+        <%= render layout: "map_templates/panel_section", locals: { title: t("#{scope}.players_title"), group: "map-scene", open: true } do %>
+          <p class="mb-2 text-xs text-muted"><%= t("#{scope}.players_hint") %></p>
+          <ul class="flex flex-col gap-1.5">
+            <% player_characters.each do |character| %>
+              <%= render "map_templates/token_tool", controller: controller, kind: "token", key: character.id, name: character.name,
+                                                      detail: t("#{scope}.player_detail", username: character.participation.user.username),
+                                                      presence_of: (character.participation if in_room) %>
+            <% end %>
+          </ul>
+        <% end %>
       <% end %>
     <% end %>
 
