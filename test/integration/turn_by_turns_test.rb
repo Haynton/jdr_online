@@ -328,6 +328,21 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert(players_board.any? { |stream| stream["target"] == BoardTokensSender::PLAYER_TOKENS_ID })
   end
 
+  test "a token shown during the preparation looks shown on the game master's board, and he may hide it again" do
+    @wolf_token.update_columns(hidden: true)
+    sign_in @game_master
+    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
+    patch game_table_board_token_path(@game_table, @wolf_token), params: { hidden: false }
+
+    get game_table_path(@game_table)
+    wolf_on_the_board = JSON.parse(css_select("[data-room-board-target=tokens]").first["data-tokens"])
+                            .find { |token| token["id"] == @wolf_token.id }
+    assert_equal false, wolf_on_the_board["hidden"], "its menu offers to hide it"
+
+    patch game_table_board_token_path(@game_table, @wolf_token), params: { hidden: true }
+    assert_equal [true, nil], @wolf_token.reload.values_at(:hidden, :turn_position)
+  end
+
   test "a player neither starts nor ends a turn by turn" do
     sign_in @player
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }

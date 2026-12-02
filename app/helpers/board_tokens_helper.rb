@@ -50,10 +50,17 @@ module BoardTokensHelper
   def board_token_data(token, game_master:)
     character = token.character
     { id: token.id, name: token.displayed_name, kind: character.kind, column: token.column, row: token.row,
-      number: token.shown_number, letter: (token.letter if game_master), hidden: token.hidden?,
+      number: token.shown_number, letter: (token.letter if game_master),
+      hidden: board_token_hidden?(token, game_master:),
       picture: board_token_picture(character), character_id: board_token_character_id(character, game_master:),
       custom_name: (token.name if game_master), character_name: (character.name if game_master),
       video_identity: board_token_video_identity(character) }
+  end
+
+  # A token the game master showed during the preparation stays hidden from the players until « Prêt »: his board
+  # shows it as shown, so that its menu offers to hide it again (TurnByTurns::Visibility#hide takes it out of the order)
+  def board_token_hidden?(token, game_master:)
+    token.hidden? && !(game_master && token.turn_position.present?)
   end
 
   # A player needs the id only to drag the tokens they move: on a creature, it would tell two renamed tokens apart.
