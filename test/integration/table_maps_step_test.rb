@@ -3,6 +3,8 @@ require "test_helper"
 # The step Maps of a table: the list of its maps, each one copied from « Mes cartes », changed and deleted in its
 # window or in the map editor, for its game master only. Maps sent as an image before the editor are still changed and deleted
 class TableMapsStepTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   MAP_HEADERS = { "Turbo-Frame" => GameTables::MapDialogHelper::MAP_FRAME }.freeze
 
   setup do
@@ -122,6 +124,19 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
 
     post game_table_game_map_creatures_path(@game_table, game_map), params: { key: "dragon" }
     assert_response :not_found
+  end
+
+  test "a creature copied by the editor joins the list « PNJ et ennemis » of the game master in the room" do
+    @game_table.sheet_template.catalog_entries.create!(kind: "monster", key: "goblin", name: "Gobelin éclaireur")
+    game_map = MapTemplates::TableCopier.new(@game_master.map_templates.create!(name: "Taverne"), @game_table).call
+
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_game_map_creatures_path(@game_table, game_map), params: { key: "goblin" }
+    end
+
+    assert_response :created
+    assert_equal(["game-room-npc-list"], broadcasts.map { |broadcast| broadcast["target"] })
+    assert_includes broadcasts.first.to_html, "Gobelin éclaireur"
   end
 
   test "a map copied is renamed in its editor; its grid stays" do
