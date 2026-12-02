@@ -1,13 +1,15 @@
 <%# « Langue de la partie »: the language of the templates shown in the row under it (decision of 2 December: a table
-    plays in the language of its template, chosen here). A line of its own under the hint of the row (decision of
-    Anthony), a short sentence instead of a help on demand. Radio buttons named template_language, outside the form
-    of the table (the server reads the language in the template): sent back only to reopen the row on the same
-    language after an error. Shown by template_language_controller.js only (scripted:), without which they would do
-    nothing: the row then keeps the templates of the language it opened on. language: the one chosen %>
-<div class="clear-left mt-3 hidden flex-wrap items-center gap-x-4 gap-y-2 scripted:flex">
-  <span id="template-language-label" class="text-sm font-semibold text-ink"><%= t(".label") %></span>
-  <div class="inline-flex w-fit gap-1 rounded-lg bg-field p-1" role="radiogroup" aria-labelledby="template-language-label"
-       aria-describedby="template-language-hint">
+    plays in the language of its template, chosen here). At the top right of the row, before its pills and its arrows
+    (decision of Anthony, 2 December: on a line of its own, it added a third style of text under the hint and pushed
+    the buttons of the creation off a 1440 × 900 screen); what it means is said by the hint of the row. Its visible
+    name is short (« Langue »), the full one read by screen readers (it holds the visible one, WCAG 2.5.3).
+    Radio buttons named template_language, outside the form of the table (the server reads the language in the
+    template): sent back only to reopen the row on the same language after an error. Shown by
+    template_language_controller.js only (scripted:), without which they would do nothing: the row then keeps the
+    templates of the language it opened on. language: the one chosen %>
+<div class="hidden shrink-0 items-center gap-3 scripted:flex">
+  <span class="text-sm text-muted" aria-hidden="true"><%= t(".short_label") %></span>
+  <div class="<%= template_language_selector_classes %>" role="radiogroup" aria-label="<%= t(".label") %>">
     <% template_language_choices(language).each do |choice| %>
       <label class="<%= template_language_choice_classes %>" lang="<%= choice[:value] %>">
         <%= radio_button_tag :template_language, choice[:value], choice[:chosen], id: "template-language-#{choice[:value]}",
@@ -16,5 +18,4 @@
       </label>
     <% end %>
   </div>
-  <p id="template-language-hint" class="text-xs text-muted"><%= t(".hint") %></p>
 </div>
