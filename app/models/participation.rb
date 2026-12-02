@@ -3,6 +3,10 @@
 class Participation < ApplicationRecord
   include ParticipationBroadcasts
 
+  # No longer read since a table plays in the language of its template (decision of 2 December). Ignored first, removed
+  # by a migration in a later deployment: the version still online while the next one starts would write it
+  self.ignored_columns += ["room_locale"]
+
   belongs_to :user
   belongs_to :game_table
   # The character a player plays at this table (none for the game master)
