@@ -112,6 +112,27 @@ class GameTableTest < ActiveSupport::TestCase
     assert_equal sheet_template.snapshot, game_table.template_snapshot
   end
 
+  test "a table plays in the language of its template, which follows the template chosen on a draft" do
+    game_table = GameTable.new(name: "Les Marches du Nord")
+
+    game_table.use_sheet_template(SheetTemplate.new(name: "Fantasy", locale: "fr"))
+    assert_equal "fr", game_table.locale
+
+    game_table.use_sheet_template(SheetTemplate.new(name: "Fantasy", locale: "en"))
+    assert_equal "en", game_table.locale
+
+    game_table.use_sheet_template(nil)
+    assert_nil game_table.locale
+  end
+
+  test "the first step of the creation asks for a language of the app along with the template" do
+    game_table = GameTable.new(name: "Les Marches du Nord", sheet_template: SheetTemplate.new(name: "Fantasy"))
+
+    assert_not game_table.valid?(:details)
+    assert game_table.errors.of_kind?(:locale, :inclusion)
+    assert game_table.valid?
+  end
+
   test "a table reads the conditions of its template as it is now, its copy once the template is deleted" do
     poisoned = { "key" => "poisoned", "label" => "Empoisonné" }
     prone = { "key" => "prone", "label" => "À terre" }

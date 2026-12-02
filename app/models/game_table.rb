@@ -1,4 +1,5 @@
 class GameTable < ApplicationRecord
+  include SheetTemplateChoice
   include TemplateCopy
   include TableRules
   include TableProgression
@@ -66,14 +67,6 @@ class GameTable < ApplicationRecord
   validate :board_game_map_is_a_drawn_map_of_the_table
   validates :cover_image, inclusion: { in: COVER_IMAGES + [CUSTOM_COVER] }
   validates :starting_level, inclusion: { in: STARTING_LEVELS }
-  # Asked on the first step of the creation (save(context: :details)), not for the tables made before it
-  validates :sheet_template, presence: true, on: :details
-
-  # The table plays with a frozen copy of its template: changing it while the table is a draft copies it again
-  def use_sheet_template(sheet_template)
-    self.sheet_template = sheet_template
-    self.template_snapshot = sheet_template ? sheet_template.snapshot : {}
-  end
 
   # The template makes its characters start at a level the table sets (a field from_table: "starting_level"): the
   # step Settings then asks it. A template without levels ("Cosmic horror") asks nothing there

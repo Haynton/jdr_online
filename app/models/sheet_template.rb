@@ -50,16 +50,19 @@ class SheetTemplate < ApplicationRecord
   validates :banner_color, inclusion: { in: BANNER_COLORS }
   # The template as a whole: its fields, the effects of its options, its steps (SheetTemplateValidator)
   validates_with SheetTemplateValidator
-  # A predefined template is written in one of the languages of the app; a game master's template has no language
-  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, if: :predefined?
-  validates :locale, absence: true, unless: :predefined?
+  # Every template is written in one of the languages of the app, and a game table plays in the language of its
+  # template (decision of 2 December): a game master's template keeps the language of the one it was copied from
+  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }
 
   # Provided by the app (seed), for every game master
   scope :predefined, -> { where(owner_id: nil) }
-  # The templates a user may pick for a table: the predefined ones in the language of the page, and their own
+  # The templates a user may duplicate: the predefined ones in the language of the page, and their own
   scope :available_to, lambda { |user, locale: I18n.locale|
     predefined.where(locale: locale.to_s).or(where(owner_id: user.id))
   }
+  # The templates a user may pick for a table, in every language: the language of the table is the one of its template,
+  # chosen with the selector « Langue de la partie » of the first step of the creation (decision of 2 December)
+  scope :pickable_for_a_table_by, ->(user) { predefined.or(where(owner_id: user.id)) }
 
   def predefined?
     owner_id.nil?

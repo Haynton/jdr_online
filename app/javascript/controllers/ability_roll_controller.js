@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { tableLanguageHeaders } from "table_language"
 
 // "Roll the dice" of the abilities on the character sheet. The server rolls (AbilityRollsController, never the
 // browser) and answers with one result per ability; they show as tokens in the tray (chipTemplate), which
@@ -60,5 +61,5 @@ export default class extends Controller {
 
 function requestHeaders() {
   const csrfToken = document.querySelector("meta[name='csrf-token']")?.content
-  return { Accept: "application/json", "X-CSRF-Token": csrfToken }
+  return { Accept: "application/json", "X-CSRF-Token": csrfToken, ...tableLanguageHeaders() }
 }

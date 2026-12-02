@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { tableLanguageHeaders } from "table_language"
 
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
 // table rolls its initiative, then opens the preparation; « Prêt » begins the turns (in the order of initiative, or
@@ -415,5 +416,5 @@ function writeSheetKey(storageKey, key) {
 }
 
 function requestHeaders() {
-  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
+  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
 }

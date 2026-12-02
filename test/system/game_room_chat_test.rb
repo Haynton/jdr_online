@@ -8,7 +8,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     @player = create_user("joueur")
     sheet_template = EquipmentSpellsTemplateBuilder.create_template
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template: sheet_template,
-                                    template_snapshot: sheet_template.snapshot)
+                                    template_snapshot: sheet_template.snapshot, locale: "fr")
     @game_table.participations.create!(user: @game_master, role: :game_master)
     participation = @game_table.participations.create!(user: @player, role: :player)
     participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
@@ -42,7 +42,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     assert_equal 1, @game_table.chat_messages.where(body: "Une seule fois.").count
   end
 
-  test "an event sent live reads in the language of each reader" do
+  test "an event sent live reads in the language of the table, for every reader" do
     @player.update!(locale: "en")
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
@@ -51,8 +51,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
 
     assert_selector "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
     using_session(:player) do
-      assert_selector "#game-room-chat-feed li", text: "The GM gave 3 × “Dague” to Aria."
-      assert_no_selector "#game-room-chat-feed [data-chat-language=fr]", visible: :all
+      assert_selector "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
     end
   end
 

@@ -80,6 +80,24 @@ class InvitationLinkTest < ActionDispatch::IntegrationTest
     assert_redirected_to game_tables_path(table: @game_table.id)
   end
 
+  test "the invitation says in which language the game is played, in the language of the reader" do
+    @game_table.update!(locale: "en")
+    sign_in @player
+    get invitation_path(@game_table.invite_token)
+    assert_select "section[aria-labelledby=auth-card-title] p", text: "La partie se joue en anglais."
+
+    sign_out @player
+    get invitation_path(@game_table.invite_token), headers: { "Accept-Language" => "en" }
+    assert_select "section[aria-labelledby=auth-card-title] p", text: "The game is played in English."
+  end
+
+  test "a table without a language says none" do
+    sign_in @player
+    get invitation_path(@game_table.invite_token)
+
+    assert_select "p", text: /La partie se joue/, count: 0
+  end
+
   test "an unknown link no longer works" do
     get invitation_path("unknown-token")
     assert_response :not_found

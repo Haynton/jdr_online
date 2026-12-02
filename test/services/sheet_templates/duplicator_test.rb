@@ -6,14 +6,14 @@ class SheetTemplatesDuplicatorTest < ActiveSupport::TestCase
     @game_master = User.create!(email: "mj@example.com", username: "Morgane", password: TEST_PASSWORD)
   end
 
-  test "the copy belongs to the game master, comes from the original, has no language and keeps all its content" do
+  test "the copy belongs to the game master, comes from the original and keeps its language and all its content" do
     @original.update!(description: "Des héros et des monstres.", icon: "swords")
     copy = I18n.with_locale(:fr) { duplicate }
 
     assert_equal "Fantasy (copie)", copy.name
     assert_equal @game_master, copy.owner
     assert_equal @original, copy.parent
-    assert_nil copy.locale
+    assert_equal "fr", copy.locale
     SheetTemplates::Duplicator::CONTENT_COLUMNS.each do |column|
       assert_equal @original.public_send(column), copy.public_send(column), column
     end

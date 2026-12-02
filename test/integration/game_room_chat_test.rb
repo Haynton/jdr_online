@@ -77,31 +77,29 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-chat-feed li", text: "Le MJ a donné 3 × « Dague » à Aria."
   end
 
-  test "an event sent live carries its text in every language, the reader's page keeps theirs" do
+  test "an event sent live is written in the language of the table, whatever the language of who acted" do
+    @game_table.update_column(:locale, "en")
     sign_in @game_master
 
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
       post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: @character.id, quantity: 3 }
     end
 
-    line = broadcasts.sole
-    assert_equal "Le MJ a donné 3 × « Dague » à Aria.", line.at_css("[data-chat-language=fr]").text
-    assert_equal "The GM gave 3 × “Dague” to Aria.", line.at_css("[data-chat-language=en]").text
+    assert_equal "The GM gave 3 × “Dague” to Aria.", broadcasts.sole.at_css("li").text.strip
   end
 
-  test "the game master writes as « MJ », in the language of each reader when the line comes live" do
+  test "the game master writes as « MJ », « GM » at a table in English, live as in the room" do
+    @game_table.update_column(:locale, "en")
     sign_in @game_master
 
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
-      post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "Commençons." } },
+      post game_table_chat_messages_path(@game_table), params: { chat_message: { body: "Let's start." } },
                                                        as: :turbo_stream
     end
 
-    line = broadcasts.sole
-    names = %w[fr en].map { |language| line.at_css("[data-chat-language=#{language}]").text }
-    assert_equal %w[MJ GM], names
+    assert_equal "GM", broadcasts.sole.at_css("li p span").text
     get game_table_path(@game_table)
-    assert_select "#game-room-chat-feed li p span", text: "MJ"
+    assert_select "#game-room-chat-feed li p span", text: "GM"
   end
 
   test "a roll of dice reads as who rolled, the notation and the total in bold" do

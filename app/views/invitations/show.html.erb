@@ -1,11 +1,12 @@
 <%# The invitation page of a signed in user, like the one of a visitor and the sign in pages (decision of 29 November:
     centred on the usual background of the page, not over the cover of the table): who invites them to which table,
-    then « Rejoindre la table ». A table still being prepared says so: the player waits for it after joining
-    (GameTables::WaitingRoomsController) %>
+    in which language it plays, then « Rejoindre la table ». A table still being prepared says so: the player waits
+    for it after joining (GameTables::WaitingRoomsController) %>
 <%= auth_card(title: @game_table.name, eyebrow: invitation_eyebrow(@game_table)) do %>
   <% if @game_table.description.present? %>
     <p class="mb-6 line-clamp-4 text-sm text-muted"><%= @game_table.description %></p>
   <% end %>
+  <%= game_language_line(@game_table) %>
   <% if @game_table.draft? %>
     <p class="mb-6 text-sm text-ink"><%= t(".being_prepared") %></p>
   <% end %>

@@ -31,7 +31,7 @@ module TurnByTurns
 
     def send_to(participation, audience, rolled: nil)
       forget_the_turn_by_turn(participation)
-      I18n.with_locale(participation.live_locale) do
+      @game_table.in_its_language do
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, audience,
           target: "game-room-combat-strip", partial: "game_rooms/combat_strip", locals: { rolled: },

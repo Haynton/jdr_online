@@ -87,9 +87,11 @@ class ChatMessage < ApplicationRecord
   private
 
   def send_to_table
-    audiences.each do |audience|
-      Turbo::StreamsChannel.broadcast_append_to(*audience, target: FEED_TARGET, partial: "game_rooms/chat_line",
-                                                           locals: { line: self, every_language: true })
+    game_table.in_its_language do
+      audiences.each do |audience|
+        Turbo::StreamsChannel.broadcast_append_to(*audience, target: FEED_TARGET, partial: "game_rooms/chat_line",
+                                                             locals: { line: self })
+      end
     end
   end
 

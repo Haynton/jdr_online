@@ -2,14 +2,15 @@
 # the template editor (decision: start from a template that works rather than from an empty one). The copy keeps all
 # its content (fields, steps, groups of spells, ready-made items) and a copy of every line of its catalog
 # (decision: the lines are copied, not inherited), so that changing it never changes the original nor the tables
-# that use the original. It belongs to the game master, remembers where it comes from (parent) and has no language
-# (a template of a game master is written in their own words)
+# that use the original. It belongs to the game master, remembers where it comes from (parent) and keeps the language
+# of the original (decision of 2 December: its words are those of the original, and a table plays in the language of
+# its template)
 module SheetTemplates
   class Duplicator
-    # What the copy takes from the original: its content, never who owns it nor where it comes from
+    # What the copy takes from the original: its content and its language, never who owns it nor where it comes from
     CONTENT_COLUMNS = %w[
-      description icon banner_color character_fields npc_fields item_fields spell_fields rest_rules level_thresholds
-      preset_items
+      locale description icon banner_color character_fields npc_fields item_fields spell_fields rest_rules
+      level_thresholds preset_items
     ].freeze
     CATALOG_COLUMNS = %w[kind key name description properties].freeze
 

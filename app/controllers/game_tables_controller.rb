@@ -5,6 +5,8 @@ class GameTablesController < ApplicationController
   before_action :set_available_sheet_templates, only: %i[new create]
   # The creation of a table on the whole screen, like its other steps
   layout "table_creation", only: %i[new create]
+  # The game room plays in the language of its table
+  plays_in_table_language only: :show, table_param: :id
 
   # "My tables": the page a user lands on after signing in. One card per table they run or play at,
   # newest first. The chosen table (?table=<id>) is shown large at the top, the newest one by default.
@@ -41,7 +43,6 @@ class GameTablesController < ApplicationController
     return if redirect_if_waiting_for_table(participation)
     return redirect_to new_game_table_character_path(participation.game_table) if participation.needs_character?
 
-    participation.remember_room_locale(I18n.locale)
     @game_table = participation.game_table
     @game_room = GameRoom.new(participation)
     # The game room replaces the navigation of the app with its own bar, by role (decision)

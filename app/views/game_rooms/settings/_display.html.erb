@@ -4,9 +4,8 @@
     on hover and the chat shown or not (in this browser too, toolbar_hover_controller.js and
     chat_visibility_controller.js; their lines rendered hidden and shown by the controllers), the dice of a roll (their
     animation and, apart, their sound, in this browser too: dice_animation_setting_controller.js,
-    dice_sound_setting_controller.js; the sound greyed out while the animation is off, which silences it) and the language of the interface, saved as soon as it changes (said in its help, WCAG 3.2.2) by the
-    same action as the settings of the account, which brings back to the room with the window open on this section
-    (game_table_id) %>
+    dice_sound_setting_controller.js; the sound greyed out while the animation is off, which silences it). No language:
+    the room plays in the language of its table (decision of 2 December) %>
 <div class="<%= settings_group_lines_classes %>">
   <div class="<%= wide_setting_line_classes %>">
     <div class="min-w-0">
@@ -54,20 +53,5 @@
       <p class="mt-1 text-sm text-muted"><%= t(".dice_sound_hint") %></p>
     </div>
     <%= render "shared/switch", labelled_by: "game-room-dice-sound-label", checked: true %>
-  </div>
-
-  <div class="<%= wide_setting_line_classes %>">
-    <div class="min-w-0">
-      <p id="game-room-language-label" class="text-sm font-semibold text-ink"><%= t("settings.displays.show.language") %></p>
-      <p class="mt-1 text-sm text-muted"><%= t("settings.displays.show.language_description") %></p>
-    </div>
-    <%= simple_form_for current_user, url: settings_locale_path, method: :patch, html: { class: GameTableCreationHelper::WIDE_SETTING_CONTROL_CLASSES },
-                                      data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
-      <%= hidden_field_tag :game_table_id, game_room.game_table.id %>
-      <%= form.input :locale, wrapper: :setting, collection: locale_options,
-                              include_blank: t("settings.displays.show.browser_language"),
-                              wrapper_html: { class: "w-full" },
-                              input_html: { aria: { labelledby: "game-room-language-label" } } %>
-    <% end %>
   </div>
 </div>

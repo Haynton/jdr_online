@@ -26,8 +26,10 @@ class BoardLayoutSender
     return unless board_map&.drawn?
 
     audience = game_master ? [@game_table, GameTableChannel::GAME_MASTER_AUDIENCE] : [@game_table]
-    Turbo::StreamsChannel.broadcast_replace_to(*audience, target: self.class.layout_id(game_master:),
-                                                          partial: "game_rooms/board_layout",
-                                                          locals: { game_map: board_map, game_master: })
+    @game_table.in_its_language do
+      Turbo::StreamsChannel.broadcast_replace_to(*audience, target: self.class.layout_id(game_master:),
+                                                            partial: "game_rooms/board_layout",
+                                                            locals: { game_map: board_map, game_master: })
+    end
   end
 end

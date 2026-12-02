@@ -74,14 +74,6 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-prices", count: 0
   end
 
-  test "the game room remembers its language for what is sent live, the browser's one when the account has none" do
-    @player.update!(locale: nil)
-    sign_in @player
-    get game_table_path(@game_table), headers: { "Accept-Language" => "fr" }
-
-    assert_equal "fr", @character.participation.reload.room_locale
-  end
-
   test "the strip of the fighters shows the players out of the turns, the game master may start them" do
     sign_in @game_master
     get game_table_path(@game_table)
@@ -778,16 +770,6 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table, settings: "rules")
     assert_select "[data-game-room-panels-settings-open-value=true]"
-  end
-
-  test "the language changed in the room brings back to the room, never to another table" do
-    sign_in @player
-    patch settings_locale_path, params: { game_table_id: @game_table.id, user: { locale: "en" } }
-    assert_redirected_to game_table_path(@game_table, settings: "display")
-
-    other_table = GameTable.create!(name: "Ailleurs")
-    patch settings_locale_path, params: { game_table_id: other_table.id, user: { locale: "fr" } }
-    assert_redirected_to settings_display_path
   end
 
   test "the display lets the bar unfold on hover or not, a choice of this browser" do
