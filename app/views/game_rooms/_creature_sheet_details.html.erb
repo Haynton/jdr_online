@@ -1,0 +1,32 @@
+<%# Under the hit points and the attacks of an NPC or an enemy, in its quick sheet (game_rooms/_combat_sheet, decision
+    of Anthony, 2 December: the stat block at hand in a fight): its six abilities, in small boxes like the saving
+    throws of a player (game_rooms/_save_row), the modifier large and the score under it; the template has no saving
+    throw for a creature, its modifier serves. Then its short texts (skills, senses, languages, resistances), a line
+    each. Read in the sheet of its token (CreatureQuickSheetsHelper); the titles are the template's %>
+<% abilities = creature_abilities(token) %>
+<% details = creature_details(token) %>
+<% if abilities.any? %>
+  <section class="mt-4 border-t border-line pt-4" aria-labelledby="token-<%= token.id %>-abilities-title">
+    <h3 id="token-<%= token.id %>-abilities-title" class="text-xs font-semibold tracking-wider text-muted uppercase"><%= abilities_section_title(token) %></h3>
+    <ul class="mt-2 grid grid-cols-6 gap-1.5">
+      <% abilities.each do |ability| %>
+        <li class="flex flex-col items-center rounded-md border border-line py-1" title="<%= ability[:label] %>">
+          <span class="text-[10px] font-semibold tracking-wider text-muted uppercase" aria-hidden="true"><%= ability[:short_label] %></span>
+          <span class="text-sm font-bold text-ink tabular-nums" aria-hidden="true"><%= format_bonus(ability[:modifier]) %></span>
+          <span class="text-[10px] text-muted tabular-nums" aria-hidden="true"><%= ability[:score] %></span>
+          <span class="sr-only"><%= ability[:label] %> <%= ability[:score] %> (<%= format_bonus(ability[:modifier]) %>)</span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+<% if details.any? %>
+  <dl class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-sm">
+    <% details.each do |detail| %>
+      <div>
+        <dt class="text-xs font-semibold text-muted"><%= detail[:label] %></dt>
+        <dd class="text-ink"><%= detail[:value] %></dd>
+      </div>
+    <% end %>
+  </dl>
+<% end %>
