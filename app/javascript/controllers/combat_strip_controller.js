@@ -27,7 +27,7 @@ let lastRollsPlayed = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "ring", "order", "startDialog", "conditionChip", "conditionsDialog", "conditionsTitle"
+    "portrait", "sheet", "order", "startDialog", "conditionChip", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String
@@ -359,13 +359,6 @@ export default class extends Controller {
     const offset = portrait.getBoundingClientRect().left - list.getBoundingClientRect().left
     const left = list.scrollLeft + offset - (list.clientWidth - portrait.offsetWidth) / 2
     list.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" })
-  }
-
-  // The hit points of a fighter changed on its card (fighter_card_controller.js, in a quick sheet or the panel
-  // « Ma fiche »): the ring of its portrait shows what is left of them
-  updateRing({ detail: { groupKey, percent } }) {
-    const ring = this.ringTargets.find((candidate) => candidate.dataset.groupKey === groupKey)
-    if (ring) ring.style.strokeDasharray = `${percent} 100`
   }
 
   // « Ajouter un état » on the card of a fighter: the window of the conditions, for that fighter; it takes the focus

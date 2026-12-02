@@ -54,6 +54,8 @@ Rails.application.routes.draw do
       resources :board_tokens, only: %i[create update destroy] do
         # A token dragged on the board: the game master moves any, a player their character and its companions
         resource :move, only: :update, module: :board_tokens
+        # The hit points of a creature in play, changed by the game master from its quick sheet
+        resource :hit_points, only: :update, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do

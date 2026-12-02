@@ -1,5 +1,5 @@
-<%# The bar of the hit points of a player's character, replaced at once for the whole table when they change; green
-    above half of them, red at half or under (hit_points_bar_color) %>
-<span id="character-<%= character.id %>-hit-points-bar" class="mt-3 block h-1.5 overflow-hidden rounded-full bg-field" aria-hidden="true">
-  <span class="block h-full rounded-full <%= hit_points_bar_color(character.hit_points_percent) %>" style="width: <%= character.hit_points_percent.to_i %>%"></span>
+<%# The bar of the hit points of a fighter, replaced at once when they change (owner_key: see _hit_points_value);
+    green above half of them, red at half or under (hit_points_bar_color) %>
+<span id="<%= owner_key %>-hit-points-bar" class="mt-3 block h-1.5 overflow-hidden rounded-full bg-field" aria-hidden="true">
+  <span class="block h-full rounded-full <%= hit_points_bar_color(percent) %>" style="width: <%= percent.to_i %>%"></span>
 </span>
