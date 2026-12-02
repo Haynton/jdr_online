@@ -452,11 +452,13 @@ export default class extends Controller {
 
   // The way and the grid --------------------------------------------------------------------------------------------
 
-  // Drawn or on a picture: the drawing is kept either way, undone like a stroke. On a picture, the grid is laid over it
-  // in the same step
+  // Drawn or on a picture: the drawing is kept either way, the tokens are taken off, those in play too (decision of
+  // Anthony, 2 December: a token could be left beyond the walls), all undone like a stroke. On a picture, the grid is
+  // laid over it in the same step
   async chooseMaking(event) {
     const before = this.layout.snapshot()
     this.layout.mode = event.target.value
+    this.layout.removeTokens()
     if (this.layout.isPicture() && !this.layout.picture) this.layout.picture = defaultPicture(this.grid)
     if (this.pictureFollowsGrid() && (await this.changeGridSize(this.grid.columns, before))) return
 

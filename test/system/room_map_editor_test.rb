@@ -2,7 +2,8 @@ require "application_system_test_case"
 
 # The map editor of the game room: a refresh of the room sent by the server while the game master edits the map (a
 # level given, broadcast_refresh_to) waits until the editor closes, rather than closing it and losing its changes; a
-# pawn a player moves meanwhile moves in the editor too, and stays where the player put it at « Terminer »
+# pawn a player moves meanwhile moves in the editor too, and stays where the player put it at « Terminer »; the tokens
+# leave the map when the way it is made changes
 class RoomMapEditorLiveTest < ApplicationSystemTestCase
   setup do
     @game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
@@ -57,7 +58,29 @@ class RoomMapEditorLiveTest < ApplicationSystemTestCase
     assert_equal [4, 2], token.reload.values_at(:column, :row)
   end
 
+  test "the tokens leave the map when it changes from drawn to a picture, and come back with « Annuler »" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    @game_table.board_game_map.board_tokens.create!(character: goblin, column: 1, row: 1, hidden: false)
+    visit game_table_path(@game_table)
+    find("button[aria-label='Éditeur de carte']").click
+    assert_selector "[data-editing-map]"
+    assert_edited_tokens_count(1)
+
+    find("label[title='Utiliser une image']").click
+    assert_edited_tokens_count(0)
+    find("[data-room-map-editor-target=undoButton]").click
+    assert_edited_tokens_count(1)
+  end
+
   private
+
+  def assert_edited_tokens_count(count)
+    page.document.synchronize do
+      layout = JSON.parse(find("[data-room-map-editor-target=map]", visible: :all)["data-map-preview-layout-value"])
+      edited = layout.fetch("tokens", []).size
+      raise Capybara::ExpectationNotMet, "#{edited} tokens in the editor, #{count} expected" unless edited == count
+    end
+  end
 
   def assert_edited_token_at(token, cell)
     page.document.synchronize do
