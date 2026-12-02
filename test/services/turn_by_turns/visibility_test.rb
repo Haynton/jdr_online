@@ -170,6 +170,17 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [nil, 1], [turn_by_turn.reload.current_board_token, turn_by_turn.round]
   end
 
+  test "« Prêt » passing between the start of a show and its decision: the token is shown, the turns run" do
+    @game_table.create_turn_by_turn!(with_initiative: false)
+    showing = visibility(@reinforcement)
+
+    TurnByTurns::Ready.new(@game_table.reload).call
+    showing.show
+
+    assert_not @reinforcement.reload.hidden?, "the turns run: the players see it at once"
+    assert_includes fighters, @reinforcement
+  end
+
   test "out of a turn by turn, showing a token only shows it" do
     visibility(@reinforcement).show
 

@@ -16,12 +16,9 @@ module TurnByTurns
       (others + current).each { |token| new(token).leave }
     end
 
-    # The turn by turn read from the database, not from the table in memory: in one save of the map editor, its tokens
-    # share that table, and each one must see the turn as the one before left it (moved on by NextTurn#pass_over)
     def initialize(token, random: Random.new)
       @token = token
       @game_table = token.game_map.game_table
-      @turn_by_turn = TurnByTurn.find_by(game_table_id: @game_table.id)
       @random = random
     end
 
@@ -42,23 +39,43 @@ module TurnByTurns
     end
 
     def show
-      return @token.update(hidden: false) unless fight_on_the_board?
+      under_the_lock do
+        next @token.update(hidden: false) unless fight_on_the_board?
 
-      join_the_order unless @token.turn_position
-      @turn_by_turn.preparing? || @token.update(hidden: false)
+        join_the_order unless @token.turn_position
+        @turn_by_turn.preparing? || @token.update(hidden: false)
+      end
     end
 
     def hide
-      leave if fight_on_the_board?
-      @token.update(hidden: true)
+      under_the_lock do
+        leave_the_order
+        @token.update(hidden: true)
+      end
     end
 
     # A token put during a turn by turn and shown at once (a player's character) joins as a reinforcement
     def put
-      join_the_order if fight_on_the_board? && !@token.hidden?
+      under_the_lock { join_the_order if fight_on_the_board? && !@token.hidden? }
     end
 
     def leave
+      under_the_lock { leave_the_order }
+    end
+
+    private
+
+    # Each change decides on the turn by turn read under its lock: « Prêt » or its end from another tab cannot slip
+    # between the reading and the change. Read from the database, not from the table in memory: in one save of the map
+    # editor, each token sees the turn as the one before left it (moved on by NextTurn#pass_over)
+    def under_the_lock(&)
+      TurnByTurn.transaction do
+        @turn_by_turn = TurnByTurn.lock.find_by(game_table_id: @game_table.id)
+        yield
+      end
+    end
+
+    def leave_the_order
       return unless fight_on_the_board? && @token.turn_position
 
       roll_awaited = @token.character.pc? && @token.initiative.nil?
@@ -66,8 +83,6 @@ module TurnByTurns
       Order.new(@game_table).remove(@token)
       tell_the_player if roll_awaited
     end
-
-    private
 
     def fight_on_the_board?
       @turn_by_turn.present? && @token.game_map_id == @game_table.board_game_map_id
