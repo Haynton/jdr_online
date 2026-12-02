@@ -10,6 +10,7 @@ module GameTables
       participation = current_user.participations.accepted.find_by!(game_table_id: params[:game_table_id])
       recorder = params.dig(:dice_roll, :initiative).present? ? DiceRolls::InitiativeRecorder : DiceRolls::Recorder
       @chat_message = recorder.new(participation, roll_params).call
+      @game_room = GameRoom.new(participation)
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to game_table_path(participation.game_table, anchor: "game-room-panel-dice") }

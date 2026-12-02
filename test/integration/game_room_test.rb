@@ -74,6 +74,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-prices", count: 0
   end
 
+  test "the game room remembers its language for what is sent live, the browser's one when the account has none" do
+    @player.update!(locale: nil)
+    sign_in @player
+    get game_table_path(@game_table), headers: { "Accept-Language" => "fr" }
+
+    assert_equal "fr", @character.participation.reload.room_locale
+  end
+
   test "the strip of the fighters shows the players out of the turns, the game master may start them" do
     sign_in @game_master
     get game_table_path(@game_table)
@@ -82,11 +90,81 @@ class GameRoomTest < ActionDispatch::IntegrationTest
       assert_select "li[data-side=player]", count: 2
       assert_select "button[data-combat-strip-target=portrait][aria-label^=?]", "Aria"
       assert_select "button[data-action='combat-strip#askInitiative']", text: /Lancer le tour par tour/
-      assert_select "button[data-action^='combat-strip#endFight'][data-confirm-question^=?]", "Mettre fin au tour par tour ?"
-      assert_select "dialog button[data-action='combat-strip#startWithoutRolls']", text: /Sans jet/
+      assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'][data-turbo-confirm^=?]",
+                    "Mettre fin au tour par tour ?"
+      assert_select "dialog form[action='#{game_table_turn_by_turn_path(@game_table)}'] button", text: /Sans jet/
       assert_select "ol[data-action*='combat-strip#pointerDown']"
       assert_select "section[data-combat-strip-target=sheet]", count: 2
     end
+  end
+
+  test "the strip shows a picture when the character has one, else its initials like its token on the board" do
+    @other_character.avatar.attach(io: file_fixture("map.png").open, filename: "map.png", content_type: "image/png")
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "[data-controller=combat-strip]" do
+      assert_select "[data-group-key='character-#{@character.id}'] span[aria-hidden=true]", text: "AR"
+      assert_select "[data-group-key='character-#{@other_character.id}'] img"
+    end
+  end
+
+  test "a player's portrait carries no letter badge, only a creature's does" do
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false)
+    goblin = tavern.board_tokens.create!(character: @game_table.characters.find_by(name: "Gobelin"), column: 2, row: 1)
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "[data-group-key='character-#{@character.id}'] span[class*='-right-1.5']", count: 0
+    assert_select "[data-group-key='token-#{goblin.id}'] span[class*='-right-1.5']", text: goblin.letter
+  end
+
+  test "out of the turns, the game master sees every creature of the board, the hidden one with a crossed eye" do
+    wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    tavern.board_tokens.create!(character: wolf, column: 1, row: 1, hidden: false)
+    tavern.board_tokens.create!(character: wolf, column: 2, row: 1, hidden: true)
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "li[data-side=enemy]:not([hidden])", count: 2
+    assert_select "li[data-side=enemy] [data-hidden-mark]", count: 1
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "li[data-side=enemy]", count: 0
+  end
+
+  test "the initiatives show to the game master alone while the order is set, to nobody once the turns run" do
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false, initiative: 17)
+    turn_by_turn = @game_table.create_turn_by_turn!(with_initiative: true)
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "[data-initiative-mark]", text: "17"
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "[data-initiative-mark]", count: 0
+
+    turn_by_turn.running!
+    get game_table_path(@game_table)
+    assert_select "[data-initiative-mark]", count: 0
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "[data-initiative-mark]", count: 0
   end
 
   test "a player sees the strip, their own portrait opens their panel, no quick sheet, no turns" do
@@ -442,13 +520,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[data-action~='room-board:creature-taken@window->combat-strip#closeSheets']"
   end
 
-  test "online, the simulated parts are hidden: no turns, no conditions; the quick sheets and placing are saved" do
+  test "online, the simulated parts are hidden: no conditions; the turns, the quick sheets and placing are saved" do
     original_environment = Rails.env
     Rails.env = "production"
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "[data-action='combat-strip#askInitiative']", count: 0
+    assert_select "[data-action='combat-strip#askInitiative']", text: /Lancer le tour par tour/
+    assert_select "dialog form[action='#{game_table_turn_by_turn_path(@game_table)}']", count: 2
     assert_select "[data-room-board-target=creaturePlacer]:not([data-room-board-kind-param=pc])", count: 1
     assert_select "section#combat-sheet-character-#{@character.id} [data-room-board-target=creaturePlacer]" \
                   "[data-room-board-kind-param=pc][data-room-board-id-param='#{@character.id}']", count: 1
@@ -796,7 +875,6 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", short_rest_game_table_character_vital_path(@game_table, @character), count: 0
     # No initiative in the template: none simulated on the strip (« INIT. 5 » before), the portraits say the name alone
     assert_select "section#combat-sheet-character-#{@character.id} dt", text: /init/i, count: 0
-    assert_select "[data-combat-strip-portrait-label-value='__NAME__']"
     assert_select "[aria-label*=initiative]", count: 0
 
     sign_in @player

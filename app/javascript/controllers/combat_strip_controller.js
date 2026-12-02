@@ -1,29 +1,172 @@
 import { Controller } from "@hotwired/stimulus"
-import { confirmWithDialog } from "confirm_dialog"
 
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
 // table rolls its initiative, then opens the preparation; « Prêt » begins the turns (in the order of initiative, or
-// the one of the strip without a roll), which the game master may reorder (asked first); « Fin du tour par tour »
+// the one of the strip without a roll), which the game master may reorder (saved at once); « Fin du tour par tour »
 // brings everyone back without an order. A portrait opens its quick sheet above the strip (one at a time; Escape or a
 // click elsewhere closes it), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
 // points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait, and a
-// condition is added to a card from the window of the conditions. The order of initiative comes from the rolls of the
-// panel « Dés »: after each one, the server sends the new ranks to the game master (ranksTargetConnected), which
-// « Prêt » sorts by; an order already begun is never shuffled. The rest is not saved, nothing reaches the others: it
-// all stays in this page
+// condition is added to a card from the window of the conditions. The turn by turn is saved by the server, which
+// sends the strip again (TurnByTurns::StripSender); the conditions and the hit points of a creature stay in this page
+const SLIDE_DURATION = 450
+const DRAG_SLIDE_DURATION = 200
+const SHUFFLE_DURATION = 900
+const SHOWN_BEFORE_FADING = 3000
+const FADE_DURATION = 600
+const FIRST_SHUFFLE_DELAY = 40
+const SHUFFLE_DELAY_GROWTH = 1.2
+
+// Where each portrait stood before the server sent the strip again: the new strip slides them from there
+let positionsBeforeSwap = null
+// The place that had the keyboard focus before the strip was sent again (Alt and an arrow): it gets it back
+let focusedKeyBeforeSwap = null
+// The fresh rolls last played, and when: the tab of the game master hears its answer and the stream of its other
+// tabs, the same strip twice; the second one does not play them again
+let lastRollsPlayed = null
+
 export default class extends Controller {
   static targets = [
     "portrait", "sheet", "ring", "round", "order", "startButton", "startDialog", "preparationButtons", "fightButtons",
-    "conditionChip", "conditionsDialog", "conditionsTitle", "ranks"
+    "conditionChip", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     roundText: String, conditionsTitle: String, waitingOne: String, waitingOther: String, rolled: String,
-    preparing: String, reorderQuestion: String, reorderButton: String, reorderable: Boolean, portraitLabel: String
+    preparing: String, reorderable: Boolean, portraitLabel: String,
+    state: String, withRolls: Boolean, initiativeSides: Number, freshRolls: String, orderUrl: String, round: Number
   }
 
   connect() {
-    this.round = 1
+    this.round = this.roundValue
     this.reopenRememberedSheet()
+    if (this.stateValue === "preparing") this.showPreparation()
+    if (this.stateValue === "running") this.showTheTurns()
+    if (this.freshRollsValue) this.showTheRolls()
+    this.slideFromNotedPositions()
+    this.giveFocusBack()
+  }
+
+  notePositions(event) {
+    if (event.target.getAttribute("target") !== this.element.id) return
+
+    positionsBeforeSwap = new Map(this.portraitTargets.map((portrait) => {
+      return [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]
+    }))
+    const focused = this.element.contains(document.activeElement) ? document.activeElement : null
+    focusedKeyBeforeSwap = focused?.closest("[data-combat-strip-target=portrait]")?.dataset.groupKey ?? null
+  }
+
+  giveFocusBack() {
+    const key = focusedKeyBeforeSwap
+    focusedKeyBeforeSwap = null
+    if (key) this.portraitTargets.find((portrait) => portrait.dataset.groupKey === key)?.focus()
+  }
+
+  // Each portrait set back where it stood, then slid to its new place (the order of the rolls)
+  slideFromNotedPositions() {
+    const positions = positionsBeforeSwap
+    positionsBeforeSwap = null
+    if (!positions || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    this.portraitTargets.forEach((portrait) => {
+      const before = positions.get(portrait.dataset.groupKey)
+      if (before === undefined) return
+
+      this.slidePlace(portrait.closest("li"), before - portrait.getBoundingClientRect().left, SLIDE_DURATION)
+    })
+  }
+
+  // A place set back by its shift, then slid to where it stands
+  slidePlace(place, shift, duration) {
+    if (shift === 0) return
+
+    place.animate([{ transform: `translateX(${shift}px)` }, { transform: "none" }],
+      { duration, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
+  }
+
+  disconnect() {
+    this.shuffleTimers?.forEach((timer) => clearTimeout(timer))
+    this.stopFollowingThePointer()
+  }
+
+  // A drag still held when the strip is sent again (a roll moved the places): it ends here, and the order it started
+  // from, now out of date, is never saved; the game master drags again on the new strip
+  stopFollowingThePointer() {
+    this.stopListeningToThePointer()
+    this.dragged = null
+  }
+
+  stopListeningToThePointer() {
+    window.removeEventListener("pointermove", this.followPointer)
+    window.removeEventListener("pointerup", this.releasePointer)
+    window.removeEventListener("pointercancel", this.releasePointer)
+    this.pressed = null
+  }
+
+  // Once, right after the rolls (of the creatures, of the players, or of reinforcements, by their keys): the strip is
+  // sent again by the server with freshRolls, a reload never plays it. Once the turns run, the result of a
+  // reinforcement shows a few seconds, then fades away (the game master no longer needs the rolls)
+  showTheRolls() {
+    const sides = { players: ["li[data-side=player]"], creatures: ["li:not([data-side=player])"] }
+    const places = sides[this.freshRollsValue] ?? this.freshRollsValue.split(" ").map((key) => `li:has([data-group-key="${key}"])`)
+    const marks = [...this.orderTarget.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
+    const alreadyShownFor = this.timeSinceTheSameRollsPlayed()
+    if (alreadyShownFor === null) {
+      this.shuffleInitiatives(marks)
+      lastRollsPlayed = { rolls: this.freshRollsValue, state: this.stateValue, at: performance.now() }
+    }
+    if (this.stateValue === "running") this.fadeAwayAfterShowing(marks, alreadyShownFor ?? 0)
+  }
+
+  // The same rolls just played by the strip this one replaces: how long ago, or null
+  timeSinceTheSameRollsPlayed() {
+    if (lastRollsPlayed?.rolls !== this.freshRollsValue || lastRollsPlayed.state !== this.stateValue) return null
+
+    const elapsed = performance.now() - lastRollsPlayed.at
+    return elapsed < SHUFFLE_DURATION + SHOWN_BEFORE_FADING ? elapsed : null
+  }
+
+  fadeAwayAfterShowing(marks, alreadyShownFor) {
+    this.shuffleTimers ??= []
+    const shownFor = (this.motionReduced() ? 0 : SHUFFLE_DURATION) + SHOWN_BEFORE_FADING - alreadyShownFor
+    this.shuffleTimers.push(setTimeout(() => marks.forEach((mark) => this.fadeAway(mark)), Math.max(shownFor, 0)))
+  }
+
+  // The mark goes, and the portrait says its name alone again
+  fadeAway(mark) {
+    const portrait = mark.closest("[data-combat-strip-target=portrait]")
+    const forget = () => {
+      mark.remove()
+      if (!portrait?.dataset.fighterName) return
+
+      portrait.setAttribute("aria-label", portrait.dataset.fighterName)
+      portrait.title = portrait.dataset.fighterName
+    }
+    if (this.motionReduced()) return forget()
+
+    mark.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_DURATION }).finished.then(forget, forget)
+  }
+
+  motionReduced() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  }
+
+  // Numbers of the die drawn faster then slower, before the result rolled by the server (also for a reinforcement)
+  shuffleInitiatives(marks) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    this.shuffleTimers ??= []
+    const stopTime = performance.now() + SHUFFLE_DURATION
+    marks.forEach((mark) => this.shuffle(mark, stopTime, FIRST_SHUFFLE_DELAY))
+  }
+
+  shuffle(mark, stopTime, delay) {
+    if (performance.now() + delay >= stopTime) {
+      mark.textContent = mark.dataset.final
+      return
+    }
+
+    mark.textContent = Math.floor(Math.random() * this.initiativeSidesValue) + 1
+    this.shuffleTimers.push(setTimeout(() => this.shuffle(mark, stopTime, delay * SHUFFLE_DELAY_GROWTH), delay))
   }
 
   // The quick sheet open stays open when the room is refreshed by the server (a player who levels up: Anthony's report
@@ -43,30 +186,6 @@ export default class extends Controller {
     return `game_room_sheet:${window.location.pathname}`
   }
 
-  disconnect() {
-    this.stopRolls()
-  }
-
-  // The ranks sent after a roll of initiative (replaced on the stream of the game master): each place takes its new
-  // rank, each portrait the initiative it says to screen readers
-  ranksTargetConnected(template) {
-    const ranks = JSON.parse(template.dataset.ranks)
-    this.portraitTargets.forEach((portrait) => {
-      const rank = ranks[portrait.dataset.groupKey]
-      if (!rank) return
-
-      portrait.closest("li").dataset.initiativeRank = rank.rank
-      if (!portrait.dataset.fighterName) return
-
-      // A fighter who has not rolled has no initiative (null): its name alone
-      const name = portrait.dataset.fighterName
-      const label = rank.initiative === null ? name : this.portraitLabelValue
-        .replace("__NAME__", name).replace("__INITIATIVE__", rank.initiative)
-      portrait.setAttribute("aria-label", label)
-      portrait.title = label
-    })
-  }
-
   // « Lancer le tour par tour » first asks whether the whole table rolls its initiative; the window takes the focus
   askInitiative() {
     this.startDialogTarget.showModal()
@@ -81,43 +200,35 @@ export default class extends Controller {
     if (event.target === this.startDialogTarget) this.closeStartDialog()
   }
 
-  // With a roll: the preparation while the table rolls (simulated here: the NPCs and the enemies at once, as the
-  // server will, each player a moment after the other, their portraits faded until then)
-  startWithRolls() {
-    this.closeStartDialog()
-    this.withRolls = true
-    this.openPreparation()
-    const players = this.orderTarget.querySelectorAll("[data-side=player] [data-combat-strip-target=portrait]")
-    players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
-    this.showWaiting()
-    this.rollTimers = [...players].map((portrait, index) => {
-      const delay = 900 + index * 900 + Math.random() * 600
-      return setTimeout(() => this.playerRolled(portrait), delay)
-    })
-  }
-
-  // Without a roll: the preparation alone, the order the one of the strip, which the game master may change
-  startWithoutRolls() {
-    this.closeStartDialog()
-    this.withRolls = false
-    this.openPreparation()
+  // The preparation saved by the server: with a roll, the players faded until « Prêt »; without, the order is the one
+  // of the strip, which the game master may change
+  showPreparation() {
+    this.withRolls = this.withRollsValue
+    this.showPreparationButtons()
     this.setReorderable(true)
+    if (this.withRolls) return this.waitForThePlayers()
+
     this.roundTarget.textContent = this.preparingValue
     this.roundTarget.hidden = false
   }
 
-  // The game master sets the board; the creatures join the strip, hidden from the players (data-preparing) until
-  // « Prêt »
-  openPreparation() {
-    this.element.setAttribute("data-preparing", "")
-    this.showCreatures(true)
-    this.startButtonTarget.hidden = true
-    this.preparationButtonsTarget.hidden = false
+  waitForThePlayers() {
+    this.fadeTheAwaited()
+    this.showWaiting()
   }
 
-  playerRolled(portrait) {
-    portrait.removeAttribute("data-waiting")
-    this.showWaiting()
+  // The players whose roll is awaited (data-awaited, from the server), during the preparation or the turns
+  fadeTheAwaited() {
+    const players = this.orderTarget.querySelectorAll("li[data-awaited] [data-combat-strip-target=portrait]")
+    players.forEach((portrait) => portrait.setAttribute("data-waiting", ""))
+  }
+
+  // The buttons of the game master; a player has none, and the creatures stay hidden from them until « Prêt »
+  showPreparationButtons() {
+    if (!this.hasPreparationButtonsTarget) return
+
+    this.startButtonTarget.hidden = true
+    this.preparationButtonsTarget.hidden = false
   }
 
   waitingCount() {
@@ -133,62 +244,18 @@ export default class extends Controller {
     this.roundTarget.hidden = false
   }
 
-  // « Prêt »: the creatures show to the players and the turns begin; a player who has not rolled yet is rolled for
-  ready() {
-    this.beginFight()
-  }
-
-  // « Annuler »: back out of the turns, nothing begun
-  cancelPreparation() {
-    this.leaveFight()
-  }
-
-  // The turns begin: the order of initiative (or the one of the strip, without a roll), round 1, the first in it
-  // ringed in gold; the game master may now change the order
-  beginFight() {
-    this.stopRolls()
-    this.element.removeAttribute("data-preparing")
-    this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
-    if (this.withRolls) this.sortPortraits("initiativeRank")
+  // The turns saved by the server (after « Prêt »): the round, the one whose turn it is ringed in gold (data-current,
+  // from the server) and brought into view, a reinforcement whose roll is awaited faded; the game master may change
+  // the order
+  showTheTurns() {
     this.setReorderable(true)
-    this.round = 1
+    this.fadeTheAwaited()
     this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
-    this.portraitTargets.forEach((portrait, index) => portrait.toggleAttribute("data-current", index === 0))
-    this.showCurrent(this.portraitTargets[0])
-    this.preparationButtonsTarget.hidden = true
-    this.fightButtonsTarget.hidden = false
-  }
-
-  stopRolls() {
-    this.rollTimers?.forEach((timer) => clearTimeout(timer))
-    this.rollTimers = []
-  }
-
-  // « Fin du tour par tour », asked first in the confirmation window: the strip stays
-  async endFight(event) {
-    const button = event.currentTarget
-    if (await confirmWithDialog(button.dataset.confirmQuestion, button)) this.leaveFight()
-  }
-
-  // Out of the turns: everyone back in their resting order, without turns
-  leaveFight() {
-    this.stopRolls()
-    this.setReorderable(false)
-    this.element.removeAttribute("data-preparing")
-    this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-waiting"))
-    this.sortPortraits("restRank")
-    this.showCreatures(false)
-    this.roundTarget.hidden = true
-    this.portraitTargets.forEach((portrait) => portrait.removeAttribute("data-current"))
-    this.orderTarget.scrollTo({ left: 0 })
-    this.preparationButtonsTarget.hidden = true
-    this.fightButtonsTarget.hidden = true
-    this.startButtonTarget.hidden = false
-  }
-
-  // Out of a fight, the strip shows the players alone; the NPCs and the enemies join it at the preparation
-  showCreatures(shown) {
-    this.orderTarget.querySelectorAll("li:not([data-side=player])").forEach((place) => { place.hidden = !shown })
+    this.roundTarget.hidden = false
+    if (this.hasStartButtonTarget) this.startButtonTarget.hidden = true
+    if (this.hasFightButtonsTarget) this.fightButtonsTarget.hidden = false
+    const current = this.portraitTargets.find((portrait) => portrait.hasAttribute("data-current"))
+    if (current) this.showCurrent(current)
   }
 
   // During the turns (and from the preparation without a roll), the game master drags a place of the strip with the
@@ -199,20 +266,25 @@ export default class extends Controller {
     this.element.toggleAttribute("data-reordering", this.reordering)
   }
 
+  // One place dragged at a time: a second finger, or a press during a drag, is left alone
   pointerDown(event) {
-    if (!this.reordering || event.button !== 0) return
+    if (!this.reordering || event.button !== 0 || !event.isPrimary || this.dragged) return
 
-    const place = event.target.closest("li")
+    const place = event.target.closest("li[data-token-id]")
     if (!place) return
 
+    this.stopListeningToThePointer()
     this.pressed = { place, startX: event.clientX }
     this.followPointer = (moveEvent) => this.pointerMove(moveEvent)
     this.releasePointer = () => this.pointerUp()
     window.addEventListener("pointermove", this.followPointer)
+    // A touch the browser takes back (to scroll the page) ends the press like a release
     window.addEventListener("pointerup", this.releasePointer, { once: true })
+    window.addEventListener("pointercancel", this.releasePointer, { once: true })
   }
 
-  // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle
+  // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle. The middles
+  // are read in the layout (offsetLeft), never where a sliding place is drawn: it would flee from under the pointer
   pointerMove(event) {
     const { place, startX } = this.pressed
     if (!this.dragged) {
@@ -220,56 +292,92 @@ export default class extends Controller {
 
       this.dragged = place
       this.orderBefore = [...this.orderTarget.children]
+      this.grabOffset = this.pointerX(startX) - this.middleOf(place)
       place.setAttribute("data-dragged", "")
     }
-    const other = document.elementFromPoint(event.clientX, event.clientY)?.closest("li")
-    if (!other || other === place || other.parentNode !== this.orderTarget) return
+    const pointerX = this.pointerX(event.clientX)
+    const others = [...this.orderTarget.querySelectorAll("li[data-token-id]")].filter((other) => other !== place)
+    const next = others.find((other) => pointerX < this.middleOf(other)) ?? this.outOfFightStart()
+    if (place.nextElementSibling !== next) {
+      this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
+    }
+    place.style.transform = `translateX(${pointerX - this.grabOffset - this.middleOf(place)}px)`
+  }
 
-    const box = other.getBoundingClientRect()
-    this.orderTarget.insertBefore(place, event.clientX < box.left + box.width / 2 ? other : other.nextSibling)
+  // In the list (relative: its places are measured from it), scroll included
+  pointerX(clientX) {
+    return clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+  }
+
+  // The first place after the fighters (the part out of the fight), where a dragged fighter stops; none: the end
+  outOfFightStart() {
+    return this.orderTarget.querySelector(":scope > li:not([data-token-id])")
+  }
+
+  middleOf(place) {
+    return place.offsetLeft + place.offsetWidth / 2
+  }
+
+  // A change of the order, each place sliding from where it stood to its new place
+  slideWhile(change, duration) {
+    const places = [...this.orderTarget.children]
+    const before = new Map(places.map((place) => [place, place.getBoundingClientRect().left]))
+    change()
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    places.filter((place) => place !== this.dragged)
+          .forEach((place) => this.slidePlace(place, before.get(place) - place.getBoundingClientRect().left, duration))
   }
 
   pointerUp() {
-    window.removeEventListener("pointermove", this.followPointer)
+    this.stopListeningToThePointer()
     if (!this.dragged) return
 
-    this.dragged.removeAttribute("data-dragged")
+    const place = this.dragged
+    const shift = new DOMMatrix(getComputedStyle(place).transform).m41
+    place.style.transform = ""
+    place.removeAttribute("data-dragged")
     this.dragged = null
+    this.slidePlace(place, shift, DRAG_SLIDE_DURATION)
     // The release ends the drag: it must not open the quick sheet of the portrait
     this.draggedJustNow = true
     setTimeout(() => { this.draggedJustNow = false }, 0)
-    this.confirmNewOrder()
+    this.saveNewOrder()
   }
 
   moveWithKeys(event) {
     if (!this.reordering || !event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return
 
     event.preventDefault()
-    const place = event.currentTarget.closest("li")
-    this.orderBefore = [...this.orderTarget.children]
-    const neighbour = event.key === "ArrowLeft" ? place.previousElementSibling : place.nextElementSibling
-    if (!neighbour) return
+    const place = event.currentTarget.closest("li[data-token-id]")
+    const neighbour = event.key === "ArrowLeft" ? place?.previousElementSibling : place?.nextElementSibling
+    if (!neighbour?.hasAttribute("data-token-id")) return
 
-    if (event.key === "ArrowLeft") neighbour.before(place)
-    else neighbour.after(place)
+    this.orderBefore = [...this.orderTarget.children]
+
+    this.slideWhile(() => {
+      if (event.key === "ArrowLeft") neighbour.before(place)
+      else neighbour.after(place)
+    }, DRAG_SLIDE_DURATION)
     event.currentTarget.focus()
-    this.confirmNewOrder(event.currentTarget)
+    this.saveNewOrder(event.currentTarget)
   }
 
-  // The new order is asked first; refused, the order before comes back
-  async confirmNewOrder(focused = null) {
+  // The new order saved at once; refused by the server, the order before slides back
+  async saveNewOrder(focused = null) {
     const changed = this.orderBefore.some((place, index) => this.orderTarget.children[index] !== place)
     if (!changed) return
 
-    const confirmed = await confirmWithDialog(this.reorderQuestionValue, { dataset: { confirmButton: this.reorderButtonValue } })
-    if (!confirmed) this.orderTarget.append(...this.orderBefore)
+    if (!(await this.saveOrder())) this.slideWhile(() => this.orderTarget.append(...this.orderBefore), SLIDE_DURATION)
     focused?.focus()
   }
 
-  sortPortraits(rank) {
-    const places = [...this.orderTarget.children]
-    places.sort((first, second) => Number(first.dataset[rank]) - Number(second.dataset[rank]))
-    this.orderTarget.append(...places)
+  // The order of the fighters saved by the server; true once saved
+  async saveOrder() {
+    const body = new FormData()
+    this.orderTarget.querySelectorAll("li[data-token-id]").forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
+    const response = await fetch(this.orderUrlValue, { method: "PATCH", body, headers: requestHeaders() }).catch(() => null)
+    return response?.ok === true
   }
 
   toggleSheet(event) {
@@ -301,17 +409,6 @@ export default class extends Controller {
     // A condition just removed by this click is no longer in the page: not a click elsewhere
     if (!event.target.isConnected) return
     if (!this.element.contains(event.target)) this.closeSheets()
-  }
-
-  nextTurn() {
-    const current = this.portraitTargets.findIndex((portrait) => portrait.hasAttribute("data-current"))
-    const next = (current + 1) % this.portraitTargets.length
-    this.portraitTargets.forEach((portrait, index) => portrait.toggleAttribute("data-current", index === next))
-    this.showCurrent(this.portraitTargets[next])
-    if (next !== 0) return
-
-    this.round += 1
-    this.roundTarget.textContent = this.roundTextValue.replace("__ROUND__", this.round)
   }
 
   // On a narrow screen the portraits scroll: the one whose turn it is is brought into view, in the middle
@@ -375,4 +472,8 @@ function writeSheetKey(storageKey, key) {
   } catch {
     // Nothing to do: the room opens with no quick sheet next time
   }
+}
+
+function requestHeaders() {
+  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
 }

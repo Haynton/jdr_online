@@ -11,46 +11,36 @@ module CombatStripHelper
     @room_combat_strip ||= CombatStrip.new(@game_room)
   end
 
-  # The number of a numbered creature (« Guerrier gobelin 2 » is 2), 1 for the first of a kind that has others
   def combat_fighter_number(group)
-    return unless group.side == :enemy
-
-    number = group.name[/\s(\d+)\z/, 1]
-    return number if number
-
-    "1" if room_combat_strip.groups.any? { |other| other.name.start_with?("#{group.name} ") }
+    group.fighters.first.token&.shown_number
   end
 
-  # The initiative of a fighter on the strip (in development only, GameRoom.preview_features?), only for a template
-  # that declares one (dice_rolls.initiative: « Plateau libre » has none) and once it is rolled (Anthony's report of
-  # 1 December: « INIT. 5 » drawn at random on its quick sheet)
-  def combat_initiative_shown?(game_table, group = nil)
-    return false unless GameRoom.preview_features? && game_table.dice_rolls["initiative"].present?
-
-    group.nil? || !group.initiative.nil?
+  # A player's token has no letter (placement 0 gives an empty one): no badge, like on the board
+  def combat_fighter_letter(game_room, group)
+    token = group.fighters.first.token
+    token.letter.presence if game_room.game_master? && token
   end
 
-  # The name of a portrait, with its initiative when the strip shows one (« Elowen, initiative 13 »)
-  def combat_portrait_label(game_room, group)
-    return group.name unless combat_initiative_shown?(game_room.game_table, group)
-
-    t("game_rooms.combat_strip.portrait", name: group.name, initiative: group.initiative)
-  end
-
-  # The same, for combat_strip_controller.js, which fills it after each roll of initiative: the name alone without
-  # an initiative shown
-  def combat_portrait_label_template(game_room)
-    return "__NAME__" unless combat_initiative_shown?(game_room.game_table)
-
-    t("game_rooms.combat_strip.portrait", name: "__NAME__", initiative: "__INITIATIVE__")
+  def combat_hidden_from_players?(group)
+    group.fighters.first.token&.hidden? || false
   end
 
   def combat_portrait_classes(group)
     PORTRAIT_SIDE_CLASSES.fetch(group.side)
   end
 
+  # Like a token on the board (initialsOf, map_editor/token_renderer.js): « Guerrier gobelin » gives « GG »,
+  # « Aubergiste » « AU »; the number of a numbered creature is shown apart
   def combat_initials(name)
-    name.to_s.sub(/\s+\d+\z/, "").split.first(2).map { |word| word[0] }.join.upcase
+    words = name.to_s.sub(/\s+\d+\z/, "").split
+    return words.first(2).map { |word| word[0] }.join.upcase if words.size > 1
+
+    (words.first || "?")[0, 2].upcase
+  end
+
+  # Its picture when it has one, like its token on the board; else its initials
+  def combat_picture?(group)
+    group.fighters.first.character.avatar.attached?
   end
 
   def combat_gauge_shown?(game_room, group)

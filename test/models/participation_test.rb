@@ -27,6 +27,23 @@ class ParticipationTest < ActiveSupport::TestCase
     assert @game_table.participations.build(user: @player, role: :player).valid?
   end
 
+  test "what is sent live follows the account's language, else the one of the game room, else English" do
+    participation = @game_table.participations.create!(user: @player)
+    assert_equal "en", participation.live_locale
+
+    participation.remember_room_locale(:fr)
+    assert_equal "fr", participation.reload.live_locale
+
+    @player.update!(locale: "en")
+    assert_equal "en", participation.reload.live_locale
+  end
+
+  test "the language of the game room is one the app speaks" do
+    participation = @game_table.participations.build(user: @player, room_locale: "de")
+
+    assert_not participation.valid?
+  end
+
   test "a user joins a table only once" do
     @game_table.participations.create!(user: @player)
     second_participation = @game_table.participations.build(user: @player)

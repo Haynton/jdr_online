@@ -14,6 +14,7 @@ class GameMap < ApplicationRecord
 
   include PlayedOnPicture
   include ChangedInPlay
+  include DeletedFromTheBoard
 
   belongs_to :game_table
   belongs_to :map_template, optional: true
@@ -33,8 +34,6 @@ class GameMap < ApplicationRecord
   validate :image_is_a_picture
 
   after_update_commit :drop_board_tokens_outside_the_grid, if: -> { saved_change_to_columns? || saved_change_to_rows? }
-  before_destroy :note_whether_on_the_board
-  after_destroy_commit :send_empty_board, if: :was_on_the_board, unless: :destroyed_by_association
 
   # A copy of a map of « Mes cartes », drawn in the editor (or played on its picture), rather than an image alone
   def drawn?
@@ -114,25 +113,8 @@ class GameMap < ApplicationRecord
     self.layout = kept.empty? ? layout.except("events") : layout.merge("events" => kept)
   end
 
-  attr_reader :was_on_the_board
-
-  def note_whether_on_the_board
-    @was_on_the_board = game_table.board_game_map_id == id
-  end
-
-  def send_empty_board
-    game_table.reload
-    BoardMapChanger.send_board(game_table)
-    BoardMapChanger.send_board(game_table, game_master: true)
-    BoardTokensSender.new(game_table).send_own_tokens_to_every_player
-  end
-
   def drop_board_tokens_outside_the_grid
-    outside = board_tokens.where(column: columns..).or(board_tokens.where(row: rows..))
-    characters = outside.includes(:character).map(&:character).uniq
-    return if outside.delete_all.zero?
-
-    BoardTokensSender.new(game_table).call(characters) if game_table.board_game_map_id == id
+    BoardTokensOutsideTheGrid.new(self).call
   end
 
   # Required for an image alone. A copy needs none: a map of « Mes cartes » may be played on a picture not sent yet

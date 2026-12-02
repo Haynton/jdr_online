@@ -35,6 +35,28 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_not_includes players_broadcasts.first.to_html, "Gobelin"
   end
 
+  test "out of a turn by turn, the game master's strip follows the board: a token put, the board cleared, a map put" do
+    sign_in @game_master
+    game_master_strip = [@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]
+
+    players = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      strips = capture_turbo_stream_broadcasts(game_master_strip) do
+        post game_table_board_tokens_path(@game_table), params: { character_id: @goblin.id, column: 3, row: 4 }
+      end
+      strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+      assert_includes strip.to_html, "Gobelin"
+    end
+    assert_not(players.any? { |stream| stream["target"] == "game-room-combat-strip" }, "no strip for the players")
+
+    assert_turbo_stream_broadcasts(game_master_strip) do
+      post game_table_board_clearing_path(@game_table), as: :turbo_stream
+    end
+    crypt = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10,
+                                          layout: MapTemplate::BLANK_LAYOUT.merge("floors" => room_floors))
+    patch game_table_board_map_path(@game_table), params: { game_map_id: crypt.id }, as: :turbo_stream
+    assert_select "turbo-stream[action=replace][target=game-room-combat-strip]", true, "in the game master's answer"
+  end
+
   test "the game master puts a player character, shown at once, and only once on the map" do
     sign_in @game_master
 
@@ -48,6 +70,37 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     post game_table_board_tokens_path(@game_table), params: { character_id: @aria.id, column: 3, row: 2 }
     assert_response :unprocessable_content
     assert_equal 1, @tavern.board_tokens.count
+  end
+
+  test "a player character put during a preparation with initiative: its player gets the window of the roll" do
+    @game_table.sheet_template.character_fields["dice_rolls"] = { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    @game_table.sheet_template.save!
+    @game_table.create_turn_by_turn!(with_initiative: true)
+    sign_in @game_master
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      post game_table_board_tokens_path(@game_table), params: { character_id: @aria.id, column: 2, row: 2 }
+    end
+
+    assert_nil @tavern.board_tokens.sole.initiative
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert prompt.at_css("dialog")
+  end
+
+  test "a player character hidden while its roll is awaited: the window of its player closes" do
+    @game_table.sheet_template.character_fields["dice_rolls"] = { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    @game_table.sheet_template.save!
+    token = @tavern.board_tokens.create!(character: @aria, column: 2, row: 2, hidden: false)
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+    sign_in @game_master
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      patch game_table_board_token_path(@game_table, token), params: { hidden: true }
+    end
+
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert prompt, "the player gets their window again"
+    assert_nil prompt.at_css("dialog"), "closed: the roll is no longer awaited"
   end
 
   test "hidden by the game master, a player character leaves the others but stays, faded, for its own player" do
@@ -178,6 +231,18 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_not_includes hidden.first.to_html, "Gobelin"
   end
 
+  test "an empty or unknown value of hidden is refused: the token stays hidden" do
+    token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: true)
+    sign_in @game_master
+
+    ["", "peut-être"].each do |value|
+      patch game_table_board_token_path(@game_table, token), params: { hidden: value }
+
+      assert_response :unprocessable_content
+      assert_predicate token.reload, :hidden?
+    end
+  end
+
   test "the game master renames a token, live for the players when it is shown; a player may not" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
     sign_in @game_master
@@ -211,6 +276,19 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_empty @tavern.board_tokens.reload
     assert_select "turbo-stream[action=replace][target=game-room-map-list]"
+  end
+
+  test "removing all the tokens during the turns empties the order, nobody plays, the players get their strip" do
+    token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false, turn_position: 0)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: token)
+    sign_in @game_master
+
+    players_strips = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      post game_table_board_clearing_path(@game_table), as: :turbo_stream
+    end
+
+    assert_equal [nil, 1], [turn_by_turn.reload.current_board_token, turn_by_turn.round]
+    assert(players_strips.any? { |stream| stream["target"] == "game-room-combat-strip" })
   end
 
   test "without JavaScript, removing all the tokens comes back to the room" do

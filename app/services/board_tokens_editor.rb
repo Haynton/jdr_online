@@ -15,10 +15,16 @@ class BoardTokensEditor
   def initialize(game_table, board_map)
     @game_table = game_table
     @board_map = board_map
+    @rolled_tokens = []
+  end
+
+  # The keys of the places of the strip whose tokens just rolled their initiative (« token-12 token-13 »)
+  def rolled_keys
+    @rolled_tokens.map { |token| CombatStrip.place_key(token.character, token) }.join(" ").presence
   end
 
   def call(added: [], removed: [], moved: [], shown: [])
-    taken_away = @board_map.board_tokens.where(id: Array(removed)).includes(:character).destroy_all
+    taken_away = take_away(@board_map.board_tokens.where(id: Array(removed)).includes(:character).to_a)
     shifted = move_tokens(Array(moved))
     seen = Array(shown).map { |token| show_token(token) }
     put = Array(added).map { |token| put_token(token) }
@@ -49,7 +55,14 @@ class BoardTokensEditor
     off_the_map = @board_map.board_tokens.includes(:character).select do |token|
       !inside_the_grid?(token) || blocked.include?("#{token.column},#{token.row}")
     end
-    off_the_map.each(&:destroy)
+    take_away(off_the_map)
+  end
+
+  # Each leaves the turn by turn first, the one whose turn it is last (TurnByTurns::Visibility.leave_all: the turn
+  # passes once, to a fighter who stays)
+  def take_away(tokens)
+    TurnByTurns::Visibility.leave_all(tokens)
+    tokens.each(&:destroy)
   end
 
   def inside_the_grid?(token)
@@ -58,7 +71,7 @@ class BoardTokensEditor
 
   def show_token(change)
     token = @board_map.board_tokens.find_by(id: change["id"])
-    token if token&.update(hidden: change["hidden"] == true)
+    token if token && with_the_turns(token) { |visibility| visibility.change(hidden: change["hidden"] == true) }
   end
 
   def put_token(token)
@@ -67,6 +80,16 @@ class BoardTokensEditor
 
     placed = @board_map.board_tokens.build(character:, column: token["column"], row: token["row"],
                                            hidden: BoardToken.hidden_at_first?(character))
-    placed.save_on_its_cell ? placed : nil
+    return nil unless placed.save_on_its_cell
+
+    with_the_turns(placed, &:put)
+    placed
+  end
+
+  # A token shown or put during a turn by turn joins it as a reinforcement; those which rolled are kept, for the strip
+  # of the game master to show their rolls a moment
+  def with_the_turns(token)
+    visibility = TurnByTurns::Visibility.new(token)
+    yield(visibility).tap { @rolled_tokens << token if visibility.rolled? }
   end
 end

@@ -25,11 +25,27 @@ class BoardMapChanger
   end
 
   def call
+    ends_the_fight = ends_the_fight?
     GameTable.transaction do
+      TurnByTurns::Ending.new(@game_table).call if ends_the_fight
       @game_table.update!(board_game_map: @game_map, board_map_shown: @shown)
       BoardTokenCopier.new(@game_map).call if @game_map
     end
     self.class.send_board(@game_table)
     BoardTokensSender.new(@game_table).send_own_tokens_to_every_player
+    tell_the_end_of_the_fight if ends_the_fight
+  end
+
+  private
+
+  # Another map on the board ends the turn by turn (decision of 1 December: a fight is played on its map); the same
+  # map sent again (« Terminer » in the map editor of the room) keeps it
+  def ends_the_fight?
+    @game_table.turn_by_turn.present? && @game_table.board_game_map_id != @game_map&.id
+  end
+
+  def tell_the_end_of_the_fight
+    TurnByTurns::StripSender.new(@game_table).to_everyone
+    TurnByTurns::InitiativePromptsSender.new(@game_table).call
   end
 end

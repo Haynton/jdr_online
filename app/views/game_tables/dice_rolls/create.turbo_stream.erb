@@ -4,3 +4,6 @@
 <%# The big die, for who rolled only (decision of 28 November) %>
 <%= turbo_stream.update DiceRollCardsHelper::STAGE_ID, partial: "shared/dice_roll_card",
                                                        locals: { roll: @chat_message.event_params } %>
+<%# The initiative offered by the panel follows the rolls still awaited %>
+<%= turbo_stream.replace GameRoomDiceHelper::INITIATIVE_ID, partial: "game_rooms/panels/dice_initiative",
+                                                            locals: { game_room: @game_room } %>

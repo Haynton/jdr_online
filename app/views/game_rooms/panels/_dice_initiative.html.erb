@@ -1,0 +1,15 @@
+<%# The initiative in the panel « Dés », inside its form: offered to a player only while their roll is awaited
+    (TurnByTurns::AwaitedInitiative). Always on the page under its id: sent again with the window of the roll
+    (TurnByTurns::InitiativePromptsSender), it shows or goes as the roll starts or stops being awaited %>
+<div id="<%= GameRoomDiceHelper::INITIATIVE_ID %>">
+  <% if (initiative = initiative_rule(game_room)) %>
+    <section aria-labelledby="dice-roll-initiative-title" class="flex flex-col gap-3 border-t border-line pt-5">
+      <h3 id="dice-roll-initiative-title" class="text-sm font-semibold text-ink"><%= initiative["label"] %></h3>
+      <p class="text-sm text-muted"><%= t(".initiative_hint", sides: initiative["sides"]) %></p>
+      <%= button_tag name: "dice_roll[initiative]", value: "1", class: button_classes(:secondary, full_width: true) do %>
+        <%= render "shared/icons/dices", css_class: "size-4" %>
+        <%= t(".roll_initiative", label: initiative["label"]) %>
+      <% end %>
+    </section>
+  <% end %>
+</div>

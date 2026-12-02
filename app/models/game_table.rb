@@ -58,6 +58,7 @@ class GameTable < ApplicationRecord
   # The map on the board of the game room, put there by the game master and seen by everyone at the table. Emptied by
   # the database when that map is deleted
   belongs_to :board_game_map, class_name: "GameMap", optional: true
+  has_one :turn_by_turn, dependent: :destroy
 
   # Typed in a text area of one line on the first step of the creation: a line break or spaces around are taken away
   normalizes :name, with: lambda(&:squish)
@@ -156,6 +157,10 @@ class GameTable < ApplicationRecord
   def board_map_seen_by(game_master:)
     board_game_map if game_master || board_map_shown?
   end
+
+  # The turn by turn read again from the database at its next use: this copy of the table may hold it as it was
+  # before another copy moved it on or ended it (TurnByTurns::NextTurn#pass_over, TurnByTurns::Ending)
+  def forget_the_turn_by_turn = association(:turn_by_turn).reset
 
   private
 

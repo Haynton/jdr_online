@@ -36,6 +36,7 @@ class Participation < ApplicationRecord
   after_destroy_commit :remove_from_video_call
 
   validates :role, presence: true
+  validates :room_locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
   validates :user_id, uniqueness: { scope: :game_table_id, message: :already_at_table }
   validates :game_table_id,
             uniqueness: { conditions: -> { game_master }, message: :game_master_taken },
@@ -51,6 +52,17 @@ class Participation < ApplicationRecord
   # A player makes their character before joining the game (decision); the game master has none to make
   def needs_character?
     player? && (character.nil? || character.draft?)
+  end
+
+  # What the server sends live to this person (the strip of the turn by turn, the window of a roll) has no page to
+  # read their language from: the one of their account, or else the one their game room was last shown in (« Langue
+  # du navigateur » chosen in the settings)
+  def live_locale
+    user.locale || room_locale || I18n.default_locale.to_s
+  end
+
+  def remember_room_locale(locale)
+    update_column(:room_locale, locale.to_s) unless room_locale == locale.to_s
   end
 
   # The name the table knows them by in the game room (the chat, the video call; decision of 1 December): the name of

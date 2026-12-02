@@ -44,6 +44,7 @@ module GameRoomDiceHelper
     "outline-none", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
   ].join(" ").freeze
   RESULT_ID = "dice-roll-result".freeze
+  INITIATIVE_ID = "dice-roll-initiative".freeze
 
   def dice_modes(game_table)
     Array(game_table.dice_rolls["modes"])
@@ -65,11 +66,6 @@ module GameRoomDiceHelper
   def initiative_rule(game_room)
     rule = game_room.game_table.dice_rolls["initiative"]
     rule if rule && game_room.initiative_characters.any?
-  end
-
-  # The NPCs and enemies the game master may roll for
-  def initiative_character_options(game_room)
-    game_room.initiative_characters.map { |character| [character.name, character.id] }
   end
 
   # « 7, 15 » for the dice of the roll shown in the panel

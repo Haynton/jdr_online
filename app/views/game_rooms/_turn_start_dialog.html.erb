@@ -23,11 +23,9 @@
     </p>
   </div>
   <div class="flex flex-col-reverse gap-2 border-t border-line px-6 py-4 sm:flex-row sm:justify-end">
-    <button type="button" class="<%= button_classes(:secondary) %>" data-action="combat-strip#startWithoutRolls">
-      <%= t("game_rooms.combat_strip.without_rolls") %>
-    </button>
-    <button type="button" class="<%= button_classes(:primary) %>" data-action="combat-strip#startWithRolls">
-      <%= t("game_rooms.combat_strip.with_rolls") %>
-    </button>
+    <%= button_to t("game_rooms.combat_strip.without_rolls"), game_table_turn_by_turn_path(@game_room.game_table),
+                  params: { with_initiative: false }, class: button_classes(:secondary) %>
+    <%= button_to t("game_rooms.combat_strip.with_rolls"), game_table_turn_by_turn_path(@game_room.game_table),
+                  params: { with_initiative: true }, class: button_classes(:primary) %>
   </div>
 </dialog>

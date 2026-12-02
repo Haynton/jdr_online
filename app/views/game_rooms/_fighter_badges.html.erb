@@ -1,7 +1,7 @@
 <%# The armour class of a fighter in gold, as the key numbers of the summary of the creation (decision of 1 December:
-    large, their name in small capitals under them, without a box), its initiative rolled beside it (simulated: shown only
-    with GameRoom.preview_features?, for a template that declares an initiative, combat_initiative_shown?; not in « Ma fiche », initiative_roll: false, which shows the initiative bonus of
-    the sheet instead), then, in the panel « Ma fiche », the values a player looks at in a fight (stats:
+    large, their name in small capitals under them, without a box), its initiative beside it once rolled in the turn by
+    turn, for a template that declares one (combat_initiative_shown?; not in « Ma fiche », initiative_roll: false, which
+    shows the initiative bonus of the sheet instead), then, in the panel « Ma fiche », the values a player looks at in a fight (stats:
     PlayerSheetPanelsHelper#own_quick_stats, game_rooms/_stat_box), which go to the line. In
     the quick sheet of the strip of the fighters and in the panel « Ma fiche » %>
 <% stats = local_assigns.fetch(:stats, []) %>

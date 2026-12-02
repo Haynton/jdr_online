@@ -109,6 +109,8 @@ en:
               not_found: "no player has this username"
   activerecord:
     attributes:
+      turn_by_turn:
+        current_board_token: "Current fighter"
       board_token:
         character: "Character"
         column: "Column"
@@ -201,6 +203,10 @@ en:
           one: "too many skills ticked: %{count} at most among those offered"
           other: "too many skills ticked: %{count} at most among those offered"
       models:
+        turn_by_turn:
+          attributes:
+            current_board_token:
+              not_on_the_board: "must be a token of the board map"
         chat_message:
           attributes:
             body:
@@ -1555,6 +1561,7 @@ en:
         dice_rolled_html: "%{roller} rolls %{notation}: <strong>%{total}</strong>"
         dice_rolled_by_game_master_html: "The GM rolls %{notation}: <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
+        initiative_typed_html: "%{character} · %{label} %{notation} (real die): <strong>%{total}</strong>"
       empty: "No messages yet. Write to the table: everyone sees it live."
       field: "Message to the table"
       fold: "Fold the chat"
@@ -1574,6 +1581,13 @@ en:
         one: "%{count} new message"
         other: "%{count} new messages"
     coming_soon: "Soon"
+    initiative_prompt:
+      intro: "The GM starts the turn by turn. Roll your die here, or roll a real die and type its result."
+      or: "or"
+      roll: "Roll the die (d%{sides})"
+      title: "%{label}: your roll"
+      typed_die: "Result of your die (1 to %{sides})"
+      validate: "Validate"
     combat_strip:
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -1595,6 +1609,8 @@ en:
       initiative_label: "Init."
       label: "Fighters"
       next_turn: "Next turn"
+      next_turn_waiting: "Waiting for a player's roll of initiative"
+      out_of_fight: "Out of the fight"
       open_own_panel: "Open my sheet (%{name})"
       portrait: "%{name}, initiative %{initiative}"
       preparing: "Preparing"
@@ -1603,9 +1619,9 @@ en:
         one: "Preparing · waiting for 1 player"
         other: "Preparing · waiting for %{count} players"
       ready: "Ready"
-      reorder_button: "Confirm the order"
-      reorder_confirm: "Confirm the new order? It replaces the order of the turns."
-      reorder_hint: "Either way, you can change the order: drag a portrait of the strip to its new place (or Alt + ← / → with the keyboard), then confirm."
+      roll_for_players: "Roll for the players"
+      roll_for_players_hint: "Roll the initiative of the players who have not rolled yet"
+      reorder_hint: "Either way, you can change the order: drag a portrait of the strip to its new place (or Alt + ← / → with the keyboard)."
       roll_question: "Ask the whole table for an initiative roll?"
       roll_question_hint: "With the roll, the order follows the results. Without, the order stays the one of the strip."
       round: "Round %{count}"
@@ -1672,20 +1688,20 @@ en:
         hidden: "Hidden roll"
         hidden_hint: "Only you see the result, the players know nothing of it."
         hidden_result: "Hidden roll"
-        initiative_for: "For which NPC or enemy"
-        initiative_hint: "A d%{sides} plus the value of the sheet. The mode and the hidden roll apply too, not the die, the count nor the bonus chosen above."
         manual_roll_cancel: "Cancel"
         manual_roll_die: "Die %{number}"
         manual_roll_hint: "The value each die shows, from 1 to its number of faces."
         manual_roll_open: "Type my dice by hand"
         manual_roll_submit: "Roll these dice"
         manual_roll_title: "Dice by hand"
-        roll_initiative: "Roll “%{label}”"
         mode: "Mode"
         normal: "Normal"
         result: "Result"
         roll: "Roll"
         title: "Dice"
+      dice_initiative:
+        initiative_hint: "A d%{sides} plus the value of the sheet. The mode applies too, not the die, the count nor the bonus chosen above."
+        roll_initiative: "Roll “%{label}”"
       attune_switch:
         attune: "Attune to “%{name}”"
         attuned: "Attuned"
@@ -1895,6 +1911,9 @@ en:
       silence: "Stop hearing them"
       volume: "Volume"
   game_tables:
+    player_initiatives:
+      create:
+        invalid_die: "type a whole number from 1 to %{sides}"
     waiting_rooms:
       show:
         opens_by_itself: "This page will open the creation of your character by itself once the table is ready."

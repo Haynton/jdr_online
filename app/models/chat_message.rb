@@ -10,7 +10,7 @@ class ChatMessage < ApplicationRecord
   BODY_MAX_LENGTH = 1000
   FEED_SIZE = 50
   EVENT_KEYS = %w[
-    item_given money_given spells_changed dice_rolled dice_rolled_by_game_master initiative_rolled
+    item_given money_given spells_changed dice_rolled dice_rolled_by_game_master initiative_rolled initiative_typed
     death_save_success death_save_failure death_save_critical_failure death_save_revived death_save_stable
     death_save_dead death_save_hit resource_used resource_pool_used spell_slot_spent hit_die_spent
     weapon_masteries_changed level_granted level_reached level_reached_rolled class_choices_changed spell_copied
@@ -66,12 +66,6 @@ class ChatMessage < ApplicationRecord
       recipient_game_master: recipient.game_master? }
   end
   private_class_method :recipient_attributes
-
-  # The initiatives rolled at the table, the oldest first: [id of the character, total] (CombatStrip)
-  def self.initiative_rolls_of(game_table)
-    game_table.chat_messages.where(event_key: "initiative_rolled").order(:created_at, :id).pluck(:event_params)
-              .filter_map { |values| values.values_at("character_id", "total") if values["character_id"] }
-  end
 
   def self.record_event(game_table, event_key, game_master_only: false, **event_params)
     game_table.chat_messages.create!(kind: "event", event_key: event_key.to_s, event_params: event_params,

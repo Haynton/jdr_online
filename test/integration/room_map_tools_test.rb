@@ -148,6 +148,116 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_equal [1, 2, false], [goblin_token.column, goblin_token.row, goblin_token.hidden?]
   end
 
+  test "during the turns, a token shown in the editor joins the order; one taken away on its turn passes it on" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    wolf_token = @crypt.board_tokens.create!(character: @game_table.npcs.create!(kind: :monster, name: "Loup"),
+                                             column: 7, row: 7, hidden: false, turn_position: 0)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: wolf_token)
+    player = @game_table.participations.find_by(user: @player)
+
+    assert_turbo_stream_broadcasts([@game_table, player]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json,
+                      tokens: { "shown" => [{ "id" => goblin_token.id, "hidden" => false }] }.to_json }
+    end
+    assert_equal 1, goblin_token.reload.turn_position
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, tokens: { "removed" => [wolf_token.id] }.to_json }
+
+    assert_equal goblin_token, turn_by_turn.reload.current_board_token
+    assert_equal 0, goblin_token.reload.turn_position
+  end
+
+  test "reinforcements shown in the editor with initiative roll, and the game master gets their keys to show them" do
+    sign_in @game_master
+    @game_table.sheet_template.update!(character_fields: @game_table.sheet_template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    goblin_token = @crypt.board_tokens.sole
+    @game_table.create_turn_by_turn!(status: :running, with_initiative: true)
+
+    strips = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json,
+                      tokens: { "shown" => [{ "id" => goblin_token.id, "hidden" => false }] }.to_json }
+    end
+    strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+
+    assert goblin_token.reload.initiative
+    assert_equal "token-#{goblin_token.id}",
+                 strip.at_css("[data-combat-strip-fresh-rolls-value]")["data-combat-strip-fresh-rolls-value"]
+  end
+
+  test "a player character put in the editor during a preparation with initiative: its player rolls, not the server" do
+    sign_in @game_master
+    @game_table.sheet_template.update!(character_fields: @game_table.sheet_template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    aria = @game_table.characters.find_by(name: "Aria")
+    @game_table.create_turn_by_turn!(with_initiative: true)
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, aria.participation]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json,
+                      tokens: { "added" => [{ "character_id" => aria.id, "column" => 2, "row" => 3 }] }.to_json }
+    end
+
+    assert_nil @crypt.board_tokens.find_by(character: aria).initiative
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert prompt.at_css("dialog")
+  end
+
+  test "a player character taken away in the editor while its roll is awaited: the window of its player closes" do
+    sign_in @game_master
+    @game_table.sheet_template.update!(character_fields: @game_table.sheet_template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    aria = @game_table.characters.find_by(name: "Aria")
+    aria_token = @crypt.board_tokens.create!(character: aria, column: 2, row: 3, hidden: false)
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, aria.participation]) do
+      patch game_table_board_map_layout_path(@game_table),
+            params: { layout: crypt_layout.except("tokens").to_json, tokens: { "removed" => [aria_token.id] }.to_json }
+    end
+
+    prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert_nil prompt.at_css("dialog")
+  end
+
+  test "« Terminer » on a new map during a fight: the players' strips are drawn once they see the map" do
+    sign_in @game_master
+    aria = @game_table.characters.find_by(name: "Aria")
+    new_map = @game_table.game_maps.create!(name: "Grotte", columns: 10, rows: 10,
+                                            layout: crypt_layout.except("tokens"))
+    BoardMapChanger.new(@game_table, new_map, shown: false).call
+    aria_token = new_map.board_tokens.create!(character: aria, column: 2, row: 3, hidden: false, turn_position: 0)
+    @game_table.create_turn_by_turn!(status: :running, current_board_token: aria_token)
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, aria.participation]) do
+      patch game_table_board_map_layout_path(@game_table), params: { layout: crypt_layout.except("tokens").to_json }
+    end
+
+    strip = own_stream.reverse.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert strip.at_css("[data-group-key='character-#{aria.id}'][data-current]"), "in the fight, her turn"
+  end
+
+  test "a « Terminer » refused leaves the order as it was" do
+    sign_in @game_master
+    goblin_token = @crypt.board_tokens.sole
+    @game_table.create_turn_by_turn!(status: :running)
+    tokens = { "shown" => [{ "id" => goblin_token.id, "hidden" => false }], "moved" => [{ "id" => 0 }] }
+
+    patch game_table_board_map_layout_path(@game_table),
+          params: { layout: crypt_layout.except("tokens").to_json, tokens: tokens.to_json }
+
+    assert_response :unprocessable_content
+    assert_nil goblin_token.reload.turn_position
+    assert goblin_token.hidden?
+  end
+
   test "a token moved onto a cell taken meanwhile is refused, and nothing is saved" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole

@@ -1,0 +1,32 @@
+<%# The roll of initiative asked from a player while the game master prepares the turn by turn, rolled by the server or
+    typed from a real die. Sent on the player's own stream when the turns start (TurnByTurns::InitiativePromptsSender),
+    rendered again by the room while the roll is awaited; it neither closes with Escape nor beside: the player rolls %>
+<div id="<%= GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID %>">
+  <% if awaited %>
+    <% rule = initiative_prompt_rule(game_table) %>
+    <dialog aria-labelledby="initiative-prompt-title" aria-describedby="initiative-prompt-intro" tabindex="-1"
+            class="m-auto w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+            data-controller="initiative-prompt"
+            data-action="cancel->initiative-prompt#keepOpen close->initiative-prompt#reopen">
+      <header class="flex h-14 shrink-0 items-center border-b border-line px-6">
+        <h2 id="initiative-prompt-title" class="text-base font-semibold text-ink"><%= t(".title", label: rule["label"]) %></h2>
+      </header>
+      <div class="px-6 py-5">
+        <p id="initiative-prompt-intro" class="text-sm text-muted"><%= t(".intro") %></p>
+        <%= button_to t(".roll", sides: rule["sides"]), game_table_player_initiative_path(game_table),
+                      form_class: "mt-5", class: button_classes(:primary, full_width: true) %>
+        <%= render "shared/divider", text: t(".or") %>
+        <%= simple_form_for :player_initiative, url: game_table_player_initiative_path(game_table) do |form| %>
+          <%= form.input :typed_die, as: :integer, label: t(".typed_die", sides: rule["sides"]), required: true,
+                                     input_html: { min: 1, max: rule["sides"], value: local_assigns[:typed_die],
+                                                   aria: { invalid: local_assigns[:error].present?,
+                                                           describedby: ("initiative-prompt-error" if local_assigns[:error]) } } %>
+          <% if local_assigns[:error] %>
+            <p id="initiative-prompt-error" class="-mt-2 mb-4 text-sm text-error-ink first-letter:uppercase"><%= local_assigns[:error] %></p>
+          <% end %>
+          <%= form.button :submit, t(".validate"), class: button_classes(:secondary, full_width: true) %>
+        <% end %>
+      </div>
+    </dialog>
+  <% end %>
+</div>

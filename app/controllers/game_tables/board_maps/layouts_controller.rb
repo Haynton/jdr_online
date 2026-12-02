@@ -34,10 +34,12 @@ module GameTables
       def save_changes(drawing, tokens)
         return nil unless drawing.is_a?(Hash) && tokens.is_a?(Hash)
 
-        tokens_editor = BoardTokensEditor.new(@game_table, @board_map)
+        @tokens_editor = BoardTokensEditor.new(@game_table, @board_map)
         GameMap.transaction do
+          # The turn by turn locked first, as everywhere: then the tokens, never the other way round
+          TurnByTurn.lock.find_by(game_table_id: @game_table.id)
           characters = @board_map.change_drawing_in_play(drawing, **grid_and_picture) &&
-                       tokens_editor.call(**tokens.slice("added", "removed", "moved", "shown").symbolize_keys)
+                       @tokens_editor.call(**tokens.slice("added", "removed", "moved", "shown").symbolize_keys)
           characters || raise(ActiveRecord::Rollback)
         end
       end
@@ -62,10 +64,14 @@ module GameTables
       end
 
       def send_to_every_page(changed_characters)
-        return BoardMapChanger.new(@game_table, @board_map).call if @board_redrawn
-
-        BoardLayoutSender.new(@game_table).call
-        send_tokens_to_players(changed_characters)
+        if @board_redrawn
+          BoardMapChanger.new(@game_table, @board_map).call
+        else
+          BoardLayoutSender.new(@game_table).call
+          send_tokens_to_players(changed_characters)
+        end
+        # Last: a new map is shown to the players only now (BoardMapChanger), and their strips must find its tokens
+        TurnByTurns::StripSender.new(@game_table).after_board_change(rolled: @tokens_editor.rolled_keys)
       end
     end
   end

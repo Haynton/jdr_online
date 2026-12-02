@@ -10,6 +10,8 @@ class BoardToken < ApplicationRecord
   validates :hidden, inclusion: { in: [true, false] }
   validates :name, absence: true, if: -> { character&.pc? }
   validates :column, :row, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validates :initiative, numericality: { only_integer: true }, allow_nil: true
+  validates :turn_position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validate :cell_inside_the_grid
   validate :cell_free
   validate :cell_not_blocked, on: :create

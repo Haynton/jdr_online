@@ -8,11 +8,10 @@ Les fichiers cités sont ceux de la première version. **La maquette, ce sont de
 
 Les parties **simulées** (rien d'enregistré ni de partagé) ne s'affichent qu'**en développement et dans les tests** (`GameRoom.preview_features?`, décision du 26 novembre : un joueur en ligne ne rencontre jamais une fonction qui oublie ce qu'elle a fait) :
 
-- le **tour par tour** (« Lancer le tour par tour », la question sur l'initiative, la préparation, les tours, la réorganisation) ;
 - les **états** (fiche rapide du MJ, « Ma fiche ») et les PV des **PNJ et ennemis** (un jeton n'a pas encore ses propres PV). **Les PV, les PV temporaires, l'Inspiration, les emplacements de sorts, les ressources de classe et les dés de vie d'un joueur sont enregistrés** depuis le 26 novembre (voir « Fiche rapide »), en ligne aussi ;
 - plus rien du plateau : la carte du plateau (depuis `feature/p1-board-map`) et ses jetons (depuis `feature/p1-board-tokens`) sont enregistrés et partagés, en ligne.
 
-En ligne, tout le reste marche pour de vrai : le cadre, les panneaux, les fenêtres de la bibliothèque, « Donner » un objet, la fiche complète, les paramètres de la partie, les réglages de chacun ; le chat (messages en direct et fil de jeu, depuis `feature/p1-game-room-chat`) ; les dés, l'avantage, le jet caché du MJ et le jet d'initiative (depuis `feature/p1-game-room-dice`) ; l'éditeur de carte du MJ et ses pièges montrés ou cachés (depuis `feature/p1-room-map-tools`) ; la visio par LiveKit (depuis `feature/p1-livekit-video`, quand le site a ses trois variables `LIVEKIT_*` ; sinon les places restent sans caméra). Brancher une partie simulée (voir les tableaux « à brancher ») la fait sortir de `preview_features?`.
+En ligne, tout le reste marche pour de vrai : le cadre, les panneaux, les fenêtres de la bibliothèque, « Donner » un objet, la fiche complète, les paramètres de la partie, les réglages de chacun ; le chat (messages en direct et fil de jeu, depuis `feature/p1-game-room-chat`) ; les dés, l'avantage, le jet caché du MJ et le jet d'initiative (depuis `feature/p1-game-room-dice`) ; le **tour par tour** (lancement, jets d'initiative, préparation, ordre, tours, renforts, depuis `feature/p1-turn-order`) ; l'éditeur de carte du MJ et ses pièges montrés ou cachés (depuis `feature/p1-room-map-tools`) ; la visio par LiveKit (depuis `feature/p1-livekit-video`, quand le site a ses trois variables `LIVEKIT_*` ; sinon les places restent sans caméra). Brancher une partie simulée (voir les tableaux « à brancher ») la fait sortir de `preview_features?`.
 
 ## Principes
 
@@ -169,19 +168,37 @@ Toujours là, 60 px de haut, à gauche du chat (contre le bord droit de 768 à 1
 
 ### Les trois temps
 
-1. **Hors du tour par tour** : les **joueurs seuls**, sans ordre. MJ : bouton **« Lancer le tour par tour »** (et non « combat » : on peut faire du tour par tour sans combat).
+Le tour par tour est **enregistré et partagé** (depuis `feature/p1-turn-order`) : une ligne `turn_by_turns` par table (préparation ou tours, avec ou sans jet, le tour, le combattant en cours) et, sur chaque jeton du plateau, **son initiative et sa place dans l'ordre** (`board_tokens.initiative`, `turn_position`). Chaque action du MJ renvoie la barre **à chacun, sur son propre flux** (`TurnByTurns::StripSender` : celui du MJ, celui de chaque joueur), sans recharger la page ; quand la barre arrive, ses portraits **glissent** de leur ancienne place à la nouvelle.
+
+1. **Hors du tour par tour** : un joueur voit les joueurs ; le MJ voit aussi **toutes les créatures du plateau**, un œil barré sur celles cachées aux joueurs. MJ : **« Lancer le tour par tour »** (et non « combat » : on peut faire du tour par tour sans combat).
 2. **La question** (fenêtre « Lancer le tour par tour ») : « Demander un jet d'initiative à toute la table ? »
-   - **« Jet d'initiative »** : l'ordre suivra les résultats.
-   - **« Sans jet »** : les joueurs font autrement ; l'ordre reste celui de la barre.
-   - Un encadré explique que, dans les deux cas, on pourra changer l'ordre en faisant glisser un portrait (ou Alt + ← / →), puis valider.
+   - **« Jet d'initiative »** : le serveur lance **aussitôt pour chaque créature montrée** (le dé et le modificateur de la règle du modèle, `dice_rolls.initiative`) ; leurs pastilles font défiler des chiffres avant le résultat. L'ordre suit les jets.
+   - **« Sans jet »** : l'ordre est celui de la barre (les joueurs, puis les créatures par nom et dans l'ordre de pose).
+   - Un encadré dit que, dans les deux cas, on pourra changer l'ordre en faisant glisser un portrait (ou Alt + ← / →).
    - Croix, Échap, clic à côté : rien ne se lance.
-3. **La préparation** : le MJ place sa carte, ses ennemis et ses zones bloquantes. Les PNJ et ennemis **entrent dans la barre, cachés aux joueurs** (un œil barré sur leur portrait). Avec le jet : « Préparation · 2 joueurs en attente » puis « Préparation · initiatives lancées » ; les portraits des joueurs restent estompés jusqu'à leur jet. Sans jet : « Préparation ». Boutons **« Prêt »** (doré, l'action qui attend le MJ) et « Annuler » (retour hors du tour par tour).
-4. **Les tours** (après « Prêt ») : les créatures deviennent visibles des joueurs ; l'ordre d'initiative (ou celui de la barre sans jet) ; « Tour N » (largeur fixe : la barre ne bouge pas quand le chiffre change) ; **contour doré** sur celui dont c'est le tour ; **« Tour suivant »** (le contour avance, le tour compte à la fin de la liste) ; **« Fin du tour par tour »**, demandé d'abord (« Mettre fin au tour par tour ? L'ordre et les tours seront effacés, les PV et les états restent. »), qui ramène hors du tour par tour.
+3. **La préparation** :
+   - **Qui combat** : les jetons **montrés** de la carte du plateau, joueurs compris (décision du 30 novembre : un joueur sans jeton sur la carte n'est pas dans le combat). Les autres (un jeton caché, un joueur sans jeton) viennent après un trait, **« Hors combat »**, estompés, sans place ni tour (affichage simple, à revoir avec Anthony).
+   - **Avec jet, chaque joueur attendu** reçoit en direct une fenêtre au milieu de son écran (`game_rooms/_initiative_prompt`) : **« Lancer le dé (d20) »** (le serveur lance), **ou** le résultat d'un vrai dé tapé dans un champ (de 1 au nombre de faces, refusé sinon), auquel le serveur ajoute le modificateur. Elle ne se ferme ni par Échap ni à côté, se rouvre au chargement de la salle tant que le jet est attendu. Le jet s'écrit dans le chat pour toute la table (« Aria · Initiative : 1d20+2 : 14 (dé réel) → 16 » pour un vrai dé). Chez le MJ, la barre suit en direct : le portrait du joueur cesse d'être estompé et glisse à sa place.
+   - **« Lancer pour les joueurs »** (MJ, au-dessus de « Prêt », seulement s'il reste un joueur attendu) : le serveur lance pour **ceux qui n'ont pas encore lancé**, jamais les autres.
+   - **Les jets ne se voient que chez le MJ** (une petite pastille dorée en bas à gauche du portrait), et seulement pendant la préparation ; **un joueur ne voit jamais les jets**, seulement l'ordre une fois les tours lancés.
+   - « Préparation · 2 joueurs en attente », puis « Préparation · initiatives lancées » ; sans jet, « Préparation ». Boutons **« Prêt »** (doré) et « Annuler » (retour hors du tour par tour, l'ordre et les jets effacés).
+4. **Les tours** (après « Prêt ») : le serveur lance pour les joueurs qui ne l'ont pas fait, montre aux joueurs les jetons montrés pendant la préparation (voir « Renforts »), et passe au **tour 1**, le premier de l'ordre en cours. Les joueurs voient l'ordre et le **contour doré** sur celui dont c'est le tour, jamais les jets ; le MJ non plus ne voit plus les pastilles (les jets restent enregistrés, pour placer les renforts). **« Tour suivant »** passe au combattant suivant, **jamais à un « hors combat »** ; après le dernier, le premier, et le tour augmente (« Tour N », largeur fixe). Un double clic ne fait avancer qu'une fois. **« Fin du tour par tour »**, demandé d'abord (« Mettre fin au tour par tour ? L'ordre et les tours seront effacés, les PV et les états restent. »), efface l'ordre et les jets.
 
 ### Ordre
 
-- Chaque créature a **son propre portrait** (chaque gobelin le sien). Chacune a **son propre jet d'initiative**, même de la même sorte (décision du 26 novembre) ; à initiative égale, celles d'une même sorte se suivent.
-- **Le MJ réordonne** (pendant les tours, et dès la préparation sans jet) : il **fait glisser un portrait** à la souris ou au doigt (au-delà de 6 px, le portrait suit le pointeur, à moitié transparent ; le relâcher n'ouvre pas sa fiche), ou **Alt + ← / →** sur un portrait. **« Valider le nouvel ordre ? »** est demandé ; « Annuler » remet l'ordre d'avant.
+- **Une place par jeton** (décision du 30 novembre) : chaque gobelin d'une bande posée depuis la même fiche a son portrait, sa place et son jet. Son numéro de jeton (« 2 ») en bas à droite du portrait, et pour le MJ seul sa lettre (A, B… comme sur le plateau) en haut à droite.
+- **Avec jet**, l'ordre suit les jets, du plus haut au plus bas. Un jet qui arrive ensuite (un joueur, « Lancer pour les joueurs ») **glisse seul** avant le premier combattant qui a un jet plus bas, ou pas encore de jet : **l'ordre changé à la main par le MJ reste**, seul le nouveau venu s'y insère (`TurnByTurns::Order`).
+- **Le MJ réordonne** (dès la préparation, avec ou sans jet, et pendant les tours) : il **fait glisser un portrait** à la souris ou au doigt ; le portrait suit le pointeur (au-delà de 6 px, à moitié transparent), les autres glissent pour lui faire place ; le relâcher n'ouvre pas sa fiche. Ou **Alt + ← / →** sur un portrait. Seuls les combattants se glissent, et seulement parmi eux (jamais dans « Hors combat »). Le nouvel ordre est **enregistré aussitôt, sans question** (décision du 1er décembre) et envoyé aux joueurs ; refusé par le serveur, l'ordre d'avant revient en glissant.
+
+### Renforts
+
+Décisions du 30 novembre (`TurnByTurns::Visibility`, aussi par le menu d'un jeton et par l'éditeur de carte de la salle, à « Terminer ») :
+
+- **Pendant les tours, un jeton caché que le MJ montre** rejoint l'ordre : **avec jet**, le serveur lance son initiative et il se glisse selon son jet **parmi ceux qui n'ont pas encore joué ce tour**, jamais avant celui qui joue (un gros jet ne lui fait pas sauter son tour) ; **sans jet**, il joue **juste après** celui qui joue. Chez le MJ, sa pastille défile, montre le résultat 3 secondes, puis disparaît en fondu.
+- **Pendant la préparation, un jeton montré** prend sa place (et lance s'il y a des jets), mais **reste caché aux joueurs jusqu'à « Prêt »**, qui le dévoile.
+- **Un jeton caché à nouveau, ou retiré du plateau**, quitte l'ordre ; si c'était son tour, la main passe au suivant. Montré de nouveau, il revient comme un renfort, avec un nouveau jet.
+- **Un personnage de joueur posé pendant les tours** (son jeton est montré dès sa pose) rejoint l'ordre comme un renfort ; avec jet, le serveur lance pour lui, sans fenêtre.
+- Le jet d'un renfort, comme celui des créatures au lancement, n'a pas de ligne dans le chat.
 
 ### Fiche rapide (au clic sur un portrait)
 
@@ -208,11 +225,10 @@ Pour une créature : « Ennemi » ou « PNJ », la CA et l'initiative ; ses PV, 
 
 | Simulé aujourd'hui | Attendu |
 |---|---|
-| Initiative : le dernier jet du panneau Dés de chaque combattant, sinon un d20 tiré pareil à chaque chargement + modificateur de DEX (`CombatStrip`) | Plus de d20 simulé : « Prêt » fait lancer le serveur pour qui n'a pas lancé ; l'initiative enregistrée avec le combattant (son jeton) ; un modèle sans règle : pas de jet proposé |
-| Jets des joueurs arrivant un par un dans la page du MJ | Chaque joueur reçoit en direct « Lancez l'initiative » avec un bouton ; le MJ voit qui a lancé ; « Prêt » fait lancer le serveur pour les retardataires |
-| Préparation, ordre, tours, PV des créatures, états : dans la page du MJ seulement | Enregistrés (état de chaque **combattant**, c'est-à-dire de chaque jeton) et diffusés par `GameTableChannel` (flux de la table ; créatures en préparation : flux du MJ seulement) |
-| Créatures : celles posées sur la première carte qui a des jetons | Celles posées sur la carte du plateau |
-| Clés D&D en dur : `armor_class`, `class`, `species`, DEX pour l'initiative | Champs marqués par le modèle |
+| PV des créatures et états : dans la page du MJ seulement | Enregistrés sur chaque **combattant**, c'est-à-dire sur son jeton (`board_tokens.sheet`, sa copie de la fiche depuis la PR #192 ; un personnage unique garde sa fiche de personnage), et diffusés par `GameTableChannel` |
+| Fiche rapide d'une créature : la fiche de son personnage | La fiche de son jeton |
+| Clés D&D en dur : `armor_class`, `class`, `species` | Champs marqués par le modèle |
+| Déplacements libres pendant les tours | Un joueur ne se déplace qu'à son tour, dans la limite de sa vitesse |
 
 ## Trois niveaux de données à ne pas confondre
 
