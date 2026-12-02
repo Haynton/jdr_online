@@ -64,11 +64,14 @@ module GameTables
       end
 
       def send_to_every_page(changed_characters)
+        if @board_redrawn
+          BoardMapChanger.new(@game_table, @board_map).call
+        else
+          BoardLayoutSender.new(@game_table).call
+          send_tokens_to_players(changed_characters)
+        end
+        # Last: a new map is shown to the players only now (BoardMapChanger), and their strips must find its tokens
         TurnByTurns::StripSender.new(@game_table).after_board_change(rolled: @tokens_editor.rolled_keys)
-        return BoardMapChanger.new(@game_table, @board_map).call if @board_redrawn
-
-        BoardLayoutSender.new(@game_table).call
-        send_tokens_to_players(changed_characters)
       end
     end
   end

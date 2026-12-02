@@ -227,6 +227,23 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_nil prompt.at_css("dialog")
   end
 
+  test "« Terminer » on a new map during a fight: the players' strips are drawn once they see the map" do
+    sign_in @game_master
+    aria = @game_table.characters.find_by(name: "Aria")
+    new_map = @game_table.game_maps.create!(name: "Grotte", columns: 10, rows: 10,
+                                            layout: crypt_layout.except("tokens"))
+    BoardMapChanger.new(@game_table, new_map, shown: false).call
+    aria_token = new_map.board_tokens.create!(character: aria, column: 2, row: 3, hidden: false, turn_position: 0)
+    @game_table.create_turn_by_turn!(status: :running, current_board_token: aria_token)
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, aria.participation]) do
+      patch game_table_board_map_layout_path(@game_table), params: { layout: crypt_layout.except("tokens").to_json }
+    end
+
+    strip = own_stream.reverse.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert strip.at_css("[data-group-key='character-#{aria.id}'][data-current]"), "in the fight, her turn"
+  end
+
   test "a « Terminer » refused leaves the order as it was" do
     sign_in @game_master
     goblin_token = @crypt.board_tokens.sole
