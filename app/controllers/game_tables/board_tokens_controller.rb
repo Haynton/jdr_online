@@ -36,14 +36,13 @@ module GameTables
 
     def answer_with_the_tokens(token, visibility)
       send_tokens_to_players([token.character])
-      send_the_strips(token, visibility) if @game_table.turn_by_turn
+      send_the_strips(token, visibility)
       render :show, formats: :turbo_stream
     end
 
     def send_the_strips(token, visibility)
-      strips = TurnByTurns::StripSender.new(@game_table)
-      strips.to_game_master(rolled: (CombatStrip.place_key(token.character, token) if visibility.rolled?))
-      strips.to_players
+      rolled = CombatStrip.place_key(token.character, token) if visibility.rolled?
+      TurnByTurns::StripSender.new(@game_table).after_board_change(rolled:)
     end
   end
 end

@@ -9,6 +9,13 @@ module TurnByTurns
       to_players
     end
 
+    # A change of the board: the game master's strip shows every creature of the board, in or out of a turn by turn;
+    # the players' strips change with the board only during one
+    def after_board_change(rolled: nil)
+      to_game_master(rolled:)
+      to_players if TurnByTurn.exists?(game_table_id: @game_table.id)
+    end
+
     def to_game_master(rolled: nil)
       participation = @game_table.participations.includes(:user).find_by(role: :game_master)
       send_to(participation, GameTableChannel::GAME_MASTER_AUDIENCE, rolled:) if participation

@@ -1,3 +1,4 @@
 <%= turbo_stream.replace BoardMapChanger::GAME_MASTER_BOARD_ID,
                          partial: "game_rooms/board", locals: { game_table: @game_table, game_master: true } %>
 <%= turbo_stream.replace "game-room-map-list", partial: "game_rooms/panels/map_list", locals: { game_room: @game_room } %>
+<%= turbo_stream.replace "game-room-combat-strip", partial: "game_rooms/combat_strip" %>

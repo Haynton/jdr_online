@@ -35,6 +35,28 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_not_includes players_broadcasts.first.to_html, "Gobelin"
   end
 
+  test "out of a turn by turn, the game master's strip follows the board: a token put, the board cleared, a map put" do
+    sign_in @game_master
+    game_master_strip = [@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]
+
+    players = capture_turbo_stream_broadcasts([@game_table, @aria.participation]) do
+      strips = capture_turbo_stream_broadcasts(game_master_strip) do
+        post game_table_board_tokens_path(@game_table), params: { character_id: @goblin.id, column: 3, row: 4 }
+      end
+      strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
+      assert_includes strip.to_html, "Gobelin"
+    end
+    assert_not(players.any? { |stream| stream["target"] == "game-room-combat-strip" }, "no strip for the players")
+
+    assert_turbo_stream_broadcasts(game_master_strip) do
+      post game_table_board_clearing_path(@game_table), as: :turbo_stream
+    end
+    crypt = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10,
+                                          layout: MapTemplate::BLANK_LAYOUT.merge("floors" => room_floors))
+    patch game_table_board_map_path(@game_table), params: { game_map_id: crypt.id }, as: :turbo_stream
+    assert_select "turbo-stream[action=replace][target=game-room-combat-strip]", true, "in the game master's answer"
+  end
+
   test "the game master puts a player character, shown at once, and only once on the map" do
     sign_in @game_master
 

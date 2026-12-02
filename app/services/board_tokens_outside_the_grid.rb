@@ -10,10 +10,12 @@ class BoardTokensOutsideTheGrid
     outside = outside_tokens.includes(:character).to_a
     return if outside.empty?
 
-    fighters = TurnByTurns::Visibility.leave_all(outside)
+    TurnByTurns::Visibility.leave_all(outside)
     outside_tokens.delete_all
-    BoardTokensSender.new(@game_table).call(outside.map(&:character).uniq) if on_the_board?
-    TurnByTurns::StripSender.new(@game_table).to_everyone if fighters.any?
+    return unless on_the_board?
+
+    BoardTokensSender.new(@game_table).call(outside.map(&:character).uniq)
+    TurnByTurns::StripSender.new(@game_table).after_board_change
   end
 
   private
