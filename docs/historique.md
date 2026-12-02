@@ -1586,3 +1586,8 @@ Fait dans `feature/p3-smooth-token-drag` (demande de Julien du 2 décembre : le 
 - **Limite connue** : lâché sur un ennemi caché, le jeton d'un joueur glisse jusqu'à la case visée, puis saute sur la dernière case libre de son chemin quand la réponse arrive (le serveur ne refuse pas, décision du 27 novembre). Le faire glisser jusqu'à la case donnée par le serveur demanderait de la lire dans la réponse
 - `docs/salle-de-jeu.md` remis à jour (glisser libre, retenu par un mur, glissement au lâcher)
 - Tests : système `board_token_moves_test.rb` (jeton entre deux cases pendant le glisser, retour sur un jeton visible, arrêt avant un jeton caché)
+
+Fait dans `fix/p3-token-regrab-after-drop` (signalé par Julien le 2 décembre : un jeton repris juste après l'avoir lâché se téléportait loin, ou ne suivait plus la souris) :
+- **Cause** : entre le lâcher et le nouveau dessin des jetons (100 ms de glissement, plus la réponse du serveur), le jeton est déjà sur sa nouvelle case à l'écran, mais ses données (`data-tokens`) disent encore son ancienne case. Repris à ce moment, `grab` était calculé depuis l'ancienne case (le jeton sautait vers elle), puis la réponse arrivait et annulait le glisser (`followTheDragAfterDrawing`)
+- **Un jeton qui glisse vers sa case ne se reprend pas** tant que les jetons ne sont pas redessinés : `slideTokenTo` pose `data-settling` sur son dessin, `pressToken` l'ignore. Le nouveau dessin (`renderBoardTokens`, `replaceChildren`) retire la marque au moment même où les données sont à jour, par la réponse ou par le message de la table : pas de minuterie
+- Test : système `board_token_moves_test.rb` (affichage des réponses retardé de 2 s par `turbo:before-stream-render`, le jeton repris reste sur sa case)
