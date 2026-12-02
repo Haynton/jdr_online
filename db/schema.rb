@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_192451) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_124848) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -284,7 +284,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_192451) do
     t.jsonb "preset_items", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "locale"
+    t.string "locale", null: false
     t.jsonb "spell_fields", default: {}, null: false
     t.text "description"
     t.string "icon", default: "scroll_text", null: false

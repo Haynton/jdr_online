@@ -74,7 +74,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     get new_game_table_path
     assert_select "button[data-group=origin]", count: 0
 
-    SheetTemplate.create!(name: "Ma fantasy maison", owner: @user, character_fields: { "fields" => [] })
+    SheetTemplate.create!(name: "Ma fantasy maison", owner: @user, locale: "fr", character_fields: { "fields" => [] })
     get new_game_table_path
     assert_select "button[data-group=origin][data-value=base]", text: "Modèles de base"
     assert_select "button[data-group=origin][data-value=mine]", text: "Mes modèles"
@@ -113,7 +113,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
 
   test "the template of another game master cannot be chosen, even by its id" do
     other_user = User.create!(email: "other@example.com", username: "other", password: TEST_PASSWORD)
-    someone_elses_template = SheetTemplate.create!(name: "Son jeu", owner: other_user)
+    someone_elses_template = SheetTemplate.create!(name: "Son jeu", owner: other_user, locale: "fr")
 
     assert_no_difference("GameTable.count") { post_new_table(sheet_template_id: someone_elses_template.id) }
     assert_response :unprocessable_content

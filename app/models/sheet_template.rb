@@ -50,9 +50,9 @@ class SheetTemplate < ApplicationRecord
   validates :banner_color, inclusion: { in: BANNER_COLORS }
   # The template as a whole: its fields, the effects of its options, its steps (SheetTemplateValidator)
   validates_with SheetTemplateValidator
-  # A predefined template is written in one of the languages of the app; a game master's template has no language
-  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, if: :predefined?
-  validates :locale, absence: true, unless: :predefined?
+  # Every template is written in one of the languages of the app, and a game table plays in the language of its
+  # template (decision of 2 December): a game master's template keeps the language of the one it was copied from
+  validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }
 
   # Provided by the app (seed), for every game master
   scope :predefined, -> { where(owner_id: nil) }
