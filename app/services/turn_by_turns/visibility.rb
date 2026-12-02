@@ -78,10 +78,15 @@ module TurnByTurns
     def leave_the_order
       return unless fight_on_the_board? && @token.turn_position
 
-      roll_awaited = @token.character.pc? && @token.initiative.nil?
+      roll_awaited = roll_awaited?
       NextTurn.new(@game_table).pass_over(@token) if @turn_by_turn.running?
       Order.new(@game_table).remove(@token)
       tell_the_player if roll_awaited
+    end
+
+    # Read before it leaves the order, which clears its initiative
+    def roll_awaited?
+      @turn_by_turn.with_initiative && @token.character.pc? && @token.initiative.nil?
     end
 
     def fight_on_the_board?

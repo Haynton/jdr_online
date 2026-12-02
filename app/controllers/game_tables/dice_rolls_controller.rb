@@ -22,10 +22,9 @@ module GameTables
     private
 
     def roll_params
-      roll = params.require(:dice_roll).permit(:count, :sides, :bonus, :mode, :hidden, :character_id, faces: [])
+      roll = params.require(:dice_roll).permit(:count, :sides, :bonus, :mode, :hidden, faces: [])
       { count: roll[:count].to_i, sides: roll[:sides].to_i, bonus: roll[:bonus].to_i, mode_key: roll[:mode],
-        hidden: ActiveModel::Type::Boolean.new.cast(roll[:hidden]) || false, character_id: roll[:character_id],
-        faces: roll[:faces]&.map(&:to_i) }
+        hidden: ActiveModel::Type::Boolean.new.cast(roll[:hidden]) || false, faces: roll[:faces]&.map(&:to_i) }
     end
   end
 end

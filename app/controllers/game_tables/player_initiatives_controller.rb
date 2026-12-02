@@ -1,6 +1,7 @@
 module GameTables
   class PlayerInitiativesController < ApplicationController
     before_action :set_participation
+    rescue_from TurnByTurns::PlayerInitiative::TypedDieRefused, with: :show_the_prompt_without_typed_die
 
     def create
       @player_initiative = TurnByTurns::PlayerInitiative.new(@participation, typed_die:)
@@ -16,6 +17,11 @@ module GameTables
     end
 
     private
+
+    # Turned off by the game master since the window opened: it comes back without the field
+    def show_the_prompt_without_typed_die
+      show_prompt(awaited: true, status: :unprocessable_content)
+    end
 
     # The strips of everyone, and the window closed on every tab and device of the player, not only this one
     def tell_the_table

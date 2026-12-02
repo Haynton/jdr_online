@@ -23,7 +23,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
   test "during the preparation, a player's strip shows no creature and no button, without an error" do
     open_room_as("joueur")
 
-    assert_selector "[data-combat-strip-target=round]", text: "Préparation"
+    assert_selector "[data-strip-part=status]", text: "Préparation"
     assert_no_selector "li[data-side=enemy]", visible: :all
     assert_empty page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
   end
@@ -32,8 +32,8 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     open_room_as("maitre")
 
     assert_selector "li[data-side=enemy]"
-    assert_selector "[data-combat-strip-target=preparationButtons] button", text: "Prêt"
-    assert_no_selector "[data-combat-strip-target=startButton]"
+    assert_selector "[data-strip-part=preparation] button", text: "Prêt"
+    assert_no_selector "button", text: "Lancer le tour par tour"
   end
 
   test "the window of the roll of initiative stays open, even after Escape pressed twice" do
@@ -62,7 +62,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     JS
 
     assert_selector "[data-combat-strip-state-value=running]"
-    assert_selector "[data-combat-strip-target=fightButtons] button", text: "Tour suivant"
+    assert_selector "[data-strip-part=fight] button", text: "Tour suivant"
   end
 
   test "the window of the roll comes back modal after Back, without an error" do
