@@ -2534,7 +2534,7 @@ en:
       sheet_template: "Sheet template"
       sheet_template_deleted: "This template has been deleted since: the table keeps its copy."
       sheet_template_frozen_hint: "It no longer changes once the table is ready: the characters are made with it."
-      sheet_template_hint: "It sets the character sheets, the NPCs, the items and the rules. You can change it while the table is in preparation."
+      sheet_template_hint: "It sets the character sheets, the NPCs, the items, the rules and the language of the whole table. You can change it while the table is in preparation."
       table: "Your table"
       template_origins:
         base: "Base templates"
@@ -2543,8 +2543,8 @@ en:
       text: "The tables you create or join will show up here. Start with the first card below."
       title: "No table yet"
     template_language_selector:
-      hint: "The whole table will play in this language. It won't change once the table is ready."
       label: "Game language"
+      short_label: "Language"
     index:
       title: "My tables"
     invitation:

@@ -2,11 +2,18 @@
 # plays in the language of its template (decision of 2 December), so the row shows the templates of one language at a
 # time, never two « Fantasy héroïque » side by side (the card of a template shows its name and its description only)
 module TemplateLanguagesHelper
-  # One language of the selector: a radio button hidden from sight but still focused and read, its label styled like a
-  # choice of the theme selector (shared/_theme_choice): ink on the field background, the chosen one a surface pill
+  # The selector, one pill holding the two languages: the shape of the filter pills next to it (32 px, line border,
+  # 13 px), in one piece so as not to read as two more filters (decision of Anthony, 2 December: the field-like
+  # segmented control of the theme selector did not fit our art direction on this page)
+  TEMPLATE_LANGUAGE_SELECTOR_CLASSES = %w[
+    inline-flex h-8 w-fit items-center gap-0.5 rounded-full border border-line p-0.5
+  ].join(" ").freeze
+  # One language of the selector: a radio button hidden from sight but still focused and read, its label the chosen
+  # one in the gold tone of the pills and of the active link (primary-soft, 6.05 and 8.24), bold too, not by color alone
   TEMPLATE_LANGUAGE_CHOICE_CLASSES = %w[
-    inline-flex h-8 cursor-pointer items-center rounded-md px-3 text-sm text-ink transition-colors hover:bg-surface/60
-    has-checked:bg-surface has-checked:font-semibold has-checked:shadow-sm
+    inline-flex h-full cursor-pointer items-center rounded-full px-3 text-[13px] font-medium text-ink transition-colors
+    not-has-checked:hover:bg-surface-raised
+    has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
   TEMPLATE_CARD_CLASSES = "relative w-[62%] shrink-0 sm:w-56".freeze
@@ -22,6 +29,10 @@ module TemplateLanguagesHelper
     app_locales.map do |locale|
       { value: locale, name: t("locale_names.#{locale}"), chosen: locale == chosen_language }
     end
+  end
+
+  def template_language_selector_classes
+    TEMPLATE_LANGUAGE_SELECTOR_CLASSES
   end
 
   def template_language_choice_classes

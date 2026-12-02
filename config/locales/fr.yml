@@ -2505,7 +2505,7 @@ fr:
       sheet_template: "Modèle de fiche"
       sheet_template_deleted: "Ce modèle a été supprimé depuis : la table garde sa copie."
       sheet_template_frozen_hint: "Il ne change plus une fois la table prête : les personnages sont faits avec lui."
-      sheet_template_hint: "Il décide des fiches de personnage, des PNJ, des objets et des règles. Vous pourrez en changer tant que la table est en préparation."
+      sheet_template_hint: "Il décide des fiches de personnage, des PNJ, des objets, des règles et de la langue de toute la table. Vous pourrez en changer tant que la table est en préparation."
       table: "Votre table"
       template_origins:
         base: "Modèles de base"
@@ -2514,8 +2514,8 @@ fr:
       text: "Les tables que vous créez ou rejoignez apparaîtront ici. Commencez par la première carte ci-dessous."
       title: "Aucune table pour l'instant"
     template_language_selector:
-      hint: "Toute la table jouera dans cette langue. Elle ne changera plus une fois la table prête."
       label: "Langue de la partie"
+      short_label: "Langue"
     index:
       title: "Mes tables"
     invitation:

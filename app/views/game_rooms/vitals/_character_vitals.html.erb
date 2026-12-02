@@ -13,10 +13,10 @@
     <%= render layout: "game_rooms/vitals/stepper_pill",
                locals: { minus: { path: path, params: { hit_points_delta: -1 }, label: t("game_rooms.combat_strip.decrease", name: name) },
                          plus: { path: path, params: { hit_points_delta: 1 }, label: t("game_rooms.combat_strip.increase", name: name) } } do %>
-      <%= render "game_rooms/vitals/hit_points_value", character: %>
+      <%= render "game_rooms/vitals/hit_points_value", owner_key: "character-#{character.id}", points: character.hit_points %>
     <% end %>
   </div>
-  <%= render "game_rooms/vitals/hit_points_bar", character: %>
+  <%= render "game_rooms/vitals/hit_points_bar", owner_key: "character-#{character.id}", percent: character.hit_points_percent %>
   <%= render "game_rooms/vitals/death_saves", character: %>
 <% end %>
 <% if (temporary_field = character.temporary_hit_points_field) %>

@@ -16,7 +16,8 @@
       par tour ». A token out of the fight (hidden, a player without a token on the map) comes after « Hors combat »;
       shown, it joins as a reinforcement (TurnByTurns::Visibility).
     The rolls show to the game master alone, while the order is set; once the turns run, only a reinforcement's, a
-    moment. The conditions and the hit points of the creatures are still simulated (GameRoom.preview_features?) %>
+    moment. The conditions of the creatures are still simulated (GameRoom.preview_features?); their hit points are
+    saved on their tokens (TokenHitPoints) %>
 <% groups = room_combat_strip.groups %>
 <% if combat_strip_shown?(@game_room, groups) %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
@@ -26,7 +27,7 @@
        <%= tag.attributes(data: combat_turn_data(@game_room)) %>
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
-       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:hit-points@window->combat-strip#updateRing fighter-card:open-conditions@window->combat-strip#openConditions">
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
     <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"
          aria-label="<%= t(".label") %>">
       <%# Digits of one width and room for « Tour 99 »: the strip never moves when the round changes %>
