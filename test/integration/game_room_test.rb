@@ -8,7 +8,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
   include LivekitEnvironment
 
-  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "PNJ et ennemis", "Objets", "Dés"].freeze
+  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "Jetons", "Objets", "Dés"].freeze
   # The fields of the game the template declares, as the heroic fantasy: hit points, temporary ones, inspiration
   VITAL_FIELDS = [
     { "key" => "hp", "label" => "Points de vie", "type" => "resource", "receives_damage" => true,
@@ -709,13 +709,20 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the panel of the NPCs lists the characters one of a kind first, then those put as copies" do
+  test "the panel « Jetons » lists the players in the room, then the NPCs one of a kind, then those put as copies" do
     @game_table.characters.create!(kind: :npc, name: "Maître Hobb", one_of_a_kind: true, visible_to_players: false)
+    @character.participation.update!(in_room: true)
     sign_in @game_master
     get game_table_path(@game_table)
 
+    # Every player is listed, only those in the room shown: their line carries the marker of their presence
+    assert_select "#game-room-npc-list li:has(#tokens-presence-#{@character.participation.id}[data-in-room])",
+                  text: /Aria.*Joué par joueur.*Placer/m
+    assert_select "#game-room-npc-list li:has(#tokens-presence-#{@other_character.participation.id}:not([data-in-room]))",
+                  text: /Borin/
+    assert_select "#game-room-npc-list button[data-room-board-name-param=Aria][data-room-board-one-of-a-kind-param=true]"
     titles_and_names = css_select("#game-room-npc-list h3, #game-room-npc-list li a > span:first-child")
-    assert_equal ["Personnages uniques", "Maître Hobb", "Exemplaires", "Gobelin"],
+    assert_equal ["Joueurs", "Personnages uniques", "Maître Hobb", "Exemplaires", "Gobelin"],
                  titles_and_names.map { |element| element.text.strip }
     assert_select "#game-room-npc-list button[data-room-board-name-param='Maître Hobb'][data-room-board-one-of-a-kind-param=true]"
     assert_select "#game-room-npc-list a[data-turbo-frame=npc_dialog][href*='copy_of=']", count: 1

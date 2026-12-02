@@ -16,9 +16,10 @@
         <% else %>
           <%= image_tag game_map.image, alt: "", loading: "lazy", class: "aspect-video w-full bg-field object-cover" %>
         <% end %>
-        <%# The name takes the room left (cut when too long), the buttons stay together on the right at their size
-            (Anthony's request: spread across the line, « Placer » moved with the length of the name, and the
-            square of the pencil was squeezed by a long name) %>
+        <%# The name takes the room left (cut when too long), « Placer » stays on the right at its size (Anthony's
+            request: spread across the line, it moved with the length of the name). No pencil to the editor of the map
+            (decision of Anthony, 2 December): it left the room, and could change a map while it is played. A map is
+            changed from « Préparer ma campagne », the one on the board by the editor of the room %>
         <div class="flex items-center gap-3 px-3 py-2.5">
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-semibold text-ink" title="<%= game_map.name %>"><%= game_map.name %></p>
@@ -28,20 +29,16 @@
             <% if game_map.drawn? %>
               <%= render "game_rooms/panels/board_map_button", game_room:, game_map: %>
             <% end %>
-            <%= link_to edit_game_table_game_map_path(game_room.game_table, game_map),
-                        class: "#{button_classes(:secondary, size: :compact_icon)} shrink-0",
-                        title: t("game_rooms.panels.maps.open", name: game_map.name),
-                        aria: { label: t("game_rooms.panels.maps.open", name: game_map.name) } do %>
-              <%= render "shared/icons/pencil" %>
-            <% end %>
           </div>
         </div>
+        <%# The button of the confirmation says it short (« Tout retirer »): the question says what, and the whole name
+            went on two lines in its half of the window %>
         <% if board_map?(game_room, game_map) %>
           <%= button_to t("game_rooms.board.clear_tokens"), game_table_board_clearing_path(game_room.game_table),
                         class: "#{button_classes(:secondary, size: :compact, full_width: true)} h-8 text-xs",
                         form_class: "border-t border-line px-3 py-2.5",
                         form: { data: { turbo_confirm: t("game_rooms.board.clear_tokens_question", name: game_map.name),
-                                        confirm_button: t("game_rooms.board.clear_tokens"), confirm_variant: "danger" } } %>
+                                        confirm_button: t("game_rooms.board.clear_tokens_confirm"), confirm_variant: "danger" } } %>
         <% end %>
       </li>
     <% end %>

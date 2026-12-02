@@ -5,8 +5,9 @@
 module RoomPresences
   # The event of an arrival, for a player and for the game master
   ARRIVAL_EVENT_KEYS = { player: :entered_room, game_master: :game_master_entered_room }.freeze
-  # The places of a person that carry the dot (game_rooms/_presence_dot)
-  PLACES = %i[video combat].freeze
+  # The places of a person that carry the dot (game_rooms/_presence_dot), or show only while they are in the room: the
+  # line of their character in the panel « Jetons » and in the map editor of the room (game_rooms/panels/_player_tokens)
+  PLACES = %i[video combat tokens map_editor].freeze
 
   def self.record_arrival(participation)
     game_table = participation.game_table

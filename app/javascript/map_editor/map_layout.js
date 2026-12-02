@@ -121,6 +121,12 @@ export default class MapLayout {
       this.tokens.length === 0 && this.events.length === 0
   }
 
+  // Every token taken off the map (Anthony's decision of 2 December, when the map changes between drawn and picture:
+  // the cells a token may stand on are not the same, a token could be left beyond the walls)
+  removeTokens() {
+    this.tokens = []
+  }
+
   clear() {
     this.floors.clear()
     this.edges.clear()

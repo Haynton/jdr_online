@@ -370,6 +370,25 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
   end
 
+  test "the map editor of the room offers the characters of the players in the room only, « Préparer » all of them" do
+    aria = @game_table.characters.pc.find_by!(name: "Aria")
+    sign_in @game_master
+
+    get game_table_board_map_editor_path(@game_table)
+    assert_select "li.hidden:has(#map_editor-presence-#{aria.participation.id}:not([data-in-room]))" do
+      assert_select "button[data-tool-kind=token][data-tool-key=?]", aria.id.to_s
+    end
+
+    aria.participation.update!(in_room: true)
+    get game_table_board_map_editor_path(@game_table)
+    assert_select "li:has(#map_editor-presence-#{aria.participation.id}[data-in-room]) button[data-tool-key=?]",
+                  aria.id.to_s
+
+    get edit_game_table_game_map_path(@game_table, @crypt)
+    assert_select "[id^=map_editor-presence-]", count: 0
+    assert_select "li:not(.hidden) button[data-tool-kind=token][data-tool-key=?]", aria.id.to_s
+  end
+
   test "with no map on the board, the game master gets a new empty map put on it, to draw it in the editor" do
     BoardMapChanger.new(@game_table, nil).call
     sign_in @game_master
