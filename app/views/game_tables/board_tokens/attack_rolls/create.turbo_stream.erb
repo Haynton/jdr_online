@@ -1,0 +1,6 @@
+<%# An attack of a creature rolled by the game master (GameTables::BoardTokens::AttackRollsController): its line in
+    the feed (sent to the pages of the game master too, ChatMessage#send_to_table: Turbo keeps one line per id), and
+    the big die on the page of who rolled, like a roll of the panel « Dés » (game_tables/dice_rolls/create) %>
+<%= turbo_stream.append ChatMessage::FEED_TARGET, partial: "game_rooms/chat_line", locals: { line: @chat_message } %>
+<%= turbo_stream.update DiceRollCardsHelper::STAGE_ID, partial: "shared/dice_roll_card",
+                                                       locals: { roll: @chat_message.event_params } %>

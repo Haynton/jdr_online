@@ -1452,6 +1452,11 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    attack_list:
+      damage: "Dégâts"
+      damage_label: "Lancer les dégâts de %{attack}"
+      hit: "Toucher"
+      hit_label: "Lancer pour toucher avec %{attack}"
     stat_box:
       slowed: "ralentie par le poids porté"
     experience:
@@ -1536,6 +1541,8 @@ fr:
         dice_rolled_by_game_master_html: "Le MJ lance %{notation} : <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         initiative_typed_html: "%{character} · %{label} %{notation} (dé réel) : <strong>%{total}</strong>"
+        creature_attack_rolled_html: "%{creature} · %{attack}, pour toucher %{notation} : <strong>%{total}</strong>"
+        creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
       empty: "Aucun message pour l'instant. Écrivez à la table : chacun le voit en direct."
       field: "Message à la table"
       fold: "Replier le chat"
