@@ -16,4 +16,11 @@ module SheetTemplateChoice
     self.template_snapshot = sheet_template ? sheet_template.snapshot : {}
     self.locale = sheet_template&.locale
   end
+
+  # What is sent live to the pages of the table is rendered in its language, whoever acted and from where (« Préparer
+  # ma campagne » plays in the language of the app, the channel of the table in the default one). A table without a
+  # language keeps the language in use
+  def in_its_language(&)
+    I18n.with_locale(locale.presence || I18n.locale, &)
+  end
 end

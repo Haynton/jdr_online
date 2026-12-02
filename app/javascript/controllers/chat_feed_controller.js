@@ -38,7 +38,6 @@ export default class extends Controller {
   }
 
   lineTargetConnected(line) {
-    this.keepReaderLanguage(line)
     const own = this.isOwn(line)
     line.toggleAttribute("data-own", own)
     line.toggleAttribute("data-continued", this.continuesPrevious(line))
@@ -108,17 +107,6 @@ export default class extends Controller {
 
     event.preventDefault()
     if (event.target.value.trim() !== "") this.formTarget.requestSubmit()
-  }
-
-  // Each text of the line (the event, the name « MJ ») in the language of the page; all of them in a language the
-  // line does not carry (never a line left empty)
-  keepReaderLanguage(line) {
-    const translations = [...line.querySelectorAll("[data-chat-language]")]
-    const readerLanguage = document.documentElement.lang
-    if (!translations.some((translation) => translation.dataset.chatLanguage === readerLanguage)) return
-
-    translations.filter((translation) => translation.dataset.chatLanguage !== readerLanguage)
-                .forEach((translation) => translation.remove())
   }
 
   // As high as its text, up to its maximum height (max-h-32): beyond, it scrolls

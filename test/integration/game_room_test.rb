@@ -74,14 +74,6 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-prices", count: 0
   end
 
-  test "the game room remembers its language for what is sent live, the browser's one when the account has none" do
-    @player.update!(locale: nil)
-    sign_in @player
-    get game_table_path(@game_table), headers: { "Accept-Language" => "fr" }
-
-    assert_equal "fr", @character.participation.reload.room_locale
-  end
-
   test "the strip of the fighters shows the players out of the turns, the game master may start them" do
     sign_in @game_master
     get game_table_path(@game_table)
