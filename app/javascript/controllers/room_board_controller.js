@@ -371,6 +371,8 @@ export default class extends Controller {
   }
 
   tokenGroupOf(token) {
+    if (!this.hasMapTarget) return null
+
     return this.mapTarget.querySelector(`[data-board-token-id="${token.id}"]`)
   }
 
@@ -443,8 +445,8 @@ export default class extends Controller {
   }
 
   cellAt(event) {
-    const [x, y] = this.mapPointAt(event)
-    return [Math.floor(x / CELL_SIZE), Math.floor(y / CELL_SIZE)]
+    const [mapX, mapY] = this.mapPointAt(event)
+    return [Math.floor(mapX / CELL_SIZE), Math.floor(mapY / CELL_SIZE)]
   }
 
   openTokenMenu(token) {
