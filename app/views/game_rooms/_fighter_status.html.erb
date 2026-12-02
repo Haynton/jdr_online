@@ -4,9 +4,10 @@
     spells their spell slots (game_rooms/_spell_slots; not in the panel « Ma fiche », spell_slots: false: they are in
     the panel « Sorts »), and its attacks with their dice and their damage.
     A player's character: its hit points, temporary hit points and inspiration, saved and shared
-    (game_rooms/vitals/_character_vitals, online too). An NPC or an enemy (a token without hit points of its own yet):
-    − and + simulated (fighter_card_controller.js). The conditions and the slots ticked are simulated, nothing saved,
-    so they show only with GameRoom.preview_features?; online, the values alone %>
+    (game_rooms/vitals/_character_vitals, online too). An NPC or an enemy: its hit points between − and +, saved on its
+    token and sent to the game master (TokenHitPoints, decision of 2 December, online too). The conditions and the
+    slots ticked are simulated, nothing saved, so they show only with GameRoom.preview_features?; online, the values
+    alone %>
 <% live = GameRoom.preview_features? %>
 <% name = fighter.character.name %>
 <% conditions_offered = live && room_combat_strip.conditions.any? %>
@@ -21,36 +22,22 @@
     </button>
   <% end %>
 <% end %>
-<div data-controller="fighter-card" data-fighter-card-group-key-value="<%= group_key %>"
-     data-fighter-card-name-value="<%= name %>">
+<div data-controller="fighter-card" data-fighter-card-name-value="<%= name %>">
   <% if fighter.side == :player %>
     <%= render "game_rooms/vitals/character_vitals", character: fighter.character, beside_switches: add_condition,
                                                     game_master_view: local_assigns.fetch(:game_master_view, false) %>
   <% elsif fighter.gauge %>
+    <% owner_key = "token-#{fighter.token.id}" %>
+    <% path = game_table_board_token_hit_points_path(fighter.character.game_table, fighter.token) %>
     <div class="flex items-center gap-2">
       <span class="flex-1 <%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.combat_strip.hit_points") %></span>
-      <% if live %>
-        <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %> size-8"
-                aria-label="<%= t("game_rooms.combat_strip.decrease", name: name) %>"
-                data-action="fighter-card#changeHitPoints" data-fighter-card-delta-param="-1">
-          <%= render "shared/icons/minus", css_class: "size-4" %>
-        </button>
-      <% end %>
-      <span class="w-14 text-center text-sm font-medium text-ink tabular-nums" aria-live="polite">
-        <span data-fighter-card-target="hitPoints" data-max="<%= fighter.gauge[:max] %>"><%= fighter.gauge[:current] %></span>/<%= fighter.gauge[:max] %>
-      </span>
-      <% if live %>
-        <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %> size-8"
-                aria-label="<%= t("game_rooms.combat_strip.increase", name: name) %>"
-                data-action="fighter-card#changeHitPoints" data-fighter-card-delta-param="1">
-          <%= render "shared/icons/plus", css_class: "size-4" %>
-        </button>
+      <%= render layout: "game_rooms/vitals/stepper_pill",
+                 locals: { minus: { path: path, params: { delta: -1 }, label: t("game_rooms.combat_strip.decrease", name: name) },
+                           plus: { path: path, params: { delta: 1 }, label: t("game_rooms.combat_strip.increase", name: name) } } do %>
+        <%= render "game_rooms/vitals/hit_points_value", owner_key:, points: fighter.token.hit_points %>
       <% end %>
     </div>
-    <span class="mt-3 block h-1.5 overflow-hidden rounded-full bg-field" aria-hidden="true">
-      <span class="block h-full rounded-full <%= hit_points_bar_color(combat_gauge_percent(fighter.gauge)) %>" data-fighter-card-target="bar"
-            style="width: <%= combat_gauge_percent(fighter.gauge) %>%"></span>
-    </span>
+    <%= render "game_rooms/vitals/hit_points_bar", owner_key:, percent: fighter.token.hit_points_percent %>
   <% end %>
 
   <% if conditions_offered %>
