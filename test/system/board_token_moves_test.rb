@@ -87,6 +87,44 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     assert_equal [0, 0], @aria_token.reload.values_at(:column, :row)
   end
 
+  test "the token follows the pointer between two cells, then lands on the cell under its centre" do
+    open_room_as("joueur")
+
+    press_and_move(from: [1, 1], to: [3.25, 1])
+    assert_selector "[data-room-board-target=moveBubble]", text: "3 m"
+    shift_x, shift_y = dragged_token_shift
+    assert_in_delta 54, shift_x, 1
+    assert_in_delta 0, shift_y, 1
+    release_pointer
+
+    wait_for_token_at(3, 1)
+  end
+
+  test "dropped on the cell of a visible token, the token slides back to its start and is drawn there again" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    @aria_token.game_map.board_tokens.create!(character: goblin, column: 3, row: 1, hidden: false)
+    open_room_as("joueur")
+
+    press_and_move(from: [1, 1], to: [3, 1])
+    release_pointer
+
+    assert_token_drawn_without_shift
+    assert_equal [1, 1], @aria_token.reload.values_at(:column, :row)
+  end
+
+  test "dropped on the cell of a hidden token, the token is drawn on the last free cell of its way" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin", visible_to_players: false)
+    @aria_token.game_map.board_tokens.create!(character: goblin, column: 3, row: 1, hidden: true)
+    open_room_as("joueur")
+
+    press_and_move(from: [1, 1], to: [3, 1])
+    release_pointer
+
+    wait_for_token_at(2, 1)
+    assert_token_shown_at([2, 1], "#game-room-board-tokens-player")
+    assert_token_drawn_without_shift
+  end
+
   test "the ghost of a token with a picture clips it with an id of its own" do
     picture = file_fixture("map.png").open
     @aria_token.character.avatar.attach(io: picture, filename: "aria.png", content_type: "image/png")
@@ -128,6 +166,22 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
         return [point.x, point.y]
       })(arguments[0], arguments[1], arguments[2])
     JS
+  end
+
+  # The shift of the dragged token from its cell, in units of the map
+  def dragged_token_shift
+    page.evaluate_script(<<~JS, @aria_token.id)
+      (function (tokenId) {
+        const matrix = new DOMMatrix(getComputedStyle(document.querySelector(`[data-board-token-id="${tokenId}"]`)).transform)
+        return [matrix.e, matrix.f]
+      })(arguments[0])
+    JS
+  end
+
+  # Drawn again once dropped: a new token, without the shift of the drag
+  def assert_token_drawn_without_shift
+    assert_no_selector "[data-drag-ghost]", visible: :all
+    assert_selector "[data-board-token-id='#{@aria_token.id}']:not([style*=transform])", visible: :all
   end
 
   def wait_for_token_at(column, row)
