@@ -29,8 +29,7 @@ export default class extends Controller {
     "portrait", "sheet", "ring", "order", "startDialog", "conditionChip", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
-    conditionsTitle: String, portraitLabel: String, state: String, initiativeSides: Number, freshRolls: String,
-    orderUrl: String
+    conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String
   }
 
   // The buttons, the round and the faded players come drawn by the server for the state of the turn by turn: the
