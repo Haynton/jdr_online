@@ -39,7 +39,7 @@
     <% end %>
   </span>
 <% end %>
-<% portrait_classes = "flex in-data-reordering:touch-none rounded-full outline-offset-2 transition-opacity select-none data-current:outline-2 data-current:outline-brass data-waiting:opacity-35 in-data-reordering:cursor-grab in-data-dragged:opacity-50" %>
+<% portrait_classes = "flex in-data-reordering:touch-none rounded-full outline-offset-2 transition-opacity select-none data-current:outline-2 data-current:outline-brass in-data-awaited:opacity-35 in-data-reordering:cursor-grab in-data-dragged:opacity-50" %>
 <% if combat_own_place?(game_room, group) %>
   <%# A player's own portrait: the panel « Ma fiche » (game_room_panels_controller.js), like its tool in the bar %>
   <button type="button" class="<%= portrait_classes %> cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"

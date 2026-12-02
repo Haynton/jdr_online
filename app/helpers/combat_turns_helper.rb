@@ -30,14 +30,43 @@ module CombatTurnsHelper
 
   # With its fighters, or with nobody while a turn by turn goes on: the game master keeps « Fin du tour par tour »
   def combat_strip_shown?(game_room, groups)
-    groups.any? || game_room.game_table.turn_by_turn.present?
+    groups.any? || combat_turn_by_turn?(game_room)
   end
 
-  # The state of the turn by turn the strip starts from (combat_strip_controller.js): none out of a turn by turn
+  def combat_turn_by_turn?(game_room)
+    game_room.game_table.turn_by_turn.present?
+  end
+
+  # The state of the turn by turn (combat_strip_controller.js fades the rolls of reinforcements while the turns run):
+  # none out of a turn by turn
   def combat_turn_data(game_room)
+    { combat_strip_state_value: game_room.game_table.turn_by_turn&.status.to_s }
+  end
+
+  # The line before the portraits: the round once the turns run; during the preparation, the rolls still awaited
+  # (with them) or « Préparation »; none out of a turn by turn
+  def combat_strip_status_text(game_room)
     turn_by_turn = game_room.game_table.turn_by_turn
-    { combat_strip_state_value: turn_by_turn&.status.to_s, combat_strip_round_value: turn_by_turn&.round || 1,
-      combat_strip_with_rolls_value: turn_by_turn&.with_initiative == true }
+    return unless turn_by_turn
+    return t("game_rooms.combat_strip.round", count: turn_by_turn.round) if turn_by_turn.running?
+    return t("game_rooms.combat_strip.preparing") unless turn_by_turn.with_initiative
+
+    combat_waiting_text(combat_awaited_count(game_room))
+  end
+
+  def combat_waiting_text(awaited_count)
+    return t("game_rooms.combat_strip.preparing_rolled") if awaited_count.zero?
+
+    t("game_rooms.combat_strip.preparing_waiting", count: awaited_count)
+  end
+
+  def combat_awaited_count(game_room)
+    room_combat_strip.groups.count { |group| combat_awaited?(game_room, group) }
+  end
+
+  # The game master drags the places of the order while a turn by turn goes on
+  def combat_reordering?(game_room)
+    game_room.game_master? && combat_turn_by_turn?(game_room)
   end
 
   # The token of a fighter, which the game master drags in the order; none out of the fight

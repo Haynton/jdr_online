@@ -1583,6 +1583,7 @@ en:
     coming_soon: "Soon"
     initiative_prompt:
       intro: "The GM starts the turn by turn. Roll your die here, or roll a real die and type its result."
+      intro_roll_here: "The GM starts the turn by turn. Roll your die here."
       or: "or"
       roll: "Roll the die (d%{sides})"
       title: "%{label}: your roll"
