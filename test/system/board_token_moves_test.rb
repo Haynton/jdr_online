@@ -121,6 +121,7 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     release_pointer
 
     wait_for_token_at(2, 1)
+    assert_token_shown_at([2, 1], "#game-room-board-tokens-player")
     assert_token_drawn_without_shift
   end
 
