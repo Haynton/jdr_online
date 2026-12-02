@@ -93,6 +93,15 @@ class GameMap < ApplicationRecord
     end
   end
 
+  # Each list of its tokens read for a page takes the next number, in the order they are read: a page drops a list
+  # older than the one it shows (a message arrived late, behind a newer one)
+  def numbered_tokens(tokens)
+    GameMap.transaction do
+      GameMap.where(id:).update_all("tokens_version = tokens_version + 1")
+      [GameMap.where(id:).pick(:tokens_version), tokens.to_a]
+    end
+  end
+
   # A character of the table deleted: its tokens leave the maps (unchecked: only a list is shortened)
   def take_away_tokens_of(character)
     tokens = layout.to_h.fetch("tokens", [])
