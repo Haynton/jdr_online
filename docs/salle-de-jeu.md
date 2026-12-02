@@ -268,7 +268,7 @@ Pour une créature : « Ennemi » ou « PNJ », la CA et l'initiative ; ses PV, 
 
 ## Paramètres de la partie (fenêtre)
 
-Rubriques : Participants (et lien d'invitation pour le MJ), Règles de la partie (MJ, si le modèle en a), Visio et son, Affichage (thème, déplier la barre au survol, afficher le chat, langue).
+Rubriques : Participants (et lien d'invitation pour le MJ), Règles de la partie (MJ, si le modèle en a), Visio et son, Affichage (thème, déplier la barre au survol, afficher le chat, animation et son des dés). **Pas de langue** (décision du 2 décembre) : la salle joue dans la langue de sa table, celle de son modèle.
 
 ## Réglages gardés dans le navigateur
 
