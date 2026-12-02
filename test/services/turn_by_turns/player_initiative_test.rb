@@ -14,7 +14,7 @@ class TurnByTurnPlayerInitiativeTest < ActiveSupport::TestCase
     sheet_template.character_fields["dice_rolls"] = { "initiative" => INITIATIVE }
     sheet_template.save!
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
-                                    template_snapshot: sheet_template.snapshot)
+                                    template_snapshot: sheet_template.snapshot, manual_dice_rolls: true)
     player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD)
     @participation = @game_table.participations.create!(user: player, role: :player)
     @aria = @participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria",
@@ -51,6 +51,14 @@ class TurnByTurnPlayerInitiativeTest < ActiveSupport::TestCase
     %w[0 21 abc].each do |typed_die|
       assert_raises(TurnByTurns::PlayerInitiative::InvalidDie) { roll_for_aria(typed_die:) }
     end
+    assert_nil @aria_token.reload.initiative
+  end
+
+  test "a typed die is refused where the game master does not allow dice typed by hand" do
+    @game_table.update!(manual_dice_rolls: false)
+    start(with_initiative: true)
+
+    assert_raises(TurnByTurns::PlayerInitiative::TypedDieRefused) { roll_for_aria(typed_die: "17") }
     assert_nil @aria_token.reload.initiative
   end
 

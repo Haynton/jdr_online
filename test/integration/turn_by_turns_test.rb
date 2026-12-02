@@ -13,7 +13,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     sheet_template.character_fields["dice_rolls"] = { "initiative" => INITIATIVE }
     sheet_template.save!
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
-                                    template_snapshot: sheet_template.snapshot)
+                                    template_snapshot: sheet_template.snapshot, manual_dice_rolls: true)
     @game_table.participations.create!(user: @game_master, role: :game_master)
     @game_table.participations.create!(user: @player, role: :player)
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }

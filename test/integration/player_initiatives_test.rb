@@ -13,7 +13,7 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     sheet_template.character_fields["dice_rolls"] = { "initiative" => INITIATIVE }
     sheet_template.save!
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
-                                    template_snapshot: sheet_template.snapshot)
+                                    template_snapshot: sheet_template.snapshot, manual_dice_rolls: true)
     @game_table.participations.create!(user: @game_master, role: :game_master)
     @participation = @game_table.participations.create!(user: @player, role: :player)
     aria = @participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
@@ -101,6 +101,34 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
       assert_select "#initiative-prompt-error", text: "tapez un nombre entier de 1 à 20"
     end
     assert_nil @aria_token.reload.initiative
+  end
+
+  test "without dice typed by hand, the prompt offers the roll of the server alone" do
+    @game_table.update!(manual_dice_rolls: false)
+    start_with_initiative
+
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "##{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID} dialog" do
+      assert_select "#initiative-prompt-intro", text: "Le MJ lance le tour par tour. Lancez votre dé ici."
+      assert_select "button", text: "Lancer le dé (d20)"
+      assert_select "input[name='player_initiative[typed_die]']", count: 0
+    end
+  end
+
+  test "without dice typed by hand, a typed die is refused, the prompt comes back without its field" do
+    @game_table.update!(manual_dice_rolls: false)
+    start_with_initiative
+    sign_in @player
+
+    post game_table_player_initiative_path(@game_table), params: { player_initiative: { typed_die: "17" } },
+                                                         as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_nil @aria_token.reload.initiative
+    assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog" do
+      assert_select "input[name='player_initiative[typed_die]']", count: 0
+    end
   end
 
   test "nothing awaited any more (rolled elsewhere): the window closes, without an error; the game master: not found" do

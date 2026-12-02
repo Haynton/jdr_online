@@ -2,6 +2,7 @@ module TurnByTurns
   class PlayerInitiative
     class NotAwaited < StandardError; end
     class InvalidDie < StandardError; end
+    class TypedDieRefused < StandardError; end
 
     def initialize(participation, typed_die: nil, random: Random.new)
       @participation = participation
@@ -49,7 +50,10 @@ module TurnByTurns
       !@typed_die.nil?
     end
 
+    # Only where the game master allows dice typed by hand (manual_dice_rolls), like the panel « Dés »
     def typed_die_value
+      raise TypedDieRefused unless @game_table.manual_dice_rolls?
+
       die = Integer(@typed_die.to_s, exception: false)
       raise InvalidDie unless die&.between?(1, sides)
 

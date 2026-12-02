@@ -1554,6 +1554,7 @@ fr:
     coming_soon: "Bientôt"
     initiative_prompt:
       intro: "Le MJ lance le tour par tour. Lancez votre dé ici, ou lancez un vrai dé et tapez son résultat."
+      intro_roll_here: "Le MJ lance le tour par tour. Lancez votre dé ici."
       or: "ou"
       roll: "Lancer le dé (d%{sides})"
       title: "%{label} : à vous de lancer"
