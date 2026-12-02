@@ -125,6 +125,22 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     assert_token_drawn_without_shift
   end
 
+  test "taken again before the tokens are drawn again, a dropped token stays on its cell" do
+    open_room_as("joueur")
+    delay_stream_renders
+
+    press_and_move(from: [1, 1], to: [3, 1])
+    release_pointer
+    assert_selector "[data-board-token-id='#{@aria_token.id}'][data-settling]", visible: :all
+    press_and_move(from: [3, 1], to: [4, 1])
+    assert_no_selector "[data-drag-ghost]", visible: :all, wait: 0
+    release_pointer
+
+    wait_for_token_at(3, 1)
+    assert_token_shown_at([3, 1], "#game-room-board-tokens-player")
+    assert_token_drawn_without_shift
+  end
+
   test "the ghost of a token with a picture clips it with an id of its own" do
     picture = file_fixture("map.png").open
     @aria_token.character.avatar.attach(io: picture, filename: "aria.png", content_type: "image/png")
@@ -156,6 +172,19 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
 
   def release_pointer
     page.driver.browser.action.release.perform
+  end
+
+  # A slow server: the answer and the messages of the table are drawn two seconds late
+  def delay_stream_renders
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-stream-render", (event) => {
+        const render = event.detail.render
+        event.detail.render = async (stream) => {
+          await new Promise((resolve) => setTimeout(resolve, 2000))
+          await render(stream)
+        }
+      })
+    JS
   end
 
   def screen_point(column, row)
