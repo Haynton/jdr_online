@@ -99,6 +99,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     assert_equal "dragon", game_table.cover_image
     assert_equal @fantasy, game_table.sheet_template
     assert_equal @fantasy.snapshot, game_table.template_snapshot
+    assert_equal @fantasy.locale, game_table.locale
     assert game_table.participations.find_by(user: @user).game_master?
   end
 
