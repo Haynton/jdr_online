@@ -8,11 +8,24 @@ module CombatTurnsHelper
   # During a turn by turn, the fighters in the order saved on their tokens (TurnByTurns::Order), and those out of the
   # fight (a hidden token, a player without a token on the map); else everyone at rest, nobody out of the fight
   def combat_order_parts(game_room)
-    groups = room_combat_strip.resting_groups
+    groups = combat_groups_seen_by(game_room)
     return [groups, []] unless game_room.game_table.turn_by_turn
 
     in_fight, out_of_fight = groups.partition { |group| combat_turn_position(group) }
-    [in_fight.sort_by { |group| combat_turn_position(group) }, out_of_fight]
+    in_fight = in_fight.sort_by { |group| combat_turn_position(group) } unless combat_order_secret?(game_room)
+    [in_fight, out_of_fight]
+  end
+
+  # A player learns the order and the creatures once the turns run (« Prêt »), never from the page before
+  def combat_order_secret?(game_room)
+    !game_room.game_master? && !combat_running?(game_room)
+  end
+
+  def combat_groups_seen_by(game_room)
+    groups = room_combat_strip.resting_groups
+    return groups unless combat_order_secret?(game_room)
+
+    groups.select { |group| group.side == :player }
   end
 
   # With its fighters, or with nobody while a turn by turn goes on: the game master keeps « Fin du tour par tour »
@@ -43,11 +56,6 @@ module CombatTurnsHelper
 
   def combat_running?(game_room)
     game_room.game_table.turn_by_turn&.running? || false
-  end
-
-  # The creatures stay hidden from the players during the preparation: they see them once the turns run (« Prêt »)
-  def combat_place_hidden?(game_room, group)
-    group.side != :player && !game_room.game_master? && !combat_running?(game_room)
   end
 
   # The game master sees the initiatives while the order is set; once the turns run, only those of reinforcements that

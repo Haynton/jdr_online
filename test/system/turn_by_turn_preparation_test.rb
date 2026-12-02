@@ -24,8 +24,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     open_room_as("joueur")
 
     assert_selector "[data-combat-strip-target=round]", text: "Préparation"
-    assert_selector "li[data-side=enemy]", visible: :hidden
-    assert_no_selector "li[data-side=enemy]"
+    assert_no_selector "li[data-side=enemy]", visible: :all
     assert_empty page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
   end
 

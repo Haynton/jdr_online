@@ -139,7 +139,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "li[data-side=enemy][hidden]", count: 1
+    assert_select "li[data-side=enemy]", count: 0
   end
 
   test "the initiatives show to the game master alone while the order is set, to nobody once the turns run" do
