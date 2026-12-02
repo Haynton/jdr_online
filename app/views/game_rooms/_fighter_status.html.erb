@@ -62,6 +62,6 @@
   <% if fighter.side == :player %>
     <%= render "game_rooms/vitals/attacks", character: fighter.character, attacks: fighter.attacks %>
   <% elsif fighter.attacks.present? %>
-    <%= render "game_rooms/attack_list", attacks: fighter.attacks %>
+    <%= render "game_rooms/attack_list", attacks: fighter.attacks, token: fighter.token %>
   <% end %>
 </div>

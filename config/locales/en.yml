@@ -1481,6 +1481,11 @@ en:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    attack_list:
+      damage: "Damage"
+      damage_label: "Roll the damage of %{attack}"
+      hit: "To hit"
+      hit_label: "Roll to hit with %{attack}"
     stat_box:
       slowed: "slowed by the weight carried"
     experience:
@@ -1566,6 +1571,8 @@ en:
         dice_rolled_by_game_master_html: "The GM rolls %{notation}: <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         initiative_typed_html: "%{character} · %{label} %{notation} (real die): <strong>%{total}</strong>"
+        creature_attack_rolled_html: "%{creature} · %{attack}, to hit %{notation}: <strong>%{total}</strong>"
+        creature_damage_rolled_html: "%{creature} · %{attack}, damage %{notation}: <strong>%{total}</strong> %{damage_kind}"
       empty: "No messages yet. Write to the table: everyone sees it live."
       field: "Message to the table"
       fold: "Fold the chat"

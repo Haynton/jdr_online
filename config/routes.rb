@@ -56,6 +56,8 @@ Rails.application.routes.draw do
         resource :move, only: :update, module: :board_tokens
         # The hit points of a creature in play, changed by the game master from its quick sheet
         resource :hit_points, only: :update, module: :board_tokens
+        # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
+        resource :attack_roll, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
