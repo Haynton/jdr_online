@@ -38,12 +38,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
   end
 
   test "the window of the roll of initiative stays open, even after Escape pressed twice" do
-    @game_table.turn_by_turn.destroy!
-    template = @game_table.sheet_template
-    template.update!(character_fields: template.character_fields.merge(
-      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
-    ))
-    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+    await_the_players_roll
     open_room_as("joueur")
     assert_selector "dialog[open][aria-labelledby=initiative-prompt-title]"
 
@@ -71,7 +66,31 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     assert_selector "[data-combat-strip-target=fightButtons] button", text: "Tour suivant"
   end
 
+  test "the window of the roll comes back modal after Back, without an error" do
+    await_the_players_roll
+    open_room_as("joueur")
+    assert_selector "dialog[open][aria-labelledby=initiative-prompt-title]"
+
+    execute_script("Turbo.visit('#{game_tables_path}')")
+    assert_no_selector "dialog[aria-labelledby=initiative-prompt-title]", visible: :all
+    page.driver.browser.logs.get(:browser)
+    page.go_back
+
+    modal = "document.querySelector('dialog[aria-labelledby=initiative-prompt-title]')?.matches(':modal')"
+    page.document.synchronize { raise Capybara::ExpectationNotMet unless evaluate_script(modal) }
+    assert_empty page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
+  end
+
   private
+
+  def await_the_players_roll
+    @game_table.turn_by_turn.destroy!
+    template = @game_table.sheet_template
+    template.update!(character_fields: template.character_fields.merge(
+      "dice_rolls" => { "initiative" => { "label" => "Initiative", "sides" => 20 } }
+    ))
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
+  end
 
   def open_room_as(username)
     visit new_user_session_path

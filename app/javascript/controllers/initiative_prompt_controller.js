@@ -4,6 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // kept open until the player rolls (Escape does nothing)
 export default class extends Controller {
   connect() {
+    // Back then Forward: Turbo shows its copy of the page, the window marked open but no longer modal
+    if (this.element.open) this.element.removeAttribute("open")
     this.element.showModal()
     this.element.focus()
   }
