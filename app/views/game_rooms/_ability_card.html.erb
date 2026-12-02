@@ -1,0 +1,29 @@
+<%# An ability of a player's character in the panel « Ma fiche », as a small card of the abilities step
+    (character_sheets/fields/_ability_card, decision of 1 December): its stepped corners in gold, its abbreviation, its
+    modifier large, its score in a diamond astride its foot; under it, its saving throw in gold when proficient
+    (« Sauv. +4 », named in full for screen readers). save: the field of its saving throw, nil for none %>
+<% proficient_save = save && own_ticked?(character, save) %>
+<li class="flex min-w-0 flex-col items-center">
+  <div class="relative flex h-[76px] w-full flex-col items-center justify-center rounded-[10px] border border-line pb-2.5 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]">
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-2.5", inset: :small %>
+    <span class="w-full truncate px-4 text-center text-[10px] font-bold tracking-widest text-muted uppercase"
+          title="<%= field["label"] %>"><%= field["abbreviation"] || field["label"] %></span>
+    <span class="text-xl leading-tight font-extrabold text-ink tabular-nums">
+      <span class="sr-only"><%= field["label"] %>, <%= t("game_tables.characters.new.modifier") %></span>
+      <%= format_bonus(computed[:modifiers][field["key"]]) %>
+    </span>
+    <span class="absolute -bottom-[22px] left-1/2 z-10 -translate-x-1/2">
+      <span class="<%= CharacterSheets::AbilityCardsHelper::SCORE_DIAMOND_CLASSES %>">
+        <span class="relative text-[13px] font-extrabold text-ink tabular-nums">
+          <span class="sr-only"><%= t("game_rooms.panels.character.score") %></span><%= computed[:scores][field["key"]] || "—" %>
+        </span>
+      </span>
+    </span>
+  </div>
+  <p class="mt-6 h-4 text-[11px] font-semibold text-brass tabular-nums">
+    <% if proficient_save %>
+      <span aria-hidden="true"><%= t("character_sheets.compact_summary.save") %></span><span class="sr-only"><%= save["label"] %></span>
+      <%= format_bonus(computed[:values][save["key"]]) %>
+    <% end %>
+  </p>
+</li>

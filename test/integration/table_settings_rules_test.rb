@@ -44,12 +44,13 @@ class TableSettingsRulesTest < ActionDispatch::IntegrationTest
     assert_select "span#ai-session_summary-label", text: "Résumé de séance"
   end
 
-  test "a template without rules of the game room has no section « Partie »" do
+  test "a template without rules of the game room still has the section « Partie », for the dice typed by hand" do
     get game_table_table_setting_path(@game_table, "general")
 
-    assert_select "nav a", text: "Partie", count: 0
+    assert_select "nav a", text: "Partie"
     get game_table_table_setting_path(@game_table, "game")
-    assert_response :not_found
+    assert_response :success
+    assert_select "#game_table_manual_dice_rolls"
   end
 
   test "a template whose class offers skills asks whether they are limited, on by default, and saves it" do

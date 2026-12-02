@@ -111,7 +111,7 @@ class AvatarsTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", text: /Votre héros/
     assert_select "h1 + p", text: "Donnez-lui un nom."
-    assert_select "main form label", text: /#{I18n.t('shared.avatar_picker.add', locale: :fr)}/
+    assert_select "main form label", text: /#{I18n.t('shared.image_upload.drop_here', locale: :fr)}/
     assert_select "main form input[name='character[name]']"
     assert_select "main form", text: /#{I18n.t('game_tables.character_steps.identity.name_hint', locale: :fr)}/
     assert_select "body > form#character-avatar-form[action*='layout=portrait']"
@@ -126,7 +126,7 @@ class AvatarsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action=replace][target=character-avatar-body] template" do
       assert_select "button[form=character-avatar-remove-form]",
-                    text: I18n.t("shared.avatar_picker.remove_short", locale: :fr)
+                    text: I18n.t("shared.image_upload.remove", locale: :fr)
     end
     assert_select "turbo-stream[action=replace][target=creation-hero-avatar]"
   end
@@ -135,8 +135,8 @@ class AvatarsTest < ActionDispatch::IntegrationTest
     patch character_avatar_path(@character, layout: "carousel"), params: { character: { avatar: picture("map.png") } },
                                                                  as: :turbo_stream
 
-    assert_select "turbo-stream[target=character-avatar-body] template label[title]",
-                  text: /#{I18n.t('shared.avatar_picker.change', locale: :fr)}/
+    assert_select "turbo-stream[target=character-avatar-body] template div.aspect-square.w-full label[title]",
+                  text: /#{I18n.t('shared.image_upload.change', locale: :fr)}/
   end
 
   test "a picture sent before the first Continue saves the draft with it" do

@@ -40,13 +40,20 @@
   </div>
   <% if player %>
     <%= render "game_rooms/level_grant", character: fighter.character, game_table: game_room.game_table %>
+    <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
+    <button type="button" class="<%= button_classes(:secondary, size: :compact) %> mt-3 gap-2"
+            data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
+            data-action="private-message-button#start">
+      <%= render "shared/icons/lock", css_class: "size-4" %>
+      <%= t("game_rooms.chat.private_message") %>
+    </button>
   <% end %>
   <% if player %>
     <%= render "game_rooms/save_row", character: fighter.character, computed: computed %>
   <% end %>
   <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-xs">
     <%= combat_full_sheet_link(game_room, fighter) %>
-    <% if player %>
+    <% if player && game_room.game_table.takes_rests? %>
       <%# What a rest does to each field and resource, as the template declares it: saved, for the whole table %>
       <div class="flex shrink-0 gap-2">
       <%= button_to t("game_rooms.combat_strip.short_rest"),

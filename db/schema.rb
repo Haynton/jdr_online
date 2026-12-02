@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_192451) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
+  end
+
+  create_table "cable_heartbeats", force: :cascade do |t|
+    t.datetime "beat_at", null: false
+    t.datetime "outage_ended_at"
   end
 
   create_table "catalog_entries", force: :cascade do |t|
@@ -135,7 +140,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "game_master_only", default: false, null: false
+    t.boolean "author_game_master", default: false, null: false
+    t.bigint "recipient_id"
+    t.string "recipient_name", limit: 60
+    t.boolean "recipient_game_master", default: false, null: false
     t.index ["game_table_id", "created_at"], name: "index_chat_messages_on_game_table_id_and_created_at"
+    t.index ["recipient_id"], name: "index_chat_messages_on_recipient_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
     t.check_constraint "kind::text <> 'event'::text OR event_key IS NOT NULL", name: "chat_messages_event_key_check"
     t.check_constraint "kind::text <> 'message'::text OR body IS NOT NULL", name: "chat_messages_message_body_check"
@@ -205,6 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
     t.boolean "encounter_from_board", default: true, null: false
     t.boolean "board_map_shown", default: true, null: false
     t.string "video_room_token"
+    t.boolean "manual_dice_rolls", default: false, null: false
     t.index ["board_game_map_id"], name: "index_game_tables_on_board_game_map_id"
     t.index ["invite_token"], name: "index_game_tables_on_invite_token", unique: true
     t.index ["sheet_template_id"], name: "index_game_tables_on_sheet_template_id"
@@ -251,6 +262,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
     t.datetime "updated_at", null: false
     t.string "status", default: "accepted", null: false
     t.string "room_locale"
+    t.datetime "room_seen_at"
+    t.boolean "in_room", default: false, null: false
     t.index ["game_table_id"], name: "index_participations_on_game_table_id"
     t.index ["game_table_id"], name: "index_participations_one_game_master_per_table", unique: true, where: "((role)::text = 'game_master'::text)"
     t.index ["user_id", "game_table_id"], name: "index_participations_on_user_and_game_table", unique: true
@@ -489,6 +502,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_092152) do
   add_foreign_key "characters", "game_tables"
   add_foreign_key "characters", "participations"
   add_foreign_key "chat_messages", "game_tables", on_delete: :cascade
+  add_foreign_key "chat_messages", "users", column: "recipient_id", on_delete: :nullify
   add_foreign_key "chat_messages", "users", on_delete: :nullify
   add_foreign_key "friendships", "users", column: "addressee_id"
   add_foreign_key "friendships", "users", column: "requester_id"

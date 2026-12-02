@@ -1,0 +1,25 @@
+<%# What the window of the death saving throws shows (game_rooms/vitals/_death_saves_window), in two parts the streams
+    replace when the hit points change, the die of a roll falling between them: part :top, its title, its name and its
+    help; part :bottom, its successes and failures and « Lancer le jet ». data-shown says whether the window is open,
+    at 0 hit points %>
+<% settings = character.death_saves_settings %>
+<% shown = character.at_zero_hit_points? %>
+<div id="character-<%= character.id %>-death-saves-window-<%= part %>" data-death-saves-window-target="content"
+     data-shown="<%= shown %>">
+  <% if shown && part == :top %>
+    <header class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="character-<%= character.id %>-death-saves-window-title" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= settings["label"] %></h2>
+        <p class="mt-1 text-sm font-semibold text-ink"><%= character.name %></p>
+      </div>
+      <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0" data-action="death-saves-window#reduce">
+        <%= t(character.dying? ? "game_rooms.vitals.death_saves.reduce" : "game_rooms.vitals.death_saves.close") %>
+      </button>
+    </header>
+    <% if settings["help"].present? %>
+      <p class="mt-2 text-xs text-muted"><%= settings["help"] %></p>
+    <% end %>
+  <% elsif shown %>
+    <%= render "game_rooms/vitals/death_saves_content", character: character %>
+  <% end %>
+</div>

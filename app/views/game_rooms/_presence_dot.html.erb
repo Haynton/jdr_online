@@ -1,0 +1,8 @@
+<%# The green dot of someone in the game room (decision of 1 December, instead of « quitte la salle » in the chat):
+    shown while the marker before it says so; its words for screen readers and as a tooltip, in the language of the
+    page. css_class: where it stands (GameRoomHelper::PRESENCE_DOT_CLASSES) %>
+<%= render "game_rooms/presence_marker", participation: participation, place: place %>
+<span class="hidden size-2.5 shrink-0 rounded-full bg-success-ink ring-2 ring-surface peer-data-in-room:block <%= css_class %>"
+      title="<%= t("game_rooms.presence.in_room") %>">
+  <span class="sr-only"><%= t("game_rooms.presence.in_room") %></span>
+</span>

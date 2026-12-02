@@ -26,9 +26,7 @@
       <%# A message sent while the connection is down is lost: once connected again, the page asks for the turn by turn %>
       <div class="contents" data-controller="stream-resync"
            data-stream-resync-url-value="<%= game_table_turn_by_turn_state_path(@game_room.game_table) %>">
-        <%= game_table_stream_from(@game_room.game_table) %>
-        <%= game_table_stream_from(@game_room.game_table, game_master_only: true) if @game_room.game_master? %>
-        <%= game_table_stream_from(@game_room.game_table, participation: @game_room.participation) unless @game_room.game_master? %>
+        <%= game_room_streams(@game_room) %>
       </div>
       <main class="absolute inset-0">
         <%= render "shared/flashes" %>
@@ -48,6 +46,10 @@
       <%= render "game_rooms/settings_dialog", game_room: @game_room %>
       <%= render "shared/details_dialog" unless @game_room.game_master? %>
       <%= dice_roll_stage %>
+      <%# A player's own death saving throws in a window, at 0 hit points (game_rooms/vitals/_death_saves_window) %>
+      <% if !@game_room.game_master? && @game_room.own_character %>
+        <%= render "game_rooms/vitals/death_saves_window", character: @game_room.own_character %>
+      <% end %>
     </div>
 
     <%= render "game_rooms/sheet_dialog" %>

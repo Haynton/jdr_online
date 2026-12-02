@@ -9,6 +9,7 @@ class ChatMessageTest < ActiveSupport::TestCase
   setup do
     @user = User.create!(email: "aria@example.com", username: "aria", password: TEST_PASSWORD)
     @game_table = GameTable.create!(name: "La Crypte")
+    @game_table.participations.create!(user: @user, role: :player, status: :accepted)
   end
 
   test "a message keeps its author by name and its text without the spaces around it" do
@@ -33,6 +34,7 @@ class ChatMessageTest < ActiveSupport::TestCase
 
   test "the feed of a table is its last 50 lines, the oldest first, and only its own" do
     other_table = GameTable.create!(name: "Ailleurs")
+    other_table.participations.create!(user: @user, role: :player, status: :accepted)
     ChatMessage.post(other_table, @user, "Pas ici")
     55.times { |index| ChatMessage.post(@game_table, @user, "Message #{index}") }
 
@@ -46,6 +48,19 @@ class ChatMessageTest < ActiveSupport::TestCase
     assert_turbo_stream_broadcasts(@game_table, count: 1) do
       ChatMessage.post(@game_table, @user, "Bonsoir !")
     end
+  end
+
+  test "a message is written under the name of the character of its author, the game master's under their role" do
+    participation = @game_table.participations.find_by!(user: @user)
+    participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria la Rouge")
+    game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD)
+    @game_table.participations.create!(user: game_master, role: :game_master, status: :accepted)
+
+    by_player = ChatMessage.post(@game_table, @user, "Bonsoir !")
+    by_game_master = ChatMessage.post(@game_table, game_master, "Commençons.")
+
+    assert_equal ["Aria la Rouge", false], [by_player.author_name, by_player.author_game_master]
+    assert_equal ["maitre", true], [by_game_master.author_name, by_game_master.author_game_master]
   end
 
   test "the line stays when the account of its author is deleted" do

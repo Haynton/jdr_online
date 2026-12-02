@@ -3,8 +3,8 @@
     again by the bestiary when a creature is added (the page keeps its id: preparation-tiles). Full keys: shared %>
 <%# Two by two on a phone, without their sentence (decision of 29 November: stacked, the four tiles took more than the
     screen before the content of the tab); the icon, the name and the state say enough there %>
-<nav id="preparation-tiles" class="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="<%= t("game_tables.preparations.show.tiles") %>">
-  <% GameTables::PreparationsController::TAB_LOADERS.each_key do |tab| %>
+<nav id="preparation-tiles" class="<%= preparation_tiles_grid_classes(preparation) %>" aria-label="<%= t("game_tables.preparations.show.tiles") %>">
+  <% preparation.tabs.each do |tab| %>
     <%= link_to preparation_tab_path(game_table, tab), class: preparation_tile_classes(tab == current_tab),
                                                         aria: { current: ("page" if tab == current_tab) } do %>
       <span class="flex items-center gap-3">

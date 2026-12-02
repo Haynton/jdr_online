@@ -540,18 +540,9 @@ export default class extends Controller {
 
   // The picture ------------------------------------------------------------------------------------------------------
 
+  // Chosen or dropped on its frame (image_drop_controller.js puts a dropped file in the field)
   choosePicture(event) {
     const [file] = event.target.files
-    if (file) this.usePicture(file)
-  }
-
-  allowDrop(event) {
-    event.preventDefault()
-  }
-
-  dropPicture(event) {
-    event.preventDefault()
-    const [file] = event.dataTransfer.files
     if (file) this.usePicture(file)
   }
 

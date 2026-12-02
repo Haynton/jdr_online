@@ -6,8 +6,10 @@ import { Controller } from "@hotwired/stimulus"
 // of its rule (only on an ability the background raises: the others fade while a bonus is held). A token placed fades;
 // placed again elsewhere, it leaves the card it was on. A point buy has a "+" and a "−" instead of values: held, they
 // stay in hand, and each card touched goes up or down by one, between the lowest and the highest cost, within the points
-// (an empty score counts as the lowest). "Start again" empties the scores and takes the bonus back. The tokens only fill the fields the step always
-// sent: the live calculation (character_sheet_controller.js) and the server follow them as before
+// (an empty score counts as the lowest). With no token in hand, a card that holds something gives it back when touched: its
+// score emptied, its "+1" back in the tray (decision of 1 December, after trials: the players rather touch the ability
+// again than "Start again", which took back every card). The tokens only fill the fields the step always sent: the live
+// calculation (character_sheet_controller.js) and the server follow them as before
 export default class extends Controller {
   static targets = ["valueToken", "bonusToken", "stepToken", "bonusTray", "card", "hint", "fallback"]
   static values = { idle: String, holdValue: String, holdBonus: String, maxPerAbility: Number,
@@ -22,6 +24,8 @@ export default class extends Controller {
     this.readPlacedBonuses()
     this.refresh()
     this.element.addEventListener("ability-roll:rolled", () => this.takeValuesBack())
+    // A score typed by hand: its card may now be touched to empty it
+    this.element.addEventListener("input", () => this.refresh())
   }
 
   // A new roll: the scores of the roll before are emptied, the bonus stays
@@ -47,10 +51,11 @@ export default class extends Controller {
     this.refresh()
   }
 
-  // The card touched (its button, or its round) receives the token held
-  place({ currentTarget: touched }) {
+  // The card touched (its button, or its round) receives the token held; with none in hand, it gives back what it holds
+  place({ currentTarget: touched, target }) {
     const card = touched.closest("[data-ability-tokens-target='card']")
-    if (!this.held || !this.mayReceive(card)) return
+    if (!this.held) return this.takeBackUnlessTyping(card, target)
+    if (!this.mayReceive(card)) return
 
     // A "+" or a "−" stays in hand: the player touches every card to change
     if (this.held.dataset.kind === "step") {
@@ -65,15 +70,28 @@ export default class extends Controller {
     this.refresh()
   }
 
-  startAgain() {
-    this.cardTargets.forEach((card) => {
-      this.writeScore(card, "")
-      this.writeBonus(card, 0)
+  // A score typed by hand (a roll with real dice) is typed in the diamond: touching it to type takes nothing back
+  takeBackUnlessTyping(card, target) {
+    if (target.matches("input:not([readonly])")) return
+
+    this.takeBack(card)
+  }
+
+  takeBack(card) {
+    const ability = card.dataset.ability
+    this.writeScore(card, "")
+    delete this.placedValues[ability]
+    Object.keys(this.placedBonuses).forEach((tokenIndex) => {
+      if (this.placedBonuses[tokenIndex] === ability) delete this.placedBonuses[tokenIndex]
     })
-    this.placedValues = {}
-    this.placedBonuses = {}
-    this.held = null
+    this.writeBonus(card, 0)
     this.refresh()
+  }
+
+  // A score in it, or a "+1" on it
+  holdsSomething(card) {
+    const input = document.getElementById(card.dataset.scoreInput)
+    return Boolean(input?.value) || this.bonusOn(card.dataset.ability) > 0
   }
 
   // A value moved leaves its card empty
@@ -169,7 +187,8 @@ export default class extends Controller {
     return this.cardTargets.find((card) => card.dataset.ability === ability)
   }
 
-  // The tokens placed: faded; the token held: raised; the cards that may receive it: ready, the others faded
+  // The tokens placed: faded; the token held: raised; the cards that may receive it: ready, the others faded; with no
+  // token in hand, the cards that hold something may be touched to give it back
   refresh() {
     const placedValueIndexes = Object.values(this.placedValues)
     const placedBonusIndexes = Object.keys(this.placedBonuses)
@@ -184,9 +203,17 @@ export default class extends Controller {
       const ready = Boolean(this.held) && this.mayReceive(card)
       card.toggleAttribute("data-ready", ready)
       card.toggleAttribute("data-locked", Boolean(this.held) && !ready)
-      card.querySelector("button[data-action~='ability-tokens#place']").disabled = !ready
+      this.writeCardButton(card, ready)
     })
     this.writeHint()
+  }
+
+  // Its name says what a touch does: place the token held, or take back what the card holds
+  writeCardButton(card, ready) {
+    const button = card.querySelector("button[data-action~='ability-tokens#place']")
+    const takesBack = !this.held && this.holdsSomething(card)
+    button.disabled = !ready && !takesBack
+    button.setAttribute("aria-label", takesBack ? button.dataset.takeBackLabel : button.dataset.placeLabel)
   }
 
   mark(token, placed) {

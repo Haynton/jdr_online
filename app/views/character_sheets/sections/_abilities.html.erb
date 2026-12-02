@@ -1,7 +1,7 @@
 <%# The abilities step as a game screen (decision, prototype "Création façon jeu"), on one centered column: the way to get
     the scores (picked by the player when the table leaves it to them) and its help, then a tray of tokens: the values
     to place (the standard array, or "Roll the dice" and its results), the bonus of the background (+2 and +1, or +1 on
-    three, as its rule allows) and "Start again"; a line that says what to do; then the six cards
+    three, as its rule allows); a line that says what to do; then the six cards
     (character_sheets/fields/_ability_card). The player touches a token, then the card where it goes
     (ability_tokens_controller.js). A point buy has no values to place: its scores are typed in the cards, the points
     spent in the tray. The tokens fill the fields the step always sent: the server checks them as before %>
@@ -23,8 +23,8 @@
     <p class="mb-4 max-w-2xl text-center text-sm text-muted lg:min-h-10"><%= t("game_tables.characters.new.type_scores") %></p>
   <% end %>
 
-  <%# The tray: what the way needs (its partial, said by its class in AbilityMethods), the bonus, then its button (Start
-      again, or Roll the dice) %>
+  <%# The tray: what the way needs (its partial, said by its class in AbilityMethods), the bonus, then its button if it
+      has one (Roll the dice) %>
   <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-3 lg:min-h-19">
     <% if ability_method %>
       <%= render AbilityMethods.find(ability_method["type"]).guide_partial, character: character, ability_method: ability_method %>
@@ -33,10 +33,10 @@
       <span class="mx-2 h-8 w-px bg-line max-sm:hidden" aria-hidden="true"></span>
       <%= render "character_sheets/sections/ability_bonus_tokens", character: character, bonus_field: bonus_field %>
     <% end %>
-    <%# On a phone, the button goes to its own line: a little more room above it %>
-    <div class="ml-2 max-sm:mt-3">
-      <%= render(ability_method ? AbilityMethods.find(ability_method["type"]).tray_action_partial : "character_sheets/ability_methods/start_again") %>
-    </div>
+    <% if ability_tray_action_partial(ability_method) %>
+      <%# On a phone, the button goes to its own line: a little more room above it %>
+      <div class="ml-2 max-sm:mt-3"><%= render ability_tray_action_partial(ability_method) %></div>
+    <% end %>
   </div>
   <p class="mt-4 min-h-5 text-center text-sm text-muted" aria-live="polite" data-ability-tokens-target="hint"></p>
   <% if bonus_field && raised_keys.none? %>

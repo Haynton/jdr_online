@@ -17,8 +17,9 @@ module SharesCharacterVitals
     @death_save_events = CharacterSheets::DeathSaveEvents.new(@character)
   end
 
-  # death_save: the roll and the outcome of a death saving throw, written in the feed with what it changed
-  def save_and_share(**death_save)
+  # death_save: the roll and the outcome of a death saving throw, written in the feed with what it changed.
+  # roller_streams: what only who changed them gets, after the others (the card of a death save they rolled)
+  def save_and_share(roller_streams: nil, **death_save)
     return head(:unprocessable_content) unless @character.save
 
     @death_save_events.record(**death_save)
@@ -26,6 +27,6 @@ module SharesCharacterVitals
     streams = render_to_string(partial: "game_tables/character_vitals/streams", formats: [:turbo_stream],
                                locals: { character: @character })
     Turbo::StreamsChannel.broadcast_stream_to(@game_table, content: streams)
-    render turbo_stream: streams
+    render turbo_stream: [streams, roller_streams].compact.join
   end
 end

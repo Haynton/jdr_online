@@ -1,13 +1,14 @@
 <%# The field of the chat, under the feed: a text area of one line that grows with its text up to six lines
     (chat_feed_controller.js). Enter sends, Shift + Enter goes to the line (said to screen readers only: decision, the sentence under the field was in the way); without JavaScript,
     Enter goes to the line and the button sends. A message refused (empty, too long) comes back with its error and the
-    text typed (refused_message); sent, the form comes back empty and keeps the focus %>
+    text typed (refused_message); sent, the form comes back empty and keeps the focus, after a private message too
+    (Julien's review of 1 December: starting again with « /mp Aria », the next message could go to Aria by mistake) %>
 <% refused_message = local_assigns[:refused_message] %>
 <%= form_with url: game_table_chat_messages_path(game_table), scope: :chat_message, id: "game-room-chat-form",
               class: "shrink-0 border-t border-line p-3",
-              data: { chat_feed_target: "form", action: "turbo:submit-end->chat-feed#sent" } do |form| %>
+              data: { chat_feed_target: "form", action: "submit->chat-feed#sendOnce turbo:submit-end->chat-feed#sent" } do |form| %>
   <div class="flex items-end gap-2">
-    <%= form.text_area :body, value: refused_message&.body, rows: 1, required: true,
+    <%= form.text_area :body, value: refused_message&.typed_text, rows: 1, required: true,
                               maxlength: ChatMessage::BODY_MAX_LENGTH, autocomplete: "off",
                               "aria-label": t("game_rooms.chat.field"), placeholder: t("game_rooms.chat.placeholder"),
                               "aria-invalid": refused_message.present? || nil,

@@ -50,6 +50,26 @@ module CombatTurnsHelper
     group.side != :player && !game_room.game_master? && !combat_running?(game_room)
   end
 
+  # The game master sees the initiatives while the order is set; once the turns run, only those of reinforcements that
+  # have just rolled (fresh_rolls: their keys), for a moment (combat_strip_controller.js fades them away)
+  def combat_shown_initiative(game_room, group, fresh_rolls: nil)
+    return unless game_room.game_master?
+    return group.initiative unless combat_running?(game_room)
+
+    group.initiative if fresh_rolls.to_s.split.include?(group.key)
+  end
+
+  # The initiative of a fighter in its quick sheet, for a template that declares one (dice_rolls.initiative:
+  # « Plateau libre » has none) and once it is rolled
+  def combat_initiative_shown?(game_table, group)
+    game_table.dice_rolls["initiative"].present? && !group.initiative.nil?
+  end
+
+  # The name of a portrait, with its initiative when the strip shows one (« Elowen, initiative 13 »)
+  def combat_portrait_label(group, initiative)
+    initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative:) : group.name
+  end
+
   def combat_turn_position(group)
     group.fighters.first.token&.turn_position
   end

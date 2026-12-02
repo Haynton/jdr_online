@@ -6,8 +6,8 @@
     focused or just picked (choice_reading_controller.js; every reading in the page, one shown: the box keeps the
     height of the longest). Sent as character[fighting_style] and character[weapon_mastery_keys][] (an empty value
     first: every box may be unticked), kept by CreationStepBehaviors::ChoosesWeaponMasteries, checked by the server
-    (CharacterWeaponMasteriesValidator: its errors above the choices). Also in the window of the game room. Nothing for
-    a class without either %>
+    (CharacterWeaponMasteriesValidator: its errors above the choices). Also in the window of the game room (in_game:
+    without the margin that brings it up to the title of the step). Nothing for a class without either %>
 <% choices = character.weapon_mastery_choices %>
 <% if choices.offered? %>
   <% styles = choices.offered_styles %>
@@ -15,7 +15,7 @@
   <% scope = CharacterSheets::WeaponMasteryChoicesHelper::SCOPE %>
   <% groups = count.positive? ? weapon_kinds_by_mastery(choices.offered_kinds) : [] %>
   <% read_key = weapon_choice_read_key(character, styles, groups) %>
-  <div class="<%= local_assigns[:after_sections] ? "mt-12" : "-mt-4" %> mx-auto flex w-fit max-w-full flex-col gap-9"
+  <div class="<%= weapon_choices_margin_classes(after_sections: local_assigns[:after_sections], in_game: local_assigns[:in_game]) %> mx-auto flex w-fit max-w-full flex-col gap-9"
        data-controller="choice-reading" data-action="change->choice-reading#picked">
     <% if styles.any? %>
       <fieldset class="min-w-0">

@@ -499,6 +499,24 @@ class CharacterCreationTest < ActionDispatch::IntegrationTest
     assert_not Character.exists?(name: "Intrus")
   end
 
+  test "« Plateau libre » names the character with its picture, then asks its notes, shown on the summary" do
+    free_board = SheetTemplates::Loader.new(Rails.root.join("db/seeds/sheet_templates/free_board.fr.json")).call
+    @game_table.update!(sheet_template: free_board, template_snapshot: free_board.snapshot)
+    sign_in @player
+
+    get game_table_character_step_path(@game_table, "identity")
+    assert_select "h1", text: /Votre personnage/
+    assert_select "#character-avatar"
+    patch game_table_character_step_path(@game_table, "identity"), params: { character: { name: "Elwen" } }
+    assert_redirected_to game_table_character_step_path(@game_table, "notes")
+
+    patch game_table_character_step_path(@game_table, "notes"),
+          params: { character: { sheet: { notes: "Archère\nUne corde" } } }
+    follow_redirect!
+    assert_select "h2#summary_sheet", text: "Elwen"
+    assert_select "section[aria-label=Notes] p", text: /Archère\s+Une corde/
+  end
+
   private
 
   # A template without creation steps asks everything in one step, "sheet"

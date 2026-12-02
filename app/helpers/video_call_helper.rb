@@ -79,13 +79,14 @@ module VideoCallHelper
     hover:bg-surface-raised disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # « Rejoindre la visio », in the same corner of one's own place while out of the call: golden, like an action that
-  # waits for the person (the button :attention), pulsing while the call opens
+  # « Rejoindre », first in the pill under the cameras while out of the call (decision of 1 December: on one's own
+  # place it covered the name), as tall as the buttons of the pill; golden like an action that waits for the person
+  # (the button :attention), pulsing while the call opens
   VIDEO_JOIN_BUTTON_CLASSES = %w[
-    absolute top-1 right-1 hidden size-7 cursor-pointer items-center justify-center rounded-md bg-primary-soft
-    text-primary-soft-ink ring-1 ring-brass group-data-[call=off]/video:inline-flex
-    group-data-[call=joining]/video:inline-flex group-data-[call=joining]/video:pointer-events-none
-    group-data-[call=joining]/video:animate-pulse
+    hidden h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-primary-soft px-2.5 text-[13px]
+    font-semibold text-primary-soft-ink transition-colors hover:bg-primary-soft/80
+    group-data-[call=off]/video:inline-flex group-data-[call=joining]/video:inline-flex
+    group-data-[call=joining]/video:pointer-events-none group-data-[call=joining]/video:animate-pulse
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   # One's microphone or camera in the call: a button of the pill, red while it is cut (aria-pressed)

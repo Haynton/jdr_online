@@ -7,7 +7,7 @@
       <dt class="<%= preparation_fact_name_classes %>"><%= t("game_tables.preparation_summary.template") %></dt>
       <dd class="font-semibold text-ink"><%= game_table.sheet_template&.name || t("game_tables.preparation_summary.template_deleted") %></dd>
     </div>
-    <% %w[npcs catalog maps].each do |tab| %>
+    <% preparation.tabs.each do |tab| %>
       <span class="size-1.5 rotate-45 bg-brass/60" aria-hidden="true"></span>
       <div class="flex flex-col gap-0.5">
         <dt class="<%= preparation_fact_name_classes %>"><%= t("game_tables.preparations.show.tabs.#{tab}.name") %></dt>

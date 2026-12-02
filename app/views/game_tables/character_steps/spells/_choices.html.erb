@@ -1,8 +1,5 @@
-<%# The spells to choose: at the creation of a character, a game of cards (game_tables/character_steps/spells/_cards,
-    decision of 28 November); in the window of the game room (compact: « Changer mes sorts »), the list with its search
-    and its filters (_spell_list), narrower and more spells to look through %>
-<% if local_assigns[:compact] %>
-  <%= render "game_tables/character_steps/spells/list", **local_assigns %>
-<% else %>
-  <%= render "game_tables/character_steps/spells/cards", character: character %>
-<% end %>
+<%# The spells to choose, as a game of cards (game_tables/character_steps/spells/_cards, decision of 28 November): at the
+    creation of a character, and in the window of the game room (in_game: « Changer mes sorts », decision of 1 December,
+    the cards in place of the list: the spells of the class of the tab, spell_choices; SpellCardRowsHelper) %>
+<%= render "game_tables/character_steps/spells/cards", character: character, spell_choices: local_assigns[:spell_choices],
+                                                       in_game: local_assigns[:in_game] %>

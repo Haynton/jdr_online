@@ -26,7 +26,7 @@ module VideoCalls
       {
         iss: Server.api_key,
         sub: self.class.identity_of(@participation),
-        name: @participation.user.username,
+        name: @participation.played_name,
         nbf: @now.to_i,
         exp: (@now + LIFETIME).to_i,
         video: room_permissions

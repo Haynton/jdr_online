@@ -207,6 +207,12 @@ en:
           attributes:
             current_board_token:
               not_on_the_board: "must be a token of the board map"
+        chat_message:
+          attributes:
+            body:
+              no_recipient: "Write who it is for after “/w”: /w Name message"
+              shared_recipient: "Two people at this table are called “%{name}”: the message was not sent"
+              unknown_recipient: "Nobody at this table is called “%{name}”"
         board_token:
           attributes:
             base:
@@ -313,6 +319,9 @@ en:
               too_many_points:
                 one: "Take off 1 point to continue."
                 other: "Take off %{count} points to continue."
+            name:
+              reserved: "is kept for the GM of the table"
+              taken_at_table: "is already the name of another character at this table"
             owner_character:
               not_a_player_of_the_table: "must be the character of a player of this table"
               only_for_companion: "can only be chosen for a companion"
@@ -542,7 +551,7 @@ en:
       raise: "Raise a score"
       lower: "Lower a score"
       place_on: "Place on %{label}"
-      start_again: "Start again"
+      take_back_from: "Take back from %{label}"
     skill_rows:
       legend:
         to_pick: "To pick"
@@ -804,22 +813,23 @@ en:
         updated: "Username changed."
   shared:
     avatar_picker:
-      add: "Add a picture"
       cancel: "Cancel"
-      change: "Change the picture"
-      change_short: "Change"
-      choose: "Choose a picture"
       confirm: "Use this framing"
       crop_hint: "Drag the picture to place the face in the frame, and enlarge it if needed."
       crop_title: "Frame the picture"
       hint: "PNG, JPEG or WebP, %{count} MB at most."
-      remove: "Remove the picture"
-      remove_short: "Remove"
       send: "Send"
       sending: "Sending the picture…"
       square_hint: "Square if possible · PNG, JPEG or WebP, %{count} MB at most."
       stage_label: "Picture to frame: drag it, or move it with the arrow keys"
       zoom: "Enlarge the picture"
+    image_upload:
+      change: "Change"
+      choose: "Choose a picture"
+      click_to_choose: "or click to choose one"
+      drop_here: "Drop a picture here"
+      remove: "Remove"
+      upload: "Upload"
     notifications_bell:
       label: "Notifications"
       waiting:
@@ -978,10 +988,8 @@ en:
       edges_title: "Walls"
       floors_title: "Floors"
     picture_tools:
-      click_to_choose: "or click to choose one"
       click_to_replace: "or click to replace it"
       cell_pixels: "A cell is about %{pixels} px of the picture."
-      drop_here: "Drop a picture here"
       grid_hint: "The grid follows the picture: choose how many cells across with \"Grid\", at the top left of the map. The rows follow the proportions of the picture."
       grid_title: "Grid and picture"
       hint: "PNG, JPEG or WebP, %{count} MB at most."
@@ -1386,6 +1394,9 @@ en:
       short:
         hint: "A single line instead of a text area."
         label: "Short text"
+      in_summary:
+        hint: "The text also shows on the summary and in “Details” of the game room."
+        label: "Shown on the summary"
       step:
         hint: "The gap between two values (0.5 for half metres). Empty: whole numbers."
         label: "Step"
@@ -1515,8 +1526,12 @@ en:
       whole_map: "Show the whole map"
       zoom_in: "Zoom in"
       zoom_out: "Zoom out"
+    presence:
+      in_room: "In the room"
     chat:
       events:
+        entered_room: "%{person} comes into the room."
+        game_master_entered_room: "The GM comes into the room."
         level_granted: "The GM gives level %{level} to %{character}."
         map_event_triggered: "%{character} walks onto “%{event}”. %{rule}"
         experience_given:
@@ -1543,16 +1558,19 @@ en:
         money_given: "The GM gave %{count} %{coin} to %{character}."
         spell_copied: "%{character} copies “%{spell}” into their spellbook (%{count} %{coin})."
         spells_changed: "%{character} changes their spells: %{changes}."
-        dice_rolled: "%{roller} rolls %{notation}: %{dice} → %{total}"
-        dice_rolled_by_game_master: "The GM rolls %{notation}: %{dice} → %{total}"
-        initiative_rolled: "%{character} · %{label}: %{notation}: %{dice} → %{total}"
-        initiative_typed: "%{character} · %{label}: %{notation}: %{dice} (real die) → %{total}"
+        dice_rolled_html: "%{roller} rolls %{notation}: <strong>%{total}</strong>"
+        dice_rolled_by_game_master_html: "The GM rolls %{notation}: <strong>%{total}</strong>"
+        initiative_rolled_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
+        initiative_typed_html: "%{character} · %{label} %{notation} (real die): <strong>%{total}</strong>"
       empty: "No messages yet. Write to the table: everyone sees it live."
       field: "Message to the table"
       fold: "Fold the chat"
       former_player: "Former player"
+      private_command: "/w"
+      private_message: "Private message"
+      private_to: "privately to %{name}"
       game_master_only: "Seen by you only"
-      hint: "Enter to send, Shift + Enter for a new line"
+      hint: "Enter to send, Shift + Enter for a new line. Private message: /w followed by the name"
       new_messages: "New messages"
       placeholder: "Write to the table…"
       resize: "Change the height of the chat"
@@ -1670,8 +1688,13 @@ en:
         hidden: "Hidden roll"
         hidden_hint: "Only you see the result, the players know nothing of it."
         hidden_result: "Hidden roll"
+        manual_roll_cancel: "Cancel"
+        manual_roll_die: "Die %{number}"
+        manual_roll_hint: "The value each die shows, from 1 to its number of faces."
+        manual_roll_open: "Type my dice by hand"
+        manual_roll_submit: "Roll these dice"
+        manual_roll_title: "Dice by hand"
         mode: "Mode"
-        no_result: "The result shows here and in the chat, for the whole table."
         normal: "Normal"
         result: "Result"
         roll: "Roll"
@@ -1842,9 +1865,11 @@ en:
         spend_for: "Spend a hit die of %{name}"
         title: "Hit dice"
       death_saves:
+        close: "Close"
         count: "%{count} of %{needed}"
         dead: "Dead"
         failures: "Failures"
+        reduce: "Minimize"
         roll: "Roll the save"
         roll_for: "Roll the death save of %{name}"
         stable: "Stable"
@@ -1858,6 +1883,7 @@ en:
       devices_denied: "Your camera or microphone cannot be reached: check the permission of the browser. You still see and hear the table."
       fold: "Fold the cameras"
       join: "Join the video call"
+      join_short: "Join"
       join_failed: "The video call could not start. Try again in a moment."
       larger: "Make the cameras larger"
       leave_stage: "Back to the top"
@@ -1938,7 +1964,7 @@ en:
         grid: "Grid"
         grid_cell_size_hint: "The size of a cell, in pixels of the image: the width of a square drawn on the map."
         grid_visible_hint: "The lines of the grid show on the board."
-        image_change_hint: "Pick an image to replace this one: PNG, JPEG or WebP, %{size} MB at most."
+        image_hint: "PNG, JPEG or WebP, %{size} MB at most."
       grid:
         cells: "%{columns} × %{rows} cells"
         hidden: "Grid of %{size} px, hidden"
@@ -2214,8 +2240,6 @@ en:
         write_in_book: "Write in my %{label}"
       spell_choices:
         unprepared_spellbook: "Also in your %{label}"
-        book_chosen: "%{label}: %{chosen} of %{allowed}"
-        prepared: "Prepared"
         always_prepared: "Always prepared spells"
         always_prepared_hint: "Given by %{sources}: they do not count among the spells to choose."
         casting_time: "Casting time: %{text}"
@@ -2223,19 +2247,11 @@ en:
           level_up_one: "You can replace one of them each time you gain a level."
           long_rest: "You can change the whole list after each long rest."
           long_rest_one: "You can replace one of them after each long rest."
-        chosen: "%{chosen} of %{allowed} chosen"
-        chosen_only: "My choices"
         components: "Components: %{list}"
         concentration: "Concentration"
-        details: "Details"
-        filter_casting: "Concentration and ritual"
-        filter_chosen: "Selection"
-        filter_level: "Level"
-        filter_school: "School"
         group_level: "%{group} of level %{level}"
         higher_levels: "At higher levels."
         level: "Level %{level}"
-        no_match: "No spell matches these criteria."
         none: "No spell to choose for now."
         ritual: "Ritual"
         search: "Search for a spell"
@@ -2348,6 +2364,7 @@ en:
         change: "Change %{name}"
         create: "Create an NPC or an enemy"
         empty: "No NPC yet. Add creatures from the bestiary, or create your own characters."
+        empty_without_bestiary: "No NPC yet. Create your own characters and creatures."
     catalog_applications:
       create:
         already_applied: "The characters already have the table's version."
@@ -2463,6 +2480,8 @@ en:
         hit_point_method_choice_hint: "What a character gains at each level after the first, on top of its Constitution. Player’s choice: each one picks while making their character."
         progression_method_choice_hint: "How the characters gain their levels. Either way, you give the level, from the sheet of the character in the game room."
         encounter_from_board: "%{panel}: read the board"
+        manual_dice_rolls: "Dice typed by hand"
+        manual_dice_rolls_hint: "In the “Dice” panel, the players may type the value of their dice instead of rolling them here. The roll shows like any other. Off: every die is rolled here."
         encounter_from_board_hint: "The panel “%{panel}” counts the enemies placed on the map of the board by itself, hidden ones included, and you may add more by hand. Off: by hand only."
         higher_level_equipment_method_choice_hint: "What a character created above level 1 gets more: gold (part of it rolled at the end of the creation) and magic items to pick, by its level."
         starting_equipment_method_choice_hint: "What the players get for their class and background while making their character."
@@ -2487,8 +2506,7 @@ en:
     custom_cover_choices:
       crop_hint: "Drag the picture to choose what the cover shows, and enlarge it if needed. It keeps this shape everywhere."
       crop_title: "Frame the cover"
-      import: "Import"
-      import_hint: "Import your picture: PNG, JPEG or WebP, %{count} MB at most. You will frame it next."
+      hint: "PNG, JPEG or WebP, %{count} MB at most. You will frame it next."
       remove: "Remove the picture"
       your_picture: "Your picture"
     details_form:
@@ -2538,7 +2556,6 @@ en:
       create:
         added: "Added to the table: %{name}."
       form:
-        add_picture: "Add a picture"
         confirm_delete: "Delete “%{name}”?"
         delete: "Delete"
         fill_field: "Fill in “%{label}”"
@@ -2681,6 +2698,7 @@ en:
           open: "Open the settings"
           sentence: "The rules of the template. Change the settings for more freedom."
         subtitle: "Your table is playable already: the template provides its bestiary, its spells and its items. Customize only what you want, now or later."
+        subtitle_without_catalog: "Your table is playable already. Add your NPCs, your enemies and your maps, now or later."
         tabs:
           catalog:
             name: "Spells and items"
@@ -2706,6 +2724,7 @@ en:
         modified:
           one: "1 changed"
           other: "%{count} changed"
+        no_creature: "None"
         no_map: "None"
         removed:
           one: "1 removed"

@@ -5,7 +5,7 @@
 <div id="character-<%= character.id %>-hit-dice">
   <% if character.hit_dice_total.positive? %>
     <div class="mt-3 flex items-center gap-2">
-      <span class="flex-1 text-xs font-semibold tracking-wider text-muted uppercase"><%= t("game_rooms.vitals.hit_dice.title") %></span>
+      <span class="flex-1 <%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.vitals.hit_dice.title") %></span>
       <span class="text-sm font-medium text-ink tabular-nums"><%= t("game_rooms.vitals.hit_dice.left", left: character.hit_dice_left, total: character.hit_dice_total, sides: character.hit_die_sides) %></span>
       <%= button_to hit_die_game_table_character_vital_path(character.game_table, character), method: :post,
                     class: "#{button_classes(:secondary, size: :compact)} gap-1.5", form_class: "inline-flex",

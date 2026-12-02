@@ -144,7 +144,11 @@ module PlayerSheetPanelsHelper
     keys + filling_keys
   end
 
+  # The long texts the template marks in_summary come back (the notes of « Plateau libre »)
   def own_detail_groups(character, fields)
-    summary_groups(fields, character.sheet).to_h.except(*GROUPS_LEFT_OUT_OF_DETAILS)
+    groups = summary_groups(fields, character.sheet).to_h
+    texts_in_summary = groups[:texts].to_a.select { |field| field["in_summary"] }
+    shown = groups.except(*GROUPS_LEFT_OUT_OF_DETAILS)
+    texts_in_summary.any? ? shown.merge(texts: texts_in_summary) : shown
   end
 end

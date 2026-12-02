@@ -167,6 +167,13 @@ module TemplateCopy
     declared_in_template("dice_rolls") || {}
   end
 
+  # The rests of the game room (« Repos court », « Repos long » of the quick sheet) only when the template declares
+  # how its characters rest (rest_rules): « Plateau libre » declares none. Read like its NPC fields
+  def takes_rests?
+    rest_rules = sheet_template ? sheet_template.rest_rules : template_snapshot.to_h["rest_rules"]
+    rest_rules.present?
+  end
+
   # The levels of the template copied into the table, with the experience and the proficiency bonus of each
   def level_thresholds
     template_snapshot.to_h["level_thresholds"] || []

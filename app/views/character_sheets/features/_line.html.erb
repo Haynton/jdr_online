@@ -1,10 +1,13 @@
 <%# A feature, a trait or a feat (CharacterSheets::Features::Feature): its name, what it is beside (feature_note: an
     origin feat, a level after the first), its short summary in the window of the page on demand
-    (summary/_entry_details, inside an element of details_dialog_controller.js) %>
+    (summary/_entry_details, inside an element of details_dialog_controller.js). look: :row in the panels of the game
+    room (its name in bold, its note in small capitals) %>
+<% row = local_assigns[:look] == :row %>
 <%= render layout: "character_sheets/summary/entry_details",
-           locals: { title: feature.name, subtitle: feature_note(feature), description: feature.description } do %>
-  <span class="text-ink"><%= feature.name %></span>
+           locals: { title: feature.name, subtitle: feature_note(feature), description: feature.description,
+                     look: local_assigns[:look] } do %>
+  <span class="<%= row ? "font-semibold text-ink" : "text-ink" %>"><%= feature.name %></span>
   <% if (note = feature_note(feature)) %>
-    <span class="text-xs text-muted"><%= note %></span>
+    <span class="<%= row ? "text-[10px] font-semibold tracking-wide text-muted uppercase" : "text-xs text-muted" %>"><%= note %></span>
   <% end %>
 <% end %>

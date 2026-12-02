@@ -10,7 +10,7 @@
 <% modes = dice_modes(game_table) %>
 <%= form_with url: game_table_dice_roll_path(game_table), scope: :dice_roll, id: "dice-roll-form",
               class: "flex flex-col gap-5", data: dice_panel_data do |form| %>
-  <fieldset>
+  <fieldset data-controller="manual-roll" data-manual-roll-die-label-value="<%= t(".manual_roll_die", number: "NUMBER") %>">
     <%# Its name for screen readers only (Anthony's request: the dice speak for themselves) %>
     <legend class="sr-only"><%= t(".die") %></legend>
     <div class="grid grid-cols-4 gap-2">
@@ -20,17 +20,14 @@
           <%= t(".die_name", sides: sides) %>
         </label>
       <% end %>
+      <%= render "game_rooms/panels/manual_roll" if game_table.manual_dice_rolls? %>
     </div>
   </fieldset>
 
-  <div class="flex items-center justify-between gap-3">
-    <label for="dice-roll-count" class="text-sm font-semibold text-ink"><%= t(".count") %></label>
-    <%= render "character_sheets/fields/stepper", field: { "label" => t(".count") },
+  <div class="grid grid-cols-2 gap-3">
+    <%= render "game_rooms/panels/dice_number", attribute: :count, label: t(".count"),
                input: dice_number_input(form, :count, DiceRolls::Roller::COUNTS, value: 1) %>
-  </div>
-  <div class="-mt-2 flex items-center justify-between gap-3">
-    <label for="dice-roll-bonus" class="text-sm font-semibold text-ink"><%= t(".bonus") %></label>
-    <%= render "character_sheets/fields/stepper", field: { "label" => t(".bonus") },
+    <%= render "game_rooms/panels/dice_number", attribute: :bonus, label: t(".bonus"),
                input: dice_number_input(form, :bonus, DiceRolls::Roller::BONUSES, value: 0) %>
   </div>
 
@@ -44,7 +41,7 @@
         </label>
         <% modes.each do |mode| %>
           <label class="<%= GameRoomDiceHelper::MODE_OPTION_CLASSES %>" title="<%= mode["help"] %>">
-            <%= form.radio_button :mode, mode["key"], class: "sr-only", data: { dice_panel_target: "mode" } %>
+            <%= form.radio_button :mode, mode["key"], class: "sr-only", data: { dice_panel_target: "mode", dice: mode["dice"] } %>
             <%= mode["label"] %>
           </label>
         <% end %>

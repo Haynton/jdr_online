@@ -1,0 +1,17 @@
+<%# The frame of an avatar picker (shared/_image_upload, its size by its layout: AvatarsHelper::PICKER_FRAMES). Empty,
+    the dashed frame that picks a picture or takes one dropped; with one, the picture and its band « Changer »,
+    « Retirer ». The file field and « Retirer » point to the forms of the picker (form=). Then « Envoyer » without
+    JavaScript, the status read by screen readers and the error %>
+<% id = picker[:id] %>
+<% field = file_field_tag(picker[:param], id: "#{id}-input", form: "#{id}-form", class: "sr-only",
+                                          accept: HasAvatar::AVATAR_CONTENT_TYPES.join(","),
+                                          data: { avatar_cropper_target: "input", action: "change->avatar-cropper#open" }) %>
+<%= image_upload field: field, frame_class: avatar_picker_frame(picker, :frame), hint: avatar_picker_hint(picker),
+                 compact: avatar_picker_frame(picker, :compact), picture: (picker[:preview] if picker[:attached]),
+                 remove: { type: "submit", form: "#{id}-remove-form" } %>
+<button type="submit" form="<%= id %>-form" class="<%= button_classes(:secondary, size: :compact) %>"
+        data-avatar-cropper-target="fallback"><%= t("shared.avatar_picker.send") %></button>
+<p class="sr-only" role="status" data-avatar-cropper-target="status"></p>
+<% if picker[:error] %>
+  <p class="text-sm text-error-ink" role="alert"><%= picker[:error] %></p>
+<% end %>

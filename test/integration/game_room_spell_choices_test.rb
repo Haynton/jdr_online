@@ -22,7 +22,7 @@ class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
     @frame = { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
   end
 
-  test "the panel of the spells opens the list of the Spells step in the window of the room" do
+  test "the panel of the spells opens the cards of the Spells step in the window of the room" do
     sign_in @player
     get game_table_path(@game_table)
 
@@ -34,7 +34,8 @@ class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame##{GameRoomHelper::SHEET_FRAME}" do
       assert_select "h2#character-sheet-dialog-title", text: "Changer mes sorts"
       assert_select "input[type=checkbox][name=?][value=fire-bolt][checked]", "character[spell_keys][]"
-      assert_select "dialog#spell-choice-details-dialog"
+      assert_select "[data-controller~=spell-hand] input[data-card-box][value=fire-bolt][checked]"
+      assert_select "input[name^='character[feat_spell_picks]'], input[name='character[spellbook_keys][]']", count: 0
       assert_select "button[data-action='frame-dialog#close']", text: "Annuler"
     end
   end
@@ -57,7 +58,7 @@ class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
     assert_equal "+ Lumière · − Trait de feu", event.event_params["changes"]
   end
 
-  test "too many spells in a group are refused, the list comes back with its error" do
+  test "too many spells in a group are refused, the cards come back with the error" do
     sign_in @player
     patch game_table_spell_choice_path(@game_table),
           params: { character: { spell_keys: %w[fire-bolt light mage-hand] } }, headers: @frame

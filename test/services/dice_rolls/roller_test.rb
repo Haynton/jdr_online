@@ -51,4 +51,13 @@ class DiceRollsRollerTest < ActiveSupport::TestCase
   test "a mode is refused on more than one die" do
     assert_raises(DiceRolls::Roller::InvalidRoll) { DiceRolls::Roller.new(count: 2, sides: 20, mode: ADVANTAGE).call }
   end
+
+  test "faces typed by hand replace the roll: one for each die rolled, a mode keeping its own" do
+    typed = DiceRolls::Roller.new(count: 2, sides: 6, bonus: 1, faces: [4, 6]).call
+    assert_equal [[4, 6], 11], [typed.dice, typed.total]
+
+    advantage = DiceRolls::Roller.new(count: 1, sides: 20, mode: ADVANTAGE, faces: [3, 17]).call
+    assert_equal [[17], 17], [advantage.kept, advantage.total]
+    assert_raises(DiceRolls::Roller::InvalidRoll) { DiceRolls::Roller.new(count: 1, sides: 20, mode: ADVANTAGE, faces: [3]).call }
+  end
 end

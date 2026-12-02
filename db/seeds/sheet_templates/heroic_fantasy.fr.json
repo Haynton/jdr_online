@@ -472,7 +472,7 @@
         "help": "Un dé par niveau, selon la classe. On en dépense pendant un repos court pour regagner des points de vie (le dé, plus le modificateur de Constitution)." },
       { "key": "proficiency_bonus", "label": "Bonus de maîtrise", "abbreviation": "Maîtrise", "type": "computed", "rule": "proficiency_by_level", "level_from": "level", "section": "Combat",
         "help": "Calculé d'après le niveau : +2 aux niveaux 1 à 4, +3 aux niveaux 5 à 8, +4 aux niveaux 9 à 12, +5 aux niveaux 13 à 16, +6 aux niveaux 17 à 20." },
-      { "key": "inspiration", "label": "Inspiration", "type": "boolean", "at_creation": false, "section": "Combat" },
+      { "key": "inspiration", "label": "Inspiration héroïque", "type": "boolean", "at_creation": false, "section": "Combat" },
 
       { "key": "spell_save_dc", "summary_only": true, "label": "DD des sorts", "abbreviation": "DD sorts", "type": "computed", "rule": "spell_save_dc", "class_from": "class", "proficiency": "proficiency_bonus", "section": "Sorts",
         "help": "8 + bonus de maîtrise + modificateur de la caractéristique d'incantation de votre classe." },

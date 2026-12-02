@@ -19,6 +19,30 @@ module GameRoomDiceHelper
     has-disabled:cursor-not-allowed has-disabled:opacity-50 has-disabled:hover:bg-transparent
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
+  # The eighth tile, « À la main » (game_rooms/panels/_manual_roll): drawn like a die, a button that opens its window,
+  # only with JavaScript
+  MANUAL_ROLL_TILE_CLASSES = %w[
+    hidden scripted:flex h-10 cursor-pointer items-center justify-center rounded-lg border border-line text-ink
+    transition-colors hover:bg-surface-raised
+  ].join(" ").freeze
+  MANUAL_FACE_INPUT_CLASSES = [
+    SimpleFormFieldClasses::INPUT, "text-center font-semibold tabular-nums", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
+  ].join(" ").freeze
+  # The count and the bonus (game_rooms/panels/_dice_number): « − », the number, « + » in one control on the
+  # background of the fields, framed when the number has the focus of the keyboard. A button hovered takes a veil of
+  # the ink (lighter in dark, darker in light; Anthony's report of 1 December: the surface looked like a hole in dark)
+  NUMBER_CONTROL_CLASSES = %w[
+    flex h-10 items-center rounded-lg bg-field has-[input:focus-visible]:outline-2
+    has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus-ring
+  ].join(" ").freeze
+  NUMBER_BUTTON_CLASSES = %w[
+    hidden scripted:flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink
+    transition-colors hover:bg-ink/10
+  ].join(" ").freeze
+  NUMBER_INPUT_CLASSES = [
+    "h-full w-full min-w-0 flex-1 bg-transparent text-center text-base font-semibold text-ink tabular-nums",
+    "outline-none", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
+  ].join(" ").freeze
   RESULT_ID = "dice-roll-result".freeze
   INITIATIVE_ID = "dice-roll-initiative".freeze
 
@@ -32,7 +56,7 @@ module GameRoomDiceHelper
 
   def dice_number_input(form, attribute, range, value:)
     form.number_field(attribute, value: value, min: range.min, max: range.max, required: true,
-                                 id: "dice-roll-#{attribute}", class: CharacterSheets::FieldsHelper::STEPPER_INPUT_CLASSES,
+                                 id: "dice-roll-#{attribute}", class: NUMBER_INPUT_CLASSES,
                                  data: { number_stepper_target: "input", dice_panel_target: attribute.to_s })
   end
 

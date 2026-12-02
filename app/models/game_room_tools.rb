@@ -1,0 +1,92 @@
+# The bar of a game room as one person sees it (GameRoom#tool_groups): its tools in groups, each group under a short
+# name, by role (decision: the game master manages the whole table, a player has their own sheet). A tool with nothing
+# in it is left out, and a group left without a tool too, its name with it (« Bibliothèque » of a player of « Plateau
+# libre », which has no rule sheets). A plain Ruby object, read once per page
+class GameRoomTools
+  # The bar of the room (maquette C, decision of 26 November). The initiative roll will join the panel of the dice
+  # (decision); the budget of an encounter and the prices of what is paid without being carried (the inn, a hireling)
+  # only when the template declares them (TemplateCopy#encounters, #rule_sheets, #price_lists)
+  GAME_MASTER_GROUPS = {
+    "map" => %w[maps map_editor], "library" => %w[npcs items encounter rules prices], "dice" => %w[dice]
+  }.freeze
+  # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
+  # their character in a fight, their skills, their inventory, their spells, their features, the rest of their sheet
+  # and the rules they read too (decision of 28 November: playing the game, combat, the glossary)
+  PLAYER_GROUPS = {
+    "sheet" => %w[character skills inventory spells features details], "library" => %w[rules], "dice" => %w[dice]
+  }.freeze
+  COMING_SOON_PANELS = %w[].freeze
+  # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
+  # the bar of tools and the tools that build the map of the map editor, over the board)
+  MODE_TOOLS = %w[map_editor].freeze
+
+  def initialize(game_room)
+    @game_room = game_room
+    @game_table = game_room.game_table
+  end
+
+  def groups
+    @groups ||= declared_groups.transform_values { |panels| panels - missing_panels }
+                               .reject { |_, panels| panels.empty? }
+  end
+
+  def panels
+    groups.values.flatten - MODE_TOOLS
+  end
+
+  def opens_a_mode?(tool)
+    MODE_TOOLS.include?(tool)
+  end
+
+  def coming_soon?(panel)
+    COMING_SOON_PANELS.include?(panel)
+  end
+
+  private
+
+  def declared_groups
+    @game_room.game_master? ? GAME_MASTER_GROUPS : PLAYER_GROUPS
+  end
+
+  def missing_panels
+    @missing_panels ||= @game_room.game_master? ? game_master_missing : player_missing
+  end
+
+  # The items only when the table has some to give (TablePreparation#offers_catalog?: none for « Plateau libre »)
+  def game_master_missing
+    missing = []
+    missing << "items" unless table_offers_catalog?
+    missing << "encounter" if @game_table.encounters.blank?
+    missing << "rules" if @game_table.rule_sheets.empty?
+    missing << "prices" if @game_table.price_lists.empty?
+    missing
+  end
+
+  # « Sorts » for a character without spells, « Compétences » for a template without bonus rows, « Capacités » for
+  # options that name no features, « Inventaire » for a table without items
+  def player_missing
+    missing = []
+    missing << "inventory" unless table_offers_catalog?
+    missing << "skills" unless own_sheet_fields.any? { |field| field["type"] == "bonus" }
+    missing << "rules" if @game_room.rule_sheets.empty?
+    missing + missing_character_panels
+  end
+
+  def missing_character_panels
+    character = @game_room.own_character
+    return %w[spells features] if character.nil?
+
+    missing = []
+    missing << "spells" if character.spells.blank?
+    missing << "features" if CharacterSheets::Features.new(character).call.empty?
+    missing
+  end
+
+  def own_sheet_fields
+    @game_room.own_character&.sheet_fields.to_a
+  end
+
+  def table_offers_catalog?
+    TablePreparation.new(@game_table).offers_catalog?
+  end
+end

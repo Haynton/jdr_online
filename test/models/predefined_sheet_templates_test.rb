@@ -104,7 +104,7 @@ class PredefinedSheetTemplatesTest < ActiveSupport::TestCase
   test "every template gives the length of a cell of its maps, in metres in French and in feet in English" do
     grids = { "fr" => { "cell_length" => 1.5, "unit" => "m" }, "en" => { "cell_length" => 5, "unit" => "ft" } }
     grids.each do |locale, grid|
-      %w[heroic_fantasy cosmic_horror].each do |name|
+      %w[heroic_fantasy cosmic_horror free_board].each do |name|
         declared = read_template(TEMPLATES_DIRECTORY.join("#{name}.#{locale}.json"))["character_fields"]["grid"]
         assert_equal grid, declared, "#{name}.#{locale}"
       end

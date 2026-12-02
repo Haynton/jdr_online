@@ -1,0 +1,8 @@
+<%# The diamond between two lines of the summary of the creation (character_sheets/summary/_compact), between two blocks:
+    also the panels « Ma fiche » and « Sorts » of the game room. Decoration only. css_class: its gap (gap-2 by
+    default) and its margins %>
+<div class="flex items-center <%= local_assigns.fetch(:css_class, "gap-2") %>" aria-hidden="true">
+  <span class="h-px flex-1 bg-brass/40"></span>
+  <span class="size-2 rotate-45 rounded-[1px] border border-brass"></span>
+  <span class="h-px flex-1 bg-brass/40"></span>
+</div>

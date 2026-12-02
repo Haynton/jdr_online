@@ -178,6 +178,12 @@ fr:
           attributes:
             current_board_token:
               not_on_the_board: "doit être un jeton de la carte du plateau"
+        chat_message:
+          attributes:
+            body:
+              no_recipient: "Écrivez à qui après « /mp » : /mp Nom message"
+              shared_recipient: "Deux personnes de cette table s'appellent « %{name} » : le message n'est pas parti"
+              unknown_recipient: "Personne à cette table ne s'appelle « %{name} »"
         board_token:
           attributes:
             base:
@@ -284,6 +290,9 @@ fr:
               too_many_points:
                 one: "Retirez 1 point pour continuer."
                 other: "Retirez %{count} points pour continuer."
+            name:
+              reserved: "est réservé au MJ de la table"
+              taken_at_table: "est déjà celui d'un autre personnage de cette table"
             owner_character:
               not_a_player_of_the_table: "doit être un personnage d'un joueur de cette table"
               only_for_companion: "ne se choisit que pour un compagnon"
@@ -513,7 +522,7 @@ fr:
       raise: "Monter un score"
       lower: "Baisser un score"
       place_on: "Poser sur %{label}"
-      start_again: "Recommencer"
+      take_back_from: "Retirer de %{label}"
     skill_rows:
       legend:
         to_pick: "À choisir"
@@ -775,22 +784,23 @@ fr:
         updated: "Pseudo modifié."
   shared:
     avatar_picker:
-      add: "Ajouter une photo"
       cancel: "Annuler"
-      change: "Changer l'image"
-      change_short: "Changer"
-      choose: "Choisir une image"
       confirm: "Utiliser ce cadrage"
       crop_hint: "Faites glisser l'image pour placer le visage dans le cadre, et agrandissez-la si besoin."
       crop_title: "Cadrer l'image"
       hint: "PNG, JPEG ou WebP, %{count} Mo au plus."
-      remove: "Retirer l'image"
-      remove_short: "Retirer"
       send: "Envoyer"
       sending: "Envoi de l'image…"
       square_hint: "Carrée de préférence · PNG, JPEG ou WebP, %{count} Mo au plus."
       stage_label: "Image à cadrer : faites-la glisser, ou déplacez-la avec les flèches du clavier"
       zoom: "Agrandir l'image"
+    image_upload:
+      change: "Changer"
+      choose: "Choisir une image"
+      click_to_choose: "ou cliquez pour en choisir une"
+      drop_here: "Déposez une image ici"
+      remove: "Retirer"
+      upload: "Importer"
     notifications_bell:
       label: "Notifications"
       waiting:
@@ -949,10 +959,8 @@ fr:
       edges_title: "Murs"
       floors_title: "Sols"
     picture_tools:
-      click_to_choose: "ou cliquez pour en choisir une"
       click_to_replace: "ou cliquez pour la remplacer"
       cell_pixels: "Une case fait environ %{pixels} px de l'image."
-      drop_here: "Déposez une image ici"
       grid_hint: "La grille suit l'image : choisissez le nombre de cases en largeur avec « Grille », en haut à gauche de la carte. Les lignes suivent les proportions de l'image."
       grid_title: "Grille et image"
       hint: "PNG, JPEG ou WebP, %{count} Mo au plus."
@@ -1357,6 +1365,9 @@ fr:
       short:
         hint: "Une seule ligne au lieu d'une zone de texte."
         label: "Texte court"
+      in_summary:
+        hint: "Le texte s'affiche aussi au récapitulatif et dans « Détails » de la salle de jeu."
+        label: "Montré au récapitulatif"
       step:
         hint: "L'écart entre deux valeurs (0,5 pour des demi-mètres). Vide : des nombres entiers."
         label: "Pas"
@@ -1486,8 +1497,12 @@ fr:
       whole_map: "Afficher toute la carte"
       zoom_in: "Zoomer"
       zoom_out: "Dézoomer"
+    presence:
+      in_room: "Dans la salle"
     chat:
       events:
+        entered_room: "%{person} arrive dans la salle."
+        game_master_entered_room: "Le MJ arrive dans la salle."
         level_granted: "Le MJ donne le niveau %{level} à %{character}."
         map_event_triggered: "%{character} marche sur « %{event} ». %{rule}"
         experience_given:
@@ -1514,16 +1529,19 @@ fr:
         money_given: "Le MJ a donné %{count} %{coin} à %{character}."
         spell_copied: "%{character} copie « %{spell} » dans son grimoire (%{count} %{coin})."
         spells_changed: "%{character} change ses sorts : %{changes}."
-        dice_rolled: "%{roller} lance %{notation} : %{dice} → %{total}"
-        dice_rolled_by_game_master: "Le MJ lance %{notation} : %{dice} → %{total}"
-        initiative_rolled: "%{character} · %{label} : %{notation} : %{dice} → %{total}"
-        initiative_typed: "%{character} · %{label} : %{notation} : %{dice} (dé réel) → %{total}"
+        dice_rolled_html: "%{roller} lance %{notation} : <strong>%{total}</strong>"
+        dice_rolled_by_game_master_html: "Le MJ lance %{notation} : <strong>%{total}</strong>"
+        initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
+        initiative_typed_html: "%{character} · %{label} %{notation} (dé réel) : <strong>%{total}</strong>"
       empty: "Aucun message pour l'instant. Écrivez à la table : chacun le voit en direct."
       field: "Message à la table"
       fold: "Replier le chat"
       former_player: "Ancien joueur"
+      private_command: "/mp"
+      private_message: "Message privé"
+      private_to: "en privé à %{name}"
       game_master_only: "Vu par vous seul"
-      hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne"
+      hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"
       resize: "Changer la hauteur du chat"
@@ -1641,8 +1659,13 @@ fr:
         hidden: "Jet caché"
         hidden_hint: "Vous seul voyez le résultat, les joueurs n'en savent rien."
         hidden_result: "Jet caché"
+        manual_roll_cancel: "Annuler"
+        manual_roll_die: "Dé %{number}"
+        manual_roll_hint: "La valeur que montre chaque dé, de 1 à son nombre de faces."
+        manual_roll_open: "Entrer mes dés à la main"
+        manual_roll_submit: "Lancer ces dés"
+        manual_roll_title: "Dés à la main"
         mode: "Mode"
-        no_result: "Le résultat s'affiche ici et dans le chat, pour toute la table."
         normal: "Normal"
         result: "Résultat"
         roll: "Lancer"
@@ -1813,9 +1836,11 @@ fr:
         spend_for: "Dépenser un dé de vie de %{name}"
         title: "Dés de vie"
       death_saves:
+        close: "Fermer"
         count: "%{count} sur %{needed}"
         dead: "Mort"
         failures: "Échecs"
+        reduce: "Réduire"
         roll: "Lancer le jet"
         roll_for: "Lancer le jet contre la mort de %{name}"
         stable: "Stable"
@@ -1829,6 +1854,7 @@ fr:
       devices_denied: "Votre caméra ou votre micro n'est pas accessible : vérifiez l'autorisation du navigateur. Vous voyez et entendez quand même la table."
       fold: "Replier les caméras"
       join: "Rejoindre la visio"
+      join_short: "Rejoindre"
       join_failed: "La visio n'a pas pu démarrer. Réessayez dans un instant."
       larger: "Agrandir les caméras"
       leave_stage: "Revenir en haut"
@@ -1909,7 +1935,7 @@ fr:
         grid: "Grille"
         grid_cell_size_hint: "La taille d'une case, en pixels de l'image : la largeur d'un carré dessiné sur la carte."
         grid_visible_hint: "Les lignes de la grille se voient sur le plateau."
-        image_change_hint: "Choisissez une image pour remplacer celle-ci : PNG, JPEG ou WebP, %{size} Mo au plus."
+        image_hint: "PNG, JPEG ou WebP, %{size} Mo au plus."
       grid:
         cells: "%{columns} × %{rows} cases"
         hidden: "Grille de %{size} px, masquée"
@@ -2185,8 +2211,6 @@ fr:
         write_in_book: "Écrire dans mon %{label}"
       spell_choices:
         unprepared_spellbook: "Aussi dans votre %{label}"
-        book_chosen: "%{label} : %{chosen} sur %{allowed}"
-        prepared: "Préparé"
         always_prepared: "Sorts toujours préparés"
         always_prepared_hint: "Donnés par %{sources} : ils ne comptent pas dans les sorts à choisir."
         casting_time: "Incantation : %{text}"
@@ -2194,19 +2218,11 @@ fr:
           level_up_one: "Vous pourrez en remplacer un à chaque niveau gagné."
           long_rest: "Vous pourrez changer toute la liste après chaque repos long."
           long_rest_one: "Vous pourrez en remplacer un après chaque repos long."
-        chosen: "%{chosen} sur %{allowed} choisis"
-        chosen_only: "Mes choix"
         components: "Composantes : %{list}"
         concentration: "Concentration"
-        details: "Détails"
-        filter_casting: "Concentration et rituel"
-        filter_chosen: "Sélection"
-        filter_level: "Niveau"
-        filter_school: "École"
         group_level: "%{group} de niveau %{level}"
         higher_levels: "Aux niveaux supérieurs."
         level: "Niveau %{level}"
-        no_match: "Aucun sort ne correspond à ces critères."
         none: "Aucun sort à choisir pour l'instant."
         ritual: "Rituel"
         search: "Rechercher un sort"
@@ -2319,6 +2335,7 @@ fr:
         change: "Modifier %{name}"
         create: "Créer un PNJ ou un ennemi"
         empty: "Aucun PNJ pour l'instant. Ajoutez des créatures du bestiaire, ou créez vos propres personnages."
+        empty_without_bestiary: "Aucun PNJ pour l'instant. Créez vos propres personnages et créatures."
     catalog_applications:
       create:
         already_applied: "Les personnages ont déjà la version de la table."
@@ -2434,6 +2451,8 @@ fr:
         hit_point_method_choice_hint: "Ce que gagne un personnage à chaque niveau après le premier, en plus de sa Constitution. Au choix du joueur : chacun choisit en créant son personnage."
         progression_method_choice_hint: "Comment les personnages gagnent leurs niveaux. Dans tous les cas, c'est vous qui donnez le niveau, depuis la fiche du personnage dans la salle de jeu."
         encounter_from_board: "%{panel} : lire le plateau"
+        manual_dice_rolls: "Dés entrés à la main"
+        manual_dice_rolls_hint: "Dans le panneau « Dés », les joueurs peuvent taper la valeur de leurs dés au lieu de les lancer ici. Le jet s'affiche comme les autres. Éteint : tous les dés sont lancés ici."
         encounter_from_board_hint: "Le panneau « %{panel} » compte tout seul les ennemis posés sur la carte du plateau, cachés compris, et vous pouvez en ajouter à la main. Éteint : seulement à la main."
         higher_level_equipment_method_choice_hint: "Ce qu'un personnage créé au-dessus du niveau 1 reçoit en plus : de l'or (une part lancée à la fin de la création) et des objets magiques à choisir, selon son niveau."
         starting_equipment_method_choice_hint: "Ce que les joueurs reçoivent pour leur classe et leur historique en créant leur personnage."
@@ -2458,8 +2477,7 @@ fr:
     custom_cover_choices:
       crop_hint: "Faites glisser l'image pour choisir ce que montre la couverture, et agrandissez-la si besoin. Elle garde cette forme partout."
       crop_title: "Cadrer la couverture"
-      import: "Importer"
-      import_hint: "Importer votre image : PNG, JPEG ou WebP, %{count} Mo au plus. Vous la cadrerez ensuite."
+      hint: "PNG, JPEG ou WebP, %{count} Mo au plus. Vous la cadrerez ensuite."
       remove: "Retirer l'image"
       your_picture: "Votre image"
     details_form:
@@ -2509,7 +2527,6 @@ fr:
       create:
         added: "Ajouté à la table : %{name}."
       form:
-        add_picture: "Ajouter une image"
         confirm_delete: "Supprimer « %{name} » ?"
         delete: "Supprimer"
         fill_field: "Remplir « %{label} »"
@@ -2652,6 +2669,7 @@ fr:
           open: "Ouvrir les réglages"
           sentence: "Les règles du modèle. Changez les réglages pour plus de liberté."
         subtitle: "Votre table est déjà jouable : le modèle fournit son bestiaire, ses sorts et ses objets. Personnalisez seulement ce que vous voulez, maintenant ou plus tard."
+        subtitle_without_catalog: "Votre table est déjà jouable. Ajoutez vos PNJ, vos ennemis et vos cartes, maintenant ou plus tard."
         tabs:
           catalog:
             name: "Sorts et objets"
@@ -2677,6 +2695,7 @@ fr:
         modified:
           one: "1 modifié"
           other: "%{count} modifiés"
+        no_creature: "Aucun"
         no_map: "Aucune"
         removed:
           one: "1 retiré"

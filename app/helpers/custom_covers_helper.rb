@@ -2,33 +2,20 @@
 # that imports one, then its choice « Votre image » (once a picture is saved or framed),
 # game_tables/_custom_cover_choices.
 # Two looks, those of the row it starts, each tile of the size of the covers around it: the thumbnails of the first
-# step of the creation, the cards of the section General of the settings. « Importer » is centred under its icon, in
-# the middle of the tile (Anthony's request), not on the line of the name of a card
+# step of the creation, the cards of the section General of the settings. The tile that imports is the frame of every
+# picture to send (shared/_image_upload, compact), « Importer » in its middle (Anthony's request)
 module CustomCoversHelper
   CUSTOM_COVER_LOOKS = {
     thumbnail: {
-      import: "block rounded-md bg-surface/80",
-      import_picture: "flex aspect-video w-24 flex-col items-center justify-center gap-1 sm:w-32",
-      import_word: "text-xs font-semibold text-ink", import_line: "hidden",
+      import: "aspect-video w-24 rounded-md sm:w-32",
       choice: "", picture: "aspect-video w-24 sm:w-32", line: "sr-only", remove: "top-1 left-1 size-5"
     },
     card: {
-      import: "flex w-[62%] items-center justify-center rounded-xl bg-surface sm:w-44",
-      import_picture: "flex flex-col items-center gap-2",
-      import_word: "text-sm font-semibold text-ink", import_line: "hidden",
+      import: "w-[62%] rounded-xl sm:w-44",
       choice: "w-[62%] sm:w-44", picture: "aspect-video w-full", line: "block px-3 py-2 text-sm text-ink",
       remove: "top-2 left-2 size-6"
     }
   }.freeze
-
-  # A dashed edge, like the picture of a new NPC (game_tables/npcs/_new_picture). An outline, not a border: it takes
-  # no room, the tile keeps the size of the covers. Solid in the color of the focus when its hidden file field has it
-  IMPORT_TILE_CLASSES = %w[
-    shrink-0 cursor-pointer overflow-hidden text-muted outline-1 -outline-offset-1 outline-dashed
-    outline-field-line transition-colors hover:text-ink hover:outline-brass
-    has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-solid
-    has-[:focus-visible]:outline-focus-ring
-  ].join(" ").freeze
 
   # « Retirer l'image », a small round button over the top left corner of the picture (the check of a card chosen is
   # on the right). Shown only with JavaScript (scripted:), which does what it says
@@ -67,10 +54,6 @@ module CustomCoversHelper
 
   def custom_cover_classes(look, part)
     CUSTOM_COVER_LOOKS.fetch(look).fetch(part)
-  end
-
-  def custom_cover_import_classes(look)
-    "#{IMPORT_TILE_CLASSES} #{custom_cover_classes(look, :import)}"
   end
 
   def custom_cover_choice_classes(look)
@@ -116,7 +99,7 @@ module CustomCoversHelper
       crop_hint: t("game_tables.custom_cover_choices.crop_hint") }
   end
 
-  def custom_cover_import_title
-    t("game_tables.custom_cover_choices.import_hint", count: CustomCover::CUSTOM_COVER_MAX_SIZE / 1.megabyte)
+  def custom_cover_hint
+    t("game_tables.custom_cover_choices.hint", count: CustomCover::CUSTOM_COVER_MAX_SIZE / 1.megabyte)
   end
 end

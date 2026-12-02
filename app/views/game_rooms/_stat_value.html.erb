@@ -1,6 +1,6 @@
 <%# The value of a box of game_rooms/_stat_box, sent again to the whole table when it changes (the speed, when the
     weight carried changes: game_tables/character_vitals/_streams), so a number only. Slowed by the weight carried: in
-    the red of an error, and data-slowed, which shows the text of the box for screen readers. error-ink on field:
-    5.89 in light, 4.57 in dark %>
-<dd id="<%= stat[:id] %>-value" class="<%= stat[:slowed] ? "text-error-ink" : "text-ink" %> text-xl leading-tight font-bold tabular-nums"
+    the red of an error, and data-slowed, which shows the text of the box for screen readers. error-ink on surface
+    (no box any more) %>
+<dd id="<%= stat[:id] %>-value" class="<%= stat[:slowed] ? "text-error-ink" : "text-ink" %> <%= CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %>"
     <%= "data-slowed" if stat[:slowed] %>><%= stat[:value] %></dd>

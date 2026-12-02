@@ -43,8 +43,9 @@
         <%= render "shared/avatar", user: participation.user,
                                     css_class: "size-8 text-[11px] in-data-camera-on:hidden group-data-[size=stage]/video:size-16 group-data-[size=stage]/video:text-lg" %>
         <span class="<%= VideoCallHelper::VIDEO_NAME_CLASSES %>">
-          <span class="truncate"><%= you ? t(".you") : participation.user.username %></span>
-          <% if participation.game_master? %>
+          <%= render "game_rooms/presence_dot", participation: participation, place: :video, css_class: "self-center" %>
+          <span class="truncate"><%= you ? t(".you") : room_name(participation) %></span>
+          <% if participation.game_master? && you %>
             <span class="<%= VideoCallHelper::VIDEO_NAME_EXTRA_CLASSES %> font-semibold text-brass"><%= t("game_tables.roles.game_master") %></span>
           <% end %>
           <% if call_available %>
@@ -65,18 +66,12 @@
           <% unless you %>
             <button type="button" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_BUTTON_CLASSES %>"
                     aria-controls="game-room-video-person-menu"
-                    aria-label="<%= t(".person_menu", name: participation.user.username) %>"
-                    title="<%= t(".person_menu", name: participation.user.username) %>"
+                    aria-label="<%= t(".person_menu", name: room_name(participation)) %>"
+                    title="<%= t(".person_menu", name: room_name(participation)) %>"
                     data-action="video-call#openPersonMenu"
                     data-video-call-identity-param="<%= game_room.video_identity(participation) %>"
-                    data-video-call-name-param="<%= participation.user.username %>">
+                    data-video-call-name-param="<%= room_name(participation) %>">
               <%= render "shared/icons/sliders_horizontal", css_class: "size-4" %>
-            </button>
-          <% end %>
-          <% if you %>
-            <button type="button" class="<%= VideoCallHelper::VIDEO_JOIN_BUTTON_CLASSES %>"
-                    aria-label="<%= t(".join") %>" title="<%= t(".join") %>" data-action="video-call#join">
-              <%= render "shared/icons/video", css_class: "size-4" %>
             </button>
           <% end %>
         <% end %>
@@ -113,7 +108,7 @@
   <% end %>
   <%# 40 px high, the height of the buttons, without « Bientôt » (Anthony's request: 60 px and the badge were too much
       for a folded line; the hidden title still says it to screen readers) %>
-  <button type="button" hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-10 items-center gap-2 px-3.5 text-sm font-medium text-ink hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+  <button type="button" hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-10 items-center gap-2 px-3.5 text-sm font-medium text-ink transition-shadow hover:border-field-line hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           aria-controls="game-room-video-places" title="<%= t(".unfold") %>"
           data-video-island-target="unfold" data-action="video-island#unfold">
     <%= render "shared/icons/monitor", css_class: "size-4 text-muted" %>
@@ -122,7 +117,7 @@
     <%= render "shared/icons/chevron_down", css_class: "size-4 text-muted" %>
   </button>
   <span hidden data-video-island-target="controls"
-        class="<%= GameRoomHelper::ISLAND_CLASSES %> mt-1 flex items-center gap-0.5 p-0.5 opacity-0 transition-opacity group-hover/video:opacity-100 group-focus-within/video:opacity-100 group-data-[size=stage]/video:mt-4 group-data-[size=stage]/video:opacity-100">
+        class="<%= GameRoomHelper::ISLAND_CLASSES %> mt-1 flex items-center gap-1 p-1 opacity-0 transition-opacity group-hover/video:opacity-100 group-focus-within/video:opacity-100 group-data-[size=stage]/video:mt-4 group-data-[size=stage]/video:opacity-100 group-data-[call=off]/video:opacity-100 group-data-[call=joining]/video:opacity-100">
     <span class="px-2 text-xs font-medium text-muted"><%= t(".title") %></span>
     <% if call_available %>
       <%= render "game_rooms/video_call_buttons" %>

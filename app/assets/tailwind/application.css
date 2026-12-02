@@ -254,6 +254,9 @@
   --color-danger-hover: #9d1818;
   --color-success-bg: #e9f1e5;
   --color-success-ink: #2f5d3a;
+  /* The bar of the hit points above half of them (below, error-ink): a frank green, the success-ink of the dark theme
+     looked blue (decision of 1 December). 4.0 on field (its track), 5.06 on surface */
+  --color-health: #3d7a4b;
   --color-error-bg: #fbe9e4;
   --color-error-ink: #9b2c1f;
   /* The colors a template banner may take (SheetTemplate::BANNER_COLORS; gold is primary-soft): its background and its
@@ -325,6 +328,8 @@
     --color-danger-hover: #9d1818;
     --color-success-bg: #12302a;
     --color-success-ink: #a7e3d4;
+    /* 5.49 on field, 6.92 on surface */
+    --color-health: #5cbf6e;
     --color-error-bg: #3b1d1d;
     --color-error-ink: #f87171;
     /* ink 11.9 to 13.22 on each background, its accent 7.86 to 8.99; the accent on page 8.82 to 10.58 */

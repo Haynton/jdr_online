@@ -25,9 +25,10 @@ module AbilityMethods
       self.class::GUIDE_PARTIAL
     end
 
-    # The button at the right of the tray of the abilities step: "Start again" (the placements taken back) by default
+    # The button at the right of the tray of the abilities step, if it has one (a placement is taken back by touching
+    # its card again: no "Start again", decision of 1 December)
     def tray_action_partial
-      "character_sheets/ability_methods/start_again"
+      nil
     end
 
     # Its results are placed on the abilities from a list in each tile (ability_roll_controller.js)

@@ -7,7 +7,7 @@
    end %>
 <%= form_with url: game_table_character_vital_unarmored_defense_path(game_table, character), method: :patch,
               class: "flex flex-col gap-1.5", data: { controller: "auto-submit", action: "change->auto-submit#submit" } do %>
-  <label for="character-<%= character.id %>-unarmored-defense" class="text-xs font-semibold tracking-wider text-muted uppercase">
+  <label for="character-<%= character.id %>-unarmored-defense" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>">
     <%= t("game_rooms.vitals.unarmored_defense.title") %>
   </label>
   <div class="flex items-center gap-2">

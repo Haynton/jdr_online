@@ -8,7 +8,7 @@ module TableSettingsParams
   RULE_ATTRIBUTES = %i[
     starting_level players_choose_level ability_method_choice hit_point_method_choice starting_equipment_method_choice
     higher_level_equipment_method_choice progression_method_choice limit_skill_choices origin_feats level_feats
-    ability_scores_typed ability_rerolls multiclassing encumbrance encounter_from_board
+    ability_scores_typed ability_rerolls multiclassing encumbrance encounter_from_board manual_dice_rolls
   ].freeze
 
   private

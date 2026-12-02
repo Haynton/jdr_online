@@ -65,6 +65,13 @@ class Participation < ApplicationRecord
     update_column(:room_locale, locale.to_s) unless room_locale == locale.to_s
   end
 
+  # The name the table knows them by in the game room (the chat, the video call; decision of 1 December): the name of
+  # their character, else their username while they have none. The game master shows as « MJ »
+  # (GameRoomHelper#room_name)
+  def played_name
+    character&.name.presence || user.username
+  end
+
   # The character being made: the draft, or a new one starting with what the table gives (its level), not saved yet
   def character_draft
     character || build_character(game_table: game_table, kind: :pc, status: :draft,

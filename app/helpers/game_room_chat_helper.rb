@@ -5,10 +5,10 @@ module GameRoomChatHelper
     "item_given" => "game_rooms.chat.events.item_given", "money_given" => "game_rooms.chat.events.money_given",
     "spells_changed" => "game_rooms.chat.events.spells_changed",
     "spell_copied" => "game_rooms.chat.events.spell_copied",
-    "dice_rolled" => "game_rooms.chat.events.dice_rolled",
-    "dice_rolled_by_game_master" => "game_rooms.chat.events.dice_rolled_by_game_master",
-    "initiative_rolled" => "game_rooms.chat.events.initiative_rolled",
-    "initiative_typed" => "game_rooms.chat.events.initiative_typed",
+    "dice_rolled" => "game_rooms.chat.events.dice_rolled_html",
+    "dice_rolled_by_game_master" => "game_rooms.chat.events.dice_rolled_by_game_master_html",
+    "initiative_rolled" => "game_rooms.chat.events.initiative_rolled_html",
+    "initiative_typed" => "game_rooms.chat.events.initiative_typed_html",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",
     "death_save_critical_failure" => "game_rooms.chat.events.death_save_critical_failure",
@@ -26,7 +26,9 @@ module GameRoomChatHelper
     "level_reached" => "game_rooms.chat.events.level_reached",
     "level_reached_rolled" => "game_rooms.chat.events.level_reached_rolled",
     "class_choices_changed" => "game_rooms.chat.events.class_choices_changed",
-    "experience_given" => "game_rooms.chat.events.experience_given"
+    "experience_given" => "game_rooms.chat.events.experience_given",
+    "entered_room" => "game_rooms.chat.events.entered_room",
+    "game_master_entered_room" => "game_rooms.chat.events.game_master_entered_room"
   }.freeze
 
   # A message in a bubble, rectangular with rounded corners (decision): the others on surface-raised, the reader's own
@@ -38,9 +40,11 @@ module GameRoomChatHelper
     group-data-own:ring-inset
   ].join(" ").freeze
 
-  # An event stands out from the messages (decision): the whole width, on the page color, framed, in ink
+  # An event stands out from the messages (decision): the whole width, on the page color, framed, in ink. The total of
+  # a roll of dice is its only number in bold, a size up (decision of 1 December: its dice and arrow were unreadable)
   EVENT_CLASSES = %w[
     flex items-start gap-2 rounded-lg border border-line bg-page px-3 py-2 text-xs leading-5 text-ink
+    [&_strong]:text-sm [&_strong]:font-bold
   ].join(" ").freeze
 
   # The number of unread lines on the folded chat, drawn like the count of the bell (side_nav_count): a gold round
@@ -61,6 +65,29 @@ module GameRoomChatHelper
     %w[min-h-10 max-h-32 min-w-0 flex-1 resize-none py-[9px] leading-5]
   ).join(" ").freeze
 
+  # A text of a line in the language of the page; sent live, in every language of the application: the line is
+  # rendered once for the whole table, in the language of who acted, and chat_feed_controller.js keeps the one of its
+  # reader (data-chat-language)
+  def chat_translations(every_language, &text)
+    languages = every_language ? I18n.available_locales : [I18n.locale]
+    translations = languages.map do |language|
+      tag.span(I18n.with_locale(language, &text), lang: language, data: { chat_language: language })
+    end
+    safe_join(translations)
+  end
+
+  # An eye crossed out for a line the game master alone reads
+  def chat_event_icon(line)
+    line.game_master_only? ? "shared/icons/eye_off" : "shared/icons/scroll_text"
+  end
+
+  # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so
+  def chat_event_sentence(line)
+    return chat_event_text(line) unless line.game_master_only?
+
+    safe_join([tag.span(t("game_rooms.chat.game_master_only"), class: "font-semibold"), chat_event_text(line)], " · ")
+  end
+
   # A list among the values (the dice of a roll) reads « 7, 15 »
   def chat_event_text(line)
     values = line.event_params.transform_values { |value| value.is_a?(Array) ? value.join(", ") : value }
@@ -69,9 +96,17 @@ module GameRoomChatHelper
     t(CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
   end
 
-  # The name of the author, kept on the line: the line stays when the account is deleted
-  def chat_author_name(line)
+  # The name of the author, kept on the line: the line stays when the account is deleted. The game master is « MJ »,
+  # in the language of each reader
+  def chat_author_name(line, every_language: false)
+    return chat_translations(every_language) { t("game_tables.roles.game_master") } if line.author_game_master?
+
     line.author_name.presence || t("game_rooms.chat.former_player")
+  end
+
+  # Who a private message is for: « MJ » for the game master, in the language of the text around it
+  def chat_recipient_name(line)
+    line.recipient_game_master? ? t("game_tables.roles.game_master") : line.recipient_name
   end
 
   def chat_field_described_by(refused_message)

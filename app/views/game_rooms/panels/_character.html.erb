@@ -5,14 +5,16 @@
     points, conditions, attacks: game_rooms/_fighter_status, the card of the quick sheets); their abilities
     (modifier, the score raised by the bonus of the background, and the saving throw beside it when proficient: the
     section of the template with one bonus per ability). The rest of the sheet is in the other panels (skills,
-    inventory, spells, details); « Modifier ma fiche » opens what may change in the window of the room %>
+    inventory, spells, details); « Modifier ma fiche » opens what may change in the window of the room. In the art
+    direction of the summary of the creation (decision of 1 December): key numbers, gold titles, the diamond between
+    two lines between the blocks, the abilities as the cards of the step (game_rooms/_ability_card) %>
 <% character = game_room.own_character %>
 <% group = combat_own_group(game_room) %>
 <% fighter = group&.fighters&.first %>
 <% ability_fields = character.sheet_fields.select { |field| field["type"] == "ability" } %>
 <% computed = character.computed_sheet_values %>
 <% bonus_sections = own_bonus_sections(character) %>
-<% tile_section, tile_bonuses = own_tile_bonus_section(bonus_sections, ability_fields) %>
+<% _tile_section, tile_bonuses = own_tile_bonus_section(bonus_sections, ability_fields) %>
 <div class="flex flex-col gap-5">
   <%= render "game_rooms/level_up_call", character: character, game_table: game_room.game_table %>
   <div class="flex items-center gap-3">
@@ -26,42 +28,22 @@
   <% if fighter %>
     <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, initiative_roll: false,
                                             stats: own_quick_stats(character, computed) %>
-    <section class="border-b border-line pb-4" aria-label="<%= t(".fight") %>">
+    <%= render "shared/diamond_rule" %>
+    <section aria-label="<%= t(".fight") %>">
       <%= render "game_rooms/fighter_status", fighter: fighter, group_key: group.key, spell_slots: false %>
     </section>
   <% end %>
 
   <% if ability_fields.any? %>
+    <%= render "shared/diamond_rule" %>
     <section aria-labelledby="game-room-own-abilities">
-      <h3 id="game-room-own-abilities" class="text-xs font-semibold tracking-wider text-muted uppercase"><%= t(".abilities") %></h3>
-      <ul class="mt-2 grid grid-cols-3 gap-2">
+      <h3 id="game-room-own-abilities" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t(".abilities") %></h3>
+      <ul class="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
         <% ability_fields.each do |field| %>
-          <% save = tile_bonuses&.dig(field["key"]) %>
-          <li class="flex flex-col items-center rounded-lg border border-line px-1.5 py-2">
-            <span class="w-full truncate text-center text-[10px] font-semibold tracking-wider text-muted uppercase"
-                  title="<%= field["label"] %>"><%= field["abbreviation"] || field["label"] %></span>
-            <span class="text-lg leading-tight font-bold text-ink tabular-nums">
-              <span class="sr-only"><%= field["label"] %>, <%= t("game_tables.characters.new.modifier") %></span>
-              <%= format_bonus(computed[:modifiers][field["key"]]) %>
-            </span>
-            <span class="flex items-center gap-1.5 text-xs text-muted tabular-nums">
-              <span><span class="sr-only"><%= t(".score") %></span><%= computed[:scores][field["key"]] || "—" %></span>
-              <% if save && own_ticked?(character, save) %>
-                <%# A saving throw the character is proficient in: a gold dot and its bonus, named for screen readers %>
-                <span class="inline-flex items-center gap-1 font-semibold text-brass" title="<%= save["label"] %>">
-                  <span class="size-1.5 rounded-full bg-brass" aria-hidden="true"></span>
-                  <span class="sr-only"><%= save["label"] %></span><%= format_bonus(computed[:values][save["key"]]) %>
-                </span>
-              <% end %>
-            </span>
-          </li>
+          <%= render "game_rooms/ability_card", character: character, field: field, computed: computed,
+                                                save: tile_bonuses&.dig(field["key"]) %>
         <% end %>
       </ul>
-      <% if tile_section && tile_bonuses.values.any? { |save| own_ticked?(character, save) } %>
-        <p class="mt-2 flex items-center gap-1.5 text-xs text-muted" aria-hidden="true">
-          <span class="size-1.5 rounded-full bg-brass"></span><%= tile_section %>
-        </p>
-      <% end %>
     </section>
   <% end %>
 
@@ -72,28 +54,16 @@
 
   <%# The fighting style and the weapon masteries, changed in the window of the room (decision of 26 November) %>
   <% if character.weapon_mastery_choices.offered? %>
-    <%= link_to edit_game_table_weapon_mastery_choice_path(game_room.game_table), class: button_classes(:secondary, full_width: true),
-                                                                                data: character_sheet_dialog_link_data do %>
-      <%= render "shared/icons/pencil" %>
-      <%= t(".change_masteries") %>
-    <% end %>
+    <%= render "game_rooms/change_card", label: t(".change_masteries"), path: edit_game_table_weapon_mastery_choice_path(game_room.game_table) %>
   <% end %>
 
   <%# The groups of choices of the class (invocations, metamagic...), changed in the window of the room (decision of
       27 November) %>
   <% if character.class_choice_groups.offered? %>
-    <%= link_to edit_game_table_class_choice_path(game_room.game_table), class: button_classes(:secondary, full_width: true),
-                                                                       data: character_sheet_dialog_link_data do %>
-      <%= render "shared/icons/pencil" %>
-      <%= t(".change_class_choices") %>
-    <% end %>
+    <%= render "game_rooms/change_card", label: t(".change_class_choices"), path: edit_game_table_class_choice_path(game_room.game_table) %>
   <% end %>
 
   <%# The whole sheet is opened only to change what may change (decision of 26 November: every piece of information is
       in a panel), in the window of the room (characters/edit in its frame) %>
-  <%= link_to edit_character_path(character), class: button_classes(:secondary, full_width: true),
-                                              data: character_sheet_dialog_link_data do %>
-    <%= render "shared/icons/pencil" %>
-    <%= t(".edit_sheet") %>
-  <% end %>
+  <%= render "game_rooms/change_card", label: t(".edit_sheet"), path: edit_character_path(character) %>
 </div>
