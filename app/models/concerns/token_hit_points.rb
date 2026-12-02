@@ -31,6 +31,12 @@ module TokenHitPoints
     sheet_holder.save
   end
 
+  # The sheet the creature plays with, where its hit points are: its token's copy, or its character's for a character
+  # one of a kind. Its quick sheet reads it (CreatureQuickSheetsHelper)
+  def sheet_in_play
+    sheet_holder.sheet.to_h
+  end
+
   private
 
   def sheet_holder
