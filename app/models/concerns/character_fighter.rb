@@ -1,8 +1,9 @@
 # A character deleted (an NPC from its panel, a player's character with its player) while it has tokens on the board:
 # before they are deleted with it, those in a turn by turn leave it (TurnByTurns::Visibility: the turn passes on if it
-# was theirs), then the strips follow
+# was theirs), then the strips follow. Its conditions in a fight (FighterConditions) come with it
 module CharacterFighter
   extend ActiveSupport::Concern
+  include FighterConditions
 
   included do
     before_destroy :leave_the_board, prepend: true

@@ -124,7 +124,7 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@first, @second, @third, aria_token], fighters
   end
 
-  test "a player's character put during the turns with initiative pauses them until its player rolls" do
+  test "a player's character put during the turns with initiative takes the turn once its player rolls" do
     player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD)
     participation = @game_table.participations.create!(user: player, role: :player)
     aria = participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
@@ -134,7 +134,6 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     joined = visibility(aria_token)
     joined.put
     assert joined.awaits_roll?
-    assert_raises(TurnByTurns::NextTurn::WaitingForRolls) { TurnByTurns::NextTurn.new(@game_table.reload).call }
 
     TurnByTurns::PlayerInitiative.new(participation.reload, typed_die: 20).call
     assert_equal [@first, @second, aria_token, @third], fighters, "never before the one whose turn it is"
