@@ -1499,6 +1499,7 @@ en:
       aside: "Talk in an aside"
       end_aside: "End the aside"
       clear_tokens: "Remove all the tokens"
+      clear_tokens_confirm: "Remove all"
       clear_tokens_question: "Remove all the tokens of “%{name}”? They will not come back on this map."
       hide_token: "Hide from the players"
       remove_token: "Remove from the board"
@@ -1762,7 +1763,6 @@ en:
       maps:
         empty: "This table has no map yet."
         manage: "Add a map"
-        open: "Change %{name}"
         title: "Maps"
       npcs:
         empty: "This table has no NPC or enemy yet."
