@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class TurnByTurnVisibilityTest < ActiveSupport::TestCase
+  include Turbo::Broadcastable::TestHelper
+
   INITIATIVE = { "label" => "Initiative", "sides" => 20, "modifier_from" => "intelligence" }.freeze
 
   class FixedDie
@@ -181,6 +184,25 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_includes fighters, @reinforcement
   end
 
+  test "a player's token hidden during a turn by turn without initiative sends nothing to its player" do
+    participation, aria_token = player_on_the_board
+    @game_table.create_turn_by_turn!(with_initiative: false)
+    visibility(aria_token).put
+
+    assert_no_turbo_stream_broadcasts([@game_table, participation]) { visibility(aria_token).hide }
+  end
+
+  test "a player's token hidden before its awaited roll closes the window of its player" do
+    participation, aria_token = player_on_the_board
+    @game_table.create_turn_by_turn!(with_initiative: true)
+    visibility(aria_token).put
+
+    prompts = capture_turbo_stream_broadcasts([@game_table, participation]) { visibility(aria_token).hide }
+
+    prompt = prompts.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
+    assert_nil prompt.at_css("dialog")
+  end
+
   test "out of a turn by turn, showing a token only shows it" do
     visibility(@reinforcement).show
 
@@ -200,5 +222,12 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
 
   def fighters
     TurnByTurns::Order.new(@game_table.reload).fighters.to_a
+  end
+
+  def player_on_the_board
+    player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD)
+    participation = @game_table.participations.create!(user: player, role: :player, status: :accepted)
+    aria = participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    [participation, @tavern.board_tokens.create!(character: aria, column: 5, row: 5, hidden: false)]
   end
 end
