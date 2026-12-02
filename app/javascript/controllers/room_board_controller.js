@@ -5,6 +5,7 @@ import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
 import { passageOf, walkTowards, pathCost, sameCell } from "map_editor/board_moves"
 import { currentCall } from "video_call_room"
+import { tableLanguageHeaders } from "table_language"
 
 const CELL_SIZE = 24
 const ghostOpacity = 0.4
@@ -498,5 +499,6 @@ function giveOwnClipIds(copy) {
 
 function turboStreamHeaders() {
   return { Accept: "text/vnd.turbo-stream.html",
-           "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content ?? "" }
+           "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content ?? "",
+           ...tableLanguageHeaders() }
 }

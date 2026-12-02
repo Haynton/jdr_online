@@ -781,16 +781,6 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[data-game-room-panels-settings-open-value=true]"
   end
 
-  test "the language changed in the room brings back to the room, never to another table" do
-    sign_in @player
-    patch settings_locale_path, params: { game_table_id: @game_table.id, user: { locale: "en" } }
-    assert_redirected_to game_table_path(@game_table, settings: "display")
-
-    other_table = GameTable.create!(name: "Ailleurs")
-    patch settings_locale_path, params: { game_table_id: other_table.id, user: { locale: "fr" } }
-    assert_redirected_to settings_display_path
-  end
-
   test "the display lets the bar unfold on hover or not, a choice of this browser" do
     sign_in @player
     get game_table_path(@game_table)

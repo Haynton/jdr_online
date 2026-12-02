@@ -15,6 +15,7 @@ import { tokensForEditing, charactersOfTokens, tokenChanges, withoutTokens } fro
 import { rememberCellsInPlay, followMoves, withCellsInPlay } from "map_editor/followed_moves"
 import { gridSizeFor } from "map_editor/grid_size"
 import { defaultPicture, fittedPicture, isFitted, sliders } from "map_editor/picture_settings"
+import { tableLanguageHeaders } from "table_language"
 
 // The map editor of the game room, for the game master (decisions of 29 November: the tools of the map editor in the
 // game), on the frame of the room, beside the zoom (board_zoom_controller.js), the tokens (room_board_controller.js) and
@@ -877,5 +878,5 @@ function pictureRefusal(file, { accepted, maxSize }) {
 }
 
 function requestHeaders() {
-  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
+  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
 }

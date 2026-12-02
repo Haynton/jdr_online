@@ -5,6 +5,8 @@ class GameTablesController < ApplicationController
   before_action :set_available_sheet_templates, only: %i[new create]
   # The creation of a table on the whole screen, like its other steps
   layout "table_creation", only: %i[new create]
+  # The game room plays in the language of its table
+  plays_in_table_language only: :show, table_param: :id
 
   # "My tables": the page a user lands on after signing in. One card per table they run or play at,
   # newest first. The chosen table (?table=<id>) is shown large at the top, the newest one by default.

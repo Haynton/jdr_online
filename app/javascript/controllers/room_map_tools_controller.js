@@ -4,6 +4,7 @@ import { createSvgElement } from "map_editor/svg"
 import { drawEventMark } from "map_editor/event_renderer"
 import { boardZoomOf } from "map_editor/board_zoom_of"
 import { showFloatingMessage } from "floating_messages"
+import { tableLanguageHeaders } from "table_language"
 
 // The map of the board in the game room, outside its editor (room_map_editor_controller.js), beside its zoom
 // (board_zoom_controller.js) and its tokens (room_board_controller.js), on the frame of the room.
@@ -250,5 +251,5 @@ function sameCell([column, row], [otherColumn, otherRow]) {
 }
 
 function requestHeaders() {
-  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
+  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
 }
