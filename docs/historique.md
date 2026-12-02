@@ -1607,3 +1607,10 @@ Fait dans `feature/p3-creature-hit-points` (point 7 du retour d'Anthony du 2 dé
 - Retirés : le calcul simulé des PV dans `fighter_card_controller.js` (`changeHitPoints`, ses cibles `hitPoints` et `bar`, sa valeur `groupKey`), `combat_strip_controller.js#updateRing` et sa cible `ring`. Les états restent simulés (branche 4)
 - `BoardToken#cell_free` tient sur une ligne (la classe était à la limite de RuboCop)
 - Tests : intégration `token_hit_points_test.rb` (une copie blessée à part, l'autre intacte, envoi au MJ seul ; bornes ; personnage unique dans sa fiche ; refus d'un joueur)
+
+Fait dans `feature/p3-creature-quick-sheet` (point 7 du retour d'Anthony du 2 décembre, branche 2 sur 4 : la fiche rapide d'une créature ne montrait que sa CA, son initiative et ses PV) :
+- **La fiche rapide d'un PNJ ou d'un ennemi lit la fiche de son jeton** (`TokenHitPoints#sheet_in_play` : la copie du jeton, ou la fiche d'un personnage unique), attaques comprises (`CombatStrip#attacks_of`)
+- **Ce qu'elle montre** (`CreatureQuickSheetsHelper`, partiel `game_rooms/_creature_sheet_details`), chaque champ trouvé par son type, jamais par sa clé (sauf la CA, déjà dans sa case dorée) : ses nombres à côté de la CA (la vitesse, `creature_stats`, mêmes cases que ceux d'un joueur) ; ses caractéristiques (`creature_abilities`, modificateur par la règle de son champ, `ModifierRules`), six petites cases comme les sauvegardes d'un joueur, sous le titre de leur section dans le modèle ; ses textes courts remplis (`creature_details`, `short: true` : dés de vie, compétences, sens, langues, résistances). Les textes longs (traits, actions) restent dans la fiche complète
+- **Pas de jets de sauvegarde** : le modèle n'en déclare pas pour une créature ; le modificateur en tient lieu (une maîtrise n'est écrite nulle part)
+- Aucune clé de traduction : les titres sont ceux du modèle
+- Test : intégration `creature_quick_sheet_test.rb` (une Force changée sur le jeton se lit dans la fiche rapide, un texte long n'y est pas)
