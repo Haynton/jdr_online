@@ -112,11 +112,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_192451) do
     t.jsonb "ability_rolls"
     t.jsonb "spellbook", default: [], null: false
     t.jsonb "starting_magic_items", default: {}, null: false
+    t.boolean "ability_rerolled", default: false, null: false
+    t.jsonb "option_skills", default: {}, null: false
     t.jsonb "multiclass_levels", default: {}, null: false
     t.jsonb "multiclass_subclasses", default: {}, null: false
     t.string "unarmored_defense_from"
-    t.boolean "ability_rerolled", default: false, null: false
-    t.jsonb "option_skills", default: {}, null: false
     t.integer "experience_points", default: 0, null: false
     t.boolean "one_of_a_kind", default: false, null: false
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
@@ -268,7 +268,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_192451) do
     t.index ["game_table_id"], name: "index_participations_one_game_master_per_table", unique: true, where: "((role)::text = 'game_master'::text)"
     t.index ["user_id", "game_table_id"], name: "index_participations_on_user_and_game_table", unique: true
     t.index ["user_id"], name: "index_participations_on_user_id"
-    t.check_constraint "role::text = ANY (ARRAY['game_master'::character varying::text, 'player'::character varying::text])", name: "participations_role_check"
+    t.check_constraint "role::text = ANY (ARRAY['game_master'::character varying, 'player'::character varying]::text[])", name: "participations_role_check"
     t.check_constraint "status::text = ANY (ARRAY['accepted'::character varying, 'pending'::character varying]::text[])", name: "participations_status_check"
   end
 
