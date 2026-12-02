@@ -1677,8 +1677,7 @@ en:
         roll: "Roll"
         title: "Dice"
       dice_initiative:
-        initiative_for: "For which NPC or enemy"
-        initiative_hint: "A d%{sides} plus the value of the sheet. The mode and the hidden roll apply too, not the die, the count nor the bonus chosen above."
+        initiative_hint: "A d%{sides} plus the value of the sheet. The mode applies too, not the die, the count nor the bonus chosen above."
         roll_initiative: "Roll “%{label}”"
       attune_switch:
         attune: "Attune to “%{name}”"

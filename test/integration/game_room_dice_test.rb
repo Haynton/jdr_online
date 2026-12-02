@@ -204,8 +204,8 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     borin = @game_table.participations.create!(user: create_user("autre"), role: :player)
     borin.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Borin")
     await_initiatives
-    @character_token.game_map.board_tokens.create!(character: borin.character, column: 3, row: 1, hidden: false,
-                                                  turn_position: 5)
+    @character_token.game_map.board_tokens.create!(character: borin.character, column: 3, row: 1,
+                                                   hidden: false, turn_position: 5)
     sign_in @player
 
     others = capture_turbo_stream_broadcasts([@game_table, borin]) do
@@ -214,18 +214,6 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     end
 
     assert_not(others.any? { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID })
-  end
-
-  test "the game master rolls the initiative of an NPC awaited, hidden if they wish" do
-    await_initiatives
-    sign_in @game_master
-
-    roll(initiative: 1, character_id: @goblin.id, hidden: true)
-
-    line = @game_table.chat_messages.last
-    assert line.game_master_only?
-    assert_equal ["Gobelin", "1d20"], line.event_params.values_at("character", "notation")
-    assert_equal line.event_params["total"], @goblin_token.reload.initiative
   end
 
   test "out of a turn by turn, the panel offers no initiative, and the server refuses it" do
@@ -237,20 +225,15 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test "during a preparation with initiative, the panel offers the awaited rolls: NPCs to the game master" do
+  test "during a preparation with initiative, « Dés » offers the awaited roll to its player, never to the GM" do
     await_initiatives
-    sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-panel-dice select[name='dice_roll[character_id]']" do
-      assert_select "option[value=?]", @goblin.id.to_s, text: "Gobelin"
-      assert_select "option[value=?]", @character.id.to_s, count: 0
-    end
-    assert_select "#game-room-panel-dice button[name='dice_roll[initiative]']", text: /Lancer « Initiative »/
-
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "#game-room-panel-dice button[name='dice_roll[initiative]']"
-    assert_select "#game-room-panel-dice select[name='dice_roll[character_id]']", count: 0
+    assert_select "#game-room-panel-dice button[name='dice_roll[initiative]']", text: /Lancer « Initiative »/
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "#game-room-panel-dice button[name='dice_roll[initiative]']", count: 0
   end
 
   test "the game master does not roll the initiative of a player: each player rolls their own" do

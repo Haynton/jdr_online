@@ -2,14 +2,14 @@ module DiceRolls
   # A roll of initiative asked from the panel « Dés » of the game room, by the rule the template declares
   # (character_fields.dice_rolls.initiative: a die, plus a field of the sheet of a character, another of the sheet of
   # an NPC): rolled by the server (Roller), then written in the feed of the table (ChatMessage) under the name of the
-  # character. A player rolls for their own character; the game master for the NPCs and enemies of the table only
-  # (decision of 26 November: each player rolls their own), and may roll hidden. The mode of the panel (advantage)
-  # applies on the die of the initiative. Anything else raises Roller::InvalidRoll. A roll of the feed only: the order
-  # of the turn by turn comes from the rolls it asks for (TurnByTurns)
+  # character. A player rolls for their own character, while the turn by turn waits for it (TurnByTurns::
+  # AwaitedInitiative); the creatures are rolled by the server, so the game master rolls no initiative here (decision
+  # of 1 December). The mode of the panel (advantage) applies on the die of the initiative. Anything else raises
+  # Roller::InvalidRoll
   class InitiativeRecorder
     include Modes
 
-    # asked: what the panel sends (character_id, mode_key, hidden)
+    # asked: what the panel sends (mode_key)
     def initialize(participation, asked, random: Random.new)
       @participation = participation
       @game_table = participation.game_table
@@ -50,26 +50,17 @@ module DiceRolls
     end
 
     def record(character, result, mode)
-      ChatMessage.record_event(@game_table, :initiative_rolled, game_master_only: hidden?,
-                                                                label: @rule["label"], character: character.name,
+      ChatMessage.record_event(@game_table, :initiative_rolled, label: @rule["label"], character: character.name,
                                                                 character_id: character.id,
                                                                 notation: notation(result, mode),
                                                                 **Animation.params(result))
     end
 
     def rolling_character
-      character = @participation.game_master? ? table_character : @participation.character
+      character = @participation.character
       raise Roller::InvalidRoll, "no character to roll for" if character.nil? || character.draft?
 
       character
-    end
-
-    def table_character
-      @game_table.npcs.find_by(id: @asked[:character_id])
-    end
-
-    def hidden?
-      @asked[:hidden] && @participation.game_master?
     end
   end
 end

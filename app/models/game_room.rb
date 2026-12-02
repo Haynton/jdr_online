@@ -22,7 +22,7 @@ class GameRoom
   MODE_TOOLS = %w[map_editor].freeze
 
   # The parts of the room that are still simulated in the page of the game master (nothing saved, nothing shared: the
-  # board and its placing, the turn by turn, the quick sheet that changes hit points and conditions), shown in
+  # conditions, the hit points of the creatures in the quick sheet), shown in
   # development and in the tests only (decision of 26 November: a player online never meets a feature that forgets
   # what it did). docs/salle-de-jeu.md says what each one needs to be wired
   def self.preview_features?
@@ -75,14 +75,12 @@ class GameRoom
     game_table.characters.pc.includes(participation: :user, avatar_attachment: :blob).order(:name)
   end
 
-  # The characters whose roll of initiative a turn by turn waits for (TurnByTurns::AwaitedInitiative): for the game
-  # master, its NPCs and enemies; for a player, their own. None out of a turn by turn with initiative: the panel « Dés »
-  # then offers no initiative
+  # A player's own character while the turn by turn waits for its roll (TurnByTurns::AwaitedInitiative): the panel
+  # « Dés » then offers its initiative. None for the game master: the server rolls the creatures
   def initiative_characters
-    characters = TurnByTurns::AwaitedInitiative.new(game_table).characters
-    return characters.reject(&:pc?) if game_master?
+    return [] if game_master?
 
-    characters.select { |character| character.id == participation.character&.id }
+    TurnByTurns::AwaitedInitiative.new(game_table).characters.select { |character| character == participation.character }
   end
 
   # The characters the game master may give an item to (the panel « Objets »): the finished characters of the

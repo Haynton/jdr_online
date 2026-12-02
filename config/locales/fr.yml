@@ -1648,8 +1648,7 @@ fr:
         roll: "Lancer"
         title: "Dés"
       dice_initiative:
-        initiative_for: "Pour quel PNJ ou ennemi"
-        initiative_hint: "Un d%{sides} plus la valeur de la fiche. Le mode et le jet caché s'appliquent aussi, pas le dé, le nombre ni le bonus choisis plus haut."
+        initiative_hint: "Un d%{sides} plus la valeur de la fiche. Le mode s'applique aussi, pas le dé, le nombre ni le bonus choisis plus haut."
         roll_initiative: "Lancer « %{label} »"
       attune_switch:
         attune: "Lier « %{name} »"

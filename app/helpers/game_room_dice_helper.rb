@@ -44,11 +44,6 @@ module GameRoomDiceHelper
     rule if rule && game_room.initiative_characters.any?
   end
 
-  # The NPCs and enemies the game master may roll for
-  def initiative_character_options(game_room)
-    game_room.initiative_characters.map { |character| [character.name, character.id] }
-  end
-
   # « 7, 15 » for the dice of the roll shown in the panel
   def dice_result_dice(line)
     Array(line.event_params["dice"]).join(", ")
