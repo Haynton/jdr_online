@@ -619,6 +619,9 @@ fr:
         text: "La page a peut-être expiré. Rechargez-la, puis réessayez."
         title: "Cette action n'a pas pu aboutir"
   invitations:
+    game_language:
+      en: "La partie se joue en anglais."
+      fr: "La partie se joue en français."
     invalid:
       back: "Retour à l'accueil"
       text: "Le MJ a peut-être créé un nouveau lien. Demandez-lui le nouveau."
