@@ -19,7 +19,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     { "key" => "armor_class_bonus", "label" => "Bonus de CA", "type" => "number", "at_creation" => false,
       "game_master_adjusts" => true, "min" => -10, "max" => 10, "section" => "Notes" },
     { "key" => "armor_class", "label" => "Classe d'armure", "type" => "computed", "rule" => "worn_armor_class",
-      "based_on" => "intelligence", "bonus_from" => "armor_class_bonus", "section" => "Notes" },
+      "based_on" => "intelligence", "bonus_from" => "armor_class_bonus", "section" => "Notes",
+      "game_room" => %w[defense] },
     { "key" => "silver", "label" => "Pièces d'argent", "abbreviation" => "pa", "type" => "number", "min" => 0,
       "max" => 100, "at_creation" => false, "currency" => true, "section" => "Notes" }
   ].freeze

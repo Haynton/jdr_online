@@ -2,12 +2,12 @@
     group, as on the summary sheet (summary_spell_groups: the spells always prepared, then by level), as small cards
     (decision of 1 December, the art direction of the Spells step: game_rooms/_spell_small_card), each opening its
     big card (spells/_card_dialog). At the top, what is looked at while casting (decision of
-    26 November): the save DC and the spell attack (PlayerSheetPanelsHelper::SPELL_STAT_FIELD_KEYS, as the numbers of the
+    26 November): the save DC and the spell attack (the fields of the template placed there, GameRoomPlaces spell_stat, as the numbers of the
     summary of the creation), then the spell slots,
     ticked once used (fighter_card_controller.js). At the foot, « Changer mes sorts » opens the cards of the Spells step
     in the window of the room (GameTables::SpellChoicesController: whenever the player likes, said in the chat) %>
 <% character = game_room.own_character %>
-<% spell_stats = own_quick_stats(character, character.computed_sheet_values, keys: PlayerSheetPanelsHelper::SPELL_STAT_FIELD_KEYS) %>
+<% spell_stats = own_quick_stats(character, character.computed_sheet_values, place: "spell_stat") %>
 <% pools = character.spell_slot_pools %>
 <div class="flex flex-col gap-5">
   <% if spell_stats.any? || pools.any? || class_spell_stats(character).any? %>

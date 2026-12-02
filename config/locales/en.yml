@@ -459,6 +459,7 @@ en:
           missing_spell_slots_parameter: "The spell slots: the setting “%{parameter}” is required"
           name_step_count: "One step, and only one, must ask the name of the character"
           several_damage_fields: "%{part}: only one field can receive the damage"
+          several_fields_in_place: "%{part}: only one field can go to the place “%{place}” of the game room"
           unknown_effect: "%{part} › %{field} › %{option}: the effect “%{effect}” is unknown"
           unknown_effect_target: "%{part} › %{field} › %{option}: the effect “%{effect}” names a field that does not exist (%{target})"
           unknown_effect_value: "%{part} › %{field} › %{option}: “%{value}” is not a known value of “%{effect}”"
@@ -1302,6 +1303,9 @@ en:
       game_master_adjusts:
         hint: "A number the game master changes in play, from the quick sheet of the character (an AC bonus)."
         label: "Adjusted by the game master"
+      game_room:
+        hint: "Where the field shows in the game room: the gold box beside the name, the line under the name, “My sheet”, the top of “Spells”, the quick sheet of the game master."
+        label: "Place in the game room"
       from:
         hint: "The list whose option picked gives this field (the background, the class)."
         label: "Source list"
@@ -1364,6 +1368,9 @@ en:
       options_from:
         hint: "The list whose option picked gives the options of this one (the class, for the subclass)."
         label: "Depends on"
+      passive_base:
+        hint: "The quick sheet of the game master shows the passive score: this number plus the bonus (10 for the passive Perception)."
+        label: "Base of the passive score"
       proficiency:
         hint: "The computed field that gives the proficiency bonus."
         label: "Proficiency bonus"
@@ -1607,10 +1614,8 @@ en:
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
       short_rest: "Short rest"
       short_rest_confirm: "Short rest for %{name}? Their resources come back as the template says."
-      passive: "Passive perception"
-      passive_short: "Passive perc."
+      passive: "Passive %{name}"
       add_condition: "Add a condition"
-      armor_class_label: "AC"
       cancel_preparation: "Cancel"
       close_conditions: "Close the conditions"
       conditions_title: "Add a condition to %{name}"

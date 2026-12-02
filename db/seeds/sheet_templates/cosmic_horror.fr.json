@@ -7,7 +7,7 @@
   "character_fields": {
     "grid": {"cell_length": 1.5, "unit": "m"},
     "fields": [
-      { "key": "occupation", "label": "Profession", "type": "text", "section": "Identité", "visible_to_others": true },
+      { "key": "occupation", "game_room": ["subtitle"], "label": "Profession", "type": "text", "section": "Identité", "visible_to_others": true },
       { "key": "age", "label": "Âge", "type": "number", "min": 15, "max": 90, "section": "Identité", "visible_to_others": true },
 
       { "key": "strength", "label": "Force", "abbreviation": "FOR", "type": "number", "min": 1, "max": 25, "section": "Caractéristiques", "visible_to_others": true },
@@ -26,7 +26,7 @@
         "help": "Baisse face à l'horreur, au choix du MJ. Elle ne remonte pas avec le repos : seulement en fin d'enquête, si le MJ l'accorde." },
       { "key": "terrified", "label": "Terrifié", "type": "boolean", "on_rest": "turn_off", "section": "État",
         "help": "Le personnage cède à la peur : il fuit, se cache ou reste figé, au choix du MJ." },
-      { "key": "armor", "label": "Protection", "type": "number", "min": 0, "max": 10, "section": "État",
+      { "key": "armor", "game_room": ["defense"], "label": "Protection", "type": "number", "min": 0, "max": 10, "section": "État",
         "help": "Points de dégâts retirés de chaque blessure (manteau épais, gilet pare-balles...)." },
 
       { "key": "spot", "label": "Repérer", "type": "number", "min": 0, "max": 100, "section": "Compétences",
@@ -62,7 +62,7 @@
       { "key": "power", "label": "Pouvoir", "abbreviation": "POU", "type": "number", "min": 1, "max": 60, "section": "Caractéristiques" },
       { "key": "dexterity", "label": "Dextérité", "abbreviation": "DEX", "type": "number", "min": 1, "max": 60, "section": "Caractéristiques" },
       { "key": "hp", "listed": true, "label": "Points de vie", "abbreviation": "PV", "type": "resource", "receives_damage": true, "section": "État" },
-      { "key": "armor", "listed": true, "label": "Protection", "type": "number", "min": 0, "max": 20, "section": "État" },
+      { "key": "armor", "game_room": ["defense"], "listed": true, "label": "Protection", "type": "number", "min": 0, "max": 20, "section": "État" },
       { "key": "dread", "label": "Effroi", "type": "text", "section": "État",
         "help": "Santé mentale que perd celui qui voit la créature, à fixer par le MJ." },
       { "key": "attacks", "label": "Attaques", "type": "attacks", "section": "Combat",

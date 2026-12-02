@@ -23,9 +23,12 @@ class PlayerSheetPanelsHelperTest < ActionView::TestCase
       "section" => "Compétences" },
     { "key" => "stealth", "label" => "Discrétion", "type" => "bonus", "based_on" => "dexterity",
       "section" => "Compétences" },
-    { "key" => "speed", "label" => "Vitesse (m)", "abbreviation" => "Vit. (m)", "type" => "number" },
-    { "key" => "proficiency_bonus", "label" => "Bonus de maîtrise", "type" => "computed" },
-    { "key" => "spell_save_dc", "label" => "DD des sorts", "type" => "computed" }
+    { "key" => "speed", "label" => "Vitesse (m)", "abbreviation" => "Vit. (m)", "type" => "number",
+      "game_room" => %w[quick_stat fighter_stat] },
+    { "key" => "proficiency_bonus", "label" => "Bonus de maîtrise", "type" => "computed",
+      "game_room" => %w[quick_stat] },
+    { "key" => "spell_save_dc", "label" => "DD des sorts", "type" => "computed", "game_room" => %w[spell_stat] },
+    { "key" => "initiative", "label" => "Initiative", "type" => "computed" }
   ].freeze
 
   setup do
@@ -40,8 +43,9 @@ class PlayerSheetPanelsHelperTest < ActionView::TestCase
     assert_equal "strength_save", saves["strength"]["key"]
   end
 
-  test "the values of a fight beside the armour class, none for a value the character has not" do
-    stats = own_quick_stats(@character, { values: { "proficiency_bonus" => 2, "spell_save_dc" => nil } })
+  test "the values of a fight beside the armour class are those the template places there, none without a value" do
+    stats = own_quick_stats(@character, { values: { "proficiency_bonus" => 2, "spell_save_dc" => nil,
+                                                    "initiative" => 3 } })
 
     shown = stats.map { |stat| [stat[:short_label], stat[:value]] }
 
@@ -49,9 +53,12 @@ class PlayerSheetPanelsHelperTest < ActionView::TestCase
   end
 
   test "the values of a caster are apart, for the panel of the spells" do
-    stats = own_quick_stats(@character, { values: { "spell_save_dc" => "13" } },
-                            keys: PlayerSheetPanelsHelper::SPELL_STAT_FIELD_KEYS)
+    stats = own_quick_stats(@character, { values: { "spell_save_dc" => "13" } }, place: "spell_stat")
 
     assert_equal([["DD des sorts", "13"]], stats.map { |stat| [stat[:short_label], stat[:value]] })
+  end
+
+  test "the fields placed elsewhere in the room are left out of « Détails »" do
+    assert_equal %w[speed proficiency_bonus spell_save_dc], own_keys_shown_elsewhere(@character)
   end
 end

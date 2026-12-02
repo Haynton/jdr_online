@@ -7,7 +7,7 @@
   "character_fields": {
     "grid": {"cell_length": 5, "unit": "ft"},
     "fields": [
-      { "key": "occupation", "label": "Occupation", "type": "text", "section": "Identity", "visible_to_others": true },
+      { "key": "occupation", "game_room": ["subtitle"], "label": "Occupation", "type": "text", "section": "Identity", "visible_to_others": true },
       { "key": "age", "label": "Age", "type": "number", "min": 15, "max": 90, "section": "Identity", "visible_to_others": true },
 
       { "key": "strength", "label": "Strength", "abbreviation": "STR", "type": "number", "min": 1, "max": 25, "section": "Characteristics", "visible_to_others": true },
@@ -26,7 +26,7 @@
         "help": "Drops when facing horror, as the game master decides. Rest does not bring it back: only the end of an investigation, if the game master allows it." },
       { "key": "terrified", "label": "Terrified", "type": "boolean", "on_rest": "turn_off", "section": "Condition",
         "help": "The character gives in to fear: they flee, hide or freeze, as the game master decides." },
-      { "key": "armor", "label": "Protection", "type": "number", "min": 0, "max": 10, "section": "Condition",
+      { "key": "armor", "game_room": ["defense"], "label": "Protection", "type": "number", "min": 0, "max": 10, "section": "Condition",
         "help": "Damage points removed from each wound (thick coat, bulletproof vest...)." },
 
       { "key": "spot", "label": "Spot", "type": "number", "min": 0, "max": 100, "section": "Skills",
@@ -62,7 +62,7 @@
       { "key": "power", "label": "Power", "abbreviation": "POW", "type": "number", "min": 1, "max": 60, "section": "Characteristics" },
       { "key": "dexterity", "label": "Dexterity", "abbreviation": "DEX", "type": "number", "min": 1, "max": 60, "section": "Characteristics" },
       { "key": "hp", "listed": true, "label": "Hit points", "abbreviation": "HP", "type": "resource", "receives_damage": true, "section": "Condition" },
-      { "key": "armor", "listed": true, "label": "Protection", "type": "number", "min": 0, "max": 20, "section": "Condition" },
+      { "key": "armor", "game_room": ["defense"], "listed": true, "label": "Protection", "type": "number", "min": 0, "max": 20, "section": "Condition" },
       { "key": "dread", "label": "Dread", "type": "text", "section": "Condition",
         "help": "Sanity lost by whoever sees the creature, set by the game master." },
       { "key": "attacks", "label": "Attacks", "type": "attacks", "section": "Combat",

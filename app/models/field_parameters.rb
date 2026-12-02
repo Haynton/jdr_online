@@ -21,6 +21,10 @@ module FieldParameters
     # A coin of the money of the character (the gold pieces): shown in its inventory, added or taken out by its player,
     # given by the game master
     "currency" => :boolean,
+    # Where the field shows in the game room (GameRoomPlaces: the gold box, the line under the name, « Ma fiche »...)
+    "game_room" => :lines,
+    # A bonus whose passive score the quick sheet of the game master shows (10 + the bonus: the passive perception)
+    "passive_base" => :integer,
     # A field is asked at creation unless it says false: the box is ticked by default
     "at_creation" => :asked_at_creation,
     "min" => :integer, "max" => :integer, "count" => :integer, "total" => :integer, "max_per_ability" => :integer,
@@ -72,7 +76,8 @@ module FieldParameters
   CHOICES = {
     "column" => -> { %w[aside] }, "from_table" => -> { %w[starting_level] },
     "on_rest" => -> { %w[reset_to_max turn_off] }, "cards" => -> { %w[tall] },
-    "modifier" => -> { ModifierRules.keys }, "rule" => -> { ComputedRules.keys }
+    "modifier" => -> { ModifierRules.keys }, "rule" => -> { ComputedRules.keys },
+    "game_room" => -> { GameRoomPlaces::ALL }
   }.freeze
 
   # The kind of input of a setting of that type: a setting that names another field is a reference

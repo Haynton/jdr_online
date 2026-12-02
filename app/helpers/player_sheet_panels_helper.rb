@@ -2,15 +2,9 @@
 # has its panel, the whole sheet is only opened to change it): « Ma fiche » (the values of a fight, the abilities),
 # « Compétences » (every bonus row), « Inventaire », « Sorts » and « Détails » (everything else the sheet shows)
 module PlayerSheetPanelsHelper
-  # The values a player looks at in a fight, beside the armour class of « Ma fiche ». First version, written for D&D
-  # like the armour class (CombatStrip): the template will declare them (decision: the room keeps its shape, the
-  # template decides what fills it)
-  QUICK_STAT_FIELD_KEYS = %w[initiative speed proficiency_bonus hit_dice].freeze
-  # Those of a caster, at the top of the panel « Sorts » with the spell slots (decision of 26 November: they are looked
-  # at while casting a spell)
-  SPELL_STAT_FIELD_KEYS = %w[spell_save_dc spell_attack_bonus].freeze
-  # The armour class of « Ma fiche » (CombatStrip::Fighter#armor_class reads it)
-  ARMOR_CLASS_KEY = "armor_class".freeze
+  # The places of the room whose fields « Détails » leaves out, shown already: the gold box and the values beside it
+  # in « Ma fiche » (quick_stat), those at the top of « Sorts » (spell_stat), GameRoomPlaces
+  PLACES_SHOWN_ELSEWHERE = %w[defense quick_stat spell_stat].freeze
   # « −1 » beside an item of the inventory: a small button with its border, the text says what it does (decision: a
   # bare − without a border read as an empty value). line on surface; muted on surface 9.25 and 4.6 or more
   TAKE_ONE_BUTTON_CLASSES = %w[
@@ -39,14 +33,21 @@ module PlayerSheetPanelsHelper
   # value the character has not (the spell save DC of a class without spells). Its id lets the server send it again
   # (the speed, when the weight carried changes: game_tables/character_vitals/_streams); slowed: the character carries
   # too much (CharacterEncumbrance), its box says so
-  def own_quick_stats(character, computed, keys: QUICK_STAT_FIELD_KEYS)
-    character.sheet_fields.select { |field| keys.include?(field["key"]) }.filter_map do |field|
-      value = own_stat_value(character, field, computed)
-      next if value.blank? || value == "—"
+  # The fields of a place of the room (GameRoomPlaces: quick_stat, the values a player looks at in a fight beside the
+  # armour class of « Ma fiche »; spell_stat, those of a caster at the top of « Sorts », with the spell slots), or
+  # those of these keys (the speed sent again when the weight carried changes)
+  def own_quick_stats(character, computed, place: "quick_stat", keys: nil)
+    fields = character.sheet_fields
+    fields = keys ? fields.select { |field| keys.include?(field["key"]) } : GameRoomPlaces.fields(fields, place)
+    fields.filter_map { |field| own_quick_stat(character, field, computed) }
+  end
 
-      { short_label: field["abbreviation"] || field["label"], label: field["label"], value: value,
-        id: "character-#{character.id}-stat-#{field['key']}", slowed: character.encumbered_value_of(field).present? }
-    end
+  def own_quick_stat(character, field, computed)
+    value = own_stat_value(character, field, computed)
+    return if value.blank? || value == "—"
+
+    { short_label: field["abbreviation"] || field["label"], label: field["label"], value: value,
+      id: "character-#{character.id}-stat-#{field['key']}", slowed: character.encumbered_value_of(field).present? }
   end
 
   # A weight carried in the numbers of the page: « 42,5 », « 105 » (game_rooms/panels/_carried_weight)
@@ -137,11 +138,10 @@ module PlayerSheetPanelsHelper
   end
 
   def own_keys_shown_elsewhere(character)
-    gauge_field = character.sheet_fields.find { |field| field["receives_damage"] }
-    keys = QUICK_STAT_FIELD_KEYS + SPELL_STAT_FIELD_KEYS + [ARMOR_CLASS_KEY, gauge_field&.dig("key")].compact
-    filling_keys = character.sheet_fields.select { |field| keys.include?(field["key"]) }
-                            .filter_map { |field| field["initial_from"] }
-    keys + filling_keys
+    shown = character.sheet_fields.select do |field|
+      field["receives_damage"] || Array(field["game_room"]).intersect?(PLACES_SHOWN_ELSEWHERE)
+    end
+    shown.pluck("key") + shown.filter_map { |field| field["initial_from"] }
   end
 
   # The long texts the template marks in_summary come back (the notes of « Plateau libre »)

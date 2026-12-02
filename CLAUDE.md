@@ -6,7 +6,7 @@ Contexte et règles pour Claude Code sur le projet Fumble Quest, application de 
 
 ## Le projet
 
-Application web pour jouer à des jeux de rôle entre amis, en ligne ou en suivant une partie en cours autour d'une table : comptes, tables de jeu, fiches de personnage, lancer de dés, chat et fil de jeu en temps réel, plateau interactif, éditeur de carte, fonctions IA (résumé de séance, mémoire de campagne, fiche en langage naturel, commande /action), visio Jitsi.
+Application web pour jouer à des jeux de rôle entre amis, en ligne ou en suivant une partie en cours autour d'une table : comptes, tables de jeu, fiches de personnage, lancer de dés, chat et fil de jeu en temps réel, plateau interactif, éditeur de carte, fonctions IA (résumé de séance, mémoire de campagne, fiche en langage naturel, commande /action), visio LiveKit.
 
 Projet réalisé en deux semaines, en équipe de deux ou trois personnes. Les membres de l'équipe sont en formation : le code doit pouvoir être relu, compris et expliqué par la personne qui ouvre la Pull Request.
 
@@ -31,6 +31,7 @@ Projet réalisé en deux semaines, en équipe de deux ou trois personnes. Les me
 - JavaScript : Stimulus et Turbo. Pas de jQuery
 - Temps réel : Action Cable et Turbo Streams. En production : **Solid Cable** (décision du 23 novembre, conseil de la prof : aucun service en plus, PostgreSQL suffit à notre taille ; Redis écarté), dans la base principale (voir Base de données)
 - Images : Active Storage avec Cloudinary
+- Visio : **LiveKit** (décision du 1er décembre, à la place de Jitsi : une caméra dans la place de chaque personne), paquet `livekit-client` épinglé dans l'importmap et chargé seulement quand on rejoint l'appel, jetons signés par la gem `jwt` (`VideoCalls::AccessToken`), variables `LIVEKIT_*` (sans elles, la salle reste sans appel). Voir « Fait dans `feature/p1-livekit-video` »
 - Variables d'environnement : `dotenv-rails` en développement, variables Heroku en production
 - Hébergement : Heroku. Kamal et le Dockerfile générés par Rails ne sont pas utilisés
 - Langues : I18n de Rails, français et anglais. Langue choisie par le compte, sinon par le navigateur, sinon l'anglais. Gems `rails-i18n` et `devise-i18n`
@@ -143,7 +144,7 @@ end
 
 - Écrire les classes Tailwind en toutes lettres. **Jamais de classe construite par interpolation** (`col-start-#{x}`, `` `bg-${color}` ``) : Tailwind ne la générera pas. Pour une position calculée (jetons du plateau), utiliser un style en ligne
 - Quand un groupe de classes se répète, en faire un partiel ou un helper
-- Le conteneur Jitsi garde `data-turbo-permanent` et un `id` fixe : il ne doit jamais être retiré ni rechargé de la page
+- Les places de la visio (`#game-room-video-places`) et ses sons (`#game-room-video-sounds`) gardent `data-turbo-permanent` et leur `id` fixe : ils ne doivent jamais être retirés ni rechargés de la page (l'appel serait coupé)
 - **Direction artistique de référence** (décision, `style/p1-template-editor-design`) : **« Mes tables », les pages de création (table, personnage) et le récapitulatif**. Une nouvelle page part de l'une d'elles, jamais du helper le plus proche (la mise en page des Paramètres, `settings_group` / `setting_row`, est réservée aux réglages du compte). Avant de montrer : pas de jargon technique (aucune clé), aides à la demande (i), états vides, téléphone, sombre ; captures en clair et en sombre, ordinateur et téléphone, **avant** de commiter
 - **Un écran de création tient dans l'écran** (décision, `feature/p1-creation-game-ui`) : sans défiler à 1440 × 900, sans défilement de côté à 375 px, rien ne saute au chargement (variante `scripted:`), et il reprend les composants des écrans déjà faits au lieu d'en inventer ; vérifié en clair et en sombre, chaque choix ouvert, avant de le montrer
 
@@ -310,7 +311,7 @@ Ce qui existe aujourd'hui (en ligne sur https://www.fumblequest.com, Heroku, voi
 - **Modèles de jeu** : un modèle est un JSON (`SheetTemplate`) lu par des registres (types de champ, règles de calcul, effets, comportements d'étape, méthodes de règles : voir Règles de code) et vérifié par `SheetTemplateValidator`. Trois modèles fournis par langue : « Fantasy héroïque » (tout le SRD 5.2.1 : classes, sous-classes, historiques, espèces, sorts, objets, objets magiques, bestiaire, dons, multiclassage, règles en fiches), « Horreur cosmique » et « Plateau libre » (la carte et des jetons, sans règles : un personnage n'a qu'un nom, une image et des notes ; la page « Préparer ma campagne » et la salle de jeu n'en montrent que ce que le modèle offre). Catalogues dans `catalog_entries`, rechargés par `bin/rails sheet_templates:load`. « Mes modèles » : dupliquer, renommer, décrire ; le parcours de création d'un modèle dupliqué est « Bientôt »
 - **Personnages** : création en étapes façon jeu de cartes (déclarées par le modèle, brouillon enregistré en direct), récapitulatif compact, « Mes personnages », montée de niveau donnée par le MJ et choisie par le joueur, multiclassage
 - **Cartes** : « Mes cartes » et son éditeur (sols, murs, objets, cartes toutes faites, carte sur une image : registres `MapFloors`, `MapEdges`, `MapObjects`, `map_tools`), cartes copiées dans une table, avec jetons de départ, zones bloquantes et pièges du modèle
-- **Salle de jeu** (`docs/salle-de-jeu.md`, à tenir à jour ; chacun y porte le nom de son personnage, le MJ « MJ » : `room_name`) : plateau sur tout l'écran (carte posée, jetons, déplacements avec la règle des pas, éditeur de carte en partie), barre d'outils et panneaux, chat et fil de jeu (messages privés `/mp`, arrivées et départs), dés lancés par le serveur, barre des combattants et fiche rapide (PV, ressources, emplacements enregistrés ; tour par tour encore simulé, en développement seulement), caméras en attendant Jitsi
+- **Salle de jeu** (`docs/salle-de-jeu.md`, à tenir à jour ; chacun y porte le nom de son personnage, le MJ « MJ » : `room_name`) : plateau sur tout l'écran (carte posée, jetons, déplacements avec la règle des pas, éditeur de carte en partie), barre d'outils et panneaux, chat et fil de jeu (messages privés `/mp`, arrivées et départs), dés lancés par le serveur, tour par tour (initiative, ordre, renforts), barre des combattants et fiche rapide (PV, ressources, emplacements, états des combattants et PV des créatures, tous enregistrés), visio LiveKit. Reste simulé (`docs/salle-de-jeu.md`, « Ce qui reste simulé ») : les déplacements libres pendant les tours
 - **Temps réel** : `GameTableChannel` pour une table (voir Sécurité et permissions), `PersonalStream` pour ce qui change pour une personne ailleurs (cloche, cartes de « Mes tables », table quittée)
 
 À savoir :
