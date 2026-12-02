@@ -13,6 +13,8 @@ const handOpacity = 0.8
 const refusedHandOpacity = 0.45
 const clickMovementTolerance = 5
 const menuGap = 8
+// The token dropped slides to the centre of its cell
+const snapDuration = 100
 
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
@@ -244,9 +246,11 @@ export default class extends Controller {
     if (!token || !this.mayMove(token)) return
 
     event.preventDefault()
+    const [pointerX, pointerY] = this.mapPointAt(event)
     this.tokenDrag = { token, pointerId: event.pointerId, pressedAt: [event.clientX, event.clientY], started: false,
                        start: [token.column, token.row], cell: [token.column, token.row],
-                       passage: this.passageForMoves() }
+                       passage: this.passageForMoves(),
+                       grab: [pointerX - token.column * CELL_SIZE, pointerY - token.row * CELL_SIZE] }
   }
 
   dragToken(event) {
@@ -256,7 +260,9 @@ export default class extends Controller {
 
     if (!drag.started) this.closeTokenMenu()
     drag.started = true
-    drag.cell = walkTowards(drag.cell, this.cellInsideTheGrid(event), drag.passage)
+    const [pointerX, pointerY] = this.mapPointAt(event)
+    drag.corner = [pointerX - drag.grab[0], pointerY - drag.grab[1]]
+    drag.cell = walkTowards(drag.cell, this.cellInsideTheGrid(cellUnderCentre(drag.corner)), drag.passage)
     this.showDraggedToken(drag)
     this.showDistance(this.distanceTo(drag), event)
   }
@@ -270,17 +276,40 @@ export default class extends Controller {
     return drag.distance
   }
 
-  dropToken(event) {
+  async dropToken(event) {
     const drag = this.tokenDrag
     if (!drag || event.pointerId !== drag.pointerId) return
 
     this.endTokenDrag()
     if (!drag.started) return
 
-    if (sameCell(drag.cell, drag.start) || this.cellHoldsAnotherToken(drag.cell, drag.token.id)) return this.drawTokens()
+    if (sameCell(drag.cell, drag.start) || this.cellHoldsAnotherToken(drag.cell, drag.token.id)) return this.sendTokenBack(drag)
 
     const [column, row] = drag.cell
-    this.sendTokenRequest(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row })
+    const [response] = await Promise.all([
+      this.requestTokenChange(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row }),
+      this.slideTokenTo(drag.token, drag.cell)
+    ])
+    if (!response?.ok) return this.sendTokenBack(drag)
+
+    Turbo.renderStreamMessage(await response.text())
+  }
+
+  // Refused: the token slides back to its start, then is drawn again as the others see it
+  async sendTokenBack(drag) {
+    await this.slideTokenTo(drag.token, drag.start)
+    this.drawTokens()
+  }
+
+  // Resolved once the token is on its cell, at once when the device asks for less motion
+  slideTokenTo(token, [column, row]) {
+    const tokenGroup = this.tokenGroupOf(token)
+    if (!tokenGroup) return Promise.resolve()
+
+    const duration = motionReduced() ? 0 : snapDuration
+    tokenGroup.style.transition = `transform ${duration}ms ease-out`
+    placeTokenAt(tokenGroup, token, [column * CELL_SIZE, row * CELL_SIZE])
+    return new Promise((resolve) => setTimeout(resolve, duration))
   }
 
   cancelTokenDrag() {
@@ -320,8 +349,7 @@ export default class extends Controller {
     return Math.hypot(event.clientX - pressedX, event.clientY - pressedY) > clickMovementTolerance
   }
 
-  cellInsideTheGrid(event) {
-    const [column, row] = this.cellAt(event)
+  cellInsideTheGrid([column, row]) {
     const [columns, rows] = this.gridSize()
     return [Math.min(Math.max(column, 0), columns - 1), Math.min(Math.max(row, 0), rows - 1)]
   }
@@ -332,13 +360,17 @@ export default class extends Controller {
   }
 
   showDraggedToken(drag) {
-    const tokenGroup = this.mapTarget.querySelector(`[data-board-token-id="${drag.token.id}"]`)
+    const tokenGroup = this.tokenGroupOf(drag.token)
     if (!tokenGroup) return
 
     this.leaveGhostAtStart(tokenGroup)
-    const [column, row] = drag.cell
-    tokenGroup.setAttribute("transform", `translate(${(column - drag.token.column) * CELL_SIZE} ${(row - drag.token.row) * CELL_SIZE})`)
+    tokenGroup.style.transition = ""
+    placeTokenAt(tokenGroup, drag.token, heldCorner(drag))
     tokenGroup.parentElement.appendChild(tokenGroup)
+  }
+
+  tokenGroupOf(token) {
+    return this.mapTarget.querySelector(`[data-board-token-id="${token.id}"]`)
   }
 
   // A faded copy of the token on its starting cell, for the one who drags it only; it takes no pointer and no id, so
@@ -348,7 +380,7 @@ export default class extends Controller {
 
     const ghost = tokenGroup.cloneNode(true)
     ghost.removeAttribute("data-board-token-id")
-    ghost.removeAttribute("transform")
+    ghost.style.removeProperty("transform")
     ghost.setAttribute("data-drag-ghost", "")
     ghost.setAttribute("opacity", ghostOpacity)
     ghost.setAttribute("pointer-events", "none")
@@ -404,9 +436,14 @@ export default class extends Controller {
     return JSON.parse(this.tokensTarget.dataset.tokens).some((token) => token.column === column && token.row === row)
   }
 
-  cellAt(event) {
+  mapPointAt(event) {
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(this.mapTarget.getScreenCTM().inverse())
-    return [Math.floor(point.x / CELL_SIZE), Math.floor(point.y / CELL_SIZE)]
+    return [point.x, point.y]
+  }
+
+  cellAt(event) {
+    const [x, y] = this.mapPointAt(event)
+    return [Math.floor(x / CELL_SIZE), Math.floor(y / CELL_SIZE)]
   }
 
   openTokenMenu(token) {
@@ -476,13 +513,41 @@ export default class extends Controller {
   }
 
   async sendTokenRequest(url, method, fields = {}) {
-    const body = new FormData()
-    Object.entries(fields).forEach(([name, value]) => body.append(name, value))
-    const response = await fetch(url, { method, body, headers: turboStreamHeaders() }).catch(() => null)
+    const response = await this.requestTokenChange(url, method, fields)
     if (!response?.ok) return this.drawTokens()
 
     Turbo.renderStreamMessage(await response.text())
   }
+
+  requestTokenChange(url, method, fields = {}) {
+    const body = new FormData()
+    Object.entries(fields).forEach(([name, value]) => body.append(name, value))
+    return fetch(url, { method, body, headers: turboStreamHeaders() }).catch(() => null)
+  }
+}
+
+function cellUnderCentre([left, top]) {
+  return [Math.floor((left + CELL_SIZE / 2) / CELL_SIZE), Math.floor((top + CELL_SIZE / 2) / CELL_SIZE)]
+}
+
+// The token follows the pointer, its centre kept inside the cell it can reach: a wall or the edge of the map holds it back
+function heldCorner({ corner: [left, top], cell: [column, row] }) {
+  const half = CELL_SIZE / 2
+  return [clamp(left, column * CELL_SIZE - half, column * CELL_SIZE + half),
+          clamp(top, row * CELL_SIZE - half, row * CELL_SIZE + half)]
+}
+
+// A style rather than the transform attribute: only a style slides with a transition
+function placeTokenAt(tokenGroup, token, [left, top]) {
+  tokenGroup.style.transform = `translate(${left - token.column * CELL_SIZE}px, ${top - token.row * CELL_SIZE}px)`
+}
+
+function clamp(value, lowest, highest) {
+  return Math.min(Math.max(value, lowest), highest)
+}
+
+function motionReduced() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 // A copy of a token keeps the clip of its picture: its own id, an id being unique in the page
