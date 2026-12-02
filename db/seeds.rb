@@ -7,7 +7,8 @@
 # their own), tables as player (invitation to answer, character to make, character in progress, character complete,
 # invitation to a draft that waits), templates of their own (one used by a table, one that can be deleted), friends
 # (two friends, a request to answer in the bell, a request sent), maps of their own (« Mes cartes ») and a table with
-# its NPCs, its enemies and a map with their tokens.
+# its NPCs (one of a kind), its enemies, the dice typed by hand allowed, a few lines of chat (a private one) and a map
+# on the board of its game room, with the tokens of its heroes and creatures (some hidden), ready for a turn by turn.
 
 # ==========================================
 # Clean database before seeding
@@ -198,17 +199,40 @@ customize_spell(valdoria, "guidance", range: "9 mètres")
 creature_copier = Catalogs::CreatureCopier.new(valdoria)
 goblins = Array.new(3) { creature_copier.call("goblin-warrior") }
 wolf = creature_copier.call("wolf")
-innkeeper = valdoria.characters.create!(kind: :npc, name: "Maître Hobb", gm_notes: "L'aubergiste. Il sait où " \
-                                                                                   "se cachent les gobelins.")
+innkeeper = valdoria.characters.create!(kind: :npc, name: "Maître Hobb", one_of_a_kind: true,
+                                        gm_notes: "L'aubergiste. Il sait où se cachent les gobelins.")
 
-# The inn of « Mes cartes » copied into the table, the tokens where the game begins and two blocked cells
+# The players may type the faces of their real dice (panel « Dés », and the window of their roll of initiative)
+valdoria.update!(manual_dice_rolls: true)
+
+# The inn of « Mes cartes » copied into the table, the tokens where the game begins and two blocked cells. The four
+# heroes, the wolf and Maître Hobb are shown; the goblins stay hidden, « Hors combat » until the game master shows them
+# during a turn by turn (a reinforcement)
 inn = MapTemplates::TableCopier.new(inn_map, valdoria).call
+heroes = valdoria.characters.pc.order(:id).to_a
+shown_creatures = [wolf, innkeeper]
 stone_cells = inn.layout["floors"].select { |_cell, floor| floor == "stone" }.keys
-token_cells = stone_cells.first(goblins.size + 2).map { |cell| cell.split(",").map(&:to_i) }
-tokens = [*goblins, wolf, innkeeper].zip(token_cells).map do |character, (column, row)|
-  { "character_id" => character.id, "column" => column, "row" => row }
+fighters = [*heroes, *shown_creatures, *goblins]
+token_cells = stone_cells.first(fighters.size).map { |cell| cell.split(",").map(&:to_i) }
+tokens = fighters.zip(token_cells).map do |character, (column, row)|
+  token = { "character_id" => character.id, "column" => column, "row" => row }
+  shown_creatures.include?(character) ? token.merge("hidden" => false) : token
 end
 inn.update!(layout: inn.layout.merge("tokens" => tokens, "blocked" => stone_cells.last(2)))
+
+# The inn on the board of the game room, its tokens put: « Lancer le tour par tour » can be tried at once
+BoardMapChanger.new(valdoria, inn).call
+
+# The chat of the game room: a line of the game master (« MJ »), one of a player, and a private message (« /mp »)
+def post_in_chat(game_table, user, typed)
+  line = ChatMessage.post(game_table, user, typed)
+  raise "Chat message refused: #{line.errors.full_messages.to_sentence}" unless line.persisted?
+end
+
+post_in_chat(valdoria, othna, "Bienvenue à l'auberge de la Grenouille baveuse. Une odeur de fumée flotte dans " \
+                              "la salle.")
+post_in_chat(valdoria, luara, "Elowen s'approche du comptoir et salue Maître Hobb.")
+post_in_chat(valdoria, othna, "/mp Elowen Tu remarques des traces de griffes sous la table du fond.")
 
 # Ready, nobody has joined yet
 create_game_table(
@@ -305,3 +329,4 @@ puts "- #{Participation.count} participations created"
 puts "- #{Character.count} characters created"
 puts "- #{Friendship.count} friendships created"
 puts "- #{MapTemplate.count} maps created, #{GameMap.count} copied into a table"
+puts "- #{BoardToken.count} tokens on a board, #{ChatMessage.count} lines of chat"
