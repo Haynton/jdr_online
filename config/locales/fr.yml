@@ -2507,6 +2507,9 @@ fr:
     empty_stage:
       text: "Les tables que vous créez ou rejoignez apparaîtront ici. Commencez par la première carte ci-dessous."
       title: "Aucune table pour l'instant"
+    template_language_selector:
+      hint: "Toute la table jouera dans cette langue. Elle ne changera plus une fois la table prête."
+      label: "Langue de la partie"
     index:
       title: "Mes tables"
     invitation:

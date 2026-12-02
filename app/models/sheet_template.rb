@@ -56,10 +56,13 @@ class SheetTemplate < ApplicationRecord
 
   # Provided by the app (seed), for every game master
   scope :predefined, -> { where(owner_id: nil) }
-  # The templates a user may pick for a table: the predefined ones in the language of the page, and their own
+  # The templates a user may duplicate: the predefined ones in the language of the page, and their own
   scope :available_to, lambda { |user, locale: I18n.locale|
     predefined.where(locale: locale.to_s).or(where(owner_id: user.id))
   }
+  # The templates a user may pick for a table, in every language: the language of the table is the one of its template,
+  # chosen with the selector « Langue de la partie » of the first step of the creation (decision of 2 December)
+  scope :pickable_for_a_table_by, ->(user) { predefined.or(where(owner_id: user.id)) }
 
   def predefined?
     owner_id.nil?

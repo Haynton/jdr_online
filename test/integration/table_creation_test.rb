@@ -11,7 +11,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
   end
 
   test "the first step shows the three steps, the covers and the templates of the user's language, none chosen" do
-    SheetTemplate.create!(name: "Heroic fantasy", locale: "en")
+    heroic_fantasy = SheetTemplate.create!(name: "Heroic fantasy", locale: "en")
     get new_game_table_path
 
     assert_response :success
@@ -23,9 +23,52 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name='game_table[cover_image]']", count: GameTable::COVER_IMAGES.size + 1
     assert_select "[data-custom-cover-target=choice][hidden] input[value=custom]"
     assert_select "input[type=file][name='game_table[custom_cover]']"
-    assert_select "input[type=radio][name='game_table[sheet_template_id]']", count: 2
+    # Every language is offered, the templates of the other one hidden by the selector « Langue de la partie »
+    assert_select "input[type=radio][name='game_table[sheet_template_id]']", count: 3
     assert_select "input[type=radio][name='game_table[sheet_template_id]'][checked]", count: 0
-    assert_select "label", text: "Heroic fantasy", count: 0
+    assert_select "li.hidden[data-locale=en] input[value=?]", heroic_fantasy.id.to_s
+    assert_select "li[data-locale=fr]:not(.hidden)", count: 2
+    assert_select "[role=radiogroup][aria-labelledby=template-language-label]"
+    assert_select "#template-language-label", text: "Langue de la partie"
+    assert_select "input[type=radio][name=template_language][value=fr][checked]"
+    assert_select "input[type=radio][name=template_language][value=en]:not([checked])"
+    assert_select "label[lang=en]", text: "English"
+  end
+
+  test "a template of another language may be chosen: the table plays in its language" do
+    heroic_fantasy = SheetTemplate.create!(name: "Heroic fantasy", locale: "en", character_fields: { "fields" => [] })
+
+    assert_difference("GameTable.count", 1) { post_new_table(sheet_template_id: heroic_fantasy.id) }
+
+    assert_equal "en", GameTable.last.locale
+  end
+
+  test "sent back with an error, the row opens on the language the selector showed" do
+    SheetTemplate.create!(name: "Heroic fantasy", locale: "en")
+
+    post game_tables_path, params: { template_language: "en", game_table: { name: "L'Ombre du Dragon" } }
+
+    assert_response :unprocessable_content
+    assert_select "input[type=radio][name=template_language][value=en][checked]"
+    assert_select "li[data-locale=en]:not(.hidden)"
+    assert_select "li.hidden[data-locale=fr]", count: 2
+  end
+
+  test "a language outside the app sent back is ignored: the row opens on the language of the page" do
+    post game_tables_path, params: { template_language: "de", game_table: { name: "L'Ombre du Dragon" } }
+
+    assert_select "input[type=radio][name=template_language][value=fr][checked]"
+  end
+
+  test "a draft opens the row of its templates on the language of the table" do
+    heroic_fantasy = SheetTemplate.create!(name: "Heroic fantasy", locale: "en", character_fields: { "fields" => [] })
+    game_table = GameTableCreator.new(user: @user, attributes: { name: "The Northern Marches" },
+                                      sheet_template: heroic_fantasy).call
+
+    get edit_game_table_details_path(game_table)
+
+    assert_select "input[type=radio][name=template_language][value=en][checked]"
+    assert_select "li[data-locale=en]:not(.hidden) input[value=?][checked]", heroic_fantasy.id.to_s
   end
 
   test "cancel then continue close the form, on its last line" do

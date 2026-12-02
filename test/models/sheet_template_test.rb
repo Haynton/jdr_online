@@ -49,6 +49,19 @@ class SheetTemplateTest < ActiveSupport::TestCase
     assert_not_includes available, someone_elses
   end
 
+  test "for a table, a user may pick the predefined templates of every language and their own" do
+    user = create_user("player")
+    predefined_in_french = SheetTemplate.create!(name: "Fantasy", locale: "fr")
+    predefined_in_english = SheetTemplate.create!(name: "Fantasy", locale: "en")
+    own = SheetTemplate.create!(name: "Mon jeu", owner: user, locale: "fr")
+    someone_elses = SheetTemplate.create!(name: "Son jeu", owner: create_user("other"), locale: "fr")
+
+    pickable = SheetTemplate.pickable_for_a_table_by(user)
+
+    assert_equal [predefined_in_french, predefined_in_english, own].sort, pickable.sort
+    assert_not_includes pickable, someone_elses
+  end
+
   test "the snapshot holds the definitions, not the name" do
     sheet_template = SheetTemplate.new(
       name: "Fantasy",

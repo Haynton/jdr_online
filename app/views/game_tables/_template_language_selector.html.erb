@@ -1,0 +1,20 @@
+<%# « Langue de la partie »: the language of the templates shown in the row under it (decision of 2 December: a table
+    plays in the language of its template, chosen here). A line of its own under the hint of the row (decision of
+    Anthony), a short sentence instead of a help on demand. Radio buttons named template_language, outside the form
+    of the table (the server reads the language in the template): sent back only to reopen the row on the same
+    language after an error. Shown by template_language_controller.js only (scripted:), without which they would do
+    nothing: the row then keeps the templates of the language it opened on. language: the one chosen %>
+<div class="clear-left mt-3 hidden flex-wrap items-center gap-x-4 gap-y-2 scripted:flex">
+  <span id="template-language-label" class="text-sm font-semibold text-ink"><%= t(".label") %></span>
+  <div class="inline-flex w-fit gap-1 rounded-lg bg-field p-1" role="radiogroup" aria-labelledby="template-language-label"
+       aria-describedby="template-language-hint">
+    <% template_language_choices(language).each do |choice| %>
+      <label class="<%= template_language_choice_classes %>" lang="<%= choice[:value] %>">
+        <%= radio_button_tag :template_language, choice[:value], choice[:chosen], id: "template-language-#{choice[:value]}",
+                             class: "sr-only", data: { action: "template-language#choose" } %>
+        <%= choice[:name] %>
+      </label>
+    <% end %>
+  </div>
+  <p id="template-language-hint" class="text-xs text-muted"><%= t(".hint") %></p>
+</div>

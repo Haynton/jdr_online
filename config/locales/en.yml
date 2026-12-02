@@ -2536,6 +2536,9 @@ en:
     empty_stage:
       text: "The tables you create or join will show up here. Start with the first card below."
       title: "No table yet"
+    template_language_selector:
+      hint: "The whole table will play in this language. It won't change once the table is ready."
+      label: "Game language"
     index:
       title: "My tables"
     invitation:
