@@ -127,4 +127,15 @@ class TableSettingsRulesTest < ActionDispatch::IntegrationTest
     assert_equal "Réglages enregistrés.", flash[:notice]
     assert_equal 4, @game_table.reload.starting_level
   end
+
+  test "a rule changed in the settings of the game room is saved at once, the room left as it is" do
+    @game_table.finish_creation!
+    patch game_table_settings_path(@game_table),
+          params: { back_to: "game_room", game_table: { starting_level: "3" } },
+          headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+    assert_response :success
+    assert_select "turbo-stream[action=update][target=game-room-rules-status]", text: "Réglages enregistrés."
+    assert_equal 3, @game_table.reload.starting_level
+  end
 end

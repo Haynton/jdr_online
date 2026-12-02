@@ -1470,6 +1470,7 @@ fr:
       aside: "Parler en aparté"
       end_aside: "Finir l'aparté"
       clear_tokens: "Retirer tous les jetons"
+      clear_tokens_confirm: "Tout retirer"
       clear_tokens_question: "Retirer tous les jetons de « %{name} » ? Ils ne reviendront pas sur cette carte."
       hide_token: "Cacher aux joueurs"
       remove_token: "Retirer du plateau"
@@ -1733,7 +1734,6 @@ fr:
       maps:
         empty: "Cette table n'a pas encore de carte."
         manage: "Ajouter une carte"
-        open: "Modifier %{name}"
         title: "Cartes"
       npcs:
         empty: "Cette table n'a encore ni PNJ ni ennemi."
