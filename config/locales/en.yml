@@ -1766,7 +1766,9 @@ en:
         title: "Maps"
       npcs:
         empty: "This table has no NPC or enemy yet."
-        title: "NPCs and enemies"
+        title: "Tokens"
+      player_tokens:
+        title: "Players"
       features:
         title: "Features"
       prices:
