@@ -243,7 +243,10 @@ export default class extends Controller {
     if (this.tokenDrag) return this.cancelTokenDrag()
     if (event.button !== 0 || this.creature || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
 
-    const token = this.tokenData(this.tokenUnder(event)?.dataset.boardTokenId)
+    const tokenGroup = this.tokenUnder(event)
+    if (tokenGroup?.hasAttribute("data-settling")) return
+
+    const token = this.tokenData(tokenGroup?.dataset.boardTokenId)
     if (!token || !this.mayMove(token)) return
 
     event.preventDefault()
@@ -302,11 +305,13 @@ export default class extends Controller {
     this.drawTokens()
   }
 
-  // Resolved once the token is on its cell, at once when the device asks for less motion
+  // Resolved once the token is on its cell, at once when the device asks for less motion. Its data still holds its
+  // former cell until the tokens are drawn again: it can't be taken meanwhile
   slideTokenTo(token, [column, row]) {
     const tokenGroup = this.tokenGroupOf(token)
     if (!tokenGroup) return Promise.resolve()
 
+    tokenGroup.setAttribute("data-settling", "")
     const duration = motionReduced() ? 0 : snapDuration
     tokenGroup.style.transition = `transform ${duration}ms ease-out`
     placeTokenAt(tokenGroup, token, [column * CELL_SIZE, row * CELL_SIZE])
