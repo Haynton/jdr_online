@@ -128,7 +128,6 @@ Rails.application.routes.draw do
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create
       resource :turn_by_turn, only: %i[create update destroy]
-      resource :initiatives_for_players, only: :create
       resource :player_initiative, only: :create
       resource :turn_order, only: :update
       resource :next_turn, only: :create
