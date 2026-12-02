@@ -16,8 +16,8 @@
       par tour ». A token out of the fight (hidden, a player without a token on the map) comes after « Hors combat »;
       shown, it joins as a reinforcement (TurnByTurns::Visibility).
     The rolls show to the game master alone, while the order is set; once the turns run, only a reinforcement's, a
-    moment. The conditions of the creatures are still simulated (GameRoom.preview_features?); their hit points are
-    saved on their tokens (TokenHitPoints) %>
+    moment. The hit points and the conditions of the creatures are saved on their tokens (TokenHitPoints,
+    FighterConditions) %>
 <% groups = room_combat_strip.groups %>
 <% if combat_strip_shown?(@game_room, groups) %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
@@ -94,7 +94,7 @@
     <% if @game_room.game_master? %>
       <%= render "game_rooms/turn_start_dialog" %>
     <% end %>
-    <% if GameRoom.preview_features? && room_combat_strip.conditions.any? %>
+    <% if room_combat_strip.conditions.any? %>
       <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
     <% end %>
   </div>

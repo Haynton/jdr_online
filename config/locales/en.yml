@@ -113,6 +113,7 @@ en:
         current_board_token: "Current fighter"
       board_token:
         character: "Character"
+        conditions: "Conditions"
         column: "Column"
         name: "Name"
         row: "Row"
@@ -136,6 +137,7 @@ en:
         description: "Description"
         name: "Name"
       character:
+        conditions: "Conditions"
         class_choices: "Class choices"
         feats: "Your feats"
         fighting_style: "Fighting style"
@@ -1630,6 +1632,7 @@ en:
         one: "Preparing · waiting for 1 player"
         other: "Preparing · waiting for %{count} players"
       ready: "Ready"
+      remove_condition: "Remove the condition %{label}"
       reorder_hint: "Either way, you can change the order: drag a portrait of the strip to its new place (or Alt + ← / → with the keyboard)."
       roll_question: "Ask the whole table for an initiative roll?"
       roll_question_hint: "With the roll, the order follows the results. Without, the order stays the one of the strip."

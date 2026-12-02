@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 import { tableLanguageHeaders } from "table_language"
 
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
@@ -27,7 +28,7 @@ let lastRollsPlayed = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "order", "startDialog", "conditionChip", "conditionsDialog", "conditionsTitle"
+    "portrait", "sheet", "order", "startDialog", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String
@@ -362,21 +363,22 @@ export default class extends Controller {
   }
 
   // « Ajouter un état » on the card of a fighter: the window of the conditions, for that fighter; it takes the focus
-  openConditions({ detail: { name, list, opener } }) {
-    this.conditionsList = list
+  openConditions({ detail: { name, url, opener } }) {
+    this.conditionsUrl = url
     this.conditionsOpener = opener
     this.conditionsTitleTarget.textContent = this.conditionsTitleValue.replace("__NAME__", name)
     this.conditionsDialogTarget.showModal()
     this.conditionsDialogTarget.focus()
   }
 
-  // Under the button, in the order they were added
-  pickCondition(event) {
-    const chip = this.conditionChipTarget.content.firstElementChild.cloneNode(true)
-    chip.textContent = event.params.label
-    chip.title = event.params.description || ""
-    this.conditionsList.append(chip)
+  // Saved by the server, which answers with the list of the conditions of that fighter, in the order they were added
+  async pickCondition(event) {
     this.closeConditions()
+    const body = new FormData()
+    body.append("key", event.params.key)
+    const headers = { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
+    const response = await fetch(this.conditionsUrl, { method: "POST", body, headers }).catch(() => null)
+    if (response?.ok) Turbo.renderStreamMessage(await response.text())
   }
 
   closeConditions() {

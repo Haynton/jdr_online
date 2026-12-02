@@ -36,3 +36,5 @@
   <%= turbo_stream.replace "character-#{id}-adjusted-#{field["key"]}", partial: "game_rooms/vitals/adjusted_value", locals: { character:, field: } %>
 <% end %>
 <%= turbo_stream.replace "combat-ring-character-#{id}", partial: "game_rooms/combat_ring", locals: { group_key: "character-#{id}", percent: character.hit_points_percent } %>
+<%# Its conditions, the labels of the template (in the language of the table) %>
+<%= turbo_stream.replace "character-#{id}-conditions", html: fighter_conditions_list(character) %>

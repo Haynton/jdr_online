@@ -6,6 +6,8 @@
 # HitPointsController), never under 0 nor over the maximum
 module TokenHitPoints
   extend ActiveSupport::Concern
+  # Its conditions with them: on the same holder (conditions_holder)
+  include FighterConditions
 
   def hit_points
     field = hit_points_field
@@ -37,7 +39,16 @@ module TokenHitPoints
     sheet_holder.sheet.to_h
   end
 
+  # Who keeps the conditions of the creature, with its hit points (FighterConditions)
+  def conditions_holder
+    sheet_holder
+  end
+
   private
+
+  def conditions_game_table
+    character.game_table
+  end
 
   def sheet_holder
     character.one_of_a_kind? ? character : self

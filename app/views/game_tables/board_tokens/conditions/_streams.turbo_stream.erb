@@ -1,0 +1,4 @@
+<%# The conditions of a creature changed by the game master (GameTables::BoardTokens::ConditionsController), sent to
+    the pages of the game master: its list on its card (game_rooms/_fighter_conditions). Its labels are those of the
+    template, in the language of the table, the same for every reader %>
+<%= turbo_stream.replace "token-#{token.id}-conditions", html: fighter_conditions_list(token) %>

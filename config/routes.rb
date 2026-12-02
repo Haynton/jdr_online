@@ -58,6 +58,8 @@ Rails.application.routes.draw do
         resource :hit_points, only: :update, module: :board_tokens
         # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
         resource :attack_roll, only: :create, module: :board_tokens
+        # The conditions of a creature in play, added and removed by the game master from its quick sheet
+        resources :conditions, only: %i[create destroy], param: :key, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
@@ -122,6 +124,7 @@ Rails.application.routes.draw do
         resources :resources, only: :update, param: :key, controller: "character_resources"
         resources :spell_slots, only: :update, param: :level, controller: "character_spell_slots"
         resource :unarmored_defense, only: :update
+        resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
       resources :chat_messages, only: :create

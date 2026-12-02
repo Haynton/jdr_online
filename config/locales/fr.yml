@@ -84,6 +84,7 @@ fr:
         current_board_token: "Combattant en cours"
       board_token:
         character: "Personnage"
+        conditions: "États"
         column: "Colonne"
         name: "Nom"
         row: "Ligne"
@@ -107,6 +108,7 @@ fr:
         description: "Description"
         name: "Nom"
       character:
+        conditions: "États"
         class_choices: "Choix de classe"
         feats: "Vos dons"
         fighting_style: "Style de combat"
@@ -1601,6 +1603,7 @@ fr:
         one: "Préparation · 1 joueur en attente"
         other: "Préparation · %{count} joueurs en attente"
       ready: "Prêt"
+      remove_condition: "Retirer l'état %{label}"
       reorder_hint: "Dans les deux cas, vous pourrez changer l'ordre : faites glisser un portrait de la barre à sa nouvelle place (ou Alt + ← / → au clavier)."
       roll_question: "Demander un jet d'initiative à toute la table ?"
       roll_question_hint: "Avec le jet, l'ordre se range d'après les résultats. Sans, l'ordre reste celui de la barre."
