@@ -42,6 +42,17 @@ export default class extends Controller {
     this.followTheDragAfterDrawing()
   }
 
+  // A list of the tokens drawn late (the answer to a drop waits for the slide, a message of the table may come after
+  // a newer one) never puts back an older place
+  skipOlderTokens(event) {
+    const stream = event.target
+    if (stream.action !== "replace") return
+
+    const shown = document.getElementById(stream.target)
+    const incoming = stream.templateContent.firstElementChild
+    if (shown && incoming && olderTokens(incoming.dataset, shown.dataset)) event.preventDefault()
+  }
+
   // The tokens drawn again during a drag (a message of the table): the drag goes on, unless someone else moved or took
   // away the token dragged
   followTheDragAfterDrawing() {
@@ -532,6 +543,12 @@ export default class extends Controller {
     Object.entries(fields).forEach(([name, value]) => body.append(name, value))
     return fetch(url, { method, body, headers: turboStreamHeaders() }).catch(() => null)
   }
+}
+
+function olderTokens(incoming, shown) {
+  if (!incoming.tokensVersion || !shown.tokensVersion) return false
+
+  return incoming.tokensMapId === shown.tokensMapId && Number(incoming.tokensVersion) < Number(shown.tokensVersion)
 }
 
 function cellUnderCentre([left, top]) {

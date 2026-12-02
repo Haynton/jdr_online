@@ -141,6 +141,17 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     assert_token_drawn_without_shift
   end
 
+  test "a list of the tokens older than the one shown is left aside, unless it is of another map" do
+    open_room_as("joueur")
+    shown = find("#game-room-board-tokens-player", visible: :all)
+    map_id = shown["data-tokens-map-id"]
+    version = Integer(shown["data-tokens-version"])
+
+    assert_equal [1, 1], column_and_row_after_tokens_list(map_id:, version: version - 1, column: 6)
+    assert_equal [7, 1], column_and_row_after_tokens_list(map_id:, version: version + 1, column: 7)
+    assert_equal [8, 1], column_and_row_after_tokens_list(map_id: "0", version: 1, column: 8)
+  end
+
   test "the ghost of a token with a picture clips it with an id of its own" do
     picture = file_fixture("map.png").open
     @aria_token.character.avatar.attach(io: picture, filename: "aria.png", content_type: "image/png")
@@ -172,6 +183,24 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
 
   def release_pointer
     page.driver.browser.action.release.perform
+  end
+
+  # A list like the one shown, Aria put on another column, received as a message of the table; read once Turbo is done
+  def column_and_row_after_tokens_list(map_id:, version:, column:)
+    page.evaluate_async_script(<<~JS, @aria_token.id, map_id, version, column)
+      const [tokenId, mapId, version, column, done] = arguments
+      const shown = document.getElementById("game-room-board-tokens-player")
+      const copy = shown.cloneNode()
+      const tokens = JSON.parse(shown.dataset.tokens).map((token) => token.id === tokenId ? { ...token, column } : token)
+      Object.assign(copy.dataset, { tokens: JSON.stringify(tokens), tokensMapId: mapId, tokensVersion: String(version) })
+      window.Turbo.renderStreamMessage(
+        `<turbo-stream action="replace" target="${shown.id}"><template>${copy.outerHTML}</template></turbo-stream>`
+      )
+      setTimeout(() => {
+        const now = JSON.parse(document.getElementById(shown.id).dataset.tokens).find((token) => token.id === tokenId)
+        done([now.column, now.row])
+      }, 300)
+    JS
   end
 
   # A slow server: the answer and the messages of the table are drawn two seconds late
