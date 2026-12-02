@@ -12,7 +12,7 @@ module TurnByTurns
     # « Dés » goes with it: both are there while the roll is awaited
     def to(participation)
       forget_the_turn_by_turn(participation)
-      I18n.with_locale(participation.live_locale) do
+      @game_table.in_its_language do
         send_the_window(participation)
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, participation,

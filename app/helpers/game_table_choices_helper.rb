@@ -88,11 +88,16 @@ module GameTableChoicesHelper
     t("game_tables.covers.#{cover_image}")
   end
 
-  # A row of choices filtered by pills: the filter controller of "My tables", and the arrows recounted after a filter
-  def choice_row_data(filterable:)
-    return { controller: "card-row" } unless filterable
+  # A row of choices filtered by pills (the filter controller of "My tables") or by a selector of language (the row of
+  # the templates, template_language_controller.js): the arrows are recounted after each filter, and the pills say
+  # again whether a card is left once the language changes
+  def choice_row_data(filterable:, language_choice: false)
+    filters = [("table-filter" if filterable), ("template-language" if language_choice)].compact
+    return { controller: "card-row" } if filters.empty?
 
-    { controller: "card-row table-filter", action: "table-filter:changed->card-row#toggleButtons" }
+    actions = filters.map { |filter| "#{filter}:changed->card-row#toggleButtons" }
+    actions << "template-language:changed->table-filter#showMatchingCards" if filters.size == 2
+    { controller: ["card-row", *filters].join(" "), action: actions.join(" ") }
   end
 
   # The hint leaves room on its right for what sits at the top right of the row: the arrows alone (from 768 px),

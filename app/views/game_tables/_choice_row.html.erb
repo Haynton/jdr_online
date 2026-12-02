@@ -13,8 +13,11 @@
     heading_id (optional): a row of links and buttons, not of choices ("My templates"): a section named by its heading
     instead of a fieldset and its legend (a fieldset is for the fields of a form), drawn the same.
     title_classes (optional): the look of the legend, the one of a label by default (gold small capitals on the
-    first step of the creation of a table) %>
+    first step of the creation of a table).
+    language_selector (optional): the selector « Langue de la partie » of the row of the templates, on a line of its
+    own under the hint (game_tables/_template_language_selector, template_language_controller.js) %>
 <% filters = local_assigns[:filters] %>
+<% language_selector = local_assigns[:language_selector] %>
 <% heading_id = local_assigns[:heading_id] %>
 <%# Without a hint, the legend takes the height of the arrows (40 px, from 768 px, like "All my tables"), and 24 px
     under it (Anthony's request: more room between the arrows and the cards): otherwise the row started under them
@@ -23,7 +26,7 @@
 <% legend_classes = "#{local_assigns[:title_classes] || choice_legend_classes} float-left w-full #{"md:mb-6 md:leading-10" unless local_assigns[:hint]}" %>
 <%= content_tag (heading_id ? :section : :fieldset), class: "relative mb-8 min-w-0",
                 aria: ({ labelledby: heading_id } if heading_id),
-                data: choice_row_data(filterable: filters.present?) do %>
+                data: choice_row_data(filterable: filters.present?, language_choice: language_selector.present?) do %>
   <% if heading_id %>
     <h2 id="<%= heading_id %>" class="<%= legend_classes %>"><%= legend %></h2>
   <% else %>
@@ -32,6 +35,7 @@
   <% if local_assigns[:hint] %>
     <p class="<%= choice_row_hint_classes(filterable: filters.present?) %>"><%= hint %></p>
   <% end %>
+  <%= language_selector %>
   <%# The pills and the arrows together, like the row of "My tables": at the top right on a large screen. Below that,
       the pills go under the hint and the arrows (from 768 px) stay at the top right, like in a row without pills %>
   <div class="<%= choice_row_controls_classes(filterable: filters.present?) %>">

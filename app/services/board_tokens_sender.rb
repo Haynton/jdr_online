@@ -15,7 +15,7 @@ class BoardTokensSender
   def call(changed_characters = [])
     return unless @game_table.board_map_seen_by(game_master: false)
 
-    Turbo::StreamsChannel.broadcast_replace_to(
+    replace_in_the_table_language(
       @game_table,
       target: PLAYER_TOKENS_ID,
       partial: "game_rooms/board_tokens",
@@ -25,7 +25,7 @@ class BoardTokensSender
   end
 
   def send_game_master_tokens
-    Turbo::StreamsChannel.broadcast_replace_to(
+    replace_in_the_table_language(
       @game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
       target: GAME_MASTER_TOKENS_ID,
       partial: "game_rooms/board_tokens",
@@ -39,9 +39,13 @@ class BoardTokensSender
 
   private
 
+  def replace_in_the_table_language(*streamables, **)
+    @game_table.in_its_language { Turbo::StreamsChannel.broadcast_replace_to(*streamables, **) }
+  end
+
   def send_own_tokens_to(participations)
     participations.each do |participation|
-      Turbo::StreamsChannel.broadcast_replace_to(
+      replace_in_the_table_language(
         @game_table, participation,
         target: OWN_TOKENS_ID,
         partial: "game_rooms/board_own_tokens",

@@ -10,10 +10,11 @@ class SheetTemplateTest < ActiveSupport::TestCase
     assert SheetTemplate.new(name: "Fantasy").tap(&:validate).errors.of_kind?(:locale, :inclusion)
   end
 
-  test "a game master's template has no language: it is written in their own words" do
-    sheet_template = SheetTemplate.new(name: "Mon jeu", owner: create_user("owner"), locale: "fr")
+  test "a game master's template is written in a language of the app too: a table plays in that language" do
+    owner = create_user("owner")
 
-    assert sheet_template.tap(&:validate).errors.of_kind?(:locale, :present)
+    assert SheetTemplate.new(name: "Mon jeu", owner: owner, locale: "fr").valid?
+    assert SheetTemplate.new(name: "Mon jeu", owner: owner).tap(&:validate).errors.of_kind?(:locale, :inclusion)
   end
 
   test "a template needs a name" do
@@ -37,8 +38,8 @@ class SheetTemplateTest < ActiveSupport::TestCase
     user = create_user("player")
     predefined_in_french = SheetTemplate.create!(name: "Fantasy", locale: "fr")
     predefined_in_english = SheetTemplate.create!(name: "Fantasy", locale: "en")
-    own = SheetTemplate.create!(name: "Mon jeu", owner: user)
-    someone_elses = SheetTemplate.create!(name: "Son jeu", owner: create_user("other"))
+    own = SheetTemplate.create!(name: "Mon jeu", owner: user, locale: "fr")
+    someone_elses = SheetTemplate.create!(name: "Son jeu", owner: create_user("other"), locale: "fr")
 
     available = SheetTemplate.available_to(user, locale: :fr)
 
@@ -46,6 +47,19 @@ class SheetTemplateTest < ActiveSupport::TestCase
     assert_includes available, own
     assert_not_includes available, predefined_in_english
     assert_not_includes available, someone_elses
+  end
+
+  test "for a table, a user may pick the predefined templates of every language and their own" do
+    user = create_user("player")
+    predefined_in_french = SheetTemplate.create!(name: "Fantasy", locale: "fr")
+    predefined_in_english = SheetTemplate.create!(name: "Fantasy", locale: "en")
+    own = SheetTemplate.create!(name: "Mon jeu", owner: user, locale: "fr")
+    someone_elses = SheetTemplate.create!(name: "Son jeu", owner: create_user("other"), locale: "fr")
+
+    pickable = SheetTemplate.pickable_for_a_table_by(user)
+
+    assert_equal [predefined_in_french, predefined_in_english, own].sort, pickable.sort
+    assert_not_includes pickable, someone_elses
   end
 
   test "the snapshot holds the definitions, not the name" do
@@ -71,7 +85,7 @@ class SheetTemplateTest < ActiveSupport::TestCase
 
   test "deleting an account deletes its own templates" do
     user = create_user("owner")
-    SheetTemplate.create!(name: "Mon jeu", owner: user)
+    SheetTemplate.create!(name: "Mon jeu", owner: user, locale: "fr")
 
     assert_difference("SheetTemplate.count", -1) { user.destroy }
   end

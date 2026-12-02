@@ -23,9 +23,15 @@ export default class extends Controller {
     this.cardTargets.forEach((card) => {
       card.hidden = !this.isMatching(card, chosenValues)
     })
-    this.noMatchTarget.hidden = this.cardTargets.some((card) => !card.hidden)
+    this.noMatchTarget.hidden = this.cardTargets.some((card) => this.isShown(card))
     // The row has changed length: card_row_controller.js updates its arrows
     this.dispatch("changed")
+  }
+
+  // A card may also be hidden by a class: the selector of the language of the templates
+  // (template_language_controller.js), which adds up with the pills
+  isShown(card) {
+    return !card.hidden && !card.classList.contains("hidden")
   }
 
   // { role: ["game_master"], status: [] }: the values of the pressed pills, by group

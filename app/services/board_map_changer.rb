@@ -8,12 +8,14 @@ class BoardMapChanger
 
   def self.send_board(game_table, game_master: false)
     audience = game_master ? [game_table, GameTableChannel::GAME_MASTER_AUDIENCE] : [game_table]
-    Turbo::StreamsChannel.broadcast_replace_to(
-      *audience,
-      target: board_id(game_master:),
-      partial: "game_rooms/board",
-      locals: { game_table:, game_master: }
-    )
+    game_table.in_its_language do
+      Turbo::StreamsChannel.broadcast_replace_to(
+        *audience,
+        target: board_id(game_master:),
+        partial: "game_rooms/board",
+        locals: { game_table:, game_master: }
+      )
+    end
   end
 
   # shown: false puts the map on the board hidden from the players (a new map drawn in the map editor of the room, until

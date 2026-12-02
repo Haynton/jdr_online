@@ -648,6 +648,9 @@ en:
         text: "The page may have expired. Reload it, then try again."
         title: "This action could not go through"
   invitations:
+    game_language:
+      en: "The game is played in English."
+      fr: "The game is played in French."
     invalid:
       back: "Back to the home page"
       text: "The game master may have created a new link. Ask them for the new one."
@@ -2537,6 +2540,9 @@ en:
     empty_stage:
       text: "The tables you create or join will show up here. Start with the first card below."
       title: "No table yet"
+    template_language_selector:
+      hint: "The whole table will play in this language. It won't change once the table is ready."
+      label: "Game language"
     index:
       title: "My tables"
     invitation:

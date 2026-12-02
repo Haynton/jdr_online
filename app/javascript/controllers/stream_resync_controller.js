@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { tableLanguageHeaders } from "table_language"
 
 // The live streams of the game room (turbo-cable-stream-source, marked « connected » by turbo-rails while they are)
 // lose what is sent while their connection is down. Once all of them are connected again, the page asks the server
@@ -36,7 +37,7 @@ export default class extends Controller {
   }
 
   async askAgain() {
-    const response = await fetch(this.urlValue, { headers: { Accept: "text/vnd.turbo-stream.html" } }).catch(() => null)
+    const response = await fetch(this.urlValue, { headers: { Accept: "text/vnd.turbo-stream.html", ...tableLanguageHeaders() } }).catch(() => null)
     if (response?.ok) Turbo.renderStreamMessage(await response.text())
   }
 }
