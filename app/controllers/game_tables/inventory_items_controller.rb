@@ -55,12 +55,19 @@ module GameTables
       redraw_inventory(item_error: t("game_tables.inventory_items.held_by_curse", name: @inventory_item.name))
     end
 
-    def redraw_inventory(attunement_error: nil, item_error: nil)
-      game_room = GameRoom.new(@participation)
-      character = @participation.character.reload
+    # What the inventory changes of the character goes to the whole table (its armour class, its attacks, its speed),
+    # and what is left of its moves to its player and the game master, on its turn: the streams sent, for the answer
+    def share_the_new_values(character)
       shared = render_to_string(partial: "game_tables/character_vitals/streams", formats: [:turbo_stream],
                                 locals: { character: character })
       Turbo::StreamsChannel.broadcast_stream_to(@participation.game_table, content: shared)
+      TurnByTurns::MovementSender.new(@participation.game_table).after_inventory_change(character)
+      shared
+    end
+
+    def redraw_inventory(attunement_error: nil, item_error: nil)
+      game_room = GameRoom.new(@participation)
+      shared = share_the_new_values(@participation.character.reload)
       inventory = turbo_stream.replace("game-room-inventory", partial: "game_rooms/panels/inventory",
                                                               locals: { game_room: game_room,
                                                                         attunement_error: attunement_error,

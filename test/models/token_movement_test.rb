@@ -70,6 +70,31 @@ class TokenMovementTest < ActiveSupport::TestCase
     assert_nil unlimited.remaining_cells
   end
 
+  test "the turn moved on after the page asked: the move of a player is refused, read again under the lock" do
+    BoardMapChanger.new(@game_table, @tavern).call
+    aria_token = token_of(player_character("Aria", speed: 9))
+    goblin_token = token_of(@game_table.characters.create!(kind: :monster, name: "Gobelin"))
+    @game_table.create_turn_by_turn!(status: :running, current_board_token: aria_token)
+    assert aria_token.its_turn?
+    TurnByTurn.where(game_table_id: @game_table.id).update_all(current_board_token_id: goblin_token.id)
+
+    assert_nil aria_token.walk_as_a_player(2, 2)
+    assert_equal [[0, 0], 0], [aria_token.reload.values_at(:column, :row), aria_token.movement_spent]
+  end
+
+  test "its speed is worked out once a token, the whole sheet with it when the weight counts; again once reloaded" do
+    @game_table.update!(encumbrance: true)
+    aria = player_character("Aria", speed: 9)
+    aria.inventory_items.create!(key: "anvil", name: "Enclume", quantity: 5, properties: { "weight" => 20 })
+    token = token_of(aria)
+    sheets_worked_out = count_sheets_worked_out(token.character)
+
+    assert_equal [1, 1, 1], [token.allowance_cells, token.allowance_cells, token.remaining_cells]
+    assert_equal 1, sheets_worked_out.call
+    aria.inventory_items.destroy_all
+    assert_equal 6, token.reload.allowance_cells
+  end
+
   private
 
   def player_character(name, speed:)
@@ -77,6 +102,16 @@ class TokenMovementTest < ActiveSupport::TestCase
     participation = @game_table.participations.create!(user: player, role: :player)
     participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name:,
                                     sheet: { "strength" => 10, "size" => "Moyenne", "speed" => speed }.compact)
+  end
+
+  # How many times the sheet of the character is worked out (CharacterEncumbrance reads its Strength in it)
+  def count_sheets_worked_out(character)
+    count = 0
+    character.define_singleton_method(:computed_sheet_values) do
+      count += 1
+      super()
+    end
+    -> { count }
   end
 
   def token_of(character)

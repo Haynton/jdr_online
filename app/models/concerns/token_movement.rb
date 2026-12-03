@@ -10,11 +10,18 @@ module TokenMovement
     validates :movement_spent, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   end
 
-  # The cells it walks on its turn, nil when nothing limits it. The one place a dash will add to
+  # The cells it walks on its turn, nil when nothing limits it; worked out once (the weight carried reads the whole
+  # sheet), again once reloaded. The one place a dash will add to
   def allowance_cells
-    speed = speed_on_the_sheet
-    cell_length = character.game_table.grid["cell_length"]
-    (speed / cell_length.to_d).floor if speed && cell_length
+    return @allowance_cells if defined?(@allowance_cells)
+
+    @allowance_cells = cells_of_its_speed
+  end
+
+  # Read again from the database, its speed with it (the weight carried may have changed)
+  def reload(*)
+    remove_instance_variable(:@allowance_cells) if defined?(@allowance_cells)
+    super
   end
 
   def remaining_cells
@@ -42,15 +49,18 @@ module TokenMovement
     its_turn? && (character.pc? || character.companion?) && allowance_cells.present?
   end
 
-  # Moves a player's token towards a cell, under its lock (two drops at once never spend the same moves twice): the
-  # cells it walked over, nil when no way leads there or its cell is refused. During the turns, its moves are spent
+  # Moves a player's token towards a cell: the cells it walked over, nil when no way leads there, its cell is refused
+  # or, during the turns, it is no longer its turn. Under the lock of the turn by turn, then of the token (the order of
+  # TurnByTurns::NextTurn): the turn read here is the one the move counts in, and two drops at once never spend the
+  # same moves twice
   def walk_as_a_player(column, row)
-    with_lock do
-      on_its_turn = turns_running?
-      walk = walk_for_a_player(column, row, on_its_turn:)
-      next unless walk && stop_on(walk.last, spending: on_its_turn)
+    transaction do
+      turn_by_turn = TurnByTurn.lock.find_by(game_table_id: character.game_table_id)
+      lock!
+      on_its_turn = turn_by_turn&.running? || false
+      next if on_its_turn && turn_by_turn.current_board_token_id != id
 
-      walk.map(&:cell)
+      walk_and_stop(column, row, on_its_turn:)
     end
   end
 
@@ -69,6 +79,17 @@ module TokenMovement
   end
 
   private
+
+  def cells_of_its_speed
+    speed = speed_on_the_sheet
+    cell_length = character.game_table.grid["cell_length"]
+    (speed / cell_length.to_d).floor if speed && cell_length
+  end
+
+  def walk_and_stop(column, row, on_its_turn:)
+    walk = walk_for_a_player(column, row, on_its_turn:)
+    walk.map(&:cell) if walk && stop_on(walk.last, spending: on_its_turn)
+  end
 
   def within_what_is_left(way)
     left = remaining_cells
