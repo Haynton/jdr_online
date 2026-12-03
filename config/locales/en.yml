@@ -1603,6 +1603,8 @@ en:
       title: "%{label}: your roll"
       typed_die: "Result of your die (1 to %{sides})"
       validate: "Validate"
+    combat_sheet:
+      collapse: "Collapse"
     combat_strip:
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."

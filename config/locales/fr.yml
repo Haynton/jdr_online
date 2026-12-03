@@ -1574,6 +1574,8 @@ fr:
       title: "%{label} : à vous de lancer"
       typed_die: "Résultat de votre dé (1 à %{sides})"
       validate: "Valider"
+    combat_sheet:
+      collapse: "Réduire"
     combat_strip:
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."

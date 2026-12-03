@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The panel of the turn of a player (game_rooms/_turn_panel, decisions of 3 December): above the strip of the fighters,
 # only on the turn of their character or of one of its companions, with what is left of its moves; nothing otherwise
 class TurnPanelTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   GRID = { "cell_length" => 1.5, "unit" => "m", "speed_from" => "speed", "npc_speed_from" => "speed" }.freeze
 
   setup do
@@ -80,6 +83,44 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=turn-movement-#{@aria_token.id}] template" do
       assert_select "[data-remaining-cells='4']", text: /6 m sur 9 m/
     end
+  end
+
+  test "the game master finds what is left of a player's moves on top of the quick sheet of the turn, and « Réduire »" do
+    start_the_turns(@aria_token)
+    sign_in @game_master
+
+    get game_table_path(@game_table)
+
+    assert_select "section[data-turn-sheet]", count: 1 do
+      assert_select "#turn-movement-#{@aria_token.id}", text: /9 m sur 9 m/
+      assert_select "button[data-action='combat-strip#collapseTurnSheet']", text: "Réduire"
+    end
+    assert_select "#game-room-turn-panel", count: 0
+  end
+
+  test "on the turn of a creature, its quick sheet is the one of the turn, without moves to count" do
+    start_the_turns(@goblin_token)
+    sign_in @game_master
+
+    get game_table_path(@game_table)
+
+    assert_select "section[data-turn-sheet]", count: 1
+    assert_select "[id^=turn-movement-]", count: 0
+  end
+
+  test "a player's drop on its turn tells the game master alone what is left of its moves" do
+    start_the_turns(@aria_token)
+    sign_in @player
+
+    game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      players_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+        patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 1, row: 3 }
+      end
+      assert_not players_broadcasts.any? { |stream| stream["target"] == "turn-movement-#{@aria_token.id}" }
+    end
+
+    sent = game_master_broadcasts.find { |stream| stream["target"] == "turn-movement-#{@aria_token.id}" }
+    assert_includes sent.to_html, "6 m sur 9 m"
   end
 
   private

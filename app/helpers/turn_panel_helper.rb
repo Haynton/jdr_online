@@ -4,7 +4,7 @@
 module TurnPanelHelper
   # In their order, each shown when the token answers its question. Later: the actions of the fighter (attack, spell,
   # item, skills) and what else serves on a turn, a line each
-  BLOCKS = [{ partial: "game_rooms/turn_panel/movement", shown_if: :allowance_cells }].freeze
+  BLOCKS = [{ partial: "game_rooms/turn_panel/movement", shown_if: :moves_counted_on_its_turn? }].freeze
 
   # The token whose turn it is, when the turns run and this player plays it: their character or one of its companions
   def player_turn_token(game_room)
@@ -25,9 +25,9 @@ module TurnPanelHelper
     t("game_rooms.turn_panel.companion_turn", name: token.character.name)
   end
 
-  # Sent again after a drop on its turn (GameTables::BoardTokens::MovesController)
-  def turn_movement_sent?(token)
-    token.its_turn? && token.allowance_cells.present?
+  # The quick sheet of the fighter whose turn it is: the panel of the turn of the game master
+  def turn_sheet?(game_room, group)
+    game_room.game_master? && combat_running?(game_room) && combat_current?(game_room, group)
   end
 
   # A number of cells in the distance of the template (« 4,5 m »)

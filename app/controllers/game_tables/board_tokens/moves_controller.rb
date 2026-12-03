@@ -58,7 +58,20 @@ module GameTables
       def send_the_new_place
         sender = BoardTokensSender.new(@game_table)
         sender.call([@token.character])
-        sender.send_game_master_tokens unless @participation.game_master?
+        return if @participation.game_master?
+
+        sender.send_game_master_tokens
+        send_what_is_left_to_the_game_master if @token.moves_counted_on_its_turn?
+      end
+
+      # On the quick sheet of the turn, on his page alone: what is left to another is no business of the players
+      def send_what_is_left_to_the_game_master
+        @game_table.in_its_language do
+          Turbo::StreamsChannel.broadcast_replace_to(
+            @game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
+            target: "turn-movement-#{@token.id}", partial: "game_rooms/turn_panel/movement", locals: { token: @token }
+          )
+        end
       end
     end
   end

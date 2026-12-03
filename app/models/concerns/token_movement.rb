@@ -36,6 +36,12 @@ module TokenMovement
     character.game_table.turn_by_turn&.current_board_token_id == id
   end
 
+  # Its moves count on its turn: a player's character or a companion with a speed (the creatures of the game master
+  # are never limited)
+  def moves_counted_on_its_turn?
+    its_turn? && (character.pc? || character.companion?) && allowance_cells.present?
+  end
+
   # Moves a player's token towards a cell, under its lock (two drops at once never spend the same moves twice): the
   # cells it walked over, nil when no way leads there or its cell is refused. During the turns, its moves are spent
   def walk_as_a_player(column, row)
