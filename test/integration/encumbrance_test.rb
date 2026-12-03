@@ -1,9 +1,12 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The weight a player's character carries (decision of 29 November, SRD 5.2.1): the game master turns it on at the
 # step Settings when the template says how it counts; in the game room, the inventory says how much is carried
 # against what the Strength carries, and beyond it the speed drops to the slowed speed of the template
 class EncumbranceTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   FIELDS = [
     { "key" => "level", "label" => "Niveau", "type" => "number", "from_table" => "starting_level",
       "section" => "Fiche" },
@@ -119,7 +122,56 @@ class EncumbranceTest < ActionDispatch::IntegrationTest
     assert_not @character.encumbered?
   end
 
+  test "on its turn, an item taken away sends what is left of its moves to the player and to the game master" do
+    @game_table.update!(encumbrance: true)
+    @anvil.update!(quantity: 4)
+    aria_token = start_the_turns_on_the_board
+
+    player_streams = capture_turbo_stream_broadcasts([@game_table, @character.participation]) do
+      game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+        sign_in @player
+        delete game_table_inventory_item_path(@game_table, @anvil), as: :turbo_stream
+      end
+      assert_includes movement_sent(game_master_streams, aria_token), "9 m sur 9 m"
+    end
+    assert_includes movement_sent(player_streams, aria_token), "9 m sur 9 m"
+  end
+
+  test "out of its turn, an item taken away sends no moves" do
+    @game_table.update!(encumbrance: true)
+    aria_token = start_the_turns_on_the_board
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    @game_table.turn_by_turn.update!(current_board_token: aria_token.game_map.board_tokens.create!(character: goblin,
+                                                                                                    column: 5, row: 5))
+
+    streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      sign_in @player
+      delete game_table_inventory_item_path(@game_table, @anvil), as: :turbo_stream
+    end
+    assert_nil movement_sent(streams, aria_token)
+  end
+
   private
+
+  # The speed of the template counted on a board of 10 × 10, Aria on it and on her turn
+  def start_the_turns_on_the_board
+    template = @game_table.sheet_template
+    template.update!(character_fields: template.character_fields.merge(
+      "grid" => { "cell_length" => 1.5, "unit" => "m", "speed_from" => "speed" }
+    ))
+    @game_table.update!(template_snapshot: template.snapshot)
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    aria_token = tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false)
+    @game_table.create_turn_by_turn!(status: :running, current_board_token: aria_token)
+    aria_token
+  end
+
+  def movement_sent(streams, token)
+    streams.find { |stream| stream["target"] == "turn-movement-#{token.id}" }&.to_html
+  end
 
   def create_user(username)
     User.create!(email: "#{username}@example.com", username: username, password: TEST_PASSWORD, locale: "fr")

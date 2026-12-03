@@ -438,6 +438,7 @@ en:
           invalid_sentient_trait_entries: "The trait “%{trait}” of a sentient item: each entry has a label and reaches further on the die than the one before, the last one its last face"
           duplicate_sentient_trait: "Two traits of a sentient item have the same key: %{key}"
           invalid_grid: "the length of a cell (grid) must be a positive number, with its unit in %{count} characters at most"
+          invalid_grid_speed_field: "The speed of the grid: %{part} has no number field “%{key}”"
           invalid_slot_table: "%{part} › %{field} › %{option}: the spell slot table “%{table}” must give, for each of the 20 levels, a list of whole numbers, 0 or more"
           invalid_multiclass_slot_table: "Spell slots: the table of multiclass spellcasters must give, for each of the 20 levels, a list of whole numbers, 0 or more"
           invalid_parameter_value: "%{part} › %{field}: the setting “%{parameter}” must be %{expected}"
@@ -1525,6 +1526,7 @@ en:
         one: "%{count} cell"
         other: "%{count} cells"
       move_distance: "%{distance} %{unit}"
+      move_distance_left: "%{moved} · %{left} left"
       needs_map: "Place a map on the board first (panel Maps)."
       place: "Place"
       place_creature: "Place %{name} on the map"
@@ -1602,6 +1604,8 @@ en:
       title: "%{label}: your roll"
       typed_die: "Result of your die (1 to %{sides})"
       validate: "Validate"
+    combat_sheet:
+      collapse: "Collapse"
     combat_strip:
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -1855,6 +1859,15 @@ en:
         sheet: "Sheet"
         view: "View"
       label: "Tools of the game"
+    turn_panel:
+      your_turn: "Your turn"
+      companion_turn: "%{name}'s turn"
+      end_turn: "End turn"
+      end_turn_confirm: "End your turn? Not everything has been used."
+      end_turn_confirm_button: "End my turn"
+      movement:
+        title: "Movement"
+        left: "%{left} of %{total}"
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."

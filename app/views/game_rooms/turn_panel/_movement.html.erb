@@ -1,0 +1,17 @@
+<%# What is left of the moves of a token on its turn (TokenMovement), in the distance of the template, sent again
+    after each drop; the page reads what is left while dragging (data-remaining-cells, data-next-diagonal-doubled),
+    and « Fin de tour » asks first while some is left (data-turn-left) %>
+<div id="turn-movement-<%= token.id %>" data-remaining-cells="<%= token.remaining_cells %>"
+     data-next-diagonal-doubled="<%= token.next_diagonal_doubled %>"
+     <%= "data-turn-left" if token.remaining_cells.positive? %>>
+  <p class="text-xs font-semibold text-muted"><%= t("game_rooms.turn_panel.movement.title") %></p>
+  <div class="mt-1 flex items-center gap-3">
+    <p class="text-base font-semibold whitespace-nowrap text-ink tabular-nums" aria-live="polite">
+      <%= t("game_rooms.turn_panel.movement.left", left: turn_panel_distance(token, token.remaining_cells),
+                                                   total: turn_panel_distance(token, token.allowance_cells)) %>
+    </p>
+    <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-field" aria-hidden="true">
+      <span class="block h-full rounded-full bg-brass" style="width: <%= turn_movement_percent(token) %>%"></span>
+    </span>
+  </div>
+</div>

@@ -51,6 +51,47 @@ class MapPassageTest < ActiveSupport::TestCase
     assert_nil two_walls.step_cost([0, 0], [1, 1])
   end
 
+  test "every second diagonal step costs 2: a free diagonal costs 1 then 2, a step to the side keeps the alternation" do
+    passage = passage_of(floors: room_floors(2, 2))
+
+    assert_equal [1, true], step_of(passage, [0, 0], [1, 1])
+    assert_equal [2, false], step_of(passage, [0, 0], [1, 1], next_diagonal_doubled: true)
+    assert_equal [1, true], step_of(passage, [0, 0], [1, 0], next_diagonal_doubled: true)
+    assert_equal 2, passage.step_cost([0, 0], [1, 1], next_diagonal_doubled: true)
+  end
+
+  test "a diagonal around the corner of a wall costs 2, never 3, and the next diagonal costs 1" do
+    one_wall = passage_of(floors: room_floors(2, 2, walled: { "1,0" => "open_air" }))
+
+    assert_equal [2, false], step_of(one_wall, [0, 0], [1, 1])
+    assert_equal [2, false], step_of(one_wall, [0, 0], [1, 1], next_diagonal_doubled: true)
+  end
+
+  test "the cheapest way counts every second diagonal as 2, from the alternation it starts with" do
+    passage = passage_of(floors: room_floors(4, 4), size: [4, 4])
+
+    assert_equal 4, passage.path_cost([0, 0], [3, 3])
+    assert_equal 3, passage.path_cost([0, 0], [2, 2])
+    assert_equal 2, passage.path_cost([0, 0], [2, 1])
+    assert_equal 2, passage.path_cost([0, 0], [1, 1], next_diagonal_doubled: true)
+    assert_equal 5, passage.path_cost([0, 0], [3, 3], next_diagonal_doubled: true)
+  end
+
+  test "each cell of the cheapest way says what it cost to get there and whether the next diagonal costs 2" do
+    passage = passage_of(floors: room_floors(4, 4), size: [4, 4])
+
+    way = passage.way([0, 0], [3, 3], next_diagonal_doubled: true)
+    assert_equal [[[0, 0], 0, true], [[1, 1], 2, false], [[2, 2], 3, true], [[3, 3], 5, false]],
+                 way.map { |point| [point.cell, point.cost, point.next_diagonal_doubled] }
+    assert_nil passage_of(floors: room_floors(2, 2, walled: { "1,1" => "open_air" })).way([0, 0], [1, 1])
+  end
+
+  test "the cheapest way goes straight rather than around when both cost the same" do
+    passage = passage_of(floors: room_floors(4, 4), size: [4, 4])
+
+    assert_equal [[0, 0], [1, 0], [2, 0], [3, 0]], passage.path([0, 0], [3, 0])
+  end
+
   test "the cells of the cheapest way, from the start to the arrival" do
     floors = room_floors(5, 3, walled: { "2,0" => "open_air", "2,1" => "open_air" })
     passage = passage_of(floors:, size: [5, 3])
@@ -73,6 +114,11 @@ class MapPassageTest < ActiveSupport::TestCase
   end
 
   private
+
+  def step_of(passage, from, to, next_diagonal_doubled: false)
+    step = passage.step(from, to, next_diagonal_doubled:)
+    [step.cost, step.next_diagonal_doubled]
+  end
 
   # A room of floors, some cells turned into open air (the room walls itself from it)
   def room_floors(columns, rows, walled: {})

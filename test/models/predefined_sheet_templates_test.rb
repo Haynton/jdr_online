@@ -106,8 +106,20 @@ class PredefinedSheetTemplatesTest < ActiveSupport::TestCase
     grids.each do |locale, grid|
       %w[heroic_fantasy cosmic_horror free_board].each do |name|
         declared = read_template(TEMPLATES_DIRECTORY.join("#{name}.#{locale}.json"))["character_fields"]["grid"]
-        assert_equal grid, declared, "#{name}.#{locale}"
+        assert_equal grid, declared.slice("cell_length", "unit"), "#{name}.#{locale}"
       end
+    end
+  end
+
+  test "only the heroic fantasy limits a move to the speed, of a character and of an NPC" do
+    %w[fr en].each do |locale|
+      grids = %w[heroic_fantasy cosmic_horror free_board].to_h do |name|
+        [name, read_template(TEMPLATES_DIRECTORY.join("#{name}.#{locale}.json"))["character_fields"]["grid"]]
+      end
+
+      assert_equal({ "speed_from" => "speed", "npc_speed_from" => "speed" },
+                   grids["heroic_fantasy"].slice("speed_from", "npc_speed_from"), locale)
+      assert_empty grids.except("heroic_fantasy").values.flat_map { |grid| grid.keys & %w[speed_from npc_speed_from] }
     end
   end
 

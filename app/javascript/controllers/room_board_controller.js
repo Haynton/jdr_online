@@ -22,7 +22,8 @@ export default class extends Controller {
                     "tokenVisibilityButton", "tokenRenameButton", "tokenPrivateMessageButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
                     "handToken"]
   static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
-                    gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object }
+                    gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object,
+                    movesLeftLabel: String }
 
   mapTargetConnected() {
     this.drawTokens()
@@ -265,7 +266,7 @@ export default class extends Controller {
     const [pointerX, pointerY] = this.mapPointAt(event)
     this.tokenDrag = { token, pointerId: event.pointerId, pressedAt: [event.clientX, event.clientY], started: false,
                        start: [token.column, token.row], cell: [token.column, token.row],
-                       passage: this.passageForMoves(),
+                       passage: this.passageForMoves(), movesLeft: this.movesLeftOf(token), costs: new Map(),
                        grab: [pointerX - token.column * CELL_SIZE, pointerY - token.row * CELL_SIZE] }
   }
 
@@ -278,18 +279,28 @@ export default class extends Controller {
     drag.started = true
     const [pointerX, pointerY] = this.mapPointAt(event)
     drag.corner = [pointerX - drag.grab[0], pointerY - drag.grab[1]]
-    drag.cell = walkTowards(drag.cell, this.cellInsideTheGrid(cellUnderCentre(drag.corner)), drag.passage)
+    drag.cell = walkTowards(drag.cell, this.cellInsideTheGrid(cellUnderCentre(drag.corner)), drag.passage,
+                            (cell) => this.withinMovesLeft(drag, cell))
     this.showDraggedToken(drag)
-    this.showDistance(this.distanceTo(drag), event)
+    this.showDistance(drag, event)
   }
 
-  // The cheapest way from the start, as the server counts it, never the whole way of the pointer
-  distanceTo(drag) {
-    if (drag.distanceCell && sameCell(drag.distanceCell, drag.cell)) return drag.distance
+  withinMovesLeft(drag, cell) {
+    if (!drag.movesLeft) return true
 
-    drag.distanceCell = drag.cell
-    drag.distance = pathCost(drag.start, drag.cell, drag.passage, this.gridSize()) ?? 0
-    return drag.distance
+    const cost = this.costFromStart(drag, cell)
+    return cost !== null && cost <= drag.movesLeft.cells
+  }
+
+  // The cheapest way from the start, as the server counts it (from the alternation of diagonals the turn left), never
+  // the whole way of the pointer; counted once a cell
+  costFromStart(drag, cell) {
+    const key = cell.join(",")
+    if (!drag.costs.has(key)) {
+      const nextDiagonalDoubled = drag.movesLeft?.nextDiagonalDoubled ?? false
+      drag.costs.set(key, pathCost(drag.start, cell, drag.passage, this.gridSize(), nextDiagonalDoubled))
+    }
+    return drag.costs.get(key)
   }
 
   async dropToken(event) {
@@ -347,12 +358,37 @@ export default class extends Controller {
     return tokenId && this.tokensOfTheMap().find((token) => String(token.id) === tokenId)
   }
 
-  // The game master moves every token; a player the tokens of their character and of its companions
+  // The game master moves every token; a player the tokens of their character and of its companions, and during the
+  // turns only on its turn (decision of 3 December)
   mayMove(token) {
     if (this.gameMasterValue) return true
+    if (this.turnsRunning() && this.currentTurnTokenId() !== token.id) return false
 
     const ownTokens = this.tokensTargets.find((element) => element.dataset.movableCharacterIds)
     return JSON.parse(ownTokens?.dataset.movableCharacterIds ?? "[]").includes(token.character_id)
+  }
+
+  // The strip of the fighters says whether the turns run and whose turn it is (game_rooms/_combat_strip)
+  turnsRunning() {
+    return this.combatStrip?.dataset.combatStripStateValue === "running"
+  }
+
+  currentTurnTokenId() {
+    return Number(this.combatStrip?.dataset.currentTokenId)
+  }
+
+  get combatStrip() {
+    return document.getElementById("game-room-combat-strip")
+  }
+
+  // What is left of the moves of a player's token on its turn, read in the panel of the turn (sent again after each
+  // drop); none for the game master (his quick sheet shows it too), outside its turn, or without a speed
+  movesLeftOf(token) {
+    const movement = !this.gameMasterValue && document.getElementById(`turn-movement-${token.id}`)
+    if (!movement) return null
+
+    return { cells: Number(movement.dataset.remainingCells),
+             nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
   }
 
   // The game master passes everywhere; a player stops at a wall and before a blocked cell (MapPassage)
@@ -408,9 +444,14 @@ export default class extends Controller {
     tokenGroup.before(ghost)
   }
 
-  showDistance(cells, event) {
+  // « 4,5 m », and on its turn what is left (« 4,5 m · reste 0 m »)
+  showDistance(drag, event) {
+    const cells = this.costFromStart(drag, drag.cell) ?? 0
+    const moved = this.distanceText(cells)
     const room = this.element.getBoundingClientRect()
-    this.moveBubbleTarget.textContent = this.distanceText(cells)
+    this.moveBubbleTarget.textContent = drag.movesLeft
+      ? this.movesLeftLabelValue.replace("__MOVED__", moved).replace("__LEFT__", this.distanceText(drag.movesLeft.cells - cells))
+      : moved
     this.moveBubbleTarget.style.left = `${event.clientX - room.left + 16}px`
     this.moveBubbleTarget.style.top = `${event.clientY - room.top - 36}px`
     this.moveBubbleTarget.hidden = false

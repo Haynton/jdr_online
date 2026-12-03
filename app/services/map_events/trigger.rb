@@ -1,5 +1,5 @@
 module MapEvents
-  # A player's token has walked on cells of the board (BoardToken#walk_for_a_player): each event of the map on one of
+  # A player's token has walked on cells of the board (TokenMovement#walk_for_a_player): each event of the map on one of
   # them but the cell it left (a trap of the game of the table, put in the map editor) tells the game master, and him
   # alone (decision of 29 November: he asks for the roll and applies what follows), in a line of the chat with the rule
   # of the event: « Aria marche sur « Fosse cachée » ». Every time a token walks on it. An event the template no longer

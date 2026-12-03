@@ -86,6 +86,9 @@
         <% end %>
       <% end %>
     </div>
+    <% if (turn_token = player_turn_token(@game_room)) %>
+      <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
+    <% end %>
     <% groups.each do |group| %>
       <% if @game_room.game_master? %>
         <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
