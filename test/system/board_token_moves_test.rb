@@ -141,6 +141,35 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     assert_token_drawn_without_shift
   end
 
+  test "a list of the tokens older than the one shown is left aside, unless it is of another map" do
+    open_room_as("joueur")
+    shown = find("#game-room-board-tokens-player", visible: :all)
+    map_id = shown["data-tokens-map-id"]
+    version = Integer(shown["data-tokens-version"])
+
+    assert_equal [1, 1], column_and_row_after_tokens_list(map_id:, version: version - 1, column: 6)
+    assert_equal [7, 1], column_and_row_after_tokens_list(map_id:, version: version + 1, column: 7)
+    assert_equal [8, 1], column_and_row_after_tokens_list(map_id: "0", version: 1, column: 8)
+  end
+
+  test "two lists of the tokens received together, the newer first, leave the newer drawn" do
+    open_room_as("joueur")
+    shown = find("#game-room-board-tokens-player", visible: :all)
+    map_id = shown["data-tokens-map-id"]
+    version = Integer(shown["data-tokens-version"])
+
+    lists = [{ version: version + 2, column: 7 }, { version: version + 1, column: 6 }]
+    assert_equal [7, 1], column_and_row_after_tokens_lists(lists.map { |list| list.merge(map_id:) })
+  end
+
+  test "a whole board received late is drawn, but keeps the newer list of the tokens shown" do
+    open_room_as("joueur")
+    version = Integer(find("#game-room-board-tokens-player", visible: :all)["data-tokens-version"])
+
+    assert_equal ["new", [1, 1]], board_and_aria_after_whole_board(tokens_version: version - 1, column: 6)
+    assert_equal ["new", [7, 1]], board_and_aria_after_whole_board(tokens_version: version + 1, column: 7)
+  end
+
   test "the ghost of a token with a picture clips it with an id of its own" do
     picture = file_fixture("map.png").open
     @aria_token.character.avatar.attach(io: picture, filename: "aria.png", content_type: "image/png")
@@ -172,6 +201,53 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
 
   def release_pointer
     page.driver.browser.action.release.perform
+  end
+
+  def column_and_row_after_tokens_list(map_id:, version:, column:)
+    column_and_row_after_tokens_lists([{ map_id:, version:, column: }])
+  end
+
+  # Lists like the one shown, Aria put on another column, received together as messages of the table; read once Turbo
+  # is done
+  def column_and_row_after_tokens_lists(lists)
+    page.evaluate_async_script(<<~JS, @aria_token.id, lists)
+      const [tokenId, lists, done] = arguments
+      const shown = document.getElementById("game-room-board-tokens-player")
+      lists.forEach(({ map_id: mapId, version, column }) => {
+        const copy = shown.cloneNode()
+        const tokens = JSON.parse(shown.dataset.tokens).map((token) => token.id === tokenId ? { ...token, column } : token)
+        Object.assign(copy.dataset, { tokens: JSON.stringify(tokens), tokensMapId: mapId, tokensVersion: String(version) })
+        window.Turbo.renderStreamMessage(
+          `<turbo-stream action="replace" target="${shown.id}"><template>${copy.outerHTML}</template></turbo-stream>`
+        )
+      })
+      setTimeout(() => {
+        const now = JSON.parse(document.getElementById(shown.id).dataset.tokens).find((token) => token.id === tokenId)
+        done([now.column, now.row])
+      }, 300)
+    JS
+  end
+
+  # A copy of the whole board, marked as new, its list of the tokens with Aria on another column, received as a
+  # message of the table (the game master changed the map); read once Turbo is done
+  def board_and_aria_after_whole_board(tokens_version:, column:)
+    board_id = BoardMapChanger.board_id(game_master: false)
+    page.evaluate_async_script(<<~JS, board_id, @aria_token.id, tokens_version, column)
+      const [boardId, tokenId, version, column, done] = arguments
+      const board = document.getElementById(boardId).cloneNode(true)
+      board.dataset.testBoard = "new"
+      const list = board.querySelector("#game-room-board-tokens-player")
+      const tokens = JSON.parse(list.dataset.tokens).map((token) => token.id === tokenId ? { ...token, column } : token)
+      Object.assign(list.dataset, { tokens: JSON.stringify(tokens), tokensVersion: String(version) })
+      window.Turbo.renderStreamMessage(
+        `<turbo-stream action="replace" target="${boardId}"><template>${board.outerHTML}</template></turbo-stream>`
+      )
+      setTimeout(() => {
+        const shownList = document.getElementById("game-room-board-tokens-player")
+        const aria = JSON.parse(shownList.dataset.tokens).find((token) => token.id === tokenId)
+        done([document.getElementById(boardId).dataset.testBoard, [aria.column, aria.row]])
+      }, 300)
+    JS
   end
 
   # A slow server: the answer and the messages of the table are drawn two seconds late

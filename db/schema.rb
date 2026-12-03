@@ -181,6 +181,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_193114) do
     t.datetime "tokens_copied_at"
     t.jsonb "token_counters", default: {}, null: false
     t.integer "tokens_placed", default: 0, null: false
+    t.bigint "tokens_version", default: 0, null: false
     t.index ["game_table_id"], name: "index_game_maps_on_game_table_id"
     t.index ["map_template_id"], name: "index_game_maps_on_map_template_id"
     t.check_constraint "columns IS NULL OR columns >= 10 AND columns <= 60", name: "game_maps_columns_check"

@@ -3,25 +3,25 @@
 # grew too long with them
 module BoardTokensHelper
   def board_tokens_data(game_map, game_master:)
-    data = { room_board_target: "tokens", tokens: board_tokens_json(game_map, game_master:) }
+    version, tokens = game_map.numbered_tokens(board_tokens_seen(game_map, game_master:))
+    data = { room_board_target: "tokens", tokens_map_id: game_map.id, tokens_version: version,
+             tokens: board_tokens_json(tokens, game_master:) }
     return data unless game_master
 
     # The map editor of the room follows the pawns moved by the players while it is open (room_map_editor_controller.js)
     data.merge(blocked_cells: board_blocked_cells_json(game_map), room_map_editor_target: "boardTokens")
   end
 
-  def board_tokens_json(game_map, game_master:)
-    tokens = game_map.board_tokens.includes(character: [:participation, { avatar_attachment: :blob }])
-    seen_tokens = game_master ? tokens : tokens.reject(&:hidden?)
-    seen_tokens.map { |token| board_token_data(token, game_master:) }.to_json
+  def board_tokens_json(tokens, game_master:)
+    tokens.map { |token| board_token_data(token, game_master:) }.to_json
   end
 
   # The tokens of a player's own character hidden from the others: only on their own stream (BoardTokensSender)
   def board_own_tokens_data(game_table, participation)
     board_map = game_table.board_map_seen_by(game_master: false)
     character = participation.character
-    tokens = board_map && character ? own_hidden_tokens(board_map, character) : BoardToken.none
-    { room_board_target: "tokens", game_map_id: board_map&.id,
+    version, tokens = board_map && character ? numbered_own_hidden_tokens(board_map, character) : [nil, []]
+    { room_board_target: "tokens", game_map_id: board_map&.id, tokens_map_id: board_map&.id, tokens_version: version,
       tokens: tokens.map { |token| board_token_data(token, game_master: false) }.to_json,
       movable_character_ids: board_movable_character_ids(character).to_json }
   end
@@ -42,9 +42,14 @@ module BoardTokensHelper
 
   private
 
-  def own_hidden_tokens(board_map, character)
-    board_map.board_tokens.where(character:, hidden: true)
-             .includes(character: [:participation, { avatar_attachment: :blob }])
+  def board_tokens_seen(game_map, game_master:)
+    tokens = game_map.board_tokens.includes(character: [:participation, { avatar_attachment: :blob }])
+    game_master ? tokens : tokens.where(hidden: false)
+  end
+
+  def numbered_own_hidden_tokens(board_map, character)
+    board_map.numbered_tokens(board_map.board_tokens.where(character:, hidden: true)
+                                       .includes(character: [:participation, { avatar_attachment: :blob }]))
   end
 
   def board_token_data(token, game_master:)
