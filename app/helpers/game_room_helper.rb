@@ -10,10 +10,10 @@ module GameRoomHelper
 
   PANEL_ICONS = {
     "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/skull", "maps" => "shared/icons/map",
-    "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/dices",
-    "items" => "shared/icons/backpack", "inventory" => "shared/icons/backpack",
-    "spells" => "shared/icons/wand_sparkles", "skills" => "shared/icons/list_checks",
-    "features" => "shared/icons/sparkles", "details" => "shared/icons/scroll_text",
+    "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/d20",
+    "items" => "shared/icons/breastplate", "inventory" => "shared/icons/adventurer_pack",
+    "spells" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
+    "features" => "shared/icons/aura", "details" => "shared/icons/scroll_text",
     "prices" => "shared/icons/coins", "encounter" => "shared/icons/swords",
     "rules" => "shared/icons/book_open"
   }.freeze
