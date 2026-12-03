@@ -77,6 +77,15 @@ class MapPassageTest < ActiveSupport::TestCase
     assert_equal 5, passage.path_cost([0, 0], [3, 3], next_diagonal_doubled: true)
   end
 
+  test "each cell of the cheapest way says what it cost to get there and whether the next diagonal costs 2" do
+    passage = passage_of(floors: room_floors(4, 4), size: [4, 4])
+
+    way = passage.way([0, 0], [3, 3], next_diagonal_doubled: true)
+    assert_equal [[[0, 0], 0, true], [[1, 1], 2, false], [[2, 2], 3, true], [[3, 3], 5, false]],
+                 way.map { |point| [point.cell, point.cost, point.next_diagonal_doubled] }
+    assert_nil passage_of(floors: room_floors(2, 2, walled: { "1,1" => "open_air" })).way([0, 0], [1, 1])
+  end
+
   test "the cheapest way goes straight rather than around when both cost the same" do
     passage = passage_of(floors: room_floors(4, 4), size: [4, 4])
 

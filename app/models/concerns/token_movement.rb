@@ -27,7 +27,53 @@ module TokenMovement
     self.next_diagonal_doubled = next_diagonal_doubled
   end
 
+  # During the turns, a player's token moves only on its turn, within what is left of its moves
+  def turns_running?
+    character.game_table.turn_by_turn&.running? || false
+  end
+
+  def its_turn?
+    character.game_table.turn_by_turn&.current_board_token_id == id
+  end
+
+  # Moves a player's token towards a cell, under its lock (two drops at once never spend the same moves twice): the
+  # cells it walked over, nil when no way leads there or its cell is refused. During the turns, its moves are spent
+  def walk_as_a_player(column, row)
+    with_lock do
+      on_its_turn = turns_running?
+      walk = walk_for_a_player(column, row, on_its_turn:)
+      next unless walk && stop_on(walk.last, spending: on_its_turn)
+
+      walk.map(&:cell)
+    end
+  end
+
+  # The way of a player's token towards a cell: the cheapest, without crossing a wall nor a blocked cell, each cell with
+  # what it cost (MapPassage::Steps#way); cut to the last cell it stops on: on its turn, within what is left of its
+  # moves, and never on another token (a hidden enemy they cannot see: on the last free cell of the way instead,
+  # decision of 27 November, a refusal would let them probe for hidden creatures). nil when no way leads there
+  def walk_for_a_player(column, row, on_its_turn:)
+    way = game_map.passage.way([self.column, self.row], [column, row],
+                               next_diagonal_doubled: on_its_turn && next_diagonal_doubled)
+    return unless way
+
+    way = within_what_is_left(way) if on_its_turn
+    taken = game_map.board_tokens.where.not(id:).pluck(:column, :row).to_set
+    way.first(way.rindex { |point| point.cost.zero? || taken.exclude?(point.cell) } + 1)
+  end
+
   private
+
+  def within_what_is_left(way)
+    left = remaining_cells
+    left ? way.take_while { |point| point.cost <= left } : way
+  end
+
+  def stop_on(arrival, spending:)
+    self.column, self.row = arrival.cell
+    spend_movement(arrival.cost, next_diagonal_doubled: arrival.next_diagonal_doubled) if spending
+    save_on_its_cell
+  end
 
   def speed_on_the_sheet
     field = speed_field

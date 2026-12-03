@@ -1,9 +1,11 @@
 # A token dragged to another cell of the board (decision of 27 November): the game master moves any token, anywhere
 # but on another token; a player only the token of their own character and those of its companions, and only where a
-# way leads, stopping before a token they cannot see (BoardToken#arrival_for_a_player). Only a person accepted at the
-# table; a token they may not move is a 404, a cell refused a 422. The one who moved gets the tokens drawn again at
-# once (a player's may have stopped short of the cell dropped on); the players see the new place (BoardTokensSender),
-# and so does the game master when a player moved: the page of the game master follows only its own clicks otherwise.
+# way leads, stopping before a token they cannot see (TokenMovement#walk_as_a_player). During the turns, a player moves
+# a token only on its turn, within what is left of its moves (decision of 3 December). Only a person accepted at the
+# table; a token they may not move is a 404, a cell refused or a move out of its turn a 422. The one who moved gets
+# the tokens drawn again at once (a player's may have stopped short of the cell dropped on); the players see the new
+# place (BoardTokensSender), and so does the game master when a player moved: the page of the game master follows only
+# its own clicks otherwise.
 # A player's token that walks on an event of the map (a trap) tells the game master alone (MapEvents::Trigger)
 module GameTables
   module BoardTokens
@@ -14,8 +16,10 @@ module GameTables
 
       def update
         column, row = params.require(%i[column row]).map { |value| Integer(value, exception: false) }
-        walk = walk_to(column, row) if column && row
-        return head :unprocessable_content unless walk && place_on(*walk.last)
+        return head :unprocessable_content unless column && row && its_turn_to_move?
+
+        walk = move_to(column, row)
+        return head :unprocessable_content unless walk
 
         MapEvents::Trigger.new(@token, walk).call unless @participation.game_master?
         send_the_new_place
@@ -37,16 +41,18 @@ module GameTables
         @game_table.board_map_seen_by(game_master: @participation.game_master?).present?
       end
 
-      # The cells the token goes over: straight there for the game master, the way of a player otherwise
-      def walk_to(column, row)
-        return [[@token.column, @token.row], [column, row]] if @participation.game_master?
-
-        @token.walk_for_a_player(column, row)
+      def its_turn_to_move?
+        @participation.game_master? || !@token.turns_running? || @token.its_turn?
       end
 
-      def place_on(column, row)
+      # The cells the token goes over, nil when it may not stop there: straight there for the game master, the way of
+      # a player otherwise
+      def move_to(column, row)
+        return @token.walk_as_a_player(column, row) unless @participation.game_master?
+
+        walk = [[@token.column, @token.row], [column, row]]
         @token.assign_attributes(column:, row:)
-        @token.save_on_its_cell
+        walk if @token.save_on_its_cell
       end
 
       def send_the_new_place

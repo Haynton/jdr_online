@@ -39,7 +39,7 @@ class BoardToken < ApplicationRecord
   end
 
   def save_on_its_cell
-    save
+    transaction(requires_new: true) { save }
   rescue ActiveRecord::RecordNotUnique
     errors.add(:base, :cell_taken)
     false
@@ -63,32 +63,7 @@ class BoardToken < ApplicationRecord
     character_id == own_character.id || (character.companion? && character.owner_character_id == own_character.id)
   end
 
-  # Where a player's token arrives: only where a way leads, step by step, without crossing a wall nor a blocked cell
-  # (MapPassage#path); on a cell held by another token (a hidden enemy they cannot see), on the last free cell of that
-  # way instead (decision of 27 November: a refusal would let them probe for hidden creatures). nil when no way leads
-  def arrival_for_a_player(column, row)
-    walk_for_a_player(column, row)&.last
-  end
-
-  # The cells a player's token walks on, from where it stands to where it arrives (arrival_for_a_player): the events of
-  # the map on them tell the game master (MapEvents::Trigger). nil when no way leads
-  def walk_for_a_player(column, row)
-    start = [self.column, self.row]
-    way = way_for_a_player(start, [column, row])
-    return unless way
-
-    taken = game_map.board_tokens.where.not(id:).pluck(:column, :row).to_set
-    arrival_index = way.rindex { |cell| cell == start || taken.exclude?(cell) }
-    way.first(arrival_index + 1)
-  end
-
   private
-
-  # The cheapest way on a drawn map; straight there on a map without a drawing (nothing stops a token on it)
-  def way_for_a_player(start, arrival)
-    passage = game_map.passage
-    passage ? passage.path(start, arrival) : [start, arrival]
-  end
 
   def copy_character_sheet
     self.sheet = character.sheet.deep_dup

@@ -10,6 +10,8 @@ class MapPassage
     CORNER_DIAGONAL_COST = 2
     # What a step costs, and whether the next diagonal step will cost 2
     Step = Data.define(:cost, :next_diagonal_doubled)
+    # A cell of a way: what it cost to get there, and whether the next diagonal step costs 2
+    WayPoint = Data.define(:cell, :cost, :next_diagonal_doubled)
 
     # One step to a neighbouring cell, nil when it is refused
     def step(from, to, next_diagonal_doubled: false)
@@ -23,14 +25,20 @@ class MapPassage
       step(from, to, next_diagonal_doubled:)&.cost
     end
 
+    # The cells of the cheapest way from a cell to another, both included, each with what it cost to get there; nil
+    # when no way leads there
+    def way(from, to, next_diagonal_doubled: false)
+      cheapest_way(from, to, next_diagonal_doubled)
+    end
+
     # The cost of the cheapest way from a cell to another, nil when no way leads there
     def path_cost(from, to, next_diagonal_doubled: false)
-      cheapest_way(from, to, next_diagonal_doubled)&.last
+      way(from, to, next_diagonal_doubled:)&.last&.cost
     end
 
     # The cells of the cheapest way from a cell to another, both included, nil when no way leads there
     def path(from, to, next_diagonal_doubled: false)
-      cheapest_way(from, to, next_diagonal_doubled)&.first
+      way(from, to, next_diagonal_doubled:)&.map(&:cell)
     end
 
     private
@@ -48,7 +56,7 @@ class MapPassage
       Step.new(cost: next_diagonal_doubled ? 2 : 1, next_diagonal_doubled: !next_diagonal_doubled)
     end
 
-    # [cells, cost] of the cheapest way. Searched over the cell and the alternation of the diagonals together (a cell
+    # The way points of the cheapest way. Searched over the cell and the alternation of the diagonals together (a cell
     # reached for the same cost costs more after it when its next diagonal costs 2), taken by increasing cost (each
     # cost a whole number, Dial's algorithm), each one remembering the one it was reached from
     def cheapest_way(from, to, next_diagonal_doubled)
@@ -56,7 +64,7 @@ class MapPassage
       search = { best_costs: { start => 0 }, previous: {}, states_by_cost: [[start]] }
       search[:states_by_cost].each_with_index do |states, cost|
         Array(states).each do |state|
-          return [way_back(search[:previous], state), cost] if state.first == to
+          return way_back(search, state) if state.first == to
 
           reach_neighbours(state, cost, search) if search[:best_costs][state] == cost
         end
@@ -64,10 +72,12 @@ class MapPassage
       nil
     end
 
-    def way_back(previous, arrival)
+    def way_back(search, arrival)
       states = [arrival]
-      states.unshift(previous[states.first]) while previous.key?(states.first)
-      states.map(&:first)
+      states.unshift(search[:previous][states.first]) while search[:previous].key?(states.first)
+      states.map do |cell, next_diagonal_doubled|
+        WayPoint.new(cell:, cost: search[:best_costs][[cell, next_diagonal_doubled]], next_diagonal_doubled:)
+      end
     end
 
     def reach_neighbours(state, cost, search)
