@@ -389,6 +389,17 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     refused.each { |grid| assert_error with_grid(grid), :invalid_grid }
   end
 
+  test "the grid may name the speed of a character and of an NPC, each a number field of its sheet" do
+    grid = { "cell_length" => 1.5, "unit" => "m" }
+    assert_predicate with_grid_and_speeds(grid.merge("speed_from" => "speed")), :valid?
+    assert_predicate with_grid_and_speeds(grid.merge("speed_from" => "speed", "npc_speed_from" => "speed")), :valid?
+
+    template = with_grid_and_speeds(grid.merge("speed_from" => "hp", "npc_speed_from" => "senses"))
+    assert_error template, :invalid_grid_speed_field,
+                 "La vitesse de la grille : Fiche du personnage n'a pas de champ nombre « hp »"
+    assert_error with_grid_and_speeds(grid.merge("npc_speed_from" => "flight")), :invalid_grid_speed_field
+  end
+
   test "the events of the maps have a unique key, a label and a rule, nothing else; a template may have none" do
     template = with_map_events([
                                  { "key" => "hidden_pit", "label" => "Fosse cachée", "description" => "1d6." },
@@ -672,6 +683,17 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
 
   def with_grid(grid)
     build_template.tap { |template| template.character_fields["grid"] = grid }
+  end
+
+  # A speed on the sheet and on the sheet of an NPC, and a text beside it on the NPC's
+  def with_grid_and_speeds(grid)
+    template = build_template do |fields|
+      fields << { "key" => "speed", "label" => "Vitesse", "type" => "number", "section" => "Identité" }
+    end
+    template.npc_fields = { "fields" => [{ "key" => "speed", "label" => "Vitesse", "type" => "number" },
+                                         { "key" => "senses", "label" => "Sens", "type" => "text" }] }
+    template.character_fields["grid"] = grid
+    template
   end
 
   def with_sentient_items(declaration)

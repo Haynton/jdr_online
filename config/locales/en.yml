@@ -438,6 +438,7 @@ en:
           invalid_sentient_trait_entries: "The trait “%{trait}” of a sentient item: each entry has a label and reaches further on the die than the one before, the last one its last face"
           duplicate_sentient_trait: "Two traits of a sentient item have the same key: %{key}"
           invalid_grid: "the length of a cell (grid) must be a positive number, with its unit in %{count} characters at most"
+          invalid_grid_speed_field: "The speed of the grid: %{part} has no number field “%{key}”"
           invalid_slot_table: "%{part} › %{field} › %{option}: the spell slot table “%{table}” must give, for each of the 20 levels, a list of whole numbers, 0 or more"
           invalid_multiclass_slot_table: "Spell slots: the table of multiclass spellcasters must give, for each of the 20 levels, a list of whole numbers, 0 or more"
           invalid_parameter_value: "%{part} › %{field}: the setting “%{parameter}” must be %{expected}"
