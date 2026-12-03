@@ -62,7 +62,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-turn-panel", count: 0
   end
 
-  test "no panel when the template names no speed: the panel has nothing to show yet" do
+  test "when the template names no speed, the panel still has « Fin de tour », without moves to count" do
     @sheet_template.character_fields["grid"] = GRID.except("speed_from")
     @sheet_template.save!
     start_the_turns(@aria_token)
@@ -70,7 +70,10 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-turn-panel", count: 0
+    assert_select "#game-room-turn-panel" do
+      assert_select "button", text: "Fin de tour"
+    end
+    assert_select "#turn-movement-#{@aria_token.id}", count: 0
   end
 
   test "a drop on its turn sends the player what is left of its moves" do
