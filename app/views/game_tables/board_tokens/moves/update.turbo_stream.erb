@@ -2,3 +2,7 @@
                          partial: "game_rooms/board_tokens", locals: { game_map: @board_map, game_master: false } %>
 <%= turbo_stream.replace BoardTokensSender::OWN_TOKENS_ID,
                          partial: "game_rooms/board_own_tokens", locals: { game_table: @game_table, participation: @participation } %>
+<% if turn_movement_sent?(@token) %>
+  <%= turbo_stream.replace "turn-movement-#{@token.id}", partial: "game_rooms/turn_panel/movement",
+                                                         locals: { token: @token } %>
+<% end %>

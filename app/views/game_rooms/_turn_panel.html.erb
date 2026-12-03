@@ -1,0 +1,9 @@
+<%# The panel of the turn of a player (decisions of 3 December, a first try Anthony will restyle): above the strip of
+    the fighters, on the turn of their character or of one of its companions, the blocks of TurnPanelHelper %>
+<section id="game-room-turn-panel" class="<%= GameRoomHelper::ISLAND_CLASSES %> mb-3 w-72 p-4"
+         aria-labelledby="game-room-turn-panel-title">
+  <h2 id="game-room-turn-panel-title" class="text-sm font-semibold text-ink"><%= turn_panel_title(token) %></h2>
+  <% blocks.each do |partial| %>
+    <div class="mt-3"><%= render partial, token: token %></div>
+  <% end %>
+</section>

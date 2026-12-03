@@ -1856,6 +1856,12 @@ en:
         sheet: "Sheet"
         view: "View"
       label: "Tools of the game"
+    turn_panel:
+      your_turn: "Your turn"
+      companion_turn: "%{name}'s turn"
+      movement:
+        title: "Movement"
+        left: "%{left} of %{total}"
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
