@@ -1,10 +1,10 @@
-// The moves of a token dragged on the board (decision of 27 November): one step to one of the eight cells around,
-// never into a blocked cell nor across a blocked side; a diagonal step costs 1 when both ways around its corner are
-// free, 2 when it goes around the corner of a wall, and is refused when neither is. Twin of MapPassage#step_cost and
-// #path_cost: changing one is changing the other. A passage of null lets every step through at a cost of 1 (the game
-// master)
+// The moves of a token dragged on the board (decisions of 27 November and 3 December): one step to one of the eight
+// cells around, never into a blocked cell nor across a blocked side. A diagonal step with both ways around its corner
+// free costs 1 and 2 in turn (every second diagonal costs 2); around the corner of a wall it costs 2 and the next
+// diagonal costs 1; refused when neither way is free. Twin of MapPassage::Steps (step, path_cost): changing one is
+// changing the other. A passage of null lets every step through (the game master), diagonals still alternating
 
-const diagonalCosts = { 2: 1, 1: 2 }
+const cornerDiagonalCost = 2
 const stepOffsets = [-1, 0, 1].flatMap((column) => [-1, 0, 1].map((row) => [column, row]))
   .filter(([column, row]) => column !== 0 || row !== 0)
 
@@ -13,14 +13,21 @@ export function passageOf(blockedCells, blockedSides) {
   return { blockedCells: new Set(blockedCells.map((cell) => cell.join(","))), blockedSides: new Set(blockedSides) }
 }
 
-export function stepCost(from, to, passage) {
-  if (!passage) return 1
-  if (passage.blockedCells.has(to.join(","))) return null
-  if (from[0] === to[0] || from[1] === to[1]) return sideOpen(from, to, passage) ? 1 : null
+// One step to a neighbouring cell: { cost, nextDiagonalDoubled }, null when it is refused
+export function stepOf(from, to, passage, nextDiagonalDoubled = false) {
+  if (passage?.blockedCells.has(to.join(","))) return null
+  if (from[0] === to[0] || from[1] === to[1]) {
+    return !passage || sideOpen(from, to, passage) ? { cost: 1, nextDiagonalDoubled } : null
+  }
 
-  const corners = [[to[0], from[1]], [from[0], to[1]]]
-  const openWays = corners.filter((corner) => wayAroundOpen(from, corner, to, passage)).length
-  return diagonalCosts[openWays] ?? null
+  const openWays = passage ? cornersOf(from, to).filter((corner) => wayAroundOpen(from, corner, to, passage)).length : 2
+  if (openWays === 0) return null
+  if (openWays === 1) return { cost: cornerDiagonalCost, nextDiagonalDoubled: false }
+  return { cost: nextDiagonalDoubled ? 2 : 1, nextDiagonalDoubled: !nextDiagonalDoubled }
+}
+
+export function stepCost(from, to, passage, nextDiagonalDoubled = false) {
+  return stepOf(from, to, passage, nextDiagonalDoubled)?.cost ?? null
 }
 
 // Where the token gets to, walking from the cell it is on towards the pointer one step at a time, never jumping: a
@@ -47,37 +54,55 @@ function closerStep(cell, target, passage) {
     .find((neighbour) => stepCost(cell, neighbour, passage) !== null)
 }
 
-// The cost of the cheapest way from a cell to another, as the server counts it (each cost a whole number: the cells
-// are taken by increasing cost), null when no way leads there. size: [columns, rows]
-export function pathCost(from, to, passage, size) {
-  if (!passage) return Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]))
+// The cost of the cheapest way from a cell to another, as the server counts it, null when no way leads there.
+// size: [columns, rows]
+export function pathCost(from, to, passage, size, nextDiagonalDoubled = false) {
+  if (!passage) return openGroundCost(from, to, nextDiagonalDoubled)
 
-  const bestCosts = new Map([[from.join(","), 0]])
-  const cellsByCost = [[from]]
-  for (let cost = 0; cost < cellsByCost.length; cost += 1) {
-    for (const cell of cellsByCost[cost] ?? []) {
-      if (sameCell(cell, to)) return cost
-      if (bestCosts.get(cell.join(",")) === cost) reachNeighbours(cell, cost, { passage, size, bestCosts, cellsByCost })
+  const start = stateOf(from, nextDiagonalDoubled)
+  const bestCosts = new Map([[start.key, 0]])
+  const statesByCost = [[start]]
+  for (let cost = 0; cost < statesByCost.length; cost += 1) {
+    for (const state of statesByCost[cost] ?? []) {
+      if (sameCell(state.cell, to)) return cost
+      if (bestCosts.get(state.key) === cost) reachNeighbours(state, cost, { passage, size, bestCosts, statesByCost })
     }
   }
   return null
 }
 
-function reachNeighbours(cell, cost, { passage, size, bestCosts, cellsByCost }) {
+// Nothing in the way: as many steps as the longer side, plus one for every second diagonal
+function openGroundCost(from, to, nextDiagonalDoubled) {
+  const columns = Math.abs(to[0] - from[0])
+  const rows = Math.abs(to[1] - from[1])
+  const diagonals = Math.min(columns, rows)
+  return Math.max(columns, rows) + Math.floor((diagonals + (nextDiagonalDoubled ? 1 : 0)) / 2)
+}
+
+function reachNeighbours({ cell, nextDiagonalDoubled }, cost, { passage, size, bestCosts, statesByCost }) {
   stepOffsets.forEach(([columnOffset, rowOffset]) => {
     const neighbour = [cell[0] + columnOffset, cell[1] + rowOffset]
     if (!inside(neighbour, size)) return
 
-    const step = stepCost(cell, neighbour, passage)
-    if (step === null) return
+    const step = stepOf(cell, neighbour, passage, nextDiagonalDoubled)
+    if (!step) return
 
-    const reached = cost + step
-    if ((bestCosts.get(neighbour.join(",")) ?? Infinity) <= reached) return
+    const reached = cost + step.cost
+    const state = stateOf(neighbour, step.nextDiagonalDoubled)
+    if ((bestCosts.get(state.key) ?? Infinity) <= reached) return
 
-    bestCosts.set(neighbour.join(","), reached)
-    cellsByCost[reached] ??= []
-    cellsByCost[reached].push(neighbour)
+    bestCosts.set(state.key, reached)
+    statesByCost[reached] ??= []
+    statesByCost[reached].push(state)
   })
+}
+
+function stateOf(cell, nextDiagonalDoubled) {
+  return { cell, nextDiagonalDoubled, key: `${cell.join(",")}|${nextDiagonalDoubled}` }
+}
+
+function cornersOf(from, to) {
+  return [[to[0], from[1]], [from[0], to[1]]]
 }
 
 function inside([column, row], [columns, rows]) {
