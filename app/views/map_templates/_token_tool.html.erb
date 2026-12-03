@@ -1,9 +1,13 @@
 <%# A line of the tab Jetons (map_templates/_token_tools): a character of the table (kind token, its id) or a creature
     of the bestiary (kind creature, its key), its token drawn by the editor (its name read from data-tool-name), its
     name, then its role or its facts. Pressed like a tool. controller: the Stimulus controller that holds the tools
-    (the map editor, or the map editor of the game room) %>
+    (the map editor, or the map editor of the game room). presence_of (optional): the participation of the player of
+    the character, in the game room: the line shows only while they are in the room (their presence marker) %>
 <% controller = local_assigns.fetch(:controller, "map-editor") %>
-<li data-catalog-search-target="entry" data-search-name="<%= I18n.transliterate(name).downcase %>">
+<% presence_of = local_assigns[:presence_of] %>
+<li data-catalog-search-target="entry" data-search-name="<%= I18n.transliterate(name).downcase %>"
+    <%= tag.attributes(class: ("hidden has-data-in-room:block" if presence_of)) %>>
+  <%= render "game_rooms/presence_marker", participation: presence_of, place: :map_editor if presence_of %>
   <button type="button" aria-pressed="false" data-<%= controller %>-target="tool" data-action="<%= controller %>#chooseTool"
           data-tool-kind="<%= kind %>" data-tool-key="<%= key %>" class="<%= MapTemplatesHelper::MAP_TOKEN_TOOL_CLASSES %>">
     <svg viewBox="0 0 24 24" class="size-8 shrink-0" aria-hidden="true" data-<%= controller %>-target="swatch"

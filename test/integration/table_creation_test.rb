@@ -28,8 +28,7 @@ class TableCreationTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name='game_table[sheet_template_id]'][checked]", count: 0
     assert_select "li.hidden[data-locale=en] input[value=?]", heroic_fantasy.id.to_s
     assert_select "li[data-locale=fr]:not(.hidden)", count: 2
-    assert_select "[role=radiogroup][aria-labelledby=template-language-label]"
-    assert_select "#template-language-label", text: "Langue de la partie"
+    assert_select "[role=radiogroup][aria-label=?]", "Langue de la partie"
     assert_select "input[type=radio][name=template_language][value=fr][checked]"
     assert_select "input[type=radio][name=template_language][value=en]:not([checked])"
     assert_select "label[lang=en]", text: "English"

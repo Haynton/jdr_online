@@ -71,13 +71,16 @@ class CombatStrip
 
   def fighter_of(character, side, token: nil)
     fields = side == :player ? @game_table.character_sheet_fields : @game_table.npc_sheet_fields
-    Fighter.new(character:, token:, side:, gauge: gauge_of(character, fields),
+    Fighter.new(character:, token:, side:, gauge: gauge_of(character, token, fields),
                 armor_class: character.armor_class_shown,
-                attacks: attacks_of(character, fields),
+                attacks: attacks_of(character, token, fields),
                 spell_slots: (side == :player ? character.spell_slot_pools : []))
   end
 
-  def gauge_of(character, fields)
+  # A creature's are on its token (TokenHitPoints: a copy has its own); a player's in its sheet
+  def gauge_of(character, token, fields)
+    return creature_gauge(token) unless character.pc?
+
     field = fields.find { |candidate| candidate["receives_damage"] }
     value = character.sheet.to_h[field["key"]] if field
     return unless value.is_a?(Hash) && value["max"].to_i.positive?
@@ -85,13 +88,18 @@ class CombatStrip
     { current: value["current"].to_i, max: value["max"].to_i }
   end
 
+  def creature_gauge(token)
+    points = token.hit_points
+    { current: points["current"].to_i, max: points["max"].to_i } if points
+  end
+
   # A player's character attacks with the weapons it holds (CharacterSheets::WeaponAttacks); a creature with the
-  # attacks of its sheet
-  def attacks_of(character, fields)
+  # attacks of the sheet of its token (TokenHitPoints#sheet_in_play)
+  def attacks_of(character, token, fields)
     return CharacterSheets::WeaponAttacks.new(character).call if character.pc?
 
     field = fields.find { |candidate| candidate["type"] == "attacks" }
-    Array(character.sheet.to_h[field["key"]]) if field
+    Array(token.sheet_in_play[field["key"]]) if field
   end
 
   def kind_name(fighter)

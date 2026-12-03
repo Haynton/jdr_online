@@ -1,4 +1,6 @@
 class BoardToken < ApplicationRecord
+  include TokenHitPoints
+
   NAME_MAX_LENGTH = 60
 
   belongs_to :game_map
@@ -121,8 +123,7 @@ class BoardToken < ApplicationRecord
   def cell_free
     return unless game_map
 
-    taken = game_map.board_tokens.where(column:, row:).where.not(id:).exists?
-    errors.add(:base, :cell_taken) if taken
+    errors.add(:base, :cell_taken) if game_map.board_tokens.where(column:, row:).where.not(id:).exists?
   end
 
   def cell_inside_the_grid

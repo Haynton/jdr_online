@@ -4,7 +4,8 @@
     and, for a player, its speed and passive perception (game_rooms/_fighter_badges); then its card (game_rooms/
     _fighter_status: for a player, hit points, temporary hit points and inspiration, saved), its saving throws
     (game_rooms/_save_row), its whole sheet in its window and « Repos long » (decision of 26 November: what the game
-    master needs, and changes only what running the game needs) %>
+    master needs, and changes only what running the game needs). For a creature, read in the sheet of its token: its
+    speed beside its armour class, its abilities and its short texts (game_rooms/_creature_sheet_details) %>
 <% fighter = group.fighters.first %>
 <% name = fighter.character.name %>
 <% player = fighter.side == :player %>
@@ -20,7 +21,7 @@
     <p class="mt-0.5 truncate text-xs text-muted" title="<%= subtitle %>"><%= subtitle %></p>
     <div class="mt-3">
       <%= render "game_rooms/fighter_badges", fighter: fighter, group: group,
-                                              stats: player ? combat_player_stats(fighter.character, computed) : [] %>
+                                              stats: player ? combat_player_stats(fighter.character, computed) : creature_stats(fighter.token) %>
     </div>
     <% if player %>
       <button type="button" hidden aria-pressed="false" class="<%= board_map_button_classes %> mt-3 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
@@ -36,7 +37,7 @@
   </header>
 
   <div class="mt-4">
-    <%= render "game_rooms/fighter_status", fighter: fighter, group_key: group.key, game_master_view: true %>
+    <%= render "game_rooms/fighter_status", fighter: fighter, game_master_view: true %>
   </div>
   <% if player %>
     <%= render "game_rooms/level_grant", character: fighter.character, game_table: game_room.game_table %>
@@ -50,6 +51,8 @@
   <% end %>
   <% if player %>
     <%= render "game_rooms/save_row", character: fighter.character, computed: computed %>
+  <% else %>
+    <%= render "game_rooms/creature_sheet_details", token: fighter.token %>
   <% end %>
   <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-xs">
     <%= combat_full_sheet_link(game_room, fighter) %>

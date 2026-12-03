@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
-# The hit points of a player's character changed by the game master in their quick sheet: saved, and shown at once in
-# the panel « Ma fiche » of the player (GameTableChannel). Two browsers, one per person
+# The hit points and the conditions of a player's character changed by the game master in their quick sheet: saved,
+# and shown at once in the panel « Ma fiche » of the player (GameTableChannel). Two browsers, one per person
 class GameRoomVitalsLiveTest < ApplicationSystemTestCase
   VITAL_FIELDS = [
     { "key" => "hp", "label" => "Points de vie", "type" => "resource", "receives_damage" => true,
@@ -9,9 +9,11 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
     { "key" => "temp_hp", "label" => "PV temporaires", "abbreviation" => "PV temp.", "type" => "resource",
       "absorbs_damage_for" => "hp", "at_creation" => false, "section" => "Notes" }
   ].freeze
+  CONDITIONS = [{ "key" => "prone", "label" => "À terre", "description" => "Vous rampez." }].freeze
 
   setup do
     sheet_template = EquipmentSpellsTemplateBuilder.create_template(extra_fields: VITAL_FIELDS)
+    sheet_template.update!(character_fields: sheet_template.character_fields.merge("conditions" => CONDITIONS))
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template: sheet_template,
                                     template_snapshot: sheet_template.snapshot)
     @game_table.participations.create!(user: create_user("maitre"), role: :game_master)
@@ -46,6 +48,28 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
       assert_selector "#character-#{@character.id}-temporary-hit-points", text: "0"
     end
     assert_equal 8, @character.reload.sheet.dig("hp", "current")
+  end
+
+  test "the game master knocks a player prone, the player sees it, then stands them up" do
+    using_session(:player) do
+      open_room_as("joueur")
+      find("a[data-panel-id=game-room-panel-character]").click
+      assert_selector "#character-#{@character.id}-hit-points", text: "10/12"
+    end
+    open_room_as("maitre")
+    find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
+    within("#combat-sheet-character-#{@character.id}") { click_on "Ajouter un état" }
+    within("dialog[aria-labelledby=combat-conditions-title]") { find("button", text: "À terre").click }
+    assert_selector "#character-#{@character.id}-conditions button[aria-label=\"Retirer l'état À terre\"]"
+
+    using_session(:player) do
+      assert_selector "#character-#{@character.id}-conditions button[title='Vous rampez.']", text: "À terre"
+    end
+    assert_equal ["prone"], @character.reload.conditions
+
+    find("#character-#{@character.id}-conditions button", text: "À terre").click
+    using_session(:player) { assert_no_selector "#character-#{@character.id}-conditions button" }
+    assert_empty @character.reload.conditions
   end
 
   private

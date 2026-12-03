@@ -84,6 +84,7 @@ fr:
         current_board_token: "Combattant en cours"
       board_token:
         character: "Personnage"
+        conditions: "États"
         column: "Colonne"
         name: "Nom"
         row: "Ligne"
@@ -107,6 +108,7 @@ fr:
         description: "Description"
         name: "Nom"
       character:
+        conditions: "États"
         class_choices: "Choix de classe"
         feats: "Vos dons"
         fighting_style: "Style de combat"
@@ -1452,6 +1454,11 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    attack_list:
+      damage: "Dégâts"
+      damage_label: "Lancer les dégâts de %{attack}"
+      hit: "Toucher"
+      hit_label: "Lancer pour toucher avec %{attack}"
     stat_box:
       slowed: "ralentie par le poids porté"
     experience:
@@ -1470,6 +1477,7 @@ fr:
       aside: "Parler en aparté"
       end_aside: "Finir l'aparté"
       clear_tokens: "Retirer tous les jetons"
+      clear_tokens_confirm: "Tout retirer"
       clear_tokens_question: "Retirer tous les jetons de « %{name} » ? Ils ne reviendront pas sur cette carte."
       hide_token: "Cacher aux joueurs"
       remove_token: "Retirer du plateau"
@@ -1536,6 +1544,8 @@ fr:
         dice_rolled_by_game_master_html: "Le MJ lance %{notation} : <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         initiative_typed_html: "%{character} · %{label} %{notation} (dé réel) : <strong>%{total}</strong>"
+        creature_attack_rolled_html: "%{creature} · %{attack}, pour toucher %{notation} : <strong>%{total}</strong>"
+        creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
       empty: "Aucun message pour l'instant. Écrivez à la table : chacun le voit en direct."
       field: "Message à la table"
       fold: "Replier le chat"
@@ -1584,7 +1594,6 @@ fr:
       initiative_label: "Init."
       label: "Combattants"
       next_turn: "Tour suivant"
-      next_turn_waiting: "En attente du jet d'initiative d'un joueur"
       out_of_fight: "Hors combat"
       open_own_panel: "Ouvrir ma fiche (%{name})"
       portrait: "%{name}, initiative %{initiative}"
@@ -1594,8 +1603,7 @@ fr:
         one: "Préparation · 1 joueur en attente"
         other: "Préparation · %{count} joueurs en attente"
       ready: "Prêt"
-      roll_for_players: "Lancer pour les joueurs"
-      roll_for_players_hint: "Lancer l'initiative des joueurs qui n'ont pas encore lancé"
+      remove_condition: "Retirer l'état %{label}"
       reorder_hint: "Dans les deux cas, vous pourrez changer l'ordre : faites glisser un portrait de la barre à sa nouvelle place (ou Alt + ← / → au clavier)."
       roll_question: "Demander un jet d'initiative à toute la table ?"
       roll_question_hint: "Avec le jet, l'ordre se range d'après les résultats. Sans, l'ordre reste celui de la barre."
@@ -1733,11 +1741,12 @@ fr:
       maps:
         empty: "Cette table n'a pas encore de carte."
         manage: "Ajouter une carte"
-        open: "Modifier %{name}"
         title: "Cartes"
       npcs:
         empty: "Cette table n'a encore ni PNJ ni ennemi."
-        title: "PNJ et ennemis"
+        title: "Jetons"
+      player_tokens:
+        title: "Joueurs"
       features:
         title: "Capacités"
       prices:
@@ -2503,7 +2512,7 @@ fr:
       sheet_template: "Modèle de fiche"
       sheet_template_deleted: "Ce modèle a été supprimé depuis : la table garde sa copie."
       sheet_template_frozen_hint: "Il ne change plus une fois la table prête : les personnages sont faits avec lui."
-      sheet_template_hint: "Il décide des fiches de personnage, des PNJ, des objets et des règles. Vous pourrez en changer tant que la table est en préparation."
+      sheet_template_hint: "Il décide des fiches de personnage, des PNJ, des objets, des règles et de la langue de toute la table. Vous pourrez en changer tant que la table est en préparation."
       table: "Votre table"
       template_origins:
         base: "Modèles de base"
@@ -2512,8 +2521,8 @@ fr:
       text: "Les tables que vous créez ou rejoignez apparaîtront ici. Commencez par la première carte ci-dessous."
       title: "Aucune table pour l'instant"
     template_language_selector:
-      hint: "Toute la table jouera dans cette langue. Elle ne changera plus une fois la table prête."
       label: "Langue de la partie"
+      short_label: "Langue"
     index:
       title: "Mes tables"
     invitation:

@@ -1,17 +1,22 @@
 <%# The rules of the game, for the game master, in the window of the settings: the same settings as the step
     « Réglages » (the starting level and the ways to play the rules of the template: the partials of the step), saved by the
-    same action, which brings back to the room with the window open on them (back_to: game_room). Only with a template
+    same action. Each change saves at once, like the window of the settings of a table (auto_submit_controller.js,
+    Anthony's report of 2 December: here only, a button had to be pressed): the answer only tells screen readers that
+    it is saved (game-room-rules-status), so that the room and its window stay as they are. Without JavaScript, the
+    button saves and brings back to the room with the window open on them (back_to: game_room). Only with a template
     that has them (GameRoom#settings_sections), with the rules of the game room (the progression, the weight carried).
     Each control beside its name once the section is wide enough (container query of the lines), under it on a phone %>
 <% game_table = game_room.game_table %>
-<%= simple_form_for game_table, url: game_table_settings_path(game_table), method: :patch do |form| %>
+<%= simple_form_for game_table, url: game_table_settings_path(game_table), method: :patch,
+                                html: { data: table_settings_form_data } do |form| %>
   <%= hidden_field_tag :back_to, "game_room" %>
+  <p id="game-room-rules-status" role="status" class="sr-only"></p>
   <div class="<%= settings_group_lines_classes %>">
     <%= render "game_tables/settings/character_rules", form: form, game_table: game_table %>
     <%= render "game_tables/settings/progression_rules", form: form, game_table: game_table %>
     <%= render "game_tables/settings/game_rules", form: form, game_table: game_table %>
   </div>
-  <div class="mt-4 flex justify-end">
+  <div class="mt-4 flex justify-end scripted:hidden">
     <%= form.button :submit, t(".save"), class: button_classes(:secondary) %>
   </div>
 <% end %>

@@ -30,7 +30,7 @@
                                             stats: own_quick_stats(character, computed) %>
     <%= render "shared/diamond_rule" %>
     <section aria-label="<%= t(".fight") %>">
-      <%= render "game_rooms/fighter_status", fighter: fighter, group_key: group.key, spell_slots: false %>
+      <%= render "game_rooms/fighter_status", fighter: fighter, spell_slots: false %>
     </section>
   <% end %>
 

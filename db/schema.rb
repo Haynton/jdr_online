@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_164139) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_193114) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_164139) do
     t.jsonb "sheet", default: {}, null: false
     t.integer "initiative"
     t.integer "turn_position"
+    t.string "conditions", default: [], null: false, array: true
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
@@ -119,6 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_164139) do
     t.string "unarmored_defense_from"
     t.integer "experience_points", default: 0, null: false
     t.boolean "one_of_a_kind", default: false, null: false
+    t.string "conditions", default: [], null: false, array: true
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
     t.index ["game_table_id"], name: "index_characters_on_game_table_id"
     t.index ["owner_character_id"], name: "index_characters_on_owner_character_id"
