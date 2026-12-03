@@ -12,13 +12,24 @@ class TurnByTurn < ApplicationRecord
   validates :game_table_id, uniqueness: true
   validate :current_token_on_the_board
 
+  after_save :start_the_turn_of_the_current_fighter, if: :new_turn_started?
   after_destroy :clear_the_order
 
   private
 
+  # Its moves start again from nothing (TokenMovement): another fighter's turn, or the same one alone in the order at
+  # a new round
+  def new_turn_started?
+    saved_change_to_current_board_token_id? || saved_change_to_round?
+  end
+
+  def start_the_turn_of_the_current_fighter
+    BoardToken.where(id: current_board_token_id).update_all(movement_spent: 0, next_diagonal_doubled: false)
+  end
+
   def clear_the_order
     BoardToken.joins(:game_map).where(game_maps: { game_table_id: })
-              .update_all(initiative: nil, turn_position: nil)
+              .update_all(initiative: nil, turn_position: nil, movement_spent: 0, next_diagonal_doubled: false)
   end
 
   def current_token_on_the_board

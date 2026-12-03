@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_193114) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,9 +57,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_193114) do
     t.integer "initiative"
     t.integer "turn_position"
     t.string "conditions", default: [], null: false, array: true
+    t.integer "movement_spent", default: 0, null: false
+    t.boolean "next_diagonal_doubled", default: false, null: false
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
+    t.check_constraint "movement_spent >= 0", name: "board_tokens_movement_spent_check"
   end
 
   create_table "cable_heartbeats", force: :cascade do |t|

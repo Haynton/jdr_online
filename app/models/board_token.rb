@@ -1,5 +1,5 @@
 class BoardToken < ApplicationRecord
-  include TokenHitPoints
+  include TokenFighter
 
   NAME_MAX_LENGTH = 60
 

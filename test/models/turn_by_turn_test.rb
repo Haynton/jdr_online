@@ -51,6 +51,45 @@ class TurnByTurnTest < ActiveSupport::TestCase
     assert_not TurnByTurn.exists?(turn_by_turn.id)
   end
 
+  test "the fighter whose turn starts has spent nothing yet, its next diagonal back to 1" do
+    first = @tavern.board_tokens.create!(character: @wolf, column: 1, row: 1)
+    second = @tavern.board_tokens.create!(character: @wolf, column: 2, row: 1,
+                                          movement_spent: 4, next_diagonal_doubled: true)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: first)
+    first.update!(movement_spent: 3)
+
+    turn_by_turn.update!(current_board_token: second)
+
+    assert_equal [0, false], second.reload.values_at(:movement_spent, :next_diagonal_doubled)
+    assert_equal 3, first.reload.movement_spent
+  end
+
+  test "a fighter alone in the order starts a new turn at each round" do
+    token = @tavern.board_tokens.create!(character: @wolf, column: 1, row: 1)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: token)
+    token.update!(movement_spent: 5, next_diagonal_doubled: true)
+
+    turn_by_turn.update!(round: 2)
+
+    assert_equal [0, false], token.reload.values_at(:movement_spent, :next_diagonal_doubled)
+  end
+
+  test "the end of the turn by turn leaves every token with nothing spent" do
+    token = @tavern.board_tokens.create!(character: @wolf, column: 1, row: 1)
+    turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: token)
+    token.update!(movement_spent: 5, next_diagonal_doubled: true)
+
+    turn_by_turn.destroy!
+
+    assert_equal [0, false], token.reload.values_at(:movement_spent, :next_diagonal_doubled)
+  end
+
+  test "the cells spent are a whole number from 0" do
+    token = @tavern.board_tokens.build(character: @wolf, column: 1, row: 1, movement_spent: -1)
+
+    assert token.tap(&:validate).errors.of_kind?(:movement_spent, :greater_than_or_equal_to)
+  end
+
   test "a token keeps its initiative and its place in the order, whole numbers" do
     token = @tavern.board_tokens.create!(character: @wolf, column: 1, row: 1, initiative: 14, turn_position: 0)
 
