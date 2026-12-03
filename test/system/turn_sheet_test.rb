@@ -45,6 +45,17 @@ class TurnSheetTest < ApplicationSystemTestCase
     assert_selector "section[data-turn-sheet]", text: "Aria"
   end
 
+  test "a click on the board closes another sheet, and the sheet of the turn comes back" do
+    open_room_as_game_master
+
+    find("button[data-combat-strip-target=portrait][aria-label*=Gobelin]").click
+    assert_selector "section[data-combat-strip-target=sheet]:not([data-turn-sheet])", text: "Gobelin"
+    page.driver.browser.action.move_to_location(500, 300).click.perform
+
+    assert_no_selector "section[data-combat-strip-target=sheet]:not([data-turn-sheet])", text: "Gobelin"
+    assert_selector "section[data-turn-sheet]", text: "Aria"
+  end
+
   test "« Réduire » hides the sheet of the turn until the next turn, which opens its own" do
     open_room_as_game_master
 
