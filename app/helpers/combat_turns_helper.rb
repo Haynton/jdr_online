@@ -38,10 +38,12 @@ module CombatTurnsHelper
   end
 
   # The state of the turn by turn (combat_strip_controller.js fades the rolls of reinforcements while the turns run)
-  # and which turn it is (« Réduire » hides the quick sheet of the turn for this turn alone): none out of a turn by turn
+  # and which turn it is (« Réduire » hides the quick sheet of the turn for this turn alone; room_board_controller.js
+  # lets a player take only the token whose turn it is): none out of a turn by turn
   def combat_turn_data(game_room)
     turn_by_turn = game_room.game_table.turn_by_turn
-    { combat_strip_state_value: turn_by_turn&.status.to_s, combat_strip_turn_value: combat_turn_key(turn_by_turn) }
+    { combat_strip_state_value: turn_by_turn&.status.to_s, combat_strip_turn_value: combat_turn_key(turn_by_turn),
+      current_token_id: turn_by_turn&.current_board_token_id }
   end
 
   # The round and the fighter whose turn it is (« 2-14 »)

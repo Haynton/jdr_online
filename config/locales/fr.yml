@@ -1497,6 +1497,7 @@ fr:
         one: "%{count} case"
         other: "%{count} cases"
       move_distance: "%{distance} %{unit}"
+      move_distance_left: "%{moved} · reste %{left}"
       needs_map: "Placez d'abord une carte sur le plateau (panneau Cartes)."
       place: "Placer"
       place_creature: "Placer %{name} sur la carte"

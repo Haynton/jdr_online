@@ -1526,6 +1526,7 @@ en:
         one: "%{count} cell"
         other: "%{count} cells"
       move_distance: "%{distance} %{unit}"
+      move_distance_left: "%{moved} · %{left} left"
       needs_map: "Place a map on the board first (panel Maps)."
       place: "Place"
       place_creature: "Place %{name} on the map"

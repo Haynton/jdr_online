@@ -33,17 +33,18 @@ export function stepCost(from, to, passage, nextDiagonalDoubled = false) {
 // Where the token gets to, walking from the cell it is on towards the pointer one step at a time, never jumping: a
 // diagonal step first, else the straight step along the longer way to go, else the other one; it stops where no step
 // brings it closer (a wall stops it, in both directions). Each step brings it closer: the walk always ends
-export function walkTowards(cell, target, passage) {
+// reachable(cell): false stops the walk before that cell (what is left of the moves of a player on its turn)
+export function walkTowards(cell, target, passage, reachable = () => true) {
   let current = cell
-  let next = closerStep(current, target, passage)
+  let next = closerStep(current, target, passage, reachable)
   while (next) {
     current = next
-    next = closerStep(current, target, passage)
+    next = closerStep(current, target, passage, reachable)
   }
   return current
 }
 
-function closerStep(cell, target, passage) {
+function closerStep(cell, target, passage, reachable) {
   const columnStep = Math.sign(target[0] - cell[0])
   const rowStep = Math.sign(target[1] - cell[1])
   const alongColumns = Math.abs(target[0] - cell[0]) >= Math.abs(target[1] - cell[1])
@@ -51,7 +52,7 @@ function closerStep(cell, target, passage) {
   return [[columnStep, rowStep], ...straightSteps]
     .filter(([columnOffset, rowOffset]) => columnOffset !== 0 || rowOffset !== 0)
     .map(([columnOffset, rowOffset]) => [cell[0] + columnOffset, cell[1] + rowOffset])
-    .find((neighbour) => stepCost(cell, neighbour, passage) !== null)
+    .find((neighbour) => stepCost(cell, neighbour, passage) !== null && reachable(neighbour))
 }
 
 // The cost of the cheapest way from a cell to another, as the server counts it, null when no way leads there.
