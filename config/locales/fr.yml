@@ -1833,6 +1833,9 @@ fr:
     turn_panel:
       your_turn: "Votre tour"
       companion_turn: "Tour de %{name}"
+      end_turn: "Fin de tour"
+      end_turn_confirm: "Finir votre tour ? Tout n'a pas été utilisé."
+      end_turn_confirm_button: "Finir mon tour"
       movement:
         title: "Déplacement"
         left: "%{left} sur %{total}"

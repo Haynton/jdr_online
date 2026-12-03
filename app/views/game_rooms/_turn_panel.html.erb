@@ -1,9 +1,15 @@
 <%# The panel of the turn of a player (decisions of 3 December, a first try Anthony will restyle): above the strip of
     the fighters, on the turn of their character or of one of its companions, the blocks of TurnPanelHelper %>
 <section id="game-room-turn-panel" class="<%= GameRoomHelper::ISLAND_CLASSES %> mb-3 w-72 p-4"
-         aria-labelledby="game-room-turn-panel-title">
+         aria-labelledby="game-room-turn-panel-title"
+         data-controller="turn-end" data-turn-end-question-value="<%= t(".end_turn_confirm") %>">
   <h2 id="game-room-turn-panel-title" class="text-sm font-semibold text-ink"><%= turn_panel_title(token) %></h2>
   <% blocks.each do |partial| %>
     <div class="mt-3"><%= render partial, token: token %></div>
   <% end %>
+  <%# Asked first only while a block still has something to use (data-turn-left), turn_end_controller.js %>
+  <%= button_to t(".end_turn"), game_table_turn_end_path(token.character.game_table), params: { from: token.id },
+                class: button_classes(:secondary, full_width: true), form_class: "mt-4",
+                form: { data: { action: "submit->turn-end#askIfSomethingIsLeft",
+                                confirm_button: t(".end_turn_confirm_button") } } %>
 </section>

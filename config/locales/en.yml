@@ -1862,6 +1862,9 @@ en:
     turn_panel:
       your_turn: "Your turn"
       companion_turn: "%{name}'s turn"
+      end_turn: "End turn"
+      end_turn_confirm: "End your turn? Not everything has been used."
+      end_turn_confirm_button: "End my turn"
       movement:
         title: "Movement"
         left: "%{left} of %{total}"
