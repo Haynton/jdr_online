@@ -43,14 +43,15 @@ export default class extends Controller {
   }
 
   // A list of the tokens drawn late (the answer to a drop waits for the slide, a message of the table may come after
-  // a newer one) never puts back an older place
+  // a newer one) never puts back an older place, alone or inside a whole board. Compared when it is drawn, not when
+  // it arrives: two lists come in the same frame, both before either is drawn
   skipOlderTokens(event) {
-    const stream = event.target
-    if (stream.action !== "replace") return
+    const render = event.detail.render
+    event.detail.render = async (stream) => {
+      if (stream.action === "replace" && olderTokensList(stream)) return
 
-    const shown = document.getElementById(stream.target)
-    const incoming = stream.templateContent.firstElementChild
-    if (shown && incoming && olderTokens(incoming.dataset, shown.dataset)) event.preventDefault()
+      await render(stream)
+    }
   }
 
   // The tokens drawn again during a drag (a message of the table): the drag goes on, unless someone else moved or took
@@ -543,6 +544,28 @@ export default class extends Controller {
     Object.entries(fields).forEach(([name, value]) => body.append(name, value))
     return fetch(url, { method, body, headers: turboStreamHeaders() }).catch(() => null)
   }
+}
+
+// The incoming list replacing a shown one: older for the same map, it is left aside
+function olderTokensList(stream) {
+  const shown = document.getElementById(stream.target)
+  const incoming = stream.templateElement.content.firstElementChild
+  if (!shown || !incoming) return false
+  if (olderTokens(incoming.dataset, shown.dataset)) return true
+
+  keepNewerTokensInside(incoming)
+  return false
+}
+
+// A whole board (the game master changed the map): drawn, but a list of the tokens inside it older than the one shown
+// gives way to the shown one
+function keepNewerTokensInside(incoming) {
+  incoming.querySelectorAll("[data-tokens-version]").forEach((incomingList) => {
+    const shownList = document.getElementById(incomingList.id)
+    if (!shownList || !olderTokens(incomingList.dataset, shownList.dataset)) return
+
+    incomingList.replaceWith(shownList.cloneNode(true))
+  })
 }
 
 function olderTokens(incoming, shown) {
