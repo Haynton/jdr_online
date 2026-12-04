@@ -164,6 +164,24 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
                  :invalid_improvised_action
   end
 
+  test "using an item spends an action of the turn, by category of item, and swapping a weapon another" do
+    potion = { "category" => "Potion", "turn_action" => "bonus_action", "consumed" => true }
+    item_uses = { "turn_action" => "action", "categories" => [potion], "weapon_swap" => "interaction" }
+    template = with_turn_actions(%w[action bonus_action interaction].map { |key| { "key" => key, "label" => key } })
+    template.character_fields["item_uses"] = item_uses
+    assert_predicate template, :valid?
+
+    assert_error template.tap { potion["turn_action"] = "reaction" }, :invalid_item_use_category_rule
+    potion["turn_action"] = "bonus_action"
+    assert_error template.tap { potion["consumed"] = "yes" }, :invalid_item_use_category_rule
+    potion["consumed"] = true
+    assert_error template.tap { item_uses["categories"] << potion.dup }, :duplicate_item_use_category
+    item_uses["categories"].pop
+    assert_error template.tap { item_uses["weapon_swap"] = "reaction" }, :invalid_item_use_weapon_swap
+    item_uses["weapon_swap"] = "interaction"
+    assert_error template.tap { item_uses.delete("turn_action") }, :invalid_item_use_turn_action
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }

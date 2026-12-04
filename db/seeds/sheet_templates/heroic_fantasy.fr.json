@@ -23,6 +23,7 @@
       {"key": "study", "label": "Étudier", "help": "Jet d'Intelligence : Arcanes, Histoire, Investigation, Nature ou Religion.", "turn_action": "action"}
     ],
     "improvised_action": {"turn_action": "action"},
+    "item_uses": {"turn_action": "action", "categories": [{"category": "Potion", "turn_action": "bonus_action", "consumed": true}, {"category": "Parchemin", "consumed": true}, {"category": "Poison", "consumed": true}, {"category": "Nourriture et boisson", "consumed": true}], "weapon_swap": "interaction"},
     "grid": {"cell_length": 1.5, "unit": "m", "speed_from": "speed", "npc_speed_from": "speed"},
     "ability_methods": [
       { "type": "standard_array", "label": "Tableau standard", "summary": "Valeurs fixes à placer : 15, 14, 13, 12, 10, 8", "help": "Placez 15, 14, 13, 12, 10 et 8, une valeur par caractéristique.", "values": [15, 14, 13, 12, 10, 8] },

@@ -52,11 +52,6 @@ module SheetTemplates
       help.nil? || (help.is_a?(String) && help.length <= HELP_MAX_LENGTH)
     end
 
-    # A key of character_fields.turn_actions
-    def turn_action?(key)
-      Array(settings["turn_actions"]).any? { |turn_action| turn_action.is_a?(Hash) && turn_action["key"] == key }
-    end
-
     def duplicate_errors(actions)
       keys = actions.pluck("key").compact
       keys.select { |key| keys.count(key) > 1 }.uniq.map { |key| [:duplicate_general_action, { key: }] }

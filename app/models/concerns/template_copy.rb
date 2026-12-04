@@ -173,6 +173,9 @@ module TemplateCopy
   def general_actions = declared_in_template("general_actions").to_a
   def improvised_action = declared_in_template("improvised_action")
 
+  # What the window « Inventaire » of the card of the turn spends to use an item or swap a weapon (ItemUses)
+  def item_uses = ItemUses.new(declared_in_template("item_uses"))
+
   # How a weapon attack plays in the game room (character_fields.weapon_attacks: turn_action, long_range_mode,
   # critical_hit, critical_miss; TurnAttacks::WeaponAttack), read in the template as it is now like the dice. The bonus
   # and the damage of the attacks stay worked out from the copy of the table (weapon_attacks)
