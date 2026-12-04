@@ -1,7 +1,7 @@
 module TurnAttacks
   # The creatures a fighter may attack with a weapon (decision of 4 December): every NPC and enemy shown on the board
   # with hit points, nearest first, each with its distance in the unit of the grid and how the weapon reaches it
-  # (Reach). The distance is counted on the grid like the moves: every second diagonal cell counts double
+  # (Reach). The distance is counted on the grid like the moves (GridDistance)
   class Targets
     Target = Data.define(:token, :distance, :status) do
       def reachable?
@@ -38,8 +38,7 @@ module TurnAttacks
     end
 
     def distance_to(token)
-      shorter, longer = [(token.column - @attacker.column).abs, (token.row - @attacker.row).abs].minmax
-      (longer + (shorter / 2)) * @cell_length
+      GridDistance.between(@attacker, token, @cell_length)
     end
   end
 end
