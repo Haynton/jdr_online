@@ -116,8 +116,8 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     drop(:aria, @aria_token, [4, 1])
     drop(:brune, @brune_token, [4, 3])
     send_from(:game_master, :post, game_table_board_clearing_path(@game_table))
+    assert_board_cleared
     assert_every_page_draws_the_board
-    assert_equal 0, @tavern.board_tokens.count
   end
 
   private
@@ -186,6 +186,17 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
       listed = using_session(session) { listed_board }
       assert_equal expected, drawn, "the page of #{session} draws the tokens elsewhere (its lists: #{listed})"
     end
+  end
+
+  # The clearing is not waited for by send_from: under load, the pages still drew the tokens of before, held by the
+  # database, and the count was read before the request came in
+  def assert_board_cleared
+    80.times do
+      break if @tavern.board_tokens.none?
+
+      sleep 0.1
+    end
+    assert_equal 0, @tavern.board_tokens.count
   end
 
   # The height of the board: its width is reframed by the zoom to fit the window
