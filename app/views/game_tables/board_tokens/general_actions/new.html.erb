@@ -1,10 +1,17 @@
 <%# The window « Actions » (GameTables::BoardTokens::GeneralActionsController): the general actions of the template in
-    tiles, each with the action of the turn it spends and its help (greyed once that action is used), then the
+    tiles, each with its help and the action of the turn it spends in a pill (said once next to the title when all
+    cost the same; greyed once that action is used), then the
     improvised one, in the words of the player for the game master. general_action_form_controller.js lets « Faire » go
     once an action is chosen, and the improvised one once its words are written %>
 <%= turbo_frame_tag GeneralActionsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
+    <% one_cost = one_general_action_cost?(@game_table) %>
     <h2 id="turn-general-actions-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
+    <% if one_cost %>
+      <p class="<%= badge_classes(:cost) %> mr-3">
+        <span class="sr-only"><%= t(".each_costs") %></span><%= general_action_cost(@game_table, general_action_costs(@game_table).first) %>
+      </p>
+    <% end %>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="frame-dialog#close">
       <%= render "shared/icons/x", css_class: "size-4" %>
@@ -28,8 +35,12 @@
               <label class="<%= GeneralActionsHelper::TILE_CLASSES %>" title="<%= t(".spent") if spent %>">
                 <%= radio_button_tag :choice, action["key"], false, id: "general-action-#{action['key']}", class: "peer sr-only",
                                      disabled: spent, data: { action: "general-action-form#choose" } %>
-                <span class="<%= GeneralActionsHelper::COST_CLASSES %>"><%= general_action_cost(@game_table, action["turn_action"]) %></span>
-                <span class="font-semibold"><%= action["label"] %></span>
+                <span class="flex w-full items-start justify-between gap-2">
+                  <span class="pt-0.5 font-semibold"><%= action["label"] %></span>
+                  <% unless one_cost %>
+                    <span class="<%= badge_classes(:cost) %> shrink-0"><%= general_action_cost(@game_table, action["turn_action"]) %></span>
+                  <% end %>
+                </span>
                 <% if action["help"].present? %>
                   <span class="text-xs text-muted"><%= action["help"] %></span>
                 <% end %>
@@ -46,8 +57,12 @@
           <label class="<%= GeneralActionsHelper::TILE_CLASSES %>" title="<%= t(".spent") if spent %>">
             <%= radio_button_tag :choice, GeneralActions::Take::IMPROVISED, false, id: "general-action-improvised",
                                  class: "peer sr-only", disabled: spent, data: { action: "general-action-form#choose" } %>
-            <span class="<%= GeneralActionsHelper::COST_CLASSES %>"><%= general_action_cost(@game_table, improvised["turn_action"]) %></span>
-            <span class="font-semibold"><%= t(".improvised_tile") %></span>
+            <span class="flex w-full items-start justify-between gap-2">
+              <span class="pt-0.5 font-semibold"><%= t(".improvised_tile") %></span>
+              <% unless one_cost %>
+                <span class="<%= badge_classes(:cost) %> shrink-0"><%= general_action_cost(@game_table, improvised["turn_action"]) %></span>
+              <% end %>
+            </span>
             <span class="text-xs text-muted"><%= t(".improvised_help") %></span>
           </label>
           <%= text_area_tag :text, nil, rows: 2, maxlength: GeneralActions::Take::TEXT_MAX_LENGTH, disabled: true,

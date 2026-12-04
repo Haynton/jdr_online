@@ -25,10 +25,22 @@ class TurnGeneralActionsTest < ActionDispatch::IntegrationTest
     get new_game_table_board_token_general_action_path(@game_table, @grom_token)
 
     assert_response :ok
-    assert_select "label", text: /Action\s+Foncer\s+Votre vitesse une fois de plus/m
-    assert_select "label", text: /Action bonus\s+Se désengager/m
+    assert_select "label", text: /Foncer\s+Action\s+Votre vitesse une fois de plus/m
+    assert_select "label", text: /Se désengager\s+Action bonus/m
     assert_select "#general-action-improvised"
     assert_select "textarea[name=text][disabled]"
+  end
+
+  test "when every action costs the same, the cost is said once, next to the title" do
+    actions = GENERAL_ACTIONS.map { |action| action.merge("turn_action" => "action") }
+    character_fields = @game_table.template_snapshot["character_fields"].merge("general_actions" => actions)
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("character_fields" => character_fields))
+
+    get new_game_table_board_token_general_action_path(@game_table, @grom_token)
+
+    assert_select "header p", text: /Chacune utilise :\s*Action/
+    assert_select "label", text: /Foncer\s+Votre vitesse une fois de plus/m
+    assert_select "label .rounded-full", count: 0, message: "no pill on the tiles"
   end
 
   test "« Foncer » spends the action and adds the speed to the moves of the turn, until the next turn" do

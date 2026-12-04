@@ -2069,6 +2069,7 @@ en:
       general_actions:
         new:
           title: "Actions"
+          each_costs: "Each one uses:"
           close: "Close the actions"
           actions: "General actions"
           spent: "This action of the turn is already used."

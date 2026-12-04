@@ -2040,6 +2040,7 @@ fr:
       general_actions:
         new:
           title: "Actions"
+          each_costs: "Chacune utilise :"
           close: "Fermer les actions"
           actions: "Actions générales"
           spent: "Cette action du tour est déjà utilisée."
