@@ -66,12 +66,6 @@ module GameRoomChatHelper
     [&_strong]:text-sm [&_strong]:font-bold
   ].join(" ").freeze
 
-  # The number of unread lines on the folded chat, drawn like the count of the bell (side_nav_count): a gold round
-  UNREAD_BADGE_CLASSES = %w[
-    flex h-5 min-w-5 items-center justify-center rounded-full bg-brass px-1.5 text-[11px] font-bold text-page
-    tabular-nums
-  ].join(" ").freeze
-
   # Over the bottom of the feed, while the reader is further up and new lines came
   NEW_MESSAGES_BUTTON_CLASSES = %w[
     absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-surface
