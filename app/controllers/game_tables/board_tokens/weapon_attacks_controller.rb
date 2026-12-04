@@ -8,11 +8,7 @@
 module GameTables
   module BoardTokens
     class WeaponAttacksController < ApplicationController
-      include BoardMapOfTable
-      include VariesOnTurboFrame
-
-      layout false
-      before_action :set_player_and_token
+      include TokenOfPlayer
 
       def new
         @lines = CharacterSheets::WeaponAttacks.new(@token.character).call
@@ -29,16 +25,6 @@ module GameTables
       end
 
       private
-
-      def set_player_and_token
-        @participation = current_user.participations.accepted.find_by!(game_table_id: params[:game_table_id])
-        raise ActiveRecord::RecordNotFound if @participation.game_master?
-
-        @game_table = @participation.game_table
-        set_board_map
-        @token = @board_map.board_tokens.find(params[:board_token_id])
-        raise ActiveRecord::RecordNotFound unless @token.movable_by?(@participation)
-      end
 
       def send_the_changes
         target = @result.target
