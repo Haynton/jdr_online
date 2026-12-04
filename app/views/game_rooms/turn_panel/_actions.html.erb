@@ -6,7 +6,7 @@
 <% game_master = local_assigns.fetch(:game_master, false) %>
 <div id="turn-actions-<%= token.id %>" <%= "data-turn-left" if token.turn_actions_left? %>>
   <p id="turn-actions-<%= token.id %>-title" class="sr-only"><%= t(".title") %></p>
-  <ul class="<%= turn_actions_well_classes %>" aria-labelledby="turn-actions-<%= token.id %>-title">
+  <ul class="<%= turn_actions_row_classes %>" aria-labelledby="turn-actions-<%= token.id %>-title">
     <% token.turn_actions.each do |turn_action| %>
       <li><%= turn_action_cell(token, turn_action, game_master:) %></li>
     <% end %>

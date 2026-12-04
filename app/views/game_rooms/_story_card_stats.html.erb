@@ -1,16 +1,15 @@
-<%# The gold box and the values of a fight of the card of a player (game_rooms/_story_card), as in « Ma fiche »
-    (game_rooms/_fighter_badges), on a line under a rule, then their hit points, green above half and red at half or
-    under, like the contour of the picture of the card (game_rooms/_combat_bar; decision of Anthony, 4 December: a
-    band along the edge of the card was too heavy). Sent again
-    whole when they change (game_tables/character_vitals/_streams): its values carry no id of their own, « Ma fiche »
-    has these %>
+<%# The gold box, the speed and the hit points of the card of a player (game_rooms/_story_card), on the line of their
+    name (decision of Anthony, 4 December: a line of six values took the height of the card, the other values stay in
+    « Ma fiche »); the hit points green above half and red at half or under, like the contour of the picture of the
+    card (game_rooms/_combat_bar). Sent again whole when they change (game_tables/character_vitals/_streams): its
+    values carry no id of their own, « Ma fiche » has these %>
 <% defense_field = character.defense_field %>
 <% stats = story_card_stats(character) %>
 <% hit_points = story_card_hit_points(character) %>
 <% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
-<% value_classes = CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %>
-<div id="<%= story_card_stats_id(character) %>">
-  <dl class="flex flex-wrap justify-around gap-x-4 gap-y-2 border-t border-line pt-3 text-center">
+<% value_classes = StoryCardsHelper::STAT_VALUE_CLASSES %>
+<div id="<%= story_card_stats_id(character) %>" class="shrink-0">
+  <dl class="flex gap-3 text-center">
     <% if defense_field %>
       <div class="flex flex-col-reverse items-center" title="<%= defense_field["label"] %>">
         <dt class="<%= label_classes %>"><%= defense_field["abbreviation"] || defense_field["label"] %></dt>
@@ -18,8 +17,8 @@
       </div>
     <% end %>
     <% stats.each do |stat| %>
-      <div class="flex max-w-24 flex-col-reverse items-center" title="<%= stat[:label] %>">
-        <dt class="line-clamp-2 <%= label_classes %>">
+      <div class="flex flex-col-reverse items-center" title="<%= stat[:label] %>">
+        <dt class="<%= label_classes %>">
           <span aria-hidden="true"><%= stat[:short_label] %></span><span class="sr-only"><%= stat[:label] %></span>
         </dt>
         <dd class="<%= stat[:slowed] ? "text-error-ink" : "text-ink" %> <%= value_classes %>"><%= stat[:value] %></dd>
@@ -30,7 +29,7 @@
         <dt class="<%= label_classes %>">
           <span aria-hidden="true"><%= hit_points[:short_label] %></span><span class="sr-only"><%= hit_points[:label] %></span>
         </dt>
-        <dd class="<%= hit_points_text_color(hit_points[:percent]) %> <%= value_classes %> tabular-nums"><%= hit_points[:value] %></dd>
+        <dd class="<%= hit_points_text_color(hit_points[:percent]) %> <%= value_classes %>"><%= hit_points[:value] %></dd>
       </div>
     <% end %>
   </dl>

@@ -1,4 +1,7 @@
-<%# What is granted in play to the character of the card (game_rooms/_story_card), the inspiration: a gold badge
-    beside its name while it is on, named by the label of its template; turned on and off in « Ma fiche ». Always in
-    the page, empty or not, so that it comes back when it is granted (game_tables/character_vitals/_streams) %>
-<span id="<%= story_card_badges_id(character) %>" class="flex shrink-0 flex-wrap justify-end gap-1 empty:hidden"><% story_card_granted_labels(character).each do |label| %><span class="<%= badge_classes(:granted) %> gap-1"><%= render "shared/icons/sparkles", css_class: "size-3" %><%= label %></span><% end %></span>
+<%# What is granted in play to the character of the card (game_rooms/_story_card), the inspiration: the label of its
+    template in gold, without an icon, on a line under the name and what the template places under it (decisions of
+    Anthony, 4 December: a badge beside the name squeezed it to a letter, a ribbon on the top edge of the card was
+    out of place, the sparkles were not liked; three lines keep within the height of the portrait); turned on and off
+    in « Ma fiche ». Always in the page, empty or not, so that it comes back when it is granted
+    (game_tables/character_vitals/_streams) %>
+<p id="<%= story_card_badges_id(character) %>" class="flex min-w-0 gap-2 text-xs font-semibold text-brass empty:hidden"><% story_card_granted_labels(character).each do |label| %><span class="truncate"><%= label %></span><% end %></p>

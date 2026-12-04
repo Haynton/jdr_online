@@ -1655,6 +1655,10 @@ fr:
           slot: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » et l'emplacement de niveau %{level} lui reviennent."
           concentration: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » lui revient, et sa concentration repasse sur « %{ended} »."
           slot_concentration: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » et l'emplacement de niveau %{level} lui reviennent, et sa concentration repasse sur « %{ended} »."
+          narration: "Annuler « %{spell} » de %{fighter} ?"
+          narration_slot: "Annuler « %{spell} » de %{fighter} ? L'emplacement de niveau %{level} lui revient."
+          narration_concentration: "Annuler « %{spell} » de %{fighter} ? Sa concentration repasse sur « %{ended} »."
+          narration_slot_concentration: "Annuler « %{spell} » de %{fighter} ? L'emplacement de niveau %{level} lui revient, et sa concentration repasse sur « %{ended} »."
       hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"
@@ -1698,6 +1702,29 @@ fr:
       roll_for_them: "Lancer pour eux"
       success: "Réussite"
       waiting: "En attente"
+    spell_deck:
+      title: "Mes sorts"
+      cards: "Mes cartes de sort"
+      empty: "Aucun sort à utiliser pour l'instant."
+      change: "Changer mes sorts"
+      levels: "Niveaux de sort et emplacements"
+      slot: "Emplacement"
+      level: "Niv. %{level}"
+      cantrips: "Mineurs"
+      cantrips_name: "Sorts mineurs"
+      level_name: "Niveau %{level}"
+      no_spell_at_level: "Aucun sort de ce niveau."
+      slot_option:
+        one: "Niveau %{level} : %{left} sur %{count}"
+        other: "Niveau %{level} : %{left} sur %{count}"
+      use: "Utiliser"
+      cast: "Lancer"
+      close: "Fermer la carte"
+      no_slot: "Plus d'emplacement assez haut pour ce sort."
+      not_on_a_turn: "Ce sort ne se lance pas avec une action du tour : demandez au MJ."
+      spent: "Cette action du tour est déjà utilisée."
+      refused: "Ce sort ne peut pas être utilisé maintenant."
+      ends_concentration: "Met fin à votre concentration sur « %{spell} »."
     story_card:
       party: "Le groupe"
     roll_request_dialog:
@@ -2025,7 +2052,6 @@ fr:
       leave: "Quitter la partie"
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."
       settings: "Paramètres"
-      signed_in_as: "Connecté(e) : %{username}"
     vitals:
       concentration:
         label: "Concentration"
@@ -2132,23 +2158,6 @@ fr:
           refused: "Ce n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'objet n'est plus dans le sac."
           cancel: "Annuler"
           submit: "Utiliser"
-      spell_casts:
-        new:
-          filter: "Filtrer les sorts par temps d'incantation"
-          title: "Lancer un sort"
-          close: "Fermer les sorts"
-          refused: "Le sort n'a pas pu être lancé : votre tour est passé, son action est déjà utilisée, ou l'emplacement choisi n'est plus libre."
-          concentrating: "Vous vous concentrez sur « %{spell} »."
-          ends_concentration: "Ce sort demande aussi votre concentration : « %{spell} » prendra fin."
-          concentration: "Concentration"
-          not_on_a_turn: "Ce sort ne se lance pas avec une action du tour : demandez au MJ."
-          spent: "Cette action du tour est déjà utilisée."
-          slot:
-            one: "Niveau %{level} · %{count} restant"
-            other: "Niveau %{level} · %{count} restants"
-          slot_legend: "Emplacement"
-          cancel: "Annuler"
-          submit: "Lancer"
       weapon_attacks:
         new:
           title: "Attaquer"

@@ -8,12 +8,18 @@ class StoryCardTest < ActionDispatch::IntegrationTest
                  "at_creation" => false, "receives_damage" => true, "section" => "Combat" }.freeze
   INSPIRATION = { "key" => "inspiration", "label" => "Inspiration héroïque", "type" => "boolean",
                   "at_creation" => false, "section" => "Combat" }.freeze
+  # Two values of « Ma fiche »: the speed the grid moves by, shown on the card too, and the initiative, left there
+  SPEED = { "key" => "speed", "label" => "Vitesse", "abbreviation" => "VIT.", "type" => "number",
+            "at_creation" => false, "section" => "Combat", "game_room" => ["quick_stat"] }.freeze
+  INITIATIVE = { "key" => "initiative", "label" => "Initiative", "type" => "number", "at_creation" => false,
+                 "section" => "Combat", "game_room" => ["quick_stat"] }.freeze
 
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
     sheet_template = EquipmentSpellsTemplateBuilder.create_template
-    sheet_template.character_fields["fields"] += [HIT_POINTS, INSPIRATION]
+    sheet_template.character_fields["fields"] += [HIT_POINTS, INSPIRATION, SPEED, INITIATIVE]
+    sheet_template.character_fields["grid"] = { "cell_length" => 1.5, "unit" => "m", "speed_from" => "speed" }
     sheet_template.save!
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
                                     template_snapshot: sheet_template.snapshot)
@@ -29,7 +35,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
 
     assert_select "#game-room-combat-strip" do
       assert_select "#game-room-story-card h2", text: "Aria"
-      assert_select "#game-room-story-card a[data-panel-id='game-room-panel-character']"
+      assert_select "#game-room-story-card button[data-panel-id='game-room-panel-character']"
       assert_select "#character-#{@aria.id}-story-stats"
       assert_select "ol", count: 2
       assert_select "ol:first-of-type [title=Brom]"
@@ -41,15 +47,27 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the card holds the settings and the way out, and the island at the top right gives way to it" do
+  test "the settings and the way out are in the small island at the top left, never on the card" do
     sign_in @player
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-story-card button[data-game-room-panels-target=settingsOpener]", count: 1
-    assert_select "#game-room-story-card form[data-game-room-panels-target=leaveForm]", count: 1
-    assert_select "div.md\\:group-has-\\[\\#game-room-story-card\\]\\/room\\:hidden " \
-                  "form[data-game-room-panels-target=leaveForm]", count: 1
+    assert_select "#game-room-exits button[data-game-room-panels-target=settingsOpener]", count: 1
+    assert_select "#game-room-exits form[data-game-room-panels-target=leaveForm]", count: 1
+    assert_select "#game-room-story-card [data-game-room-panels-target=settingsOpener]", count: 0
+    assert_select "#game-room-story-card form[data-game-room-panels-target=leaveForm]", count: 0
+  end
+
+  test "beside the name, the speed the grid moves by; the other values stay in « Ma fiche »" do
+    @aria.update!(sheet: @aria.sheet.merge("speed" => 9, "initiative" => 2))
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#character-#{@aria.id}-story-stats" do
+      assert_select "[title=Vitesse] dd", text: "9"
+      assert_select "[title=Initiative]", count: 0
+    end
   end
 
   test "around the card, the players only: never a creature of the board" do
@@ -68,7 +86,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-combat-strip [title=Gobelin]", count: 0
   end
 
-  test "its hit points in green above half, in red at half or under, and the inspiration beside the name once granted" do
+  test "its hit points green above half, red at half or under, and the inspiration under the name once granted" do
     @aria.update!(sheet: @aria.sheet.merge("hp" => { "current" => 9, "max" => 10 }))
     sign_in @player
 

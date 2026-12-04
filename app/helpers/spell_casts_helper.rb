@@ -1,12 +1,10 @@
-# The window « Sorts » of the card of a player's turn (game_tables/board_tokens/spell_casts/new, decisions of
-# 4 December): the spells of the character grouped as in the panel « Sorts » (summary_spell_groups), each with the
-# action of the turn its casting time spends in a pill (SpellCasting), or its casting time, greyed, when it is not cast
-# on a turn (« Réaction », « 1 minute »); then the slots left to cast one of level 1 or more
+# The spells of a player in the game room (decisions of 4 December): what « Sorts » offers on the card of their turn
+# and in the deck of their spells (game_rooms/_spell_deck, SpellDecksHelper), the spells grouped as in the panel
+# « Sorts » (summary_spell_groups), why one cannot be cast on the turn, and the slots left by level
 module SpellCastsHelper
-  FRAME = "turn-spell-casts".freeze
-  # A slot to choose: its key in the spent slots (« 2 », « Occultiste:2 »), its level, how many are left, its words
-  SlotOption = Data.define(:value, :level, :left, :label)
-  SLOT_TILE_CLASSES = "flex items-center #{GeneralActionsHelper::TILE_STATE_CLASSES} py-1.5".freeze
+  # A level of slots of a pool: its key in the spent slots (« 2 », « Occultiste:2 »), its level, how many are left
+  # and how many it has, the name of its pool when the character has more than one (the pact slots), else nil
+  SlotOption = Data.define(:value, :level, :left, :count, :pool)
 
   # The button « Sorts » of the card of the turn: a player's character with spells, of a template that says how
   # they are cast
@@ -29,18 +27,12 @@ module SpellCastsHelper
     end
   end
 
-  # [value, label] of the pills that filter the spells of the window by casting time (SpellCasting#filters_for)
-  def spell_cast_filters(character)
-    spells = castable_spell_groups(character).flat_map { |_title, group_spells| group_spells }
-    character.game_table.spell_casting.filters_for(spells)
-  end
-
-  # Why a spell cannot be cast now, nil when it can
+  # Why a spell cannot be cast on the turn now, nil when it can
   def spell_cast_refusal(token, spell)
     turn_action = token.character.game_table.spell_casting.turn_action_of(spell)
-    return t("game_tables.board_tokens.spell_casts.new.not_on_a_turn") unless turn_action
+    return t("game_rooms.spell_deck.not_on_a_turn") unless turn_action
 
-    t("game_tables.board_tokens.spell_casts.new.spent") if token.turn_action_spent?(turn_action)
+    t("game_rooms.spell_deck.spent") if token.turn_action_spent?(turn_action)
   end
 
   # Every level of slot of every pool (the pact slots beside the others), with how many are left
@@ -48,9 +40,8 @@ module SpellCastsHelper
     pools = character.spell_slot_pools
     pools.flat_map do |slots|
       slots.counts.map do |level, count|
-        left = count - slots.used_at(level)
-        label = t("game_tables.board_tokens.spell_casts.new.slot", level:, count: left)
-        SlotOption.new(slots.used_key(level), level, left, pools.many? ? "#{slots.label} · #{label}" : label)
+        SlotOption.new(slots.used_key(level), level, count - slots.used_at(level), count,
+                       (slots.label if pools.many?))
       end
     end
   end

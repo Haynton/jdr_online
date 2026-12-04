@@ -791,14 +791,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
-  # Twice for a player: in the island at the top right, and on their card (game_rooms/_card_exits) from 768 px
+  # In the small island at the top left (game_rooms/_top_bar)
   test "leaving the game is asked first" do
     sign_in @player
     get game_table_path(@game_table)
 
     question = "Quitter la partie « La Crypte » ? Vous la retrouverez dans « Mes tables »."
     assert_select "form[action=?][method=get][data-turbo-confirm=?][data-confirm-button=?]",
-                  game_tables_path, question, "Quitter la partie", count: 2 do
+                  game_tables_path, question, "Quitter la partie", count: 1 do
       assert_select "input[type=hidden][name=table][value=?]", @game_table.id.to_s
     end
     assert_select "form[data-turbo-confirm] button[aria-label=?]", "Quitter la partie"

@@ -2,10 +2,15 @@
 # 4 December, mockup docs/prototypes/turn-actions.html): their character always at the same place, the rest of the
 # party around it, half on each side
 module StoryCardsHelper
+  # A value on the line of the name: smaller than the numbers of « Ma fiche », three of them beside the name
+  STAT_VALUE_CLASSES = "text-xl leading-tight font-extrabold tabular-nums".freeze
+
   # The panels the card opens, in this order, when the room offers them (game_rooms/_toolbar opens the same; decision
   # of Anthony, 4 December: from 768 px the card takes them over from the bar). On the player's turn, the inventory
   # and the spells give way to the squares of the turn, « Objets » and « Sorts » (game_rooms/turn_panel/_drawers)
-  STORY_CARD_PANELS = %w[character inventory spells rules dice].freeze
+  # « Ma fiche » is opened by the portrait of the card (decision of Anthony, 4 December: its square said it twice, and
+  # pushed « Fin de tour » onto a line of its own)
+  STORY_CARD_PANELS = %w[inventory spells rules dice].freeze
   TURN_GIVEN_PANELS = %w[inventory spells].freeze
 
   # The place of the player's own character in the strip, out of the turns; nil for the game master
@@ -20,6 +25,15 @@ module StoryCardsHelper
     on_turn ? panels - TURN_GIVEN_PANELS : panels
   end
 
+  # Out of a fight, « Sorts » opens the deck of the spells above the card (game_rooms/_spell_deck), not the panel
+  def story_card_square_partial(panel)
+    panel == SpellDecksHelper::DECK_PANEL ? "game_rooms/spell_deck_button" : "game_rooms/card_panel_button"
+  end
+
+  def story_card_deck?(game_room)
+    story_card_panels(game_room).include?(SpellDecksHelper::DECK_PANEL)
+  end
+
   # The rest of the party: the first half on the left of the card, the others on its right. Only what the strip shows
   # this player out of the turns (combat_groups_seen_by: the players, never the creatures of the board)
   def story_card_sides(game_room, own_group)
@@ -27,9 +41,12 @@ module StoryCardsHelper
     party.partition.with_index { |_group, index| index < party.size / 2 }
   end
 
-  # The gold box and the values of a fight under the name, as in « Ma fiche » (own_quick_stats)
+  # Beside the gold box and the hit points, the one value of « Ma fiche » a turn needs on the card (decision of Anthony,
+  # 4 December: the initiative, the hit dice or the proficiency were never read there): the speed the grid of the
+  # template moves the tokens by (TokenMovement#speed_field); the others stay in « Ma fiche »
   def story_card_stats(character)
-    own_quick_stats(character, character.computed_sheet_values)
+    speed_key = character.game_table.grid["speed_from"]
+    own_quick_stats(character, character.computed_sheet_values, keys: [speed_key].compact)
   end
 
   def story_card_stats_id(character)

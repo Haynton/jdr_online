@@ -1684,6 +1684,10 @@ en:
           slot: "Undo “%{spell}” of %{fighter}? “%{turn_action}” and the level %{level} slot come back to them."
           concentration: "Undo “%{spell}” of %{fighter}? “%{turn_action}” comes back to them, and their concentration goes back to “%{ended}”."
           slot_concentration: "Undo “%{spell}” of %{fighter}? “%{turn_action}” and the level %{level} slot come back to them, and their concentration goes back to “%{ended}”."
+          narration: "Undo “%{spell}” of %{fighter}?"
+          narration_slot: "Undo “%{spell}” of %{fighter}? The level %{level} slot comes back to them."
+          narration_concentration: "Undo “%{spell}” of %{fighter}? Their concentration goes back to “%{ended}”."
+          narration_slot_concentration: "Undo “%{spell}” of %{fighter}? The level %{level} slot comes back to them, and their concentration goes back to “%{ended}”."
       hint: "Enter to send, Shift + Enter for a new line. Private message: /w followed by the name"
       new_messages: "New messages"
       placeholder: "Write to the table…"
@@ -1727,6 +1731,29 @@ en:
       roll_for_them: "Roll for them"
       success: "Success"
       waiting: "Waiting"
+    spell_deck:
+      title: "My spells"
+      cards: "My spell cards"
+      empty: "No spell to use for now."
+      change: "Change my spells"
+      levels: "Spell levels and slots"
+      slot: "Slot"
+      level: "Lv. %{level}"
+      cantrips: "Cantrips"
+      cantrips_name: "Cantrips"
+      level_name: "Level %{level}"
+      no_spell_at_level: "No spell of this level."
+      slot_option:
+        one: "Level %{level}: %{left} of %{count}"
+        other: "Level %{level}: %{left} of %{count}"
+      use: "Use"
+      cast: "Cast"
+      close: "Close the card"
+      no_slot: "No slot left high enough for this spell."
+      not_on_a_turn: "This spell is not cast with an action of the turn: ask the GM."
+      spent: "This action of the turn is already used."
+      refused: "This spell cannot be used now."
+      ends_concentration: "Ends your concentration on “%{spell}”."
     story_card:
       party: "The party"
     roll_request_dialog:
@@ -2054,7 +2081,6 @@ en:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
       settings: "Settings"
-      signed_in_as: "Signed in: %{username}"
     vitals:
       concentration:
         label: "Concentration"
@@ -2161,23 +2187,6 @@ en:
           refused: "This is no longer possible: your turn has passed, its action is already used, or the item is no longer in the bag."
           cancel: "Cancel"
           submit: "Use"
-      spell_casts:
-        new:
-          filter: "Filter the spells by casting time"
-          title: "Cast a spell"
-          close: "Close the spells"
-          refused: "The spell could not be cast: your turn has passed, its action is already used, or the chosen slot is no longer free."
-          concentrating: "You are concentrating on “%{spell}”."
-          ends_concentration: "This spell needs your concentration too: “%{spell}” will end."
-          concentration: "Concentration"
-          not_on_a_turn: "This spell is not cast with an action of the turn: ask the GM."
-          spent: "This action of the turn is already used."
-          slot:
-            one: "Level %{level} · %{count} left"
-            other: "Level %{level} · %{count} left"
-          slot_legend: "Slot"
-          cancel: "Cancel"
-          submit: "Cast"
       weapon_attacks:
         new:
           title: "Attack"

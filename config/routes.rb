@@ -68,7 +68,7 @@ Rails.application.routes.draw do
         resource :general_action, only: %i[new create], module: :board_tokens
         resource :item_use, only: %i[new create], module: :board_tokens
         resource :weapon_swap, only: :create, module: :board_tokens
-        resource :spell_cast, only: %i[new create], module: :board_tokens
+        resource :spell_cast, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
@@ -116,6 +116,8 @@ Rails.application.routes.draw do
       resource :purse, only: :update
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
+      # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
+      resource :spell_use, only: :create
       resource :spellbook_copy, only: :create
       resource :weapon_mastery_choice, only: %i[edit update]
       resource :class_choice, only: %i[edit update]

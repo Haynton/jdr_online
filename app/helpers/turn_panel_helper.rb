@@ -8,26 +8,25 @@ module TurnPanelHelper
     { partial: "game_rooms/turn_panel/actions", shown_if: :turn_actions_counted_on_its_turn? },
     { partial: "game_rooms/turn_panel/movement", shown_if: :moves_counted_on_its_turn? }
   ].freeze
-  # The actions of the turn in a well of the colour of the fields, one cell each (mock-up turn-actions.html): a gold
-  # diamond while it is left, like the diamonds of the steps band; hollow, the cell sunk in the well, once used
-  TURN_ACTIONS_WELL_CLASSES = "grid grid-cols-2 gap-[3px] rounded-[10px] bg-field p-[3px] sm:grid-cols-4".freeze
+  # The actions of the turn, one token each, side by side (decision of Anthony, 4 December: in a well of the colour of
+  # the fields, the one left read as the tab chosen of a segmented control), its name alone (decision of Anthony: a
+  # diamond inside said the state twice and took room). Left, a gold token (its contour brass at 70 %: 3.7 on the card
+  # in light); used, only its dashed contour, its name muted and struck out
+  TURN_ACTIONS_ROW_CLASSES = "grid grid-cols-2 gap-1.5 sm:grid-cols-4".freeze
+  TURN_ACTION_CELL_SHAPE = "flex h-8 w-full min-w-0 items-center justify-center rounded-lg border px-1.5 " \
+                           "text-[11px] font-semibold whitespace-nowrap"
   TURN_ACTION_CELL_CLASSES = {
-    left: "flex h-7 w-full items-center justify-center gap-2 rounded-[7px] bg-surface text-[11px] font-semibold " \
-          "whitespace-nowrap text-ink",
-    spent: "flex h-7 w-full items-center justify-center gap-2 rounded-[7px] text-[11px] font-semibold " \
-           "whitespace-nowrap text-muted"
+    left: "#{TURN_ACTION_CELL_SHAPE} border-brass/70 bg-primary-soft text-primary-soft-ink",
+    spent: "#{TURN_ACTION_CELL_SHAPE} border-dashed border-field-line text-muted line-through"
   }.freeze
-  # A cell that is a button: the hand and a lighter fill when hovered
-  TURN_ACTION_BUTTON_CLASSES = TURN_ACTION_CELL_CLASSES.transform_values do |classes|
-    "#{classes} cursor-pointer transition-colors hover:bg-surface-raised"
-  end.freeze
+  # A token that is a button: the hand, and its contour or its fill stronger when hovered
+  TURN_ACTION_BUTTON_CLASSES = {
+    left: "#{TURN_ACTION_CELL_CLASSES[:left]} cursor-pointer transition-colors hover:border-brass",
+    spent: "#{TURN_ACTION_CELL_CLASSES[:spent]} cursor-pointer transition-colors hover:bg-surface-raised hover:text-ink"
+  }.freeze
   TURN_ACTION_METHODS = { left: :post, spent: :delete }.freeze
   TURN_ACTION_TITLE_KEYS = {
     left: "game_rooms.turn_panel.actions.mark_used", spent: "game_rooms.turn_panel.actions.give_back"
-  }.freeze
-  TURN_ACTION_DIAMOND_CLASSES = {
-    left: "size-2 shrink-0 rotate-45 rounded-[1.5px] bg-brass",
-    spent: "size-2 shrink-0 rotate-45 rounded-[1.5px] ring-[1.5px] ring-field-line ring-inset"
   }.freeze
 
   # The token whose turn it is, when the turns run and this player plays it: their character or one of its companions
@@ -66,8 +65,8 @@ module TurnPanelHelper
     allowance.positive? ? 100 * token.remaining_cells / allowance : 0
   end
 
-  def turn_actions_well_classes
-    TURN_ACTIONS_WELL_CLASSES
+  def turn_actions_row_classes
+    TURN_ACTIONS_ROW_CLASSES
   end
 
   # A cell of an action: left, a button that marks it used, for the player as for the game master; used, a button that
@@ -77,7 +76,7 @@ module TurnPanelHelper
     return turn_action_button(token, turn_action, :spent) if game_master
 
     tag.span(class: TURN_ACTION_CELL_CLASSES[:spent]) do
-      turn_action_face(turn_action, :spent) + tag.span(t("game_rooms.turn_panel.actions.used"), class: "sr-only")
+      safe_join([turn_action["label"], tag.span(t("game_rooms.turn_panel.actions.used"), class: "sr-only")])
     end
   end
 
@@ -92,7 +91,7 @@ module TurnPanelHelper
     options = { method: TURN_ACTION_METHODS.fetch(state), class: TURN_ACTION_BUTTON_CLASSES.fetch(state),
                 form: { class: "contents" }, title: t(TURN_ACTION_TITLE_KEYS.fetch(state)),
                 aria: { label: turn_action_name(turn_action, state) } }
-    button_to(turn_action_path(token, turn_action, state), options) { turn_action_face(turn_action, state) }
+    button_to(turn_action_path(token, turn_action, state), options) { turn_action["label"] }
   end
 
   # Marked used by a POST, given back by a DELETE on the action itself
@@ -101,9 +100,5 @@ module TurnPanelHelper
     return game_table_board_token_turn_actions_path(game_table, token, key: turn_action["key"]) if state == :left
 
     game_table_board_token_turn_action_path(game_table, token, turn_action["key"])
-  end
-
-  def turn_action_face(turn_action, state)
-    tag.span(class: TURN_ACTION_DIAMOND_CLASSES.fetch(state), aria: { hidden: true }) + turn_action["label"]
   end
 end

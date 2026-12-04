@@ -25,7 +25,7 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
   test "the game master takes hit points away, the player sees them go at once" do
     using_session(:player) do
       open_room_as("joueur")
-      find("#game-room-story-card a[data-panel-id=game-room-panel-character]").click
+      find("#game-room-story-card button[data-panel-id=game-room-panel-character]").click
       assert_selector "#character-#{@character.id}-hit-points", text: "10/12"
     end
     open_room_as("maitre")
@@ -53,7 +53,7 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
   test "the game master knocks a player prone, the player sees it, then stands them up" do
     using_session(:player) do
       open_room_as("joueur")
-      find("#game-room-story-card a[data-panel-id=game-room-panel-character]").click
+      find("#game-room-story-card button[data-panel-id=game-room-panel-character]").click
       assert_selector "#character-#{@character.id}-hit-points", text: "10/12"
     end
     open_room_as("maitre")

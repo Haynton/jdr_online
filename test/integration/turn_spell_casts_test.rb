@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The window « Sorts » of the card of a player's turn (decisions of 4 December): a spell is cast with the action of
+# « Sorts » of the card of a player's turn, the deck of their spells (decisions of 4 December): a spell is cast with the action of
 # the turn its casting time names (SpellCasting), a spell of level 1 or more spends the slot chosen (its level or
 # higher), a spell that needs concentration ends the one held; a line in the feed, the game master does the rest. The
 # concentration is ended by hand by the player or the game master (TurnSpells::Cast,
@@ -29,28 +29,18 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     @grom = @grom_token.character
   end
 
-  test "the window lists the spells with the action each spends, the others greyed with their casting time" do
-    get new_game_table_board_token_spell_cast_path(@game_table, @grom_token)
+  test "on the turn, « Sorts » opens the deck: each card says the action it spends, a reaction is refused" do
+    get game_table_path(@game_table)
 
-    assert_response :ok
-    assert_select "label", text: /Trait de feu\s+Action/m
-    assert_select "label", text: /Foulée brumeuse\s+Action bonus/m
-    assert_select "label", text: /Flou\s+Action\s+Concentration/m
-    assert_select "input[type=radio][name=spell][value=shield][disabled]"
-    assert_select "label", text: /Bouclier\s+Réaction/m
-    assert_select "input[type=radio][name=slot][value='2']"
-  end
-
-  test "pills filter the spells by casting time: those the template lists, then the others under its name" do
-    character_fields = @game_table.template_snapshot["character_fields"]
-    spell_casting = SPELL_CASTING.merge("other_casting_times_label" => "Plus long")
-    @game_table.update!(template_snapshot: { "character_fields" => character_fields.merge("spell_casting" => spell_casting) })
-
-    get new_game_table_board_token_spell_cast_path(@game_table, @grom_token)
-
-    pills = css_select("[data-table-filter-target=pill]").map { |pill| [pill["data-value"], pill.text] }
-    assert_equal [["Action", "Action"], ["Action bonus", "Action bonus"], %w[other Plus\ long]], pills
-    assert_select "label[data-casting=other]", text: /Bouclier/
+    assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
+    assert_select "##{SpellDecksHelper::DECK_ID} form[action=?]",
+                  game_table_board_token_spell_cast_path(@game_table, @grom_token)
+    assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]", text: /Trait de feu\s+Action/m
+    assert_select "button[data-spell-deck-target=card][data-key=misty-step]", text: /Action bonus/
+    assert_select "button[data-spell-deck-target=card][data-key=shield][data-refused]"
+    assert_select "article#spell-deck-card-shield button[name=spell][value=shield][disabled]"
+    assert_select "article#spell-deck-card-shield", text: /demandez au MJ/
+    assert_select "article#spell-deck-card-fire-bolt button[name=spell]", text: /Lancer/
   end
 
   test "a cantrip spends the action and no slot; a spell of level 1 then waits for the next turn" do
@@ -65,6 +55,7 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     cast("magic-missile", slot: "1")
     assert_response :unprocessable_content
     assert_empty @grom.reload.spell_slots_used
+    assert_select "turbo-stream[target=#{SpellDecksHelper::DECK_ID}] article#spell-deck-card-magic-missile:not([hidden])"
   end
 
   test "a spell spends the slot chosen, of its level or higher; the bonus action is still there" do
@@ -119,7 +110,7 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
 
     sign_in @game_master
-    get new_game_table_board_token_spell_cast_path(@game_table, @grom_token)
+    cast("fire-bolt")
     assert_response :not_found
   end
 

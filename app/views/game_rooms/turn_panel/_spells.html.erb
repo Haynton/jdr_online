@@ -1,6 +1,14 @@
-<%# « Sorts » of the card of a player's turn (decisions of 4 December): loads the window of the spells of the character
-    (game_rooms/_turn_spell_casts_dialog). Every action it would spend used, greyed, saying why %>
-<%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/grimoire", name: t(".spells"),
-                                                   path: new_game_table_board_token_spell_cast_path(token.character.game_table, token),
-                                                   frame: SpellCastsHelper::FRAME,
-                                                   spent_reason: (t(".spent") if spell_casts_spent?(token)) %>
+<%# « Sorts » of the card of a player's turn (decisions of Anthony, 4 December): opens the deck of their spells above the
+    card, as out of a fight (game_rooms/_spell_deck, spell_deck_controller.js); with JavaScript only (scripted:).
+    Every action it would spend used, greyed, saying why %>
+<% name = t(".spells") %>
+<% if spell_casts_spent?(token) %>
+  <%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/grimoire", name: name, path: nil, frame: nil,
+                                                     spent_reason: t(".spent") %>
+<% else %>
+  <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %> hidden scripted:inline-flex"
+          title="<%= name %>" aria-label="<%= name %>" aria-expanded="false" aria-controls="<%= SpellDecksHelper::DECK_ID %>"
+          data-spell-deck-target="opener" data-action="spell-deck#toggle">
+    <%= render "shared/icons/grimoire", css_class: "size-5" %>
+  </button>
+<% end %>

@@ -37,7 +37,8 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     find("#game-room-chat-form textarea[name='chat_message[body]']").send_keys("Une seule fois.", :enter, :enter)
 
     assert_selector "#game-room-chat-feed li[data-own]", text: "Une seule fois."
-    assert_equal "", find("#game-room-chat-form textarea[name='chat_message[body]']").value
+    # Waits for the field to empty: read once, it was read before the form had cleared it
+    within("#game-room-chat-form") { assert_field "chat_message[body]", with: "" }
     assert_selector "#game-room-chat-feed li", text: "Une seule fois.", count: 1
     assert_equal 1, @game_table.chat_messages.where(body: "Une seule fois.").count
   end

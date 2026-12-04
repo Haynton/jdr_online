@@ -4,7 +4,7 @@
     or, for a companion the player plays, what it has for its turn (game_rooms/_turn_panel). As wide as the card of
     the player, at the same place %>
 <% fighter = group.fighters.first %>
-<section id="game-room-turn-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex w-106 max-w-full min-w-0 flex-col gap-3 p-3"
+<section id="game-room-turn-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex w-128 max-w-full min-w-0 flex-col gap-3 p-3"
          aria-labelledby="game-room-turn-card-name"
          <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
   <div class="flex items-center gap-3">

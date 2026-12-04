@@ -1,7 +1,7 @@
 <%# « Objets » of the card of a player's turn (decisions of 4 December): loads the window of the items to use and
     the weapons to draw or stow (game_rooms/_turn_item_uses_dialog). Every action it would spend used, greyed, saying
     why %>
-<%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/backpack", name: t(".items"),
+<%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/adventurer_pack", name: t(".items"),
                                                    path: new_game_table_board_token_item_use_path(token.character.game_table, token),
                                                    frame: ItemUsesHelper::FRAME,
                                                    spent_reason: (t(".spent") if item_uses_spent?(token)) %>

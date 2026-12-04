@@ -1,21 +1,24 @@
 <%# The card of a player at the bottom of the room, in the narration (game_rooms/_story_strip) and on their turn
     (game_rooms/_turn_strip): their picture, square like the portraits around the card, its contour the gauge of the
     hit points (game_rooms/_combat_bar), which opens « Ma fiche »; their name, what their template places under it,
-    what is granted to them in play beside it (game_rooms/_story_card_badges); the gold box, the values of a fight and
-    their hit points (game_rooms/_story_card_stats); the spell they hold by their concentration
+    what is granted to them in play on a line under it (game_rooms/_story_card_badges); on the same line, the gold box, their
+    speed and their hit points (game_rooms/_story_card_stats); the spell they hold by their concentration
     (game_rooms/vitals/_concentration); then squares that open the panels of their sheet, the rules and the dice
     (decision of Anthony, 4 December: from 768 px the card takes them over from the bar, as compact as the mock-up
-    turn-actions.html; each named when hovered and for screen readers), « Paramètres » and « Quitter la partie » at
-    the end of the row (game_rooms/_card_exits). On their turn (turn_token), what they have for
+    turn-actions.html; each named when hovered and for screen readers); « Sorts » opens the deck of their spells above the card
+    (game_rooms/_spell_deck), out of a fight as on their turn: its tabs of the levels lie on the top edge of the card,
+    from one side to the other, the top corners of the card square meanwhile (decision of Anthony, 4 December; the
+    card 512 px wide, to give them room). On their turn (turn_token), what they have for
     it (game_rooms/_turn_panel), the squares of the turn standing for the inventory and the spells %>
 <% fighter = group.fighters.first %>
 <% character = fighter.character %>
-<section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-106 max-w-full min-w-0 flex-col gap-3 p-3"
+<section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-128 max-w-full min-w-0 flex-col gap-3 p-3 has-[#game-room-spell-deck:not([hidden])]:rounded-t-none"
          aria-labelledby="game-room-story-card-name"
          <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
   <div class="flex items-center gap-3">
     <button type="button" class="relative m-[3px] flex size-12 shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
-            aria-label="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>" title="<%= group.name %>"
+            aria-label="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>"
+            title="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>"
             aria-controls="<%= game_room_panel_id("character") %>"
             data-game-room-panels-target="opener" data-panel-id="<%= game_room_panel_id("character") %>"
             data-action="game-room-panels#toggle">
@@ -25,24 +28,27 @@
       <% end %>
     </button>
     <div class="min-w-0 flex-1">
-      <div class="flex items-start gap-2">
-        <h2 id="game-room-story-card-name" class="min-w-0 flex-1 truncate text-base font-semibold text-ink"><%= group.name %></h2>
-        <%= render "game_rooms/story_card_badges", character: character %>
-      </div>
+      <h2 id="game-room-story-card-name" class="truncate text-base font-semibold text-ink"><%= group.name %></h2>
       <p class="truncate text-xs text-muted"><%= combat_fighter_subtitle(fighter) %></p>
+      <%= render "game_rooms/story_card_badges", character: character %>
     </div>
+    <%= render "game_rooms/story_card_stats", character: character %>
   </div>
-  <%= render "game_rooms/story_card_stats", character: character %>
   <%= render "game_rooms/vitals/concentration", character: character %>
-  <% if local_assigns[:turn_token] %>
-    <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token),
-                                        game_room: game_room, panels: story_card_panels(game_room, on_turn: true) %>
-  <% else %>
-    <div class="flex gap-1.5">
-      <% story_card_panels(game_room).each do |panel| %>
-        <%= render "game_rooms/card_panel_button", game_room: game_room, panel: panel %>
-      <% end %>
-      <%= render "game_rooms/card_exits", game_room: game_room %>
-    </div>
-  <% end %>
+  <%# contents: the deck is placed from the card itself %>
+  <div class="contents" data-controller="spell-deck"
+       data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place">
+    <% if local_assigns[:turn_token] %>
+      <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token),
+                                          game_room: game_room, panels: story_card_panels(game_room, on_turn: true) %>
+      <%= render "game_rooms/spell_deck", character: character, token: turn_token if spell_casts_offered?(turn_token) %>
+    <% else %>
+      <div class="flex gap-1.5">
+        <% story_card_panels(game_room).each do |panel| %>
+          <%= render story_card_square_partial(panel), game_room: game_room, panel: panel %>
+        <% end %>
+      </div>
+      <%= render "game_rooms/spell_deck", character: character if story_card_deck?(game_room) %>
+    <% end %>
+  </div>
 </section>

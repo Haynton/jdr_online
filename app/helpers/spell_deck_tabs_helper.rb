@@ -1,0 +1,95 @@
+# The tabs of the levels of the deck of spells of a player (game_rooms/_spell_deck, SpellDecksHelper), set on the top
+# edge of their card like the dividers of a binder, and the levels of slot its big card offers (decisions of Anthony,
+# 4 December): a tab is a radio button « slot » of the form of the deck; it shows the pile of its level, and while a
+# big card is open it is the slot that will be spent
+module SpellDeckTabsHelper
+  # A tab of the levels, set on the top edge of the card of the player like the dividers of a binder (decisions of
+  # Anthony, 4 December: « Niv. N » and its slots floating on three lines read badly; « des onglets sur la card
+  # principale »; then « coller les onglets », the ends flush with the card): one strip from one side of the card to
+  # the other (TAB_STRIP_CLASSES), the tabs side by side, a line between them. A tab: a hidden radio button, its level,
+  # under it one diamond a slot, filled while left. The others stand back (the ground of the page, darker than the
+  # card in both themes); the one chosen takes the ground of the card and melts into it (its bottom line in the colour
+  # of the card, over the border of the card), a line of gold on top. Chosen, it shows the cards of its level; while a
+  # big card is open, it is the slot that will be spent, those that cannot pay it faded.
+  # The strip: as wide as the card, its border carried on (the deck is placed inside the border of the card: 2 px
+  # more), the top corners of the card; translate-y-px lays it on the border of the card
+  TAB_STRIP_CLASSES = %w[
+    flex w-[calc(100%+2px)] translate-y-px items-stretch overflow-hidden rounded-t-xl border border-b-0 border-line
+  ].join(" ").freeze
+  LEVEL_TAB_CLASSES = %w[
+    flex h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 border-b border-line
+    not-first-of-type:border-l bg-page text-ink tabular-nums transition-colors
+    hover:bg-surface-raised has-checked:border-b-surface has-checked:bg-surface
+    has-checked:shadow-[inset_0_2px_0_var(--color-brass)] has-checked:hover:bg-surface
+    has-disabled:cursor-not-allowed has-disabled:opacity-40 has-disabled:hover:bg-page
+    has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  # Every tab keeps its width, however many levels there are (decision of Anthony, 4 December: one level alone was
+  # stretched across the card): the cantrips 64 px for their word whole, a number 44 px; what is left of the strip,
+  # an empty ground (TAB_FILLER_CLASSES). « Changer mes sorts », the last divider, an icon alone
+  TAB_WIDTH_CLASSES = {
+    true => "w-16 flex-none text-xs font-semibold",
+    false => "w-11 flex-none text-xs font-bold"
+  }.freeze
+  TAB_FILLER_CLASSES = "min-w-0 flex-1 border-b border-line bg-page not-first:border-l".freeze
+  CHANGE_TAB_CLASSES = %w[
+    flex h-12 w-10 shrink-0 items-center justify-center border-b border-l border-line bg-page text-ink
+    transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2
+    focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  # A level on the big card that may pay its spell: a label of the tab of the band (its radio button), in gold once
+  # chosen (data-chosen, spell_deck_controller.js#markChosen)
+  SLOT_CHOICE_CLASSES = %w[
+    flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-bold text-ink
+    tabular-nums transition-colors hover:bg-surface-raised data-chosen:border-brass/70 data-chosen:bg-primary-soft
+    data-chosen:text-primary-soft-ink
+  ].join(" ").freeze
+  SLOT_DIAMOND_CLASSES = {
+    true => "size-[7px] shrink-0 rotate-45 rounded-[1px] bg-brass",
+    false => "size-[7px] shrink-0 rotate-45 rounded-[1px] ring-1 ring-field-line ring-inset"
+  }.freeze
+
+  # The tabs of the band: the cantrips (no slot), then every level of slot (the pact slots beside the others), then a
+  # level of spell with no slot at all, so that its cards may still be seen
+  def spell_deck_tabs(character, piles)
+    options = spell_slot_options(character)
+    tabs = options + (piles.keys - options.map(&:level)).map { |level| SpellCastsHelper::SlotOption.new("", level, 0, 0, nil) }
+    tabs.sort_by(&:level)
+  end
+
+  # The id of the radio button of a tab, that the levels on the big card name (label for=)
+  def spell_deck_tab_id(tab)
+    "#{SpellDecksHelper::FORM_ID}-slot-#{tab.value.presence&.parameterize || "level-#{tab.level}"}"
+  end
+
+  def spell_deck_slot_choice_label(option)
+    level = t("game_rooms.spell_deck.level", level: option.level)
+    option.pool ? "#{option.pool} · #{level}" : level
+  end
+
+  def spell_deck_tab_classes(tab)
+    "#{LEVEL_TAB_CLASSES} #{TAB_WIDTH_CLASSES[tab.level.zero?]}"
+  end
+
+  def spell_deck_tab_label(tab)
+    tab.level.zero? ? t("game_rooms.spell_deck.cantrips") : tab.level.to_s
+  end
+
+  # The slots that may pay the spell: its level or higher, one left at least (none for a cantrip)
+  def spell_deck_slots(character, spell)
+    level = spell["level"].to_i
+    return [] if level.zero?
+
+    spell_slot_options(character).select { |option| option.level >= level && option.left.positive? }
+  end
+
+  # The words of a tab of the band for a screen reader and its tooltip: « Sorts mineurs », « Niveau 1 : 3 sur 4 », its
+  # pool before it if needed
+  def spell_deck_slot_name(option)
+    return t("game_rooms.spell_deck.cantrips_name") if option.level.zero?
+    return t("game_rooms.spell_deck.level_name", level: option.level) if option.count < 1
+
+    name = t("game_rooms.spell_deck.slot_option", level: option.level, left: option.left, count: option.count)
+    option.pool ? "#{option.pool} · #{name}" : name
+  end
+end
