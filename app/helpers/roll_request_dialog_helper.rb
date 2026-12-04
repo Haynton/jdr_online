@@ -10,17 +10,32 @@ module RollRequestDialogHelper
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
+  # A choice of a row of the window (what to roll, the mode, who reads the result), in tiles all in sight rather than
+  # pills scrolling on their side (Anthony's request: on a phone, nothing said « Compétences » was further), chosen in
+  # the art deco of our art direction: gold tone, gold outline and the gold diamond on the middle of the bottom edge
+  # (game_tables/_deco_choice_marks, after its radio button, a peer)
+  SEGMENT_CLASSES = %w[
+    relative flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-line px-2 py-2
+    text-center text-[13px] leading-tight font-medium text-balance text-ink transition-colors
+    not-has-checked:hover:border-field-line has-checked:border-brass has-checked:bg-primary-soft
+    has-checked:font-semibold has-checked:text-primary-soft-ink
+    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  # Four kinds of roll: two by two on a phone, in one line beyond; three choices in one line
+  SEGMENTS_GRID_CLASSES = { 3 => "grid grid-cols-3 gap-1.5", 4 => "grid grid-cols-2 gap-1.5 sm:grid-cols-4" }.freeze
   # A field of the sheet to roll, a tile with a diamond before it, filled in gold once chosen (the mastered skill of the
   # summary), the outline gold like the choices of the creation of a table; hovered, only its outline darkens (a fill
   # read as chosen). Its label on two lines rather than cut (Anthony's request: « Sauvegarde de Co… »), in the words
   # of the template
   FIELD_CHOICE_CLASSES = %w[
-    flex min-h-10 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-line px-2.5 py-1
+    flex min-h-10 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-surface px-2.5 py-1
     text-[13px] leading-tight text-ink transition-colors not-has-checked:hover:border-field-line
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
-  FIELD_CHOICES_GRID_CLASSES = "grid grid-cols-2 gap-1.5 sm:grid-cols-3".freeze
+  # The fields of the kind chosen, in a well a little deeper than the window (page): read as what the tile above holds,
+  # not as one more row of the same choices
+  FIELD_CHOICES_GRID_CLASSES = "grid grid-cols-2 gap-1.5 rounded-xl bg-page p-2 sm:grid-cols-3".freeze
   DIAMOND_CLASSES = %w[
     size-2 shrink-0 rotate-45 rounded-[1.5px] ring-[1.5px] ring-field-line ring-inset
     peer-checked:bg-brass peer-checked:ring-0
@@ -43,6 +58,15 @@ module RollRequestDialogHelper
 
   def roll_request_chip_classes
     CHIP_CLASSES
+  end
+
+  def roll_request_segment_classes
+    SEGMENT_CLASSES
+  end
+
+  # A grid of three choices in one line, or of more, two by two on a phone
+  def roll_request_segments_grid_classes(count)
+    SEGMENTS_GRID_CLASSES.fetch(count.clamp(3, 4))
   end
 
   def roll_request_field_choice_classes

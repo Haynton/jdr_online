@@ -39,17 +39,19 @@
 
       <fieldset class="flex min-w-0 flex-col gap-2.5">
         <legend class="<%= roll_request_legend_classes %>"><%= t(".what") %></legend>
-        <div class="<%= pill_group_classes %> overflow-x-auto no-scrollbar" role="radiogroup" aria-label="<%= t(".what") %>">
+        <div class="<%= roll_request_segments_grid_classes(groups.size + 1) %>" role="radiogroup" aria-label="<%= t(".what") %>">
           <% groups.each_with_index do |group, index| %>
-            <label class="<%= pill_choice_classes %>">
-              <%= radio_button_tag :roll_request_kind, "group-#{index}", index.zero?, class: "sr-only",
+            <label class="<%= roll_request_segment_classes %>">
+              <%= radio_button_tag :roll_request_kind, "group-#{index}", index.zero?, class: "peer sr-only",
                                    data: { action: "roll-request-form#chooseKind" } %>
+              <%= render "game_tables/deco_choice_marks" %>
               <%= group.section %>
             </label>
           <% end %>
-          <label class="<%= pill_choice_classes %>">
-            <%= radio_button_tag :roll_request_kind, "free", groups.empty?, class: "sr-only",
+          <label class="<%= roll_request_segment_classes %>">
+            <%= radio_button_tag :roll_request_kind, "free", groups.empty?, class: "peer sr-only",
                                  data: { action: "roll-request-form#chooseKind" } %>
+            <%= render "game_tables/deco_choice_marks" %>
             <%= t(".free_dice") %>
           </label>
         </div>
@@ -106,16 +108,18 @@
       <% if modes.any? %>
         <fieldset class="flex min-w-0 flex-col gap-2.5">
           <legend class="<%= roll_request_legend_classes %>"><%= t(".mode") %></legend>
-          <div class="<%= pill_group_classes %>" role="radiogroup" aria-label="<%= t(".mode") %>">
-            <label class="<%= pill_choice_classes %>">
-              <%= radio_button_tag "roll_request[mode_key]", "", true, id: "roll-request-mode-none", class: "sr-only",
+          <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= t(".mode") %>">
+            <label class="<%= roll_request_segment_classes %>">
+              <%= radio_button_tag "roll_request[mode_key]", "", true, id: "roll-request-mode-none", class: "peer sr-only",
                                    data: { roll_request_form_target: "mode" } %>
+              <%= render "game_tables/deco_choice_marks" %>
               <%= t(".normal") %>
             </label>
             <% modes.each do |mode| %>
-              <label class="<%= pill_choice_classes %>" title="<%= mode["help"] %>">
+              <label class="<%= roll_request_segment_classes %>" title="<%= mode["help"] %>">
                 <%= radio_button_tag "roll_request[mode_key]", mode["key"], false, id: "roll-request-mode-#{mode['key']}",
-                                     class: "sr-only", data: { roll_request_form_target: "mode" } %>
+                                     class: "peer sr-only", data: { roll_request_form_target: "mode" } %>
+                <%= render "game_tables/deco_choice_marks" %>
                 <%= mode["label"] %>
               </label>
             <% end %>
@@ -125,11 +129,12 @@
 
       <fieldset class="flex min-w-0 flex-col gap-2.5">
         <legend class="<%= roll_request_legend_classes %>"><%= t(".seen_by") %></legend>
-        <div class="<%= pill_group_classes %>" role="radiogroup" aria-label="<%= t(".seen_by") %>">
+        <div class="<%= roll_request_segments_grid_classes(roll_request_audiences.size) %>" role="radiogroup" aria-label="<%= t(".seen_by") %>">
           <% roll_request_audiences.each do |audience, label| %>
-            <label class="<%= pill_choice_classes %>">
+            <label class="<%= roll_request_segment_classes %>">
               <%= radio_button_tag "roll_request[result_seen_by]", audience, audience == "table", id: "roll-request-seen-by-#{audience}",
-                                   class: "sr-only", data: { action: "roll-request-form#chooseAudience" } %>
+                                   class: "peer sr-only", data: { action: "roll-request-form#chooseAudience" } %>
+              <%= render "game_tables/deco_choice_marks" %>
               <%= label %>
             </label>
           <% end %>
