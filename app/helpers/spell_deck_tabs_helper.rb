@@ -16,22 +16,27 @@ module SpellDeckTabsHelper
   TAB_STRIP_CLASSES = %w[
     flex w-[calc(100%+2px)] translate-y-px items-stretch overflow-hidden rounded-t-xl border border-b-0 border-line
   ].join(" ").freeze
+  # A tab that cannot pay the spell of the big card: its level and its diamonds faded, never its ground (« bug onglets
+  # deviennent transparents », Anthony, 4 December: the board showed through it)
   LEVEL_TAB_CLASSES = %w[
     flex h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 border-b border-line
     not-first-of-type:border-l bg-page text-ink tabular-nums transition-colors
     hover:bg-surface-raised has-checked:border-b-surface has-checked:bg-surface
     has-checked:shadow-[inset_0_2px_0_var(--color-brass)] has-checked:hover:bg-surface
-    has-disabled:cursor-not-allowed has-disabled:opacity-40 has-disabled:hover:bg-page
+    has-disabled:cursor-not-allowed has-disabled:*:opacity-40 has-disabled:hover:bg-page
     has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # Every tab keeps its width, however many levels there are (decision of Anthony, 4 December: one level alone was
-  # stretched across the card): the cantrips 64 px for their word whole, a number 44 px; what is left of the strip,
-  # an empty ground (TAB_FILLER_CLASSES). « Changer mes sorts », the last divider, an icon alone
+  # The width of a tab (decisions of Anthony, 4 December: one level alone was stretched across the card; then « plus
+  # de place au 1 qui a 4 emplacements, pour éviter le trou après le 9 »): the cantrips 64 px for their word whole; a
+  # number as wide as its diamonds (44 px at least), then the tabs share the room of the strip, up to 64 px each, far
+  # before the empty ground (grow 100 against 1): what is left once they are 64 px goes to it (TAB_FILLER_CLASSES).
+  # The ground lays its left line over the one of « Changer mes sorts » (-mr-px): no double line once it is empty.
+  # « Changer mes sorts », the last divider, an icon alone
   TAB_WIDTH_CLASSES = {
     true => "w-16 flex-none text-xs font-semibold",
-    false => "w-11 flex-none text-xs font-bold"
+    false => "min-w-11 max-w-16 flex-[100_0_auto] px-2 text-xs font-bold"
   }.freeze
-  TAB_FILLER_CLASSES = "min-w-0 flex-1 border-b border-line bg-page not-first:border-l".freeze
+  TAB_FILLER_CLASSES = "-mr-px min-w-0 flex-1 border-b border-line bg-page not-first:border-l".freeze
   CHANGE_TAB_CLASSES = %w[
     flex h-12 w-10 shrink-0 items-center justify-center border-b border-l border-line bg-page text-ink
     transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2

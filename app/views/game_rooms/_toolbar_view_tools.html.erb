@@ -2,16 +2,17 @@
     more as buttons floating on the board): the zoom. Not the hand (his request: Space, the middle button, two fingers
     and H move the map; the bar of the map editor keeps it). Held by the controller of the board
     (board_zoom_controller.js), through room_map_tools_controller.js. Only while a map is on the board, from 768 px (on a phone, two fingers move and zoom the map). After a line, without a written name
-    (like the zoom of the map editor: the bar held no more in a screen 900 px high), named for screen readers %>
+    (like the zoom of the map editor: the bar held no more in a screen 900 px high), named for screen readers. Beside
+    the card of a player, alone in the bar at the top left, in a row (GameRoomToolbarHelper::BESIDE_CARD_BAR_CLASSES) %>
 <% scope = "game_rooms.board" %>
-<div class="hidden items-center gap-1 md:group-has-[svg[data-board-zoom-target=map]]/room:flex md:flex-col md:items-stretch">
+<div class="hidden items-center gap-1 md:group-has-[svg[data-board-zoom-target=map]]/room:flex md:flex-col md:items-stretch <%= GameRoomToolbarHelper::BESIDE_CARD_ROW_CLASSES %>">
   <span class="mx-0.5 h-8 w-px shrink-0 bg-line md:mx-1.5 md:my-1 md:h-px md:w-auto <%= GameRoomToolbarHelper::GIVEN_TO_CARD_CLASSES %>" aria-hidden="true"></span>
-  <div role="group" aria-label="<%= t("game_rooms.toolbar.groups.view") %>" class="flex items-center gap-1 md:flex-col md:items-stretch">
+  <div role="group" aria-label="<%= t("game_rooms.toolbar.groups.view") %>" class="flex items-center gap-1 md:flex-col md:items-stretch <%= GameRoomToolbarHelper::BESIDE_CARD_ROW_CLASSES %> md:group-has-[#game-room-story-card]/room:gap-0.5">
     <% [["zoomIn", "zoom_in", "plus"], ["zoomOut", "zoom_out", "minus"], ["showWholeMap", "whole_map", "maximize"]].each do |action, key, icon| %>
-      <button type="button" class="<%= GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES %>" aria-label="<%= t("#{scope}.#{key}") %>"
+      <button type="button" class="<%= GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES %> <%= GameRoomToolbarHelper::BESIDE_CARD_TOOL_CLASSES %>" aria-label="<%= t("#{scope}.#{key}") %>"
               data-action="room-map-tools#<%= action %>">
         <%= render MapTemplatesHelper::ZOOM_ICON_PARTIALS.fetch(icon), css_class: "size-5 shrink-0" %>
-        <span class="<%= GameRoomToolbarHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t("#{scope}.#{key}") %></span>
+        <span class="<%= GameRoomToolbarHelper::TOOLBAR_LABEL_CLASSES %> <%= GameRoomToolbarHelper::BESIDE_CARD_LABEL_CLASSES %>" aria-hidden="true"><%= t("#{scope}.#{key}") %></span>
       </button>
     <% end %>
   </div>

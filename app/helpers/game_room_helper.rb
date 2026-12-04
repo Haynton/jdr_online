@@ -90,6 +90,13 @@ module GameRoomHelper
     hover:bg-surface-raised hover:text-ink aria-expanded:bg-surface-raised aria-expanded:text-ink
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
+  # « Paramètres » and « Quitter la partie » in their island at the top right (game_rooms/_top_bar, decision of Anthony,
+  # 4 December: « pas trop gros »), like the zoom at the top left: squares of 32 px, the icon 18 px, named in their
+  # tooltip and for screen readers
+  EXIT_TOOL_CLASSES = %w[
+    flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink transition-colors
+    hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
   # The name of the island buttons at the top right, shown when they are hovered or reached with the keyboard, under
   # them, after 150 ms. Hidden from screen readers: the button is named by its aria-label. Ink on page: 14 and more
   TOOLTIP_CLASSES = %w[

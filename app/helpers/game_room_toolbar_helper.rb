@@ -9,6 +9,22 @@ module GameRoomToolbarHelper
     md:[[data-controller~=room-board]:has(#game-room-story-card):not(:has([data-board-zoom-target=map]))_&]:hidden
   ].join(" ").freeze
 
+  # The zoom alone, while the card of a player is at the bottom of the room (decision of Anthony, 4 December: « bouton
+  # de zoom sans label resserré en haut à gauche de l'écran »): the bar moves to the top left, in a row, its tools
+  # squares of 32 px without their names, never unfolding. Classes of the room's card (group-has, an id: they win over
+  # those of the bar centred on the left and over its unfolding)
+  BESIDE_CARD_BAR_CLASSES = %w[
+    md:group-has-[#game-room-story-card]/room:top-4 md:group-has-[#game-room-story-card]/room:translate-y-0
+    md:group-has-[#game-room-story-card]/room:w-auto md:group-has-[#game-room-story-card]/room:flex-row
+    md:group-has-[#game-room-story-card]/room:gap-0.5 md:group-has-[#game-room-story-card]/room:p-1
+  ].join(" ").freeze
+  BESIDE_CARD_ROW_CLASSES = "md:group-has-[#game-room-story-card]/room:flex-row".freeze
+  BESIDE_CARD_TOOL_CLASSES = %w[
+    md:group-has-[#game-room-story-card]/room:size-8 md:group-has-[#game-room-story-card]/room:justify-center
+    md:group-has-[#game-room-story-card]/room:px-0
+  ].join(" ").freeze
+  BESIDE_CARD_LABEL_CLASSES = "md:group-has-[#game-room-story-card]/room:hidden".freeze
+
   # The bar of tools from 768 px (game_rooms/_toolbar): 60 px wide while folded, like the islands at the top are high
   # (decision), its icons centred; it unfolds to
   # 240 px when it is hovered (after 150 ms, so that it never opens when the mouse only passes) or when the keyboard is

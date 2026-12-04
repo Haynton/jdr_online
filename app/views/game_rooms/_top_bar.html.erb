@@ -1,21 +1,22 @@
 <%# The top of the room: the name of the table for screen readers alone (decision of Anthony, 4 December: its island
-    took room from the board; it is also the title of the page), then a small island at the top left (decision of
-    Anthony, 4 December: on the card of the player they crowded its squares), the cameras in the middle
+    took room from the board; it is also the title of the page), then a small island at the top right (decisions of
+    Anthony, 4 December: on the card of the player they crowded its squares; then « en haut à droite », the zoom
+    taking the top left), the cameras in the middle
     (game_rooms/_video): « Paramètres » (the window of the settings of the game; rendered hidden, shown by the
     controller: without JavaScript a window cannot open) and « Quitter la partie » (asked first in the confirmation
     window, and by Escape in a quiet room, game_room_panels_controller.js#askToLeave), each named in its tooltip %>
 <h1 class="sr-only"><%= game_room.game_table.name %></h1>
 
-<div id="game-room-exits" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 left-3 z-20 flex gap-1 p-1 md:top-4 md:left-4">
-  <button type="button" hidden class="<%= button_classes(:quiet, size: :compact_icon) %>"
+<div id="game-room-exits" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 right-3 z-20 flex gap-0.5 p-1 md:top-4 md:right-4">
+  <button type="button" hidden class="<%= GameRoomHelper::EXIT_TOOL_CLASSES %>"
           aria-label="<%= t(".settings") %>" title="<%= t(".settings") %>"
           aria-haspopup="dialog" data-game-room-panels-target="settingsOpener" data-action="game-room-panels#openSettings">
-    <%= render "shared/icons/settings", css_class: "size-5" %>
+    <%= render "shared/icons/settings", css_class: "size-4.5" %>
   </button>
   <%= button_to game_tables_path, method: :get, params: { table: game_room.game_table.id },
-                class: "#{button_classes(:quiet, size: :compact_icon)} cursor-pointer",
+                class: GameRoomHelper::EXIT_TOOL_CLASSES,
                 title: t(".leave"), aria: { label: t(".leave") },
                 form: { data: leave_game_form_data(game_room) } do %>
-    <%= render "shared/icons/log_out", css_class: "size-5" %>
+    <%= render "shared/icons/log_out", css_class: "size-4.5" %>
   <% end %>
 </div>
