@@ -272,8 +272,7 @@ export default class extends Controller {
     this.useTool(noTool)
   }
 
-  // Escape puts the tool down too (Julien's request); not while typing, nor when a window, the help or the menu of a
-  // cell takes it, nor while something is dragged
+  // Julien's request. A field, a window, the help, the menu of a cell and a drag keep the key for themselves
   dropToolWithEscape(event) {
     if (event.key !== "Escape" || isTyping(event) || this.tokenMenuCell || this.press) return
     if (document.querySelector("dialog[open]") || this.isHelpOpen()) return
@@ -358,8 +357,7 @@ export default class extends Controller {
     return this.layout.isPicture() && !worksOnPicture(this.tool.kind)
   }
 
-  // The hand, or a map played on a picture with a tool of the drawing in hand: the pointer moves the map, nothing else
-  // (no marks, Delete does nothing)
+  // Then the marks of the tools and Delete do nothing
   pointerOnlyMovesTheMap() {
     return this.picturePansTheMap() || this.tool.kind === "hand"
   }
@@ -370,15 +368,14 @@ export default class extends Controller {
     this.boardTarget.style.cursor = this.boardCursor()
   }
 
-  // Also over what can be dragged with no tool in hand (a token, a trap, an object): an open hand, closed while it moves
+  // The open hand shows what can be dragged with no tool in hand
   boardCursor() {
     if (this.navigation.isMoving() || this.press?.moved) return "grabbing"
     const movesTheMap = this.pointerOnlyMovesTheMap() || this.isSpaceHeld
     return movesTheMap || (this.handsFree() && this.isOverDraggable()) ? "grab" : ""
   }
 
-  // The point and the cell under the pointer, followed as it moves (markPointer) and at a release: Delete aims at the
-  // point, the cursor reads what the cell holds when it is shown, so that a change of the map shows at once
+  // Read again when the cursor is shown, so that Delete or Undo under a still pointer shows at once
   followCellUnderPointer(event) {
     this.lastPoint = this.boardPoint(event)
     this.pointerCell = this.grid.cellAt(...this.lastPoint)
@@ -431,7 +428,6 @@ export default class extends Controller {
     this.followCellUnderPointer(event)
   }
 
-  // A press with no tool in hand on a token, a trap or an object; whether there was one
   pressCell(event) {
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
     const content = this.layout.draggableAt(column, row)
@@ -443,7 +439,7 @@ export default class extends Controller {
     return true
   }
 
-  // What is dragged follows the pointer, from the cell it was taken by (a large object keeps its grip)
+  // From the cell it was taken by: a large object keeps its grip
   dragCellContent(event) {
     const { dragged, cell, start, at } = this.press
     if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
@@ -458,7 +454,7 @@ export default class extends Controller {
     this.render()
   }
 
-  // Dragged: kept (undone like a stroke, saved); a click on a token or a trap: the menu of its cell
+  // The menu belongs to the tokens and the traps only
   releaseCell(event) {
     const { cell, moved, before, kind } = this.press
     this.press = null
