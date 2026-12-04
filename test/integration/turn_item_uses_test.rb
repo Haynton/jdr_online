@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The window « Inventaire » of the card of a player's turn (decisions of 4 December): an item of the bag used spends
+# The window « Objets » of the card of a player's turn (decisions of 4 December): an item of the bag used spends
 # the action of the turn its category says (a potion: the bonus action), one taken away when it is used up, a line in
 # the feed; a weapon drawn or stowed spends the interaction (TurnItems::Use, TurnItems::WeaponSwap,
 # GameTables::BoardTokens::ItemUsesController, WeaponSwapsController)

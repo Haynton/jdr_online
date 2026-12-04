@@ -1,5 +1,5 @@
 module SheetTemplates
-  # What using an item of the bag spends on a turn, from the window « Inventaire » (character_fields.item_uses,
+  # What using an item of the bag spends on a turn, from the window « Objets » (character_fields.item_uses,
   # decisions of 4 December, ItemUses): the action of the turn of every item (turn_action), and by category of item
   # (the « category » of its catalog entry, in the words of the game: « Potion ») another action of the turn and
   # whether one is used up (consumed); and the action of the turn a weapon drawn or stowed spends (weapon_swap)

@@ -2000,7 +2000,7 @@ en:
         actions: "Actions"
         spent: "The actions of this turn are already used."
       item_uses:
-        inventory: "Inventory"
+        items: "Items"
         spent: "The actions of this turn are already used."
     top_bar:
       leave: "Leave the game"
@@ -2089,8 +2089,8 @@ en:
           take: "Do it"
       item_uses:
         new:
-          title: "Inventory"
-          close: "Close the inventory"
+          title: "Items"
+          close: "Close the items"
           use: "Use an item"
           nothing_to_use: "Nothing to use in the bag."
           quantity:

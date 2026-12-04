@@ -1,4 +1,4 @@
-# How a player uses an item of their bag on their turn, from the window « Inventaire » of the card of the turn
+# How a player uses an item of their bag on their turn, from the window « Objets » of the card of the turn
 # (character_fields.item_uses, decisions of Anthony, 4 December): the action of the turn it spends and whether one is
 # used up, by the category of the item (« Potion »: the bonus action, one drunk), else the action of the turn of every
 # item, kept; and the action of the turn a weapon drawn or stowed spends (weapon_swap). The game master applies the

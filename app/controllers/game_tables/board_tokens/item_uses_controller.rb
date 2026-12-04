@@ -1,4 +1,4 @@
-# The window « Inventaire » of the card of a player's turn (decisions of Anthony, 4 December): new loads into the
+# The window « Objets » of the card of a player's turn (decisions of Anthony, 4 December): new loads into the
 # window the items of the bag and the weapons of the character; create uses one (TurnItems::Use: the action of the
 # turn its category spends, one taken away if it is used up, a line in the feed). Only the player of the token whose
 # turn it is: anyone else is a 404 (TokenOfPlayer). A refused one (out of its turn, its action used, an item no longer

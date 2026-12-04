@@ -1971,7 +1971,7 @@ fr:
         actions: "Actions"
         spent: "Les actions de ce tour sont déjà utilisées."
       item_uses:
-        inventory: "Inventaire"
+        items: "Objets"
         spent: "Les actions de ce tour sont déjà utilisées."
     top_bar:
       leave: "Quitter la partie"
@@ -2060,8 +2060,8 @@ fr:
           take: "Faire"
       item_uses:
         new:
-          title: "Inventaire"
-          close: "Fermer l'inventaire"
+          title: "Objets"
+          close: "Fermer les objets"
           use: "Utiliser un objet"
           nothing_to_use: "Rien à utiliser dans le sac."
           quantity:

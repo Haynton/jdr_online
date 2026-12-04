@@ -1,4 +1,4 @@
-# The windows of the card of a player's turn (« Attaquer », « Actions », « Inventaire »; decisions of 4 December): only
+# The windows of the card of a player's turn (« Attaquer », « Actions », « Objets »; decisions of 4 December): only
 # the player whose token it is, never the game master; anyone else gets a 404. Each loads into its own frame
 module TokenOfPlayer
   extend ActiveSupport::Concern

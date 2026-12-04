@@ -1,4 +1,4 @@
-# The window « Inventaire » of the card of a player's turn (game_tables/board_tokens/item_uses/new, decisions of
+# The window « Objets » of the card of a player's turn (game_tables/board_tokens/item_uses/new, decisions of
 # 4 December): the items of the bag to use, one per line, with how many, their category and the action of the turn
 # each spends (ItemUses), then the weapons to draw or stow. The tiles of « Actions » (GeneralActionsHelper)
 module ItemUsesHelper
@@ -8,7 +8,7 @@ module ItemUsesHelper
   QUANTITY_CLASSES = "w-8 shrink-0 text-sm font-semibold text-muted tabular-nums".freeze
   WEAPON_LINE_CLASSES = "flex items-center gap-3 rounded-lg border border-line px-3 py-2".freeze
 
-  # The button « Inventaire » of the card of the turn: a player's character of a template that says how items are used
+  # The button « Objets » of the card of the turn: a player's character of a template that says how items are used
   def item_uses_offered?(token)
     token.character.pc? && token.character.game_table.item_uses.offered?
   end

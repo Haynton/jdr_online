@@ -1,5 +1,5 @@
 # The buttons of the card of a player's turn that open a window of the mock-up (« Attaquer », « Actions »,
-# « Inventaire »; game_rooms/turn_panel/_drawers): side by side, as many as are offered, drawn again together whenever
+# « Objets »; game_rooms/turn_panel/_drawers): side by side, as many as are offered, drawn again together whenever
 # the actions of the turn change (each greys once the actions it spends are used)
 module TurnDrawersHelper
   GRID_CLASSES = { 0 => "hidden", 1 => "grid", 2 => "grid grid-cols-2 gap-2", 3 => "grid grid-cols-3 gap-2" }.freeze

@@ -1,5 +1,5 @@
 module TurnItems
-  # What the two ways of the window « Inventaire » of the card of the turn share (decisions of Anthony, 4 December):
+  # What the two ways of the window « Objets » of the card of the turn share (decisions of Anthony, 4 December):
   # only on the turn of the token, an item of its own character, the action of the turn the template names (ItemUses)
   # spent once, a line in the feed. Under the lock of the turn by turn, then of the token, then of the item (the order
   # of TokenMovement): two clicks at once never spend one action twice nor drink one potion twice. Raises Refused when
