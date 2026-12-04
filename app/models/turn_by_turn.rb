@@ -25,13 +25,13 @@ class TurnByTurn < ApplicationRecord
 
   def start_the_turn_of_the_current_fighter
     BoardToken.where(id: current_board_token_id)
-              .update_all(movement_spent: 0, next_diagonal_doubled: false, turn_actions_spent: [])
+              .update_all(movement_spent: 0, movement_dashes: 0, next_diagonal_doubled: false, turn_actions_spent: [])
   end
 
   def clear_the_order
     BoardToken.joins(:game_map).where(game_maps: { game_table_id: })
-              .update_all(initiative: nil, turn_position: nil, movement_spent: 0, next_diagonal_doubled: false,
-                          turn_actions_spent: [])
+              .update_all(initiative: nil, turn_position: nil, movement_spent: 0, movement_dashes: 0,
+                          next_diagonal_doubled: false, turn_actions_spent: [])
   end
 
   def current_token_on_the_board

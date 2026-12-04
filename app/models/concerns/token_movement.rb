@@ -1,26 +1,25 @@
 # How far a token moves on its turn during the turn by turn (decisions of 3 December): its speed, read in the number
 # field the grid of the template names (speed_from for a player's character, npc_speed_from for the others), slowed
 # when the character carries too much, in whole cells of the map. What it spent this turn (movement_spent) and
-# whether its next diagonal costs 2 (next_diagonal_doubled) are set back by TurnByTurn when its turn starts. No speed:
-# no limit
+# whether its next diagonal costs 2 (next_diagonal_doubled) are set back by TurnByTurn when its turn starts, and so
+# are the times it dashed (movement_dashes, « Foncer »: its speed once more each time, GeneralActionEffects::Dash). No
+# speed: no limit
 module TokenMovement
   extend ActiveSupport::Concern
 
   included do
-    validates :movement_spent, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    validates :movement_spent, :movement_dashes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   end
 
-  # The cells it walks on its turn, nil when nothing limits it; worked out once (the weight carried reads the whole
-  # sheet), again once reloaded. The one place a dash will add to
+  # The cells it walks on its turn, nil when nothing limits it: its speed, once more for each dash of this turn
   def allowance_cells
-    return @allowance_cells if defined?(@allowance_cells)
-
-    @allowance_cells = cells_of_its_speed
+    speed = speed_cells
+    speed * (1 + movement_dashes) if speed
   end
 
   # Read again from the database, its speed with it (the weight carried may have changed)
   def reload(*)
-    remove_instance_variable(:@allowance_cells) if defined?(@allowance_cells)
+    remove_instance_variable(:@speed_cells) if defined?(@speed_cells)
     super
   end
 
@@ -79,6 +78,13 @@ module TokenMovement
   end
 
   private
+
+  # Worked out once (the weight carried reads the whole sheet), again once reloaded
+  def speed_cells
+    return @speed_cells if defined?(@speed_cells)
+
+    @speed_cells = cells_of_its_speed
+  end
 
   def cells_of_its_speed
     speed = speed_on_the_sheet
