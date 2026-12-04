@@ -22,23 +22,23 @@ import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
 import { gridSizeFor } from "map_editor/grid_size"
 
-// The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool
-// (a floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each
-// stroke is saved in the background once the pointer is released (MapTemplates::LayoutsController), one save at a
-// time; only a failure is said, on the bar. The board fills its room and shows the whole map at first; the wheel (or
-// a pinch of the touchpad, or of two fingers) zooms around the pointer, the space bar held or the middle button (or
-// two fingers) moves the map, the buttons of the bar zoom too. Undo and Redo (and their keys) go back through the
-// strokes, Clear everything empties the board (undone like a stroke). An object is put with a click, in the direction
-// chosen by Turn (R); a click on an object put turns it; Take object away or Delete takes it (or a wall) away; a
-// right click or Escape puts the tool down, and with no tool in hand an object put is dragged elsewhere. The number of columns of the bar resizes the grid, the rows following to keep its
-// proportions (Anthony's request): cells added or taken away on the right and at the bottom, asked first when something drawn would go,
-// undone like a stroke. The bar says when the drawing was saved. On a map of a table, the brush « Zones bloquantes »
-// paints the cells no token stands on, drawn or on a picture (the first cell of the stroke says whether it paints or
-// takes the paint away), and the tab Jetons puts the tokens of its non-player characters and enemies (one a cell, never
-// on a cell blocked or without floor, the same character as many times as wanted; a token clicked again goes), or of
-// any creature of the bestiary, copied into the table when its first token is put (the server copies it; its band then
-// shares the copy). The board and the tools are rendered hidden and shown here: without JavaScript there is nothing
-// to draw with
+// The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
+// floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each stroke
+// is saved in the background once the pointer is released (MapTemplates::LayoutsController), one save at a time; only a
+// failure is said, on the bar. The board fills its room and shows the whole map at first; the wheel (or a pinch of the
+// touchpad, or of two fingers) zooms around the pointer, the space bar held or the middle button (or two fingers) moves
+// the map, the buttons of the bar zoom too. Undo and Redo (and their keys) go back through the strokes, Clear
+// everything empties the board (undone like a stroke). An object is put with a click, in the direction chosen by Turn
+// (R); a click on an object put turns it; Take object away or Delete takes it (or a wall) away; a right click or Escape
+// puts the tool down, and with no tool in hand an object put is dragged elsewhere. The number of columns of the bar
+// resizes the grid, the rows following to keep its proportions (Anthony's request): cells added or taken away on the
+// right and at the bottom, asked first when something drawn would go, undone like a stroke. The bar says when the
+// drawing was saved. On a map of a table, the brush « Zones bloquantes » paints the cells no token stands on, drawn or
+// on a picture (the first cell of the stroke says whether it paints or takes the paint away), and the tab Jetons puts
+// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, the same
+// character as many times as wanted; a token clicked again goes), or of any creature of the bestiary, copied into the
+// table when its first token is put (the server copies it; its band then shares the copy). The board and the tools are
+// rendered hidden and shown here: without JavaScript there is nothing to draw with
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
@@ -272,9 +272,10 @@ export default class extends Controller {
     this.useTool(noTool)
   }
 
-  // Escape puts the tool down too (Julien's request); not while typing, nor when a window or the help takes it
+  // Escape puts the tool down too (Julien's request); not while typing, nor when a window, the help or the menu of a
+  // cell takes it
   dropToolWithEscape(event) {
-    if (event.key !== "Escape" || isTyping(event)) return
+    if (event.key !== "Escape" || isTyping(event) || this.tokenMenuCell) return
     if (document.querySelector("dialog[open]") || this.isHelpOpen()) return
 
     this.finishStroke()

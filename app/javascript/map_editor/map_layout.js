@@ -360,7 +360,7 @@ export default class MapLayout {
   mayMove({ dragged, kind }, column, row) {
     if (kind === "token") return this.mayHoldToken(column, row)
     if (kind === "event") return this.grid.inside(column, row) && !this.eventAt(column, row)
-    return this.mayPlace({ ...dragged, column, row }, dragged)
+    return kind === "object" && this.mayPlace({ ...dragged, column, row }, dragged)
   }
 }
 
