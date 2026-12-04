@@ -23,13 +23,13 @@
       <fieldset class="flex min-w-0 flex-col gap-2.5">
         <legend class="<%= roll_request_legend_classes %>"><%= t(".who") %></legend>
         <div class="flex flex-wrap gap-2">
-          <label class="<%= roll_request_chip_classes %>">
+          <label class="<%= roll_request_chip_classes(with_round: true) %>">
             <input type="checkbox" class="sr-only" data-roll-request-form-target="everyone" data-action="roll-request-form#chooseEveryone">
             <span class="<%= roll_request_chip_round_classes %>"><%= render "shared/icons/users_round", css_class: "size-3.5" %></span>
             <%= t(".everyone") %>
           </label>
           <% roll_request_players(game_room).each do |player| %>
-            <label class="<%= roll_request_chip_classes %>">
+            <label class="<%= roll_request_chip_classes(with_round: true) %>">
               <%= check_box_tag "roll_request[participation_ids][]", player.id, false, id: "roll-request-player-#{player.id}",
                                 class: "sr-only", data: { roll_request_form_target: "player", action: "roll-request-form#choosePlayer" } %>
               <%= render "characters/avatar", character: player.character, css_class: "size-6", icon_class: "size-3.5", round: true,

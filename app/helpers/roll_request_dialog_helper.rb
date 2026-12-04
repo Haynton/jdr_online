@@ -5,31 +5,38 @@ module RollRequestDialogHelper
   # A <legend> is left out of the gap of its fieldset: its own margin under it
   LEGEND_CLASSES = "mb-2.5 text-xs font-semibold tracking-wider text-muted uppercase".freeze
   # The diamond on the middle of the line under the header and over the footer, art deco: hollow, gold outline
-  RULE_DIAMOND_CLASSES = "pointer-events-none absolute left-1/2 z-10 size-2.5 -translate-x-1/2 rotate-45 rounded-[1.5px] " \
-                         "border border-brass bg-surface".freeze
+  RULE_DIAMOND_CLASSES = "pointer-events-none absolute left-1/2 z-10 size-2.5 -translate-x-1/2 rotate-45 " \
+                         "rounded-[1.5px] border border-brass bg-surface".freeze
   # The round of a player in a pill (or of « Toute la table »): 24 px, 4 px from the edge of the 32 px pill, so its
   # curve follows the one of the pill
   CHIP_ROUND_CLASSES = "flex size-6 shrink-0 items-center justify-center rounded-full bg-field text-muted".freeze
   # A player to ask, or « Toute la table »: a check box in a pill of its own, gold once chosen like the pills
   CHIP_CLASSES = %w[
-    inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-line pr-3.5 pl-[3px] text-[13px] font-medium
+    inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-line text-[13px] font-medium
     whitespace-nowrap text-ink transition-colors not-has-checked:hover:bg-surface-raised
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
+  # Even sides for a pill of words alone (« Sans DD »); 3 px on the left for one with a round, so it sits 4 px from
+  # the edge, border included
+  CHIP_PADDING_CLASSES = { words: "px-3.5", round: "pr-3.5 pl-[3px]" }.freeze
   # A choice of a row of the window (what to roll, the mode, who reads the result), in tiles all in sight rather than
   # pills scrolling on their side (Anthony's request: on a phone, nothing said « Compétences » was further), chosen in
   # the art deco of our art direction: gold tone, gold outline and the gold diamond on the middle of the bottom edge
   # (game_tables/_deco_choice_marks, after its radio button, a peer)
   SEGMENT_CLASSES = %w[
-    relative flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-line px-2 py-2
-    text-center text-[13px] leading-tight font-medium text-balance text-ink transition-colors
+    relative flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-line px-1.5 py-2
+    text-center text-xs leading-tight font-medium text-balance text-ink transition-colors
     not-has-checked:hover:border-field-line has-checked:border-brass has-checked:bg-primary-soft
     has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # Four kinds of roll: two by two on a phone, in one line beyond; three choices in one line
-  SEGMENTS_GRID_CLASSES = { 3 => "grid grid-cols-3 gap-1.5", 4 => "grid grid-cols-2 gap-1.5 sm:grid-cols-4" }.freeze
+  # Four kinds of roll: two by two on a phone; in one line beyond, each as wide as its words plus a share of the rest
+  # (equal columns put « Jets de sauvegarde » on two lines). Three choices: in one line, alike
+  SEGMENTS_GRID_CLASSES = {
+    3 => "grid grid-cols-3 gap-1.5",
+    4 => "flex flex-wrap gap-1.5 *:grow *:basis-[calc(50%-0.1875rem)] sm:flex-nowrap sm:*:basis-auto"
+  }.freeze
   # A field of the sheet to roll, a tile with a diamond before it, filled in gold once chosen (the mastered skill of the
   # summary), the outline gold like the choices of the creation of a table; hovered, only its outline darkens (a fill
   # read as chosen). Its label on two lines rather than cut (Anthony's request: « Sauvegarde de Co… »), in the words
@@ -63,8 +70,8 @@ module RollRequestDialogHelper
     LEGEND_CLASSES
   end
 
-  def roll_request_chip_classes
-    CHIP_CLASSES
+  def roll_request_chip_classes(with_round: false)
+    "#{CHIP_CLASSES} #{CHIP_PADDING_CLASSES.fetch(with_round ? :round : :words)}"
   end
 
   def roll_request_chip_round_classes
