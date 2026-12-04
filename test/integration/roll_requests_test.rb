@@ -50,6 +50,20 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
       assert_select "span.sr-only", text: "Sauvegarde d'Intelligence"
     end
     assert_select "label:has(#roll-request-field-arcana) span", text: "Arcanes"
+
+    send_request(field_key: "intelligence_save")
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "#roll-request-title", text: "Sauvegarde d'Intelligence", message: "no « Intelligence » again under it"
+  end
+
+  test "the player's window says the ability a field rests on, under its name" do
+    send_request(field_key: "arcana")
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#roll-request-title span", text: "Intelligence"
   end
 
   test "without the die of the checks, the game master asks free dice only" do

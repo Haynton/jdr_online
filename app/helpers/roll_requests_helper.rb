@@ -48,9 +48,13 @@ module RollRequestsHelper
     request.label || RollRequests::RequestLabel.new(request).text
   end
 
+  # Left out when the title already says it (Anthony's request: « Sauvegarde de Dextérité » over « Dextérité »)
   def roll_request_based_on(request)
     field = request.field
-    RollRequestChoices.new(request.game_table).based_on(field)&.fetch("label") if field
+    return unless field
+
+    based_on = RollRequestChoices.new(request.game_table).based_on(field)&.fetch("label")
+    based_on unless based_on.nil? || roll_request_title(request).downcase.include?(based_on.downcase)
   end
 
   # How many dice the window shows: the dice of a mode (advantage rolls two), else the dice asked
