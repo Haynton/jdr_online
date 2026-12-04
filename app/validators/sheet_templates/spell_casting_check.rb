@@ -3,11 +3,12 @@ module SheetTemplates
   # 4 December, SpellCasting): the text field of the spells that says their casting time (casting_time_from), the yes
   # or no field that says they need concentration (concentration_from), and the casting times that may be spent on a
   # turn, each with the action of the turn it spends (casting_times: « Action bonus » spends the bonus action; one
-  # without, « Réaction », only gets its pill of filter), and the label of the pill of the others
+  # without only gets its pill of filter; out_of_turn: true, spent out of its turn, « Réaction », and then it needs
+  # its action), and the label of the pill of the others
   # (other_casting_times_label: « Plus long »)
   class SpellCastingCheck < Check
     PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label].freeze
-    CASTING_TIME_PARAMETERS = %w[casting_time turn_action].freeze
+    CASTING_TIME_PARAMETERS = %w[casting_time turn_action out_of_turn].freeze
     MAX_CASTING_TIMES = 8
 
     def call
@@ -53,13 +54,16 @@ module SheetTemplates
     # The casting time is written as the spells write it, before their first comma: a label of the game
     def casting_time_errors(time)
       unknown = time.keys - CASTING_TIME_PARAMETERS
-      return [] if unknown.empty? && valid_label?(time["casting_time"]) && valid_turn_action?(time["turn_action"])
+      return [] if unknown.empty? && valid_label?(time["casting_time"]) && valid_turn_action?(time)
 
       [[:invalid_spell_casting_time, { casting_time: time["casting_time"].to_s }]]
     end
 
-    # None for a casting time that only gets its pill (« Réaction »)
-    def valid_turn_action?(turn_action)
+    # None for a casting time that only gets its pill; one always for a casting time spent out of its turn
+    def valid_turn_action?(time)
+      turn_action = time["turn_action"]
+      return time["out_of_turn"] == true && turn_action?(turn_action) if time.key?("out_of_turn")
+
       turn_action.nil? || turn_action?(turn_action)
     end
 

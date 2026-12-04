@@ -214,6 +214,19 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
                  :invalid_spell_other_casting_times_label
   end
 
+  test "a casting time spent out of its turn names the action it spends" do
+    reaction = { "casting_time" => "Réaction", "turn_action" => "reaction", "out_of_turn" => true }
+    spell_casting = { "casting_time_from" => "casting_time", "casting_times" => [reaction] }
+    template = with_turn_actions([{ "key" => "reaction", "label" => "Réaction" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { reaction.delete("turn_action") }, :invalid_spell_casting_time
+    reaction["turn_action"] = "reaction"
+    assert_error template.tap { reaction["out_of_turn"] = "oui" }, :invalid_spell_casting_time
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }

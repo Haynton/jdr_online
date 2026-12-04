@@ -24,7 +24,7 @@
     ],
     "improvised_action": {"turn_action": "action"},
     "item_uses": {"turn_action": "action", "categories": [{"category": "Potion", "turn_action": "bonus_action", "consumed": true}, {"category": "Scroll", "consumed": true}, {"category": "Poison", "consumed": true}, {"category": "Food and drink", "consumed": true}], "weapon_swap": "interaction"},
-    "spell_casting": {"casting_time_from": "casting_time", "concentration_from": "concentration", "casting_times": [{"casting_time": "Action", "turn_action": "action"}, {"casting_time": "Bonus Action", "turn_action": "bonus_action"}, {"casting_time": "Reaction"}], "other_casting_times_label": "Longer"},
+    "spell_casting": {"casting_time_from": "casting_time", "concentration_from": "concentration", "casting_times": [{"casting_time": "Action", "turn_action": "action"}, {"casting_time": "Bonus Action", "turn_action": "bonus_action"}, {"casting_time": "Reaction", "turn_action": "reaction", "out_of_turn": true}], "other_casting_times_label": "Longer"},
     "grid": {"cell_length": 5, "unit": "ft", "speed_from": "speed", "npc_speed_from": "speed"},
     "ability_methods": [
       { "type": "standard_array", "label": "Standard array", "summary": "Fixed values to place: 15, 14, 13, 12, 10, 8", "help": "Place 15, 14, 13, 12, 10 and 8, one value per ability.", "values": [15, 14, 13, 12, 10, 8] },
