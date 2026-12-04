@@ -249,6 +249,8 @@ export default class extends Controller {
     if (this.hasEditorTarget) this.editorTarget.hidden = true
     if (!this.hasMapTarget) return
 
+    this.mapTarget.style.cursor = ""
+
     // The dots of the empty ground help to paint, not to play
     this.mapTarget.dataset.mapPreviewGroundDotsValue = "false"
     this.showBoardTokens(true)
@@ -648,6 +650,7 @@ export default class extends Controller {
 
   continueStroke(event) {
     if (!this.editing || this.pressedPointers.size > 1) return
+    this.showDraggableCursor(event)
     if (this.press) return this.dragCellContent(event)
 
     if (this.stroke) this.applyTool(event)
@@ -658,6 +661,7 @@ export default class extends Controller {
     this.pressedPointers.delete(event.pointerId)
     if (this.press) this.releaseCell(event)
     else if (this.stroke) this.endTheStroke()
+    if (this.editing) this.showDraggableCursor(event)
     this.followMovesInPlay()
   }
 
@@ -752,6 +756,15 @@ export default class extends Controller {
     this.press.moved = true
     this.closeCellMenu()
     this.drawLayout()
+  }
+
+  // With no tool in hand, an open hand over a token, a trap or an object, a closed one while it is dragged (the board
+  // keeps its own cursors otherwise: game_rooms/_board)
+  showDraggableCursor(event) {
+    const side = this.sideAt(event)
+    const isOverDraggable = side && !this.toolActsHere() && !this.movesTheMap() &&
+      this.layout.draggableAt(side.column, side.row)
+    this.mapTarget.style.cursor = this.press?.moved ? "grabbing" : (isOverDraggable ? "grab" : "")
   }
 
   // Dragged: kept (undone like a stroke); a click on a token or a trap: the menu of its cell
