@@ -71,6 +71,19 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     wait_for_saved_object { |placed_object| placed_object&.values_at("column", "row") == [2, 1] }
   end
 
+  test "delete does nothing once the hand is taken from the keyboard, the pointer still" do
+    open_editor
+    hover_board_cell(2, 1)
+    # Sent as the page reads it: a key sent by Selenium follows the keyboard of the machine
+    page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h' }))")
+    assert_selector "[data-map-editor-target=tool][data-tool-kind=hand][aria-pressed=true]", visible: :all
+
+    find("body").send_keys(:delete)
+
+    # Taken away in the page at once, the figures of the bar following
+    assert_selector "[data-map-editor-target=figures]", text: "1 objet"
+  end
+
   test "an object is never dragged onto another one" do
     @tavern.update!(layout: @tavern.layout.merge("objects" => @tavern.layout["objects"] +
                                                    [{ "key" => "chair", "column" => 1, "row" => 5, "rotation" => 0 }]))
