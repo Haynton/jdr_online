@@ -52,8 +52,8 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
   test "once around a wall, the pointer brought back across it leaves the token on its side of the wall" do
     open_room_as("joueur")
 
-    press_and_move(from: [1, 1], to: [4, 9])
-    [[6, 9], [6, 1], [3, 1]].each { |cell| page.driver.browser.action.move_to_location(*screen_point(*cell)).perform }
+    press_and_move(from: [1, 1], to: [4, 6])
+    [[6, 6], [6, 1], [3, 1]].each { |cell| page.driver.browser.action.move_to_location(*screen_point(*cell)).perform }
     release_pointer
 
     wait_for_token_at(6, 1)
@@ -185,10 +185,11 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
 
   private
 
-  # A room of 10 × 10, open air down column 5 (walled by the room) but on its last row
+  # A room of 10 × 10, open air down column 5 (walled by the room) but on row 6: a way round in the middle of the
+  # board, where neither the card of the player (the bottom) nor the cameras (the top) cover it
   def walled_layout
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
-    (0..8).each { |row| floors["5,#{row}"] = "open_air" }
+    ((0..9).to_a - [6]).each { |row| floors["5,#{row}"] = "open_air" }
     MapTemplate::BLANK_LAYOUT.merge("floors" => floors)
   end
 
