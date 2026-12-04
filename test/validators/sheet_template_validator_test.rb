@@ -260,6 +260,28 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :several_damage_fields
   end
 
+  test "a field goes to places of the game room it knows, and a single field to the gold box" do
+    template = build_template do |fields|
+      field(fields, "class")["game_room"] = %w[subtitle]
+      field(fields, "athletics").merge!("game_room" => %w[fighter_stat], "passive_base" => 10)
+      field(fields, "hp")["game_room"] = %w[defense]
+    end
+
+    assert template.valid?, template.errors.full_messages.to_sentence
+
+    field(template.character_fields["fields"], "level")["game_room"] = %w[defense sidebar]
+
+    assert_error template, :several_fields_in_place,
+                 "Fiche du personnage\u00a0: un seul champ peut s'afficher dans la case dorée à côté du nom"
+    assert_error template, :unknown_parameter_value
+  end
+
+  test "only a bonus has a passive score" do
+    template = build_template { |fields| field(fields, "level")["passive_base"] = 10 }
+
+    assert_error template, :unknown_parameter
+  end
+
   test "an unknown effect is refused" do
     template = build_template { |fields| class_effects(fields)["flight"] = true }
 

@@ -431,6 +431,7 @@ fr:
           missing_spell_slots_parameter: "Les emplacements de sorts : le réglage « %{parameter} » est obligatoire"
           name_step_count: "Une étape, et une seule, doit demander le nom du personnage"
           several_damage_fields: "%{part} : un seul champ peut recevoir les dégâts"
+          several_fields_in_place: "%{part} : un seul champ peut s'afficher dans %{place}"
           unknown_effect: "%{part} › %{field} › %{option} : l'effet « %{effect} » est inconnu"
           unknown_effect_target: "%{part} › %{field} › %{option} : l'effet « %{effect} » vise un champ qui n'existe pas (%{target})"
           unknown_effect_value: "%{part} › %{field} › %{option} : « %{value} » n'est pas une valeur connue de « %{effect} »"
@@ -1274,6 +1275,9 @@ fr:
       game_master_adjusts:
         hint: "Un nombre que le MJ change en jeu, depuis la fiche rapide du personnage (un bonus de CA)."
         label: "Ajusté par le MJ"
+      game_room:
+        hint: "Où le champ s'affiche dans la salle de jeu : la case dorée à côté du nom, la ligne sous le nom, « Ma fiche », le haut de « Sorts », la fiche rapide du MJ."
+        label: "Place dans la salle de jeu"
       from:
         hint: "La liste dont l'option choisie donne ce champ (l'historique, la classe)."
         label: "Liste d'origine"
@@ -1336,6 +1340,9 @@ fr:
       options_from:
         hint: "La liste dont l'option choisie donne les options de celle-ci (la classe, pour la sous-classe)."
         label: "Dépend de"
+      passive_base:
+        hint: "La fiche rapide du MJ montre la valeur passive : ce nombre plus le bonus (10 pour la Perception passive)."
+        label: "Base de la valeur passive"
       proficiency:
         hint: "Le champ calculé qui donne le bonus de maîtrise."
         label: "Bonus de maîtrise"
@@ -1443,6 +1450,12 @@ fr:
         item_fields: "Fiche d'objet"
         npc_fields: "Fiche de PNJ"
         spell_fields: "Fiche de sort"
+      places:
+        defense: "la case dorée à côté du nom"
+        fighter_stat: "la fiche rapide du MJ"
+        quick_stat: "« Ma fiche »"
+        spell_stat: "le haut de « Sorts »"
+        subtitle: "la ligne sous le nom"
   simple_form:
     error_notification:
       default_message: "Merci de corriger les erreurs ci-dessous."
@@ -1582,10 +1595,8 @@ fr:
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
       short_rest: "Repos court"
       short_rest_confirm: "Repos court pour %{name} ? Ses ressources reviennent comme le modèle le dit."
-      passive: "Perception passive"
-      passive_short: "Perc. passive"
+      passive: "%{name} passive"
       add_condition: "Ajouter un état"
-      armor_class_label: "CA"
       cancel_preparation: "Annuler"
       close_conditions: "Fermer les états"
       conditions_title: "Ajouter un état à %{name}"

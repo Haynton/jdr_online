@@ -14,7 +14,7 @@ class EncumbranceTest < ActionDispatch::IntegrationTest
       "section" => "Fiche" },
     { "key" => "size", "label" => "Taille", "type" => "choice", "options" => %w[Petite Moyenne], "section" => "Fiche" },
     { "key" => "speed", "label" => "Vitesse (m)", "abbreviation" => "Vit.", "type" => "number", "step" => 0.5,
-      "section" => "Fiche" }
+      "section" => "Fiche", "game_room" => %w[quick_stat] }
   ].freeze
   RULE = { "label" => "Encombrement", "help" => "On porte sa Force × 7,5 kg.", "strength_from" => "strength",
            "per_strength" => 7.5, "unit" => "kg", "size_from" => "size", "by_size" => { "Petite" => 1 },

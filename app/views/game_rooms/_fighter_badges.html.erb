@@ -1,4 +1,4 @@
-<%# The armour class of a fighter in gold, as the key numbers of the summary of the creation (decision of 1 December:
+<%# The armour class of a fighter in gold (the field its template places there, GameRoomPlaces), as the key numbers of the summary of the creation (decision of 1 December:
     large, their name in small capitals under them, without a box), its initiative beside it once rolled in the turn by
     turn, for a template that declares one (combat_initiative_shown?; not in « Ma fiche », initiative_roll: false, which
     shows the initiative bonus of the sheet instead), then, in the panel « Ma fiche », the values a player looks at in a fight (stats:
@@ -9,7 +9,7 @@
 <dl class="flex flex-wrap justify-center gap-x-4 gap-y-3 text-center">
   <% if fighter.armor_class %>
     <div class="flex flex-col-reverse items-center">
-      <dt class="<%= label_classes %>"><%= t("game_rooms.combat_strip.armor_class_label") %></dt>
+      <dt class="<%= label_classes %>" title="<%= fighter.character.defense_field["label"] %>"><%= combat_defense_label(fighter) %></dt>
       <% if fighter.side == :player %>
         <%= render "game_rooms/vitals/armor_class", character: fighter.character %>
       <% else %>

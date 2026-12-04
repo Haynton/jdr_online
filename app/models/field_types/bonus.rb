@@ -5,7 +5,7 @@ module FieldTypes
   # "1" of the proficiency, so it wins)
   class Bonus < Base
     KEY = "bonus".freeze
-    OWN_PARAMETERS = %w[based_on proficiency].freeze
+    OWN_PARAMETERS = %w[based_on proficiency passive_base].freeze
     REQUIRED_PARAMETERS = %w[based_on].freeze
     REFERENCES = { "based_on" => "ability", "proficiency" => "computed" }.freeze
     EXPERTISE = "expertise".freeze

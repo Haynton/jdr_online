@@ -3,14 +3,17 @@
 module CharacterEquipment
   extend ActiveSupport::Concern
 
-  # The armour class of the room (the box of the quick sheet and of « Ma fiche »). First version, written for D&D like
-  # the other values of a fight (PlayerSheetPanelsHelper): the template will declare it
-  ARMOR_CLASS_KEY = "armor_class".freeze
+  # The field of the gold box of the room (the quick sheet and « Ma fiche »): the one its template places there
+  # (GameRoomPlaces, "game_room": ["defense"]: the armour class), nil for a template without
+  def defense_field
+    GameRoomPlaces.field(sheet_fields, "defense")
+  end
 
-  # Worked out from what it wears when its template computes it (ComputedRules::WornArmorClass), else typed on its
-  # sheet (a creature, a table made before)
+  # Its value: worked out from what it wears when its template computes it (ComputedRules::WornArmorClass), else typed
+  # on its sheet (a creature, a table made before)
   def armor_class_shown
-    computed_sheet_values[:values][ARMOR_CLASS_KEY] || sheet.to_h[ARMOR_CLASS_KEY]
+    key = defense_field&.dig("key")
+    computed_sheet_values[:values][key] || sheet.to_h[key] if key
   end
 
   # The starting equipment chosen, as the lines of its inventory it becomes, equipped (Equippable.equip_starting)
