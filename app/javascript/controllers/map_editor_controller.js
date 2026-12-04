@@ -30,7 +30,7 @@ import { gridSizeFor } from "map_editor/grid_size"
 // two fingers) moves the map, the buttons of the bar zoom too. Undo and Redo (and their keys) go back through the
 // strokes, Clear everything empties the board (undone like a stroke). An object is put with a click, in the direction
 // chosen by Turn (R); a click on an object put turns it; Take object away or Delete takes it (or a wall) away; a
-// right click puts the tool down. The number of columns of the bar resizes the grid, the rows following to keep its
+// right click or Escape puts the tool down, and with no tool in hand an object put is dragged elsewhere. The number of columns of the bar resizes the grid, the rows following to keep its
 // proportions (Anthony's request): cells added or taken away on the right and at the bottom, asked first when something drawn would go,
 // undone like a stroke. The bar says when the drawing was saved. On a map of a table, the brush « Zones bloquantes »
 // paints the cells no token stands on, drawn or on a picture (the first cell of the stroke says whether it paints or
@@ -272,6 +272,20 @@ export default class extends Controller {
     this.useTool(noTool)
   }
 
+  // Escape puts the tool down too (Julien's request); not while typing, nor when a window or the help takes it
+  dropToolWithEscape(event) {
+    if (event.key !== "Escape" || isTyping(event)) return
+    if (document.querySelector("dialog[open]") || this.isHelpOpen()) return
+
+    this.finishStroke()
+    this.useTool(noTool)
+  }
+
+  // Read before the help closes itself on the same key (the action listens in the capture phase)
+  isHelpOpen() {
+    return document.getElementById("map-editor-help")?.hidden === false
+  }
+
   useTool(tool) {
     this.closeTokenMenu()
     this.tool = tool
@@ -389,41 +403,57 @@ export default class extends Controller {
     if (this.press) this.releaseCell(event)
   }
 
-  // A press with no tool in hand on a token or a trap: what is dragged is the token, or the trap of a cell without
-  // one; whether there was one
+  // A press with no tool in hand on a token, a trap or an object; whether there was one
   pressCell(event) {
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    const token = this.layout.tokenAt(column, row)
-    const mapEvent = this.layout.eventAt(column, row)
-    if (!token && !mapEvent) return false
+    const content = this.cellContentAt(column, row)
+    if (!content) return false
 
     event.preventDefault()
-    this.press = { cell: [column, row], dragged: token ?? mapEvent, isToken: Boolean(token),
+    this.press = { ...content, cell: [column, row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
     return true
   }
 
-  // What is dragged follows the pointer: a token onto any cell that may hold it (one a cell), a trap onto any cell of
-  // the grid without a trap
+  // The token first, then the trap, then the object of a drawn map (Julien's request: moved rather than put again)
+  cellContentAt(column, row) {
+    const token = this.layout.tokenAt(column, row)
+    if (token) return { dragged: token, kind: "token" }
+    const mapEvent = this.layout.eventAt(column, row)
+    if (mapEvent) return { dragged: mapEvent, kind: "event" }
+    const placedObject = !this.layout.isPicture() && this.layout.objectAt(column, row)
+    return placedObject ? { dragged: placedObject, kind: "object" } : null
+  }
+
+  // What is dragged follows the pointer, from the cell it was taken by (a large object keeps its grip)
   dragCellContent(event) {
-    const { dragged, isToken, at } = this.press
+    const { dragged, cell, start, at } = this.press
     if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
 
-    const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    if (!this.grid.inside(column, row) || (column === dragged.column && row === dragged.row)) return
-    if (isToken ? !this.layout.mayHoldToken(column, row) : this.layout.eventAt(column, row)) return
+    const [pointerColumn, pointerRow] = this.grid.cellAt(...this.boardPoint(event))
+    const column = start[0] + pointerColumn - cell[0]
+    const row = start[1] + pointerRow - cell[1]
+    if ((column === dragged.column && row === dragged.row) || !this.mayMoveTo(column, row)) return
 
     Object.assign(dragged, { column, row })
     this.press.moved = true
     this.render()
   }
 
-  // Dragged: kept (undone like a stroke, saved); a click: the menu of its cell
+  // A token onto a cell that may hold it, a trap onto a cell of the grid without a trap, an object where it may be put
+  mayMoveTo(column, row) {
+    const { kind, dragged } = this.press
+    if (kind === "token") return this.layout.mayHoldToken(column, row)
+    if (kind === "event") return this.grid.inside(column, row) && !this.layout.eventAt(column, row)
+    return this.layout.mayPlace({ ...dragged, column, row }, dragged)
+  }
+
+  // Dragged: kept (undone like a stroke, saved); a click on a token or a trap: the menu of its cell
   releaseCell(event) {
-    const { cell, moved, before } = this.press
+    const { cell, moved, before, kind } = this.press
     this.press = null
     if (moved) return this.keepChange(before)
-    if (this.hasTokenMenuTarget) this.openTokenMenu(...cell, event)
+    if (this.hasTokenMenuTarget && kind !== "object") this.openTokenMenu(...cell, event)
   }
 
   // The menu of a cell: its token, then its event (a token standing on a trap shows both), each shown or hidden from
