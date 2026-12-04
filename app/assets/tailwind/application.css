@@ -111,6 +111,19 @@
   }
 }
 
+/* animate-turn-call: the round pill and the portrait of the one whose turn it is glow three times in brass when the
+   strip comes, at each turn (game_rooms/_turn_strip, decision of Anthony, 4 December: « pas assez visible »).
+   Used with motion-safe:, like fade-in */
+@theme {
+  --animate-turn-call: turn-call 900ms ease-out 3;
+
+  @keyframes turn-call {
+    50% {
+      box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-brass) 45%, transparent);
+    }
+  }
+}
+
 /* The dice of a roll (shared/_die), three movements played together, each in one piece (decision of 28 November: a
    single animation with several steps jerked), each die its own way through CSS variables and its own delay
    (die_motion_style: it bounces --die-bounce % of its height, turns from --die-spin-from, tips over to --die-tilt):

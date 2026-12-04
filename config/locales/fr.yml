@@ -1726,6 +1726,8 @@ fr:
       refused: "Ce sort ne peut pas être utilisé maintenant."
       ends_concentration: "Met fin à votre concentration sur « %{spell} »."
     story_card:
+      hidden_list: "Autres combattants"
+      more: "Voir les autres combattants (%{count})"
       party: "Le groupe"
     roll_request_dialog:
       bonus: "Bonus en plus"
@@ -1800,6 +1802,7 @@ fr:
       roll_question: "Demander un jet d'initiative à toute la table ?"
       roll_question_hint: "Avec le jet, l'ordre se range d'après les résultats. Sans, l'ordre reste celui de la barre."
       round: "Tour %{count}"
+      round_playing: "Tour %{count} · %{name} joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"

@@ -1,9 +1,22 @@
-# The bottom of the room of a player while the turns run (decision of 4 December, mockup
-# docs/prototypes/turn-actions.html): the card of the fighter whose turn it is in the middle, theirs on their turn, at
-# the place of their card of the narration (game_rooms/_story_card); the fighters before it on its left, those after
-# it and those out of the fight on its right
+# The bottom of the room of a player while the turns run (decisions of 4 December, mockup
+# docs/prototypes/turn-actions.html): their own card in the middle, on every turn (« ma carte au milieu », Anthony,
+# 4 December: the card of another, grown big, told nothing more than its name, and took away the player's own card
+# while they may need it, for their reaction), at its place in the order: the fighters before it on its left, those
+# after it and those out of the fight on its right. The one whose turn it is is ringed in gold in the strip, named in
+# the round pill; those who have played this round faded. On the turn of a companion the player plays, its card
+# takes the middle, with what it has for its turn; without a place of their own in the fight, the card of the one
+# whose turn it is
 module TurnCardsHelper
-  TurnStrip = Data.define(:before, :current, :after, :out_of_fight)
+  TurnStrip = Data.define(:before, :middle, :after, :out_of_fight, :playing, :played_keys)
+  # The round pill (« Tour 2 · Pip joue »), in gold tonal like the badge « MJ » (primary-soft-ink on primary-soft:
+  # 6,05 in light, 8,24 in dark), its contour in brass; it glows three times when it comes, at each turn, since the
+  # server sends the strip again then (decision of Anthony, 4 December: « pas assez visible »). Never wider than its
+  # side of the strip, its text then ending in an ellipsis
+  TURN_STATUS_CLASSES = %w[
+    pointer-events-auto absolute bottom-full left-0 mb-3 flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70
+    bg-primary-soft px-3.5 text-sm font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg
+    motion-safe:animate-turn-call
+  ].join(" ").freeze
 
   # nil where the strip of the fighters stays: for the game master, while the order is set, or without a fighter
   # whose turn it is in sight
@@ -11,16 +24,39 @@ module TurnCardsHelper
     return if game_room.game_master? || !combat_running?(game_room)
 
     in_fight, out_of_fight = combat_order_parts(game_room)
-    index = in_fight.index { |group| combat_current?(game_room, group) }
-    return unless index
+    current_index = in_fight.index { |group| combat_current?(game_room, group) }
+    return unless current_index
 
-    TurnStrip.new(before: in_fight.first(index), current: in_fight[index], after: in_fight.drop(index + 1),
-                  out_of_fight:)
+    middle_index = turn_strip_middle_index(game_room, in_fight, current_index)
+    TurnStrip.new(before: in_fight.first(middle_index), middle: in_fight[middle_index],
+                  after: in_fight.drop(middle_index + 1), out_of_fight:, playing: in_fight[current_index],
+                  played_keys: in_fight.first(current_index).map(&:key))
+  end
+
+  # « Tour 2 · Pip joue »
+  def turn_strip_status_text(game_room, turn_strip)
+    t("game_rooms.combat_strip.round_playing", count: game_room.game_table.turn_by_turn.round,
+                                               name: turn_strip.playing.name)
   end
 
   # The card in the middle stands for the place of its fighter in the order: the same marks as a place of the strip
-  # (game_rooms/_combat_place), and the one of the fighter whose turn it is
-  def turn_card_place_data(group)
-    { group_key: group.key, side: group.side, token_id: combat_place_token_id(group), current: "" }
+  # (game_rooms/_combat_place), and the one of the fighter whose turn it is when it is theirs
+  # « Tour 2 » alone, where the side of the strip is too narrow for the whole sentence
+  def turn_strip_round_text(game_room)
+    t("game_rooms.combat_strip.round", count: game_room.game_table.turn_by_turn.round)
+  end
+
+  def turn_card_place_data(game_room, group)
+    { group_key: group.key, side: group.side, token_id: combat_place_token_id(group),
+      current: ("" if combat_current?(game_room, group)) }
+  end
+
+  private
+
+  # The token whose turn it is played by the player (their character, a companion): its card; else their own
+  def turn_strip_middle_index(game_room, in_fight, current_index)
+    return current_index if player_turn_token(game_room)
+
+    in_fight.index { |group| combat_own_place?(game_room, group) } || current_index
   end
 end

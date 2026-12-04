@@ -1,14 +1,11 @@
 <%# The hit points of a square portrait of the bottom of a player's room (game_rooms/_combat_portrait, tile: true,
-    and the picture of the card in the middle, game_rooms/_story_card): its contour is the gauge, a line around it that
-    shortens as they are lost, green above half of them, red at half or under (decision of Anthony, 4 December: a bar
-    under the portrait or along the edge of the card was too heavy; the ring of the strip of the game master, made
-    square). Drawn 3 px outside the portrait, which its parent places (relative); the line keeps 3 px at any size
-    (non-scaling-stroke). Replaced at once when they change (game_tables/character_vitals/_streams) %>
-<svg id="combat-bar-<%= group_key %>" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"
-     class="pointer-events-none absolute -inset-[3px] size-[calc(100%+6px)] overflow-visible">
-  <rect x="0" y="0" width="100" height="100" rx="24" fill="none" stroke-width="3" vector-effect="non-scaling-stroke"
-        class="stroke-field"></rect>
-  <rect x="0" y="0" width="100" height="100" rx="24" fill="none" stroke-width="3" vector-effect="non-scaling-stroke"
-        pathLength="100" stroke-linecap="round" class="<%= hit_points_stroke_color(percent) %>"
-        style="stroke-dasharray: <%= percent.to_i %> 100"></rect>
-</svg>
+    and the picture of the card in the middle, game_rooms/_story_card): a band of 4 px along its bottom edge, inside
+    it, as long as what is left of them, green above half, red at half or under, on a track in the colour of the
+    fields (« bas de la vignette », Anthony, 5 December, after the contour inside the square, which did not suit:
+    the line ran all around the picture). A bar under the portrait or along the edge of the card was too heavy, and a
+    contour outside took too much room. Over the whole square, cut by its round corners; its parent places it
+    (relative). Replaced at once when they change (game_tables/character_vitals/_streams) %>
+<span id="combat-bar-<%= group_key %>" class="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden="true">
+  <span class="absolute inset-x-0 bottom-0 h-1 bg-field"></span>
+  <span class="absolute bottom-0 left-0 h-1 <%= hit_points_bar_color(percent) %>" style="width: <%= percent.to_i %>%"></span>
+</span>

@@ -53,8 +53,11 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     sign_in @player
     get game_table_path(@game_table)
     assert_select "#game-room-turn-panel", count: 0
-    assert_select "#game-room-turn-card[data-current][data-side=enemy]", text: /Gobelin.*C'est son tour\./m
-    assert_select "#game-room-turn-card", text: /\d+\/\d+/, count: 0
+    # Their own card stays in the middle (decision of Anthony, 4 December); the goblin is ringed in the strip
+    assert_select "#game-room-story-card:not([data-current])", text: /Aria/
+    assert_select "#game-room-turn-card", count: 0
+    assert_select "#game-room-combat-strip [data-current][title=Gobelin]"
+    assert_select "[data-strip-part=status] span.truncate", text: "Tour 1 · Gobelin joue"
 
     @game_table.turn_by_turn.update!(status: :preparing, current_board_token: nil)
     get game_table_path(@game_table)
