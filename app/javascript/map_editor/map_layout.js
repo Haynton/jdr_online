@@ -344,6 +344,23 @@ export default class MapLayout {
     }
     return false
   }
+
+  // What is on top is taken first (Julien's request: an object is moved rather than put again)
+  draggableAt(column, row) {
+    const token = this.tokenAt(column, row)
+    if (token) return { dragged: token, kind: "token" }
+    const mapEvent = this.eventAt(column, row)
+    if (mapEvent) return { dragged: mapEvent, kind: "event" }
+    const placedObject = !this.isPicture() && this.objectAt(column, row)
+    return placedObject ? { dragged: placedObject, kind: "object" } : null
+  }
+
+  // An object follows the rule of an object put, ignoring itself
+  mayMove({ dragged, kind }, column, row) {
+    if (kind === "token") return this.mayHoldToken(column, row)
+    if (kind === "event") return this.grid.inside(column, row) && !this.eventAt(column, row)
+    return kind === "object" && this.mayPlace({ ...dragged, column, row }, dragged)
+  }
 }
 
 function keyOfSide({ column, row, neighbourColumn, neighbourRow }) {

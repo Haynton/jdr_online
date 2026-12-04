@@ -22,23 +22,23 @@ import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
 import { gridSizeFor } from "map_editor/grid_size"
 
-// The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool
-// (a floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each
-// stroke is saved in the background once the pointer is released (MapTemplates::LayoutsController), one save at a
-// time; only a failure is said, on the bar. The board fills its room and shows the whole map at first; the wheel (or
-// a pinch of the touchpad, or of two fingers) zooms around the pointer, the space bar held or the middle button (or
-// two fingers) moves the map, the buttons of the bar zoom too. Undo and Redo (and their keys) go back through the
-// strokes, Clear everything empties the board (undone like a stroke). An object is put with a click, in the direction
-// chosen by Turn (R); a click on an object put turns it; Take object away or Delete takes it (or a wall) away; a
-// right click puts the tool down. The number of columns of the bar resizes the grid, the rows following to keep its
-// proportions (Anthony's request): cells added or taken away on the right and at the bottom, asked first when something drawn would go,
-// undone like a stroke. The bar says when the drawing was saved. On a map of a table, the brush « Zones bloquantes »
-// paints the cells no token stands on, drawn or on a picture (the first cell of the stroke says whether it paints or
-// takes the paint away), and the tab Jetons puts the tokens of its non-player characters and enemies (one a cell, never
-// on a cell blocked or without floor, the same character as many times as wanted; a token clicked again goes), or of
-// any creature of the bestiary, copied into the table when its first token is put (the server copies it; its band then
-// shares the copy). The board and the tools are rendered hidden and shown here: without JavaScript there is nothing
-// to draw with
+// The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
+// floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each stroke
+// is saved in the background once the pointer is released (MapTemplates::LayoutsController), one save at a time; only a
+// failure is said, on the bar. The board fills its room and shows the whole map at first; the wheel (or a pinch of the
+// touchpad, or of two fingers) zooms around the pointer, the space bar held or the middle button (or two fingers) moves
+// the map, the buttons of the bar zoom too. Undo and Redo (and their keys) go back through the strokes, Clear
+// everything empties the board (undone like a stroke). An object is put with a click, in the direction chosen by Turn
+// (R); a click on an object put turns it; Take object away or Delete takes it (or a wall) away; a right click or Escape
+// puts the tool down, and with no tool in hand an object put is dragged elsewhere. The number of columns of the bar
+// resizes the grid, the rows following to keep its proportions (Anthony's request): cells added or taken away on the
+// right and at the bottom, asked first when something drawn would go, undone like a stroke. The bar says when the
+// drawing was saved. On a map of a table, the brush « Zones bloquantes » paints the cells no token stands on, drawn or
+// on a picture (the first cell of the stroke says whether it paints or takes the paint away), and the tab Jetons puts
+// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, the same
+// character as many times as wanted; a token clicked again goes), or of any creature of the bestiary, copied into the
+// table when its first token is put (the server copies it; its band then shares the copy). The board and the tools are
+// rendered hidden and shown here: without JavaScript there is nothing to draw with
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
@@ -272,11 +272,28 @@ export default class extends Controller {
     this.useTool(noTool)
   }
 
+  // Julien's request. A field, a window, the help, the menu of a cell and a drag keep the key for themselves
+  dropToolWithEscape(event) {
+    if (event.key !== "Escape" || isTyping(event) || this.tokenMenuCell || this.press) return
+    if (document.querySelector("dialog[open]") || this.isHelpOpen()) return
+
+    this.finishStroke()
+    this.useTool(noTool)
+  }
+
+  // Read before the help closes itself on the same key (the action listens in the capture phase)
+  isHelpOpen() {
+    return document.getElementById("map-editor-help")?.hidden === false
+  }
+
   useTool(tool) {
     this.closeTokenMenu()
     this.tool = tool
     this.pressCurrentTool()
-    this.hidePointer()
+    // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape), unless the
+    // new tool only moves the map
+    this.pointerMarksTarget.replaceChildren()
+    this.isPointerOverBoard = Boolean(this.pointerCell) && !this.pointerOnlyMovesTheMap()
     this.showBoardCursor()
     // What blocks by itself shows while the blocked zones are painted
     if (tool.kind === "blocker" || this.wasPaintingBlocked) this.render()
@@ -340,11 +357,33 @@ export default class extends Controller {
     return this.layout.isPicture() && !worksOnPicture(this.tool.kind)
   }
 
+  // Then the marks of the tools and Delete do nothing
+  pointerOnlyMovesTheMap() {
+    return this.picturePansTheMap() || this.tool.kind === "hand"
+  }
+
   // A hand over the map while it can be moved (the hand, the space bar held, a map played on a picture), a closed
   // hand while it moves, the cross of drawing otherwise
   showBoardCursor() {
-    const movesTheMap = this.tool.kind === "hand" || this.isSpaceHeld || this.picturePansTheMap()
-    this.boardTarget.style.cursor = this.navigation.isMoving() ? "grabbing" : (movesTheMap ? "grab" : "")
+    this.boardTarget.style.cursor = this.boardCursor()
+  }
+
+  // The open hand shows what can be dragged with no tool in hand
+  boardCursor() {
+    if (this.navigation.isMoving() || this.press?.moved) return "grabbing"
+    const movesTheMap = this.pointerOnlyMovesTheMap() || this.isSpaceHeld
+    return movesTheMap || (this.handsFree() && this.isOverDraggable()) ? "grab" : ""
+  }
+
+  // Read again when the cursor is shown, so that Delete or Undo under a still pointer shows at once
+  followCellUnderPointer(event) {
+    this.lastPoint = this.boardPoint(event)
+    this.pointerCell = this.grid.cellAt(...this.lastPoint)
+    this.showBoardCursor()
+  }
+
+  isOverDraggable() {
+    return Boolean(this.pointerCell && this.layout.draggableAt(...this.pointerCell))
   }
 
   // One finger or the main button draws; a second finger turns the stroke into a pinch; the middle button, or the
@@ -354,8 +393,8 @@ export default class extends Controller {
     this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     if (this.activePointers.size === 2) return this.startPinch()
     this.closeTokenMenu()
-    // With no tool in hand, a token or a trap is dragged, or its menu opens (Anthony's request); on a picture, a tool of
-    // the drawing in hand (the first floor, at the opening) counts as none
+    // With no tool in hand, a token, a trap or an object is dragged, or the menu of a token or a trap opens (Anthony's
+    // request); on a picture, a tool of the drawing in hand (the first floor, at the opening) counts as none
     if (this.handsFree() && event.button === 0 && !this.isSpaceHeld && this.pressCell(event)) return
     // On a picture there is nothing to draw: dragging moves the map
     if (this.movesTheMap(event)) {
@@ -384,46 +423,43 @@ export default class extends Controller {
     this.activePointers.delete(event.pointerId)
     if (this.activePointers.size < 2) this.navigation.stopPinch()
     this.navigation.stopMoving()
-    this.showBoardCursor()
     this.finishStroke()
     if (this.press) this.releaseCell(event)
+    this.followCellUnderPointer(event)
   }
 
-  // A press with no tool in hand on a token or a trap: what is dragged is the token, or the trap of a cell without
-  // one; whether there was one
   pressCell(event) {
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    const token = this.layout.tokenAt(column, row)
-    const mapEvent = this.layout.eventAt(column, row)
-    if (!token && !mapEvent) return false
+    const content = this.layout.draggableAt(column, row)
+    if (!content) return false
 
     event.preventDefault()
-    this.press = { cell: [column, row], dragged: token ?? mapEvent, isToken: Boolean(token),
+    this.press = { ...content, cell: [column, row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
     return true
   }
 
-  // What is dragged follows the pointer: a token onto any cell that may hold it (one a cell), a trap onto any cell of
-  // the grid without a trap
+  // From the cell it was taken by: a large object keeps its grip
   dragCellContent(event) {
-    const { dragged, isToken, at } = this.press
+    const { dragged, cell, start, at } = this.press
     if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
 
-    const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    if (!this.grid.inside(column, row) || (column === dragged.column && row === dragged.row)) return
-    if (isToken ? !this.layout.mayHoldToken(column, row) : this.layout.eventAt(column, row)) return
+    const [pointerColumn, pointerRow] = this.grid.cellAt(...this.boardPoint(event))
+    const column = start[0] + pointerColumn - cell[0]
+    const row = start[1] + pointerRow - cell[1]
+    if ((column === dragged.column && row === dragged.row) || !this.layout.mayMove(this.press, column, row)) return
 
     Object.assign(dragged, { column, row })
     this.press.moved = true
     this.render()
   }
 
-  // Dragged: kept (undone like a stroke, saved); a click: the menu of its cell
+  // The menu belongs to the tokens and the traps only
   releaseCell(event) {
-    const { cell, moved, before } = this.press
+    const { cell, moved, before, kind } = this.press
     this.press = null
     if (moved) return this.keepChange(before)
-    if (this.hasTokenMenuTarget) this.openTokenMenu(...cell, event)
+    if (this.hasTokenMenuTarget && kind !== "object") this.openTokenMenu(...cell, event)
   }
 
   // The menu of a cell: its token, then its event (a token standing on a trap shows both), each shown or hidden from
@@ -490,11 +526,16 @@ export default class extends Controller {
     this.save()
   }
 
+  // Not while something is dragged: the map given back would no longer hold it
   undo() {
+    if (this.press) return
+
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
+    if (this.press) return
+
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 
@@ -675,6 +716,7 @@ export default class extends Controller {
 
   hidePointer() {
     this.isPointerOverBoard = false
+    this.pointerCell = null
     this.pointerMarksTarget.replaceChildren()
   }
 
@@ -705,6 +747,7 @@ export default class extends Controller {
     renderTokens(this.drawingTarget, this.layout.tokens, this.tokenCharactersValue)
     this.showMaking()
     this.showFigures()
+    this.showBoardCursor()
   }
 
   // The direction of the next object put, a quarter turn more each time (the button of the bar, or R)
@@ -727,7 +770,7 @@ export default class extends Controller {
   // (Stimulus knows neither as a key filter of an action: checked here)
   deleteWithKey(event) {
     if (!deletingKeys.includes(event.key)) return
-    if (!this.isPointerOverBoard || !this.lastPoint || isTyping(event)) return
+    if (!this.isPointerOverBoard || !this.lastPoint || isTyping(event) || this.press) return
 
     event.preventDefault()
     this.deleteAt(this.lastPoint)
@@ -828,10 +871,10 @@ export default class extends Controller {
   // Where the tool would act, shown by the tool itself (map_tools): its cells, or its side for a wall
   markPointer(event) {
     this.hidePointer()
-    if (this.picturePansTheMap() || this.tool.kind === "hand") return
+    this.followCellUnderPointer(event)
+    if (this.pointerOnlyMovesTheMap()) return
 
     this.isPointerOverBoard = true
-    this.lastPoint = this.boardPoint(event)
     const side = this.grid.nearestSide(this.lastPoint)
     if (!this.grid.inside(side.column, side.row) || this.tool === noTool) return
 
