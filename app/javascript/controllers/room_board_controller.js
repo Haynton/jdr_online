@@ -3,6 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { createSvgElement } from "map_editor/svg"
 import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
+import { renderAimMarks } from "map_editor/aim_marks"
 import { passageOf, walkTowards, pathCost, sameCell } from "map_editor/board_moves"
 import { currentCall } from "video_call_room"
 import { tableLanguageHeaders } from "table_language"
@@ -73,7 +74,16 @@ export default class extends Controller {
   drawTokens() {
     if (!this.hasMapTarget || !this.hasTokensTarget) return
 
-    renderBoardTokens(this.tokensLayer(), this.tokensOfTheMap())
+    const tokens = this.tokensOfTheMap()
+    renderBoardTokens(this.tokensLayer(), tokens)
+    renderAimMarks(this.tokensLayer(), tokens, this.attackAim)
+  }
+
+  // Told by the window « Attaquer » (turn_attack_form_controller.js): the creatures the weapon chosen reaches, lit on
+  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone
+  aim({ detail: { attacker, reachable, chosen } }) {
+    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen } : null
+    if (this.hasMapTarget) renderAimMarks(this.tokensLayer(), this.tokensOfTheMap(), this.attackAim)
   }
 
   // Between the message to all the players and the one to a player alone, a token may be in both: drawn once, as the
@@ -217,14 +227,26 @@ export default class extends Controller {
   clickBoardAsPlayer(event) {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
 
-    this.dispatch("plain-click")
     const token = this.tokenUnder(event)
+    if (this.aimAt(token)) return
+
+    this.dispatch("plain-click")
     const identity = this.otherPersonInCall(token)
     if (!identity) return
 
     window.dispatchEvent(new CustomEvent("video-call:person-menu", {
       detail: { identity, name: token.dataset.name, box: token.getBoundingClientRect() }
     }))
+  }
+
+  // A creature lit by the window « Attaquer » clicked: chosen there (room-board:aim-token, read by
+  // turn_attack_form_controller.js), the panels left open
+  aimAt(token) {
+    const tokenId = Number(token?.dataset.boardTokenId)
+    if (!this.attackAim?.reachable.includes(tokenId)) return false
+
+    window.dispatchEvent(new CustomEvent("room-board:aim-token", { detail: { tokenId } }))
+    return true
   }
 
   // The player of a token, when one is in the video call and it is someone else, there too

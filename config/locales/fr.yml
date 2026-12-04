@@ -2157,6 +2157,7 @@ fr:
           target: "Qui"
           no_weapon: "Aucune arme en main. Équipez-en une depuis l'inventaire."
           no_target: "Aucune créature sur le plateau."
+          on_the_board: "Ou cliquez sur une créature allumée du plateau."
           refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
           cancel: "Annuler"
           attack: "Attaquer"

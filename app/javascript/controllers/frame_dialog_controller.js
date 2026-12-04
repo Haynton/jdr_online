@@ -10,16 +10,47 @@ import { pageRefreshesByMorphing } from "page_refresh"
 // loads the page behind again, so that the page shows the change: at once on a page that refreshes by morphing (« Mes
 // tables »: an invitation declined from the bell left its card, Anthony's report), the open window left as it is;
 // otherwise once closed, if something was saved (a whole new page would close the window)
+// modal: false, anchor: a window that leaves the page behind it in use (« Attaquer » of the game room, decision of
+// Anthony, 4 December: its targets are chosen on the board too, as in the mock-up turn-actions.html), shown without
+// a backdrop just above the element of the anchor, 12 px from it, centred on it; Escape closes it (closeWithEscape:
+// only a modal window closes by itself), a click beside it does not
+const ANCHOR_GAP = 12
+const SCREEN_MARGIN = 16
+
 export default class extends Controller {
   static targets = ["frame"]
-  static values = { refreshAfterSave: Boolean }
+  static values = { refreshAfterSave: Boolean, modal: { type: Boolean, default: true }, anchor: String }
 
   // showModal focuses the first button, the close cross: the window takes the focus itself instead
   open() {
     if (this.element.open) return
 
-    this.element.showModal()
+    this.modalValue ? this.element.showModal() : this.element.show()
+    this.place()
     this.element.focus()
+  }
+
+  // Above its anchor, as wide as it allows, no higher than the screen above the anchor
+  place() {
+    const anchor = this.anchorValue && document.querySelector(this.anchorValue)
+    if (this.modalValue || !this.element.open || !anchor) return
+
+    const box = anchor.getBoundingClientRect()
+    const width = this.element.offsetWidth
+    const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, SCREEN_MARGIN),
+                          window.innerWidth - width - SCREEN_MARGIN)
+    Object.assign(this.element.style, {
+      left: `${left}px`,
+      bottom: `${window.innerHeight - box.top + ANCHOR_GAP}px`,
+      maxHeight: `${box.top - ANCHOR_GAP - SCREEN_MARGIN}px`
+    })
+  }
+
+  closeWithEscape(event) {
+    if (this.modalValue || !this.element.open) return
+
+    event.preventDefault()
+    this.close()
   }
 
   close() {

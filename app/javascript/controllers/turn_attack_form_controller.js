@@ -1,9 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The window « Attaquer » (game_tables/board_tokens/weapon_attacks/new): the creatures of the weapon chosen only, the
-// others hidden and left out of the form (disabled), and « Attaquer » ready once a creature within reach is chosen
+// others hidden and left out of the form (disabled), and « Attaquer » ready once a creature within reach is chosen.
+// The board shows them too (decision of Anthony, 4 December, as in the mock-up turn-actions.html): the creatures within
+// reach of the weapon lit, the one chosen aimed at from the attacker (turn-attack:aim on window, read by
+// room_board_controller.js); a creature within reach clicked on the board is chosen here (room-board:aim-token).
+// Closed, the board shows nothing any more
 export default class extends Controller {
   static targets = ["panel", "submit"]
+  static values = { attacker: Number }
+
+  connect() {
+    this.tellTheBoard()
+  }
+
+  disconnect() {
+    this.tellTheBoard({ reachable: [], chosen: null })
+  }
 
   chooseWeapon(event) {
     const line = event.target.value
@@ -17,9 +30,36 @@ export default class extends Controller {
       })
     })
     this.submitTarget.disabled = true
+    this.tellTheBoard()
   }
 
   chooseTarget() {
     this.submitTarget.disabled = false
+    this.tellTheBoard()
+  }
+
+  // Told by the board: a creature clicked, chosen if the weapon reaches it
+  aimFromBoard({ detail: { tokenId } }) {
+    const input = this.targetInputs().find((target) => Number(target.value) === tokenId && !target.disabled)
+    if (!input) return
+
+    input.checked = true
+    this.chooseTarget()
+  }
+
+  tellTheBoard(aim = this.currentAim()) {
+    window.dispatchEvent(new CustomEvent("turn-attack:aim", { detail: { attacker: this.attackerValue, ...aim } }))
+  }
+
+  currentAim() {
+    const reachable = this.targetInputs().filter((input) => !input.disabled)
+    const chosen = reachable.find((input) => input.checked)
+    return { reachable: reachable.map((input) => Number(input.value)), chosen: chosen ? Number(chosen.value) : null }
+  }
+
+  // The creatures of the weapon chosen (its panel shown)
+  targetInputs() {
+    const panel = this.panelTargets.find((candidate) => !candidate.hidden && !candidate.classList.contains("hidden"))
+    return panel ? [...panel.querySelectorAll("input[name=target]")] : []
   }
 }

@@ -1,7 +1,8 @@
 <%# The window « Attaquer » (GameTables::BoardTokens::WeaponAttacksController): the weapons the character holds, a tile
     each (CharacterSheets::WeaponAttacks), then, for the weapon chosen, the creatures of the board nearest first, each
     with its distance and how the weapon reaches it (TurnAttacks::Targets); out of reach, greyed and never chosen.
-    turn_attack_form_controller.js shows the creatures of the weapon chosen and lets « Attaquer » go once one is %>
+    turn_attack_form_controller.js shows the creatures of the weapon chosen and lets « Attaquer » go once one is; the
+    board lights them, and a creature clicked there is chosen here %>
 <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
     <h2 id="turn-attack-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
@@ -16,7 +17,8 @@
   <% else %>
     <% targets = TurnAttacks::Targets.new(@token) %>
     <%= form_with url: game_table_board_token_weapon_attack_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
-                  data: { controller: "turn-attack-form" } do %>
+                  data: { controller: "turn-attack-form", turn_attack_form_attacker_value: @token.id,
+                          action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" } do %>
       <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
         <% if @refused %>
           <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
@@ -45,6 +47,10 @@
             <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
             <% if line_targets.empty? %>
               <p class="text-sm text-muted"><%= t(".no_target") %></p>
+            <% elsif line_targets.any?(&:reachable?) %>
+              <p class="flex items-center gap-1.5 text-xs text-muted">
+                <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %><%= t(".on_the_board") %>
+              </p>
             <% end %>
             <div class="flex flex-col gap-1.5">
               <% line_targets.each do |target| %>

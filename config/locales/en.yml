@@ -2186,6 +2186,7 @@ en:
           target: "Who"
           no_weapon: "No weapon in hand. Equip one from the inventory."
           no_target: "No creature on the board."
+          on_the_board: "Or click a lit creature on the board."
           refused: "The attack could not go: it is no longer your turn, your action is used or the target is out of reach."
           cancel: "Cancel"
           attack: "Attack"
