@@ -36,6 +36,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-combat-strip" do
       assert_select "#game-room-story-card h2", text: "Aria"
       assert_select "#game-room-story-card button[data-panel-id='game-room-panel-character']"
+      assert_select "#game-room-story-card a[data-panel-id='game-room-panel-character']"
       assert_select "#character-#{@aria.id}-story-stats"
       assert_select "ol", count: 2
       assert_select "ol:first-of-type [title=Brom]"
