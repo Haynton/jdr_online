@@ -10,7 +10,8 @@
   <div class="flex min-w-0 items-end justify-end gap-3">
     <p class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex h-15 shrink-0 items-center px-4 text-xs font-semibold whitespace-nowrap text-ink tabular-nums"
        data-strip-part="status"><%= combat_strip_status_text(game_room) %></p>
-    <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.before, side_classes: "min-w-0" %>
+    <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.before, side_classes: "min-w-0",
+                                       ends_at_card: true %>
   </div>
   <% current = turn_strip.current %>
   <% turn_token = player_turn_token(game_room) %>

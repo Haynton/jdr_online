@@ -33,6 +33,8 @@ class StoryCardTest < ActionDispatch::IntegrationTest
       assert_select "#character-#{@aria.id}-story-stats"
       assert_select "ol", count: 2
       assert_select "ol:first-of-type [title=Brom]"
+      assert_select "ol[data-controller=scroll-to-end]", count: 1
+      assert_select "ol[data-controller=scroll-to-end] [title=Brom]"
       assert_select "ol:last-of-type [title=Cora]"
       assert_select "ol:last-of-type [title=Dag]"
       assert_select "ol [title=Aria]", count: 0
