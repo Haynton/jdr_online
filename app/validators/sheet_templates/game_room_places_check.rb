@@ -15,7 +15,7 @@ module SheetTemplates
       GameRoomPlaces::SINGLE.filter_map do |place|
         next if GameRoomPlaces.fields(fields, place).size <= 1
 
-        [:several_fields_in_place, context(part).merge(place: place)]
+        [:several_fields_in_place, context(part).merge(place: I18n.t("sheet_templates.validator.places.#{place}"))]
       end
     end
 

@@ -460,7 +460,7 @@ en:
           missing_spell_slots_parameter: "The spell slots: the setting “%{parameter}” is required"
           name_step_count: "One step, and only one, must ask the name of the character"
           several_damage_fields: "%{part}: only one field can receive the damage"
-          several_fields_in_place: "%{part}: only one field can go to the place “%{place}” of the game room"
+          several_fields_in_place: "%{part}: only one field can show in %{place}"
           unknown_effect: "%{part} › %{field} › %{option}: the effect “%{effect}” is unknown"
           unknown_effect_target: "%{part} › %{field} › %{option}: the effect “%{effect}” names a field that does not exist (%{target})"
           unknown_effect_value: "%{part} › %{field} › %{option}: “%{value}” is not a known value of “%{effect}”"
@@ -1479,6 +1479,12 @@ en:
         item_fields: "Item sheet"
         npc_fields: "NPC sheet"
         spell_fields: "Spell sheet"
+      places:
+        defense: "the gold box beside the name"
+        fighter_stat: "the quick sheet of the game master"
+        quick_stat: "“My sheet”"
+        spell_stat: "the top of “Spells”"
+        subtitle: "the line under the name"
   simple_form:
     error_notification:
       default_message: "Please review the problems below."

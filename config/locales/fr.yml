@@ -431,7 +431,7 @@ fr:
           missing_spell_slots_parameter: "Les emplacements de sorts : le réglage « %{parameter} » est obligatoire"
           name_step_count: "Une étape, et une seule, doit demander le nom du personnage"
           several_damage_fields: "%{part} : un seul champ peut recevoir les dégâts"
-          several_fields_in_place: "%{part} : un seul champ peut aller à la place « %{place} » de la salle de jeu"
+          several_fields_in_place: "%{part} : un seul champ peut s'afficher dans %{place}"
           unknown_effect: "%{part} › %{field} › %{option} : l'effet « %{effect} » est inconnu"
           unknown_effect_target: "%{part} › %{field} › %{option} : l'effet « %{effect} » vise un champ qui n'existe pas (%{target})"
           unknown_effect_value: "%{part} › %{field} › %{option} : « %{value} » n'est pas une valeur connue de « %{effect} »"
@@ -1450,6 +1450,12 @@ fr:
         item_fields: "Fiche d'objet"
         npc_fields: "Fiche de PNJ"
         spell_fields: "Fiche de sort"
+      places:
+        defense: "la case dorée à côté du nom"
+        fighter_stat: "la fiche rapide du MJ"
+        quick_stat: "« Ma fiche »"
+        spell_stat: "le haut de « Sorts »"
+        subtitle: "la ligne sous le nom"
   simple_form:
     error_notification:
       default_message: "Merci de corriger les erreurs ci-dessous."

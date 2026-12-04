@@ -272,7 +272,7 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     field(template.character_fields["fields"], "level")["game_room"] = %w[defense sidebar]
 
     assert_error template, :several_fields_in_place,
-                 "Fiche du personnage : un seul champ peut aller à la place « defense » de la salle de jeu"
+                 "Fiche du personnage\u00a0: un seul champ peut s'afficher dans la case dorée à côté du nom"
     assert_error template, :unknown_parameter_value
   end
 
