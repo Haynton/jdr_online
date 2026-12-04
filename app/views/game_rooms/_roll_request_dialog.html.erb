@@ -1,0 +1,152 @@
+<%# The window where the game master asks a roll (RollRequests::Sender), opened by « Demander un jet » (the whole
+    table chosen) or by « Jet » under a player (that player alone), never modal for the board behind: a <dialog> shown
+    with showModal, closed after sending. Who (the players with a character made), what (a section of the sheet the
+    template offers, RollRequestChoices, and its fields, a gold diamond on the one chosen, like the summary; or free
+    dice), then the difficulty (kept by the game master, or none), a bonus, the mode the template declares and who reads
+    the results. roll_request_form_controller.js shows the fields of the section chosen and sets the players asked %>
+<% groups = RollRequestChoices.new(game_room.game_table).groups %>
+<dialog id="<%= RollRequestDialogHelper::DIALOG_ID %>" aria-labelledby="roll-request-dialog-title" tabindex="-1"
+        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/40 open:flex"
+        data-controller="roll-request-form"
+        data-action="click@window->roll-request-form#openFrom click->roll-request-form#closeOnBackdrop turbo:submit-end->roll-request-form#closeAfterSending">
+  <header class="flex h-14 shrink-0 items-center border-b border-line pr-3 pl-6">
+    <h2 id="roll-request-dialog-title" class="flex-1 text-base font-semibold text-ink"><%= t(".title") %></h2>
+    <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>" aria-label="<%= t(".close") %>"
+            title="<%= t(".close") %>" data-action="roll-request-form#close">
+      <%= render "shared/icons/x", css_class: "size-4" %>
+    </button>
+  </header>
+  <%= form_with url: game_table_roll_requests_path(game_room.game_table), scope: :roll_request,
+                class: "flex min-h-0 flex-1 flex-col", data: { roll_request_form_target: "form" } do |form| %>
+    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+      <fieldset class="flex min-w-0 flex-col gap-2.5">
+        <legend class="<%= roll_request_legend_classes %>"><%= t(".who") %></legend>
+        <div class="flex flex-wrap gap-2">
+          <label class="<%= roll_request_chip_classes %>">
+            <input type="checkbox" class="sr-only" data-roll-request-form-target="everyone" data-action="roll-request-form#chooseEveryone">
+            <%= render "shared/icons/users_round", css_class: "size-4" %><%= t(".everyone") %>
+          </label>
+          <% roll_request_players(game_room).each do |player| %>
+            <label class="<%= roll_request_chip_classes %>">
+              <%= check_box_tag "roll_request[participation_ids][]", player.id, false, id: "roll-request-player-#{player.id}",
+                                class: "sr-only", data: { roll_request_form_target: "player", action: "roll-request-form#choosePlayer" } %>
+              <%= render "characters/avatar", character: player.character, css_class: "size-5", icon_class: "size-3", round: true %>
+              <%= player.played_name %>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <fieldset class="flex min-w-0 flex-col gap-2.5">
+        <legend class="<%= roll_request_legend_classes %>"><%= t(".what") %></legend>
+        <div class="<%= pill_group_classes %> overflow-x-auto no-scrollbar" role="radiogroup" aria-label="<%= t(".what") %>">
+          <% groups.each_with_index do |group, index| %>
+            <label class="<%= pill_choice_classes %>">
+              <%= radio_button_tag :roll_request_kind, "group-#{index}", index.zero?, class: "sr-only",
+                                   data: { action: "roll-request-form#chooseKind" } %>
+              <%= group.section %>
+            </label>
+          <% end %>
+          <label class="<%= pill_choice_classes %>">
+            <%= radio_button_tag :roll_request_kind, "free", groups.empty?, class: "sr-only",
+                                 data: { action: "roll-request-form#chooseKind" } %>
+            <%= t(".free_dice") %>
+          </label>
+        </div>
+        <% groups.each_with_index do |group, index| %>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 sm:grid-cols-3 <%= "hidden" unless index.zero? %>" role="radiogroup" aria-label="<%= group.section %>"
+               data-roll-request-form-target="panel" data-kind="group-<%= index %>">
+            <% group.fields.each_with_index do |field, field_index| %>
+              <label class="<%= roll_request_field_choice_classes %>">
+                <%= radio_button_tag "roll_request[field_key]", field["key"], index.zero? && field_index.zero?,
+                                     id: "roll-request-field-#{field['key']}", class: "peer sr-only", disabled: !index.zero? %>
+                <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+                <span class="truncate"><%= field["label"] %></span>
+              </label>
+            <% end %>
+          </div>
+        <% end %>
+        <div class="flex flex-wrap items-center gap-3 <%= "hidden" unless groups.empty? %>" data-roll-request-form-target="panel" data-kind="free">
+          <div class="<%= pill_group_classes %>" role="radiogroup" aria-label="<%= t(".die") %>">
+            <% DiceRolls::Roller::SIDES.each do |sides| %>
+              <label class="<%= pill_choice_classes %>">
+                <%= radio_button_tag "roll_request[sides]", sides, sides == 20, id: "roll-request-sides-#{sides}",
+                                     class: "sr-only", disabled: groups.any? %>
+                d<%= sides %>
+              </label>
+            <% end %>
+          </div>
+          <%= render "game_rooms/roll_request_number", name: "roll_request[count]", value: 1, label: t(".count"),
+                                                       min: DiceRolls::Roller::COUNTS.min, max: DiceRolls::Roller::COUNTS.max,
+                                                       disabled: groups.any?, action: "input->roll-request-form#changeCount change->roll-request-form#changeCount" %>
+        </div>
+      </fieldset>
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <fieldset class="flex min-w-0 flex-col gap-2.5">
+          <legend class="<%= roll_request_legend_classes %>"><%= t(".difficulty") %></legend>
+          <div class="flex flex-wrap items-center gap-2">
+            <%= render "game_rooms/roll_request_number", name: "roll_request[difficulty]", value: 12, label: t(".difficulty"),
+                                                         min: RollRequest::DIFFICULTIES.min, max: RollRequest::DIFFICULTIES.max,
+                                                         target: "difficulty" %>
+            <label class="<%= roll_request_chip_classes %>">
+              <input type="checkbox" class="sr-only" data-action="roll-request-form#toggleDifficulty">
+              <%= t(".no_difficulty") %>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="flex min-w-0 flex-col gap-2.5">
+          <legend class="<%= roll_request_legend_classes %>"><%= t(".bonus") %></legend>
+          <%= render "game_rooms/roll_request_number", name: "roll_request[bonus]", value: 0, label: t(".bonus"),
+                                                       min: DiceRolls::Roller::BONUSES.min, max: DiceRolls::Roller::BONUSES.max %>
+        </fieldset>
+      </div>
+
+      <% modes = roll_request_modes(game_room.game_table) %>
+      <% if modes.any? %>
+        <fieldset class="flex min-w-0 flex-col gap-2.5">
+          <legend class="<%= roll_request_legend_classes %>"><%= t(".mode") %></legend>
+          <div class="<%= pill_group_classes %>" role="radiogroup" aria-label="<%= t(".mode") %>">
+            <label class="<%= pill_choice_classes %>">
+              <%= radio_button_tag "roll_request[mode_key]", "", true, id: "roll-request-mode-none", class: "sr-only",
+                                   data: { roll_request_form_target: "mode" } %>
+              <%= t(".normal") %>
+            </label>
+            <% modes.each do |mode| %>
+              <label class="<%= pill_choice_classes %>" title="<%= mode["help"] %>">
+                <%= radio_button_tag "roll_request[mode_key]", mode["key"], false, id: "roll-request-mode-#{mode['key']}",
+                                     class: "sr-only", data: { roll_request_form_target: "mode" } %>
+                <%= mode["label"] %>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <fieldset class="flex min-w-0 flex-col gap-2.5">
+        <legend class="<%= roll_request_legend_classes %>"><%= t(".seen_by") %></legend>
+        <div class="<%= pill_group_classes %>" role="radiogroup" aria-label="<%= t(".seen_by") %>">
+          <% roll_request_audiences.each do |audience, label| %>
+            <label class="<%= pill_choice_classes %>">
+              <%= radio_button_tag "roll_request[result_seen_by]", audience, audience == "table", id: "roll-request-seen-by-#{audience}",
+                                   class: "sr-only", data: { action: "roll-request-form#chooseAudience" } %>
+              <%= label %>
+            </label>
+          <% end %>
+        </div>
+        <p class="text-xs text-muted" data-roll-request-form-target="audienceHelp"><%= t(".seen_by_help.table") %></p>
+        <template data-roll-request-form-target="audienceHelps">
+          <% roll_request_audiences.each_key do |audience| %>
+            <span data-audience="<%= audience %>"><%= roll_request_audience_help(audience) %></span>
+          <% end %>
+        </template>
+      </fieldset>
+    </div>
+    <footer class="flex shrink-0 flex-col-reverse gap-2 border-t border-line px-6 py-4 sm:flex-row sm:justify-end">
+      <button type="button" class="<%= button_classes(:secondary) %>" data-action="roll-request-form#close"><%= t(".cancel") %></button>
+      <button type="submit" class="<%= button_classes(:primary) %> gap-2" data-roll-request-form-target="submit">
+        <%= render "shared/icons/dices", css_class: "size-4" %><%= t(".send") %>
+      </button>
+    </footer>
+  <% end %>
+</dialog>

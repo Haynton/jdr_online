@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_090100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -278,6 +278,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.check_constraint "status::text = ANY (ARRAY['accepted'::character varying, 'pending'::character varying]::text[])", name: "participations_status_check"
   end
 
+  create_table "roll_request_answers", force: :cascade do |t|
+    t.bigint "roll_request_id", null: false
+    t.bigint "participation_id", null: false
+    t.integer "total"
+    t.string "notation"
+    t.jsonb "dice", default: [], null: false
+    t.datetime "rolled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["participation_id"], name: "index_roll_request_answers_on_participation_id"
+    t.index ["roll_request_id", "participation_id"], name: "idx_on_roll_request_id_participation_id_4c664bfae4", unique: true
+  end
+
+  create_table "roll_requests", force: :cascade do |t|
+    t.bigint "game_table_id", null: false
+    t.string "field_key"
+    t.integer "sides", null: false
+    t.integer "count", default: 1, null: false
+    t.integer "bonus", default: 0, null: false
+    t.string "mode_key"
+    t.integer "difficulty"
+    t.string "result_seen_by", default: "table", null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_table_id"], name: "index_roll_requests_on_game_table_id"
+    t.check_constraint "result_seen_by::text = ANY (ARRAY['table'::character varying, 'roller'::character varying, 'game_master'::character varying]::text[])", name: "roll_requests_result_seen_by_check"
+  end
+
   create_table "sheet_templates", force: :cascade do |t|
     t.string "name", limit: 60, null: false
     t.bigint "owner_id"
@@ -520,6 +549,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   add_foreign_key "map_templates", "users", column: "owner_id"
   add_foreign_key "participations", "game_tables"
   add_foreign_key "participations", "users"
+  add_foreign_key "roll_request_answers", "participations"
+  add_foreign_key "roll_request_answers", "roll_requests"
+  add_foreign_key "roll_requests", "game_tables"
   add_foreign_key "sheet_templates", "sheet_templates", column: "parent_id"
   add_foreign_key "sheet_templates", "users", column: "owner_id"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

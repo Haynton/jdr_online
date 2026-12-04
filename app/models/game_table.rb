@@ -54,6 +54,8 @@ class GameTable < ApplicationRecord
   # Its own catalog entries: copies of entries of its template changed for it, entries added (Catalogs::TableCatalog)
   has_many :catalog_entries, dependent: :destroy
   has_many :chat_messages, dependent: :delete_all
+  # The rolls the game master asked from the game room (RollRequests::Sender)
+  has_many :roll_requests, dependent: :destroy
   # Its maps, in the order they were added (step Maps)
   has_many :game_maps, -> { order(:id) }, dependent: :destroy, inverse_of: :game_table
   # The map on the board of the game room, put there by the game master and seen by everyone at the table. Emptied by

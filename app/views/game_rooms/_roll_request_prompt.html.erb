@@ -1,0 +1,77 @@
+<%# The roll the game master asks from a player (RollRequest), in a window: what to roll, the mode, the bonus the
+    server adds, whether a difficulty is kept by the game master (never its value), then the button to roll, and the
+    dice typed by hand where the table allows them. Sent on the player's own stream when the game master asks
+    (RollRequests::Screens), rendered again by the room while the roll waits; it neither closes with Escape nor beside
+    until the player rolls. Rolled, it shows the dice and the total, unless the game master keeps the result for
+    himself, and closes with « Fermer » %>
+<div id="<%= RollRequestsHelper::PROMPT_ID %>">
+  <% if answer %>
+    <% request = answer.roll_request %>
+    <% shown = RollRequests::Audience.new(request, answer.participation).shown_to_player? %>
+    <dialog aria-labelledby="roll-request-title" tabindex="-1"
+            class="m-auto w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+            data-controller="roll-request-prompt" data-roll-request-prompt-awaited-value="<%= !answer.rolled? %>"
+            data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen">
+      <header class="flex flex-col gap-0.5 border-b border-line px-6 py-4">
+        <p class="text-[11px] font-bold tracking-wider text-brass uppercase"><%= t(".asked") %></p>
+        <h2 id="roll-request-title" class="text-base font-semibold text-ink">
+          <%= roll_request_title(request) %>
+          <% if (based_on = roll_request_based_on(request)) %>
+            <span class="font-medium text-muted">(<%= based_on %>)</span>
+          <% end %>
+        </h2>
+      </header>
+      <div class="flex flex-col gap-5 px-6 py-5">
+        <ul class="flex flex-wrap gap-1.5">
+          <% if request.mode %>
+            <li class="<%= badge_classes(:game_master) %>"><%= request.mode["label"] %></li>
+          <% end %>
+          <li class="<%= badge_classes(:pending) %>"><%= t(".modifier", value: roll_request_modifier_text(answer.modifier)) %></li>
+          <% if request.difficulty %>
+            <li class="<%= badge_classes(:pending) %>"><%= t(".difficulty_kept") %></li>
+          <% end %>
+        </ul>
+        <ul class="flex justify-center gap-3" aria-hidden="<%= !answer.rolled? %>">
+          <% roll_prompt_faces(answer, shown:).each do |value, kept| %>
+            <li class="<%= roll_prompt_die_classes(kept) %>"><%= value %></li>
+          <% end %>
+        </ul>
+        <% if answer.rolled? %>
+          <p class="text-center text-sm text-muted" role="status">
+            <% if shown %>
+              <%= t(".total_html", total: answer.total) %>
+              <span class="block text-xs"><%= roll_prompt_result_note(request) %></span>
+            <% else %>
+              <%= t(".kept_by_game_master") %>
+            <% end %>
+          </p>
+        <% end %>
+      </div>
+      <footer class="flex flex-col gap-3 border-t border-line px-6 py-4">
+        <% if answer.rolled? %>
+          <button type="button" class="<%= button_classes(:primary, full_width: true) %>" data-action="roll-request-prompt#close"><%= t(".close") %></button>
+        <% else %>
+          <%= button_to game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
+                        class: button_classes(:primary, full_width: true) do %>
+            <%= render "shared/icons/dices", css_class: "size-4" %>
+            <%= t(".roll", dice: "#{roll_request_dice_count(request)}d#{request.sides}") %>
+          <% end %>
+          <% if request.game_table.manual_dice_rolls? %>
+            <%= render "shared/divider", text: t(".or") %>
+            <%= form_with url: game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
+                          scope: :roll_request_answer, class: "flex items-end gap-2" do %>
+              <% roll_request_dice_count(request).times do |index| %>
+                <label class="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink">
+                  <%= t(".typed_die", number: index + 1, sides: request.sides) %>
+                  <input type="number" name="roll_request_answer[faces][]" min="1" max="<%= request.sides %>" required
+                         class="<%= SimpleFormFieldClasses::INPUT %>">
+                </label>
+              <% end %>
+              <button type="submit" class="<%= button_classes(:secondary, size: :compact) %> shrink-0"><%= t(".validate") %></button>
+            <% end %>
+          <% end %>
+        <% end %>
+      </footer>
+    </dialog>
+  <% end %>
+</div>

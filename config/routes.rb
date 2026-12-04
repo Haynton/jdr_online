@@ -130,6 +130,9 @@ Rails.application.routes.draw do
       resources :chat_messages, only: :create
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create
+      # A roll the game master asks from the game room, and the answer of each player (RollRequests)
+      resources :roll_requests, only: %i[create update destroy]
+      resources :roll_request_answers, only: :update
       resource :turn_by_turn, only: %i[create update destroy]
       resource :player_initiative, only: :create
       resource :turn_order, only: :update

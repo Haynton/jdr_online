@@ -11,6 +11,9 @@ module GameRoomChatHelper
     "initiative_typed" => "game_rooms.chat.events.initiative_typed_html",
     "creature_attack_rolled" => "game_rooms.chat.events.creature_attack_rolled_html",
     "creature_damage_rolled" => "game_rooms.chat.events.creature_damage_rolled_html",
+    "roll_asked" => "game_rooms.chat.events.roll_asked_html",
+    "roll_answered" => "game_rooms.chat.events.roll_answered_html",
+    "free_dice_answered" => "game_rooms.chat.events.free_dice_answered_html",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",
     "death_save_critical_failure" => "game_rooms.chat.events.death_save_critical_failure",
@@ -67,16 +70,27 @@ module GameRoomChatHelper
     %w[min-h-10 max-h-32 min-w-0 flex-1 resize-none py-[9px] leading-5]
   ).join(" ").freeze
 
-  # An eye crossed out for a line the game master alone reads
+  # An eye crossed out for a line the game master alone reads, a padlock for one between a player and them
   def chat_event_icon(line)
-    line.game_master_only? ? "shared/icons/eye_off" : "shared/icons/scroll_text"
+    return "shared/icons/eye_off" if line.game_master_only?
+    return "shared/icons/lock" if line.private?
+
+    "shared/icons/scroll_text"
   end
 
-  # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so
+  # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so, and so does a line
+  # between a player and the game master (the result of a roll they asked)
   def chat_event_sentence(line)
-    return chat_event_text(line) unless line.game_master_only?
+    notice = chat_event_notice(line)
+    return chat_event_text(line) unless notice
 
-    safe_join([tag.span(t("game_rooms.chat.game_master_only"), class: "font-semibold"), chat_event_text(line)], " · ")
+    safe_join([tag.span(notice, class: "font-semibold"), chat_event_text(line)], " · ")
+  end
+
+  def chat_event_notice(line)
+    return t("game_rooms.chat.game_master_only") if line.game_master_only?
+
+    t("game_rooms.chat.between_player_and_game_master") if line.private?
   end
 
   # A list among the values (the dice of a roll) reads « 7, 15 »

@@ -38,6 +38,15 @@ module FieldTypes
       true
     end
 
+    # Its bonus as the sheet shows it, 0 while its ability has no score yet
+    def roll_modifier(field, calculated)
+      calculated[:values][field["key"]].to_i
+    end
+
+    def rollable?
+      true
+    end
+
     # The modifier of its ability, and the proficiency when the box is ticked, if it has one
     def calculation_key(field)
       return "sheet_templates.calculations.bonus_with_proficiency" if field["proficiency"]

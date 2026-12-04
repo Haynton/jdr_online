@@ -606,6 +606,16 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :unknown_initiative_parameter
   end
 
+  test "the checks roll a die the roller knows, and nothing else" do
+    assert_predicate with_dice_rolls(DICE_ROLLS.merge("checks" => { "sides" => 20 })), :valid?
+
+    template = with_dice_rolls(DICE_ROLLS.merge("checks" => { "sides" => 7, "critical" => 20 }))
+
+    assert_error template, :invalid_checks_sides
+    assert_error template, :unknown_checks_parameter, "Les tests : le réglage « critical » est inconnu"
+    assert_error with_dice_rolls(DICE_ROLLS.merge("checks" => 20)), :invalid_checks_roll
+  end
+
   test "the dice refuse an unknown setting and a value of the wrong shape" do
     assert_error with_dice_rolls(DICE_ROLLS.merge("critical" => 20)), :unknown_dice_rolls_parameter
     assert_error with_dice_rolls([]), :invalid_dice_rolls

@@ -37,6 +37,13 @@
       <%= render "game_rooms/combat_strip" %>
       <%= render "game_rooms/initiative_prompt", game_table: @game_room.game_table,
                                                  awaited: initiative_prompt_awaited?(@game_room) unless @game_room.game_master? %>
+      <%# A roll the game master asks: their window and follow-up, the window of a player (RollRequests) %>
+      <% if @game_room.game_master? %>
+        <%= render "game_rooms/roll_request_tracker", request: followed_roll_request(@game_room) %>
+        <%= render "game_rooms/roll_request_dialog", game_room: @game_room %>
+      <% else %>
+        <%= render "game_rooms/roll_request_prompt", answer: awaited_roll_answer(@game_room) %>
+      <% end %>
       <%= render "game_rooms/toolbar", game_room: @game_room %>
       <% @game_room.panels.each do |panel| %>
         <%= render "game_rooms/panel", game_room: @game_room, panel: panel %>
