@@ -1584,6 +1584,8 @@ fr:
         weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}"
         weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}"
         weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, <strong>raté</strong>"
+        general_action_taken: "%{fighter} : %{action}"
+        improvised_action_taken: "%{fighter} tente : « %{text} »"
         roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
@@ -1953,6 +1955,9 @@ fr:
       attack:
         attack: "Attaquer"
         spent: "Votre action est déjà utilisée ce tour-ci."
+      general_actions:
+        actions: "Actions"
+        spent: "Les actions de ce tour sont déjà utilisées."
     top_bar:
       leave: "Quitter la partie"
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."
@@ -2023,6 +2028,20 @@ fr:
       volume: "Volume"
   game_tables:
     board_tokens:
+      general_actions:
+        new:
+          title: "Actions"
+          close: "Fermer les actions"
+          actions: "Actions générales"
+          spent: "Cette action du tour est déjà utilisée."
+          improvised: "Autre chose"
+          improvised_tile: "Action improvisée"
+          improvised_help: "Décrivez au MJ ce que vous tentez : il décide de la suite."
+          improvised_label: "Ce que vous tentez"
+          improvised_placeholder: "Grimper sur la table pour atteindre le lustre…"
+          refused: "Cette action n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'action improvisée n'est pas décrite."
+          cancel: "Annuler"
+          take: "Faire"
       weapon_attacks:
         new:
           title: "Attaquer"

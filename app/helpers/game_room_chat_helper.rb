@@ -17,6 +17,8 @@ module GameRoomChatHelper
     "weapon_attack_hit" => "game_rooms.chat.events.weapon_attack_hit_html",
     "weapon_attack_critical" => "game_rooms.chat.events.weapon_attack_critical_html",
     "weapon_attack_missed" => "game_rooms.chat.events.weapon_attack_missed_html",
+    "general_action_taken" => "game_rooms.chat.events.general_action_taken",
+    "improvised_action_taken" => "game_rooms.chat.events.improvised_action_taken",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",
     "death_save_critical_failure" => "game_rooms.chat.events.death_save_critical_failure",

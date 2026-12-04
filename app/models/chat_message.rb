@@ -16,7 +16,7 @@ class ChatMessage < ApplicationRecord
     weapon_masteries_changed level_granted level_reached level_reached_rolled class_choices_changed spell_copied
     experience_given map_event_triggered entered_room game_master_entered_room creature_attack_rolled
     creature_damage_rolled roll_asked roll_answered free_dice_answered weapon_attack_hit weapon_attack_critical
-    weapon_attack_missed
+    weapon_attack_missed general_action_taken improvised_action_taken
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 

@@ -1,14 +1,12 @@
 <%# « Attaquer » of the card of a player's turn (decisions of 4 December): loads the window of their weapons and of the
     creatures within reach (game_rooms/_turn_attack_dialog). Its action used, greyed, saying why %>
-<div id="turn-attack-<%= token.id %>">
-  <% if turn_attack_spent?(token) %>
-    <button type="button" class="<%= button_classes(:secondary, full_width: true) %> gap-2" disabled title="<%= t(".spent") %>">
-      <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
-    </button>
-  <% else %>
-    <%= link_to new_game_table_board_token_weapon_attack_path(token.character.game_table, token),
-                class: "#{button_classes(:secondary, full_width: true)} gap-2", data: { turbo_frame: TurnAttacksHelper::FRAME } do %>
-      <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
-    <% end %>
+<% if turn_attack_spent?(token) %>
+  <button type="button" class="<%= button_classes(:secondary, full_width: true) %> gap-2" disabled title="<%= t(".spent") %>">
+    <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
+  </button>
+<% else %>
+  <%= link_to new_game_table_board_token_weapon_attack_path(token.character.game_table, token),
+              class: "#{button_classes(:secondary, full_width: true)} gap-2", data: { turbo_frame: TurnAttacksHelper::FRAME } do %>
+    <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
   <% end %>
-</div>
+<% end %>

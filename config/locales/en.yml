@@ -1613,6 +1613,8 @@ en:
         weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, hit. <strong>%{damage}</strong> %{damage_kind} damage"
         weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage"
         weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, <strong>missed</strong>"
+        general_action_taken: "%{fighter}: %{action}"
+        improvised_action_taken: "%{fighter} tries: “%{text}”"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -1982,6 +1984,9 @@ en:
       attack:
         attack: "Attack"
         spent: "Your action is already used this turn."
+      general_actions:
+        actions: "Actions"
+        spent: "The actions of this turn are already used."
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
@@ -2052,6 +2057,20 @@ en:
       volume: "Volume"
   game_tables:
     board_tokens:
+      general_actions:
+        new:
+          title: "Actions"
+          close: "Close the actions"
+          actions: "General actions"
+          spent: "This action of the turn is already used."
+          improvised: "Something else"
+          improvised_tile: "Improvised action"
+          improvised_help: "Describe to the GM what you attempt: they decide what follows."
+          improvised_label: "What you attempt"
+          improvised_placeholder: "Climb onto the table to reach the chandelier…"
+          refused: "This action is no longer possible: your turn has passed, its action is already used, or the improvised action is not described."
+          cancel: "Cancel"
+          take: "Do it"
       weapon_attacks:
         new:
           title: "Attack"

@@ -1,0 +1,10 @@
+<%# The buttons that open a window of the turn (decisions of 4 December): « Attaquer » and « Actions », side by side,
+    drawn again together after each change of the actions of the turn (TurnByTurns::TurnActionsSender) %>
+<div id="turn-drawers-<%= token.id %>" class="<%= turn_drawers_grid_classes(token) %>">
+  <% if turn_attack_offered?(token) %>
+    <%= render "game_rooms/turn_panel/attack", token: token %>
+  <% end %>
+  <% if general_actions_offered?(token) %>
+    <%= render "game_rooms/turn_panel/general_actions", token: token %>
+  <% end %>
+</div>
