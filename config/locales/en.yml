@@ -1952,6 +1952,11 @@ en:
       movement:
         title: "Movement"
         left: "%{left} of %{total}"
+      actions:
+        title: "Actions of the turn"
+        mark_used: "Played? A click marks it used"
+        give_back: "Used: a click gives it back"
+        used: ", used"
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."

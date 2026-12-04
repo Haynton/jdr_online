@@ -46,7 +46,7 @@
   </header>
   <% if turn_sheet %>
     <% turn_panel_blocks(fighter.token).each do |partial| %>
-      <div class="mt-4"><%= render partial, token: fighter.token %></div>
+      <div class="mt-4"><%= render partial, token: fighter.token, game_master: true %></div>
     <% end %>
   <% end %>
 

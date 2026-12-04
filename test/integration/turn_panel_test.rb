@@ -7,6 +7,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
 
   GRID = { "cell_length" => 1.5, "unit" => "m", "speed_from" => "speed", "npc_speed_from" => "speed" }.freeze
+  TURN_ACTIONS = [{ "key" => "action", "label" => "Action" }, { "key" => "reaction", "label" => "Réaction" }].freeze
 
   setup do
     @game_master = create_user("maitre")
@@ -15,6 +16,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     @sheet_template.character_fields["fields"] << { "key" => "speed", "label" => "Vitesse (m)", "type" => "number",
                                                     "step" => 0.5, "section" => "Classe" }
     @sheet_template.character_fields["grid"] = GRID
+    @sheet_template.character_fields["turn_actions"] = TURN_ACTIONS
     @sheet_template.npc_fields = { "fields" => [{ "key" => "speed", "label" => "Vitesse (m)", "type" => "number" }] }
     @sheet_template.save!
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template: @sheet_template,
@@ -126,6 +128,82 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     sent = game_master_broadcasts.find { |stream| stream["target"] == "turn-movement-#{@aria_token.id}" }
     assert_includes sent.to_html, "6 m sur 9 m"
+  end
+
+  test "on their turn, a player marks an action used; it is used once, and the game master sees it" do
+    start_the_turns(@aria_token)
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "#turn-actions-#{@aria_token.id}[data-turn-left] form[method=post] button", text: "Action"
+
+    game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_board_token_turn_actions_path(@game_table, @aria_token, key: "action"), as: :turbo_stream
+    end
+
+    assert_response :ok
+    assert_equal ["action"], @aria_token.reload.turn_actions_spent
+    assert_select "turbo-stream[target=turn-actions-#{@aria_token.id}] template" do
+      assert_select "span", text: "Action, utilisée"
+      assert_select "button", text: "Réaction"
+    end
+    sent = game_master_broadcasts.find { |stream| stream["target"] == "turn-actions-#{@aria_token.id}" }
+    assert sent.at_css("form input[name=_method][value=delete]"), "the game master may give it back"
+
+    post game_table_board_token_turn_actions_path(@game_table, @aria_token, key: "action"), as: :turbo_stream
+    assert_response :unprocessable_content
+    post game_table_board_token_turn_actions_path(@game_table, @aria_token, key: "spell"), as: :turbo_stream
+    assert_response :unprocessable_content
+  end
+
+  test "never out of its turn, nor on a token the player does not move" do
+    start_the_turns(@goblin_token)
+    sign_in @player
+
+    post game_table_board_token_turn_actions_path(@game_table, @aria_token, key: "action"), as: :turbo_stream
+    assert_response :unprocessable_content
+    post game_table_board_token_turn_actions_path(@game_table, @goblin_token, key: "action"), as: :turbo_stream
+    assert_response :not_found
+    assert_empty @aria_token.reload.turn_actions_spent
+  end
+
+  test "the game master alone gives an action back, and the player sees it" do
+    start_the_turns(@aria_token)
+    @aria_token.update!(turn_actions_spent: ["reaction"])
+
+    sign_in @player
+    delete game_table_board_token_turn_action_path(@game_table, @aria_token, "reaction"), as: :turbo_stream
+    assert_response :not_found
+
+    sign_in @game_master
+    players_broadcasts = capture_turbo_stream_broadcasts([@game_table, @aria_token.character.participation]) do
+      delete game_table_board_token_turn_action_path(@game_table, @aria_token, "reaction"), as: :turbo_stream
+    end
+
+    assert_empty @aria_token.reload.turn_actions_spent
+    sent = players_broadcasts.find { |stream| stream["target"] == "turn-actions-#{@aria_token.id}" }
+    assert_equal 2, sent.css("form[method=post]").size
+  end
+
+  test "its actions come back when its turn starts again" do
+    start_the_turns(@aria_token)
+    @aria_token.update!(turn_actions_spent: %w[action reaction])
+
+    @game_table.turn_by_turn.update!(round: 2)
+
+    assert_empty @aria_token.reload.turn_actions_spent
+  end
+
+  test "a template without actions of a turn shows none" do
+    @sheet_template.character_fields.delete("turn_actions")
+    @sheet_template.save!
+    @game_table.update!(template_snapshot: @sheet_template.snapshot)
+    start_the_turns(@aria_token)
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-turn-panel"
+    assert_select "[id^=turn-actions-]", count: 0
   end
 
   private

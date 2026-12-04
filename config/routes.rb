@@ -60,6 +60,8 @@ Rails.application.routes.draw do
         resource :attack_roll, only: :create, module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
         resources :conditions, only: %i[create destroy], param: :key, module: :board_tokens
+        # What is left of a turn besides the moves: marked used by the player, given back by the game master
+        resources :turn_actions, only: %i[create destroy], param: :key, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do

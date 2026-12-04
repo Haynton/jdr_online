@@ -1,0 +1,2 @@
+<%= turbo_stream.replace "turn-actions-#{@token.id}", partial: "game_rooms/turn_panel/actions",
+                                                      locals: { token: @token, game_master: @participation.game_master? } %>
