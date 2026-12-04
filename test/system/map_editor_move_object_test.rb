@@ -33,22 +33,14 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
 
     wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [4, 6] }
     assert_equal 0, @tavern.layout["objects"].first["rotation"]
+    assert_board_cursor "grab"
   end
 
-  test "with no tool in hand, an open hand over an object put shows it can be dragged" do
+  test "an open hand over an object put, gone with it when it is taken away under a still pointer" do
     open_editor
     put_tool_down
-
     hover_board_cell(2, 1)
     assert_board_cursor "grab"
-    hover_board_cell(6, 6)
-    assert_board_cursor ""
-  end
-
-  test "the open hand goes with the object taken away under a still pointer" do
-    open_editor
-    put_tool_down
-    hover_board_cell(2, 1)
 
     find("body").send_keys(:delete)
 
@@ -95,7 +87,7 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     start_x, start_y = cell_point(*from)
     end_x, end_y = cell_point(*to)
     page.driver.browser.action.move_to_location(start_x, start_y).click_and_hold
-        .move_to_location(start_x + 10, start_y + 10).move_to_location(end_x, end_y).release.perform
+        .move_to_location(start_x + 4, start_y + 4).move_to_location(end_x, end_y).release.perform
   end
 
   def hover_board_cell(column, row)

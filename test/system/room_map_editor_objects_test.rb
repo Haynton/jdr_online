@@ -37,6 +37,19 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
     assert_map_cursor ""
   end
 
+  test "an undo gives the object back to its place, and the open hand follows it under a still pointer" do
+    open_map_editor
+    drag_on_map(from: [2, 1], to: [5, 6])
+    assert_edited_object_at([4, 6])
+    assert_map_cursor "grab"
+
+    # Sent as the page reads it: a key sent by Selenium follows the keyboard of the machine (« w » in AZERTY)
+    page.execute_script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }))")
+
+    assert_edited_object_at([1, 1])
+    assert_map_cursor ""
+  end
+
   private
 
   def open_map_editor
@@ -71,7 +84,7 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
     start_x, start_y = map_cell_point(*from)
     end_x, end_y = map_cell_point(*to)
     page.driver.browser.action.move_to_location(start_x, start_y).click_and_hold
-        .move_to_location(start_x + 10, start_y + 10).move_to_location(end_x, end_y).release.perform
+        .move_to_location(start_x + 4, start_y + 4).move_to_location(end_x, end_y).release.perform
   end
 
   def map_cell_point(column, row)
