@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 # A player's token dragged during the turns (decisions of 3 December): only on its turn, and it stops following the
 # pointer once what is left of its moves is spent; the bubble says the distance and what is left. Free outside the
-# turns and during the preparation
+# turns and during the preparation. While it is dragged on its turn, the cells it cannot reach are darkened
 class MoveWithinSpeedTest < ApplicationSystemTestCase
   setup do
     User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
@@ -54,6 +54,20 @@ class MoveWithinSpeedTest < ApplicationSystemTestCase
     wait_for_token_at(3, 3)
   end
 
+  test "on its turn, the cells out of reach are darkened while dragging, diagonals counted as the server does" do
+    start_the_turns(@aria_token)
+    open_room_as_player
+
+    press_and_move(from: [1, 1], to: [2, 1])
+    assert_selector "[data-reach-veil]"
+    assert_equal({ [4, 1] => false, [5, 1] => true, [3, 3] => false, [4, 3] => true, [0, 0] => false },
+                 [[4, 1], [5, 1], [3, 3], [4, 3], [0, 0]].index_with { |cell| darkened?(*cell) })
+    release_pointer
+
+    wait_for_token_at(2, 1)
+    assert_no_selector "[data-reach-veil]"
+  end
+
   test "on the turn of another, a player cannot take their token" do
     start_the_turns(@goblin_token)
     open_room_as_player
@@ -71,6 +85,7 @@ class MoveWithinSpeedTest < ApplicationSystemTestCase
     press_and_move(from: [1, 1], to: [8, 1])
     assert_selector "[data-room-board-target=moveBubble]", text: "10,5 m"
     assert_no_selector "[data-room-board-target=moveBubble]", text: "reste"
+    assert_no_selector "[data-reach-veil]"
     release_pointer
 
     wait_for_token_at(8, 1)
@@ -133,6 +148,16 @@ class MoveWithinSpeedTest < ApplicationSystemTestCase
         const point = new DOMPoint((column + 0.5) * 24, (row + 0.5) * 24).matrixTransform(board.getScreenCTM())
         return [point.x, point.y]
       })(arguments[0], arguments[1], arguments[2])
+    JS
+  end
+
+  # The veil is filled around the cells reached, a hole on each of them (fill-rule evenodd)
+  def darkened?(column, row)
+    page.evaluate_script(<<~JS, column, row)
+      (function (column, row) {
+        const veil = document.querySelector("[data-reach-veil] path")
+        return veil.isPointInFill(new DOMPoint((column + 0.5) * 24, (row + 0.5) * 24))
+      })(arguments[0], arguments[1])
     JS
   end
 
