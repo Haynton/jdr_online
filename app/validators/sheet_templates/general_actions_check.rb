@@ -1,0 +1,75 @@
+module SheetTemplates
+  # The general actions a fighter may take on its turn from the window « Actions » (character_fields.general_actions,
+  # decision of 4 December: « Foncer », « Esquiver », « Se cacher »...): one line each, a key, a label and a help in the
+  # words of the game, the action of the turn it spends (turn_action, one of character_fields.turn_actions) and what it
+  # does on its own, if anything (effect, GeneralActionEffects). And the action a player describes in their own words
+  # (improvised_action: the action of the turn it spends)
+  class GeneralActionsCheck < Check
+    PARAMETERS = %w[key label help turn_action effect].freeze
+    MAX_ACTIONS = 16
+    HELP_MAX_LENGTH = 160
+
+    def call
+      actions = settings["general_actions"]
+      list_errors = actions.nil? ? [] : general_actions_errors(actions)
+      list_errors + improvised_errors(settings["improvised_action"])
+    end
+
+    private
+
+    def settings
+      @sheet_template.character_fields.to_h
+    end
+
+    def general_actions_errors(actions)
+      return [[:invalid_general_actions, { count: MAX_ACTIONS }]] unless valid_list?(actions)
+
+      actions.flat_map { |action| action_errors(action) } + duplicate_errors(actions)
+    end
+
+    def valid_list?(actions)
+      actions.is_a?(Array) && actions.all?(Hash) && actions.size.between?(1, MAX_ACTIONS)
+    end
+
+    def action_errors(action)
+      key = action["key"].to_s
+      errors = (action.keys - PARAMETERS).map { |parameter| [:unknown_general_action_parameter, { key:, parameter: }] }
+      errors << [:invalid_general_action_key, { key: }] unless valid_key?(action["key"])
+      errors << [:invalid_general_action_label, { key:, count: LABEL_MAX_LENGTH }] unless valid_label?(action["label"])
+      errors << [:invalid_general_action_help, { key:, count: HELP_MAX_LENGTH }] unless valid_help?(action["help"])
+      errors + rule_errors(action, key)
+    end
+
+    def rule_errors(action, key)
+      errors = []
+      errors << [:invalid_general_action_turn_action, { key: }] unless turn_action?(action["turn_action"])
+      effect = action["effect"]
+      errors << [:invalid_general_action_effect, { key: }] unless effect.nil? || GeneralActionEffects.find(effect)
+      errors
+    end
+
+    def valid_help?(help)
+      help.nil? || (help.is_a?(String) && help.length <= HELP_MAX_LENGTH)
+    end
+
+    # A key of character_fields.turn_actions
+    def turn_action?(key)
+      Array(settings["turn_actions"]).any? { |turn_action| turn_action.is_a?(Hash) && turn_action["key"] == key }
+    end
+
+    def duplicate_errors(actions)
+      keys = actions.pluck("key").compact
+      keys.select { |key| keys.count(key) > 1 }.uniq.map { |key| [:duplicate_general_action, { key: }] }
+    end
+
+    def improvised_errors(improvised)
+      return [] if improvised.nil? || valid_improvised?(improvised)
+
+      [[:invalid_improvised_action, {}]]
+    end
+
+    def valid_improvised?(improvised)
+      improvised.is_a?(Hash) && improvised.keys == ["turn_action"] && turn_action?(improvised["turn_action"])
+    end
+  end
+end

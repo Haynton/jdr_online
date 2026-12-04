@@ -145,6 +145,25 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { attacks["critical_hit"] = "20" }, :invalid_weapon_attacks_critical
   end
 
+  test "the general actions of a turn each spend an action of the turn, with an effect the registry knows" do
+    actions = [{ "key" => "dash", "label" => "Foncer", "help" => "Votre vitesse une fois de plus.",
+                 "turn_action" => "action", "effect" => "dash" }]
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.character_fields.merge!("general_actions" => actions, "improvised_action" => { "turn_action" => "action" })
+    assert_predicate template, :valid?
+
+    assert_error template.tap { actions.first["effect"] = "fly" }, :invalid_general_action_effect
+    actions.first["effect"] = "dash"
+    assert_error template.tap { actions.first["turn_action"] = "reaction" }, :invalid_general_action_turn_action
+    actions.first["turn_action"] = "action"
+    assert_error template.tap { actions << actions.first.dup }, :duplicate_general_action
+    actions.pop
+    assert_error template.tap { actions.first["help"] = "x" * 161 }, :invalid_general_action_help
+    actions.first["help"] = nil
+    assert_error template.tap { template.character_fields["improvised_action"] = { "turn_action" => "bonus" } },
+                 :invalid_improvised_action
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }
