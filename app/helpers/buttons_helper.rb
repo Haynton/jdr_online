@@ -20,12 +20,15 @@ module ButtonsHelper
   # compact: narrower sides only.
   # compact_icon: a 40 px square for a button that only shows an icon (its name in aria-label).
   # arrow: a 32 px square, the arrows of a row that scrolls sideways (decision of 28 November, Anthony's request: at
-  # 40 px they weighed more than the titles beside them), the one exception to the 40 px
+  # 40 px they weighed more than the titles beside them), an exception to the 40 px.
+  # close: a 32 px square, the cross of a window (4 December, Anthony's request: a smaller cross and a lower header
+  # leave more room to the window), the other exception
   BUTTON_SIZE_CLASSES = {
     normal: "h-10 px-4 text-sm",
     compact: "h-10 px-3 text-sm",
     compact_icon: "size-10",
-    arrow: "size-8"
+    arrow: "size-8",
+    close: "size-8"
   }.freeze
 
   def button_classes(variant, size: :normal, full_width: false)

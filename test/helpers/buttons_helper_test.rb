@@ -36,6 +36,10 @@ class ButtonsHelperTest < ActionView::TestCase
     assert_includes button_classes(:secondary, size: :arrow).split, "size-8"
   end
 
+  test "the close size, for the cross of a window, is a 32 px square" do
+    assert_includes button_classes(:quiet, size: :close).split, "size-8"
+  end
+
   test "a button can take the full width of its container" do
     assert_includes button_classes(:primary, full_width: true).split, "w-full"
     assert_not_includes button_classes(:primary).split, "w-full"
