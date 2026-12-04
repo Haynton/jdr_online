@@ -201,6 +201,19 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
   end
 
+  test "a casting time may be listed without an action of the turn, for its pill; the others are named once" do
+    spell_casting = { "casting_time_from" => "casting_time", "other_casting_times_label" => "Plus long",
+                      "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" },
+                                          { "casting_time" => "Réaction" }] }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { spell_casting["other_casting_times_label"] = "Plus\nlong" },
+                 :invalid_spell_other_casting_times_label
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }

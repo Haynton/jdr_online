@@ -2,9 +2,11 @@ module SheetTemplates
   # How a spell is cast on a turn, from the window « Sorts » (character_fields.spell_casting, decisions of
   # 4 December, SpellCasting): the text field of the spells that says their casting time (casting_time_from), the yes
   # or no field that says they need concentration (concentration_from), and the casting times that may be spent on a
-  # turn, each with the action of the turn it spends (casting_times: « Action bonus » spends the bonus action)
+  # turn, each with the action of the turn it spends (casting_times: « Action bonus » spends the bonus action; one
+  # without, « Réaction », only gets its pill of filter), and the label of the pill of the others
+  # (other_casting_times_label: « Plus long »)
   class SpellCastingCheck < Check
-    PARAMETERS = %w[casting_time_from concentration_from casting_times].freeze
+    PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label].freeze
     CASTING_TIME_PARAMETERS = %w[casting_time turn_action].freeze
     MAX_CASTING_TIMES = 8
 
@@ -25,7 +27,13 @@ module SheetTemplates
       unless concentration.nil? || spell_field?(concentration, "boolean")
         errors << [:invalid_spell_concentration_from, {}]
       end
-      errors
+      errors + other_casting_times_errors(spell_casting["other_casting_times_label"])
+    end
+
+    def other_casting_times_errors(label)
+      return [] if label.nil? || valid_label?(label)
+
+      [[:invalid_spell_other_casting_times_label, { count: LABEL_MAX_LENGTH }]]
     end
 
     def spell_field?(key, type)
@@ -45,9 +53,14 @@ module SheetTemplates
     # The casting time is written as the spells write it, before their first comma: a label of the game
     def casting_time_errors(time)
       unknown = time.keys - CASTING_TIME_PARAMETERS
-      return [] if unknown.empty? && valid_label?(time["casting_time"]) && turn_action?(time["turn_action"])
+      return [] if unknown.empty? && valid_label?(time["casting_time"]) && valid_turn_action?(time["turn_action"])
 
       [[:invalid_spell_casting_time, { casting_time: time["casting_time"].to_s }]]
+    end
+
+    # None for a casting time that only gets its pill (« Réaction »)
+    def valid_turn_action?(turn_action)
+      turn_action.nil? || turn_action?(turn_action)
     end
 
     def duplicate_errors(casting_times)
