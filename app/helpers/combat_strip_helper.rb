@@ -80,6 +80,11 @@ module CombatStripHelper
     percent.to_i > HEALTHY_ABOVE_PERCENT ? "bg-health" : "bg-error-ink"
   end
 
+  # The same colours for the contour of a square portrait (game_rooms/_combat_bar), drawn by a stroke
+  def hit_points_stroke_color(percent)
+    percent.to_i > HEALTHY_ABOVE_PERCENT ? "stroke-health" : "stroke-error-ink"
+  end
+
   def combat_attack_text(attack)
     to_hit = attack["to_hit"].to_i
     ["#{attack['name']} #{to_hit.negative? ? to_hit : "+#{to_hit}"}", attack["damage"], attack["range"],

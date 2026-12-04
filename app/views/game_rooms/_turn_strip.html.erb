@@ -1,4 +1,4 @@
-<%# The bottom of the room of a player while the turns run (TurnCardsHelper): the round, the fighters before the one
+<%# The bottom of the room of a player while the turns run (TurnCardsHelper): the round above, the fighters before the one
     whose turn it is, its card in the middle (their own card on their turn, game_rooms/_story_card, with what they have
     for their turn; anyone else's, game_rooms/_turn_card), the fighters after it, then those out of the fight. Like
     the story strip, it keeps the id of the strip of the fighters, which the server sends again at each turn
@@ -7,11 +7,12 @@
 <div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-22 z-30 hidden grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:right-88"
      data-controller="combat-strip" <%= tag.attributes(data: combat_turn_data(game_room)) %>
      data-action="turbo:before-stream-render@document->combat-strip#notePositions">
-  <div class="flex min-w-0 items-end justify-end gap-3">
-    <p class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex h-15 shrink-0 items-center px-4 text-xs font-semibold whitespace-nowrap text-ink tabular-nums"
+  <div class="relative flex min-w-0 items-end justify-end gap-3">
+    <%# Above the portraits on the left, as in the mock-up turn-actions.html: in the line, it took their room %>
+    <p class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto absolute bottom-full left-0 mb-3 flex h-8 items-center px-3 text-xs font-semibold whitespace-nowrap text-ink tabular-nums"
        data-strip-part="status"><%= combat_strip_status_text(game_room) %></p>
     <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.before, side_classes: "min-w-0",
-                                       ends_at_card: true %>
+                                       ends_at_card: true, played: true %>
   </div>
   <% current = turn_strip.current %>
   <% turn_token = player_turn_token(game_room) %>

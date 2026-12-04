@@ -1,23 +1,28 @@
-<%# One side of the fighters around the card in the middle (game_rooms/_story_strip, _turn_strip): their portraits in
-    an island of the strip, 60 px high, scrolling when they do not fit, then those out of the fight after « Hors
-    combat », faded (out_of_fight, while the turns run); nothing when that side is empty. ends_at_card: the side on the
-    left of the card, shown from its end when it scrolls, the nearest one to the card in sight %>
+<%# One side of the fighters around the card in the middle (game_rooms/_story_strip, _turn_strip): their square
+    portraits floating on the board, without an island, as in the mock-up turn-actions.html
+    (game_rooms/_combat_portrait, tile: true), 20 px apart, the foot of their contour on the line of the foot of the
+    card (its line is drawn 4.5 px out of the portrait: that room is kept around them, else the scrolling list cuts
+    it), scrolling when they do not fit, then those out of the fight after « Hors combat », faded (out_of_fight, while
+    the turns run); played: those who have played this round, faded too; nothing when that side is empty.
+    ends_at_card: the side on the left of the card, shown from its end when it scrolls, the nearest one to the card in
+    sight %>
 <% out_of_fight = local_assigns.fetch(:out_of_fight, []) %>
 <div class="flex min-w-0 <%= side_classes %>">
   <% if groups.any? || out_of_fight.any? %>
-    <ol class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex h-15 min-w-0 items-center gap-4 overflow-x-auto p-1.5 px-3 no-scrollbar"
+    <ol class="pointer-events-auto flex min-w-0 items-end gap-5 overflow-x-auto px-[5px] pt-1.5 pb-[5px] no-scrollbar"
         aria-label="<%= t("game_rooms.story_card.party") %>"
         <%= tag.attributes(data: { controller: ("scroll-to-end" if local_assigns[:ends_at_card]) }) %>>
       <% groups.each do |group| %>
-        <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: false %>
+        <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: false, tile: true,
+                                            played: local_assigns[:played] %>
       <% end %>
       <% if out_of_fight.any? %>
         <li class="flex shrink-0 items-center gap-2 self-stretch">
-          <span class="h-8 w-px bg-line" aria-hidden="true"></span>
+          <span class="h-10 w-px bg-line" aria-hidden="true"></span>
           <span class="text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t("game_rooms.combat_strip.out_of_fight") %></span>
         </li>
         <% out_of_fight.each do |group| %>
-          <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: true %>
+          <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: true, tile: true %>
         <% end %>
       <% end %>
     </ol>

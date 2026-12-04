@@ -3,22 +3,38 @@
     looking at an NPC or an enemy), its number for a numbered creature (« Guerrier gobelin 2 »), a crossed eye on a
     creature while the fight is prepared (hidden from the players), the presence dot of a player. For a player, their
     own portrait opens the panel « Ma fiche »; for the game master, a button that opens its quick sheet (online too);
-    anyone else's, a picture alone %>
+    anyone else's, a picture alone. tile: true, at the bottom of a player's room (game_rooms/_story_party), a square
+    of 48 px (smaller than the 64 px of the mock-up turn-actions.html, decision of Anthony, 4 December: nothing too
+    big), its hit points in its contour instead of a ring, without the presence dot (decision of Anthony, 4 December:
+    only on the places of the video) %>
 <% percent = combat_group_percent(group) if combat_gauge_shown?(game_room, group) %>
 <% shown_initiative = combat_shown_initiative(game_room, group, fresh_rolls: local_assigns[:fresh_rolls]) %>
 <% label = combat_portrait_label(group, shown_initiative) %>
+<% tile = local_assigns[:tile] %>
 <% portrait = capture do %>
-  <span class="relative flex size-10 items-center justify-center">
-    <% if combat_picture?(group) %>
+  <span class="relative flex <%= tile ? "size-12" : "size-10" %> items-center justify-center">
+    <% if tile %>
+      <%# Square, as in the mock-up turn-actions.html; its hit points in its contour (game_rooms/_combat_bar) %>
+      <span class="relative flex size-12 overflow-hidden rounded-xl shadow-md">
+        <% if combat_picture?(group) %>
+          <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-12" %>
+        <% else %>
+          <span class="flex size-12 items-center justify-center text-base font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
+        <% end %>
+      </span>
+      <% if percent %>
+        <%= render "game_rooms/combat_bar", group_key: group.key, percent: percent %>
+      <% end %>
+    <% elsif combat_picture?(group) %>
       <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!" %>
     <% else %>
       <span class="flex size-8 items-center justify-center rounded-full text-xs font-semibold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
     <% end %>
-    <% if group.side == :player %>
+    <% if group.side == :player && !tile %>
       <%= render "game_rooms/presence_dot", participation: group.fighters.first.character.participation, place: :combat,
                                             css_class: "absolute right-0 bottom-0" %>
     <% end %>
-    <% if percent %>
+    <% if percent && !tile %>
       <%= render "game_rooms/combat_ring", group_key: group.key, percent: percent %>
     <% end %>
     <% if combat_hidden_from_players?(group) %>
@@ -39,7 +55,7 @@
     <% end %>
   </span>
 <% end %>
-<% portrait_classes = "flex in-data-reordering:touch-none rounded-full outline-offset-2 transition-opacity select-none data-current:outline-2 data-current:outline-brass in-data-awaited:opacity-35 in-data-reordering:cursor-grab in-data-dragged:opacity-50" %>
+<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-xl" : "rounded-full"} outline-offset-2 transition-opacity select-none data-current:outline-2 data-current:outline-brass in-data-awaited:opacity-35 in-data-reordering:cursor-grab in-data-dragged:opacity-50" %>
 <% if combat_own_place?(game_room, group) %>
   <%# A player's own portrait: the panel « Ma fiche » (game_room_panels_controller.js), like its tool in the bar %>
   <button type="button" class="<%= portrait_classes %> cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
