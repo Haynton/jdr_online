@@ -16,9 +16,10 @@ module StoryCardsHelper
     STORY_CARD_PANELS.select { |panel| game_room.panels.include?(panel) && !game_room.coming_soon?(panel) }
   end
 
-  # The rest of the party: the first half on the left of the card, the others on its right
-  def story_card_sides(groups, own_group)
-    party = groups - [own_group]
+  # The rest of the party: the first half on the left of the card, the others on its right. Only what the strip shows
+  # this player out of the turns (combat_groups_seen_by: the players, never the creatures of the board)
+  def story_card_sides(game_room, own_group)
+    party = combat_groups_seen_by(game_room) - [own_group]
     party.partition.with_index { |_group, index| index < party.size / 2 }
   end
 

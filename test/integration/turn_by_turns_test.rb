@@ -198,8 +198,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "li[data-side=enemy]:not([hidden])", count: 1
-    assert_select "[data-combat-strip-target=portrait][data-current]", count: 1
+    assert_select "#game-room-combat-strip [data-side=enemy]:not([hidden])", count: 1
+    assert_select "#game-room-combat-strip [data-current]", count: 1
     assert_select "[data-initiative-mark]", count: 0
   end
 

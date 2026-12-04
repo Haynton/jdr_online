@@ -1,11 +1,22 @@
-<%# One side of the party around the card of a player (game_rooms/_story_strip): their portraits in an island of the
-    strip, 60 px high, scrolling when they do not fit; nothing when that side is empty %>
+<%# One side of the fighters around the card in the middle (game_rooms/_story_strip, _turn_strip): their portraits in
+    an island of the strip, 60 px high, scrolling when they do not fit, then those out of the fight after « Hors
+    combat », faded (out_of_fight, while the turns run); nothing when that side is empty %>
+<% out_of_fight = local_assigns.fetch(:out_of_fight, []) %>
 <div class="flex min-w-0 <%= side_classes %>">
-  <% if groups.any? %>
+  <% if groups.any? || out_of_fight.any? %>
     <ol class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex h-15 min-w-0 items-center gap-4 overflow-x-auto p-1.5 px-3 no-scrollbar"
         aria-label="<%= t("game_rooms.story_card.party") %>">
       <% groups.each do |group| %>
-        <li class="flex shrink-0"><%= render "game_rooms/combat_portrait", game_room: game_room, group: group, current: false %></li>
+        <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: false %>
+      <% end %>
+      <% if out_of_fight.any? %>
+        <li class="flex shrink-0 items-center gap-2 self-stretch">
+          <span class="h-8 w-px bg-line" aria-hidden="true"></span>
+          <span class="text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t("game_rooms.combat_strip.out_of_fight") %></span>
+        </li>
+        <% out_of_fight.each do |group| %>
+          <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: true %>
+        <% end %>
       <% end %>
     </ol>
   <% end %>

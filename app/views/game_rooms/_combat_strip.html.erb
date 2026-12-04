@@ -21,7 +21,10 @@
 <% groups = room_combat_strip.groups %>
 <% if (story_group = story_card_group(@game_room)) %>
   <%# A player in the narration: their card in the middle, the party around it (game_rooms/_story_strip) %>
-  <%= render "game_rooms/story_strip", game_room: @game_room, groups: groups, story_group: story_group %>
+  <%= render "game_rooms/story_strip", game_room: @game_room, story_group: story_group %>
+<% elsif (turn_strip = player_turn_strip(@game_room)) %>
+  <%# A player while the turns run: the card of the fighter whose turn it is in the middle (game_rooms/_turn_strip) %>
+  <%= render "game_rooms/turn_strip", game_room: @game_room, turn_strip: turn_strip %>
 <% elsif combat_strip_shown?(@game_room, groups) %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
        data-controller="combat-strip" <%= "data-reordering" if combat_reordering?(@game_room) %>

@@ -29,8 +29,8 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-combat-strip #game-room-turn-panel" do
-      assert_select "h2", text: "Votre tour"
+    assert_select "#game-room-combat-strip #game-room-story-card[data-current] #game-room-turn-panel" do
+      assert_select "h3", text: "Votre tour"
       assert_select "#turn-movement-#{@aria_token.id}[data-remaining-cells='6'][data-next-diagonal-doubled=false]",
                     text: /9 m sur 9 m/
     end
@@ -42,7 +42,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-turn-panel h2", text: "Tour de Loup"
+    assert_select "#game-room-turn-panel h3", text: "Tour de Loup"
     assert_select "#turn-movement-#{@wolf_token.id}", text: /12 m sur 12 m/
   end
 
@@ -51,6 +51,8 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     sign_in @player
     get game_table_path(@game_table)
     assert_select "#game-room-turn-panel", count: 0
+    assert_select "#game-room-turn-card[data-current][data-side=enemy]", text: /Gobelin.*C'est son tour\./m
+    assert_select "#game-room-turn-card", text: /\d+\/\d+/, count: 0
 
     @game_table.turn_by_turn.update!(status: :preparing, current_board_token: nil)
     get game_table_path(@game_table)
@@ -144,7 +146,11 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     @goblin_token = tavern.board_tokens.create!(character: goblin, column: 8, row: 8, hidden: false)
   end
 
+  # Every token in the order, as « Prêt » leaves them (TurnByTurns::Ready)
   def start_the_turns(token)
+    [@aria_token, @wolf_token, @goblin_token].each_with_index do |placed, position|
+      placed.update!(turn_position: position)
+    end
     @game_table.create_turn_by_turn!(status: :running, current_board_token: token)
   end
 

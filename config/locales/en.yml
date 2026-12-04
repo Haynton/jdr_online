@@ -1936,6 +1936,8 @@ en:
         sheet: "Sheet"
         view: "View"
       label: "Tools of the game"
+    turn_card:
+      their_turn: "It's their turn."
     turn_panel:
       your_turn: "Your turn"
       companion_turn: "%{name}'s turn"

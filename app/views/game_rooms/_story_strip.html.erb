@@ -4,7 +4,7 @@
     tools and the chat, from 768 px, like the strip of the fighters, which it replaces: it keeps its id, so that the
     strip sent when the turn by turn starts (TurnByTurns::StripSender) takes its place. Its empty width lets the
     pointer through to the board (a token dragged under it), only the card and the islands take it %>
-<% left, right = story_card_sides(groups, story_group) %>
+<% left, right = story_card_sides(game_room, story_group) %>
 <div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-22 z-30 hidden grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:right-88">
   <%= render "game_rooms/story_party", game_room: game_room, groups: left, side_classes: "justify-end" %>
   <%= render "game_rooms/story_card", game_room: game_room, group: story_group %>

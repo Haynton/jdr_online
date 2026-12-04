@@ -3,11 +3,13 @@
     request, one gauge is enough); their name, what their template places under it, what is
     granted to them in play beside it (game_rooms/_story_card_badges); the gold box, the values of a fight and their
     hit points, with their bar at the foot of the card (game_rooms/_story_card_stats); then the panels of their sheet
-    and the dice, each with its name written (decision of 2 December: an icon never alone) %>
+    and the dice, each with its name written (decision of 2 December: an icon never alone). On their turn
+    (turn_token, game_rooms/_turn_strip), what they have for it under them (game_rooms/_turn_panel) %>
 <% fighter = group.fighters.first %>
 <% character = fighter.character %>
 <section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-106 max-w-full min-w-0 flex-col gap-3 overflow-hidden p-3 pb-4"
-         aria-labelledby="game-room-story-card-name">
+         aria-labelledby="game-room-story-card-name"
+         <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
   <div class="flex items-center gap-3">
     <button type="button" class="flex size-14 shrink-0 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             aria-label="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>" title="<%= group.name %>"
@@ -38,5 +40,8 @@
         <% end %>
       <% end %>
     </div>
+  <% end %>
+  <% if local_assigns[:turn_token] %>
+    <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
   <% end %>
 </section>

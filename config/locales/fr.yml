@@ -1907,6 +1907,8 @@ fr:
         sheet: "Fiche"
         view: "Vue"
       label: "Outils de la partie"
+    turn_card:
+      their_turn: "C'est son tour."
     turn_panel:
       your_turn: "Votre tour"
       companion_turn: "Tour de %{name}"

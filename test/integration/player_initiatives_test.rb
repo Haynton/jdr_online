@@ -167,14 +167,14 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     TurnByTurns::Ready.new(@game_table.reload).call
     get game_table_path(@game_table)
     assert_equal resting_order.reverse, strip_token_ids, "after « Prêt », the order of the rolls"
-    assert_select "#game-room-combat-strip li[data-side]:not([data-side=player])", count: 1
+    assert_select "#game-room-combat-strip [data-side]:not([data-side=player])", count: 1
   end
 
   private
 
   def strip_token_ids
     get game_table_path(@game_table)
-    css_select("#game-room-combat-strip li[data-side=player]").map { |place| place["data-token-id"] }
+    css_select("#game-room-combat-strip [data-side=player][data-token-id]").map { |place| place["data-token-id"] }
   end
 
   def roll_for(token_id, typed_die:)

@@ -39,6 +39,22 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "around the card, the players only: never a creature of the board" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    tavern.board_tokens.create!(character: goblin, column: 1, row: 1, hidden: false)
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-story-card", count: 1
+    assert_select "#game-room-combat-strip [data-side=enemy]", count: 0
+    assert_select "#game-room-combat-strip [title=Gobelin]", count: 0
+  end
+
   test "its hit points in green above half, in red at half or under, and the inspiration beside the name once granted" do
     @aria.update!(sheet: @aria.sheet.merge("hp" => { "current" => 9, "max" => 10 }))
     sign_in @player
