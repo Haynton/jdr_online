@@ -775,6 +775,12 @@ export default class extends Controller {
     this.showDraggableCursor()
   }
 
+  // The pointer left the map: no cell under it any more
+  forgetCellUnderPointer() {
+    this.pointerCell = null
+    this.showDraggableCursor()
+  }
+
   // With no tool in hand, an open hand over a token, a trap or an object, a closed one while it is dragged (the board
   // keeps its own cursors otherwise: game_rooms/_board). Also when the hand or the space bar turns on (board-zoom:hand)
   showDraggableCursor() {

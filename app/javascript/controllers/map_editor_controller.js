@@ -291,8 +291,10 @@ export default class extends Controller {
     this.closeTokenMenu()
     this.tool = tool
     this.pressCurrentTool()
-    // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape)
+    // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape), unless the
+    // new tool only moves the map
     this.pointerMarksTarget.replaceChildren()
+    if (this.pointerOnlyMovesTheMap()) this.isPointerOverBoard = false
     this.showBoardCursor()
     // What blocks by itself shows while the blocked zones are painted
     if (tool.kind === "blocker" || this.wasPaintingBlocked) this.render()
@@ -354,6 +356,12 @@ export default class extends Controller {
 
   picturePansTheMap() {
     return this.layout.isPicture() && !worksOnPicture(this.tool.kind)
+  }
+
+  // The hand, or a map played on a picture with a tool of the drawing in hand: the pointer moves the map, nothing else
+  // (no marks, Delete does nothing)
+  pointerOnlyMovesTheMap() {
+    return this.picturePansTheMap() || this.tool.kind === "hand"
   }
 
   // A hand over the map while it can be moved (the hand, the space bar held, a map played on a picture), a closed
@@ -868,7 +876,7 @@ export default class extends Controller {
   markPointer(event) {
     this.hidePointer()
     this.followCellUnderPointer(event)
-    if (this.picturePansTheMap() || this.tool.kind === "hand") return
+    if (this.pointerOnlyMovesTheMap()) return
 
     this.isPointerOverBoard = true
     this.lastPoint = this.boardPoint(event)

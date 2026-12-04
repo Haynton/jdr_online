@@ -18,7 +18,8 @@ module BoardHelper
     pointerdown->room-map-editor#startStroke
     pointermove->room-map-editor#continueStroke
     pointerup->room-map-editor#endStroke pointercancel->room-map-editor#endStroke
-    pointerleave->room-map-editor#clearMarks contextmenu->room-map-editor#dropWithRightClick
+    pointerleave->room-map-editor#clearMarks pointerleave->room-map-editor#forgetCellUnderPointer
+    contextmenu->room-map-editor#dropWithRightClick
     click->room-map-tools#clickBoard
   ].join(" ").freeze
   # A plain click of a player on the map closes the open panels (decision of 29 November)
