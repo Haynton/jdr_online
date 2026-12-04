@@ -19,6 +19,9 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
 
   test "with no tool in hand, an object put is dragged elsewhere, kept at « Terminer »" do
     visit game_table_path(@game_table)
+    # The stream of the table, the one of the game master, and the personal one
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    wait_for_controller("[data-controller~=room-map-editor]", "room-map-editor")
     find("button[aria-label='Éditeur de carte']").click
     assert_selector "[data-editing-map]"
 
