@@ -4,11 +4,13 @@
 # aims at, on a line still awaited: anyone else, or a line answered, is a 404 (a 422 when two clicks cross), a spell
 # refused a 422. Either way the window closes; a spell cast sends its slots and its concentration to the whole table,
 # and what is left of the turn to both sides when the hit came on its own turn; one let go is written in the feed of
-# the game master. The wait under the attacks of the creature goes from the quick sheet of the game master
+# the game master. The wait under the attacks of the creature goes from the quick sheet of the game master; the
+# reaction spent greys « Réaction » on the card of the player (GreysReactionButton)
 module GameTables
   module ChatMessages
     class ReactionsController < ApplicationController
       include SharesCharacterChanges
+      include GreysReactionButton
 
       before_action :set_line_and_token
 
@@ -17,7 +19,7 @@ module GameTables
         TurnByTurns::TurnActionsSender.new(@game_table).after_reaction(@token.reload)
         shared = share_the_new_values(@token.character.reload)
         ReactionOffers::Screens.new(@game_table).to_game_master(@line)
-        render turbo_stream: [closed_window, shared].join
+        render turbo_stream: [closed_window, reaction_button(@token), shared].join
       rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing
         head :unprocessable_content
       end

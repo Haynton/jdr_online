@@ -6,17 +6,20 @@ module TurnSpells
   # the game master applies the rest. Under the lock of the turn by turn, then of the token, then of the character:
   # two clicks at once never spend one slot twice. Raises Refused when it may not be cast.
   # Out of its turn, in answer to a creature that hit the character (reaction_to: the line of the hit, ReactionOffers):
-  # a spell whose casting time spends an action out of the turn (« Réaction »), while the line still waits
+  # a spell whose casting time spends an action out of the turn (« Réaction »), while the line still waits. Out of
+  # its turn too, from the window « Réaction » of the card of the player (out_of_turn: true, decision of Anthony,
+  # 5 December): such a spell, cast before anyone hits (« Contresort »)
   class Cast
     include Spending
 
     class Refused < StandardError; end
 
-    def initialize(token, spell_key, slot = nil, reaction_to: nil)
+    def initialize(token, spell_key, slot = nil, reaction_to: nil, out_of_turn: false)
       @token = token
       @spell_key = spell_key.to_s
       @slot = slot.to_s
       @reaction_to = reaction_to
+      @out_of_turn = out_of_turn || reaction_to.present?
       @character = token.character
       @game_table = @character.game_table
       @spell_casting = @game_table.spell_casting
@@ -43,7 +46,7 @@ module TurnSpells
       raise Refused unless turn_by_turn&.running?
       return answer_the_hit if @reaction_to
 
-      raise Refused unless turn_by_turn.current_board_token_id == @token.id
+      raise Refused unless (turn_by_turn.current_board_token_id == @token.id) != @out_of_turn
     end
 
     def answer_the_hit
@@ -52,7 +55,7 @@ module TurnSpells
     end
 
     def turn_action_of(spell)
-      @reaction_to ? @spell_casting.out_of_turn_action_of(spell) : @spell_casting.turn_action_of(spell)
+      @out_of_turn ? @spell_casting.out_of_turn_action_of(spell) : @spell_casting.turn_action_of(spell)
     end
 
     def spend(key)

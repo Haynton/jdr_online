@@ -69,6 +69,11 @@ Rails.application.routes.draw do
         resource :item_use, only: %i[new create], module: :board_tokens
         resource :weapon_swap, only: :create, module: :board_tokens
         resource :spell_cast, only: :create, module: :board_tokens
+        # The reaction of a player out of their turn, from the window « Réaction » of their card: an attack of
+        # opportunity or a spell cast out of the turn
+        resource :reaction, only: :new, module: :board_tokens
+        resource :opportunity_attack, only: :create, module: :board_tokens
+        resource :reaction_cast, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do

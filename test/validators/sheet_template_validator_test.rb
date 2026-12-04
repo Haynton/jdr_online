@@ -139,6 +139,9 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
 
     assert_error template.tap { attacks["turn_action"] = "bonus_action" }, :invalid_weapon_attacks_turn_action
     attacks["turn_action"] = "action"
+    assert_error template.tap { attacks["opportunity_turn_action"] = "reaction" }, :invalid_weapon_attacks_turn_action,
+                 "Les attaques d'arme : « opportunity_turn_action » doit désigner une action d'un tour du modèle"
+    attacks.delete("opportunity_turn_action")
     assert_error template.tap { attacks["long_range_mode"] = "advantage" }, :invalid_weapon_attacks_mode
     attacks["long_range_mode"] = "disadvantage"
     assert_error template.tap { attacks["critical_hit"] = 21 }, :invalid_weapon_attacks_critical

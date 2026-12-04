@@ -9,7 +9,8 @@
     (game_rooms/_spell_deck), out of a fight as on their turn: its tabs of the levels lie on the top edge of the card,
     from one side to the other, the top corners of the card square meanwhile (decision of Anthony, 4 December; the
     card 512 px wide, to give them room). On their turn (turn_token), what they have for
-    it (game_rooms/_turn_panel), the squares of the turn standing for the inventory and the spells %>
+    it (game_rooms/_turn_panel), the squares of the turn standing for the inventory and the spells; while another
+    fighter plays, « Réaction » before the panels (TurnReactionsHelper) %>
 <% fighter = group.fighters.first %>
 <% character = fighter.character %>
 <section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-128 max-w-full min-w-0 flex-col gap-3 p-3 has-[#game-room-spell-deck:not([hidden])]:rounded-t-none"
@@ -43,7 +44,12 @@
                                           game_room: game_room, panels: story_card_panels(game_room, on_turn: true) %>
       <%= render "game_rooms/spell_deck", character: character, token: turn_token if spell_casts_offered?(turn_token) %>
     <% else %>
-      <div class="flex gap-1.5">
+      <div class="flex items-center gap-1.5">
+        <%# While another fighter plays, « Réaction » first, set apart from the panels like the squares of the turn %>
+        <% if (reaction_token = card_reaction_token(game_room, group)) %>
+          <%= render "game_rooms/turn_panel/reaction", token: reaction_token %>
+          <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+        <% end %>
         <% story_card_panels(game_room).each do |panel| %>
           <%= render story_card_square_partial(panel), game_room: game_room, panel: panel %>
         <% end %>

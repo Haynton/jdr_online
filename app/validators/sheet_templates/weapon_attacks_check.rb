@@ -3,7 +3,9 @@ module SheetTemplates
   # declares them: only the settings it knows, the abilities of a melee and of a ranged attack, each a field of the
   # character sheet of the type it names (an ability, the computed proficiency bonus, the list whose option gives the
   # training of the class), and the words of a two-handed attack on one line. In the game room (TurnAttacks, decision of
-  # 4 December): the action of a turn an attack spends (turn_action, one of character_fields.turn_actions), the mode
+  # 4 December): the action of a turn an attack spends (turn_action, one of character_fields.turn_actions) and the one
+  # an attack of opportunity spends out of the turn (opportunity_turn_action: « Réaction », decision of Anthony,
+  # 5 December; without it, no attack of opportunity), the mode
   # of the dice at long range (long_range_mode, one of dice_rolls.modes) and the faces of the d20 that always hit
   # (critical_hit, the dice of the damage rolled twice) or always miss (critical_miss)
   class WeaponAttacksCheck < Check
@@ -12,7 +14,7 @@ module SheetTemplates
       "melee_ability" => "ability", "ranged_ability" => "ability", "proficiency" => "computed",
       "training_from" => "choice"
     }.freeze
-    ROOM_PARAMETERS = %w[turn_action long_range_mode critical_hit critical_miss].freeze
+    ROOM_PARAMETERS = %w[turn_action opportunity_turn_action long_range_mode critical_hit critical_miss].freeze
     PARAMETERS = (REFERENCES.keys + %w[two_handed_label] + ROOM_PARAMETERS).freeze
     CRITICAL_FACES = (1..20)
     REQUIRED_PARAMETERS = %w[melee_ability ranged_ability].freeze
@@ -50,7 +52,11 @@ module SheetTemplates
 
     def room_errors(attacks)
       errors = []
-      errors << [:invalid_weapon_attacks_turn_action, {}] unless declared?(attacks["turn_action"], "turn_actions")
+      %w[turn_action opportunity_turn_action].each do |parameter|
+        next if declared?(attacks[parameter], "turn_actions")
+
+        errors << [:invalid_weapon_attacks_turn_action, { parameter: }]
+      end
       errors << [:invalid_weapon_attacks_mode, {}] unless declared?(attacks["long_range_mode"], "dice_rolls", "modes")
       errors + %w[critical_hit critical_miss].filter_map do |parameter|
         face = attacks[parameter]

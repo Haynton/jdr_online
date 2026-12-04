@@ -51,6 +51,9 @@ class SpellCasting
   # Every action of the turn the window may spend: once all are used, its button greys
   def turn_actions = casting_times.reject { |time| time["out_of_turn"] }.pluck("turn_action").compact.uniq
 
+  # Every action of the turn spent out of it (« Réaction »)
+  def out_of_turn_actions = casting_times.select { |time| time["out_of_turn"] }.pluck("turn_action").compact.uniq
+
   private
 
   def casting_times = @settings["casting_times"].to_a

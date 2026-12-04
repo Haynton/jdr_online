@@ -486,7 +486,7 @@ fr:
           invalid_weapon_attacks: "Les attaques d'arme : le réglage doit déclarer ses caractéristiques"
           invalid_weapon_attacks_field: "Les attaques d'arme : « %{parameter} » doit désigner un champ %{type} de la fiche du personnage"
           invalid_weapon_attacks_label: "Les attaques d'arme : le libellé à deux mains doit être rempli, sur une ligne, en %{count} caractères au plus"
-          invalid_weapon_attacks_turn_action: "Les attaques d'arme : « turn_action » doit désigner une action d'un tour du modèle"
+          invalid_weapon_attacks_turn_action: "Les attaques d'arme : « %{parameter} » doit désigner une action d'un tour du modèle"
           invalid_weapon_attacks_mode: "Les attaques d'arme : « long_range_mode » doit désigner un mode des dés du modèle"
           invalid_weapon_attacks_critical: "Les attaques d'arme : « %{parameter} » doit être une face du d20, de 1 à 20"
           missing_weapon_attacks_parameter: "Les attaques d'arme : le réglage « %{parameter} » est obligatoire"
@@ -2048,6 +2048,9 @@ fr:
       item_uses:
         items: "Objets"
         spent: "Les actions de ce tour sont déjà utilisées."
+      reaction:
+        reaction: "Réaction"
+        spent: "Votre réaction est déjà utilisée. Elle revient au début de votre tour."
       spells:
         spells: "Sorts"
         spent: "Les actions de ce tour sont déjà utilisées."
@@ -2161,6 +2164,24 @@ fr:
           refused: "Ce n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'objet n'est plus dans le sac."
           cancel: "Annuler"
           submit: "Utiliser"
+      reactions:
+        new:
+          title: "Réaction"
+          close: "Fermer"
+          refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, ou la cible n'est plus à portée."
+          nothing: "Rien à jouer en réaction pour l'instant : aucun sort de réaction ne vous reste."
+          cancel: "Annuler"
+        opportunity_attack:
+          title: "Attaque d'opportunité"
+          hint: "Quand une créature à votre portée s'éloigne de vous."
+          weapon: "Avec"
+          target: "Qui"
+          no_weapon: "Aucune arme de corps à corps en main."
+          no_target: "Aucune créature sur le plateau."
+          attack: "Attaquer"
+        spells:
+          title: "Sorts"
+          cast: "Lancer %{spell}"
       weapon_attacks:
         new:
           title: "Attaquer"

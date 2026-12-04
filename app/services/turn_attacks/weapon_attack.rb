@@ -6,7 +6,10 @@ module TurnAttacks
   # dice rolled twice), never on critical_miss. A hit rolls the damage and takes it from the hit points of the target
   # at once (the game master undoes it from the feed). The attack spends the action of the turn the template names
   # (turn_action). Under the lock of the turn by turn, then of the attacker and of the target (the order of
-  # TokenMovement): two clicks at once never attack twice with one action. Raises Refused when it may not attack
+  # TokenMovement): two clicks at once never attack twice with one action. Raises Refused when it may not attack.
+  # An attack of opportunity (opportunity: true, from the window « Réaction » of the card of the player, decision of
+  # Anthony, 5 December): out of its turn only, with a melee weapon, against a creature within its reach, spending
+  # the action the template names for it (opportunity_turn_action: « Réaction »)
   class WeaponAttack
     class Refused < StandardError; end
 
@@ -14,8 +17,9 @@ module TurnAttacks
     # The line of the feed of each outcome, written once
     EVENT_KEYS = { hit: "weapon_attack_hit", critical: "weapon_attack_critical", missed: "weapon_attack_missed" }.freeze
 
-    def initialize(attacker, line_index, target_id, random: Random.new)
+    def initialize(attacker, line_index, target_id, opportunity: false, random: Random.new)
       @attacker = attacker
+      @opportunity = opportunity
       @line_index = line_index
       @target_id = target_id
       @random = random
@@ -37,11 +41,17 @@ module TurnAttacks
     def lock_the_turn
       turn_by_turn = TurnByTurn.lock.find_by(game_table_id: @game_table.id)
       @attacker.lock!
-      raise Refused unless turn_by_turn&.running? && turn_by_turn.current_board_token_id == @attacker.id
+      raise Refused unless turn_by_turn&.running?
+      # On its own turn for an attack, out of it for an attack of opportunity
+      raise Refused unless (turn_by_turn.current_board_token_id == @attacker.id) != @opportunity
     end
 
     def line
       @line ||= CharacterSheets::WeaponAttacks.new(@attacker.character).call[@line_index.to_i] or raise Refused
+      return @line unless @opportunity
+      raise Refused if @line["ranged"]
+
+      TurnAttacks.in_melee_only(@line)
     end
 
     def reachable_target
@@ -53,7 +63,8 @@ module TurnAttacks
     end
 
     def spend_the_action
-      key = @settings["turn_action"]
+      key = turn_action
+      raise Refused if @opportunity && key.nil?
       return unless key
 
       raise Refused if @attacker.turn_action_spent?(key)
@@ -110,8 +121,12 @@ module TurnAttacks
         attacker: @attacker.displayed_name, weapon: line["name"], target: target.token.numbered_name,
         to_hit: to_hit.total, damage: damage&.total.to_i, damage_kind: CreatureDamage.parse(line["damage"])&.kind.to_s,
         target_token_id: target.token.id, hit_points_taken:, attacker_token_id: @attacker.id,
-        turn_action: @settings["turn_action"], long_range: target.status == :long
+        turn_action:, long_range: target.status == :long
       )
+    end
+
+    def turn_action
+      @settings[@opportunity ? "opportunity_turn_action" : "turn_action"]
     end
   end
 end

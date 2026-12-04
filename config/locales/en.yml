@@ -515,7 +515,7 @@ en:
           invalid_weapon_attacks: "The weapon attacks: the setting must declare its abilities"
           invalid_weapon_attacks_field: "The weapon attacks: “%{parameter}” must name a field %{type} of the character sheet"
           invalid_weapon_attacks_label: "The weapon attacks: the two-handed label must be filled in, on one line, in %{count} characters at most"
-          invalid_weapon_attacks_turn_action: "The weapon attacks: “turn_action” must name an action of a turn of the template"
+          invalid_weapon_attacks_turn_action: "The weapon attacks: “%{parameter}” must name an action of a turn of the template"
           invalid_weapon_attacks_mode: "The weapon attacks: “long_range_mode” must name a mode of the dice of the template"
           invalid_weapon_attacks_critical: "The weapon attacks: “%{parameter}” must be a face of the d20, from 1 to 20"
           missing_weapon_attacks_parameter: "The weapon attacks: the setting “%{parameter}” is required"
@@ -2077,6 +2077,9 @@ en:
       item_uses:
         items: "Items"
         spent: "The actions of this turn are already used."
+      reaction:
+        reaction: "Reaction"
+        spent: "Your reaction is already used. It comes back when your turn starts."
       spells:
         spells: "Spells"
         spent: "The actions of this turn are already used."
@@ -2190,6 +2193,24 @@ en:
           refused: "This is no longer possible: your turn has passed, its action is already used, or the item is no longer in the bag."
           cancel: "Cancel"
           submit: "Use"
+      reactions:
+        new:
+          title: "Reaction"
+          close: "Close"
+          refused: "The reaction could not go: it is your turn, your reaction is used, or the target is out of reach."
+          nothing: "Nothing to play as a reaction for now: no reaction spell is left to you."
+          cancel: "Cancel"
+        opportunity_attack:
+          title: "Opportunity attack"
+          hint: "When a creature within your reach moves away from you."
+          weapon: "With"
+          target: "Who"
+          no_weapon: "No melee weapon in hand."
+          no_target: "No creature on the board."
+          attack: "Attack"
+        spells:
+          title: "Spells"
+          cast: "Cast %{spell}"
       weapon_attacks:
         new:
           title: "Attack"

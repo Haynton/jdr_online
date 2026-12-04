@@ -64,6 +64,7 @@
     <%= render "game_rooms/sheet_dialog" %>
     <% unless @game_room.game_master? %>
       <%= render "game_rooms/turn_attack_dialog" %>
+      <%= render "game_rooms/turn_reaction_dialog" %>
       <%= render "game_rooms/turn_general_actions_dialog" %>
       <%= render "game_rooms/turn_item_uses_dialog" %>
     <% end %>
