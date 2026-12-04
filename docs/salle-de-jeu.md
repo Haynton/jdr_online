@@ -77,7 +77,7 @@ Sur téléphone (simplifié, décision) : la barre d'outils en bas, un panneau p
 Ouvert par l'outil « Ma fiche » **ou par son propre portrait** dans la barre des combattants (le joueur n'a plus de fiche rapide au-dessus de la barre ; un second clic sur le portrait ferme le panneau, le focus revient à ce qui l'a ouvert). Dans l'ordre où on le lit en combat :
 - **Un niveau donné par le MJ** (voir « Montée de niveau ») : en tête, un encadré doré « Le MJ vous donne le niveau 4. » et « Passer au niveau 4 », qui ouvre la fenêtre de ses choix.
 - Une **petite photo** (48 px), le nom, les choix (classe, sous-classe, historique, espèce).
-- La **CA** dans sa case dorée, **calculée** d'après ce qu'il porte (armure équipée + DEX dans son plafond, ou défense sans armure, + bouclier, + le bonus du MJ ; règle `worn_armor_class`), puis les valeurs qu'un joueur regarde en combat, dans des cases de même taille qui passent à la ligne : **initiative, vitesse, dés de vie, bonus de maîtrise** (`PlayerSheetPanelsHelper::QUICK_STAT_FIELD_KEYS`). Leur nom court est l'abréviation du modèle (« Vit. (m) », « Maîtrise »), sinon leur libellé, sur deux lignes au plus. L'initiative tirée (simulée) reste dans la barre des combattants.
+- La **CA** dans sa case dorée, **calculée** d'après ce qu'il porte (armure équipée + DEX dans son plafond, ou défense sans armure, + bouclier, + le bonus du MJ ; règle `worn_armor_class`), puis les valeurs qu'un joueur regarde en combat, dans des cases de même taille qui passent à la ligne : **initiative, vitesse, dés de vie, bonus de maîtrise** : les champs que le modèle y place (`"game_room": ["quick_stat"]`, voir « Places des champs »), dans l'ordre du modèle. Leur nom court est l'abréviation du modèle (« Vit. (m) », « Maîtrise »), sinon leur libellé, sur deux lignes au plus. L'initiative tirée (simulée) reste dans la barre des combattants.
 - **Combat**, la même carte que la fiche rapide du MJ (`game_rooms/_fighter_status`, `fighter_card_controller.js`) : PV avec − et + (l'anneau du portrait suit), à 0 PV les **jets contre la mort**, « Ajouter un état », puis **les attaques des armes équipées** (`CharacterSheets::WeaponAttacks` : bonus pour toucher, dégâts ; une arme polyvalente a une seconde ligne « à deux mains » sans bouclier), mises à jour à l'instant quand l'équipement change.
 - **Caractéristiques** : six cases (abréviation, modificateur en grand, score avec le bonus de l'historique). Un **jet de sauvegarde maîtrisé** s'affiche dans la case de sa caractéristique, à côté du score : un point doré et son bonus (« 14 ● +4 »), avec une légende dessous (« ● Jets de sauvegarde »).
 - **« Changer mes maîtrises »** (quand sa classe donne un style de combat ou des maîtrises d'armes ; les règles disent après un repos long, le MJ juge) : la liste de l'étape Compétences dans la fenêtre de la salle, dans ce que donnent sa classe et son niveau ; le changement s'écrit dans le chat (« Brunhild change ses maîtrises : + Défense, Arcs longs · − Archerie. »). La propriété d'une sorte d'arme maîtrisée s'affiche sur sa ligne d'attaque.
@@ -221,7 +221,7 @@ Décisions du 30 novembre (`TurnByTurns::Visibility`, aussi par le menu d'un jet
 Au-dessus de la barre, une à la fois ; Échap ou un clic ailleurs la ferment. **Pendant les tours, la fiche du combattant en cours est épinglée chez le MJ** (décision du 3 décembre) : elle s'ouvre seule à chaque début de tour, un clic sur le plateau ne la ferme plus ; la fiche d'un autre portrait passe devant, et fermée, celle du tour revient ; **« Réduire »** la cache jusqu'au tour suivant (ou un clic sur le portrait en cours ; retenu pour l'onglet). Au tour d'un joueur ou d'un compagnon, **le bloc « Déplacement » est en tête**, mis à jour en direct quand le joueur bouge. C'est la même fiche que celle du portrait, jamais une copie (les envois en direct visent ses `id`). **Retenue pour l'onglet** (`sessionStorage`, comme les panneaux) : un rafraîchissement de la salle par le serveur la rouvre. **Le MJ seulement**, **en ligne aussi** : un joueur ouvre son panneau « Ma fiche » depuis son portrait, les autres portraits n'ouvrent rien.
 
 Pour le personnage d'un joueur (décision du 26 novembre : ce dont le MJ a besoin, et il ne change que ce qui sert à mener la partie) :
-- En tête : le nom ; dessous, **classe, espèce et niveau** (« Barde · Halfelin · Niveau 3 ») ; puis, sur toute la largeur, **la CA dans une case dorée**, l'initiative, **la vitesse** et **la perception passive** (10 + Perception, écrite pour D&D comme la CA).
+- En tête : le nom ; dessous, **classe, espèce et niveau** (« Barde · Halfelin · Niveau 3 ») ; puis, sur toute la largeur, **la CA dans une case dorée**, l'initiative, **la vitesse** et **la perception passive** (10 + Perception : `"passive_base": 10` sur le champ). Tous ces champs sont placés par le modèle (voir « Places des champs »).
 - **Points de vie** : − et +, « 21/21 », une barre ; **PV temporaires** (« PV temp. ») : − et + ; une perte prend d'abord sur les PV temporaires. **Bonus de CA** (MJ seulement) : − et +, de −10 à +10 (un sort, un objet magique), qui s'ajoute à la CA calculée, envoyé à la table (réglage `game_master_adjusts` du modèle, `CharacterVitals#adjust`).
 - **Jets contre la mort**, à 0 PV seulement (`CharacterDeathSaves`, déclarés par le modèle) : trois pastilles de réussite, trois d'échec, puis « Lancer le jet » (le joueur pour le sien depuis « Ma fiche », le MJ pour tout joueur ; le serveur tire le d20 : 10 et plus une réussite, moins un échec, 1 deux échecs, 20 rend 1 PV), ou « Stable » (trois réussites), ou « Mort » (trois échecs). Le serveur applique aussi : un coup reçu à 0 PV compte un échec, un coup dont le reste après 0 atteint le maximum de PV tue sur le coup, et des PV retrouvés (soin, repos) effacent tout. Chaque issue a sa ligne dans le chat, pour toute la table. **Inspiration** : une pastille, dorée quand elle est accordée. **Enregistrés** (`CharacterVitals`, `GameTables::CharacterVitalsController` : le MJ pour tout joueur, un joueur pour le sien, 404 sinon) et **envoyés à toute la table** à l'instant (`GameTableChannel` : la valeur, la barre, l'anneau du portrait, l'Inspiration) ; le même bloc est dans « Ma fiche » du joueur. Tout est lu dans ce que le modèle déclare (`receives_damage`, `absorbs_damage_for`, un oui ou non `at_creation: false`), jamais par sa clé.
 - **Jets de sauvegarde** : six petites cases, l'abréviation et le bonus, dorées quand maîtrisées.
@@ -239,9 +239,21 @@ Pour une créature : « Ennemi » ou « PNJ », la CA et l'initiative ; **ses PV
 
 ### Ce qui reste simulé, et comment le brancher
 
-| Simulé aujourd'hui | Attendu |
-|---|---|
-| Clés D&D en dur : `armor_class`, `class`, `species` | Champs marqués par le modèle |
+Plus rien : les déplacements suivent la vitesse pendant les tours (`feature/p3-move-within-speed`), et les champs de la salle sont placés par le modèle (`refactor/p3-room-field-markers`, ci-dessous).
+
+### Places des champs
+
+Aucun élément de la salle ne lit un champ par sa clé (`armor_class`, `class`...) : chaque champ dit où il s'affiche, par son réglage **`game_room`** (une liste, `GameRoomPlaces`), vérifié par `SheetTemplates::GameRoomPlacesCheck`.
+
+| Place | Où | « Fantasy héroïque » | « Horreur cosmique » |
+|---|---|---|---|
+| `defense` (un champ au plus) | La case dorée, nommée par l'abréviation du champ (« CA »), pour un joueur et pour une créature | Classe d'armure | Protection |
+| `subtitle` | La ligne sous le nom, avant le niveau | Classe, Espèce | Profession |
+| `quick_stat` | « Ma fiche », à côté de la case dorée | Initiative, Vitesse, Dés de vie, Bonus de maîtrise | — |
+| `spell_stat` | Le haut de « Sorts » | DD des sorts, Attaque des sorts | — |
+| `fighter_stat` | La fiche rapide du MJ, à côté de la case dorée ; un bonus avec `passive_base` y montre sa valeur passive | Vitesse, Perception (passive, base 10) | — |
+
+« Détails » laisse de côté les champs déjà montrés (`defense`, `quick_stat`, `spell_stat`). Les tables d'avant ont reçu ces places par la migration `MarkGameRoomFieldsInTemplates`.
 
 ## Trois niveaux de données à ne pas confondre
 
