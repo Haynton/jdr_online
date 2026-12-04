@@ -2152,6 +2152,7 @@ en:
           submit: "Use"
       spell_casts:
         new:
+          filter: "Filter the spells by casting time"
           title: "Cast a spell"
           close: "Close the spells"
           refused: "The spell could not be cast: your turn has passed, its action is already used, or the chosen slot is no longer free."

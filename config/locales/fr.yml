@@ -2123,6 +2123,7 @@ fr:
           submit: "Utiliser"
       spell_casts:
         new:
+          filter: "Filtrer les sorts par temps d'incantation"
           title: "Lancer un sort"
           close: "Fermer les sorts"
           refused: "Le sort n'a pas pu être lancé : votre tour est passé, son action est déjà utilisée, ou l'emplacement choisi n'est plus libre."

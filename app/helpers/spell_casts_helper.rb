@@ -29,6 +29,12 @@ module SpellCastsHelper
     end
   end
 
+  # [value, label] of the pills that filter the spells of the window by casting time (SpellCasting#filters_for)
+  def spell_cast_filters(character)
+    spells = castable_spell_groups(character).flat_map { |_title, group_spells| group_spells }
+    character.game_table.spell_casting.filters_for(spells)
+  end
+
   # Why a spell cannot be cast now, nil when it can
   def spell_cast_refusal(token, spell)
     turn_action = token.character.game_table.spell_casting.turn_action_of(spell)

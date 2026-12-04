@@ -41,6 +41,18 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     assert_select "input[type=radio][name=slot][value='2']"
   end
 
+  test "pills filter the spells by casting time: those the template lists, then the others under its name" do
+    character_fields = @game_table.template_snapshot["character_fields"]
+    spell_casting = SPELL_CASTING.merge("other_casting_times_label" => "Plus long")
+    @game_table.update!(template_snapshot: { "character_fields" => character_fields.merge("spell_casting" => spell_casting) })
+
+    get new_game_table_board_token_spell_cast_path(@game_table, @grom_token)
+
+    pills = css_select("[data-table-filter-target=pill]").map { |pill| [pill["data-value"], pill.text] }
+    assert_equal [["Action", "Action"], ["Action bonus", "Action bonus"], %w[other Plus\ long]], pills
+    assert_select "label[data-casting=other]", text: /Bouclier/
+  end
+
   test "a cantrip spends the action and no slot; a spell of level 1 then waits for the next turn" do
     cast("fire-bolt")
 

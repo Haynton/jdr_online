@@ -2,11 +2,14 @@
     character grouped as in the panel « Sorts », in tiles: its name, the action of the turn its casting time spends in
     a pill (its casting time instead, greyed, when it is not cast on a turn), « Concentration » when it needs it. At
     the foot, the slots left, shown once a spell of level 1 or more is chosen (its level or higher); they reach the
-    form by form=. The concentration held is said at the top, and that a new one ends it (spell_cast_form_controller.js) %>
+    form by form=. The concentration held is said at the top, and that a new one ends it (spell_cast_form_controller.js).
+    Pills filter the spells by casting time (table_filter_controller.js, as in « Mes tables »: they add up, none is
+    all); a group whose spells are all filtered out hides with them %>
 <%= turbo_frame_tag SpellCastsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <% character = @token.character %>
   <% spell_casting = @game_table.spell_casting %>
   <% slot_options = spell_slot_options(character) %>
+  <% filters = spell_cast_filters(character) %>
   <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
     <h2 id="turn-spell-casts-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
@@ -15,8 +18,18 @@
     </button>
     <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
   </header>
-  <div class="flex min-h-0 flex-1 flex-col" data-controller="spell-cast-form">
+  <div class="flex min-h-0 flex-1 flex-col" data-controller="spell-cast-form table-filter">
     <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+      <%# Rendered hidden: shown by the controller, without which they would do nothing %>
+      <% if filters.any? %>
+        <div hidden role="group" aria-label="<%= t(".filter") %>" class="flex flex-wrap items-center gap-2"
+             data-table-filter-target="pills">
+          <% filters.each do |value, label| %>
+            <button type="button" aria-pressed="false" class="<%= filter_pill_classes %>" data-table-filter-target="pill"
+                    data-group="casting" data-value="<%= value %>" data-action="table-filter#toggle"><%= label %></button>
+          <% end %>
+        </div>
+      <% end %>
       <% if @refused %>
         <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
         <% refused = t(".refused") %>
@@ -33,13 +46,14 @@
       <%= form_with url: game_table_board_token_spell_cast_path(@game_table, @token), id: "turn-spell-cast-form",
                     class: "flex flex-col gap-6" do %>
         <% castable_spell_groups(character).each do |title, spells| %>
-          <fieldset class="flex min-w-0 flex-col gap-2.5">
+          <fieldset class="flex min-w-0 flex-col gap-2.5 not-has-[label:not([hidden])]:hidden">
             <legend class="<%= roll_request_legend_classes %>"><%= title %></legend>
             <div class="<%= GeneralActionsHelper::TILES_GRID_CLASSES %>">
               <% spells.each do |spell| %>
                 <% refusal = spell_cast_refusal(@token, spell) %>
                 <% turn_action = spell_casting.turn_action_of(spell) %>
-                <label class="<%= GeneralActionsHelper::TILE_CLASSES %>" title="<%= refusal %>">
+                <label class="<%= GeneralActionsHelper::TILE_CLASSES %>" title="<%= refusal %>"
+                       data-table-filter-target="card" data-casting="<%= spell_casting.filter_of(spell) %>">
                   <%= radio_button_tag :spell, spell["key"], false, id: "spell-cast-#{spell['key']}", class: "peer sr-only",
                                        disabled: refusal.present?,
                                        data: { action: "spell-cast-form#choose", level: spell["level"].to_i,
