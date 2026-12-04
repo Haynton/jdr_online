@@ -1624,6 +1624,9 @@ en:
         weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, <strong>missed</strong>"
         general_action_taken: "%{fighter}: %{action}"
         improvised_action_taken: "%{fighter} tries: “%{text}”"
+        item_used: "%{fighter} uses %{item}"
+        weapon_drawn: "%{fighter} draws %{item}"
+        weapon_stowed: "%{fighter} stows %{item}"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -1996,6 +1999,9 @@ en:
       general_actions:
         actions: "Actions"
         spent: "The actions of this turn are already used."
+      item_uses:
+        inventory: "Inventory"
+        spent: "The actions of this turn are already used."
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
@@ -2081,6 +2087,27 @@ en:
           refused: "This action is no longer possible: your turn has passed, its action is already used, or the improvised action is not described."
           cancel: "Cancel"
           take: "Do it"
+      item_uses:
+        new:
+          title: "Inventory"
+          close: "Close the inventory"
+          use: "Use an item"
+          nothing_to_use: "Nothing to use in the bag."
+          quantity:
+            one: "×%{count}"
+            other: "×%{count}"
+          consumed: "one fewer"
+          spent: "This action of the turn is already used."
+          weapons: "Swap weapons"
+          in_hand: "In hand"
+          in_the_bag: "In the bag"
+          draw: "Draw"
+          stow: "Stow"
+          draw_label: "Draw “%{name}”"
+          stow_label: "Stow “%{name}”"
+          refused: "This is no longer possible: your turn has passed, its action is already used, or the item is no longer in the bag."
+          cancel: "Cancel"
+          submit: "Use"
       weapon_attacks:
         new:
           title: "Attack"

@@ -66,6 +66,8 @@ Rails.application.routes.draw do
         resource :weapon_attack, only: %i[new create], module: :board_tokens
         # A general action of a player on their turn (« Foncer », an improvised one), from the window « Actions »
         resource :general_action, only: %i[new create], module: :board_tokens
+        resource :item_use, only: %i[new create], module: :board_tokens
+        resource :weapon_swap, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
