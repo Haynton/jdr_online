@@ -780,8 +780,10 @@ export default class extends Controller {
   showDraggableCursor() {
     if (!this.editing || !this.hasMapTarget) return
 
-    const isOverDraggable = Boolean(this.pointerCell) && !this.toolActsHere() && !this.movesTheMap() &&
-      Boolean(this.layout.draggableAt(...this.pointerCell))
+    // A press that drags nothing (the middle button moving the map) leaves the board its own cursors
+    const isPressingElsewhere = this.pressedPointers.size > 0 && !this.press
+    const isOverDraggable = !isPressingElsewhere && Boolean(this.pointerCell) && !this.toolActsHere() &&
+      !this.movesTheMap() && Boolean(this.layout.draggableAt(...this.pointerCell))
     this.mapTarget.style.cursor = this.press?.moved ? "grabbing" : (isOverDraggable ? "grab" : "")
   }
 

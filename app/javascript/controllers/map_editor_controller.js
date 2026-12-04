@@ -369,10 +369,11 @@ export default class extends Controller {
     return movesTheMap || (this.handsFree() && this.isOverDraggable()) ? "grab" : ""
   }
 
-  // The cell under the pointer, followed as it moves (markPointer): what it holds is read when the cursor is shown,
-  // so that a change of the map (Delete, Undo) shows at once
+  // The point and the cell under the pointer, followed as it moves (markPointer) and at a release: Delete aims at the
+  // point, the cursor reads what the cell holds when it is shown, so that a change of the map shows at once
   followCellUnderPointer(event) {
-    this.pointerCell = this.grid.cellAt(...this.boardPoint(event))
+    this.lastPoint = this.boardPoint(event)
+    this.pointerCell = this.grid.cellAt(...this.lastPoint)
     this.showBoardCursor()
   }
 
@@ -765,7 +766,7 @@ export default class extends Controller {
   // (Stimulus knows neither as a key filter of an action: checked here)
   deleteWithKey(event) {
     if (!deletingKeys.includes(event.key)) return
-    if (!this.isPointerOverBoard || !this.lastPoint || isTyping(event)) return
+    if (!this.isPointerOverBoard || !this.lastPoint || isTyping(event) || this.press) return
 
     event.preventDefault()
     this.deleteAt(this.lastPoint)
