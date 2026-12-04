@@ -10,6 +10,8 @@ module GameRoomChatHelper
     "initiative_rolled" => "game_rooms.chat.events.initiative_rolled_html",
     "initiative_typed" => "game_rooms.chat.events.initiative_typed_html",
     "creature_attack_rolled" => "game_rooms.chat.events.creature_attack_rolled_html",
+    "creature_attack_hit" => "game_rooms.chat.events.creature_attack_hit_html",
+    "creature_attack_missed" => "game_rooms.chat.events.creature_attack_missed_html",
     "creature_damage_rolled" => "game_rooms.chat.events.creature_damage_rolled_html",
     "roll_asked" => "game_rooms.chat.events.roll_asked_html",
     "roll_answered" => "game_rooms.chat.events.roll_answered_html",

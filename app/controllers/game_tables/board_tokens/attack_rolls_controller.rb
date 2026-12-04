@@ -1,7 +1,8 @@
 # An attack of an NPC or an enemy on the board rolled from its quick sheet, « Toucher » or « Dégâts » (decision of
 # Anthony, 2 December; DiceRolls::CreatureAttackRecorder). The game master only: anyone else, a player's token or a
-# token off the board is a 404, an attack the sheet of the token does not have too; a damage without dice to roll is
-# refused. The line goes to the feed of the game master alone, and the big die to their page
+# token off the board is a 404, an attack the sheet of the token does not have too, a target that is not a character of
+# the players on the board too (TurnAttacks::CreatureTargets; none chosen: the roll alone); a damage without dice to
+# roll is refused. The line goes to the feed of the game master alone, and the big die to their page
 module GameTables
   module BoardTokens
     class AttackRollsController < ApplicationController
@@ -11,7 +12,7 @@ module GameTables
 
       def create
         part = params[:part].presence_in(DiceRolls::CreatureAttackRecorder::PARTS) or raise ActiveRecord::RecordNotFound
-        @chat_message = DiceRolls::CreatureAttackRecorder.new(@token, attack, part).call
+        @chat_message = DiceRolls::CreatureAttackRecorder.new(@token, attack, part, target:).call
         render formats: :turbo_stream
       rescue DiceRolls::Roller::InvalidRoll
         head :unprocessable_content
@@ -35,6 +36,12 @@ module GameTables
         index = Integer(params[:attack], exception: false)
         attack = Array(attacks)[index] if index && !index.negative?
         attack.is_a?(Hash) ? attack : raise(ActiveRecord::RecordNotFound)
+      end
+
+      def target
+        return if params[:target].blank?
+
+        TurnAttacks::CreatureTargets.new(@token).find(params[:target]) or raise ActiveRecord::RecordNotFound
       end
 
       def attacks_field

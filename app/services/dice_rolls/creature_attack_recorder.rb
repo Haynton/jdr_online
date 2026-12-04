@@ -3,15 +3,22 @@ module DiceRolls
   # « Toucher » and « Dégâts », two buttons, the damage only when the attack hits): rolled by the server (Roller),
   # written in the feed for the game master alone (game_master_only: they say what hits and how much). To hit, a d20
   # and the bonus of the attack; the damage, the dice of its text (CreatureDamage) and its kind as it is written.
+  # With a target chosen before (TurnAttacks::CreatureTargets, decision of 4 December), the d20 is compared to its
+  # armour class like a player's attack (TurnAttacks::WeaponAttack: always a hit on critical_hit, never on
+  # critical_miss): « touche » or « rate ». A target without armour class: the roll alone, as before.
   # Raises Roller::InvalidRoll for a damage without dice to roll
   class CreatureAttackRecorder
     PARTS = %w[hit damage].freeze
+    # The line of the feed of each outcome against a target, written once
+    EVENT_KEYS = { hit: "creature_attack_hit", missed: "creature_attack_missed" }.freeze
 
-    # attack: a line of the attacks of the sheet of the token (name, to_hit, damage); part: "hit" or "damage"
-    def initialize(token, attack, part, random: Random.new)
+    # attack: a line of the attacks of the sheet of the token (name, to_hit, damage); part: "hit" or "damage"; target:
+    # a TurnAttacks::CreatureTargets::Target, or nil
+    def initialize(token, attack, part, target: nil, random: Random.new)
       @token = token
       @attack = attack
       @part = part
+      @target = target
       @random = random
     end
 
@@ -23,7 +30,21 @@ module DiceRolls
 
     def record_hit
       result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i, random: @random).call
-      record(:creature_attack_rolled, result)
+      armor_class = @target&.armor_class
+      return record(:creature_attack_rolled, result) unless armor_class
+
+      token = @target.token
+      record(EVENT_KEYS.fetch(outcome_of(result, armor_class)), result,
+             target: token.numbered_name, target_token_id: token.id, armor_class:)
+    end
+
+    def outcome_of(result, armor_class)
+      rules = @token.character.game_table.weapon_attack_rules
+      natural = result.kept.first
+      return :hit if natural == rules["critical_hit"]
+      return :missed if natural == rules["critical_miss"]
+
+      result.total >= armor_class ? :hit : :missed
     end
 
     def record_damage

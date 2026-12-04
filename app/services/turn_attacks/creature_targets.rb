@@ -1,0 +1,39 @@
+module TurnAttacks
+  # Who a creature of the game master may attack (decision of Anthony, 4 December: the target chosen before « Toucher »
+  # on its quick sheet): the characters of the players and their companions shown on the board, nearest first, each
+  # with its distance in the unit of the grid (GridDistance) and its armour class (nil when its sheet has none). No
+  # reach: the game master judges it from the distance
+  class CreatureTargets
+    Target = Data.define(:token, :distance) do
+      # A player's character works it out from what it wears; a companion reads it on the sheet it plays with. Read
+      # only for the target chosen: the list of the quick sheet never needs it
+      def armor_class
+        character = token.character
+        value = character.pc? ? character.armor_class_shown : token.sheet_in_play[character.defense_field&.dig("key")]
+        value.presence&.to_i
+      end
+    end
+
+    def initialize(creature)
+      @creature = creature
+      @cell_length = creature.character.game_table.grid["cell_length"]
+    end
+
+    def call
+      player_side_tokens.map do |token|
+        Target.new(token:, distance: GridDistance.between(@creature, token, @cell_length))
+      end.sort_by(&:distance)
+    end
+
+    def find(token_id)
+      call.find { |target| target.token.id == token_id.to_i }
+    end
+
+    private
+
+    def player_side_tokens
+      @creature.game_map.board_tokens.includes(:character).where(hidden: false).where.not(id: @creature.id)
+               .select { |token| token.character.pc? || token.character.companion? }
+    end
+  end
+end
