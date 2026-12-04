@@ -1,0 +1,123 @@
+# How far a token moves on its turn during the turn by turn (decisions of 3 December): its speed, read in the number
+# field the grid of the template names (speed_from for a player's character, npc_speed_from for the others), slowed
+# when the character carries too much, in whole cells of the map. What it spent this turn (movement_spent) and
+# whether its next diagonal costs 2 (next_diagonal_doubled) are set back by TurnByTurn when its turn starts. No speed:
+# no limit
+module TokenMovement
+  extend ActiveSupport::Concern
+
+  included do
+    validates :movement_spent, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  end
+
+  # The cells it walks on its turn, nil when nothing limits it; worked out once (the weight carried reads the whole
+  # sheet), again once reloaded. The one place a dash will add to
+  def allowance_cells
+    return @allowance_cells if defined?(@allowance_cells)
+
+    @allowance_cells = cells_of_its_speed
+  end
+
+  # Read again from the database, its speed with it (the weight carried may have changed)
+  def reload(*)
+    remove_instance_variable(:@allowance_cells) if defined?(@allowance_cells)
+    super
+  end
+
+  def remaining_cells
+    allowance = allowance_cells
+    [allowance - movement_spent, 0].max if allowance
+  end
+
+  def spend_movement(cells, next_diagonal_doubled:)
+    self.movement_spent += cells
+    self.next_diagonal_doubled = next_diagonal_doubled
+  end
+
+  # During the turns, a player's token moves only on its turn, within what is left of its moves
+  def turns_running?
+    character.game_table.turn_by_turn&.running? || false
+  end
+
+  def its_turn?
+    character.game_table.turn_by_turn&.current_board_token_id == id
+  end
+
+  # Its moves count on its turn: a player's character or a companion with a speed (the creatures of the game master
+  # are never limited)
+  def moves_counted_on_its_turn?
+    its_turn? && (character.pc? || character.companion?) && allowance_cells.present?
+  end
+
+  # Moves a player's token towards a cell: the cells it walked over, nil when no way leads there, its cell is refused
+  # or, during the turns, it is no longer its turn. Under the lock of the turn by turn, then of the token (the order of
+  # TurnByTurns::NextTurn): the turn read here is the one the move counts in, and two drops at once never spend the
+  # same moves twice
+  def walk_as_a_player(column, row)
+    transaction do
+      turn_by_turn = TurnByTurn.lock.find_by(game_table_id: character.game_table_id)
+      lock!
+      on_its_turn = turn_by_turn&.running? || false
+      next if on_its_turn && turn_by_turn.current_board_token_id != id
+
+      walk_and_stop(column, row, on_its_turn:)
+    end
+  end
+
+  # The way of a player's token towards a cell: the cheapest, without crossing a wall nor a blocked cell, each cell with
+  # what it cost (MapPassage::Steps#way); cut to the last cell it stops on: on its turn, within what is left of its
+  # moves, and never on another token (a hidden enemy they cannot see: on the last free cell of the way instead,
+  # decision of 27 November, a refusal would let them probe for hidden creatures). nil when no way leads there
+  def walk_for_a_player(column, row, on_its_turn:)
+    way = game_map.passage.way([self.column, self.row], [column, row],
+                               next_diagonal_doubled: on_its_turn && next_diagonal_doubled)
+    return unless way
+
+    way = within_what_is_left(way) if on_its_turn
+    taken = game_map.board_tokens.where.not(id:).pluck(:column, :row).to_set
+    way.first(way.rindex { |point| point.cost.zero? || taken.exclude?(point.cell) } + 1)
+  end
+
+  private
+
+  def cells_of_its_speed
+    speed = speed_on_the_sheet
+    cell_length = character.game_table.grid["cell_length"]
+    (speed / cell_length.to_d).floor if speed && cell_length
+  end
+
+  def walk_and_stop(column, row, on_its_turn:)
+    walk = walk_for_a_player(column, row, on_its_turn:)
+    walk.map(&:cell) if walk && stop_on(walk.last, spending: on_its_turn)
+  end
+
+  def within_what_is_left(way)
+    left = remaining_cells
+    left ? way.take_while { |point| point.cost <= left } : way
+  end
+
+  def stop_on(arrival, spending:)
+    self.column, self.row = arrival.cell
+    spend_movement(arrival.cost, next_diagonal_doubled: arrival.next_diagonal_doubled) if spending
+    save_on_its_cell
+  end
+
+  def speed_on_the_sheet
+    field = speed_field
+    return unless field
+
+    value = character.encumbered_value_of(field) || sheet_in_play[field["key"]]
+    BigDecimal(value.to_s, exception: false) unless value.nil?
+  end
+
+  def speed_field
+    game_table = character.game_table
+    return field_named(game_table.character_sheet_fields, game_table.grid["speed_from"]) if character.pc?
+
+    field_named(game_table.npc_sheet_fields, game_table.grid["npc_speed_from"])
+  end
+
+  def field_named(fields, key)
+    fields.find { |field| field["key"] == key } if key
+  end
+end

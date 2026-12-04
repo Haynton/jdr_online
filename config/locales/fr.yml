@@ -409,6 +409,7 @@ fr:
           invalid_sentient_trait_entries: "Le trait « %{trait} » d'un objet conscient : chaque entrée a un libellé et va plus loin sur le dé que la précédente, la dernière jusqu'à sa dernière face"
           duplicate_sentient_trait: "Deux traits d'un objet conscient ont la même clé : %{key}"
           invalid_grid: "la longueur d'une case (grid) doit être un nombre positif, avec son unité en %{count} caractères au plus"
+          invalid_grid_speed_field: "La vitesse de la grille : %{part} n'a pas de champ nombre « %{key} »"
           invalid_slot_table: "%{part} › %{field} › %{option} : la table « %{table} » des emplacements de sorts doit donner, pour chacun des 20 niveaux, une liste de nombres entiers positifs ou nuls"
           invalid_multiclass_slot_table: "Emplacements de sorts : la table des lanceurs multiclassés doit donner, pour chacun des 20 niveaux, une liste de nombres entiers positifs ou nuls"
           invalid_parameter_value: "%{part} › %{field} : le réglage « %{parameter} » doit être %{expected}"
@@ -1503,6 +1504,7 @@ fr:
         one: "%{count} case"
         other: "%{count} cases"
       move_distance: "%{distance} %{unit}"
+      move_distance_left: "%{moved} · reste %{left}"
       needs_map: "Placez d'abord une carte sur le plateau (panneau Cartes)."
       place: "Placer"
       place_creature: "Placer %{name} sur la carte"
@@ -1580,6 +1582,8 @@ fr:
       title: "%{label} : à vous de lancer"
       typed_die: "Résultat de votre dé (1 à %{sides})"
       validate: "Valider"
+    combat_sheet:
+      collapse: "Réduire"
     combat_strip:
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
@@ -1831,6 +1835,15 @@ fr:
         sheet: "Fiche"
         view: "Vue"
       label: "Outils de la partie"
+    turn_panel:
+      your_turn: "Votre tour"
+      companion_turn: "Tour de %{name}"
+      end_turn: "Fin de tour"
+      end_turn_confirm: "Finir votre tour ? Tout n'a pas été utilisé."
+      end_turn_confirm_button: "Finir mon tour"
+      movement:
+        title: "Déplacement"
+        left: "%{left} sur %{total}"
     top_bar:
       leave: "Quitter la partie"
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."

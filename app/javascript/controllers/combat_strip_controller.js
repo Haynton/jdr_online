@@ -31,7 +31,7 @@ export default class extends Controller {
     "portrait", "sheet", "order", "startDialog", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
-    conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String
+    conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
   }
 
   // The buttons, the round and the faded players come drawn by the server for the state of the turn by turn: the
@@ -39,6 +39,7 @@ export default class extends Controller {
   connect() {
     this.reordering = this.element.hasAttribute("data-reordering")
     this.reopenRememberedSheet()
+    this.showTheTurnSheet()
     if (this.freshRollsValue) this.showTheRolls()
     this.slideFromNotedPositions()
     this.bringTheCurrentIntoView()
@@ -173,7 +174,7 @@ export default class extends Controller {
   // of 30 November), remembered for this tab (sessionStorage, one key per table); only a click elsewhere or Escape
   // close it
   reopenRememberedSheet() {
-    const key = readSheetKey(this.sheetStorageKey)
+    const key = readStored(this.sheetStorageKey)
     const portrait = key && this.portraitTargets.find((candidate) => candidate.dataset.groupKey === key)
     const sheet = key && this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
     if (!portrait || !sheet) return
@@ -184,6 +185,43 @@ export default class extends Controller {
 
   get sheetStorageKey() {
     return `game_room_sheet:${window.location.pathname}`
+  }
+
+  // The quick sheet of the fighter whose turn it is: the panel of the turn of the game master (decision of 3 December),
+  // open unless another sheet is, or unless he collapsed it on this very turn (remembered for the tab)
+  showTheTurnSheet() {
+    const sheet = this.turnSheet
+    if (!sheet || this.sheetTargets.some((other) => !other.hidden)) return
+    if (readStored(this.turnStorageKey) === this.turnValue) return
+
+    sheet.hidden = false
+    this.portraitOf(sheet)?.setAttribute("aria-expanded", "true")
+  }
+
+  collapseTurnSheet() {
+    writeStored(this.turnStorageKey, this.turnValue)
+    this.hideSheets()
+  }
+
+  // Its portrait collapses it when it shows, opens it again when it does not
+  toggleTurnSheet(sheet) {
+    if (!sheet.hidden) return this.collapseTurnSheet()
+
+    writeStored(this.turnStorageKey, null)
+    this.hideSheets()
+    this.showTheTurnSheet()
+  }
+
+  get turnSheet() {
+    return this.sheetTargets.find((sheet) => sheet.hasAttribute("data-turn-sheet"))
+  }
+
+  get turnStorageKey() {
+    return `game_room_turn_sheet:${window.location.pathname}`
+  }
+
+  portraitOf(sheet) {
+    return this.portraitTargets.find((portrait) => portrait.dataset.groupKey === sheet.dataset.groupKey)
   }
 
   // « Lancer le tour par tour » first asks whether the whole table rolls its initiative; the window takes the focus
@@ -321,20 +359,28 @@ export default class extends Controller {
 
     const key = event.currentTarget.dataset.groupKey
     const sheet = this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
+    if (sheet === this.turnSheet) return this.toggleTurnSheet(sheet)
+
     const opening = sheet.hidden
-    this.closeSheets()
-    if (!opening) return
+    this.hideSheets()
+    if (!opening) return this.closeSheets()
 
     sheet.hidden = false
     event.currentTarget.setAttribute("aria-expanded", "true")
-    writeSheetKey(this.sheetStorageKey, key)
+    writeStored(this.sheetStorageKey, key)
   }
 
+  // Escape, a click elsewhere, a creature taken: the sheet opened goes, the one of the turn stays or comes back
   closeSheets() {
     if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
 
+    this.hideSheets()
+    this.showTheTurnSheet()
+  }
+
+  hideSheets() {
     this.sheetTargets.forEach((sheet) => { sheet.hidden = true })
-    writeSheetKey(this.sheetStorageKey, null)
+    writeStored(this.sheetStorageKey, null)
     this.portraitTargets.forEach((portrait) => {
       if (portrait.hasAttribute("aria-expanded")) portrait.setAttribute("aria-expanded", "false")
     })
@@ -392,8 +438,9 @@ export default class extends Controller {
   }
 }
 
-// Storage can be blocked (private window): the sheet still opens, only the room forgets it
-function readSheetKey(storageKey) {
+// Storage can be blocked (private window): the sheet still opens, only the room forgets it (an open sheet, a sheet of
+// the turn collapsed)
+function readStored(storageKey) {
   try {
     return sessionStorage.getItem(storageKey)
   } catch {
@@ -401,9 +448,9 @@ function readSheetKey(storageKey) {
   }
 }
 
-function writeSheetKey(storageKey, key) {
+function writeStored(storageKey, value) {
   try {
-    if (key) sessionStorage.setItem(storageKey, key)
+    if (value) sessionStorage.setItem(storageKey, value)
     else sessionStorage.removeItem(storageKey)
   } catch {
     // Nothing to do: the room opens with no quick sheet next time

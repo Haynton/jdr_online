@@ -105,6 +105,65 @@ class BoardTokenMovesTest < ActionDispatch::IntegrationTest
     assert_not_includes board["data-map-preview-layout-value"], "blocked"
   end
 
+  test "during the turns, a player moves only on the turn of their token" do
+    goblin_token = @tavern.board_tokens.create!(character: @goblin, column: 8, row: 8, hidden: false)
+    start_the_turns(goblin_token, speed: 9)
+    sign_in @player
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 1, row: 3 }
+
+    assert_response :unprocessable_content
+    assert_equal [1, 1], @aria_token.reload.values_at(:column, :row)
+  end
+
+  test "on its turn, a player's token walks its speed over several drops, stopped where its speed ends" do
+    start_the_turns(@aria_token, speed: 4.5)
+    sign_in @player
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 1, row: 3 }
+    assert_response :ok
+    assert_equal [1, 3, 2], @aria_token.reload.values_at(:column, :row, :movement_spent)
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 1, row: 7 }
+    assert_response :ok
+    assert_equal [1, 4, 3], @aria_token.reload.values_at(:column, :row, :movement_spent)
+  end
+
+  test "every second diagonal costs 2, from a drop to the next, and nothing is left after the speed" do
+    @aria_token.update!(column: 6, row: 5)
+    start_the_turns(@aria_token, speed: 4.5)
+    sign_in @player
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 7, row: 6 }
+    assert_equal [1, true], @aria_token.reload.values_at(:movement_spent, :next_diagonal_doubled)
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 8, row: 7 }
+    assert_equal [8, 7, 3, false], @aria_token.reload.values_at(:column, :row, :movement_spent, :next_diagonal_doubled)
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 9, row: 8 }
+    assert_response :ok
+    assert_equal [8, 7], @aria_token.reload.values_at(:column, :row)
+  end
+
+  test "during the turns, the game master moves a player's token without spending its moves" do
+    start_the_turns(@aria_token, speed: 4.5)
+    sign_in @game_master
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 8, row: 6 }
+
+    assert_equal [8, 6, 0], @aria_token.reload.values_at(:column, :row, :movement_spent)
+  end
+
+  test "during the preparation, a player still moves freely" do
+    start_the_turns(@aria_token, speed: 4.5)
+    @game_table.turn_by_turn.update!(status: :preparing, current_board_token: nil)
+    sign_in @player
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 8, row: 6 }
+
+    assert_equal [8, 6, 0], @aria_token.reload.values_at(:column, :row, :movement_spent)
+  end
+
   test "someone not accepted at the table may not move a token" do
     invited = create_user("invite")
     @game_table.participations.create!(user: invited, role: :player, status: :pending)
@@ -116,6 +175,18 @@ class BoardTokenMovesTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # The turns running, on the turn of a token; the template names the speed (cells of 1,5 m), Aria walks this far
+  def start_the_turns(token, speed:)
+    template = @game_table.sheet_template
+    template.character_fields["fields"] << { "key" => "speed", "label" => "Vitesse (m)", "type" => "number",
+                                             "step" => 0.5, "section" => "Classe" }
+    template.character_fields["grid"] = { "cell_length" => 1.5, "unit" => "m", "speed_from" => "speed" }
+    template.save!
+    @game_table.update!(template_snapshot: template.snapshot)
+    @aria.update!(sheet: @aria.sheet.merge("speed" => speed))
+    @game_table.create_turn_by_turn!(status: :running, current_board_token: token)
+  end
 
   # A room of 10 × 10, open air down column 5 (walled by the room) but on its last row (the way to the right), the top
   # right closed by open air along row 4, and a cell painted blocked

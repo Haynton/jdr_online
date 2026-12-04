@@ -13,7 +13,9 @@ module BoardMovesHelper
     { room_board_game_master_value: game_room.game_master?, room_board_cell_length_value: grid["cell_length"].to_f,
       room_board_distance_label_value: t("game_rooms.board.move_distance", distance: "__DISTANCE__",
                                                                            unit: grid["unit"]),
-      room_board_cells_labels_value: board_cells_labels.to_json }
+      room_board_cells_labels_value: board_cells_labels.to_json,
+      room_board_moves_left_label_value: t("game_rooms.board.move_distance_left", moved: "__MOVED__",
+                                                                                  left: "__LEFT__") }
   end
 
   # A player moves the token of their own complete character and those of its companions
