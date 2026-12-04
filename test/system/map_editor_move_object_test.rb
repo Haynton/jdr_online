@@ -1,6 +1,8 @@
 require "application_system_test_case"
 
 class MapEditorMoveObjectTest < ApplicationSystemTestCase
+  include MapEditorBoardActions
+
   setup do
     game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
@@ -48,6 +50,27 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     wait_for_saved_object(&:nil?)
   end
 
+  test "delete right after a drag takes away what was dropped, under the pointer" do
+    open_editor
+    put_tool_down
+    drag_on_board(from: [2, 1], to: [5, 6])
+    wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [4, 6] }
+
+    find("body").send_keys(:delete)
+
+    wait_for_saved_object(&:nil?)
+  end
+
+  test "delete while something is dragged does nothing: the object is put down at the release" do
+    open_editor
+    put_tool_down
+    hover_board_cell(2, 1)
+
+    drag_on_board(from: [2, 1], to: [3, 1], while_held: :delete)
+
+    wait_for_saved_object { |placed_object| placed_object&.values_at("column", "row") == [2, 1] }
+  end
+
   test "an object is never dragged onto another one" do
     @tavern.update!(layout: @tavern.layout.merge("objects" => @tavern.layout["objects"] +
                                                    [{ "key" => "chair", "column" => 1, "row" => 5, "rotation" => 0 }]))
@@ -81,35 +104,6 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     assert_no_selector "#map-editor-help"
     find("body").send_keys(:escape)
     assert_no_selector "[data-map-editor-target=tool][aria-pressed=true]", visible: :all
-  end
-
-  def drag_on_board(from:, to:)
-    start_x, start_y = cell_point(*from)
-    end_x, end_y = cell_point(*to)
-    page.driver.browser.action.move_to_location(start_x, start_y).click_and_hold
-        .move_to_location(start_x + 4, start_y + 4).move_to_location(end_x, end_y).release.perform
-  end
-
-  def hover_board_cell(column, row)
-    page.driver.browser.action.move_to_location(*cell_point(column, row)).perform
-  end
-
-  def assert_board_cursor(cursor)
-    page.document.synchronize do
-      shown = page.evaluate_script("document.querySelector('svg[data-map-editor-target=board]').style.cursor")
-      raise Capybara::ExpectationNotMet, "cursor #{shown.inspect}, #{cursor.inspect} expected" unless shown == cursor
-    end
-  end
-
-  def cell_point(column, row)
-    board = find("svg[data-map-editor-target=board]")
-    point = page.evaluate_script(<<~JS, board.native, column, row)
-      (function (board, column, row) {
-        const point = new DOMPoint((column + 0.5) * 24, (row + 0.5) * 24).matrixTransform(board.getScreenCTM())
-        return [point.x, point.y]
-      })(arguments[0], arguments[1], arguments[2])
-    JS
-    point.map(&:round)
   end
 
   def wait_for_saved_object(index = 0)
