@@ -294,7 +294,7 @@ export default class extends Controller {
     // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape), unless the
     // new tool only moves the map
     this.pointerMarksTarget.replaceChildren()
-    if (this.pointerOnlyMovesTheMap()) this.isPointerOverBoard = false
+    this.isPointerOverBoard = Boolean(this.pointerCell) && !this.pointerOnlyMovesTheMap()
     this.showBoardCursor()
     // What blocks by itself shows while the blocked zones are painted
     if (tool.kind === "blocker" || this.wasPaintingBlocked) this.render()
