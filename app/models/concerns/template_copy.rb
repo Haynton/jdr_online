@@ -136,16 +136,12 @@ module TemplateCopy
   # How the template lets a character take levels in other classes (character_fields.multiclassing: the class list,
   # class_from; the label and help of the setting of the table), read in the template as it is now like the conditions;
   # nil without it. Each class says what it asks and gives in its effect multiclass (ChoiceEffects::Multiclass)
-  def multiclassing_rule
-    declared_in_template("multiclassing")
-  end
+  def multiclassing_rule = declared_in_template("multiclassing")
 
   # How much a character carries and what is too much (character_fields.encumbrance: its Strength, its size, the weight
   # of the items, the speed when it carries too much; the label and help of the setting of the table), read in the
   # template as it is now like the conditions; nil without it
-  def encumbrance_rule
-    declared_in_template("encumbrance")
-  end
+  def encumbrance_rule = declared_in_template("encumbrance")
 
   # The ways a template offers to play a rule of the table (TableRules), by their list in character_fields. Those of
   # the game room (ROOM_RULE_METHODS) are read in the template as it is now like the conditions: a table already made
@@ -173,8 +169,11 @@ module TemplateCopy
   def general_actions = declared_in_template("general_actions").to_a
   def improvised_action = declared_in_template("improvised_action")
 
-  # What the window « Inventaire » of the card of the turn spends to use an item or swap a weapon (ItemUses)
+  # What the window « Objets » of the card of the turn spends to use an item or swap a weapon (ItemUses)
   def item_uses = ItemUses.new(declared_in_template("item_uses"))
+
+  # What the window « Sorts » of the card of the turn spends to cast a spell (SpellCasting)
+  def spell_casting = SpellCasting.new(declared_in_template("spell_casting"))
 
   # How a weapon attack plays in the game room (character_fields.weapon_attacks: turn_action, long_range_mode,
   # critical_hit, critical_miss; TurnAttacks::WeaponAttack), read in the template as it is now like the dice. The bonus

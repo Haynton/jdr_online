@@ -182,6 +182,25 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { item_uses.delete("turn_action") }, :invalid_item_use_turn_action
   end
 
+  test "casting a spell spends the action of the turn its casting time names, read in the fields of the spells" do
+    bonus = { "casting_time" => "Action bonus", "turn_action" => "bonus_action" }
+    spell_casting = { "casting_time_from" => "casting_time", "concentration_from" => "concentration",
+                      "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" }, bonus] }
+    template = with_turn_actions(%w[action bonus_action].map { |key| { "key" => key, "label" => key } })
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" },
+                                           { "key" => "concentration", "label" => "Concentration", "type" => "boolean" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { bonus["turn_action"] = "reaction" }, :invalid_spell_casting_time
+    bonus["turn_action"] = "bonus_action"
+    assert_error template.tap { spell_casting["casting_times"] << bonus.dup }, :duplicate_spell_casting_time
+    spell_casting["casting_times"].pop
+    assert_error template.tap { spell_casting["casting_time_from"] = "concentration" }, :invalid_spell_casting_time_from
+    spell_casting["casting_time_from"] = "casting_time"
+    assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }
