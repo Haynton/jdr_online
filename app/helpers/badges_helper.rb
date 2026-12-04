@@ -14,7 +14,9 @@ module BadgesHelper
     invitation: "bg-primary-soft text-primary-soft-ink ring-1 ring-inset ring-primary-soft-ink/50",
     # Neutral: an invitation not answered yet is neither good nor bad news
     pending: "bg-surface-raised text-ink ring-1 ring-inset ring-ink/30",
-    # A roll against the difficulty the game master set (RollRequestAnswer#success?)
+    # Something granted in play, on the card of a player in the narration (the inspiration: game_rooms/_story_card)
+    granted: "bg-primary-soft text-primary-soft-ink ring-1 ring-inset ring-primary-soft-ink/50",
+    # A roll against the difficulty the game master set (RollRequestAnswer#outcome)
     success: "bg-success-bg text-success-ink ring-1 ring-inset ring-success-ink/50",
     failure: "bg-error-bg text-error-ink ring-1 ring-inset ring-error-ink/50"
   }.freeze

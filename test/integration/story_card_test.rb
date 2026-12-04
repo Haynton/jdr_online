@@ -4,10 +4,17 @@ require "test_helper"
 # decision of 4 December): their character, the rest of the party half on each side; the strip of the fighters for
 # the game master and during the turn by turn
 class StoryCardTest < ActionDispatch::IntegrationTest
+  HIT_POINTS = { "key" => "hp", "label" => "Points de vie", "abbreviation" => "PV", "type" => "resource",
+                 "at_creation" => false, "receives_damage" => true, "section" => "Combat" }.freeze
+  INSPIRATION = { "key" => "inspiration", "label" => "Inspiration héroïque", "type" => "boolean",
+                  "at_creation" => false, "section" => "Combat" }.freeze
+
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
     sheet_template = EquipmentSpellsTemplateBuilder.create_template
+    sheet_template.character_fields["fields"] += [HIT_POINTS, INSPIRATION]
+    sheet_template.save!
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
                                     template_snapshot: sheet_template.snapshot)
     @game_table.participations.create!(user: @game_master, role: :game_master)
@@ -30,6 +37,20 @@ class StoryCardTest < ActionDispatch::IntegrationTest
       assert_select "ol:last-of-type [title=Dag]"
       assert_select "ol [title=Aria]", count: 0
     end
+  end
+
+  test "its hit points in green above half, in red at half or under, and the inspiration beside the name once granted" do
+    @aria.update!(sheet: @aria.sheet.merge("hp" => { "current" => 9, "max" => 10 }))
+    sign_in @player
+
+    get game_table_path(@game_table)
+    assert_select "#character-#{@aria.id}-story-stats dd.text-health", text: "9/10"
+    assert_select "#character-#{@aria.id}-story-badges", text: ""
+
+    @aria.update!(sheet: @aria.sheet.merge("hp" => { "current" => 5, "max" => 10 }, "inspiration" => true))
+    get game_table_path(@game_table)
+    assert_select "#character-#{@aria.id}-story-stats dd.text-error-ink", text: "5/10"
+    assert_select "#character-#{@aria.id}-story-badges", text: "Inspiration héroïque"
   end
 
   test "the turn by turn brings the strip back; the game master always has it" do

@@ -30,4 +30,30 @@ module StoryCardsHelper
   def story_card_stats_id(character)
     "character-#{character.id}-story-stats"
   end
+
+  def story_card_badges_id(character)
+    "character-#{character.id}-story-badges"
+  end
+
+  # The yes or no granted in play that are on (the inspiration), by their labels: badges beside the name
+  def story_card_granted_labels(character)
+    character.play_switch_fields.select { |field| character.switched_on?(field) }.pluck("label")
+  end
+
+  # Its hit points among the values: the short label of their field, « 23/31 », what is left from 0 to 100; nil
+  # for a template without
+  def story_card_hit_points(character)
+    points = character.hit_points
+    return unless points && points["max"].positive?
+
+    field = character.hit_points_field
+    { short_label: field["abbreviation"] || field["label"], label: field["label"],
+      value: "#{points['current']}/#{points['max']}", percent: character.hit_points_percent }
+  end
+
+  # The numbers of the hit points in the colour of their bar (hit_points_bar_color): green above half, red at half
+  # or under
+  def hit_points_text_color(percent)
+    percent.to_i > CombatStripHelper::HEALTHY_ABOVE_PERCENT ? "text-health" : "text-error-ink"
+  end
 end

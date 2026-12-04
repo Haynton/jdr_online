@@ -1,0 +1,4 @@
+<%# What is granted in play to the character of the card (game_rooms/_story_card), the inspiration: a gold badge
+    beside its name while it is on, named by the label of its template; turned on and off in « Ma fiche ». Always in
+    the page, empty or not, so that it comes back when it is granted (game_tables/character_vitals/_streams) %>
+<span id="<%= story_card_badges_id(character) %>" class="flex shrink-0 flex-wrap justify-end gap-1 empty:hidden"><% story_card_granted_labels(character).each do |label| %><span class="<%= badge_classes(:granted) %> gap-1"><%= render "shared/icons/sparkles", css_class: "size-3" %><%= label %></span><% end %></span>
