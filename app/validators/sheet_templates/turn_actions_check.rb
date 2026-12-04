@@ -27,8 +27,9 @@ module SheetTemplates
         [:unknown_turn_action_parameter, { key:, parameter: }]
       end
       errors << [:invalid_turn_action_key, { key: }] unless valid_key?(turn_action["key"])
-      errors << [:invalid_turn_action_label, { key:, count: LABEL_MAX_LENGTH }] unless valid_label?(turn_action["label"])
-      errors
+      return errors if valid_label?(turn_action["label"])
+
+      errors << [:invalid_turn_action_label, { key:, count: LABEL_MAX_LENGTH }]
     end
 
     def duplicate_errors(turn_actions)
