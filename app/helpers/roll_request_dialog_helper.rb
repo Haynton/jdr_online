@@ -2,10 +2,17 @@
 # the sheet, the numbers and who reads the results
 module RollRequestDialogHelper
   DIALOG_ID = "game-room-roll-request-dialog".freeze
-  LEGEND_CLASSES = "mb-0.5 text-xs font-semibold tracking-wider text-muted uppercase".freeze
+  # A <legend> is left out of the gap of its fieldset: its own margin under it
+  LEGEND_CLASSES = "mb-2.5 text-xs font-semibold tracking-wider text-muted uppercase".freeze
+  # The diamond on the middle of the line under the header and over the footer, art deco: hollow, gold outline
+  RULE_DIAMOND_CLASSES = "pointer-events-none absolute left-1/2 z-10 size-2.5 -translate-x-1/2 rotate-45 rounded-[1.5px] " \
+                         "border border-brass bg-surface".freeze
+  # The round of a player in a pill (or of « Toute la table »): 24 px, 4 px from the edge of the 32 px pill, so its
+  # curve follows the one of the pill
+  CHIP_ROUND_CLASSES = "flex size-6 shrink-0 items-center justify-center rounded-full bg-field text-muted".freeze
   # A player to ask, or « Toute la table »: a check box in a pill of its own, gold once chosen like the pills
   CHIP_CLASSES = %w[
-    inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 text-[13px] font-medium
+    inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-line pr-3.5 pl-[3px] text-[13px] font-medium
     whitespace-nowrap text-ink transition-colors not-has-checked:hover:bg-surface-raised
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
@@ -58,6 +65,14 @@ module RollRequestDialogHelper
 
   def roll_request_chip_classes
     CHIP_CLASSES
+  end
+
+  def roll_request_chip_round_classes
+    CHIP_ROUND_CLASSES
+  end
+
+  def roll_request_rule_diamond_classes(edge)
+    "#{RULE_DIAMOND_CLASSES} #{edge == :bottom ? '-bottom-[5.5px]' : '-top-[5.5px]'}"
   end
 
   def roll_request_segment_classes

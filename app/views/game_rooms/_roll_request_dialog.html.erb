@@ -9,12 +9,13 @@
         class="m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/40 open:flex"
         data-controller="roll-request-form"
         data-action="click@window->roll-request-form#openFrom click->roll-request-form#closeOnBackdrop turbo:submit-end->roll-request-form#closeAfterSending">
-  <header class="flex h-14 shrink-0 items-center border-b border-line pr-3 pl-6">
-    <h2 id="roll-request-dialog-title" class="flex-1 text-base font-semibold text-ink"><%= t(".title") %></h2>
+  <header class="relative flex h-16 shrink-0 items-center border-b border-line pr-3 pl-6">
+    <h2 id="roll-request-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="roll-request-form#close">
       <%= render "shared/icons/x", css_class: "size-4" %>
     </button>
+    <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
   </header>
   <%= form_with url: game_table_roll_requests_path(game_room.game_table), scope: :roll_request,
                 class: "flex min-h-0 flex-1 flex-col", data: { roll_request_form_target: "form" } do |form| %>
@@ -24,13 +25,15 @@
         <div class="flex flex-wrap gap-2">
           <label class="<%= roll_request_chip_classes %>">
             <input type="checkbox" class="sr-only" data-roll-request-form-target="everyone" data-action="roll-request-form#chooseEveryone">
-            <%= render "shared/icons/users_round", css_class: "size-4" %><%= t(".everyone") %>
+            <span class="<%= roll_request_chip_round_classes %>"><%= render "shared/icons/users_round", css_class: "size-3.5" %></span>
+            <%= t(".everyone") %>
           </label>
           <% roll_request_players(game_room).each do |player| %>
             <label class="<%= roll_request_chip_classes %>">
               <%= check_box_tag "roll_request[participation_ids][]", player.id, false, id: "roll-request-player-#{player.id}",
                                 class: "sr-only", data: { roll_request_form_target: "player", action: "roll-request-form#choosePlayer" } %>
-              <%= render "characters/avatar", character: player.character, css_class: "size-5", icon_class: "size-3", round: true %>
+              <%= render "characters/avatar", character: player.character, css_class: "size-6", icon_class: "size-3.5", round: true,
+                                              filled_placeholder: true %>
               <%= player.played_name %>
             </label>
           <% end %>
@@ -147,9 +150,11 @@
         </template>
       </fieldset>
     </div>
-    <footer class="flex shrink-0 flex-col-reverse gap-2 border-t border-line px-6 py-4 sm:flex-row sm:justify-end">
-      <button type="button" class="<%= button_classes(:secondary) %>" data-action="roll-request-form#close"><%= t(".cancel") %></button>
-      <button type="submit" class="<%= button_classes(:primary) %> gap-2" data-roll-request-form-target="submit">
+    <%# The two buttons share the width, like the window of confirmation; the action on top on a phone %>
+    <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
+      <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
+      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="roll-request-form#close"><%= t(".cancel") %></button>
+      <button type="submit" class="<%= button_classes(:primary, full_width: true) %> gap-2" data-roll-request-form-target="submit">
         <%= render "shared/icons/dices", css_class: "size-4" %><%= t(".send") %>
       </button>
     </footer>
