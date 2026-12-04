@@ -2,14 +2,19 @@ module SheetTemplates
   # The weapon attacks of the template (character_fields.weapon_attacks, CharacterSheets::WeaponAttacks), when it
   # declares them: only the settings it knows, the abilities of a melee and of a ranged attack, each a field of the
   # character sheet of the type it names (an ability, the computed proficiency bonus, the list whose option gives the
-  # training of the class), and the words of a two-handed attack on one line
+  # training of the class), and the words of a two-handed attack on one line. In the game room (TurnAttacks, decision of
+  # 4 December): the action of a turn an attack spends (turn_action, one of character_fields.turn_actions), the mode
+  # of the dice at long range (long_range_mode, one of dice_rolls.modes) and the faces of the d20 that always hit
+  # (critical_hit, the dice of the damage rolled twice) or always miss (critical_miss)
   class WeaponAttacksCheck < Check
     # The settings that name a field of the character sheet, with the type of that field
     REFERENCES = {
       "melee_ability" => "ability", "ranged_ability" => "ability", "proficiency" => "computed",
       "training_from" => "choice"
     }.freeze
-    PARAMETERS = (REFERENCES.keys + %w[two_handed_label]).freeze
+    ROOM_PARAMETERS = %w[turn_action long_range_mode critical_hit critical_miss].freeze
+    PARAMETERS = (REFERENCES.keys + %w[two_handed_label] + ROOM_PARAMETERS).freeze
+    CRITICAL_FACES = (1..20)
     REQUIRED_PARAMETERS = %w[melee_ability ranged_ability].freeze
 
     def call
@@ -17,7 +22,8 @@ module SheetTemplates
       return [] if attacks.nil?
       return [[:invalid_weapon_attacks, {}]] unless attacks.is_a?(Hash)
 
-      parameter_errors(attacks) + reference_errors(attacks) + label_errors(attacks["two_handed_label"])
+      parameter_errors(attacks) + reference_errors(attacks) + label_errors(attacks["two_handed_label"]) +
+        room_errors(attacks)
     end
 
     private
@@ -40,6 +46,21 @@ module SheetTemplates
 
         [:invalid_weapon_attacks_field, { parameter:, type: type_name(type) }]
       end
+    end
+
+    def room_errors(attacks)
+      errors = []
+      errors << [:invalid_weapon_attacks_turn_action, {}] unless declared?(attacks["turn_action"], "turn_actions")
+      errors << [:invalid_weapon_attacks_mode, {}] unless declared?(attacks["long_range_mode"], "dice_rolls", "modes")
+      errors + %w[critical_hit critical_miss].filter_map do |parameter|
+        face = attacks[parameter]
+        [:invalid_weapon_attacks_critical, { parameter: }] unless face.nil? || CRITICAL_FACES.cover?(face)
+      end
+    end
+
+    # Nothing named, or the key of a line the template declares
+    def declared?(key, *place)
+      key.nil? || Array(character_fields_settings.dig(*place)).any? { |line| line.is_a?(Hash) && line["key"] == key }
     end
 
     def label_errors(label)

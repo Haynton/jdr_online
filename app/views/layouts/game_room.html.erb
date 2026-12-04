@@ -60,6 +60,7 @@
     </div>
 
     <%= render "game_rooms/sheet_dialog" %>
+    <%= render "game_rooms/turn_attack_dialog" unless @game_room.game_master? %>
     <%# The windows of the steps « PNJ et ennemis », « Sorts et objets » and « Cartes », opened from the panels of the
         game master: adding an NPC, an enemy, an item or a map never leaves the game (decision) %>
     <% if @game_room.game_master? %>

@@ -128,6 +128,23 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template_with_weapon_attacks(attacks.merge("two_handed_label" => "")), :invalid_weapon_attacks_label
   end
 
+  test "in the room, a weapon attack spends an action of the turn and rolls with a mode the template declares" do
+    attacks = { "melee_ability" => "strength", "ranged_ability" => "strength", "turn_action" => "action",
+                "long_range_mode" => "disadvantage", "critical_hit" => 20, "critical_miss" => 1 }
+    template = template_with_weapon_attacks(attacks)
+    template.character_fields["turn_actions"] = [{ "key" => "action", "label" => "Action" }]
+    template.character_fields["dice_rolls"] = { "modes" => [{ "key" => "disadvantage", "label" => "Désavantage",
+                                                              "dice" => 2, "keep" => "lowest" }] }
+    assert_predicate template, :valid?
+
+    assert_error template.tap { attacks["turn_action"] = "bonus_action" }, :invalid_weapon_attacks_turn_action
+    attacks["turn_action"] = "action"
+    assert_error template.tap { attacks["long_range_mode"] = "advantage" }, :invalid_weapon_attacks_mode
+    attacks["long_range_mode"] = "disadvantage"
+    assert_error template.tap { attacks["critical_hit"] = 21 }, :invalid_weapon_attacks_critical
+    assert_error template.tap { attacks["critical_hit"] = "20" }, :invalid_weapon_attacks_critical
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }

@@ -489,6 +489,9 @@ en:
           invalid_weapon_attacks: "The weapon attacks: the setting must declare its abilities"
           invalid_weapon_attacks_field: "The weapon attacks: “%{parameter}” must name a field %{type} of the character sheet"
           invalid_weapon_attacks_label: "The weapon attacks: the two-handed label must be filled in, on one line, in %{count} characters at most"
+          invalid_weapon_attacks_turn_action: "The weapon attacks: “turn_action” must name an action of a turn of the template"
+          invalid_weapon_attacks_mode: "The weapon attacks: “long_range_mode” must name a mode of the dice of the template"
+          invalid_weapon_attacks_critical: "The weapon attacks: “%{parameter}” must be a face of the d20, from 1 to 20"
           missing_weapon_attacks_parameter: "The weapon attacks: the setting “%{parameter}” is required"
           unknown_weapon_attacks_parameter: "The weapon attacks: the setting “%{parameter}” is unknown"
           invalid_class_choices: "The class choices: the setting must be a list of groups"
@@ -1598,6 +1601,9 @@ en:
         initiative_typed_html: "%{character} · %{label} %{notation} (real die): <strong>%{total}</strong>"
         creature_attack_rolled_html: "%{creature} · %{attack}, to hit %{notation}: <strong>%{total}</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, damage %{notation}: <strong>%{total}</strong> %{damage_kind}"
+        weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, hit. <strong>%{damage}</strong> %{damage_kind} damage"
+        weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage"
+        weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, <strong>missed</strong>"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -1957,6 +1963,9 @@ en:
         mark_used: "Played? A click marks it used"
         give_back: "Used: a click gives it back"
         used: ", used"
+      attack:
+        attack: "Attack"
+        spent: "Your action is already used this turn."
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
@@ -2026,6 +2035,24 @@ en:
       silence: "Stop hearing them"
       volume: "Volume"
   game_tables:
+    board_tokens:
+      weapon_attacks:
+        new:
+          title: "Attack"
+          close: "Close"
+          weapon: "With"
+          target: "Who"
+          no_weapon: "No weapon in hand. Equip one from the inventory."
+          no_target: "No creature on the board."
+          refused: "The attack could not go: it is no longer your turn, your action is used or the target is out of reach."
+          cancel: "Cancel"
+          attack: "Attack"
+          melee: "Melee %{distance} %{unit}"
+          range: "%{normal}/%{long} %{unit}"
+          status:
+            normal: "In reach"
+            long: "Long range: disadvantage"
+            out: "Out of reach"
     player_initiatives:
       create:
         invalid_die: "type a whole number from 1 to %{sides}"

@@ -169,9 +169,12 @@ module TemplateCopy
 
   # What a fighter may do on its turn besides moving (character_fields.turn_actions: « Action », « Réaction »...), read
   # in the template as it is now like the dice; none for a template that does not declare them
-  def turn_actions
-    declared_in_template("turn_actions").to_a
-  end
+  def turn_actions = declared_in_template("turn_actions").to_a
+
+  # How a weapon attack plays in the game room (character_fields.weapon_attacks: turn_action, long_range_mode,
+  # critical_hit, critical_miss; TurnAttacks::WeaponAttack), read in the template as it is now like the dice. The bonus
+  # and the damage of the attacks stay worked out from the copy of the table (weapon_attacks)
+  def weapon_attack_rules = declared_in_template("weapon_attacks").to_h
 
   # The rests of the game room (« Repos court », « Repos long » of the quick sheet) only when the template declares
   # how its characters rest (rest_rules): « Plateau libre » declares none. Read like its NPC fields

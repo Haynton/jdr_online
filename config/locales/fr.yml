@@ -460,6 +460,9 @@ fr:
           invalid_weapon_attacks: "Les attaques d'arme : le réglage doit déclarer ses caractéristiques"
           invalid_weapon_attacks_field: "Les attaques d'arme : « %{parameter} » doit désigner un champ %{type} de la fiche du personnage"
           invalid_weapon_attacks_label: "Les attaques d'arme : le libellé à deux mains doit être rempli, sur une ligne, en %{count} caractères au plus"
+          invalid_weapon_attacks_turn_action: "Les attaques d'arme : « turn_action » doit désigner une action d'un tour du modèle"
+          invalid_weapon_attacks_mode: "Les attaques d'arme : « long_range_mode » doit désigner un mode des dés du modèle"
+          invalid_weapon_attacks_critical: "Les attaques d'arme : « %{parameter} » doit être une face du d20, de 1 à 20"
           missing_weapon_attacks_parameter: "Les attaques d'arme : le réglage « %{parameter} » est obligatoire"
           unknown_weapon_attacks_parameter: "Les attaques d'arme : le réglage « %{parameter} » est inconnu"
           invalid_class_choices: "Les choix de classe : le réglage doit être une liste de groupes"
@@ -1569,6 +1572,9 @@ fr:
         initiative_typed_html: "%{character} · %{label} %{notation} (dé réel) : <strong>%{total}</strong>"
         creature_attack_rolled_html: "%{creature} · %{attack}, pour toucher %{notation} : <strong>%{total}</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
+        weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}"
+        weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}"
+        weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, <strong>raté</strong>"
         roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
@@ -1928,6 +1934,9 @@ fr:
         mark_used: "Jouée ? Un clic la marque utilisée"
         give_back: "Utilisée : un clic la rend"
         used: ", utilisée"
+      attack:
+        attack: "Attaquer"
+        spent: "Votre action est déjà utilisée ce tour-ci."
     top_bar:
       leave: "Quitter la partie"
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."
@@ -1997,6 +2006,24 @@ fr:
       silence: "Ne plus l'entendre"
       volume: "Volume"
   game_tables:
+    board_tokens:
+      weapon_attacks:
+        new:
+          title: "Attaquer"
+          close: "Fermer"
+          weapon: "Avec"
+          target: "Qui"
+          no_weapon: "Aucune arme en main. Équipez-en une depuis l'inventaire."
+          no_target: "Aucune créature sur le plateau."
+          refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
+          cancel: "Annuler"
+          attack: "Attaquer"
+          melee: "Corps à corps %{distance} %{unit}"
+          range: "%{normal}/%{long} %{unit}"
+          status:
+            normal: "À portée"
+            long: "Longue portée : désavantage"
+            out: "Hors de portée"
     player_initiatives:
       create:
         invalid_die: "tapez un nombre entier de 1 à %{sides}"
