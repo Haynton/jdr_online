@@ -8,8 +8,9 @@
     line before the first one once unfolded; while the reader is further up, a pill takes them down to it
     (chat_feed_controller.js). From 1024 px: on a
     smaller screen it will need a place of its own. « Afficher le chat » (Paramètres › Affichage) hides it altogether %>
-<aside class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute right-4 bottom-4 z-20 hidden w-80 flex-col lg:flex group-data-editing-map/room:hidden!"
+<aside class="<%= GameRoomHelper::ISLAND_CLASSES %> group/chat absolute right-4 bottom-4 z-20 hidden w-80 flex-col lg:flex group-data-editing-map/room:hidden!"
        aria-labelledby="game-room-chat-title" data-game-room-chat data-controller="chat-island chat-feed"
+       <%= "data-game-master" if game_room.game_master? %>
        data-action="game-room-chat:change@window->chat-island#showOrHide chat-island:folded->chat-feed#foldChanged chat:whisper@window->chat-island#unfold chat:whisper@window->chat-feed#startWhisper"
        data-chat-island-fold-label-value="<%= t(".fold") %>" data-chat-island-unfold-label-value="<%= t(".unfold") %>"
        data-chat-feed-current-user-id-value="<%= current_user.id %>"

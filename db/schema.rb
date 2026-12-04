@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_142932) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_150331) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -150,6 +150,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_142932) do
     t.bigint "recipient_id"
     t.string "recipient_name", limit: 60
     t.boolean "recipient_game_master", default: false, null: false
+    t.datetime "undone_at"
     t.index ["game_table_id", "created_at"], name: "index_chat_messages_on_game_table_id_and_created_at"
     t.index ["recipient_id"], name: "index_chat_messages_on_recipient_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"

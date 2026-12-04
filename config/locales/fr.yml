@@ -1587,6 +1587,12 @@ fr:
       private_to: "en privé à %{name}"
       game_master_only: "Vu par vous seul"
       between_player_and_game_master: "Entre le joueur et le MJ"
+      undo:
+        button: "Annuler"
+        confirm: "Annuler l'attaque"
+        done: "Annulée par le MJ"
+        weapon_attack_hit: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{attacker} son action."
+        weapon_attack_missed: "Annuler l'attaque de %{attacker} ? %{attacker} retrouve son action."
       hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"

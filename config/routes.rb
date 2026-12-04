@@ -131,7 +131,10 @@ Rails.application.routes.draw do
         resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
-      resources :chat_messages, only: :create
+      resources :chat_messages, only: :create do
+        # « Annuler » of the game master on a line of the feed (FeedUndos)
+        resource :undoing, only: :create, module: :chat_messages
+      end
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create
       # A roll the game master asks from the game room, and the answer of each player (RollRequests)

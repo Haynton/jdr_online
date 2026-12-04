@@ -83,11 +83,13 @@ module GameRoomChatHelper
 
   # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so, and so does a line
   # between a player and the game master (the result of a roll they asked)
+  # A line undone by the game master (FeedUndos) says so first, its words struck through
   def chat_event_sentence(line)
-    notice = chat_event_notice(line)
-    return chat_event_text(line) unless notice
+    notices = [(t("game_rooms.chat.undo.done") if line.undone?), chat_event_notice(line)].compact
+    text = line.undone? ? tag.s(chat_event_text(line), class: "text-muted") : chat_event_text(line)
+    return text if notices.empty?
 
-    safe_join([tag.span(notice, class: "font-semibold"), chat_event_text(line)], " · ")
+    safe_join([*notices.map { |notice| tag.span(notice, class: "font-semibold") }, text], " · ")
   end
 
   def chat_event_notice(line)

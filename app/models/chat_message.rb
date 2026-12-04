@@ -97,6 +97,21 @@ class ChatMessage < ApplicationRecord
     recipient_name.present?
   end
 
+  # Undone by the game master (FeedUndos): struck through in the feed
+  def undone?
+    undone_at.present?
+  end
+
+  # A line changed (undone): drawn again in the feed of those who read it
+  def send_again_to_table
+    game_table.in_its_language do
+      audiences.each do |audience|
+        Turbo::StreamsChannel.broadcast_replace_to(*audience, target: ActionView::RecordIdentifier.dom_id(self),
+                                                              partial: "game_rooms/chat_line", locals: { line: self })
+      end
+    end
+  end
+
   private
 
   def send_to_table
