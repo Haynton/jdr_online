@@ -6,9 +6,9 @@
 <dialog aria-labelledby="turn-start-title" aria-describedby="turn-start-question" tabindex="-1"
         class="m-auto w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-combat-strip-target="startDialog" data-action="click->combat-strip#closeStartDialogOnBackdrop">
-  <header class="flex h-14 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
     <h2 id="turn-start-title" class="text-base font-semibold text-ink"><%= t("game_rooms.combat_strip.start_turns") %></h2>
-    <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>"
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t("game_rooms.combat_strip.cancel_preparation") %>" title="<%= t("game_rooms.combat_strip.cancel_preparation") %>"
             data-action="combat-strip#closeStartDialog">
       <%= render "shared/icons/x", css_class: "size-5" %>

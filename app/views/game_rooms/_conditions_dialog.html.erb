@@ -6,9 +6,9 @@
         class="m-auto max-h-[calc(100dvh-4rem)] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-combat-strip-target="conditionsDialog"
         data-action="click->combat-strip#closeConditionsOnBackdrop">
-  <header class="flex h-14 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
     <h2 id="combat-conditions-title" class="truncate text-base font-semibold text-ink" data-combat-strip-target="conditionsTitle"></h2>
-    <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>"
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t("game_rooms.combat_strip.close_conditions") %>" title="<%= t("game_rooms.combat_strip.close_conditions") %>"
             data-action="combat-strip#closeConditions">
       <%= render "shared/icons/x", css_class: "size-5" %>
