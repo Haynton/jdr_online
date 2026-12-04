@@ -350,8 +350,8 @@ export default class MapLayout {
   draggableAt(column, row) {
     const token = this.tokenAt(column, row)
     if (token) return { dragged: token, kind: "token" }
-    const event = this.eventAt(column, row)
-    if (event) return { dragged: event, kind: "event" }
+    const mapEvent = this.eventAt(column, row)
+    if (mapEvent) return { dragged: mapEvent, kind: "event" }
     const placedObject = !this.isPicture() && this.objectAt(column, row)
     return placedObject ? { dragged: placedObject, kind: "object" } : null
   }

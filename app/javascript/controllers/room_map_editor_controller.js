@@ -368,7 +368,7 @@ export default class extends Controller {
 
   // Escape closes the menu of a cell, or puts the tool down
   dropWithKeys() {
-    if (!this.editing || document.querySelector("dialog[open]")) return
+    if (!this.editing || this.press || document.querySelector("dialog[open]")) return
     if (this.cellMenuCell) return this.closeCellMenu()
 
     this.useTool(noTool)
@@ -776,7 +776,7 @@ export default class extends Controller {
   }
 
   // With no tool in hand, an open hand over a token, a trap or an object, a closed one while it is dragged (the board
-  // keeps its own cursors otherwise: game_rooms/_board)
+  // keeps its own cursors otherwise: game_rooms/_board). Also when the hand or the space bar turns on (board-zoom:hand)
   showDraggableCursor() {
     if (!this.editing || !this.hasMapTarget) return
 

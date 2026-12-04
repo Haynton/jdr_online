@@ -447,7 +447,6 @@ export default class extends Controller {
 
     Object.assign(dragged, { column, row })
     this.press.moved = true
-    this.showBoardCursor()
     this.render()
   }
 
@@ -713,6 +712,7 @@ export default class extends Controller {
 
   hidePointer() {
     this.isPointerOverBoard = false
+    this.pointerCell = null
     this.pointerMarksTarget.replaceChildren()
   }
 
