@@ -1,8 +1,8 @@
 module ReactionOffers
   # A creature has just hit a player's character (a line creature_attack_hit): while the turns run, when the character
-  # has a spell to cast out of its turn (Choices: « Bouclier »), the line waits for the answer of its player, and the
-  # window is sent to them, on their own stream. A hit still awaited on the same character is let go: the window
-  # shows the last one only
+  # has a spell to cast out of its turn (Choices: « Bouclier »), the line waits for the answer of its player, the
+  # window is sent to them, on their own stream, and the wait to the game master. A hit still awaited on the same
+  # character is let go: the window shows the last one only
   class Offer
     def initialize(line)
       @line = line
@@ -14,9 +14,9 @@ module ReactionOffers
       player = token && TurnByTurns::TurnActionsSender.player_of(token.character)
       return unless player && @game_table.turn_by_turn&.running? && Choices.new(token).call.any?
 
-      let_go_the_older(player)
+      older = let_go_the_older(player)
       @line.update!(event_params: @line.event_params.merge("reaction" => AWAITED))
-      Screens.new(@game_table).to_player(player)
+      send_the_screens(player, older)
     end
 
     private
@@ -28,9 +28,18 @@ module ReactionOffers
       token if token&.character&.pc?
     end
 
+    # The hit it lets go, nil without
     def let_go_the_older(player)
       older = ReactionOffers.awaited_line_for(player)
       older&.update!(event_params: older.event_params.merge("reaction" => IGNORED))
+      older
+    end
+
+    def send_the_screens(player, older)
+      screens = Screens.new(@game_table)
+      screens.to_player(player)
+      screens.to_game_master(older) if older
+      screens.to_game_master(@line)
     end
   end
 end

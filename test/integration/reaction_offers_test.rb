@@ -107,15 +107,4 @@ class ReactionOffersTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal ReactionOffers::AWAITED, newer.reload.event_params["reaction"]
   end
-
-  private
-
-  # The d20 gives the face asked, the cimeterre adds 4; offered as the controller does
-  def goblin_rolls(face)
-    target = TurnAttacks::CreatureTargets.new(@goblin).find(@grom_token.id)
-    line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.first, "hit", target:,
-                                                                                random: FixedDice.new(face)).call
-    ReactionOffers::Offer.new(line).call
-    line.reload
-  end
 end

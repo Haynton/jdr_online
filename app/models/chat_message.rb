@@ -15,9 +15,9 @@ class ChatMessage < ApplicationRecord
     death_save_dead death_save_hit resource_used resource_pool_used spell_slot_spent hit_die_spent
     weapon_masteries_changed level_granted level_reached level_reached_rolled class_choices_changed spell_copied
     experience_given map_event_triggered entered_room game_master_entered_room creature_attack_rolled
-    creature_attack_hit creature_attack_missed creature_damage_rolled roll_asked roll_answered free_dice_answered weapon_attack_hit weapon_attack_critical
-    weapon_attack_missed general_action_taken improvised_action_taken item_used weapon_drawn weapon_stowed
-    spell_cast spell_cast_with_slot concentration_ended
+    creature_attack_hit creature_attack_missed creature_damage_rolled roll_asked roll_answered free_dice_answered
+    weapon_attack_hit weapon_attack_critical weapon_attack_missed general_action_taken improvised_action_taken
+    item_used weapon_drawn weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 

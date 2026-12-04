@@ -21,6 +21,11 @@ module ReactionOffers
               .where("event_params->>'reaction' = ?", AWAITED).order(:id)
   end
 
+  # The hit of a creature still answered by a player: « En attente de la réaction de Mirelle » on its quick sheet
+  def self.awaited_line_of_creature(token)
+    awaited_lines(token.character.game_table).where("event_params->>'creature_token_id' = ?", token.id.to_s).last
+  end
+
   # The hit a player still answers, nil without: one aimed at a token of their character
   def self.awaited_line_for(participation)
     character = participation.character

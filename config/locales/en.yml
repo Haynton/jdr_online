@@ -1642,6 +1642,7 @@ en:
         spell_cast: "%{fighter} casts %{spell}"
         spell_cast_with_slot: "%{fighter} casts %{spell} (level %{level})"
         concentration_ended: "%{fighter} stops concentrating on %{spell}"
+        reaction_ignored: "%{fighter} does not react to the hit of %{creature}"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -1702,6 +1703,8 @@ en:
       hit: "%{creature} hits you"
       ignore: "Ignore"
       roll: "%{attack}: %{total} against your %{defense} of %{armor_class}."
+    reaction_wait:
+      awaited: "Waiting for the reaction of %{name}"
     roll_request_prompt:
       asked: "The GM asks you for a roll"
       close: "Close"

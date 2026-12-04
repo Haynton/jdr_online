@@ -1613,6 +1613,7 @@ fr:
         spell_cast: "%{fighter} lance %{spell}"
         spell_cast_with_slot: "%{fighter} lance %{spell} (niveau %{level})"
         concentration_ended: "%{fighter} cesse de se concentrer sur %{spell}"
+        reaction_ignored: "%{fighter} ne réagit pas au coup de %{creature}"
         roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
@@ -1673,6 +1674,8 @@ fr:
       hit: "%{creature} vous touche"
       ignore: "Ignorer"
       roll: "%{attack} : %{total} contre votre %{defense} de %{armor_class}."
+    reaction_wait:
+      awaited: "En attente de la réaction de %{name}"
     roll_request_prompt:
       asked: "Le MJ vous demande un jet"
       close: "Fermer"

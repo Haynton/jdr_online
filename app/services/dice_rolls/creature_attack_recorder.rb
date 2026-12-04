@@ -35,7 +35,7 @@ module DiceRolls
 
       token = @target.token
       record(EVENT_KEYS.fetch(outcome_of(result, armor_class)), result,
-             target: token.numbered_name, target_token_id: token.id, armor_class:)
+             target: token.numbered_name, target_token_id: token.id, armor_class:, creature_token_id: @token.id)
     end
 
     def outcome_of(result, armor_class)

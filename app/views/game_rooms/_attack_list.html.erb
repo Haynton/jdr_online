@@ -4,7 +4,8 @@
     written in their feed alone (GameTables::BoardTokens::AttackRollsController). No « Dégâts » for a damage without
     dice to roll (CreatureDamage: « 1 tranchant »). Above them, « Cible » (decision of Anthony, 4 December): a character
     of the players, nearest first, chosen before « Toucher », which the server compares to its armour class; copied
-    into each « Toucher » by creature_attack_target_controller.js (without JavaScript, the roll alone, as before) %>
+    into each « Toucher » by creature_attack_target_controller.js (without JavaScript, the roll alone, as before). Under
+    them, the reaction a player it hit still owes (game_rooms/_reaction_wait) %>
 <% token = local_assigns[:token] %>
 <% target_options = token ? creature_attack_target_options(token) : [] %>
 <ul class="mt-4 flex flex-col gap-3 border-t border-line pt-4 text-xs"
@@ -36,5 +37,8 @@
         </div>
       <% end %>
     </li>
+  <% end %>
+  <% if token %>
+    <%= render "game_rooms/reaction_wait", token: %>
   <% end %>
 </ul>

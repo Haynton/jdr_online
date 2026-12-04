@@ -38,4 +38,13 @@ module ReactionBoard
   def npc_fields
     TurnAttackBoard::NPC_FIELDS["fields"] + [{ "key" => "attacks", "label" => "Attaques", "type" => "attacks" }]
   end
+
+  # The d20 gives the face asked, the cimeterre adds 4; offered as the controller does
+  def goblin_rolls(face)
+    target = TurnAttacks::CreatureTargets.new(@goblin).find(@grom_token.id)
+    dice = TurnAttackBoard::FixedDice.new(face)
+    line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.first, "hit", target:, random: dice).call
+    ReactionOffers::Offer.new(line).call
+    line.reload
+  end
 end

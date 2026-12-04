@@ -3,8 +3,16 @@
 module ReactionPromptsHelper
   PROMPT_ID = "game-room-reaction".freeze
 
+  # The line « En attente de la réaction de Mirelle » of a creature (game_rooms/_reaction_wait)
+  def self.wait_id(token) = "reaction-wait-#{token.id}"
+
   def awaited_reaction_line(game_room)
     ReactionOffers.awaited_line_for(game_room.participation) unless game_room.game_master?
+  end
+
+  # The hit of this creature a player still answers, nil without
+  def creature_awaited_reaction(token)
+    ReactionOffers.awaited_line_of_creature(token)
   end
 
   def reaction_target(line)
