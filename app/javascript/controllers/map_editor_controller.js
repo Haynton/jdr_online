@@ -406,23 +406,13 @@ export default class extends Controller {
   // A press with no tool in hand on a token, a trap or an object; whether there was one
   pressCell(event) {
     const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    const content = this.cellContentAt(column, row)
+    const content = this.layout.draggableAt(column, row)
     if (!content) return false
 
     event.preventDefault()
     this.press = { ...content, cell: [column, row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
     return true
-  }
-
-  // The token first, then the trap, then the object of a drawn map (Julien's request: moved rather than put again)
-  cellContentAt(column, row) {
-    const token = this.layout.tokenAt(column, row)
-    if (token) return { dragged: token, kind: "token" }
-    const mapEvent = this.layout.eventAt(column, row)
-    if (mapEvent) return { dragged: mapEvent, kind: "event" }
-    const placedObject = !this.layout.isPicture() && this.layout.objectAt(column, row)
-    return placedObject ? { dragged: placedObject, kind: "object" } : null
   }
 
   // What is dragged follows the pointer, from the cell it was taken by (a large object keeps its grip)
@@ -433,19 +423,11 @@ export default class extends Controller {
     const [pointerColumn, pointerRow] = this.grid.cellAt(...this.boardPoint(event))
     const column = start[0] + pointerColumn - cell[0]
     const row = start[1] + pointerRow - cell[1]
-    if ((column === dragged.column && row === dragged.row) || !this.mayMoveTo(column, row)) return
+    if ((column === dragged.column && row === dragged.row) || !this.layout.mayMove(this.press, column, row)) return
 
     Object.assign(dragged, { column, row })
     this.press.moved = true
     this.render()
-  }
-
-  // A token onto a cell that may hold it, a trap onto a cell of the grid without a trap, an object where it may be put
-  mayMoveTo(column, row) {
-    const { kind, dragged } = this.press
-    if (kind === "token") return this.layout.mayHoldToken(column, row)
-    if (kind === "event") return this.grid.inside(column, row) && !this.layout.eventAt(column, row)
-    return this.layout.mayPlace({ ...dragged, column, row }, dragged)
   }
 
   // Dragged: kept (undone like a stroke, saved); a click on a token or a trap: the menu of its cell

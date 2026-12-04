@@ -344,6 +344,24 @@ export default class MapLayout {
     }
     return false
   }
+
+  // What a press with no tool in hand drags from a cell: its token first, then its trap, then the object of a drawn
+  // map (Julien's request: an object is moved rather than put again)
+  draggableAt(column, row) {
+    const token = this.tokenAt(column, row)
+    if (token) return { dragged: token, kind: "token" }
+    const event = this.eventAt(column, row)
+    if (event) return { dragged: event, kind: "event" }
+    const placedObject = !this.isPicture() && this.objectAt(column, row)
+    return placedObject ? { dragged: placedObject, kind: "object" } : null
+  }
+
+  // A token onto a cell that may hold it, a trap onto a cell of the grid without a trap, an object where it may be put
+  mayMove({ dragged, kind }, column, row) {
+    if (kind === "token") return this.mayHoldToken(column, row)
+    if (kind === "event") return this.grid.inside(column, row) && !this.eventAt(column, row)
+    return this.mayPlace({ ...dragged, column, row }, dragged)
+  }
 }
 
 function keyOfSide({ column, row, neighbourColumn, neighbourRow }) {
