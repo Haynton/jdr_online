@@ -45,6 +45,17 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     assert_board_cursor ""
   end
 
+  test "the open hand goes with the object taken away under a still pointer" do
+    open_editor
+    put_tool_down
+    hover_board_cell(2, 1)
+
+    find("body").send_keys(:delete)
+
+    assert_board_cursor ""
+    wait_for_saved_object(&:nil?)
+  end
+
   test "an object is never dragged onto another one" do
     @tavern.update!(layout: @tavern.layout.merge("objects" => @tavern.layout["objects"] +
                                                    [{ "key" => "chair", "column" => 1, "row" => 5, "rotation" => 0 }]))
