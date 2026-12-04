@@ -60,16 +60,38 @@ function closerStep(cell, target, passage, reachable) {
 export function pathCost(from, to, passage, size, nextDiagonalDoubled = false) {
   if (!passage) return openGroundCost(from, to, nextDiagonalDoubled)
 
+  for (const { cell, cost } of cheapestWays(from, passage, size, nextDiagonalDoubled)) {
+    if (sameCell(cell, to)) return cost
+  }
+  return null
+}
+
+// The cells a token reaches for maxCost at most, with the cost of their cheapest way: { "3,4" => 2 }
+// (what is left of the moves of a player on its turn, darkened around while dragging)
+export function reachableCells(from, passage, size, maxCost, nextDiagonalDoubled = false) {
+  const reach = new Map()
+  for (const { cell, cost } of cheapestWays(from, passage, size, nextDiagonalDoubled)) {
+    if (cost > maxCost) break
+
+    const key = cell.join(",")
+    if (!reach.has(key)) reach.set(key, cost)
+  }
+  return reach
+}
+
+// The cells from the cheapest to the dearest: a cell comes twice at most, once for each turn of the diagonals
+function* cheapestWays(from, passage, size, nextDiagonalDoubled) {
   const start = stateOf(from, nextDiagonalDoubled)
   const bestCosts = new Map([[start.key, 0]])
   const statesByCost = [[start]]
   for (let cost = 0; cost < statesByCost.length; cost += 1) {
     for (const state of statesByCost[cost] ?? []) {
-      if (sameCell(state.cell, to)) return cost
-      if (bestCosts.get(state.key) === cost) reachNeighbours(state, cost, { passage, size, bestCosts, statesByCost })
+      if (bestCosts.get(state.key) !== cost) continue
+
+      yield { cell: state.cell, cost }
+      reachNeighbours(state, cost, { passage, size, bestCosts, statesByCost })
     }
   }
-  return null
 }
 
 // Nothing in the way: as many steps as the longer side, plus one for every second diagonal

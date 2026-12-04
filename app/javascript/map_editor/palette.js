@@ -19,6 +19,8 @@ export const shadow = "#000000"
 // The marks of the pointer over the map: what will be painted, in the gold of the light theme, or refused, in red
 export const allowedMark = "#6b4d10"
 export const refusedMark = "#b91c1c"
+// The edge of the cells a player's token still reaches on its turn, over the darkened map: the gold of the dark theme
+export const reachEdge = "#e2c07c"
 // The tokens of the table, like counters on a board: an enemy in red, a non-player character in green, their letters in
 // white over them
 export const enemyToken = "#9d2b22"
