@@ -623,6 +623,19 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_dice_rolls(DICE_ROLLS.merge("initiative" => "d20")), :invalid_initiative_roll
   end
 
+  test "the actions of a turn: a key and a label each, once each" do
+    action = { "key" => "action", "label" => "Action" }
+    assert_predicate with_turn_actions([action, { "key" => "reaction", "label" => "Réaction" }]), :valid?
+
+    assert_error with_turn_actions([]), :invalid_turn_actions
+    assert_error with_turn_actions("action"), :invalid_turn_actions
+    assert_error with_turn_actions([action, action]), :duplicate_turn_action,
+                 "Les actions d'un tour : la clé « action » est employée deux fois"
+    assert_error with_turn_actions([action.merge("cost" => 1)]), :unknown_turn_action_parameter
+    assert_error with_turn_actions([{ "key" => "Action", "label" => "Action" }]), :invalid_turn_action_key
+    assert_error with_turn_actions([{ "key" => "action", "label" => "" }]), :invalid_turn_action_label
+  end
+
   test "the starting equipment has one letter per option, each line an item or a known group" do
     template = build_template do |fields|
       class_effects(fields)["starting_equipment"]["options"] = [
@@ -711,6 +724,10 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
 
   def with_rule_sheets(sheets)
     build_template.tap { |template| template.character_fields["rule_sheets"] = sheets }
+  end
+
+  def with_turn_actions(turn_actions)
+    build_template.tap { |template| template.character_fields["turn_actions"] = turn_actions }
   end
 
   def with_grid(grid)

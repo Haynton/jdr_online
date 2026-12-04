@@ -167,6 +167,12 @@ module TemplateCopy
     declared_in_template("dice_rolls") || {}
   end
 
+  # What a fighter may do on its turn besides moving (character_fields.turn_actions: « Action », « Réaction »...), read
+  # in the template as it is now like the dice; none for a template that does not declare them
+  def turn_actions
+    declared_in_template("turn_actions").to_a
+  end
+
   # The rests of the game room (« Repos court », « Repos long » of the quick sheet) only when the template declares
   # how its characters rest (rest_rules): « Plateau libre » declares none. Read like its NPC fields
   def takes_rests?
