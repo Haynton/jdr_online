@@ -725,42 +725,41 @@ export default class extends Controller {
 
   // The tokens and traps put ------------------------------------------------------------------------------------------
 
-  // A press with no tool in hand, on a token or a trap: what is dragged is the token, or the trap of a cell without
-  // one (Anthony's request: the traps move too), or a click
+  // A press with no tool in hand, on a token, a trap or an object: what is dragged (Anthony's request: the traps move
+  // too; Julien's: the objects too), or a click
   pressCell(event) {
     const side = this.sideAt(event)
-    if (!side) return this.closeCellMenu()
-
-    const token = this.layout.tokenAt(side.column, side.row)
-    const mapEvent = this.layout.eventAt(side.column, side.row)
-    if (!token && !mapEvent) return this.closeCellMenu()
+    const content = side && this.layout.draggableAt(side.column, side.row)
+    if (!content) return this.closeCellMenu()
 
     event.preventDefault()
-    this.press = { cell: [side.column, side.row], dragged: token ?? mapEvent, isToken: Boolean(token),
+    this.press = { ...content, cell: [side.column, side.row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
   }
 
-  // What is dragged follows the pointer: a token onto any cell that may hold it (one a cell), a trap onto any cell of
-  // the grid without a trap
+  // What is dragged follows the pointer, from the cell it was taken by (a large object keeps its grip)
   dragCellContent(event) {
-    const { dragged, isToken, at } = this.press
+    const { dragged, cell, start, at } = this.press
     if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
 
     const side = this.sideAt(event)
-    if (!side || (side.column === dragged.column && side.row === dragged.row)) return
-    const free = isToken ? this.layout.mayHoldToken(side.column, side.row) : !this.layout.eventAt(side.column, side.row)
-    if (!free) return
+    if (!side) return
+    const column = start[0] + side.column - cell[0]
+    const row = start[1] + side.row - cell[1]
+    if ((column === dragged.column && row === dragged.row) || !this.layout.mayMove(this.press, column, row)) return
 
-    Object.assign(dragged, { column: side.column, row: side.row })
+    Object.assign(dragged, { column, row })
     this.press.moved = true
     this.closeCellMenu()
     this.drawLayout()
   }
 
+  // Dragged: kept (undone like a stroke); a click on a token or a trap: the menu of its cell
   releaseCell(event) {
-    const { cell, moved, before } = this.press
+    const { cell, moved, before, kind } = this.press
     this.press = null
     if (moved) return this.keepChange(before)
+    if (kind === "object") return this.closeCellMenu()
 
     this.openCellMenu(cell, event)
   }
