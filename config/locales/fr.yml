@@ -1619,7 +1619,6 @@ fr:
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
       empty: "Aucun message pour l'instant. Écrivez à la table : chacun le voit en direct."
       field: "Message à la table"
-      fold: "Replier le chat"
       former_player: "Ancien joueur"
       private_command: "/mp"
       private_message: "Message privé"
@@ -1662,10 +1661,6 @@ fr:
       resize: "Changer la hauteur du chat"
       send: "Envoyer"
       title: "Chat"
-      unfold: "Déplier le chat"
-      unread:
-        one: "%{count} nouveau message"
-        other: "%{count} nouveaux messages"
     coming_soon: "Bientôt"
     reaction_prompt:
       cast: "Lancer %{spell}"
@@ -1804,6 +1799,8 @@ fr:
       close: "Fermer %{name}"
     panels:
       character:
+        sheet: "Fiche"
+        tabs: "Parties de ma fiche"
         change_class_choices: "Changer mes choix de classe"
         change_masteries: "Changer mes maîtrises"
         abilities: "Caractéristiques"

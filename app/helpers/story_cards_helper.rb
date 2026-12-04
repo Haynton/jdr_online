@@ -2,8 +2,11 @@
 # 4 December, mockup docs/prototypes/turn-actions.html): their character always at the same place, the rest of the
 # party around it, half on each side
 module StoryCardsHelper
-  # The panels the card opens, in this order, when the room offers them (game_rooms/_toolbar opens the same)
-  STORY_CARD_PANELS = %w[character spells inventory dice].freeze
+  # The panels the card opens, in this order, when the room offers them (game_rooms/_toolbar opens the same; decision
+  # of Anthony, 4 December: from 768 px the card takes them over from the bar). On the player's turn, the inventory
+  # and the spells give way to the squares of the turn, « Objets » and « Sorts » (game_rooms/turn_panel/_drawers)
+  STORY_CARD_PANELS = %w[character inventory spells rules dice].freeze
+  TURN_GIVEN_PANELS = %w[inventory spells].freeze
 
   # The place of the player's own character in the strip, out of the turns; nil for the game master
   def story_card_group(game_room)
@@ -12,8 +15,9 @@ module StoryCardsHelper
     combat_own_group(game_room)
   end
 
-  def story_card_panels(game_room)
-    STORY_CARD_PANELS.select { |panel| game_room.panels.include?(panel) && !game_room.coming_soon?(panel) }
+  def story_card_panels(game_room, on_turn: false)
+    panels = STORY_CARD_PANELS.select { |panel| game_room.panels.include?(panel) && !game_room.coming_soon?(panel) }
+    on_turn ? panels - TURN_GIVEN_PANELS : panels
   end
 
   # The rest of the party: the first half on the left of the card, the others on its right. Only what the strip shows

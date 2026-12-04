@@ -1,23 +1,28 @@
-<%# The card of a player in the narration (game_rooms/_story_strip): their picture, which opens « Ma fiche » like
-    their portrait did (no ring of the hit points around it: the bar at the foot of the card says them, Anthony's
-    request, one gauge is enough); their name, what their template places under it, what is
-    granted to them in play beside it (game_rooms/_story_card_badges); the gold box, the values of a fight and their
-    hit points, with their bar at the foot of the card (game_rooms/_story_card_stats); the spell they hold by their
-    concentration (game_rooms/vitals/_concentration); then the panels of their sheet
-    and the dice, each with its name written (decision of 2 December: an icon never alone). On their turn
-    (turn_token, game_rooms/_turn_strip), what they have for it under them (game_rooms/_turn_panel) %>
+<%# The card of a player at the bottom of the room, in the narration (game_rooms/_story_strip) and on their turn
+    (game_rooms/_turn_strip): their picture, square like the portraits around the card, its contour the gauge of the
+    hit points (game_rooms/_combat_bar), which opens « Ma fiche »; their name, what their template places under it,
+    what is granted to them in play beside it (game_rooms/_story_card_badges); the gold box, the values of a fight and
+    their hit points (game_rooms/_story_card_stats); the spell they hold by their concentration
+    (game_rooms/vitals/_concentration); then squares that open the panels of their sheet, the rules and the dice
+    (decision of Anthony, 4 December: from 768 px the card takes them over from the bar, as compact as the mock-up
+    turn-actions.html; each named when hovered and for screen readers), « Paramètres » and « Quitter la partie » at
+    the end of the row (game_rooms/_card_exits). On their turn (turn_token), what they have for
+    it (game_rooms/_turn_panel), the squares of the turn standing for the inventory and the spells %>
 <% fighter = group.fighters.first %>
 <% character = fighter.character %>
-<section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-106 max-w-full min-w-0 flex-col gap-3 overflow-hidden p-3 pb-4"
+<section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-106 max-w-full min-w-0 flex-col gap-3 p-3"
          aria-labelledby="game-room-story-card-name"
          <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
   <div class="flex items-center gap-3">
-    <button type="button" class="flex size-14 shrink-0 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+    <button type="button" class="relative m-[3px] flex size-12 shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
             aria-label="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>" title="<%= group.name %>"
             aria-controls="<%= game_room_panel_id("character") %>"
             data-game-room-panels-target="opener" data-panel-id="<%= game_room_panel_id("character") %>"
             data-action="game-room-panels#toggle">
-      <%= render "characters/avatar", character: character, round: true, css_class: "size-14", icon_class: "size-6" %>
+      <%= render "characters/avatar", character: character, css_class: "size-12", icon_class: "size-6" %>
+      <% if (hit_points = story_card_hit_points(character)) %>
+        <%= render "game_rooms/combat_bar", group_key: group.key, percent: hit_points[:percent] %>
+      <% end %>
     </button>
     <div class="min-w-0 flex-1">
       <div class="flex items-start gap-2">
@@ -29,21 +34,15 @@
   </div>
   <%= render "game_rooms/story_card_stats", character: character %>
   <%= render "game_rooms/vitals/concentration", character: character %>
-  <% if (panels = story_card_panels(game_room)).any? %>
-    <div class="flex gap-2">
-      <% panels.each do |panel| %>
-        <% name = game_room_tool_name(game_room, panel) %>
-        <%= link_to "##{game_room_panel_id(panel)}", class: "#{button_classes(:secondary, size: :compact)} min-w-0 flex-1 gap-1.5",
-                    aria: { controls: game_room_panel_id(panel) },
-                    data: { game_room_panels_target: "opener", panel_id: game_room_panel_id(panel),
-                            action: "game-room-panels#toggle keydown.space->game-room-panels#toggle" } do %>
-          <%= render game_room_panel_icon(panel), css_class: "size-4 shrink-0" %>
-          <span class="truncate"><%= name %></span>
-        <% end %>
-      <% end %>
-    </div>
-  <% end %>
   <% if local_assigns[:turn_token] %>
-    <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
+    <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token),
+                                        game_room: game_room, panels: story_card_panels(game_room, on_turn: true) %>
+  <% else %>
+    <div class="flex gap-1.5">
+      <% story_card_panels(game_room).each do |panel| %>
+        <%= render "game_rooms/card_panel_button", game_room: game_room, panel: panel %>
+      <% end %>
+      <%= render "game_rooms/card_exits", game_room: game_room %>
+    </div>
   <% end %>
 </section>

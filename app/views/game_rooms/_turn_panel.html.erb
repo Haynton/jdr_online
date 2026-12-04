@@ -1,18 +1,30 @@
 <%# What a player has for the turn of their character or of one of its companions (decisions of 3 December), in the
-    card in the middle of the bottom of the room (game_rooms/_story_card, _turn_card): its title, the blocks of
-    TurnPanelHelper, then « Fin de tour » %>
-<section id="game-room-turn-panel" class="border-t border-line pt-3" aria-labelledby="game-room-turn-panel-title"
+    card in the middle of the bottom of the room (game_rooms/_story_card, _turn_card), as compact as the card of the
+    mock-up turn-actions.html (decision of Anthony, 4 December): its title for screen readers, the blocks of
+    TurnPanelHelper, then the squares of the windows of the turn, those of the panels of the card (panels: and game_room:,
+    on the card of the player) and « Fin de tour » on one line. On the card of the player, « Paramètres » and « Quitter
+    la partie » at the end of the squares (game_rooms/_card_exits), « Fin de tour » then on a line of its own: nine
+    squares leave it no room %>
+<section id="game-room-turn-panel" class="flex flex-col gap-2.5 border-t border-line pt-3" aria-labelledby="game-room-turn-panel-title"
          data-controller="turn-end" data-turn-end-question-value="<%= t(".end_turn_confirm") %>">
-  <h3 id="game-room-turn-panel-title" class="text-sm font-semibold text-ink"><%= turn_panel_title(token) %></h3>
+  <h3 id="game-room-turn-panel-title" class="sr-only"><%= turn_panel_title(token) %></h3>
   <% blocks.each do |partial| %>
-    <div class="mt-3"><%= render partial, token: token %></div>
+    <%= render partial, token: token %>
   <% end %>
-  <% if turn_drawers_offered?(token) %>
-    <div class="mt-3"><%= render "game_rooms/turn_panel/drawers", token: token %></div>
-  <% end %>
-  <%# Asked first only while a block still has something to use (data-turn-left), turn_end_controller.js %>
-  <%= button_to t(".end_turn"), game_table_turn_end_path(token.character.game_table), params: { from: token.id },
-                class: button_classes(:secondary, full_width: true), form_class: "mt-3",
-                form: { data: { action: "submit->turn-end#askIfSomethingIsLeft",
-                                confirm_button: t(".end_turn_confirm_button") } } %>
+  <% on_card_of_player = local_assigns[:game_room].present? %>
+  <div class="flex flex-wrap gap-1.5">
+    <% if turn_drawers_offered?(token) %>
+      <%= render "game_rooms/turn_panel/drawers", token: token %>
+    <% end %>
+    <%# The panels of the card of the player beside them (game_rooms/_story_card): « Ma fiche », the rules, the dice %>
+    <% local_assigns.fetch(:panels, []).each do |panel| %>
+      <%= render "game_rooms/card_panel_button", game_room: local_assigns[:game_room], panel: panel %>
+    <% end %>
+    <%= render "game_rooms/card_exits", game_room: local_assigns[:game_room] if on_card_of_player %>
+    <%# Asked first only while a block still has something to use (data-turn-left), turn_end_controller.js %>
+    <%= button_to t(".end_turn"), game_table_turn_end_path(token.character.game_table), params: { from: token.id },
+                  class: button_classes(:secondary, full_width: true), form_class: on_card_of_player ? "basis-full md:mt-1" : "min-w-0 flex-1",
+                  form: { data: { action: "submit->turn-end#askIfSomethingIsLeft",
+                                  confirm_button: t(".end_turn_confirm_button") } } %>
+  </div>
 </section>

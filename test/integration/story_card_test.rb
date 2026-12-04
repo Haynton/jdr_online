@@ -41,6 +41,17 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the card holds the settings and the way out, and the island at the top right gives way to it" do
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-story-card button[data-game-room-panels-target=settingsOpener]", count: 1
+    assert_select "#game-room-story-card form[data-game-room-panels-target=leaveForm]", count: 1
+    assert_select "div.md\\:group-has-\\[\\#game-room-story-card\\]\\/room\\:hidden " \
+                  "form[data-game-room-panels-target=leaveForm]", count: 1
+  end
+
   test "around the card, the players only: never a creature of the board" do
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }

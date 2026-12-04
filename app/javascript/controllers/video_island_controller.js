@@ -22,9 +22,8 @@ const MORE_PLACES_WIDTH = 40
 const STAGE_GAP = 12
 const STAGE_LARGEST_PLACE = 320
 const STAGE_PILL_HEIGHT = 64
-// The room kept on each side of the line for the islands at the top (max-w-[calc(100%-40rem)]); for the island on the
-// right only when the one on the left gives its room (data-video-covers-title, max-w-[calc(100%-25rem)])
-const ROOM_FOR_THE_ISLANDS = 640
+// The room kept around the line for the island at the top right (max-w-[calc(100%-25rem)]): the name of the table
+// has no island any more (decision of Anthony, 4 December)
 const ROOM_FOR_THE_ISLAND_ON_THE_RIGHT = 400
 
 export function readVideoSetting(key) {
@@ -52,7 +51,7 @@ export default class extends Controller {
   static targets = ["controls", "smaller", "larger", "places", "unfold", "morePlaces", "morePlacesCount", "ownPlaceButton"]
 
   connect() {
-    // The room of the call in the middle changes with the window, a panel opened, the chat folded: the places follow
+    // The room of the call in the middle changes with the window, a panel opened, the chat shown or hidden: the places follow
     this.stageObserver = new ResizeObserver(() => this.fitStagePlaces())
     this.stageObserver.observe(this.element)
     this.refresh()
@@ -129,14 +128,10 @@ export default class extends Controller {
     this.size = VIDEO_SIZES.includes(savedSize) ? savedSize : VIDEO_SIZES[0]
     this.folded = readVideoSetting(VIDEO_KEYS.folded) === "true"
     this.stage = readVideoSetting(VIDEO_KEYS.stage) === "true"
-    // At the largest size, or when the places do not fit between the islands, the line takes the room of the island
-    // of the name of the table before folding (Anthony's request of 1 December)
-    const takesTitleRoom = this.size === "xlarge" || this.lineHasNoRoom(ROOM_FOR_THE_ISLANDS)
-    this.cramped = this.lineHasNoRoom(takesTitleRoom ? ROOM_FOR_THE_ISLAND_ON_THE_RIGHT : ROOM_FOR_THE_ISLANDS)
+    this.cramped = this.lineHasNoRoom(ROOM_FOR_THE_ISLAND_ON_THE_RIGHT)
     const shownAsButton = !this.stage && (this.folded || this.cramped)
     this.element.dataset.size = this.stage ? "stage" : this.size
     this.element.hidden = readVideoSetting(VIDEO_KEYS.hidden) === "true"
-    this.element.toggleAttribute("data-video-covers-title", takesTitleRoom && !this.stage && !shownAsButton)
     this.placesTarget.hidden = shownAsButton
     this.showPlacesOnTheLine(shownAsButton)
     this.fitStagePlaces()

@@ -1,16 +1,18 @@
-<%# The buttons that open a window of the turn (decisions of 4 December): « Attaquer », « Actions », « Objets » and « Sorts », side by side,
-    drawn again together after each change of the actions of the turn (TurnByTurns::TurnActionsSender) %>
-<div id="turn-drawers-<%= token.id %>" class="<%= turn_drawers_grid_classes(token) %>">
+<%# The buttons that open a window of the turn (decisions of 4 December), squares side by side in the order of the
+    mock-up turn-actions.html: « Attaquer », « Sorts », « Actions », « Objets »; « Fin de tour » takes the rest of their
+    line (game_rooms/_turn_panel). Drawn again together after each change of the actions of the turn
+    (TurnByTurns::TurnActionsSender) %>
+<div id="turn-drawers-<%= token.id %>" class="flex shrink-0 gap-1.5">
   <% if turn_attack_offered?(token) %>
     <%= render "game_rooms/turn_panel/attack", token: token %>
+  <% end %>
+  <% if spell_casts_offered?(token) %>
+    <%= render "game_rooms/turn_panel/spells", token: token %>
   <% end %>
   <% if general_actions_offered?(token) %>
     <%= render "game_rooms/turn_panel/general_actions", token: token %>
   <% end %>
   <% if item_uses_offered?(token) %>
     <%= render "game_rooms/turn_panel/item_uses", token: token %>
-  <% end %>
-  <% if spell_casts_offered?(token) %>
-    <%= render "game_rooms/turn_panel/spells", token: token %>
   <% end %>
 </div>

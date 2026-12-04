@@ -12,12 +12,24 @@ import { Controller } from "@hotwired/stimulus"
 // « Paramètres », in the island at the top right (game_rooms/_top_bar), opens the window of the settings of the game
 // (game_rooms/_settings_dialog), a native <dialog> (Escape, the cross or a click beside it close it). A section saved
 // there brings back to the room on ?settings=…: the window opens again (settingsOpen), and the address loses that
-// parameter once it is closed
+// parameter once it is closed. From 768 px, while the card of a player is at the bottom, « Paramètres » and « Quitter
+// la partie » are on the card (game_rooms/_card_exits): two openers of the settings, two forms to leave
+//
+// Escape in a quiet room (no panel, window, creature in hand, token dragged, menu on the board, map being drawn,
+// field being typed in) asks to leave the game, in the confirmation window (decision of Anthony, 4 December).
+// Declared first among the actions on Escape of the room (layouts/game_room): the others put back what they had open
+// before it could see it
 // The scroll of the open panel when the room is rendered again: read back by the new controller (a module keeps it)
 let keptScroll = null
+// What Escape puts back on the board first (room_board_controller.js, room_map_tools_controller.js): a token being
+// dragged (its ghost, the bubble of its distance), the menu of a token or of an event
+const BUSY_BOARD = [
+  "[data-drag-ghost]", "[data-room-board-target=moveBubble]:not([hidden])",
+  "[data-room-board-target=tokenMenu]:not([hidden])", "[data-room-map-tools-target=eventMenu]:not([hidden])"
+].join(", ")
 
 export default class extends Controller {
-  static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar"]
+  static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar", "leaveForm"]
   static values = { settingsOpen: Boolean }
 
   connect() {
@@ -32,13 +44,15 @@ export default class extends Controller {
     }
     if (!this.hasSettingsOpenerTarget) return
 
-    this.settingsOpenerTarget.hidden = false
+    this.settingsOpenerTargets.forEach((opener) => { opener.hidden = false })
     if (this.settingsOpenValue) this.openSettings()
   }
 
   // showModal focuses the first button, the cross: the window takes the focus itself instead
-  openSettings() {
+  openSettings(event) {
     if (this.settingsDialogTarget.open) return
+
+    this.usedSettingsOpener = event?.currentTarget
 
     this.settingsDialogTarget.showModal()
     this.settingsDialogTarget.focus()
@@ -66,8 +80,30 @@ export default class extends Controller {
       address.searchParams.delete("settings")
       history.replaceState(history.state, "", address.pathname + address.search)
     }
-    this.settingsOpenerTarget.focus({ focusVisible: Boolean(this.settingsClosedWithKeyboard) })
+    this.shownSettingsOpener()?.focus({ focusVisible: Boolean(this.settingsClosedWithKeyboard) })
     this.settingsClosedWithKeyboard = false
+  }
+
+  // The one used, else the one on the screen (the island or the card, the other hidden by CSS)
+  shownSettingsOpener() {
+    if (this.usedSettingsOpener?.isConnected) return this.usedSettingsOpener
+
+    return this.settingsOpenerTargets.find((opener) => opener.offsetParent !== null)
+  }
+
+  askToLeave(event) {
+    if (event.defaultPrevented || !this.hasLeaveFormTarget || !this.roomIsQuiet(event)) return
+
+    event.preventDefault()
+    this.leaveFormTarget.requestSubmit()
+  }
+
+  roomIsQuiet(event) {
+    if (this.openPanelId || document.querySelector("dialog[open]")) return false
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return false
+    if (this.element.matches("[data-placing], [data-editing-map]")) return false
+
+    return !this.element.querySelector(BUSY_BOARD)
   }
 
   toggle(event) {

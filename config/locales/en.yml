@@ -1648,7 +1648,6 @@ en:
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
       empty: "No messages yet. Write to the table: everyone sees it live."
       field: "Message to the table"
-      fold: "Fold the chat"
       former_player: "Former player"
       private_command: "/w"
       private_message: "Private message"
@@ -1691,10 +1690,6 @@ en:
       resize: "Change the height of the chat"
       send: "Send"
       title: "Chat"
-      unfold: "Unfold the chat"
-      unread:
-        one: "%{count} new message"
-        other: "%{count} new messages"
     coming_soon: "Soon"
     reaction_prompt:
       cast: "Cast %{spell}"
@@ -1833,6 +1828,8 @@ en:
       close: "Close %{name}"
     panels:
       character:
+        sheet: "Sheet"
+        tabs: "Parts of my sheet"
         change_class_choices: "Change my class choices"
         change_masteries: "Change my masteries"
         abilities: "Abilities"

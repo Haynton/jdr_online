@@ -34,7 +34,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
                   "successes_from" => "death_successes", "failures_from" => "death_failures" }.freeze
   RESOURCE = { "key" => "arcane_recovery", "label" => "Restauration arcanique", "uses" => [1] * 20,
                "recovery" => "long_rest" }.freeze
-  PLAYER_TOOLS = ["Ma fiche", "Inventaire", "Détails", "Dés"].freeze
+  # The details are a tab of « Ma fiche » (GameRoomTools::SHEET_TABS)
+  PLAYER_TOOLS = ["Ma fiche", "Inventaire", "Dés"].freeze
 
   setup do
     @game_master = create_user("maitre")
@@ -195,7 +196,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-spells template[data-spell-card-big]", text: /Évocation · Sort mineur/
   end
 
-  test "a player has their features only when their options name some, each with its summary" do
+  test "a player has their features, a tab of « Ma fiche », only when their options name some" do
     sign_in @player
     get game_table_path(@game_table)
     assert_select "#game-room-panel-features", count: 0
@@ -204,7 +205,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     sign_in @player
     get game_table_path(@game_table)
 
-    assert_includes tool_names, "Capacités"
+    assert_select "#game-room-panel-character [role=tab]", text: "Capacités"
     assert_select "#game-room-panel-features", text: /Classe · Mage/ do
       assert_select "[data-details-dialog-content]", text: "Regagne des emplacements."
     end
@@ -700,13 +701,13 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_equal 10, @other_character.reload.sheet.dig("hp", "current")
   end
 
-  test "the chat has its handle and its button, shown by its controller" do
+  test "the chat has its handle, shown by its controller, and no button to fold it" do
     sign_in @player
     get game_table_path(@game_table)
 
     assert_select "aside[data-controller~=chat-island]" do
       assert_select "[role=separator][hidden][aria-controls=game-room-chat-body]"
-      assert_select "button[hidden][aria-expanded=true][aria-controls=game-room-chat-body]"
+      assert_select "button[aria-controls=game-room-chat-body]", count: 0
     end
   end
 
@@ -754,6 +755,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_equal PLAYER_TOOLS, tool_names
     assert_select "#game-room-panel-character a[href=?][data-turbo-frame=?]", edit_character_path(@character),
                   GameRoomHelper::SHEET_FRAME, text: /Modifier ma fiche/
+    assert_select "#game-room-panel-character [role=tab]", text: "Détails"
     assert_select "#game-room-panel-details", text: /Niveau/
     assert_select "#game-room-panel-npcs, #game-room-panel-items, #game-room-panel-maps", count: 0
     assert_no_match(/Gobelin/, response.body)
@@ -789,13 +791,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Twice for a player: in the island at the top right, and on their card (game_rooms/_card_exits) from 768 px
   test "leaving the game is asked first" do
     sign_in @player
     get game_table_path(@game_table)
 
     question = "Quitter la partie « La Crypte » ? Vous la retrouverez dans « Mes tables »."
     assert_select "form[action=?][method=get][data-turbo-confirm=?][data-confirm-button=?]",
-                  game_tables_path, question, "Quitter la partie", count: 1 do
+                  game_tables_path, question, "Quitter la partie", count: 2 do
       assert_select "input[type=hidden][name=table][value=?]", @game_table.id.to_s
     end
     assert_select "form[data-turbo-confirm] button[aria-label=?]", "Quitter la partie"

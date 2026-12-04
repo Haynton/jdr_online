@@ -10,11 +10,15 @@ class GameRoomTools
     "map" => %w[maps map_editor], "library" => %w[npcs items encounter rules prices], "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
-  # their character in a fight, their skills, their inventory, their spells, their features, the rest of their sheet
-  # and the rules they read too (decision of 28 November: playing the game, combat, the glossary)
+  # their character in a fight (with their skills, features and the rest of their sheet in its tabs, SHEET_TABS),
+  # their inventory, their spells, and the rules they read too (decision of 28 November: playing the game, combat,
+  # the glossary)
   PLAYER_GROUPS = {
-    "sheet" => %w[character skills inventory spells features details], "library" => %w[rules], "dice" => %w[dice]
+    "sheet" => %w[character inventory spells], "library" => %w[rules], "dice" => %w[dice]
   }.freeze
+  # The parts of a player's sheet read as tabs of « Ma fiche » after the sheet itself (decision of Anthony, 4 December:
+  # one panel for the sheet, the card at the bottom of the room opening it)
+  SHEET_TABS = %w[skills features details].freeze
   COMING_SOON_PANELS = %w[].freeze
   # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
   # the bar of tools and the tools that build the map of the map editor, over the board)
@@ -32,6 +36,13 @@ class GameRoomTools
 
   def panels
     groups.values.flatten - MODE_TOOLS
+  end
+
+  # Those of SHEET_TABS this player's sheet has, in their order; none for the game master
+  def sheet_tabs
+    return [] if @game_room.game_master?
+
+    SHEET_TABS - missing_panels
   end
 
   def opens_a_mode?(tool)

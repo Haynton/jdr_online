@@ -1,6 +1,14 @@
 # The classes of the bar of tools of the game room (game_rooms/_toolbar, game_rooms/_tool_group_name), written
 # once: its width that slides, its tools, their names, the names of its groups
 module GameRoomToolbarHelper
+  # From 768 px, while the card of a player is at the bottom of the room (game_rooms/_story_card, decision of Anthony,
+  # 4 December): the card opens their panels, the bar keeps the zoom alone, and goes while no map is on the board
+  GIVEN_TO_CARD_CLASSES = "md:group-has-[#game-room-story-card]/room:hidden".freeze
+  # The room is found by its controller: a class with a slash (group/room) would need escaping, read badly by Tailwind
+  EMPTY_BESIDE_CARD_CLASSES = %w[
+    md:[[data-controller~=room-board]:has(#game-room-story-card):not(:has([data-board-zoom-target=map]))_&]:hidden
+  ].join(" ").freeze
+
   # The bar of tools from 768 px (game_rooms/_toolbar): 60 px wide while folded, like the islands at the top are high
   # (decision), its icons centred; it unfolds to
   # 240 px when it is hovered (after 150 ms, so that it never opens when the mouse only passes) or when the keyboard is

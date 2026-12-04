@@ -44,16 +44,16 @@ module GameRoomHelper
   # (data-size="stage"), the room between the bar of tools, the islands at the top and the strip of the fighters, the
   # places straight on the board (decision: not in a card), under the panels and the chat and never over them
   # (Anthony's request of 1 December: they stay usable): its left edge after an open panel, its right edge before the
-  # chat while it is unfolded; the places sized to fit in it (video_island_controller.js#fitStagePlaces). While the
+  # chat while it is shown; the places sized to fit in it (video_island_controller.js#fitStagePlaces). While the
   # map editor is open, in the room between the
   # island at the top left and its panel on the right (they shrink together rather than run over the panel)
   VIDEO_CLASSES = %w[
-    group/video absolute top-4 left-1/2 z-20 hidden max-w-[calc(100%-40rem)] -translate-x-1/2 flex-col items-center
-    md:flex data-video-covers-title:max-w-[calc(100%-25rem)]
+    group/video absolute top-4 left-1/2 z-20 hidden max-w-[calc(100%-25rem)] -translate-x-1/2 flex-col items-center
+    md:flex
     data-[size=stage]:top-22 data-[size=stage]:right-4 data-[size=stage]:bottom-22 data-[size=stage]:left-22
     data-[size=stage]:z-10
     md:group-has-[[data-game-room-panels-target=panel][data-open]]/room:data-[size=stage]:left-[460px]
-    lg:group-has-[[data-game-room-chat]:not([hidden]):not([data-folded])]/room:data-[size=stage]:right-[21rem]
+    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:data-[size=stage]:right-[21rem]
     data-[size=stage]:max-w-none data-[size=stage]:translate-x-0 data-[size=stage]:justify-center
     group-data-editing-map/room:left-[calc(50%-0.75rem)] group-data-editing-map/room:max-w-[calc(100%-43rem)]
   ].join(" ").freeze
@@ -128,10 +128,10 @@ module GameRoomHelper
 
   # Leaving the game is asked first in the confirmation window, from a form that sends a GET to « Mes tables »
   # (button_to): Turbo asks only for a form, and the window reads its button text on the form (a link made into a
-  # form by Turbo loses it)
+  # form by Turbo loses it). Escape in a quiet room sends it too (game_room_panels_controller.js#askToLeave)
   def leave_game_form_data(game_room)
     { turbo_confirm: t("game_rooms.top_bar.leave_confirm", name: game_room.game_table.name),
-      confirm_button: t("game_rooms.top_bar.leave") }
+      confirm_button: t("game_rooms.top_bar.leave"), game_room_panels_target: "leaveForm" }
   end
 
   # Into the window of the room, never prefetched (an answer laid out for the window must not serve the whole page)

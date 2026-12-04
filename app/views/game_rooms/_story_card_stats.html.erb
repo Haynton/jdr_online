@@ -1,6 +1,7 @@
 <%# The gold box and the values of a fight of the card of a player (game_rooms/_story_card), as in « Ma fiche »
     (game_rooms/_fighter_badges), on a line under a rule, then their hit points, green above half and red at half or
-    under, like the bar at the foot of the card (laid against the edge of the card, which it rounds off). Sent again
+    under, like the contour of the picture of the card (game_rooms/_combat_bar; decision of Anthony, 4 December: a
+    band along the edge of the card was too heavy). Sent again
     whole when they change (game_tables/character_vitals/_streams): its values carry no id of their own, « Ma fiche »
     has these %>
 <% defense_field = character.defense_field %>
@@ -33,9 +34,4 @@
       </div>
     <% end %>
   </dl>
-  <% if hit_points %>
-    <span class="absolute inset-x-0 bottom-0 block h-1.5 bg-field" aria-hidden="true">
-      <span class="block h-full <%= hit_points_bar_color(hit_points[:percent]) %>" style="width: <%= hit_points[:percent].to_i %>%"></span>
-    </span>
-  <% end %>
 </div>
