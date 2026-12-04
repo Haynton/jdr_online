@@ -43,6 +43,8 @@
         <%= render "game_rooms/roll_request_dialog", game_room: @game_room %>
       <% else %>
         <%= render "game_rooms/roll_request_prompt", answer: awaited_roll_answer(@game_room) %>
+        <%# A creature that hit their character, out of its turn (ReactionOffers) %>
+        <%= render "game_rooms/reaction_prompt", line: awaited_reaction_line(@game_room) %>
       <% end %>
       <%= render "game_rooms/toolbar", game_room: @game_room %>
       <% @game_room.panels.each do |panel| %>

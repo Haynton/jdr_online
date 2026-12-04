@@ -4,14 +4,17 @@ module TurnSpells
   # the slot the player chose (its level or higher, from a pool that has one left); a spell that needs concentration
   # ends the one held, and is held in its place. Written in the feed (« Elowen lance Projectile magique (niveau 2) »);
   # the game master applies the rest. Under the lock of the turn by turn, then of the token, then of the character:
-  # two clicks at once never spend one slot twice. Raises Refused when it may not be cast
+  # two clicks at once never spend one slot twice. Raises Refused when it may not be cast.
+  # Out of its turn, in answer to a creature that hit the character (reaction_to: the line of the hit, ReactionOffers):
+  # a spell whose casting time spends an action out of the turn (« Réaction »), while the line still waits
   class Cast
     class Refused < StandardError; end
 
-    def initialize(token, spell_key, slot = nil)
+    def initialize(token, spell_key, slot = nil, reaction_to: nil)
       @token = token
       @spell_key = spell_key.to_s
       @slot = slot.to_s
+      @reaction_to = reaction_to
       @character = token.character
       @game_table = @character.game_table
       @spell_casting = @game_table.spell_casting
@@ -21,7 +24,7 @@ module TurnSpells
       ActiveRecord::Base.transaction do
         lock_the_turn
         spell = @character.spells.to_a.find { |known| known["key"] == @spell_key } or raise Refused
-        spend(@spell_casting.turn_action_of(spell))
+        spend(turn_action_of(spell))
         slot_level = spend_a_slot(spell)
         ended = hold_concentration(spell)
         @character.save!
@@ -35,7 +38,19 @@ module TurnSpells
       turn_by_turn = TurnByTurn.lock.find_by(game_table_id: @game_table.id)
       @token.lock!
       @character.lock!
-      raise Refused unless turn_by_turn&.running? && turn_by_turn.current_board_token_id == @token.id
+      raise Refused unless turn_by_turn&.running?
+      return answer_the_hit if @reaction_to
+
+      raise Refused unless turn_by_turn.current_board_token_id == @token.id
+    end
+
+    def answer_the_hit
+      aimed_at_it = @reaction_to.event_params["target_token_id"] == @token.id
+      raise Refused unless aimed_at_it && ReactionOffers.close(@reaction_to, ReactionOffers::CAST)
+    end
+
+    def turn_action_of(spell)
+      @reaction_to ? @spell_casting.out_of_turn_action_of(spell) : @spell_casting.turn_action_of(spell)
     end
 
     def spend(key)
@@ -76,7 +91,7 @@ module TurnSpells
 
     # What the game master needs to undo it from the feed (FeedUndos::SpellCast): the concentration it ended comes back
     def undo_details(spell, ended, ended_line)
-      { turn_action: @spell_casting.turn_action_of(spell), concentration: @spell_casting.concentration?(spell),
+      { turn_action: turn_action_of(spell), concentration: @spell_casting.concentration?(spell),
         ended_concentration: ended, ended_line_id: ended_line&.id }.compact
     end
 

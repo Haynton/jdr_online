@@ -140,6 +140,8 @@ Rails.application.routes.draw do
       resources :chat_messages, only: :create do
         # « Annuler » of the game master on a line of the feed (FeedUndos)
         resource :undoing, only: :create, module: :chat_messages
+        # The answer of a player to a creature that hit their character, out of its turn (ReactionOffers)
+        resource :reaction, only: %i[create destroy], module: :chat_messages
       end
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create

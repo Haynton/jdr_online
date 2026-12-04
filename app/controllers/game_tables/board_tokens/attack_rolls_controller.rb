@@ -2,7 +2,8 @@
 # Anthony, 2 December; DiceRolls::CreatureAttackRecorder). The game master only: anyone else, a player's token or a
 # token off the board is a 404, an attack the sheet of the token does not have too, a target that is not a character of
 # the players on the board too (TurnAttacks::CreatureTargets; none chosen: the roll alone); a damage without dice to
-# roll is refused. The line goes to the feed of the game master alone, and the big die to their page
+# roll is refused. The line goes to the feed of the game master alone, and the big die to their page; a hit on a
+# player's character offers them their reaction (ReactionOffers::Offer)
 module GameTables
   module BoardTokens
     class AttackRollsController < ApplicationController
@@ -13,6 +14,7 @@ module GameTables
       def create
         part = params[:part].presence_in(DiceRolls::CreatureAttackRecorder::PARTS) or raise ActiveRecord::RecordNotFound
         @chat_message = DiceRolls::CreatureAttackRecorder.new(@token, attack, part, target:).call
+        ReactionOffers::Offer.new(@chat_message).call
         render formats: :turbo_stream
       rescue DiceRolls::Roller::InvalidRoll
         head :unprocessable_content

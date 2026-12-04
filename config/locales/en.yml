@@ -1695,6 +1695,13 @@ en:
         one: "%{count} new message"
         other: "%{count} new messages"
     coming_soon: "Soon"
+    reaction_prompt:
+      cast: "Cast %{spell}"
+      cost: "Uses your %{action}."
+      cost_with_slot: "Uses your %{action} and a level %{level} slot."
+      hit: "%{creature} hits you"
+      ignore: "Ignore"
+      roll: "%{attack}: %{total} against your %{defense} of %{armor_class}."
     roll_request_prompt:
       asked: "The GM asks you for a roll"
       close: "Close"

@@ -23,13 +23,22 @@ module TurnByTurns
 
     # A line undone from the feed (FeedUndos): its action back on both sides
     def after_undo(token)
+      send_to_both_sides(token)
+    end
+
+    # A spell cast in answer to a hit (ReactionOffers): its action spent, on both sides when it is its turn
+    def after_reaction(token)
+      send_to_both_sides(token)
+    end
+
+    private
+
+    def send_to_both_sides(token)
       return unless token.turn_actions_counted_on_its_turn?
 
       send_to_game_master(token)
       send_to_player(token)
     end
-
-    private
 
     def send_to_game_master(token)
       send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE, game_master: true)

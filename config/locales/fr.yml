@@ -1666,6 +1666,13 @@ fr:
         one: "%{count} nouveau message"
         other: "%{count} nouveaux messages"
     coming_soon: "Bientôt"
+    reaction_prompt:
+      cast: "Lancer %{spell}"
+      cost: "Utilise votre %{action}."
+      cost_with_slot: "Utilise votre %{action} et un emplacement de niveau %{level}."
+      hit: "%{creature} vous touche"
+      ignore: "Ignorer"
+      roll: "%{attack} : %{total} contre votre %{defense} de %{armor_class}."
     roll_request_prompt:
       asked: "Le MJ vous demande un jet"
       close: "Fermer"
