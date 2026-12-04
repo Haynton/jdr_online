@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_152707) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -126,6 +126,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_152707) do
     t.integer "experience_points", default: 0, null: false
     t.boolean "one_of_a_kind", default: false, null: false
     t.string "conditions", default: [], null: false, array: true
+    t.string "concentration_spell"
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
     t.index ["game_table_id"], name: "index_characters_on_game_table_id"
     t.index ["owner_character_id"], name: "index_characters_on_owner_character_id"

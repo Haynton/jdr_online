@@ -1,0 +1,15 @@
+<%# The spell a player's character holds by its concentration (decisions of 4 December, TurnSpells::Cast): a gold line
+    on the card of the player and on the quick sheet of the game master, with the cross that ends it, asked first
+    (GameTables::CharacterConcentrationsController). Always in the page, empty without one, so that it comes back
+    (game_tables/character_vitals/_streams) %>
+<div id="character-<%= character.id %>-concentration" class="empty:hidden"><% if (spell = character.concentration_spell) %><div class="flex items-center gap-2 rounded-lg bg-primary-soft py-0.5 pr-0.5 pl-3 text-sm text-primary-soft-ink ring-1 ring-primary-soft-ink/50 ring-inset">
+  <%= render "shared/icons/wand_sparkles", css_class: "size-4 shrink-0" %>
+  <p class="min-w-0 flex-1 truncate"><span class="font-semibold"><%= t("game_rooms.vitals.concentration.label") %></span> · <%= spell %></p>
+  <%= button_to game_table_character_vital_concentration_path(character.game_table, character), method: :delete,
+                class: "#{button_classes(:quiet, size: :close)} shrink-0", title: t("game_rooms.vitals.concentration.end", spell:),
+                aria: { label: t("game_rooms.vitals.concentration.end", spell:) },
+                form: { data: { turbo_confirm: t("game_rooms.vitals.concentration.end_confirm", spell:),
+                                confirm_button: t("game_rooms.vitals.concentration.end_button") } } do %>
+    <%= render "shared/icons/x", css_class: "size-4" %>
+  <% end %>
+</div><% end %></div>

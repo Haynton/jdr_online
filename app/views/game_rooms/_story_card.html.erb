@@ -2,7 +2,8 @@
     their portrait did (no ring of the hit points around it: the bar at the foot of the card says them, Anthony's
     request, one gauge is enough); their name, what their template places under it, what is
     granted to them in play beside it (game_rooms/_story_card_badges); the gold box, the values of a fight and their
-    hit points, with their bar at the foot of the card (game_rooms/_story_card_stats); then the panels of their sheet
+    hit points, with their bar at the foot of the card (game_rooms/_story_card_stats); the spell they hold by their
+    concentration (game_rooms/vitals/_concentration); then the panels of their sheet
     and the dice, each with its name written (decision of 2 December: an icon never alone). On their turn
     (turn_token, game_rooms/_turn_strip), what they have for it under them (game_rooms/_turn_panel) %>
 <% fighter = group.fighters.first %>
@@ -27,6 +28,7 @@
     </div>
   </div>
   <%= render "game_rooms/story_card_stats", character: character %>
+  <%= render "game_rooms/vitals/concentration", character: character %>
   <% if (panels = story_card_panels(game_room)).any? %>
     <div class="flex gap-2">
       <% panels.each do |panel| %>

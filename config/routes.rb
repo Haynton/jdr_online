@@ -68,6 +68,7 @@ Rails.application.routes.draw do
         resource :general_action, only: %i[new create], module: :board_tokens
         resource :item_use, only: %i[new create], module: :board_tokens
         resource :weapon_swap, only: :create, module: :board_tokens
+        resource :spell_cast, only: %i[new create], module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
@@ -133,6 +134,7 @@ Rails.application.routes.draw do
         resources :spell_slots, only: :update, param: :level, controller: "character_spell_slots"
         resource :unarmored_defense, only: :update
         resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
+        resource :concentration, only: :destroy, controller: "character_concentrations"
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
       resources :chat_messages, only: :create do

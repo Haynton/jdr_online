@@ -1634,6 +1634,9 @@ en:
         item_used: "%{fighter} uses %{item}"
         weapon_drawn: "%{fighter} draws %{item}"
         weapon_stowed: "%{fighter} stows %{item}"
+        spell_cast: "%{fighter} casts %{spell}"
+        spell_cast_with_slot: "%{fighter} casts %{spell} (level %{level})"
+        concentration_ended: "%{fighter} stops concentrating on %{spell}"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -2009,12 +2012,20 @@ en:
       item_uses:
         items: "Items"
         spent: "The actions of this turn are already used."
+      spells:
+        spells: "Spells"
+        spent: "The actions of this turn are already used."
     top_bar:
       leave: "Leave the game"
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
       settings: "Settings"
       signed_in_as: "Signed in: %{username}"
     vitals:
+      concentration:
+        label: "Concentration"
+        end: "Stop concentrating"
+        end_confirm: "Stop concentrating on “%{spell}”? Its effect ends."
+        end_button: "Stop"
       unarmored_defense:
         help: "Two of your classes give an Unarmored Defense: you use only one at a time. Your AC follows."
         save: "Save"
@@ -2115,6 +2126,22 @@ en:
           refused: "This is no longer possible: your turn has passed, its action is already used, or the item is no longer in the bag."
           cancel: "Cancel"
           submit: "Use"
+      spell_casts:
+        new:
+          title: "Cast a spell"
+          close: "Close the spells"
+          refused: "The spell could not be cast: your turn has passed, its action is already used, or the chosen slot is no longer free."
+          concentrating: "You are concentrating on “%{spell}”."
+          ends_concentration: "This spell needs your concentration too: “%{spell}” will end."
+          concentration: "Concentration"
+          not_on_a_turn: "This spell is not cast with an action of the turn: ask the GM."
+          spent: "This action of the turn is already used."
+          slot:
+            one: "Level %{level} · %{count} left"
+            other: "Level %{level} · %{count} left"
+          slot_legend: "Slot"
+          cancel: "Cancel"
+          submit: "Cast"
       weapon_attacks:
         new:
           title: "Attack"

@@ -1,0 +1,12 @@
+<%# « Sorts » of the card of a player's turn (decisions of 4 December): loads the window of the spells of the character
+    (game_rooms/_turn_spell_casts_dialog). Every action it would spend used, greyed, saying why %>
+<% if spell_casts_spent?(token) %>
+  <button type="button" class="<%= button_classes(:secondary, full_width: true) %> gap-2" disabled title="<%= t(".spent") %>">
+    <%= render "shared/icons/grimoire", css_class: "size-4" %><%= t(".spells") %>
+  </button>
+<% else %>
+  <%= link_to new_game_table_board_token_spell_cast_path(token.character.game_table, token),
+              class: "#{button_classes(:secondary, full_width: true)} gap-2", data: { turbo_frame: SpellCastsHelper::FRAME } do %>
+    <%= render "shared/icons/grimoire", css_class: "size-4" %><%= t(".spells") %>
+  <% end %>
+<% end %>
