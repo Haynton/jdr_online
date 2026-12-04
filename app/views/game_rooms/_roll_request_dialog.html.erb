@@ -54,14 +54,14 @@
           </label>
         </div>
         <% groups.each_with_index do |group, index| %>
-          <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 sm:grid-cols-3 <%= "hidden" unless index.zero? %>" role="radiogroup" aria-label="<%= group.section %>"
+          <div class="<%= roll_request_field_choices_grid_classes %> <%= "hidden" unless index.zero? %>" role="radiogroup" aria-label="<%= group.section %>"
                data-roll-request-form-target="panel" data-kind="group-<%= index %>">
             <% group.fields.each_with_index do |field, field_index| %>
               <label class="<%= roll_request_field_choice_classes %>">
                 <%= radio_button_tag "roll_request[field_key]", field["key"], index.zero? && field_index.zero?,
                                      id: "roll-request-field-#{field['key']}", class: "peer sr-only", disabled: !index.zero? %>
                 <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-                <span class="truncate"><%= field["label"] %></span>
+                <span class="min-w-0 text-balance wrap-break-word"><%= field["label"] %></span>
               </label>
             <% end %>
           </div>

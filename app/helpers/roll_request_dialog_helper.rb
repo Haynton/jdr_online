@@ -10,12 +10,17 @@ module RollRequestDialogHelper
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # A field of the sheet to roll, a diamond before it, filled in gold once chosen (the mastered skill of the summary)
+  # A field of the sheet to roll, a tile with a diamond before it, filled in gold once chosen (the mastered skill of the
+  # summary), the outline gold like the choices of the creation of a table; hovered, only its outline darkens (a fill
+  # read as chosen). Its label on two lines rather than cut (Anthony's request: « Sauvegarde de Co… »), in the words
+  # of the template
   FIELD_CHOICE_CLASSES = %w[
-    flex h-8 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-[13px] text-ink transition-colors
-    not-has-checked:hover:bg-surface-raised has-checked:bg-primary-soft has-checked:font-semibold
-    has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-focus-ring
+    flex min-h-10 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-line px-2.5 py-1
+    text-[13px] leading-tight text-ink transition-colors not-has-checked:hover:border-field-line
+    has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
+    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
+  FIELD_CHOICES_GRID_CLASSES = "grid grid-cols-2 gap-1.5 sm:grid-cols-3".freeze
   DIAMOND_CLASSES = %w[
     size-2 shrink-0 rotate-45 rounded-[1.5px] ring-[1.5px] ring-field-line ring-inset
     peer-checked:bg-brass peer-checked:ring-0
@@ -42,6 +47,10 @@ module RollRequestDialogHelper
 
   def roll_request_field_choice_classes
     FIELD_CHOICE_CLASSES
+  end
+
+  def roll_request_field_choices_grid_classes
+    FIELD_CHOICES_GRID_CLASSES
   end
 
   def roll_request_diamond_classes
