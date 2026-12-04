@@ -775,7 +775,6 @@ export default class extends Controller {
     this.showDraggableCursor()
   }
 
-  // The pointer left the map: no cell under it any more
   forgetCellUnderPointer() {
     this.pointerCell = null
     this.showDraggableCursor()

@@ -373,7 +373,7 @@ export default class extends Controller {
   // Also over what can be dragged with no tool in hand (a token, a trap, an object): an open hand, closed while it moves
   boardCursor() {
     if (this.navigation.isMoving() || this.press?.moved) return "grabbing"
-    const movesTheMap = this.tool.kind === "hand" || this.isSpaceHeld || this.picturePansTheMap()
+    const movesTheMap = this.pointerOnlyMovesTheMap() || this.isSpaceHeld
     return movesTheMap || (this.handsFree() && this.isOverDraggable()) ? "grab" : ""
   }
 
@@ -879,7 +879,6 @@ export default class extends Controller {
     if (this.pointerOnlyMovesTheMap()) return
 
     this.isPointerOverBoard = true
-    this.lastPoint = this.boardPoint(event)
     const side = this.grid.nearestSide(this.lastPoint)
     if (!this.grid.inside(side.column, side.row) || this.tool === noTool) return
 
