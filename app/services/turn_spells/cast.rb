@@ -67,10 +67,17 @@ module TurnSpells
 
     def record(spell, slot_level, ended)
       fighter = @token.displayed_name
-      record_cast("concentration_ended", fighter:, spell: ended) if ended
-      return record_cast("spell_cast", fighter:, spell: spell["name"]) unless slot_level
+      ended_line = record_cast("concentration_ended", fighter:, spell: ended) if ended
+      details = undo_details(spell, ended, ended_line)
+      return record_cast("spell_cast", fighter:, spell: spell["name"], **details) unless slot_level
 
-      record_cast("spell_cast_with_slot", fighter:, spell: spell["name"], level: slot_level)
+      record_cast("spell_cast_with_slot", fighter:, spell: spell["name"], level: slot_level, slot: @slot, **details)
+    end
+
+    # What the game master needs to undo it from the feed (FeedUndos::SpellCast): the concentration it ended comes back
+    def undo_details(spell, ended, ended_line)
+      { turn_action: @spell_casting.turn_action_of(spell), concentration: @spell_casting.concentration?(spell),
+        ended_concentration: ended, ended_line_id: ended_line&.id }.compact
     end
 
     def record_cast(event_key, **params)

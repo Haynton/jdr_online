@@ -1651,11 +1651,34 @@ en:
       between_player_and_game_master: "Between the player and the GM"
       undo:
         button: "Undo"
-        confirm: "Undo the attack"
-        keep: "Keep the attack"
         done: "Undone by the GM"
-        weapon_attack_hit: "Undo the attack of %{attacker}? %{target} gets back %{hit_points_taken} HP and %{attacker} their action."
-        weapon_attack_missed: "Undo the attack of %{attacker}? %{attacker} gets their action back."
+        weapon_attack:
+          confirm: "Undo the attack"
+          keep: "Keep the attack"
+          hit: "Undo the attack of %{attacker}? %{target} gets back %{hit_points_taken} HP and %{attacker} their action."
+          missed: "Undo the attack of %{attacker}? %{attacker} gets their action back."
+        general_action:
+          confirm: "Undo the action"
+          keep: "Keep the action"
+          question: "Undo “%{action}” of %{fighter}? “%{turn_action}” comes back to them."
+          improvised: "Undo the improvised action of %{fighter}? “%{turn_action}” comes back to them."
+        item_use:
+          confirm: "Undo the use"
+          keep: "Keep the use"
+          question: "Undo the use of “%{item}” by %{fighter}? “%{turn_action}” comes back to them."
+          consumed: "Undo the use of “%{item}” by %{fighter}? “%{turn_action}” comes back to them, and “%{item}” goes back into their bag."
+        weapon_swap:
+          confirm: "Undo the swap"
+          keep: "Keep the swap"
+          drawn: "Undo %{fighter} drawing “%{item}”? The weapon goes back into the bag and “%{turn_action}” comes back to them."
+          stowed: "Undo %{fighter} stowing “%{item}”? The weapon comes back in hand and “%{turn_action}” comes back to them."
+        spell_cast:
+          confirm: "Undo the spell"
+          keep: "Keep the spell"
+          question: "Undo “%{spell}” of %{fighter}? “%{turn_action}” comes back to them."
+          slot: "Undo “%{spell}” of %{fighter}? “%{turn_action}” and the level %{level} slot come back to them."
+          concentration: "Undo “%{spell}” of %{fighter}? “%{turn_action}” comes back to them, and their concentration goes back to “%{ended}”."
+          slot_concentration: "Undo “%{spell}” of %{fighter}? “%{turn_action}” and the level %{level} slot come back to them, and their concentration goes back to “%{ended}”."
       hint: "Enter to send, Shift + Enter for a new line. Private message: /w followed by the name"
       new_messages: "New messages"
       placeholder: "Write to the table…"

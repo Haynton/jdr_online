@@ -5,6 +5,11 @@ module TurnByTurns
   # from the feed. The one who clicked gets it in the answer to their click; a new turn draws the card afresh
   # (TurnByTurns::StripSender)
   class TurnActionsSender
+    # A companion is played by the player of the character it follows
+    def self.player_of(character)
+      (character.companion? ? character.owner_character : character).participation
+    end
+
     def initialize(game_table)
       @game_table = game_table
     end
@@ -16,7 +21,7 @@ module TurnByTurns
       send_to_player(token)
     end
 
-    # An attack undone from the feed (FeedUndos): its action back on both sides
+    # A line undone from the feed (FeedUndos): its action back on both sides
     def after_undo(token)
       return unless token.turn_actions_counted_on_its_turn?
 
@@ -54,9 +59,6 @@ module TurnByTurns
       end
     end
 
-    # A companion is played by the player of the character it follows
-    def player_of(character)
-      (character.companion? ? character.owner_character : character).participation
-    end
+    def player_of(character) = self.class.player_of(character)
   end
 end

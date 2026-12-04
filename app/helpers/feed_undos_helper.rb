@@ -17,13 +17,15 @@ module FeedUndosHelper
 
   # Asked before, in the words of the line: who gets back what
   def feed_undo_question(line)
-    key, values = FeedUndos.of(line).question(line.event_params)
+    key, values = FeedUndos.of(line).question(line)
     t(key, **values)
   end
 
+  # « Annuler l'attaque » beside « Garder l'attaque »: in the words of the kind of line
   def feed_undo_form_options(line)
+    scope = FeedUndos.of(line)::SCOPE
     { class: UNDO_FORM_CLASSES,
-      data: { turbo_confirm: feed_undo_question(line), confirm_button: t("game_rooms.chat.undo.confirm"),
-              cancel_button: t("game_rooms.chat.undo.keep") } }
+      data: { turbo_confirm: feed_undo_question(line), confirm_button: t("#{scope}.confirm"),
+              cancel_button: t("#{scope}.keep") } }
   end
 end

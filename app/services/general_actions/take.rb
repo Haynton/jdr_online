@@ -53,13 +53,18 @@ module GeneralActions
     def record(action)
       return record_improvised if @choice == IMPROVISED
 
-      ChatMessage.record_event(@game_table, "general_action_taken",
-                               fighter: @token.displayed_name, action: action["label"], fighter_token_id: @token.id)
+      ChatMessage.record_event(@game_table, "general_action_taken", **undo_details(action),
+                               fighter: @token.displayed_name, action: action["label"])
     end
 
     def record_improvised
-      ChatMessage.record_event(@game_table, "improvised_action_taken",
-                               fighter: @token.displayed_name, text: @text, fighter_token_id: @token.id)
+      ChatMessage.record_event(@game_table, "improvised_action_taken", **undo_details(@game_table.improvised_action),
+                               fighter: @token.displayed_name, text: @text)
+    end
+
+    # What the game master needs to undo it from the feed (FeedUndos::GeneralAction)
+    def undo_details(action)
+      { fighter_token_id: @token.id, turn_action: action["turn_action"], effect: action["effect"] }.compact
     end
   end
 end

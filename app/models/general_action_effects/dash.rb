@@ -6,5 +6,9 @@ module GeneralActionEffects
     def self.apply(token)
       token.update!(movement_dashes: token.movement_dashes + 1)
     end
+
+    def self.undo(token)
+      token.update!(movement_dashes: [token.movement_dashes - 1, 0].max)
+    end
   end
 end

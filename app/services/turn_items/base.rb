@@ -19,7 +19,8 @@ module TurnItems
         item = lock_the_turn_and_the_item
         raise Refused unless allowed?(item)
 
-        spend(turn_action_of(item))
+        @turn_action = turn_action_of(item)
+        spend(@turn_action)
         act_on(item)
       end
     end
@@ -40,9 +41,11 @@ module TurnItems
       @token.update!(turn_actions_spent: @token.turn_actions_spent + [key])
     end
 
-    def record(event_key, item)
-      ChatMessage.record_event(@game_table, event_key,
-                               fighter: @token.displayed_name, item: item.name, fighter_token_id: @token.id)
+    # With what the game master needs to undo it from the feed (FeedUndos::ItemUse, FeedUndos::WeaponSwap)
+    def record(event_key, item, **undo_details)
+      ChatMessage.record_event(@game_table, event_key, **undo_details,
+                               fighter: @token.displayed_name, item: item.name, fighter_token_id: @token.id,
+                               item_id: item.id, turn_action: @turn_action)
     end
   end
 end

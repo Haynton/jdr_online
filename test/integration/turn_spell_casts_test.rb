@@ -167,6 +167,6 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
 
   def last_line_of_the_feed
     line = @game_table.chat_messages.last
-    [line.event_key, line.event_params.except("fighter_token_id")]
+    [line.event_key, line.event_params.slice("fighter", "spell", "level")]
   end
 end

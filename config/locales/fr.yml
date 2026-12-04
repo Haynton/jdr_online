@@ -1622,11 +1622,34 @@ fr:
       between_player_and_game_master: "Entre le joueur et le MJ"
       undo:
         button: "Annuler"
-        confirm: "Annuler l'attaque"
-        keep: "Garder l'attaque"
         done: "Annulée par le MJ"
-        weapon_attack_hit: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{attacker} son action."
-        weapon_attack_missed: "Annuler l'attaque de %{attacker} ? %{attacker} retrouve son action."
+        weapon_attack:
+          confirm: "Annuler l'attaque"
+          keep: "Garder l'attaque"
+          hit: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{attacker} son action."
+          missed: "Annuler l'attaque de %{attacker} ? %{attacker} retrouve son action."
+        general_action:
+          confirm: "Annuler l'action"
+          keep: "Garder l'action"
+          question: "Annuler « %{action} » de %{fighter} ? « %{turn_action} » lui revient."
+          improvised: "Annuler l'action improvisée de %{fighter} ? « %{turn_action} » lui revient."
+        item_use:
+          confirm: "Annuler l'utilisation"
+          keep: "Garder l'utilisation"
+          question: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient."
+          consumed: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient, et « %{item} » retourne dans son sac."
+        weapon_swap:
+          confirm: "Annuler le changement"
+          keep: "Garder le changement"
+          drawn: "Annuler la prise en main de « %{item} » par %{fighter} ? L'arme retourne dans le sac et « %{turn_action} » lui revient."
+          stowed: "Annuler le rangement de « %{item} » par %{fighter} ? L'arme revient en main et « %{turn_action} » lui revient."
+        spell_cast:
+          confirm: "Annuler le sort"
+          keep: "Garder le sort"
+          question: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » lui revient."
+          slot: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » et l'emplacement de niveau %{level} lui reviennent."
+          concentration: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » lui revient, et sa concentration repasse sur « %{ended} »."
+          slot_concentration: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » et l'emplacement de niveau %{level} lui reviennent, et sa concentration repasse sur « %{ended} »."
       hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"

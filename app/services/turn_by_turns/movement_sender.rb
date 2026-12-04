@@ -12,6 +12,15 @@ module TurnByTurns
       send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE) if token.moves_counted_on_its_turn?
     end
 
+    # A dash undone from the feed (FeedUndos::GeneralAction): to its player and the game master
+    def after_undo(token)
+      return unless token.moves_counted_on_its_turn?
+
+      player = TurnByTurns::TurnActionsSender.player_of(token.character)
+      send_to(token, player) if player
+      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE)
+    end
+
     def after_inventory_change(character)
       token = TurnByTurn.find_by(game_table_id: @game_table.id)&.current_board_token
       return unless token&.character_id == character.id && token.moves_counted_on_its_turn?
