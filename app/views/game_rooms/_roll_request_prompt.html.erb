@@ -8,21 +8,24 @@
   <% if answer %>
     <% request = answer.roll_request %>
     <% shown = RollRequests::Audience.new(request, answer.participation).shown_to_player? %>
+    <%# Narrow and framed like the big card of a spell (Anthony's request, 4 December: « une fenêtre un peu plus
+        étroite avec notre DA, art déco »): a gold line inside its edge, the stepped corners, the fan on top %>
     <dialog aria-labelledby="roll-request-title" tabindex="-1"
-            class="m-auto w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+            class="m-auto w-[min(340px,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-black/55"
             data-controller="roll-request-prompt" data-roll-request-prompt-awaited-value="<%= !answer.rolled? %>"
             data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen">
-      <header class="flex flex-col gap-0.5 border-b border-line px-6 py-4">
-        <p class="text-[11px] font-bold tracking-wider text-brass uppercase"><%= t(".asked") %></p>
-        <h2 id="roll-request-title" class="text-base font-semibold text-ink">
+      <div class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %>">
+        <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+        <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+        <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
+        <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= t(".asked") %></p>
+        <h2 id="roll-request-title" class="mt-1 text-lg leading-tight font-extrabold text-balance text-ink">
           <%= roll_request_title(request) %>
           <% if (based_on = roll_request_based_on(request)) %>
-            <span class="font-medium text-muted">(<%= based_on %>)</span>
+            <span class="block text-sm font-medium text-muted"><%= based_on %></span>
           <% end %>
         </h2>
-      </header>
-      <div class="flex flex-col gap-5 px-6 py-5">
-        <ul class="flex flex-wrap gap-1.5">
+        <ul class="mt-3 flex flex-wrap justify-center gap-1.5">
           <% if request.mode %>
             <li class="<%= badge_classes(:game_master) %>"><%= request.mode["label"] %></li>
           <% end %>
@@ -31,35 +34,41 @@
             <li class="<%= badge_classes(:pending) %>"><%= t(".difficulty_kept") %></li>
           <% end %>
         </ul>
-        <ul class="flex justify-center gap-3" aria-hidden="<%= !answer.rolled? %>">
-          <% roll_prompt_faces(answer, shown:).each do |value, kept| %>
-            <li class="<%= roll_prompt_die_classes(kept) %>"><%= value %></li>
+        <div class="my-4 flex min-h-28 w-full flex-col items-center justify-center">
+          <% if answer.rolled? && shown %>
+            <%# The dice of the project roll in the window, stop on the faces of the server and say the total (the
+                death saving throws do the same); the line under them says it in words %>
+            <div aria-hidden="true" class="flex justify-center">
+              <%= render "shared/dice_roll_card", roll: roll_prompt_animation(answer), bare: true, stays: true %>
+            </div>
+          <% else %>
+            <ul class="flex justify-center gap-3" aria-hidden="true">
+              <% roll_prompt_hidden_faces(answer).each do |face| %>
+                <li class="<%= RollRequestsHelper::ROLL_PROMPT_HIDDEN_DIE_CLASSES %>"><%= face %></li>
+              <% end %>
+            </ul>
           <% end %>
-        </ul>
+        </div>
         <% if answer.rolled? %>
-          <p class="text-center text-sm text-muted" role="status">
+          <p class="mb-4 text-sm text-muted" role="status">
             <% if shown %>
-              <%= t(".total_html", total: answer.total) %>
-              <span class="block text-xs"><%= roll_prompt_result_note(request) %></span>
+              <span class="sr-only"><%= t(".total", total: answer.total) %></span>
+              <%= roll_prompt_result_note(request) %>
             <% else %>
               <%= t(".kept_by_game_master") %>
             <% end %>
           </p>
-        <% end %>
-      </div>
-      <footer class="flex flex-col gap-3 border-t border-line px-6 py-4">
-        <% if answer.rolled? %>
           <button type="button" class="<%= button_classes(:primary, full_width: true) %>" data-action="roll-request-prompt#close"><%= t(".close") %></button>
         <% else %>
           <%= button_to game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
-                        class: button_classes(:primary, full_width: true) do %>
+                        form_class: "w-full", class: button_classes(:primary, full_width: true) do %>
             <%= render "shared/icons/dices", css_class: "size-4" %>
             <%= t(".roll", dice: "#{roll_request_dice_count(request)}d#{request.sides}") %>
           <% end %>
           <% if request.game_table.manual_dice_rolls? %>
-            <%= render "shared/divider", text: t(".or") %>
+            <div class="w-full"><%= render "shared/divider", text: t(".or") %></div>
             <%= form_with url: game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
-                          scope: :roll_request_answer, class: "flex items-end gap-2" do %>
+                          scope: :roll_request_answer, class: "flex w-full items-end gap-2 text-left" do %>
               <% roll_request_dice_count(request).times do |index| %>
                 <label class="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink">
                   <%= t(".typed_die", number: index + 1, sides: request.sides) %>
@@ -71,7 +80,7 @@
             <% end %>
           <% end %>
         <% end %>
-      </footer>
+      </div>
     </dialog>
   <% end %>
 </div>

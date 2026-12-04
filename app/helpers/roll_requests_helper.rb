@@ -5,6 +5,14 @@ module RollRequestsHelper
   TRACKER_ID = "game-room-roll-tracker".freeze
   # The faces shown before the roll: one per die the request rolls (two with advantage), at most five
   MOST_DICE_SHOWN = 5
+  # The window of the player, framed like the big card of a spell: gold lines (--line-art) read by its inner line and
+  # its corners
+  PROMPT_CARD_CLASSES = "relative flex flex-col items-center rounded-[18px] border border-line bg-surface px-8 " \
+                        "pt-7 pb-8 text-center shadow-2xl " \
+                        "[--line-art:color-mix(in_srgb,var(--color-brass)_55%,transparent)]".freeze
+  # A die of the window before the roll, or kept by the game master
+  ROLL_PROMPT_HIDDEN_DIE_CLASSES =
+    "flex size-14 items-center justify-center rounded-xl bg-field text-2xl font-bold text-muted".freeze
   # The pill « Jet » under a player in the strip of the game master, out of the turns (the narration)
   STRIP_ROLL_BUTTON_CLASSES = "mt-1 flex h-6 cursor-pointer items-center gap-1 rounded-full border border-line " \
                               "bg-surface px-2 text-[11px] font-semibold whitespace-nowrap text-ink " \
@@ -80,17 +88,9 @@ module RollRequestsHelper
     t("game_rooms.roll_request_tracker.awaited", count: awaited)
   end
 
-  # A big die of the window: a face, or « ? » before the roll; the dropped one of a mode fades
-  def roll_prompt_die_classes(kept)
-    base = "flex size-14 items-center justify-center rounded-xl bg-field text-2xl font-bold text-ink tabular-nums"
-    kept ? base : "#{base} opacity-40 line-through"
-  end
-
-  # The faces rolled, or one « ? » per die before the roll, and when the game master keeps the result
-  def roll_prompt_faces(answer, shown:)
-    return roll_answer_faces(answer) if answer.rolled? && shown
-
-    Array.new(roll_request_dice_count(answer.roll_request)) { ["?", true] }
+  # One « ? » per die before the roll, and when the game master keeps the result
+  def roll_prompt_hidden_faces(answer)
+    Array.new(roll_request_dice_count(answer.roll_request), "?")
   end
 
   # Where the result went, under the total
@@ -114,11 +114,24 @@ module RollRequestsHelper
     t(OUTCOME_KEYS.fetch(answer.outcome)) if answer.outcome
   end
 
+  # The roll of a player, for the card of the project that rolls its dice in the window (shared/_dice_roll_card,
+  # like DiceRolls::Animation.params): read again from the answer, the faces of the server
+  def roll_prompt_animation(answer)
+    { "dice" => answer.dice, "total" => answer.total, "sides" => answer.roll_request.sides,
+      "kept" => roll_answer_kept_dice(answer), "bonus" => answer.modifier }
+  end
+
+  # The dice that count: all of them, or the best or the worst one with a mode (advantage)
+  def roll_answer_kept_dice(answer)
+    mode = answer.roll_request.mode
+    return Array(answer.dice) unless mode
+
+    [answer.dice.public_send(DiceRolls::Roller::KEPT_DIE.fetch(mode["keep"]))]
+  end
+
   # The kept dice stand out; the dropped one of a mode (advantage) fades
   def roll_answer_faces(answer)
-    kept = Array(answer.dice).dup
-    mode = answer.roll_request.mode
-    kept = [answer.dice.public_send(DiceRolls::Roller::KEPT_DIE.fetch(mode["keep"]))] if mode
+    kept = roll_answer_kept_dice(answer).dup
     answer.dice.first(MOST_DICE_SHOWN).map do |value|
       index = kept.index(value)
       kept.delete_at(index) if index

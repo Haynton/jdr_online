@@ -1625,7 +1625,7 @@ en:
       or: "or"
       roll: "Roll %{dice}"
       sent_to_game_master: "Sent to the GM, between the two of you."
-      total_html: "Total: <strong class=\"text-2xl font-bold text-ink tabular-nums\">%{total}</strong>"
+      total: "Total: %{total}."
       typed_die: "Die %{number} (1 to %{sides})"
       validate: "Confirm"
       written_in_chat: "Written in the chat for the whole table."

@@ -1596,7 +1596,7 @@ fr:
       or: "ou"
       roll: "Lancer %{dice}"
       sent_to_game_master: "Envoyé au MJ, entre vous deux."
-      total_html: "Total : <strong class=\"text-2xl font-bold text-ink tabular-nums\">%{total}</strong>"
+      total: "Total : %{total}."
       typed_die: "Dé %{number} (1 à %{sides})"
       validate: "Valider"
       written_in_chat: "Écrit dans le chat pour toute la table."

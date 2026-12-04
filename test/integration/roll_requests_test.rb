@@ -147,6 +147,23 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     prompt = own_stream.find { |stream| stream["target"] == RollRequestsHelper::PROMPT_ID }
     assert_includes prompt.text, "garde le résultat"
     assert_not_includes prompt.text, "Total"
+    assert_not_includes prompt.to_html, "dice-roll-animation"
+  end
+
+  test "a result shown to the player: the dice of the project roll in their window, on the faces of the server" do
+    request = send_request(field_key: "arcana")
+    sign_in @player
+
+    own_stream = capture_turbo_stream_broadcasts([@game_table, @participation]) do
+      patch game_table_roll_request_answer_path(@game_table, request.answers.first), as: :turbo_stream
+    end
+
+    answer = request.answers.first.reload
+    prompt = own_stream.find { |stream| stream["target"] == RollRequestsHelper::PROMPT_ID }
+    card = prompt.at_css("[data-controller='dice-roll-animation']")
+    assert card
+    assert_equal answer.dice.size, card.css("[data-dice-roll-animation-target=die]").size
+    assert_includes prompt.text, "Total : #{answer.total}."
   end
 
   test "a result between the player and the game master: a private line between them" do
