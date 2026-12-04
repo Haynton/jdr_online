@@ -4,7 +4,8 @@
     template offers, RollRequestChoices, and its fields, a gold diamond on the one chosen, like the summary; or free
     dice), then the difficulty (kept by the game master, or none), a bonus, the mode the template declares and who reads
     the results. roll_request_form_controller.js shows the fields of the section chosen and sets the players asked %>
-<% groups = RollRequestChoices.new(game_room.game_table).groups %>
+<% choices = RollRequestChoices.new(game_room.game_table) %>
+<% groups = choices.groups %>
 <dialog id="<%= RollRequestDialogHelper::DIALOG_ID %>" aria-labelledby="roll-request-dialog-title" tabindex="-1"
         class="m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/40 open:flex"
         data-controller="roll-request-form"
@@ -66,7 +67,7 @@
                 <%= radio_button_tag "roll_request[field_key]", field["key"], index.zero? && field_index.zero?,
                                      id: "roll-request-field-#{field['key']}", class: "peer sr-only", disabled: !index.zero? %>
                 <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-                <span class="min-w-0 text-balance wrap-break-word"><%= field["label"] %></span>
+                <%= roll_request_field_name(choices, field, group) %>
               </label>
             <% end %>
           </div>

@@ -47,6 +47,8 @@ module RollRequestDialogHelper
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
+  # The name on a field tile, on two lines rather than cut
+  FIELD_NAME_CLASSES = "min-w-0 text-balance wrap-break-word".freeze
   # The fields of the kind chosen, in a well a little deeper than the window (page): read as what the tile above holds,
   # not as one more row of the same choices
   FIELD_CHOICES_GRID_CLASSES = "grid grid-cols-2 gap-1.5 rounded-xl bg-page p-2 sm:grid-cols-3".freeze
@@ -97,6 +99,16 @@ module RollRequestDialogHelper
 
   def roll_request_field_choices_grid_classes
     FIELD_CHOICES_GRID_CLASSES
+  end
+
+  # The name of a field on its tile: shorter when the row above says the rest (RollRequestChoices#shown_label), its
+  # whole label then for a screen reader and in a tooltip
+  def roll_request_field_name(choices, field, group)
+    label = field["label"]
+    shown = choices.shown_label(field, group)
+    return tag.span(label, class: FIELD_NAME_CLASSES) if shown == label
+
+    tag.span(shown, class: FIELD_NAME_CLASSES, title: label, aria: { hidden: true }) + tag.span(label, class: "sr-only")
   end
 
   def roll_request_diamond_classes

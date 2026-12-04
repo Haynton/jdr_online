@@ -34,6 +34,24 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
                  choices.groups.to_h { |group| [group.section, group.fields.pluck("key")] })
   end
 
+  test "a field named after the one it rolls on shows that name alone, its whole label kept for screen readers" do
+    sheet_template = @game_table.sheet_template
+    sheet_template.character_fields["fields"] << { "key" => "intelligence_save", "label" => "Sauvegarde d'Intelligence",
+                                                   "type" => "bonus", "based_on" => "intelligence",
+                                                   "at_creation" => false, "section" => "Jets de sauvegarde" }
+    sheet_template.save!
+    @game_table.update!(template_snapshot: sheet_template.snapshot)
+    sign_in @game_master
+
+    get game_table_path(@game_table)
+
+    assert_select "label:has(#roll-request-field-intelligence_save)" do
+      assert_select "span[aria-hidden=true][title=?]", "Sauvegarde d'Intelligence", text: "Intelligence"
+      assert_select "span.sr-only", text: "Sauvegarde d'Intelligence"
+    end
+    assert_select "label:has(#roll-request-field-arcana) span", text: "Arcanes"
+  end
+
   test "without the die of the checks, the game master asks free dice only" do
     sheet_template = @game_table.sheet_template
     sheet_template.character_fields["dice_rolls"].delete("checks")

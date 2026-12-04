@@ -29,6 +29,18 @@ class RollRequestChoices
     @game_table.character_sheet_fields.find { |candidate| candidate["key"] == field["based_on"] } if field["based_on"]
   end
 
+  # The name of a field in the window: the field it is based on, when its label already says it and no other field of
+  # its group is based on it (« Sauvegarde de Dextérité » under « Jets de sauvegarde » reads « Dextérité », Anthony's
+  # request: the row above says it is a saving throw); its own label otherwise (« Acrobaties »). Words of the template
+  # only, in any language (« Dexterity saving throw »)
+  def shown_label(field, group)
+    base = based_on(field)
+    return field["label"] unless base && field["label"].downcase.include?(base["label"].downcase)
+    return field["label"] if group.fields.many? { |other| other["based_on"] == field["based_on"] }
+
+    base["label"]
+  end
+
   private
 
   def rollable_fields
