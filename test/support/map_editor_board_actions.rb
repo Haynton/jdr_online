@@ -1,9 +1,12 @@
-# What a system test does with the pointer on the board of the map editor (« Mes cartes »): aim at a cell, hover it,
-# drag from one cell to another, read the cursor. A cell of the drawing is 24 units wide (square_grid.js)
+# What a system test does with the pointer on the board of a map editor: aim at a cell, hover it, drag from one cell
+# to another, read the cursor. A cell of the drawing is 24 units wide (square_grid.js)
 module MapEditorBoardActions
-  BOARD = "svg[data-map-editor-target=board]".freeze
-
   private
+
+  # The board aimed at: the one of « Mes cartes », unless the test says another (the map of the game room)
+  def board_selector
+    "svg[data-map-editor-target=board]"
+  end
 
   # A first small step (past the 5 px of a click) before the jump: the drag starts on the cell pressed
   def drag_on_board(from:, to:, while_held: nil)
@@ -21,13 +24,13 @@ module MapEditorBoardActions
 
   def assert_board_cursor(cursor)
     page.document.synchronize do
-      shown = page.evaluate_script("document.querySelector('#{BOARD}').style.cursor")
+      shown = page.evaluate_script("document.querySelector('#{board_selector}').style.cursor")
       raise Capybara::ExpectationNotMet, "cursor #{shown.inspect}, #{cursor.inspect} expected" unless shown == cursor
     end
   end
 
   def board_cell_point(column, row)
-    point = page.evaluate_script(<<~JS, find(BOARD).native, column, row)
+    point = page.evaluate_script(<<~JS, find(board_selector).native, column, row)
       (function (board, column, row) {
         const point = new DOMPoint((column + 0.5) * 24, (row + 0.5) * 24).matrixTransform(board.getScreenCTM())
         return [point.x, point.y]
