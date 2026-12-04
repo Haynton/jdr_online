@@ -6,4 +6,9 @@ module TurnDrawersHelper
     [turn_attack_offered?(token), general_actions_offered?(token), item_uses_offered?(token),
      spell_casts_offered?(token)].any?
   end
+
+  # A line between these squares and those of the panels of the card, when both are there
+  def turn_tools_separated?(token, panels)
+    panels.any? && turn_drawers_offered?(token)
+  end
 end

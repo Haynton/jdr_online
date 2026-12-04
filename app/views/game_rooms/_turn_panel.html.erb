@@ -10,12 +10,17 @@
   <% blocks.each do |partial| %>
     <%= render partial, token: token %>
   <% end %>
-  <div class="flex flex-wrap gap-1.5">
+  <div class="flex flex-wrap items-center gap-1.5">
     <% if turn_drawers_offered?(token) %>
       <%= render "game_rooms/turn_panel/drawers", token: token %>
     <% end %>
-    <%# The panels of the card of the player beside them (game_rooms/_story_card): « Ma fiche », the rules, the dice %>
-    <% local_assigns.fetch(:panels, []).each do |panel| %>
+    <%# The panels of the card of the player beside them (game_rooms/_story_card): « Ma fiche », the rules, the dice,
+        after a line that sets them apart from the actions (TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES) %>
+    <% panels = local_assigns.fetch(:panels, []) %>
+    <% if turn_tools_separated?(token, panels) %>
+      <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <% end %>
+    <% panels.each do |panel| %>
       <%= render "game_rooms/card_panel_button", game_room: local_assigns[:game_room], panel: panel %>
     <% end %>
     <%# Asked first only while a block still has something to use (data-turn-left), turn_end_controller.js %>

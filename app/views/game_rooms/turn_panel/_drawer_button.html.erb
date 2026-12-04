@@ -2,12 +2,12 @@
     square of 40 px with its icon, as in the mock-up turn-actions.html, its name read by screen readers and shown
     when hovered (title). Every action it would spend used, greyed, its title saying why %>
 <% if spent_reason %>
-  <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %>" disabled
+  <button type="button" class="<%= TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES %>" disabled
           aria-label="<%= name %>" title="<%= spent_reason %>">
     <%= render icon, css_class: "size-5" %>
   </button>
 <% else %>
-  <%= link_to path, class: button_classes(:secondary, size: :compact_icon), aria: { label: name }, title: name,
+  <%= link_to path, class: TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES, aria: { label: name }, title: name,
                     data: { turbo_frame: frame } do %>
     <%= render icon, css_class: "size-5" %>
   <% end %>

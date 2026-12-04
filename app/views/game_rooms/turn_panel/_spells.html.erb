@@ -6,7 +6,7 @@
   <%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/grimoire", name: name, path: nil, frame: nil,
                                                      spent_reason: t(".spent") %>
 <% else %>
-  <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %> hidden scripted:inline-flex"
+  <button type="button" class="<%= TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES %> hidden scripted:inline-flex"
           title="<%= name %>" aria-label="<%= name %>" aria-expanded="false" aria-controls="<%= SpellDecksHelper::DECK_ID %>"
           data-spell-deck-target="opener" data-action="spell-deck#toggle">
     <%= render "shared/icons/grimoire", css_class: "size-5" %>

@@ -24,6 +24,15 @@ module TurnPanelHelper
     left: "#{TURN_ACTION_CELL_CLASSES[:left]} cursor-pointer transition-colors hover:border-brass",
     spent: "#{TURN_ACTION_CELL_CLASSES[:spent]} cursor-pointer transition-colors hover:bg-surface-raised hover:text-ink"
   }.freeze
+  # A square that opens a window of the turn (« Attaquer », « Sorts », « Actions », « Objets »), set apart from the
+  # squares of the panels of the card by a gold contour and a line between them (decision of Anthony, 4 December: « un
+  # trait pour séparer, bord doré »; bigger buttons with their names took too much room). Brass at 70 %, as the
+  # actions left above them
+  TURN_DRAWER_BUTTON_CLASSES = [
+    ButtonsHelper::BUTTON_BASE_CLASSES, "size-10 border border-brass/70 bg-surface text-ink",
+    "hover:border-brass hover:bg-surface-raised"
+  ].join(" ").freeze
+  TURN_TOOLS_SEPARATOR_CLASSES = "mx-0.5 h-8 w-px self-center bg-field-line".freeze
   TURN_ACTION_METHODS = { left: :post, spent: :delete }.freeze
   TURN_ACTION_TITLE_KEYS = {
     left: "game_rooms.turn_panel.actions.mark_used", spent: "game_rooms.turn_panel.actions.give_back"
