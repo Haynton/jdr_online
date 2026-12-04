@@ -61,7 +61,8 @@ class FeedUndosTest < ActionDispatch::IntegrationTest
 
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_select "[data-game-room-chat][data-game-master] form[data-turbo-confirm*='Gobelin retrouve 7 PV']"
+    assert_select "[data-game-room-chat][data-game-master] form[data-turbo-confirm*='Gobelin retrouve 7 PV']" \
+                  "[data-confirm-button=\"Annuler l'attaque\"][data-cancel-button=\"Garder l'attaque\"]"
 
     sign_in @player
     get game_table_path(@game_table)

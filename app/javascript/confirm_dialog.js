@@ -40,13 +40,16 @@ function followAnswerWay(dialog) {
   dialog.addEventListener("pointerdown", () => { dialog.dataset.answeredWith = "pointer" })
 }
 
-// The button that was clicked (delete the account) or its form (log out) says how to confirm
+// The button that was clicked (delete the account) or its form (log out) says how to confirm, and how to say no when
+// « Annuler » would be ambiguous (data-cancel-button: « Garder l'attaque » beside « Annuler l'attaque »)
 function settingsFrom(form, submitter) {
   const source = submitter?.dataset.confirmButton ? submitter : form
-  return { label: source.dataset.confirmButton, variant: source.dataset.confirmVariant }
+  return {
+    label: source.dataset.confirmButton, variant: source.dataset.confirmVariant, cancelLabel: source.dataset.cancelButton
+  }
 }
 
-function prepare(dialog, question, { label, variant }) {
+function prepare(dialog, question, { label, variant, cancelLabel }) {
   const confirmButton = dialog.querySelector("[data-confirm-dialog-button]")
   const { asked, detail } = splitQuestion(question)
   dialog.querySelector("#confirm-dialog-question").textContent = asked
@@ -55,6 +58,7 @@ function prepare(dialog, question, { label, variant }) {
   detailLine.hidden = !detail
   confirmButton.textContent = label || dialog.dataset.defaultLabel
   confirmButton.className = variant === "danger" ? dialog.dataset.dangerClasses : dialog.dataset.primaryClasses
+  dialog.querySelector("[data-confirm-dialog-cancel]").textContent = cancelLabel || dialog.dataset.defaultCancelLabel
   closeOnBackdropClick(dialog)
   followAnswerWay(dialog)
   dialog.dataset.answeredWith = "pointer"

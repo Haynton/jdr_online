@@ -1590,6 +1590,7 @@ fr:
       undo:
         button: "Annuler"
         confirm: "Annuler l'attaque"
+        keep: "Garder l'attaque"
         done: "Annulée par le MJ"
         weapon_attack_hit: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{attacker} son action."
         weapon_attack_missed: "Annuler l'attaque de %{attacker} ? %{attacker} retrouve son action."

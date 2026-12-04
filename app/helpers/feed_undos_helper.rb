@@ -23,6 +23,7 @@ module FeedUndosHelper
 
   def feed_undo_form_options(line)
     { class: UNDO_FORM_CLASSES,
-      data: { turbo_confirm: feed_undo_question(line), confirm_button: t("game_rooms.chat.undo.confirm") } }
+      data: { turbo_confirm: feed_undo_question(line), confirm_button: t("game_rooms.chat.undo.confirm"),
+              cancel_button: t("game_rooms.chat.undo.keep") } }
   end
 end

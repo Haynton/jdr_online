@@ -1619,6 +1619,7 @@ en:
       undo:
         button: "Undo"
         confirm: "Undo the attack"
+        keep: "Keep the attack"
         done: "Undone by the GM"
         weapon_attack_hit: "Undo the attack of %{attacker}? %{target} gets back %{hit_points_taken} HP and %{attacker} their action."
         weapon_attack_missed: "Undo the attack of %{attacker}? %{attacker} gets their action back."
