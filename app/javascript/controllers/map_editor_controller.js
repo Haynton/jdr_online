@@ -273,9 +273,9 @@ export default class extends Controller {
   }
 
   // Escape puts the tool down too (Julien's request); not while typing, nor when a window, the help or the menu of a
-  // cell takes it
+  // cell takes it, nor while something is dragged
   dropToolWithEscape(event) {
-    if (event.key !== "Escape" || isTyping(event) || this.tokenMenuCell) return
+    if (event.key !== "Escape" || isTyping(event) || this.tokenMenuCell || this.press) return
     if (document.querySelector("dialog[open]") || this.isHelpOpen()) return
 
     this.finishStroke()
@@ -291,7 +291,8 @@ export default class extends Controller {
     this.closeTokenMenu()
     this.tool = tool
     this.pressCurrentTool()
-    this.hidePointer()
+    // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape)
+    this.pointerMarksTarget.replaceChildren()
     this.showBoardCursor()
     // What blocks by itself shows while the blocked zones are painted
     if (tool.kind === "blocker" || this.wasPaintingBlocked) this.render()
@@ -418,7 +419,7 @@ export default class extends Controller {
     this.navigation.stopMoving()
     this.finishStroke()
     if (this.press) this.releaseCell(event)
-    this.showBoardCursor()
+    this.followCellUnderPointer(event)
   }
 
   // A press with no tool in hand on a token, a trap or an object; whether there was one
@@ -521,11 +522,16 @@ export default class extends Controller {
     this.save()
   }
 
+  // Not while something is dragged: the map given back would no longer hold it
   undo() {
+    if (this.press) return
+
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
+    if (this.press) return
+
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 

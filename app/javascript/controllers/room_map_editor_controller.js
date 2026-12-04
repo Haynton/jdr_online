@@ -247,6 +247,7 @@ export default class extends Controller {
     this.element.removeAttribute("data-editing-map")
     this.element.removeAttribute("data-map-tool")
     if (this.hasEditorTarget) this.editorTarget.hidden = true
+    this.pointerCell = null
     if (!this.hasMapTarget) return
 
     this.mapTarget.style.cursor = ""
@@ -355,7 +356,7 @@ export default class extends Controller {
     this.clearMarks()
     this.closeCellMenu()
     this.pressCurrentTool()
-    if (this.hasMapTarget) this.mapTarget.style.cursor = ""
+    this.showDraggableCursor()
   }
 
   pressCurrentTool() {
@@ -417,11 +418,16 @@ export default class extends Controller {
     if (key === "r" && !event.ctrlKey && !event.metaKey && !event.altKey) this.rotatePlacement()
   }
 
+  // Not while something is dragged: the map given back would no longer hold it
   undo() {
+    if (this.press) return
+
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
+    if (this.press) return
+
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 
@@ -652,7 +658,7 @@ export default class extends Controller {
 
   continueStroke(event) {
     if (!this.editing || this.pressedPointers.size > 1) return
-    this.showDraggableCursor(event)
+    this.followCellUnderPointer(event)
     if (this.press) return this.dragCellContent(event)
 
     if (this.stroke) this.applyTool(event)
@@ -663,7 +669,7 @@ export default class extends Controller {
     this.pressedPointers.delete(event.pointerId)
     if (this.press) this.releaseCell(event)
     else if (this.stroke) this.endTheStroke()
-    if (this.editing) this.showDraggableCursor(event)
+    if (this.editing) this.followCellUnderPointer(event)
     this.followMovesInPlay()
   }
 
@@ -697,6 +703,7 @@ export default class extends Controller {
 
   drawLayout() {
     this.mapTarget.dataset.mapPreviewLayoutValue = JSON.stringify(this.layout.toJSON())
+    this.showDraggableCursor()
   }
 
   // Where the tool would act, shown by the tool itself (map_tools), in a group of the board above the drawing
@@ -760,12 +767,21 @@ export default class extends Controller {
     this.drawLayout()
   }
 
+  // The cell under the pointer, followed as it moves: what it holds is read when the cursor is shown, so that a change
+  // of the map (Undo, Delete) shows at once
+  followCellUnderPointer(event) {
+    const side = this.sideAt(event)
+    this.pointerCell = side && [side.column, side.row]
+    this.showDraggableCursor()
+  }
+
   // With no tool in hand, an open hand over a token, a trap or an object, a closed one while it is dragged (the board
   // keeps its own cursors otherwise: game_rooms/_board)
-  showDraggableCursor(event) {
-    const side = this.sideAt(event)
-    const isOverDraggable = side && !this.toolActsHere() && !this.movesTheMap() &&
-      this.layout.draggableAt(side.column, side.row)
+  showDraggableCursor() {
+    if (!this.editing || !this.hasMapTarget) return
+
+    const isOverDraggable = Boolean(this.pointerCell) && !this.toolActsHere() && !this.movesTheMap() &&
+      Boolean(this.layout.draggableAt(...this.pointerCell))
     this.mapTarget.style.cursor = this.press?.moved ? "grabbing" : (isOverDraggable ? "grab" : "")
   }
 
