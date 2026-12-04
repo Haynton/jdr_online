@@ -35,6 +35,16 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     assert_equal 0, @tavern.layout["objects"].first["rotation"]
   end
 
+  test "with no tool in hand, an open hand over an object put shows it can be dragged" do
+    open_editor
+    put_tool_down
+
+    hover_board_cell(2, 1)
+    assert_board_cursor "grab"
+    hover_board_cell(6, 6)
+    assert_board_cursor ""
+  end
+
   test "an object is never dragged onto another one" do
     @tavern.update!(layout: @tavern.layout.merge("objects" => @tavern.layout["objects"] +
                                                    [{ "key" => "chair", "column" => 1, "row" => 5, "rotation" => 0 }]))
@@ -75,6 +85,17 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     end_x, end_y = cell_point(*to)
     page.driver.browser.action.move_to_location(start_x, start_y).click_and_hold
         .move_to_location(start_x + 10, start_y + 10).move_to_location(end_x, end_y).release.perform
+  end
+
+  def hover_board_cell(column, row)
+    page.driver.browser.action.move_to_location(*cell_point(column, row)).perform
+  end
+
+  def assert_board_cursor(cursor)
+    page.document.synchronize do
+      shown = page.evaluate_script("document.querySelector('svg[data-map-editor-target=board]').style.cursor")
+      raise Capybara::ExpectationNotMet, "cursor #{shown.inspect}, #{cursor.inspect} expected" unless shown == cursor
+    end
   end
 
   def cell_point(column, row)

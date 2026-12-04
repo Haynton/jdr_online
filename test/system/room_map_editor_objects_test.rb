@@ -18,12 +18,7 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
   end
 
   test "with no tool in hand, an object put is dragged elsewhere, kept at « Terminer »" do
-    visit game_table_path(@game_table)
-    # The stream of the table, the one of the game master, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
-    wait_for_controller("[data-controller~=room-map-editor]", "room-map-editor")
-    find("button[aria-label='Éditeur de carte']").click
-    assert_selector "[data-editing-map]"
+    open_map_editor
 
     drag_on_map(from: [2, 1], to: [5, 6])
 
@@ -33,7 +28,36 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
     assert_equal [4, 6], @tavern.reload.layout["objects"].first.values_at("column", "row")
   end
 
+  test "with no tool in hand, an open hand over an object put shows it can be dragged" do
+    open_map_editor
+
+    hover_map_cell(2, 1)
+    assert_map_cursor "grab"
+    hover_map_cell(6, 6)
+    assert_map_cursor ""
+  end
+
   private
+
+  def open_map_editor
+    visit game_table_path(@game_table)
+    # The stream of the table, the one of the game master, and the personal one
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    wait_for_controller("[data-controller~=room-map-editor]", "room-map-editor")
+    find("button[aria-label='Éditeur de carte']").click
+    assert_selector "[data-editing-map]"
+  end
+
+  def hover_map_cell(column, row)
+    page.driver.browser.action.move_to_location(*map_cell_point(column, row)).perform
+  end
+
+  def assert_map_cursor(cursor)
+    page.document.synchronize do
+      shown = page.evaluate_script("document.querySelector('[data-room-map-editor-target=map]').style.cursor")
+      raise Capybara::ExpectationNotMet, "cursor #{shown.inspect}, #{cursor.inspect} expected" unless shown == cursor
+    end
+  end
 
   def assert_edited_object_at(cell)
     page.document.synchronize do
