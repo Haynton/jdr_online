@@ -19,7 +19,10 @@
     moment. The hit points and the conditions of the creatures are saved on their tokens (TokenHitPoints,
     FighterConditions) %>
 <% groups = room_combat_strip.groups %>
-<% if combat_strip_shown?(@game_room, groups) %>
+<% if (story_group = story_card_group(@game_room)) %>
+  <%# A player in the narration: their card in the middle, the party around it (game_rooms/_story_strip) %>
+  <%= render "game_rooms/story_strip", game_room: @game_room, groups: groups, story_group: story_group %>
+<% elsif combat_strip_shown?(@game_room, groups) %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
        data-controller="combat-strip" <%= "data-reordering" if combat_reordering?(@game_room) %>
        data-combat-strip-conditions-title-value="<%= t(".conditions_title", name: "__NAME__") %>"
@@ -28,7 +31,8 @@
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
        data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
-    <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"
+    <%# Taller in the narration of the game master: « Jet » under each player %>
+    <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex <%= roll_requests_from_strip?(@game_room) ? "min-h-15 py-0.5" : "h-15" %> max-w-full items-center gap-5 px-2" role="group"
          aria-label="<%= t(".label") %>">
       <%# Digits of one width and room for « Tour 99 »: the strip never moves when the round changes %>
       <% if (status_text = combat_strip_status_text(@game_room)) %>
@@ -54,6 +58,12 @@
       </ol>
       <% if @game_room.game_master? %>
         <% if !combat_turn_by_turn?(@game_room) %>
+          <%# The window « Demander un jet » (game_rooms/_roll_request_dialog), the whole table chosen %>
+          <button type="button" class="<%= button_classes(:attention, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
+                  aria-haspopup="dialog" data-roll-request-opener>
+            <%= render "shared/icons/dices", css_class: "size-4" %>
+            <%= t(".ask_roll") %>
+          </button>
           <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
                   aria-haspopup="dialog" data-action="combat-strip#askInitiative">
             <%= render "shared/icons/swords", css_class: "size-4" %>

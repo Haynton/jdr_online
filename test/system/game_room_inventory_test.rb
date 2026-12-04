@@ -19,7 +19,7 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
 
   test "a player takes a potion away, then the last one after the question" do
     open_room_as("joueur")
-    find("a[data-panel-id=game-room-panel-inventory]").click
+    find("#game-room-toolbar a[data-panel-id=game-room-panel-inventory]").click
 
     within("#game-room-inventory") { find("button[aria-label='Retirer 1 Potion']").click }
 
@@ -39,7 +39,7 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
   test "a player spends gold pieces: too many are refused under the field, the panel stays open" do
     @character.update_columns(sheet: @character.sheet.merge("gold" => 7))
     open_room_as("joueur")
-    find("a[data-panel-id=game-room-panel-inventory]").click
+    find("#game-room-toolbar a[data-panel-id=game-room-panel-inventory]").click
 
     within("#game-room-inventory") do
       fill_in "inventory-value-gold", with: "9"

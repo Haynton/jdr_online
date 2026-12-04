@@ -1,0 +1,23 @@
+<%# The gold box and the values of a fight of the card of a player (game_rooms/_story_card), as in « Ma fiche »
+    (game_rooms/_fighter_badges), on a line under a rule. Sent again whole when they change
+    (game_tables/character_vitals/_streams): its values carry no id of their own, « Ma fiche » has these %>
+<% defense_field = character.defense_field %>
+<% stats = story_card_stats(character) %>
+<% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
+<% value_classes = CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %>
+<dl id="<%= story_card_stats_id(character) %>" class="flex flex-wrap justify-around gap-x-4 gap-y-2 border-t border-line pt-3 text-center">
+  <% if defense_field %>
+    <div class="flex flex-col-reverse items-center" title="<%= defense_field["label"] %>">
+      <dt class="<%= label_classes %>"><%= defense_field["abbreviation"] || defense_field["label"] %></dt>
+      <dd class="<%= value_classes %> text-brass"><%= character.armor_class_shown %></dd>
+    </div>
+  <% end %>
+  <% stats.each do |stat| %>
+    <div class="flex max-w-24 flex-col-reverse items-center" title="<%= stat[:label] %>">
+      <dt class="line-clamp-2 <%= label_classes %>">
+        <span aria-hidden="true"><%= stat[:short_label] %></span><span class="sr-only"><%= stat[:label] %></span>
+      </dt>
+      <dd class="<%= stat[:slowed] ? "text-error-ink" : "text-ink" %> <%= value_classes %>"><%= stat[:value] %></dd>
+    </div>
+  <% end %>
+</dl>

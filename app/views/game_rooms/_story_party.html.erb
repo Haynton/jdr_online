@@ -1,0 +1,12 @@
+<%# One side of the party around the card of a player (game_rooms/_story_strip): their portraits in an island of the
+    strip, 60 px high, scrolling when they do not fit; nothing when that side is empty %>
+<div class="flex min-w-0 <%= side_classes %>">
+  <% if groups.any? %>
+    <ol class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex h-15 min-w-0 items-center gap-4 overflow-x-auto p-1.5 px-3 no-scrollbar"
+        aria-label="<%= t("game_rooms.story_card.party") %>">
+      <% groups.each do |group| %>
+        <li class="flex shrink-0"><%= render "game_rooms/combat_portrait", game_room: game_room, group: group, current: false %></li>
+      <% end %>
+    </ol>
+  <% end %>
+</div>

@@ -1,0 +1,58 @@
+require "test_helper"
+
+# The card of a player in the middle of the bottom of the room while no turn by turn runs (game_rooms/_story_card,
+# decision of 4 December): their character, the rest of the party half on each side; the strip of the fighters for
+# the game master and during the turn by turn
+class StoryCardTest < ActionDispatch::IntegrationTest
+  setup do
+    @game_master = create_user("maitre")
+    @player = create_user("joueur")
+    sheet_template = EquipmentSpellsTemplateBuilder.create_template
+    @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
+                                    template_snapshot: sheet_template.snapshot)
+    @game_table.participations.create!(user: @game_master, role: :game_master)
+    @aria = create_character(@player, "Aria")
+    %w[Brom Cora Dag].each { |name| create_character(create_user(name.downcase), name) }
+  end
+
+  test "in the narration a player sees their card in the middle, the party around it" do
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-combat-strip" do
+      assert_select "#game-room-story-card h2", text: "Aria"
+      assert_select "#game-room-story-card a[data-panel-id='game-room-panel-character']"
+      assert_select "#character-#{@aria.id}-story-stats"
+      assert_select "ol", count: 2
+      assert_select "ol:first-of-type [title=Brom]"
+      assert_select "ol:last-of-type [title=Cora]"
+      assert_select "ol:last-of-type [title=Dag]"
+      assert_select "ol [title=Aria]", count: 0
+    end
+  end
+
+  test "the turn by turn brings the strip back; the game master always has it" do
+    @game_table.create_turn_by_turn!(status: :preparing)
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "#game-room-story-card", count: 0
+    assert_select "#game-room-combat-strip [role=group]"
+
+    @game_table.turn_by_turn.destroy!
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "#game-room-story-card", count: 0
+  end
+
+  private
+
+  def create_character(user, name)
+    @game_table.participations.create!(user:, role: :player)
+               .create_character!(game_table: @game_table, kind: :pc, status: :complete, name:)
+  end
+
+  def create_user(username)
+    User.create!(email: "#{username}@example.com", username:, password: TEST_PASSWORD, locale: "fr")
+  end
+end

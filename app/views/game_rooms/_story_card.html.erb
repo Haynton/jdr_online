@@ -1,0 +1,42 @@
+<%# The card of a player in the narration (game_rooms/_story_strip): their picture in the ring of what is left of
+    their hit points (the ring of the strip, replaced at once when they change: game_tables/character_vitals/_streams),
+    which opens « Ma fiche » like their portrait did; their name, what their template places under it; the gold box
+    and the values of a fight (game_rooms/_story_card_stats); then the panels of their sheet and the dice, each with
+    its name written (decision of 2 December: an icon never alone) %>
+<% fighter = group.fighters.first %>
+<% character = fighter.character %>
+<% percent = combat_group_percent(group) %>
+<section id="game-room-story-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex w-106 max-w-full min-w-0 flex-col gap-3 p-3"
+         aria-labelledby="game-room-story-card-name">
+  <div class="flex items-center gap-3">
+    <button type="button" class="relative flex size-17 shrink-0 cursor-pointer items-center justify-center rounded-full [&>svg]:size-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            aria-label="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>" title="<%= group.name %>"
+            aria-controls="<%= game_room_panel_id("character") %>"
+            data-game-room-panels-target="opener" data-panel-id="<%= game_room_panel_id("character") %>"
+            data-action="game-room-panels#toggle">
+      <%= render "characters/avatar", character: character, round: true, css_class: "size-14", icon_class: "size-6" %>
+      <% if percent %>
+        <%= render "game_rooms/combat_ring", group_key: group.key, percent: percent %>
+      <% end %>
+    </button>
+    <div class="min-w-0 flex-1">
+      <h2 id="game-room-story-card-name" class="truncate text-base font-semibold text-ink"><%= group.name %></h2>
+      <p class="truncate text-xs text-muted"><%= combat_fighter_subtitle(fighter) %></p>
+    </div>
+  </div>
+  <%= render "game_rooms/story_card_stats", character: character %>
+  <% if (panels = story_card_panels(game_room)).any? %>
+    <div class="flex gap-2">
+      <% panels.each do |panel| %>
+        <% name = game_room_tool_name(game_room, panel) %>
+        <%= link_to "##{game_room_panel_id(panel)}", class: "#{button_classes(:secondary, size: :compact)} min-w-0 flex-1 gap-1.5",
+                    aria: { controls: game_room_panel_id(panel) },
+                    data: { game_room_panels_target: "opener", panel_id: game_room_panel_id(panel),
+                            action: "game-room-panels#toggle keydown.space->game-room-panels#toggle" } do %>
+          <%= render game_room_panel_icon(panel), css_class: "size-4 shrink-0" %>
+          <span class="truncate"><%= name %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</section>
