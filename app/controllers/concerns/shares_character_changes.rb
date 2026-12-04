@@ -1,7 +1,8 @@
-# What an inventory changed by its player (an armour worn, a weapon drawn, a potion drunk) changes of the character
-# goes to the whole table (its armour class, its attacks, its speed; game_tables/character_vitals/_streams), and what
-# is left of its moves to its player and the game master, on its turn. Returns the streams sent, for the answer
-module SharesInventoryChanges
+# What a player changes of their character from the room (an armour worn, a weapon drawn, a potion drunk, a spell
+# slot spent) goes to the whole table (its armour class, its attacks, its slots, its speed;
+# game_tables/character_vitals/_streams), and what is left of its moves to its player and the game master, on its
+# turn. Returns the streams sent, for the answer
+module SharesCharacterChanges
   extend ActiveSupport::Concern
 
   private

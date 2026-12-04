@@ -8,7 +8,7 @@
 # attunement isn't ended, it isn't taken off nor taken out, and the panel says so
 module GameTables
   class InventoryItemsController < ApplicationController
-    include SharesInventoryChanges
+    include SharesCharacterChanges
 
     before_action :set_participation_and_item
     before_action :hold_by_the_curse, if: :giving_up_the_item?

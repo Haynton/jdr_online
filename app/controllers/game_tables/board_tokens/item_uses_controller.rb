@@ -8,7 +8,7 @@ module GameTables
   module BoardTokens
     class ItemUsesController < ApplicationController
       include TokenOfPlayer
-      include SharesInventoryChanges
+      include SharesCharacterChanges
 
       def new; end
 
