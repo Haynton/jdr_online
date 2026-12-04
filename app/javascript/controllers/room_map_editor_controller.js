@@ -241,6 +241,9 @@ export default class extends Controller {
   // saved
   leave({ keepDrawing = false } = {}) {
     this.editing = false
+    // A finger still down on the map would otherwise write its drag on the board, the editor closed
+    this.press = null
+    this.stroke = null
     this.refreshIfHeld()
     this.clearMarks()
     this.closeCellMenu()
@@ -738,8 +741,7 @@ export default class extends Controller {
 
   // The tokens and traps put ------------------------------------------------------------------------------------------
 
-  // A press with no tool in hand, on a token, a trap or an object: what is dragged (Anthony's request: the traps move
-  // too; Julien's: the objects too), or a click
+  // Anthony's request: the traps move too; Julien's: the objects too
   pressCell(event) {
     const side = this.sideAt(event)
     const content = side && this.layout.draggableAt(side.column, side.row)
@@ -750,7 +752,7 @@ export default class extends Controller {
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
   }
 
-  // What is dragged follows the pointer, from the cell it was taken by (a large object keeps its grip)
+  // From the cell it was taken by: a large object keeps its grip
   dragCellContent(event) {
     const { dragged, cell, start, at } = this.press
     if (Math.hypot(event.clientX - at[0], event.clientY - at[1]) <= clickTolerance) return
@@ -767,8 +769,7 @@ export default class extends Controller {
     this.drawLayout()
   }
 
-  // The cell under the pointer, followed as it moves: what it holds is read when the cursor is shown, so that a change
-  // of the map (Undo, Delete) shows at once
+  // Read again when the cursor is shown, so that Undo under a still pointer shows at once
   followCellUnderPointer(event) {
     const side = this.sideAt(event)
     this.pointerCell = side && [side.column, side.row]
@@ -780,8 +781,8 @@ export default class extends Controller {
     this.showDraggableCursor()
   }
 
-  // With no tool in hand, an open hand over a token, a trap or an object, a closed one while it is dragged (the board
-  // keeps its own cursors otherwise: game_rooms/_board). Also when the hand or the space bar turns on (board-zoom:hand)
+  // Written on the map, above the cursors of the board (game_rooms/_board): only while something can be dragged. Also
+  // when the hand or the space bar turns on (board-zoom:hand), the pointer still
   showDraggableCursor() {
     if (!this.editing || !this.hasMapTarget) return
 
@@ -792,7 +793,7 @@ export default class extends Controller {
     this.mapTarget.style.cursor = this.press?.moved ? "grabbing" : (isOverDraggable ? "grab" : "")
   }
 
-  // Dragged: kept (undone like a stroke); a click on a token or a trap: the menu of its cell
+  // The menu belongs to the tokens and the traps only
   releaseCell(event) {
     const { cell, moved, before, kind } = this.press
     this.press = null
