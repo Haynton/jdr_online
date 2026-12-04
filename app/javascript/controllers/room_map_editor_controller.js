@@ -355,6 +355,7 @@ export default class extends Controller {
     this.clearMarks()
     this.closeCellMenu()
     this.pressCurrentTool()
+    if (this.hasMapTarget) this.mapTarget.style.cursor = ""
   }
 
   pressCurrentTool() {
@@ -635,8 +636,9 @@ export default class extends Controller {
 
   // The strokes -------------------------------------------------------------------------------------------------------
 
-  // With no tool in hand, a press on a token or a trap: a token is dragged, a click opens the menu of its cell. A second
-  // finger is a pinch of the board (board_zoom_controller.js): the stroke or the drag stops there
+  // With no tool in hand, a press on a token, a trap or an object: it is dragged; a click on a token or a trap opens the
+  // menu of its cell. A second finger is a pinch of the board (board_zoom_controller.js): the stroke or the drag stops
+  // there
   startStroke(event) {
     this.pressedPointers.add(event.pointerId)
     if (this.pressedPointers.size > 1) return this.stopForPinch()

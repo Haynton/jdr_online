@@ -365,17 +365,18 @@ export default class extends Controller {
   boardCursor() {
     if (this.navigation.isMoving() || this.press?.moved) return "grabbing"
     const movesTheMap = this.tool.kind === "hand" || this.isSpaceHeld || this.picturePansTheMap()
-    return movesTheMap || (this.handsFree() && this.isOverDraggable) ? "grab" : ""
+    return movesTheMap || (this.handsFree() && this.isOverDraggable()) ? "grab" : ""
   }
 
-  // Whether the pointer is over something to drag, followed as it moves (markPointer)
-  followDraggableUnder(event) {
-    const [column, row] = this.grid.cellAt(...this.boardPoint(event))
-    const isOverDraggable = Boolean(this.layout.draggableAt(column, row))
-    if (isOverDraggable === this.isOverDraggable) return
-
-    this.isOverDraggable = isOverDraggable
+  // The cell under the pointer, followed as it moves (markPointer): what it holds is read when the cursor is shown,
+  // so that a change of the map (Delete, Undo) shows at once
+  followCellUnderPointer(event) {
+    this.pointerCell = this.grid.cellAt(...this.boardPoint(event))
     this.showBoardCursor()
+  }
+
+  isOverDraggable() {
+    return Boolean(this.pointerCell && this.layout.draggableAt(...this.pointerCell))
   }
 
   // One finger or the main button draws; a second finger turns the stroke into a pinch; the middle button, or the
@@ -385,8 +386,8 @@ export default class extends Controller {
     this.activePointers.set(event.pointerId, [event.clientX, event.clientY])
     if (this.activePointers.size === 2) return this.startPinch()
     this.closeTokenMenu()
-    // With no tool in hand, a token or a trap is dragged, or its menu opens (Anthony's request); on a picture, a tool of
-    // the drawing in hand (the first floor, at the opening) counts as none
+    // With no tool in hand, a token, a trap or an object is dragged, or the menu of a token or a trap opens (Anthony's
+    // request); on a picture, a tool of the drawing in hand (the first floor, at the opening) counts as none
     if (this.handsFree() && event.button === 0 && !this.isSpaceHeld && this.pressCell(event)) return
     // On a picture there is nothing to draw: dragging moves the map
     if (this.movesTheMap(event)) {
@@ -735,6 +736,7 @@ export default class extends Controller {
     renderTokens(this.drawingTarget, this.layout.tokens, this.tokenCharactersValue)
     this.showMaking()
     this.showFigures()
+    this.showBoardCursor()
   }
 
   // The direction of the next object put, a quarter turn more each time (the button of the bar, or R)
@@ -858,7 +860,7 @@ export default class extends Controller {
   // Where the tool would act, shown by the tool itself (map_tools): its cells, or its side for a wall
   markPointer(event) {
     this.hidePointer()
-    this.followDraggableUnder(event)
+    this.followCellUnderPointer(event)
     if (this.picturePansTheMap() || this.tool.kind === "hand") return
 
     this.isPointerOverBoard = true
