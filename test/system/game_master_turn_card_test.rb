@@ -36,7 +36,8 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_selector "section[data-combat-strip-target=sheet]", text: "Aria"
     assert_no_selector "section[data-turn-sheet]", visible: :all
 
-    page.driver.browser.action.move_to_location(500, 300).click.perform
+    # On the board, right of the sheet: it spans the middle of the screen from its top third down
+    page.driver.browser.action.move_to_location(1000, 300).click.perform
     assert_no_selector "section[data-combat-strip-target=sheet]"
   end
 
