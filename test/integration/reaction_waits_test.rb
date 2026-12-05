@@ -1,7 +1,7 @@
 require "test_helper"
 require "turbo/broadcastable/test_helper"
 
-# The game master sees the reaction a player still owes under the attacks of the creature that hit them, and is told
+# The game master sees the reaction a player still owes on the card of the creature that hit them, and is told
 # when it is let go (decision of Anthony, 4 December: no timer, « Dégâts » stays usable; ReactionOffers::Screens,
 # game_rooms/_reaction_wait)
 class ReactionWaitsTest < ActionDispatch::IntegrationTest
@@ -16,7 +16,7 @@ class ReactionWaitsTest < ActionDispatch::IntegrationTest
     @game_table.turn_by_turn.update!(current_board_token: @goblin)
   end
 
-  test "« En attente de la réaction de Grom » under the attacks of the goblin, sent to the game master" do
+  test "« En attente de la réaction de Grom » on the card of the goblin, sent to the game master" do
     game_master = [@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]
     streams = capture_turbo_stream_broadcasts(game_master) { goblin_rolls(16) }
 
@@ -26,7 +26,7 @@ class ReactionWaitsTest < ActionDispatch::IntegrationTest
     assert_select "##{ReactionPromptsHelper.wait_id(@goblin)}:not([hidden])", text: "En attente de la réaction de Grom"
   end
 
-  test "let go: a line for the game master alone, and the wait leaves the quick sheet" do
+  test "let go: a line for the game master alone, and the wait leaves the card" do
     line = goblin_rolls(16)
     sign_in @player
 

@@ -27,6 +27,41 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_select "form[action$='/attack_roll'] input[name=target]"
   end
 
+  test "on its turn, the card of the game master has its hit points and « Attaquer », which opens its window" do
+    start_the_turns
+    @game_table.turn_by_turn.update!(current_board_token: @goblin)
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-turn-card" do
+      assert_select "#token-#{@goblin.id}-hit-points"
+      assert_select "a[aria-label=Attaquer][href='#{new_game_table_board_token_attack_roll_path(@game_table, @goblin)}']"
+    end
+    # Once in the page: its quick sheet leaves out what the card shows
+    assert_select "#token-#{@goblin.id}-hit-points", count: 1
+    assert_select "#creature-attack-target-#{@goblin.id}", count: 0
+  end
+
+  test "the window « Attaquer »: its attacks, then the characters of the players, the nearest chosen" do
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+
+    assert_response :ok
+    assert_select "label", text: /Cimeterre \+4/
+    assert_select "input[name=attack][value='0'][checked][data-damage=true]"
+    assert_select "input[name=target][value='#{@grom_token.id}'][checked]"
+    assert_select "label", text: /Grom\s+1,5 m/
+    assert_select "button[name=part][value=hit]", text: /Toucher/
+    assert_select "button[name=part][value=damage]", text: "Dégâts"
+  end
+
+  test "a player gets no window « Attaquer » of a creature" do
+    sign_in @player
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+
+    assert_response :not_found
+  end
+
   test "a roll that reaches the armour class hits, one under it misses; a 20 always hits, a 1 never" do
     line = roll_against_grom(8)
     assert_equal ["creature_attack_hit", 12, 12], [line.event_key, *line.event_params.values_at("total", "armor_class")]

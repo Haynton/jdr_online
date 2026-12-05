@@ -36,7 +36,7 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
       end
       targets = game_master_broadcasts.map { |stream| stream["target"] }
       assert_equal ["token-#{@first_goblin.id}-hit-points", "token-#{@first_goblin.id}-hit-points-bar",
-                    "combat-ring-token-#{@first_goblin.id}"], targets
+                    "combat-ring-token-#{@first_goblin.id}", "combat-bar-token-#{@first_goblin.id}"], targets
     end
 
     assert_response :ok

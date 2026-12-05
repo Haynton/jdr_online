@@ -4,27 +4,46 @@
     game_rooms/_turn_card), the fighters after it, then those out of the fight. The one whose turn it is ringed in
     gold, those who have played this round faded. Like the story strip, it keeps the id of the strip of the fighters,
     which the server sends again at each turn (TurnByTurns::StripSender), and its controller, which slides the
-    portraits to their new places; its empty width lets the pointer through to the board %>
-<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden has-[[data-party-fit-target=popover]:not([hidden])]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
+    portraits to their new places; its empty width lets the pointer through to the board.
+    The game master has the same bottom (game_rooms/_game_master_turn_card in the middle), the round pill opening
+    « Fin du tour par tour », the portraits opening their quick sheets above the card (game_rooms/_combat_sheet) %>
+<% game_master = game_room.game_master? %>
+<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden has-[[data-party-fit-target=popover]:not([hidden])]:z-50 has-[[data-strip-part=status-menu][open]]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
      data-controller="combat-strip" <%= tag.attributes(data: combat_turn_data(game_room)) %>
-     data-action="turbo:before-stream-render@document->combat-strip#notePositions">
+     <% if game_master %>
+       data-combat-strip-conditions-title-value="<%= t("game_rooms.combat_strip.conditions_title", name: "__NAME__") %>"
+       data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(game_room.game_table) %>"
+       data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions"
+     <% else %>
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions"
+     <% end %>>
   <div class="@container relative flex min-w-0 items-end justify-end gap-3">
     <%# Above the portraits on the left, as in the mock-up turn-actions.html: in the line, it took their room. Never
         wider than its side of the strip: above the whole strip, it ran into the tabs of the deck of spells. Where the
         side is narrow, « Tour 1 » alone, the whole sentence for screen readers (the one who plays is lifted in the
         strip). In gold, glowing when a turn starts (« pas assez visible », Anthony, 4 December;
         TurnCardsHelper::TURN_STATUS_CLASSES) %>
-    <p class="<%= TurnCardsHelper::TURN_STATUS_CLASSES %>" data-strip-part="status">
+    <% status = capture do %>
       <%= render "shared/icons/swords", css_class: "size-4 shrink-0" %>
       <span class="truncate @max-[12rem]:sr-only"><%= turn_strip_status_text(game_room, turn_strip) %></span>
       <span class="@min-[12rem]:hidden" aria-hidden="true"><%= turn_strip_round_text(game_room) %></span>
-    </p>
+    <% end %>
+    <% if game_master %>
+      <%= render "game_rooms/turn_status_menu", game_room: game_room, status: status %>
+    <% else %>
+      <p class="<%= TurnCardsHelper::TURN_STATUS_CLASSES %>" data-strip-part="status"><%= status %></p>
+    <% end %>
     <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.before, side_classes: "min-w-0",
-                                       ends_at_card: true, played_keys: turn_strip.played_keys %>
+                                       ends_at_card: true, played_keys: turn_strip.played_keys,
+                                       fresh_rolls: local_assigns[:rolled] %>
   </div>
   <% middle = turn_strip.middle %>
   <% turn_token = player_turn_token(game_room) %>
-  <% if combat_own_place?(game_room, middle) %>
+  <% if game_master %>
+    <%= render "game_rooms/game_master_turn_card", game_room: game_room, group: middle,
+                                                   place_data: turn_card_place_data(game_room, middle) %>
+  <% elsif combat_own_place?(game_room, middle) %>
     <%= render "game_rooms/story_card", game_room: game_room, group: middle, turn_token: turn_token,
                                         place_data: turn_card_place_data(game_room, middle) %>
   <% else %>
@@ -33,5 +52,16 @@
   <% end %>
   <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.after,
                                        out_of_fight: turn_strip.out_of_fight, side_classes: "justify-start",
-                                       played_keys: turn_strip.played_keys %>
+                                       played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
+  <% if game_master %>
+    <%# The quick sheets, one at a time, above the card; the one of the card without what the card shows %>
+    <div class="pointer-events-none absolute bottom-full left-1/2 flex -translate-x-1/2 flex-col items-center *:pointer-events-auto">
+      <% room_combat_strip.groups.each do |group| %>
+        <%= render "game_rooms/combat_sheet", game_room: game_room, group: group, on_card: group.key == middle.key %>
+      <% end %>
+    </div>
+    <% if room_combat_strip.conditions.any? %>
+      <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
+    <% end %>
+  <% end %>
 </div>

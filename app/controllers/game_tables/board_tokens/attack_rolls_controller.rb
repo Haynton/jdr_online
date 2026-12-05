@@ -3,13 +3,20 @@
 # token off the board is a 404, an attack the sheet of the token does not have too, a target that is not a character of
 # the players on the board too (TurnAttacks::CreatureTargets; none chosen: the roll alone); a damage without dice to
 # roll is refused. The line goes to the feed of the game master alone, and the big die to their page; a hit on a
-# player's character offers them their reaction (ReactionOffers::Offer)
+# player's character offers them their reaction (ReactionOffers::Offer). new: the window « Attaquer » of the card of
+# its turn (decision of Anthony, 5 December: « choisir l'arme puis la cible comme le joueur »), its attacks then the
+# characters of the players nearest first, worked out when it opens
 module GameTables
   module BoardTokens
     class AttackRollsController < ApplicationController
       include BoardMapOfTable
 
       before_action :set_game_master_and_token
+
+      def new
+        @attacks = Array(attacks).each_with_index.select { |attack, _index| attack.is_a?(Hash) }
+        @targets = TurnAttacks::CreatureTargets.new(@token).call
+      end
 
       def create
         part = params[:part].presence_in(DiceRolls::CreatureAttackRecorder::PARTS) or raise ActiveRecord::RecordNotFound
@@ -34,10 +41,13 @@ module GameTables
 
       # The attack by its place in the attacks of the sheet of the token (the order of the quick sheet)
       def attack
-        attacks = @token.sheet_in_play[attacks_field&.dig("key")]
         index = Integer(params[:attack], exception: false)
         attack = Array(attacks)[index] if index && !index.negative?
         attack.is_a?(Hash) ? attack : raise(ActiveRecord::RecordNotFound)
+      end
+
+      def attacks
+        @token.sheet_in_play[attacks_field&.dig("key")]
       end
 
       def target

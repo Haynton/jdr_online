@@ -70,22 +70,17 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_no_selector "[data-room-board-target=hint]"
   end
 
-  test "the game master renames a token from its menu, and the player sees the new name live" do
+  test "the menu of a creature's token hides it or takes it off, never renames it" do
     goblin = @game_table.characters.find_by(name: "Gobelin")
     @game_table.board_game_map.board_tokens.create!(character: goblin, column: 3, row: 3, hidden: false)
-    using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
     find(game_master_token, visible: :all).click
     within("[data-room-board-target=tokenMenu]") do
-      click_on "Renommer"
-      assert_equal "Gobelin", find_field("Nom du jeton")[:placeholder]
-      fill_in "Nom du jeton", with: "Chef gobelin"
-      click_on "Enregistrer le nom"
+      assert_button "Cacher aux joueurs"
+      assert_button "Retirer du plateau"
+      assert_no_button "Renommer"
     end
-
-    assert_selector game_master_token("[data-name='Chef gobelin']"), visible: :all
-    using_session(:player) { assert_selector "[data-board-token-id][data-name='Chef gobelin']", visible: :all }
   end
 
   test "the game master puts a player character from its quick sheet, once; its menu has no rename" do

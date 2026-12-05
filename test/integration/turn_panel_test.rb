@@ -95,26 +95,32 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the game master finds what is left of a player's moves on top of the quick sheet of the turn, and « Réduire »" do
+  test "the game master finds what is left of a player's moves on the card of the turn, and « Tour suivant »" do
     start_the_turns(@aria_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    assert_select "section[data-turn-sheet]", count: 1 do
+    assert_select "#game-room-turn-card", count: 1 do
+      assert_select "h2", text: @aria_token.character.name
       assert_select "#turn-movement-#{@aria_token.id}", text: /9 m sur 9 m/
-      assert_select "button[data-action='combat-strip#collapseTurnSheet']", text: "Réduire"
+      assert_select "button[aria-controls='combat-sheet-character-#{@aria_token.character.id}']", minimum: 1
+      assert_select "button", text: "Tour suivant"
+      assert_select "button[aria-label=Attaquer]", count: 0
     end
+    assert_select "section[data-turn-sheet]", count: 0
     assert_select "#game-room-turn-panel", count: 0
+    assert_select "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
   end
 
-  test "on the turn of a creature, its quick sheet is the one of the turn, without moves to count" do
+  test "on the turn of a creature, the game master has its card, without moves to count" do
     start_the_turns(@goblin_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    assert_select "section[data-turn-sheet]", count: 1
+    assert_select "#game-room-turn-card h2", text: @goblin_token.numbered_name
+    assert_select "section[data-turn-sheet]", count: 0
     assert_select "[id^=turn-movement-]", count: 0
   end
 

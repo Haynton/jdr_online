@@ -162,7 +162,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_predicate @game_table.reload.turn_by_turn, :running?
-    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status]", text: "Tour 1"
+    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status] span.truncate",
+                  text: "Tour 1 · Aria joue"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
   end
 
@@ -174,7 +175,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
 
-    assert_select "#game-room-combat-strip[data-reordering] [data-strip-part=fight] button", text: "Tour suivant"
+    assert_select "#game-room-turn-card button", text: "Tour suivant"
     assert_select "[data-strip-part=preparation]", count: 0
     assert_select "button", text: "Lancer le tour par tour", count: 0
   end
@@ -187,7 +188,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
       patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
     end
 
-    assert_select "[data-combat-strip-fresh-rolls-value='character-#{@aria.id}'] [data-initiative-mark]"
+    assert_select "[data-combat-strip-fresh-rolls-value='character-#{@aria.id}']"
     assert(strips.any? { |stream| stream.at_css("[data-combat-strip-state-value=running]") }, "the other tabs follow")
   end
 
@@ -218,8 +219,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_not_equal first, @game_table.reload.turn_by_turn.current_board_token
-    assert_select "li[data-out-of-fight-separator]", text: "Hors combat"
-    assert_select "li[data-out-of-fight-separator] ~ li [data-group-key='token-#{hidden_wolf.id}']"
+    assert_select "li[data-party-fit-target=separator]", text: "Hors combat"
+    assert_select "li[data-party-fit-target=separator] ~ li [data-group-key='token-#{hidden_wolf.id}']"
     assert_select "li[data-token-id='#{hidden_wolf.id}']", count: 0
   end
 

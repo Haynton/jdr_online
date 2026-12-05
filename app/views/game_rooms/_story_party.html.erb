@@ -4,7 +4,8 @@
     their foot on the line of the foot of the card (4 px kept around them for the ring of the keyboard focus, which
     the list would cut, taken back under it by -mb-1), then
     those out of the fight after « Hors combat », faded (out_of_fight, while the turns run); played: those who have
-    played this round (played_keys), faded too; nothing when that side is empty.
+    played this round (played_keys), faded too; nothing when that side is empty. fresh_rolls: the rolls the game master
+    sees a moment (a reinforcement's, game_rooms/_combat_portrait).
     ends_at_card: the side on the left of the card, its end next to the card.
     When they do not all fit (a narrow screen, many fighters; decision of Anthony, 4 December: « on met ça pour les
     écrans quand ça réduit »), party_fit_controller.js keeps those nearest the card and puts the others away behind
@@ -26,7 +27,8 @@
       <% end %>
       <% groups.each do |group| %>
         <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: false, tile: true,
-                                            played: played_keys.include?(group.key) %>
+                                            played: played_keys.include?(group.key),
+                                            fresh_rolls: local_assigns[:fresh_rolls] %>
       <% end %>
       <% if out_of_fight.any? %>
         <li class="flex shrink-0 items-center gap-2 self-stretch" data-party-fit-target="separator">

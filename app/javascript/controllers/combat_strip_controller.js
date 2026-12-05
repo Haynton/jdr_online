@@ -109,7 +109,8 @@ export default class extends Controller {
   showTheRolls() {
     const sides = { players: ["li[data-side=player]"], creatures: ["li:not([data-side=player])"] }
     const places = sides[this.freshRollsValue] ?? this.freshRollsValue.split(" ").map((key) => `li:has([data-group-key="${key}"])`)
-    const marks = [...this.orderTarget.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
+    // The order of the strip, or the two sides of the card of the turn of the game master (game_rooms/_turn_strip)
+    const marks = [...this.element.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
     const alreadyShownFor = this.timeSinceTheSameRollsPlayed()
     if (alreadyShownFor === null) {
       this.shuffleInitiatives(marks)
@@ -370,9 +371,12 @@ export default class extends Controller {
     writeStored(this.sheetStorageKey, key)
   }
 
-  // Escape, a click elsewhere, a creature taken: the sheet opened goes, the one of the turn stays or comes back
-  closeSheets() {
+  // Escape, a click elsewhere, a creature taken: the sheet opened goes, the one of the turn stays or comes back. The
+  // Escape that closes a sheet goes no further: the room would ask to leave the game (game_room_panels_controller.js)
+  closeSheets(event) {
     if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
+    const sheetOpen = this.sheetTargets.some((sheet) => !sheet.hidden && sheet !== this.turnSheet)
+    if (sheetOpen && event?.type === "keydown") event.preventDefault()
 
     this.hideSheets()
     this.showTheTurnSheet()
@@ -381,8 +385,9 @@ export default class extends Controller {
   hideSheets() {
     this.sheetTargets.forEach((sheet) => { sheet.hidden = true })
     writeStored(this.sheetStorageKey, null)
-    this.portraitTargets.forEach((portrait) => {
-      if (portrait.hasAttribute("aria-expanded")) portrait.setAttribute("aria-expanded", "false")
+    // The portraits, and on the card of the turn of the game master its picture and « Fiche rapide »
+    this.element.querySelectorAll("[aria-controls^='combat-sheet-'][aria-expanded]").forEach((opener) => {
+      opener.setAttribute("aria-expanded", "false")
     })
   }
 

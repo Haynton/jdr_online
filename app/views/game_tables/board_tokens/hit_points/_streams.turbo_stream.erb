@@ -1,7 +1,9 @@
 <%# The hit points of a creature changed by the game master (GameTables::BoardTokens::HitPointsController), sent to
-    the pages of the game master: the value and the bar of its quick sheet, the ring of its portrait. Written without a
+    the pages of the game master: the value and the bar of its quick sheet, the ring of its portrait, the contour of
+    its square (the strip and the card of the turn, game_rooms/_combat_bar). Written without a
     translated text, like the streams of a player's character (game_tables/character_vitals/_streams) %>
 <% owner_key = "token-#{token.id}" %>
 <%= turbo_stream.replace "#{owner_key}-hit-points", partial: "game_rooms/vitals/hit_points_value", locals: { owner_key:, points: token.hit_points } %>
 <%= turbo_stream.replace "#{owner_key}-hit-points-bar", partial: "game_rooms/vitals/hit_points_bar", locals: { owner_key:, percent: token.hit_points_percent } %>
 <%= turbo_stream.replace "combat-ring-#{owner_key}", partial: "game_rooms/combat_ring", locals: { group_key: owner_key, percent: token.hit_points_percent } %>
+<%= turbo_stream.replace "combat-bar-#{owner_key}", partial: "game_rooms/combat_bar", locals: { group_key: owner_key, percent: token.hit_points_percent } %>

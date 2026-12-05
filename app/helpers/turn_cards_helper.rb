@@ -5,23 +5,25 @@
 # after it and those out of the fight on its right. The one whose turn it is is ringed in gold in the strip, named in
 # the round pill; those who have played this round faded. On the turn of a companion the player plays, its card
 # takes the middle, with what it has for its turn; without a place of their own in the fight, the card of the one
-# whose turn it is
+# whose turn it is. The game master has the same bottom (decision of Anthony, 5 December: « le MJ doit avoir aussi la
+# carte de ses PNJ et ennemis quand il joue »), the card of the one whose turn it is in the middle, on every turn
+# (game_rooms/_game_master_turn_card)
 module TurnCardsHelper
   TurnStrip = Data.define(:before, :middle, :after, :out_of_fight, :playing, :played_keys)
   # The round pill (« Tour 2 · Pip joue »), in gold tonal like the badge « MJ » (primary-soft-ink on primary-soft:
   # 6,05 in light, 8,24 in dark), its contour in brass; it glows three times when it comes, at each turn, since the
   # server sends the strip again then (decision of Anthony, 4 December: « pas assez visible »). Never wider than its
   # side of the strip, its text then ending in an ellipsis
-  TURN_STATUS_CLASSES = %w[
-    pointer-events-auto absolute bottom-full left-0 mb-3 flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70
-    bg-primary-soft px-3.5 text-sm font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg
-    motion-safe:animate-turn-call
+  TURN_STATUS_PLACE_CLASSES = "pointer-events-auto absolute bottom-full left-0 mb-3 max-w-full".freeze
+  TURN_STATUS_PILL_CLASSES = %w[
+    flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70 bg-primary-soft px-3.5 text-sm
+    font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
+  TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
 
-  # nil where the strip of the fighters stays: for the game master, while the order is set, or without a fighter
-  # whose turn it is in sight
-  def player_turn_strip(game_room)
-    return if game_room.game_master? || !combat_running?(game_room)
+  # nil where the strip of the fighters stays: while the order is set, or without a fighter whose turn it is in sight
+  def room_turn_strip(game_room)
+    return unless combat_running?(game_room)
 
     in_fight, out_of_fight = combat_order_parts(game_room)
     current_index = in_fight.index { |group| combat_current?(game_room, group) }
@@ -53,7 +55,8 @@ module TurnCardsHelper
 
   private
 
-  # The token whose turn it is played by the player (their character, a companion): its card; else their own
+  # The token whose turn it is played by the player (their character, a companion): its card; else their own. The
+  # game master has none of his own: the one whose turn it is
   def turn_strip_middle_index(game_room, in_fight, current_index)
     return current_index if player_turn_token(game_room)
 

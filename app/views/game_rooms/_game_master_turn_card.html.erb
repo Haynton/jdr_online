@@ -1,0 +1,80 @@
+<%# The card of the fighter whose turn it is, in the middle of the bottom of the room of the game master while the turns
+    run (game_rooms/_turn_strip; decision of Anthony, 5 December: « le MJ doit avoir aussi la carte de ses PNJ et
+    ennemis quand il joue », as wide as the card of a player, at the same place). Its picture or its initials, square,
+    its hit points in its contour (game_rooms/_combat_bar), which opens its quick sheet above the card
+    (game_rooms/_combat_sheet, without what the card shows); its name, what it is, then:
+    - a player's character: their gold box, speed and hit points, read only (game_rooms/_story_card_stats, sent again
+      when they change), their badges and the spell they hold;
+    - an NPC or an enemy: its armour class and its hit points between − and + (saved on its token, TokenHitPoints).
+    Then what is left of its turn, which the game master marks used or gives back (game_rooms/turn_panel, game_master:
+    true); « Attaquer » for a creature with attacks, its window above the card like a player's: the attack, then the target,
+    « Toucher » and « Dégâts » (game_tables/board_tokens/attack_rolls/new, game_rooms/_turn_attack_dialog); « Fiche rapide »; « Tour suivant » %>
+<% fighter = group.fighters.first %>
+<% player = fighter.side == :player %>
+<% token = fighter.token %>
+<% name = group.name %>
+<% percent = combat_group_percent(group) %>
+<% attacks_offered = !player && token && fighter.attacks.present? %>
+<section id="game-room-turn-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-128 max-w-full min-w-0 flex-col gap-3 p-3"
+         aria-labelledby="game-room-turn-card-name"
+         <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
+  <div class="flex items-center gap-3">
+    <button type="button" class="relative m-[3px] flex size-12 shrink-0 cursor-pointer overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+            aria-label="<%= t(".open_sheet", name: name) %>" title="<%= t(".open_sheet", name: name) %>"
+            aria-expanded="false" aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
+            data-action="combat-strip#toggleSheet">
+      <% if combat_picture?(group) %>
+        <%= render "characters/avatar", character: fighter.character, css_class: "size-12", icon_class: "size-6" %>
+      <% else %>
+        <span class="flex size-12 items-center justify-center text-base font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(name) %></span>
+      <% end %>
+      <% if percent %>
+        <%= render "game_rooms/combat_bar", group_key: group.key, percent: percent %>
+      <% end %>
+    </button>
+    <div class="min-w-0 flex-1">
+      <h2 id="game-room-turn-card-name" class="truncate text-base font-semibold text-ink"><%= name %></h2>
+      <p class="truncate text-xs text-muted"><%= combat_fighter_subtitle(fighter) %></p>
+      <% if player %>
+        <%= render "game_rooms/story_card_badges", character: fighter.character %>
+      <% end %>
+    </div>
+    <% if player %>
+      <%= render "game_rooms/story_card_stats", character: fighter.character %>
+    <% else %>
+      <%= render "game_rooms/game_master_turn_card_stats", fighter: fighter %>
+    <% end %>
+  </div>
+  <% if player %>
+    <%= render "game_rooms/vitals/concentration", character: fighter.character %>
+  <% end %>
+  <% if token %>
+    <% turn_panel_blocks(token).each do |partial| %>
+      <%= render partial, token: token, game_master: true %>
+    <% end %>
+  <% end %>
+  <% if attacks_offered %>
+    <%# « En attente de la réaction de Grom » after a hit, sent again when it changes (ReactionOffers::Screens): on the
+        card, seen with the window of the attacks closed %>
+    <ul class="has-[>[hidden]]:hidden"><%= render "game_rooms/reaction_wait", token: token %></ul>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-1.5">
+    <% if attacks_offered %>
+      <%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/swords", name: t(".attack"),
+                                                         path: new_game_table_board_token_attack_roll_path(game_room.game_table, token),
+                                                         frame: TurnAttacksHelper::FRAME, spent_reason: nil %>
+      <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <% end %>
+    <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %>"
+            aria-label="<%= t(".sheet") %>" title="<%= t(".sheet") %>" aria-expanded="false"
+            aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
+            data-action="combat-strip#toggleSheet">
+      <%= render "shared/icons/venetian_mask", css_class: "size-5" %>
+    </button>
+    <%= button_to game_table_next_turn_path(game_room.game_table), params: { from: combat_current_token_id(game_room) },
+                  class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap", form_class: "ml-auto shrink-0" do %>
+      <%= t("game_rooms.combat_strip.next_turn") %>
+      <%= render "shared/icons/chevron_right", css_class: "size-4" %>
+    <% end %>
+  </div>
+</section>

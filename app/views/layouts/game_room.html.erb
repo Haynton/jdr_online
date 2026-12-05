@@ -62,7 +62,10 @@
     </div>
 
     <%= render "game_rooms/sheet_dialog" %>
-    <% unless @game_room.game_master? %>
+    <% if @game_room.game_master? %>
+      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card) %>
+      <%= render "game_rooms/turn_attack_dialog", anchor: "#game-room-turn-card" %>
+    <% else %>
       <%= render "game_rooms/turn_attack_dialog" %>
       <%= render "game_rooms/turn_reaction_dialog" %>
       <%= render "game_rooms/turn_general_actions_dialog" %>

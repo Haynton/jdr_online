@@ -1,9 +1,10 @@
 require "application_system_test_case"
 
-# The quick sheet of the fighter whose turn it is, for the game master (decision of 3 December): it opens by itself at
-# each turn, stays open when he clicks the board, gives way to another sheet opened from its portrait and comes back
-# when that one closes; « Réduire » hides it until the next turn
-class TurnSheetTest < ApplicationSystemTestCase
+# The card of the fighter whose turn it is, for the game master (decision of Anthony, 5 December: « le MJ doit avoir
+# aussi la carte de ses PNJ et ennemis quand il joue »), in the middle of the bottom of the room like a player's: its
+# picture opens its quick sheet above the card, Escape or a click on the board closes it; « Tour suivant » moves the
+# card on to the next fighter; « Fin du tour par tour » is behind the round pill
+class GameMasterTurnCardTest < ApplicationSystemTestCase
   setup do
     game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
@@ -24,49 +25,41 @@ class TurnSheetTest < ApplicationSystemTestCase
     TurnByTurns::Ready.new(@game_table.reload).call
   end
 
-  test "the sheet of the turn opens by itself and stays open when the game master clicks the board" do
+  test "the card of the one whose turn it is; its picture opens its quick sheet, a click on the board closes it" do
     open_room_as_game_master
 
-    assert_selector "section[data-turn-sheet]", text: "Aria"
-    page.driver.browser.action.move_to_location(500, 300).click.perform
+    within("#game-room-turn-card") do
+      assert_selector "h2", text: "Aria"
+      find("button[aria-label='Fiche rapide de Aria']").click
+    end
+    assert_selector "section[data-combat-strip-target=sheet]", text: "Aria"
+    assert_no_selector "section[data-turn-sheet]", visible: :all
 
-    assert_selector "section[data-turn-sheet]", text: "Aria"
+    page.driver.browser.action.move_to_location(500, 300).click.perform
+    assert_no_selector "section[data-combat-strip-target=sheet]"
   end
 
-  test "another sheet goes in front, and the sheet of the turn comes back when it closes" do
+  test "a portrait of the strip opens its own quick sheet; Escape closes it, and only it" do
     open_room_as_game_master
 
     goblin_portrait = find("button[data-combat-strip-target=portrait][aria-label*=Gobelin]")
     goblin_portrait.click
-    assert_selector "section[data-combat-strip-target=sheet]:not([data-turn-sheet])", text: "Gobelin"
-    assert_no_selector "section[data-turn-sheet]"
+    assert_selector "section[data-combat-strip-target=sheet]", text: "Gobelin"
 
     goblin_portrait.send_keys(:escape)
-    assert_selector "section[data-turn-sheet]", text: "Aria"
+    assert_no_selector "section[data-combat-strip-target=sheet]"
+    # The Escape that closed it never reached the room, which would have asked to leave the game
+    assert_no_selector "dialog[open]"
   end
 
-  test "a click on the board closes another sheet, and the sheet of the turn comes back" do
+  test "« Tour suivant » moves the card on; « Fin du tour par tour » is behind the round pill" do
     open_room_as_game_master
 
-    find("button[data-combat-strip-target=portrait][aria-label*=Gobelin]").click
-    assert_selector "section[data-combat-strip-target=sheet]:not([data-turn-sheet])", text: "Gobelin"
-    page.driver.browser.action.move_to_location(500, 300).click.perform
+    within("#game-room-turn-card") { click_on "Tour suivant" }
+    assert_selector "#game-room-turn-card h2", text: "Gobelin"
 
-    assert_no_selector "section[data-combat-strip-target=sheet]:not([data-turn-sheet])", text: "Gobelin"
-    assert_selector "section[data-turn-sheet]", text: "Aria"
-  end
-
-  test "« Réduire » hides the sheet of the turn until the next turn, which opens its own" do
-    open_room_as_game_master
-
-    within("section[data-turn-sheet]") { click_on "Réduire" }
-    assert_no_selector "section[data-turn-sheet]"
-    visit game_table_path(@game_table)
-    wait_for_controller("#game-room-combat-strip", "combat-strip")
-    assert_no_selector "section[data-turn-sheet]"
-
-    click_on "Tour suivant"
-    assert_selector "section[data-turn-sheet]", text: "Gobelin"
+    find("[data-strip-part=status-menu] summary").click
+    assert_selector "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
   end
 
   private

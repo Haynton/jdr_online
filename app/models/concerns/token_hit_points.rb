@@ -44,6 +44,11 @@ module TokenHitPoints
     sheet_holder
   end
 
+  # Its label on the card of its turn for the game master (game_rooms/_game_master_turn_card_stats)
+  def hit_points_field
+    character.game_table.npc_sheet_fields.find { |field| field["receives_damage"] }
+  end
+
   private
 
   def conditions_game_table
@@ -52,9 +57,5 @@ module TokenHitPoints
 
   def sheet_holder
     character.one_of_a_kind? ? character : self
-  end
-
-  def hit_points_field
-    character.game_table.npc_sheet_fields.find { |field| field["receives_damage"] }
   end
 end

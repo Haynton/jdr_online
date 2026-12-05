@@ -20,7 +20,7 @@ const snapDuration = 100
 
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
-                    "tokenVisibilityButton", "tokenRenameButton", "tokenPrivateMessageButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
+                    "tokenVisibilityButton", "tokenPrivateMessageButton", "moveBubble",
                     "handToken"]
   static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object,
@@ -531,15 +531,12 @@ export default class extends Controller {
 
   openTokenMenu(token) {
     this.menuToken = { id: token.dataset.boardTokenId, hidden: token.dataset.hidden === "true",
-                       customName: token.dataset.customName, characterName: token.dataset.characterName,
-                       player: token.dataset.kind === "pc",
+                       characterName: token.dataset.characterName, player: token.dataset.kind === "pc",
                        videoIdentity: this.otherPersonInCall(token) }
     this.tokenAsideButtonTarget.hidden = !this.menuToken.videoIdentity
     this.tokenAsideButtonTarget.setAttribute("aria-pressed", String(Boolean(this.menuToken.videoIdentity) &&
                                                                     currentCall()?.asideWith === this.menuToken.videoIdentity))
     this.tokenMenuTitleTarget.textContent = token.dataset.name
-    this.tokenRenameFormTarget.hidden = true
-    this.tokenRenameButtonTarget.hidden = token.dataset.kind === "pc"
     this.tokenPrivateMessageButtonTarget.hidden = !this.menuToken.player
     this.tokenVisibilityButtonTarget.textContent = this.menuToken.hidden ? this.showLabelValue : this.hideLabelValue
     this.placeTokenMenuBeside(token)
@@ -572,23 +569,6 @@ export default class extends Controller {
     if (!this.menuToken) return
 
     this.sendTokenRequest(this.tokenUrl(), "DELETE")
-  }
-
-  openTokenRename() {
-    if (!this.menuToken) return
-
-    this.tokenNameInputTarget.value = this.menuToken.customName
-    this.tokenNameInputTarget.placeholder = this.menuToken.characterName
-    this.tokenRenameFormTarget.hidden = false
-    this.tokenNameInputTarget.focus()
-    this.tokenNameInputTarget.select()
-  }
-
-  renameToken(event) {
-    event.preventDefault()
-    if (!this.menuToken) return
-
-    this.sendTokenRequest(this.tokenUrl(), "PATCH", { name: this.tokenNameInputTarget.value })
   }
 
   tokenUrl() {

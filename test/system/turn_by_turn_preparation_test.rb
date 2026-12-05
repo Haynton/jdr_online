@@ -62,7 +62,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     JS
 
     assert_selector "[data-combat-strip-state-value=running]"
-    assert_selector "[data-strip-part=fight] button", text: "Tour suivant"
+    assert_selector "#game-room-turn-card button", text: "Tour suivant"
   end
 
   test "the window of the roll comes back modal after Back, without an error" do
