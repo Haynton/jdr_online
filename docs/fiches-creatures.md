@@ -29,7 +29,7 @@ Le code des joueurs sert de modèle. Le chemin à part des « copies » est **re
    - Pour le MJ : des **lettres** (A, B, C, comme les étiquettes du plateau aujourd'hui) quand plusieurs créatures ont le même nom, sauf si le MJ les renomme.
    - Pour les joueurs : des **chiffres** (« Gobelin 1, 2 ») pour les créatures découvertes sur le plateau, sauf si leur nom est différent.
 3. **Un jeton retiré du plateau.**
-   - Créature **morte** (état « mort ») : sa fiche est supprimée.
+   - Créature **vaincue** (0 PV) : sa fiche est **gardée** (décision du 5 décembre, qui remplace « sa fiche est supprimée » : une créature ressuscitée, ou dont on fouille le butin, en a besoin), rangée à part sous « Vaincus » ; le MJ la supprime quand il veut.
    - Sinon : la fiche reste liée à la table, ses valeurs à jour (points de vie, états, ressources), **jamais remises à zéro**, que le jeton soit sur le plateau ou non.
 4. **Les tables existantes** : une fiche par jeton (voir Migration).
 5. **D'où vient une créature** (5 décembre) :
@@ -45,7 +45,7 @@ Le code des joueurs sert de modèle. Le chemin à part des « copies » est **re
 - **Lettres du MJ** : `BoardToken#letter` lit `placement`, pris sur la carte (`GameMap#take_token_placement`). À revoir pour donner des lettres aux créatures **du même nom**, et seulement quand il y en a plusieurs (décision 2).
 - **Nom d'un jeton** : `board_tokens.name` (un nom propre au jeton) fait doublon avec le nom de la fiche. Le nom de la fiche suffit.
 - **Bestiaire** : la ligne du bestiaire (« Préparer ma campagne », panneau « Jetons » de la salle de jeu) prend une quantité ; les fiches créées sont nommées comme l'entrée du bestiaire.
-- **Créature morte retirée** : sa fiche supprimée avec son jeton. Attention aux lignes qui la citent (tour par tour, journal de la partie, demandes de jet).
+- **Créature vaincue** : sa fiche gardée, rangée sous « Vaincus » (voir Avancement, étape 5). Sa suppression, demandée par le MJ, passe par celle d'un PNJ (attention aux lignes qui la citent : tour par tour, journal de la partie, demandes de jet).
 - **Inventaire** : `inventory_items` appartient déjà à `Character` ; une fois une fiche par créature, chaque gobelin a naturellement le sien.
 
 ## Migration des tables existantes
@@ -72,7 +72,7 @@ Les dégâts appliqués selon les résistances, immunités et vulnérabilités d
 
 ## Pour finir la refonte
 
-Tests d'intégration et système (bestiaire avec quantité, noms et lettres, créature morte retirée, migration), `docs/salle-de-jeu.md` mis à jour, une entrée à la fin de `docs/historique.md`, captures en clair et en sombre, ordinateur et téléphone.
+Tests d'intégration et système (bestiaire avec quantité, noms et lettres, créatures vaincues, migration), `docs/salle-de-jeu.md` mis à jour, une entrée à la fin de `docs/historique.md`, captures en clair et en sombre, ordinateur et téléphone.
 
 ## Avancement (`feature/p3-creature-sheets`)
 
@@ -80,5 +80,5 @@ Tests d'intégration et système (bestiaire avec quantité, noms et lettres, cr�
 2. Fait : toute fiche unique dans le code. Plus de réglage « copie / unique », plus de couronne, plus de fiche copiée sur le jeton (`copy_character_sheet`, `sheet_holder` retirés) ; un jeton par carte pour toute créature (`keep_one_token_of_a_character`, erreur `character_twice` d'une carte dessinée) ; chiffres des joueurs comptés par nom (`GameMap#take_token_number`) ; bestiaire de l'éditeur : un jeton posé, une créature.
 3. Fait : la quantité du bestiaire (« − 1 + » avant « Ajouter », de 1 à 20, `Catalogs::CreatureCopier::QUANTITY_MAX`), les fiches nommées comme l'entrée ; et le renommage, dans la fenêtre de la créature seulement (le serveur refuse un nom de jeton ; ses jetons reprennent un numéro de leur nouveau nom, et la barre des combattants suit en direct).
 4. Fait : les lettres du MJ par nom (`token_counters[nom]["placed"]`), montrées seulement une fois que deux créatures du même nom ont été posées sur la carte, puis gardées ; PNJ, ennemis et compagnons de même. La migration les redonne par nom aux tables existantes.
-5. À faire : une créature morte retirée du plateau, sa fiche supprimée.
+5. Fait : **une créature à 0 PV est vaincue** (`Character#defeated?`, `CharacterFighter` ; jamais un personnage de joueur, qui est mourant), décision d'Anthony du 5 décembre : sa fiche est **gardée** et rangée dans un groupe plié « Vaincus (n) » au pied de la liste, dans le panneau « Jetons » et dans « Préparer ma campagne » (`defeated_npcs`, `game_tables/npcs/_defeated_group`). Son jeton reste sur le plateau. Le MJ en supprime une par sa fenêtre, ou toutes par « Supprimer les vaincus » (`GameTables::DefeatedNpcsController`, après la question de la fenêtre de confirmation). Rendue des PV (fiche rapide, annulation d'une attaque depuis le fil), elle revient seule dans « PNJ et ennemis » ; le panneau « Jetons » du MJ suit en direct, d'où que viennent les PV (`NpcListSender`, appelé par la fiche quand elle tombe à 0 ou en revient). Plus tard : le butin (l'inventaire d'une créature, à fouiller une fois vaincue) et la résurrection.
 6. À faire : retirer les colonnes `board_tokens.sheet`, `conditions` et `name` (plus rien ne les écrit), `game_maps.tokens_placed` (les lettres se comptent par nom) et `characters.one_of_a_kind`.
