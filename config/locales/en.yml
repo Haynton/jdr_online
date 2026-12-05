@@ -1899,6 +1899,9 @@ en:
       magic: "Magic"
       no_magic: "None"
       give: "Give"
+      groups:
+        creatures: "NPCs and enemies"
+        players: "Players"
       quantity: "Quantity"
       receiver: "To whom?"
     money_gift_dialog:
@@ -2115,6 +2118,7 @@ en:
         view: "View"
       label: "Tools of the game"
     game_master_turn_card:
+      inventory: "Inventory of %{name}"
       open_sheet: "Quick sheet of %{name}"
       sheet: "Quick sheet"
     turn_card:
@@ -2992,6 +2996,10 @@ en:
     invite_tokens:
       update:
         regenerated: "New link generated: the old one no longer works."
+    npc_inventory_items:
+      index:
+        empty: "It carries nothing. Give it an item from the « Items » panel."
+        subtitle: "%{kind} · Inventory"
     npcs:
       create:
         added:
@@ -3002,7 +3010,9 @@ en:
           one: "Delete the defeated creature? Its sheet and its tokens will be deleted."
           other: "Delete the %{count} defeated creatures? Their sheets and their tokens will be deleted."
         confirm_button: "Delete"
+        confirm_one: "Delete « %{name} »? Its sheet and its tokens will be deleted."
         delete: "Delete the defeated"
+        delete_one: "Delete %{name}"
         title: "Defeated (%{count})"
       form:
         confirm_delete: "Delete “%{name}”?"

@@ -1870,6 +1870,9 @@ fr:
       magic: "Magie"
       no_magic: "Aucune"
       give: "Donner"
+      groups:
+        creatures: "PNJ et ennemis"
+        players: "Joueurs"
       quantity: "Quantité"
       receiver: "À qui ?"
     money_gift_dialog:
@@ -2086,6 +2089,7 @@ fr:
         view: "Vue"
       label: "Outils de la partie"
     game_master_turn_card:
+      inventory: "Inventaire de %{name}"
       open_sheet: "Fiche rapide de %{name}"
       sheet: "Fiche rapide"
     turn_card:
@@ -2963,6 +2967,10 @@ fr:
     invite_tokens:
       update:
         regenerated: "Nouveau lien généré : l'ancien ne fonctionne plus."
+    npc_inventory_items:
+      index:
+        empty: "Il ne porte rien. Donnez-lui un objet depuis le panneau « Objets »."
+        subtitle: "%{kind} · Inventaire"
     npcs:
       create:
         added:
@@ -2973,7 +2981,9 @@ fr:
           one: "Supprimer la créature vaincue ? Sa fiche et ses jetons seront supprimés."
           other: "Supprimer les %{count} créatures vaincues ? Leurs fiches et leurs jetons seront supprimés."
         confirm_button: "Supprimer"
+        confirm_one: "Supprimer « %{name} » ? Sa fiche et ses jetons seront supprimés."
         delete: "Supprimer les vaincus"
+        delete_one: "Supprimer %{name}"
         title: "Vaincus (%{count})"
       form:
         confirm_delete: "Supprimer « %{name} » ?"

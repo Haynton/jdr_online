@@ -51,6 +51,33 @@ class ItemGiftsTest < ActionDispatch::IntegrationTest
     assert_equal 0, @character.inventory_items.count
   end
 
+  test "the game master gives an item to an enemy: the line of the feed is for him alone, no refresh of a player" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    sign_in @game_master
+
+    post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: goblin.id }
+
+    assert_equal ["Dague"], goblin.inventory_items.map(&:name)
+    message = @game_table.chat_messages.last
+    assert_equal ["item_given", true], [message.event_key, message.game_master_only]
+    assert_empty capture_turbo_stream_broadcasts([@game_table, @character.participation])
+  end
+
+  test "the window to give lists the players, then the NPCs and enemies" do
+    @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "#game-room-panel-items dialog fieldset", text: /Joueurs.*Aria.*PNJ et ennemis.*Gobelin.*Ennemi/m
+  end
+
+  test "an unfinished character cannot be given an item" do
+    draft = @game_table.participations.create!(user: create_user("novice"), role: :player)
+                       .create_character!(game_table: @game_table, kind: :pc, status: :draft, name: "Brouillon")
+    sign_in @game_master
+    post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: draft.id }
+    assert_response :not_found
+  end
+
   private
 
   def create_user(username)
