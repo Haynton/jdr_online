@@ -359,6 +359,11 @@ fr:
           invalid_encounters_rating: "Le budget des rencontres : « rating_from » doit désigner une liste de la fiche des PNJ"
           invalid_encounters_xp: "Le budget des rencontres : les points d'expérience doivent être des nombres entiers, pour des options de la liste"
           unknown_encounters_parameter: "Le budget des rencontres : le réglage « %{parameter} » est inconnu"
+          invalid_creature_weapon_attacks: "L'attaque d'une arme donnée à une créature : il faut ses réglages"
+          invalid_creature_weapon_attacks_ability: "L'attaque d'une arme donnée à une créature : « %{parameter} » doit désigner une caractéristique de la fiche des PNJ"
+          invalid_creature_weapon_attacks_proficiency: "L'attaque d'une arme donnée à une créature : les bonus de maîtrise doivent être des nombres entiers de 0 à %{count}, pour des options de la liste"
+          invalid_creature_weapon_attacks_rating: "L'attaque d'une arme donnée à une créature : « proficiency_from » doit désigner une liste de la fiche des PNJ"
+          unknown_creature_weapon_attacks_parameter: "L'attaque d'une arme donnée à une créature : le réglage « %{parameter} » est inconnu"
           duplicate_rule_sheet: "Deux fiches de règles ont la même clé : %{key}"
           invalid_rule_sheet_entries: "La fiche de règles « %{sheet} » : il faut des entrées, chacune avec un titre et un texte de %{count} caractères au plus"
           invalid_rule_sheet_players: "La fiche de règles « %{sheet} » : « players » vaut true ou false"
@@ -535,6 +540,9 @@ fr:
   magic_items:
     attunement: "lien"
   character_sheets:
+    creature_weapon_attack:
+      range: "Portée %{normal}/%{long}"
+      reach: "Allonge %{distance}"
     compact_summary:
       level: "niveau %{level}"
       save: "Sauv."
@@ -610,6 +618,10 @@ fr:
     fields:
       attacks:
         add: "Ajouter une attaque"
+        add_weapon: "Ajouter"
+        add_weapon_hint: "Ajoute son attaque, calculée d'après sa fiche, et l'arme à son inventaire."
+        weapon: "Arme du jeu"
+        weapon_prompt: "Choisir une arme…"
         damage: "Dégâts"
         damage_type: "Type de dégâts"
         no_damage_type: "Aucun"
@@ -620,6 +632,8 @@ fr:
         reach: "Allonge"
         remove: "Retirer l'attaque"
         to_hit: "Toucher"
+      resource_maximum_field:
+        label: "%{label} max"
   devise:
     passwords:
       edit:
@@ -1657,6 +1671,7 @@ fr:
           keep: "Garder l'attaque"
           hit: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{attacker} son action."
           missed: "Annuler l'attaque de %{attacker} ? %{attacker} retrouve son action."
+          temporary: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{temporary_hit_points_taken} PV temporaires, et %{attacker} son action."
         creature_damage:
           confirm: "Annuler les dégâts"
           keep: "Garder les dégâts"
@@ -1865,10 +1880,9 @@ fr:
       spell_level: "Niveau %{level}"
       start_turns: "Lancer le tour par tour"
     item_gift_dialog:
-      cancel: "Annuler"
       close: "Fermer"
       magic: "Magie"
-      no_magic: "Aucune"
+      no_magic: "Sans magie"
       give: "Donner"
       groups:
         creatures: "PNJ et ennemis"
@@ -2968,6 +2982,13 @@ fr:
       update:
         regenerated: "Nouveau lien généré : l'ancien ne fonctionne plus."
     npc_inventory_items:
+      list:
+        decrease: "Retirer un exemplaire de %{name}"
+        increase: "Ajouter un exemplaire de %{name}"
+        in_hand: "En main"
+        remove: "Retirer %{name}"
+        remove_button: "Retirer"
+        remove_confirm: "Retirer « %{name} » de son inventaire ?"
       index:
         empty: "Il ne porte rien. Donnez-lui un objet depuis le panneau « Objets »."
         subtitle: "%{kind} · Inventaire"
@@ -3002,6 +3023,11 @@ fr:
       window:
         close: "Fermer la fiche"
         new: "Nouveau PNJ ou ennemi"
+      window_tabs:
+        label: "Fiche de %{name}"
+        in_play: "En jeu"
+        inventory: "Inventaire"
+        sheet: "Fiche"
     player_invitations:
       create:
         invited: "Invitation envoyée à %{username}, en attente de sa réponse."

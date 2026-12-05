@@ -388,6 +388,11 @@ en:
           invalid_encounters_rating: "The encounter budget: “rating_from” must name a list of the sheet of the NPCs"
           invalid_encounters_xp: "The encounter budget: the experience points must be whole numbers, for options of the list"
           unknown_encounters_parameter: "The encounter budget: the setting “%{parameter}” is unknown"
+          invalid_creature_weapon_attacks: "The attack of a weapon given to a creature: it needs its settings"
+          invalid_creature_weapon_attacks_ability: "The attack of a weapon given to a creature: “%{parameter}” must name an ability of the sheet of the NPCs"
+          invalid_creature_weapon_attacks_proficiency: "The attack of a weapon given to a creature: the proficiency bonuses must be whole numbers from 0 to %{count}, for options of the list"
+          invalid_creature_weapon_attacks_rating: "The attack of a weapon given to a creature: “proficiency_from” must name a list of the sheet of the NPCs"
+          unknown_creature_weapon_attacks_parameter: "The attack of a weapon given to a creature: the setting “%{parameter}” is unknown"
           duplicate_rule_sheet: "Two rule sheets have the same key: %{key}"
           invalid_rule_sheet_entries: "The rule sheet “%{sheet}”: it needs entries, each with a title and a text of %{count} characters at most"
           invalid_rule_sheet_players: "The rule sheet “%{sheet}”: “players” is true or false"
@@ -564,6 +569,9 @@ en:
   magic_items:
     attunement: "attunement"
   character_sheets:
+    creature_weapon_attack:
+      range: "Range %{normal}/%{long}"
+      reach: "Reach %{distance}"
     compact_summary:
       level: "level %{level}"
       save: "Save"
@@ -639,6 +647,10 @@ en:
     fields:
       attacks:
         add: "Add an attack"
+        add_weapon: "Add"
+        add_weapon_hint: "Adds its attack, worked out from its sheet, and the weapon to its inventory."
+        weapon: "Weapon of the game"
+        weapon_prompt: "Choose a weapon…"
         damage: "Damage"
         damage_type: "Damage type"
         no_damage_type: "None"
@@ -649,6 +661,8 @@ en:
         reach: "Reach"
         remove: "Remove the attack"
         to_hit: "To hit"
+      resource_maximum_field:
+        label: "Max %{label}"
   devise:
     passwords:
       edit:
@@ -1686,6 +1700,7 @@ en:
           keep: "Keep the attack"
           hit: "Undo the attack of %{attacker}? %{target} gets back %{hit_points_taken} HP and %{attacker} their action."
           missed: "Undo the attack of %{attacker}? %{attacker} gets their action back."
+          temporary: "Undo the attack of %{attacker}? %{target} gets back %{hit_points_taken} HP and %{temporary_hit_points_taken} temporary HP, and %{attacker} their action."
         creature_damage:
           confirm: "Undo the damage"
           keep: "Keep the damage"
@@ -1894,10 +1909,9 @@ en:
       spell_level: "Level %{level}"
       start_turns: "Start turn by turn"
     item_gift_dialog:
-      cancel: "Cancel"
       close: "Close"
       magic: "Magic"
-      no_magic: "None"
+      no_magic: "No magic"
       give: "Give"
       groups:
         creatures: "NPCs and enemies"
@@ -2997,6 +3011,13 @@ en:
       update:
         regenerated: "New link generated: the old one no longer works."
     npc_inventory_items:
+      list:
+        decrease: "One %{name} fewer"
+        increase: "One %{name} more"
+        in_hand: "In hand"
+        remove: "Remove %{name}"
+        remove_button: "Remove"
+        remove_confirm: "Remove “%{name}” from its inventory?"
       index:
         empty: "It carries nothing. Give it an item from the « Items » panel."
         subtitle: "%{kind} · Inventory"
@@ -3031,6 +3052,11 @@ en:
       window:
         close: "Close the sheet"
         new: "New NPC or enemy"
+      window_tabs:
+        label: "%{name}'s sheet"
+        in_play: "In play"
+        inventory: "Inventory"
+        sheet: "Sheet"
     player_invitations:
       create:
         invited: "Invitation sent to %{username}, waiting for their answer."
