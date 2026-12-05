@@ -10,6 +10,8 @@ class InventoryItem < ApplicationRecord
 
   # Same limit as the name column in the database
   NAME_MAX_LENGTH = 60
+  # How many of it the game master gives or sets, at most
+  QUANTITIES = (1..99)
 
   belongs_to :character
 
@@ -19,6 +21,12 @@ class InventoryItem < ApplicationRecord
   # A copy of an item of the catalog, its note in its name ("Livre de prières")
   def self.copy_of(starting_item)
     from_entry(starting_item.entry, quantity: starting_item.count, note: starting_item.note)
+  end
+
+  # One more or one fewer, set by the game master on a creature (GameTables::NpcInventoryItemsController): never under
+  # one (taking the last away is asked apart), never over QUANTITIES
+  def change_quantity(delta)
+    update(quantity: (quantity + delta).clamp(QUANTITIES.min, QUANTITIES.max))
   end
 
   # One fewer (an arrow shot, a potion drunk): the last one removes the line

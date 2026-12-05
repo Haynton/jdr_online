@@ -1,0 +1,51 @@
+<%# What a creature carries, each item with its details at hand (« En main » in gold for a weapon one of its attacks is
+    named after: npc_item_in_hand?), how many between − and + (the pill of the hit
+    points, game_rooms/vitals/_stepper_pill: never under one) and a bin that takes it away, asked first: in its own
+    window (game_tables/npc_inventory_items/index) and in the tab « Inventaire » of the window of a creature
+    (game_tables/npcs/_window_tabs). In its own frame, which keeps the window open: a change redraws the list alone,
+    the tabs staying. Full keys: the partial is rendered from two templates %>
+<% items = npc_carried_items(npc) %>
+<% scope = "game_tables.npc_inventory_items.list" %>
+<%= turbo_frame_tag "npc_inventory_#{npc.id}", data: { controller: "details-dialog", keeps_dialog_open: true } do %>
+  <% if items.any? %>
+    <ul class="flex flex-col">
+      <% items.each do |item| %>
+        <li class="<%= PlayerSheetPanelsHelper::ITEM_ROW_CLASSES %>">
+          <div class="min-w-0 flex-1">
+            <%= render layout: "character_sheets/summary/entry_details",
+                       locals: { title: item.name, subtitle: inventory_item_detail(item),
+                                 description: item.description, details: inventory_item_details(item) } do %>
+              <span class="min-w-0">
+                <span class="block text-ink"><%= item.name %></span>
+                <% detail = inventory_item_detail(item) %>
+                <% in_hand = npc_item_in_hand?(npc, item) %>
+                <% if detail || in_hand %>
+                  <span class="block text-xs text-muted">
+                    <%= detail %><% if in_hand %><%= " · " if detail %><span class="font-semibold text-brass"><%= t("game_tables.npc_inventory_items.list.in_hand") %></span><% end %>
+                  </span>
+                <% end %>
+              </span>
+            <% end %>
+          </div>
+          <% path = game_table_npc_inventory_item_path(npc.game_table, npc, item) %>
+          <%= render layout: "game_rooms/vitals/stepper_pill",
+                     locals: { minus: { path:, params: { delta: -1 }, label: t("#{scope}.decrease", name: item.name),
+                                        disabled: item.quantity <= InventoryItem::QUANTITIES.min },
+                               plus: { path:, params: { delta: 1 }, label: t("#{scope}.increase", name: item.name),
+                                       disabled: item.quantity >= InventoryItem::QUANTITIES.max } } do %>
+            <span class="w-8 text-center text-sm font-bold text-ink tabular-nums"><%= item.quantity %></span>
+          <% end %>
+          <%= button_to path, method: :delete, class: button_classes(:quiet, size: :close), form_class: "shrink-0",
+                              title: t("#{scope}.remove", name: item.name), aria: { label: t("#{scope}.remove", name: item.name) },
+                              form: { data: { turbo_confirm: t("#{scope}.remove_confirm", name: item.name),
+                                              confirm_button: t("#{scope}.remove_button"), confirm_variant: "danger" } } do %>
+            <%= render "shared/icons/trash_2", css_class: "size-4" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-sm text-muted"><%= t("game_tables.npc_inventory_items.index.empty") %></p>
+  <% end %>
+  <%= render "shared/details_dialog" %>
+<% end %>
