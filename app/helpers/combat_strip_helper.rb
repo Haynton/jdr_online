@@ -15,7 +15,8 @@ module CombatStripHelper
     group.fighters.first.token&.shown_number
   end
 
-  # Only when several creatures of its name were put on the map (BoardToken#letter): no badge otherwise, like on the board
+  # Only when several creatures of its name were put on the map (BoardToken#letter): no badge otherwise, like on the
+  # board
   def combat_fighter_letter(game_room, group)
     token = group.fighters.first.token
     token.letter if game_room.game_master? && token

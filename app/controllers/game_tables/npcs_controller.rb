@@ -3,8 +3,8 @@
 # value of the NPC sheet the template declares, checked by their types (CharacterSheetValidator). Saved in the window,
 # the list behind is refreshed and the window closes; refused, the errors stay in it.
 # From the bestiary (catalog_key), a creature is copied in one click, as many times as the quantity of its line
-# (Catalogs::CreatureCopier, one sheet each): the list behind is replaced and the bestiary stays open, to add others. An NPC is hidden from the players (visible_to_players): the
-# game room will show it when it is met
+# (Catalogs::CreatureCopier, one sheet each): the list behind is replaced and the bestiary stays open, to add others.
+# An NPC is hidden from the players (visible_to_players): the game room will show it when it is met
 module GameTables
   class NpcsController < ApplicationController
     include TableOfGameMaster
