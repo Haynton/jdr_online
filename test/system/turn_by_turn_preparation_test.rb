@@ -80,6 +80,25 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     assert_empty page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
   end
 
+  test "the panel of the initiatives of the game master follows a player's roll live, then « Lancer pour eux »" do
+    await_the_players_roll
+    @game_table.update!(locale: "fr")
+    open_room_as("maitre")
+    assert_selector "section[data-initiative-tracker] li", text: /Aria\s+En attente/
+
+    aria = @game_table.characters.find_by(name: "Aria").participation
+    TurnByTurns::PlayerInitiative.new(aria, random: Random.new(1)).call
+    TurnByTurns::StripSender.new(@game_table.reload).to_game_master
+    initiative = BoardToken.find_by(character: aria.character).initiative
+    assert_selector "section[data-initiative-tracker] li", text: /Aria\s+#{initiative}/
+    assert_selector "section[data-initiative-tracker] p", text: "Tout le monde a lancé"
+    assert_no_selector "section[data-initiative-tracker] button", text: "Lancer pour eux"
+
+    click_on "Prêt"
+    assert_selector "[data-combat-strip-state-value=running]", visible: :all
+    assert_no_selector "section[data-initiative-tracker]"
+  end
+
   private
 
   def await_the_players_roll

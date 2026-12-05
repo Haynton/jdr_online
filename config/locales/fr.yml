@@ -1772,6 +1772,14 @@ fr:
       title: "%{label} : à vous de lancer"
       typed_die: "Résultat de votre dé (1 à %{sides})"
       validate: "Valider"
+    initiative_tracker:
+      all_rolled: "Tout le monde a lancé"
+      awaited:
+        one: "1 en attente"
+        other: "%{count} en attente"
+      roll_for_them: "Lancer pour eux"
+      title: "%{label} des joueurs"
+      waiting: "En attente"
     combat_sheet:
       collapse: "Réduire"
     combat_strip:

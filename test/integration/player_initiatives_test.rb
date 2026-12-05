@@ -170,6 +170,58 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-combat-strip [data-side]:not([data-side=player])", count: 1
   end
 
+  test "the game master follows the initiatives of the players in a panel while they prepare, never the player" do
+    start_with_initiative
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "section[data-initiative-tracker]" do
+      assert_select "h2", text: "Initiative des joueurs"
+      assert_select "p", text: "1 en attente"
+      assert_select "li", text: /Aria\s+En attente/
+      assert_select "form[action='#{game_table_players_initiatives_path(@game_table)}'] button", text: "Lancer pour eux"
+    end
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "section[data-initiative-tracker]", count: 0
+  end
+
+  test "« Lancer pour eux » rolls for the players who wait; the turns still wait for « Prêt »" do
+    start_with_initiative
+    sign_in @game_master
+
+    post game_table_players_initiatives_path(@game_table), as: :turbo_stream
+
+    assert_response :success
+    assert_not_nil @aria_token.reload.initiative
+    assert_predicate @game_table.reload.turn_by_turn, :preparing?
+    assert_select "section[data-initiative-tracker]" do
+      assert_select "p", text: "Tout le monde a lancé"
+      assert_select "li", text: /Aria\s+#{@aria_token.initiative}/
+      assert_select "form[action='#{game_table_players_initiatives_path(@game_table)}']", count: 0
+    end
+  end
+
+  test "once the turns run, or without a roll, no panel and nobody is rolled for" do
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: false).call
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "section[data-initiative-tracker]", count: 0
+
+    post game_table_players_initiatives_path(@game_table), as: :turbo_stream
+    assert_nil @aria_token.reload.initiative
+  end
+
+  test "a player may not roll for the others" do
+    start_with_initiative
+    sign_in @player
+
+    post game_table_players_initiatives_path(@game_table), as: :turbo_stream
+
+    assert_response :not_found
+    assert_nil @aria_token.reload.initiative
+  end
+
   private
 
   def strip_token_ids

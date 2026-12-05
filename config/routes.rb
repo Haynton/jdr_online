@@ -157,6 +157,8 @@ Rails.application.routes.draw do
       resources :roll_request_answers, only: :update
       resource :turn_by_turn, only: %i[create update destroy]
       resource :player_initiative, only: :create
+      # « Lancer pour eux » of the panel of the initiatives, during the preparation (TurnByTurns::PlayersInitiatives)
+      resource :players_initiatives, only: :create
       resource :turn_order, only: :update
       resource :next_turn, only: :create
       # « Fin de tour » of a player, on the turn of their character or of one of its companions

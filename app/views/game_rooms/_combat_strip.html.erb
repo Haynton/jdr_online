@@ -12,7 +12,8 @@
       saved (TurnByTurn, the place and the roll of each token: TurnByTurns::Order) and sent to everyone on their own
       stream (TurnByTurns::StripSender): the strip shown is the one saved (state, round, whose turn it is).
     - The preparation: the shown creatures rolled by the server, each player asked in a window
-      (game_rooms/_initiative_prompt), « Lancer pour les joueurs », the order dragged by the game master, « Prêt »
+      (game_rooms/_initiative_prompt), their rolls followed by the game master in a panel above the strip
+      (game_rooms/_initiative_tracker, « Lancer pour eux »), the order dragged by the game master, « Prêt »
       (the players not rolled are rolled for) and « Annuler ».
     - The turns: the round, the place whose turn it is ringed in gold, « Tour suivant » (fighters only), « Fin du tour
       par tour ». A token out of the fight (hidden, a player without a token on the map) comes after « Hors combat »;
@@ -102,6 +103,9 @@
         <% end %>
       <% end %>
     </div>
+    <% if (initiative_players = initiative_tracker_players(@game_room)).any? %>
+      <%= render "game_rooms/initiative_tracker", game_table: @game_room.game_table, players: initiative_players %>
+    <% end %>
     <% if (turn_token = player_turn_token(@game_room)) %>
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
     <% end %>

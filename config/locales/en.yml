@@ -1801,6 +1801,14 @@ en:
       title: "%{label}: your roll"
       typed_die: "Result of your die (1 to %{sides})"
       validate: "Validate"
+    initiative_tracker:
+      all_rolled: "Everyone has rolled"
+      awaited:
+        one: "1 waiting"
+        other: "%{count} waiting"
+      roll_for_them: "Roll for them"
+      title: "Players' %{label}"
+      waiting: "Waiting"
     combat_sheet:
       collapse: "Collapse"
     combat_strip:
