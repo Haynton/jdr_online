@@ -2934,6 +2934,13 @@ en:
         added:
           one: "Added to the table: %{name}."
           other: "Added to the table: %{count} × %{name}."
+      defeated:
+        confirm:
+          one: "Delete the defeated creature? Its sheet and its tokens will be deleted."
+          other: "Delete the %{count} defeated creatures? Their sheets and their tokens will be deleted."
+        confirm_button: "Delete"
+        delete: "Delete the defeated"
+        title: "Defeated (%{count})"
       form:
         confirm_delete: "Delete “%{name}”?"
         delete: "Delete"

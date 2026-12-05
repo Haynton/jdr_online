@@ -1,9 +1,10 @@
 <%# The panel « Jetons » of the game room: the characters of the players in the room first
-    (game_rooms/panels/_player_tokens), then the NPCs and enemies (npc_groups): name, then what it is and its listed
-    values (« Ennemi · FP 1/4 · CA 15 · PV 10 »), each line opening its window, and « Placer », which takes it as the
-    tool of the board
-    (room_board_controller.js; only once a map is on the board, it says so before). Replaced as a whole when a creature is added from the bestiary
-    (id game-room-npc-list, GameTables::NpcsController#add_from_bestiary) or by the map editor of the room (NpcListSender) %>
+    (game_rooms/panels/_player_tokens), then the NPCs and enemies (npc_groups, one line each: game_rooms/panels/
+    _npc_line): name, then what it is and its listed values (« Ennemi · FP 1/4 · CA 15 · PV 10 »), each line opening
+    its window, and « Placer », which takes it as the tool of the board (room_board_controller.js; only once a map is
+    on the board, it says so before); the defeated folded at the foot (game_tables/npcs/_defeated_group). Replaced as
+    a whole when a creature is added from the bestiary (id game-room-npc-list, GameTables::NpcsController
+    #add_from_bestiary), by the map editor of the room or when a creature is defeated or brought back (NpcListSender) %>
 <div id="game-room-npc-list">
   <%= render "game_rooms/panels/player_tokens", players: room_token_players(game_table) %>
   <% if npcs.empty? %>
@@ -13,16 +14,18 @@
       <h3 class="mt-5 text-xs font-semibold tracking-wider text-brass uppercase"><%= title %></h3>
       <ul class="mt-1 -mx-2 flex flex-col">
         <% group.each do |npc| %>
-          <li class="flex items-center gap-2">
-            <%= link_to edit_game_table_npc_path(game_table, npc), data: npc_dialog_link_data,
-                        class: "block min-w-0 flex-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-raised" do %>
-              <span class="block truncate text-sm font-semibold text-ink" title="<%= npc.name %>"><%= npc.name %></span>
-              <span class="block truncate text-xs text-muted"><%= npc_facts(game_table, npc) %></span>
-            <% end %>
-            <%= render "game_rooms/panels/creature_placer", character: npc %>
-          </li>
+          <%= render "game_rooms/panels/npc_line", game_table:, npc: %>
         <% end %>
       </ul>
+    <% end %>
+    <% defeated = defeated_npcs(npcs) %>
+    <% if defeated.any? %>
+      <%= render layout: "game_tables/npcs/defeated_group",
+                 locals: { game_table:, npcs: defeated, list_class: "mt-1 -mx-2 flex flex-col" } do %>
+        <% defeated.each do |npc| %>
+          <%= render "game_rooms/panels/npc_line", game_table:, npc: %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
 </div>

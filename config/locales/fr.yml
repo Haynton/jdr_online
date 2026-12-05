@@ -2905,6 +2905,13 @@ fr:
         added:
           one: "Ajouté à la table : %{name}."
           other: "Ajoutés à la table : %{count} × %{name}."
+      defeated:
+        confirm:
+          one: "Supprimer la créature vaincue ? Sa fiche et ses jetons seront supprimés."
+          other: "Supprimer les %{count} créatures vaincues ? Leurs fiches et leurs jetons seront supprimés."
+        confirm_button: "Supprimer"
+        delete: "Supprimer les vaincus"
+        title: "Vaincus (%{count})"
       form:
         confirm_delete: "Supprimer « %{name} » ?"
         delete: "Supprimer"

@@ -54,12 +54,18 @@ module GameTables
     end
 
     # The NPCs and enemies of a table with their title, in the panel of the game room and on « Préparer ma campagne »:
-    # one group since each is one creature (docs/fiches-creatures.md; before, those one of a kind, then the copies).
-    # None when the table has none
+    # one group since each is one creature (docs/fiches-creatures.md; before, those one of a kind, then the copies),
+    # without the defeated, folded apart under it (defeated_npcs). None when no creature stands
     def npc_groups(npcs)
-      return [] if npcs.empty?
+      standing = npcs.reject(&:defeated?)
+      return [] if standing.empty?
 
-      [[t("game_tables.npcs.groups.creatures"), npcs]]
+      [[t("game_tables.npcs.groups.creatures"), standing]]
+    end
+
+    # The creatures at 0 hit points (Character#defeated?): their sheets kept until the game master deletes them
+    def defeated_npcs(npcs)
+      npcs.select(&:defeated?)
     end
 
     # The long texts still empty of a section (the reactions of a goblin): each waits behind its button at the foot of
