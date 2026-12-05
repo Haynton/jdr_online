@@ -21,9 +21,12 @@
      data-party-fit-more-label-value="<%= t("game_rooms.story_card.more", count: "__COUNT__") %>"
      data-action="keydown.esc->party-fit#closeWithEscape click@window->party-fit#closeOutside <%= "keydown.esc->out-of-fight#closeWithEscape click@window->out-of-fight#closeOutside" if out_of_fight.any? %>">
   <% if groups.any? || out_of_fight.any? %>
-    <ol class="pointer-events-auto -mb-1.5 flex min-w-0 items-end gap-3 overflow-x-auto px-1.5 pt-6 pb-1.5 no-scrollbar"
+    <%# The game master drags a place within its side to change the order (combat_strip_controller.js#pointerDown);
+        relative: the places are measured from the list %>
+    <ol class="pointer-events-auto relative -mb-1.5 flex min-w-0 items-end gap-3 overflow-x-auto px-1.5 pt-6 pb-1.5 no-scrollbar"
         aria-label="<%= t("game_rooms.story_card.party") %>" data-party-fit-target="list"
-        <%= tag.attributes(data: { controller: ("scroll-to-end" if local_assigns[:ends_at_card]) }) %>>
+        <%= tag.attributes(data: { controller: ("scroll-to-end" if local_assigns[:ends_at_card]),
+                                   action: ("pointerdown->combat-strip#pointerDown" if game_room.game_master?) }) %>>
       <% if side == :before %>
         <%= render "game_rooms/story_party_more", popover_id: popover_id, side: side %>
       <% end %>

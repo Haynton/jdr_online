@@ -19,6 +19,8 @@ const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
 // A quick sheet keeps this much room under the top of the screen, and never gets shorter than MIN_SHEET_HEIGHT
 const SHEET_TOP_MARGIN = 16
+// The places of the fighters in the order, in the strip (a list of places, or the card in the middle of the turns)
+const FIGHTER_PLACES = "li[data-token-id], section[data-token-id]"
 const MIN_SHEET_HEIGHT = 160
 
 // Where each portrait stood before the server sent the strip again: the new strip slides them from there
@@ -31,7 +33,7 @@ let lastRollsPlayed = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "order", "startDialog", "conditionsDialog", "conditionsTitle"
+    "portrait", "sheet", "startDialog", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
@@ -267,7 +269,7 @@ export default class extends Controller {
     if (!place) return
 
     this.stopListeningToThePointer()
-    this.pressed = { place, startX: event.clientX }
+    this.pressed = { place, list: place.parentElement, startX: event.clientX }
     this.followPointer = (moveEvent) => this.pointerMove(moveEvent)
     this.releasePointer = () => this.pointerUp()
     window.addEventListener("pointermove", this.followPointer)
@@ -276,44 +278,49 @@ export default class extends Controller {
     window.addEventListener("pointercancel", this.releasePointer, { once: true })
   }
 
-  // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle. The middles
-  // are read in the layout (offsetLeft), never where a sliding place is drawn: it would flee from under the pointer
+  // Past 6 px, the press becomes a drag: the place follows the pointer among the others of its list, by their middle
+  // (during the turns, a side of the card: decision of Anthony, 5 December, « je ne peux plus drag and drop les
+  // vignettes »). The middles are read in the layout (offsetLeft), never where a sliding place is drawn: it would flee
+  // from under the pointer
   pointerMove(event) {
-    const { place, startX } = this.pressed
+    const { place, list, startX } = this.pressed
     if (!this.dragged) {
       if (Math.abs(event.clientX - startX) < 6) return
 
       this.dragged = place
-      this.orderBefore = [...this.orderTarget.children]
-      this.grabOffset = this.pointerX(startX) - this.middleOf(place)
+      this.draggedList = list
+      this.orderBefore = [...list.children]
+      this.grabOffset = this.pointerX(list, startX) - this.middleOf(place)
       place.setAttribute("data-dragged", "")
     }
-    const pointerX = this.pointerX(event.clientX)
-    const others = [...this.orderTarget.querySelectorAll("li[data-token-id]")].filter((other) => other !== place)
-    const next = others.find((other) => pointerX < this.middleOf(other)) ?? this.outOfFightStart()
+    const pointerX = this.pointerX(list, event.clientX)
+    const others = [...list.querySelectorAll(":scope > li[data-token-id]")].filter((other) => other !== place)
+    const next = others.find((other) => pointerX < this.middleOf(other)) ?? this.afterTheFighters(others, place)
     if (place.nextElementSibling !== next) {
-      this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
+      this.slideWhile(list, () => list.insertBefore(place, next), DRAG_SLIDE_DURATION)
     }
     place.style.transform = `translateX(${pointerX - this.grabOffset - this.middleOf(place)}px)`
   }
 
   // In the list (relative: its places are measured from it), scroll included
-  pointerX(clientX) {
-    return clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+  pointerX(list, clientX) {
+    return clientX - list.getBoundingClientRect().left + list.scrollLeft
   }
 
-  // The first place after the fighters (the part out of the fight), where a dragged fighter stops; none: the end
-  outOfFightStart() {
-    return this.orderTarget.querySelector(":scope > li:not([data-token-id])")
+  // Right after the last fighter of the list, before what follows them (« Hors combat », « +N »), where a dragged
+  // fighter stops
+  afterTheFighters(others, place) {
+    const following = others.at(-1)?.nextElementSibling
+    return following === place ? place.nextElementSibling : following ?? null
   }
 
   middleOf(place) {
     return place.offsetLeft + place.offsetWidth / 2
   }
 
-  // A change of the order, each place sliding from where it stood to its new place
-  slideWhile(change, duration) {
-    const places = [...this.orderTarget.children]
+  // A change of the order, each place of the list sliding from where it stood to its new place
+  slideWhile(list, change, duration) {
+    const places = [...list.children]
     const before = new Map(places.map((place) => [place, place.getBoundingClientRect().left]))
     change()
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -335,7 +342,7 @@ export default class extends Controller {
     // The release ends the drag: it must not open the quick sheet of the portrait
     this.draggedJustNow = true
     setTimeout(() => { this.draggedJustNow = false }, 0)
-    this.saveNewOrder()
+    this.saveNewOrder(this.draggedList)
   }
 
   moveWithKeys(event) {
@@ -344,31 +351,33 @@ export default class extends Controller {
     event.preventDefault()
     const place = event.currentTarget.closest("li[data-token-id]")
     const neighbour = event.key === "ArrowLeft" ? place?.previousElementSibling : place?.nextElementSibling
-    if (!neighbour?.hasAttribute("data-token-id")) return
+    if (!neighbour?.matches("li[data-token-id]")) return
 
-    this.orderBefore = [...this.orderTarget.children]
+    const list = place.parentElement
+    this.orderBefore = [...list.children]
 
-    this.slideWhile(() => {
+    this.slideWhile(list, () => {
       if (event.key === "ArrowLeft") neighbour.before(place)
       else neighbour.after(place)
     }, DRAG_SLIDE_DURATION)
     event.currentTarget.focus()
-    this.saveNewOrder(event.currentTarget)
+    this.saveNewOrder(list, event.currentTarget)
   }
 
   // The new order saved at once; refused by the server, the order before slides back
-  async saveNewOrder(focused = null) {
-    const changed = this.orderBefore.some((place, index) => this.orderTarget.children[index] !== place)
+  async saveNewOrder(list, focused = null) {
+    const changed = this.orderBefore.some((place, index) => list.children[index] !== place)
     if (!changed) return
 
-    if (!(await this.saveOrder())) this.slideWhile(() => this.orderTarget.append(...this.orderBefore), SLIDE_DURATION)
+    if (!(await this.saveOrder())) this.slideWhile(list, () => list.append(...this.orderBefore), SLIDE_DURATION)
     focused?.focus()
   }
 
-  // The order of the fighters saved by the server; true once saved
+  // The order of the fighters saved by the server, read from left to right: the places of the list, or during the
+  // turns those on the left of the card, the card, then those on its right; true once saved
   async saveOrder() {
     const body = new FormData()
-    this.orderTarget.querySelectorAll("li[data-token-id]").forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
+    this.element.querySelectorAll(FIGHTER_PLACES).forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
     const response = await fetch(this.orderUrlValue, { method: "PATCH", body, headers: requestHeaders() }).catch(() => null)
     return response?.ok === true
   }

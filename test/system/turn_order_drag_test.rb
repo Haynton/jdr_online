@@ -73,6 +73,18 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert_not evaluate_script(on_a_portrait), "the focus stays out of the portrait"
   end
 
+  test "while the turns run, a thumbnail dragged within its side of the card: the new order is saved" do
+    TurnByTurns::Ready.new(@game_table.reload).call
+    fighters = open_the_room
+    assert_selector "#game-room-combat-strip section[data-token-id]"
+
+    hold_the_last_fighter_dragged_left(fighters)
+    page.driver.browser.action.release.perform
+
+    moved = [fighters[0], fighters[2], fighters[1]]
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "not saved yet" unless saved_order == moved }
+  end
+
   private
 
   def open_the_room

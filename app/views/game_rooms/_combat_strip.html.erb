@@ -41,7 +41,7 @@
       <% if (status_text = combat_strip_status_text(@game_room)) %>
         <span class="min-w-14 shrink-0 pl-2 text-xs font-semibold whitespace-nowrap text-ink tabular-nums" data-strip-part="status"><%= status_text %></span>
       <% end %>
-      <ol class="relative flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar" data-combat-strip-target="order"
+      <ol class="relative flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar"
           data-action="pointerdown->combat-strip#pointerDown">
         <% in_fight, out_of_fight = combat_order_parts(@game_room) %>
         <% in_fight.each do |group| %>
