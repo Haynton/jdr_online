@@ -618,6 +618,24 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_encounters(encounters.merge("color" => "red")), :unknown_encounters_parameter
   end
 
+  test "the attack of a weapon given to a creature reads two abilities of the NPCs and a bonus by challenge rating" do
+    attacks = { "melee_ability" => "strength", "ranged_ability" => "dexterity", "proficiency_from" => "challenge",
+                "proficiency_by_rating" => { "0" => 2, "1" => 2, "2" => 2 } }
+    assert_predicate with_creature_weapon_attacks(attacks), :valid?
+
+    assert_error with_creature_weapon_attacks(attacks.merge("melee_ability" => "challenge")),
+                 :invalid_creature_weapon_attacks_ability
+    assert_error with_creature_weapon_attacks(attacks.merge("proficiency_from" => "strength")),
+                 :invalid_creature_weapon_attacks_rating
+    assert_error with_creature_weapon_attacks(attacks.merge("proficiency_by_rating" => { "99" => 2 })),
+                 :invalid_creature_weapon_attacks_proficiency
+    assert_error with_creature_weapon_attacks(attacks.merge("proficiency_by_rating" => { "1" => 21 })),
+                 :invalid_creature_weapon_attacks_proficiency
+    assert_error with_creature_weapon_attacks(attacks.merge("color" => "red")),
+                 :unknown_creature_weapon_attacks_parameter
+    assert_error with_creature_weapon_attacks("strength"), :invalid_creature_weapon_attacks
+  end
+
   test "the rule sheets have a unique key, a label and entries with a title and a short text" do
     travel = { "key" => "travel", "label" => "Voyage", "entries" => [{ "title" => "Rythme", "text" => "Rapide…" }] }
     assert_predicate with_rule_sheets([travel]), :valid?
@@ -879,6 +897,17 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
         { "key" => "size", "label" => "Taille", "type" => "text" }
       ] }
       template.character_fields["encounters"] = encounters
+    end
+  end
+
+  def with_creature_weapon_attacks(attacks)
+    build_template.tap do |template|
+      template.npc_fields = { "fields" => [
+        { "key" => "challenge", "label" => "FP", "type" => "choice", "options" => %w[0 1 2] },
+        { "key" => "strength", "label" => "Force", "type" => "ability", "modifier" => "half_above_ten" },
+        { "key" => "dexterity", "label" => "Dextérité", "type" => "ability", "modifier" => "half_above_ten" }
+      ] }
+      template.character_fields["creature_weapon_attacks"] = attacks
     end
   end
 
