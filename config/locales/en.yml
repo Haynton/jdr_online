@@ -635,6 +635,8 @@ en:
       attacks:
         add: "Add an attack"
         damage: "Damage"
+        damage_type: "Damage type"
+        no_damage_type: "None"
         name: "Name"
         range: "Reach or range"
         range_long: "Long range"
@@ -1336,6 +1338,19 @@ en:
       currency:
         hint: "A coin of the money of the character: shown in its inventory, added or taken out by its player, given by the game master."
         label: "Coin"
+      damage_defense:
+        hint: "What the list says of the creature: the damage types it ignores, halves or doubles. Read by the server when it loses hit points."
+        label: "Defense against damage"
+        values:
+          immunity: "Immunities"
+          resistance: "Resistances"
+          vulnerability: "Vulnerabilities"
+      damage_type_labels:
+        hint: "The name of each damage type, in the words of the game."
+        label: "Names of the damage types"
+      damage_types:
+        hint: "The damage types an attack may deal, read by the server for the resistances."
+        label: "Damage types"
       browse:
         hint: "The options of this list are used to browse the spells when making a character: “What do you want to do?”."
         label: "Browse the spells"
@@ -1590,6 +1605,11 @@ en:
     presence:
       in_room: "In the room"
     chat:
+      damage_defense: " (%{defenses}, %{rolled} rolled)"
+      damage_defenses:
+        immunity: "immunity"
+        resistance: "resistance"
+        vulnerability: "vulnerability"
       events:
         entered_room: "%{person} comes into the room."
         game_master_entered_room: "The GM comes into the room."
@@ -1627,8 +1647,8 @@ en:
         creature_attack_hit_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}: <strong>%{total}</strong> against %{armor_class}, hit"
         creature_attack_missed_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}: %{total} against %{armor_class}, <strong>missed</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, damage %{notation}: <strong>%{total}</strong> %{damage_kind}"
-        weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, hit. <strong>%{damage}</strong> %{damage_kind} damage"
-        weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage"
+        weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, hit. <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
+        weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, <strong>missed</strong>"
         general_action_taken: "%{fighter}: %{action}"
         improvised_action_taken: "%{fighter} tries: “%{text}”"

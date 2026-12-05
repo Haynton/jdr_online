@@ -5,14 +5,18 @@ module FieldTypes
   # of Anthony, 5 December: the game room greys a target out of reach, TurnAttacks::CreatureReach). Stored as an array
   # of { "name", "to_hit", "damage", "range", "reach", "range_normal", "range_long" }, in the order typed.
   # per_action_from: the number field of the same sheet that says how many of them its action « Attaquer » makes
-  # (« Attaques multiples »), counted by the game room on its turn (TurnAttacks::CreatureAttackCount)
+  # (« Attaques multiples »), counted by the game room on its turn (TurnAttacks::CreatureAttackCount).
+  # damage_types and damage_type_labels: the types of damage a line may deal, as keys, and their names (decision of
+  # Anthony, 5 December: read by the server for the resistances, DamageDefenses). Each line then says its type
+  # ("damage_type": "piercing") beside its damage written as the bestiary writes it (« 1d6+2 perforants »), which the
+  # page shows
   class Attacks < Base
     KEY = "attacks".freeze
-    OWN_PARAMETERS = %w[per_action_from].freeze
+    OWN_PARAMETERS = %w[per_action_from damage_types damage_type_labels].freeze
     REFERENCES = { "per_action_from" => "number" }.freeze
     TEXT_PARTS = %w[name to_hit damage range].freeze
     DISTANCE_PARTS = %w[reach range_normal range_long].freeze
-    PARTS = (TEXT_PARTS + DISTANCE_PARTS).freeze
+    PARTS = (TEXT_PARTS + DISTANCE_PARTS + %w[damage_type]).freeze
     MAX_DISTANCE = 10_000
     MAX_ATTACKS = 20
     MAX_TEXT_LENGTH = 100
@@ -43,11 +47,23 @@ module FieldTypes
       lines.filter_map { |line| attack_line(line) }
     end
 
-    def error_for(value, _field, **)
+    def error_for(value, field, **)
       return [:invalid] unless value.is_a?(Array) && value.all?(Hash)
       return [:too_many_attacks, { count: MAX_ATTACKS }] if value.size > MAX_ATTACKS
 
-      value.lazy.filter_map { |attack| attack_error(attack) }.first
+      value.lazy.filter_map { |attack| attack_error(attack, field) }.first
+    end
+
+    def settings_errors(field, _fields)
+      return [] unless field.key?("damage_types") || field.key?("damage_type_labels")
+      return [] if field["damage_type_labels"].to_a.size == field["damage_types"].to_a.size
+
+      [[:labels_not_matching_options, { count: field["damage_types"].to_a.size }]]
+    end
+
+    # The types of damage a line may deal, as [name, key]: the list of its line (character_sheets/fields/_attack_line)
+    def damage_type_choices(field)
+      field["damage_types"].to_a.zip(field["damage_type_labels"].to_a).map { |key, label| [label || key, key] }
     end
 
     private
@@ -71,15 +87,24 @@ module FieldTypes
       number == number.to_i ? number.to_i : number
     end
 
-    def attack_error(attack)
+    def attack_error(attack, field)
       return [:attack_without_name] if attack["name"].blank?
-      return [:attack_bonus_not_integer] unless attack["to_hit"].nil? || TO_HIT_BOUNDS.cover?(attack["to_hit"])
+      return [:inclusion] unless known_damage_type?(attack, field)
+      return [:attack_bonus_not_integer] unless valid_to_hit?(attack)
       return [:invalid] unless (attack.keys - PARTS).empty?
       return [:attack_distance_invalid, { count: MAX_DISTANCE }] unless valid_distances?(attack)
 
       [:too_long, { count: MAX_TEXT_LENGTH }] if attack.values_at("name", "damage", "range").compact.any? do |text|
         text.to_s.length > MAX_TEXT_LENGTH
       end
+    end
+
+    def valid_to_hit?(attack)
+      attack["to_hit"].nil? || TO_HIT_BOUNDS.cover?(attack["to_hit"])
+    end
+
+    def known_damage_type?(attack, field)
+      attack["damage_type"].nil? || field["damage_types"].to_a.include?(attack["damage_type"])
     end
 
     def valid_distances?(attack)

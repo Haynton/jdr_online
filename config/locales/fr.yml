@@ -606,6 +606,8 @@ fr:
       attacks:
         add: "Ajouter une attaque"
         damage: "Dégâts"
+        damage_type: "Type de dégâts"
+        no_damage_type: "Aucun"
         name: "Nom"
         range: "Allonge ou portée"
         range_long: "Portée longue"
@@ -1307,6 +1309,19 @@ fr:
       currency:
         hint: "Une pièce de l'argent du personnage : montrée dans son inventaire, ajoutée ou retirée par son joueur, donnée par le MJ."
         label: "Pièce de monnaie"
+      damage_defense:
+        hint: "Ce que la liste dit de la créature : les types de dégâts qu'elle ignore, divise par deux ou double. Lu par le serveur quand elle perd des points de vie."
+        label: "Défense contre les dégâts"
+        values:
+          immunity: "Immunités"
+          resistance: "Résistances"
+          vulnerability: "Vulnérabilités"
+      damage_type_labels:
+        hint: "Le nom de chaque type de dégâts, dans les mots du jeu."
+        label: "Noms des types de dégâts"
+      damage_types:
+        hint: "Les types de dégâts qu'une attaque peut faire, lus par le serveur pour les résistances."
+        label: "Types de dégâts"
       browse:
         hint: "Les options de cette liste servent à parcourir les sorts à la création d'un personnage : « Que voulez-vous faire ? »."
         label: "Parcourir les sorts"
@@ -1561,6 +1576,11 @@ fr:
     presence:
       in_room: "Dans la salle"
     chat:
+      damage_defense: " (%{defenses}, %{rolled} lancés)"
+      damage_defenses:
+        immunity: "immunité"
+        resistance: "résistance"
+        vulnerability: "vulnérabilité"
       events:
         entered_room: "%{person} arrive dans la salle."
         game_master_entered_room: "Le MJ arrive dans la salle."
@@ -1598,8 +1618,8 @@ fr:
         creature_attack_hit_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation} : <strong>%{total}</strong> contre %{armor_class}, touché"
         creature_attack_missed_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation} : %{total} contre %{armor_class}, <strong>raté</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
-        weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}"
-        weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}"
+        weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
+        weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, <strong>raté</strong>"
         general_action_taken: "%{fighter} : %{action}"
         improvised_action_taken: "%{fighter} tente : « %{text} »"
