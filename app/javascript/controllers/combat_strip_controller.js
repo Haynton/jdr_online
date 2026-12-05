@@ -33,7 +33,7 @@ let lastRollsPlayed = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "startDialog", "conditionsDialog", "conditionsTitle"
+    "portrait", "sheet", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
@@ -243,20 +243,6 @@ export default class extends Controller {
 
   portraitOf(sheet) {
     return this.portraitTargets.find((portrait) => portrait.dataset.groupKey === sheet.dataset.groupKey)
-  }
-
-  // « Lancer le tour par tour » first asks whether the whole table rolls its initiative; the window takes the focus
-  askInitiative() {
-    this.startDialogTarget.showModal()
-    this.startDialogTarget.focus()
-  }
-
-  closeStartDialog() {
-    this.startDialogTarget.close()
-  }
-
-  closeStartDialogOnBackdrop(event) {
-    if (event.target === this.startDialogTarget) this.closeStartDialog()
   }
 
   // During a turn by turn, the game master drags a place of the strip with the mouse or a finger, or moves it with Alt

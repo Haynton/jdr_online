@@ -6,7 +6,9 @@
     they do not fit.
     - Out of the turns: the players alone for them, every creature of the board for the game master, and his
       « Lancer le tour par tour » (decision: turns are not only for a fight).
-    - It first asks whether the whole table rolls its initiative (game_rooms/_turn_start_dialog). The turn by turn is
+    - It starts at once with a roll of initiative for the whole table (decision of Anthony, 5 December: the window
+      « Jet d'initiative / Sans jet » asked for nothing useful; a template without a rule of initiative, as « Plateau
+      libre », starts without a roll, TurnByTurns::Starter). The turn by turn is
       saved (TurnByTurn, the place and the roll of each token: TurnByTurns::Order) and sent to everyone on their own
       stream (TurnByTurns::StripSender): the strip shown is the one saved (state, round, whose turn it is).
     - The preparation: the shown creatures rolled by the server, each player asked in a window
@@ -67,11 +69,12 @@
             <%= render "shared/icons/dices", css_class: "size-4" %>
             <%= t(".ask_roll") %>
           </button>
-          <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
-                  aria-haspopup="dialog" data-action="combat-strip#askInitiative">
+          <%= button_to game_table_turn_by_turn_path(@game_room.game_table), params: { with_initiative: true },
+                        form_class: "shrink-0", data: { start_turns: "" },
+                        class: "#{button_classes(:secondary, size: :compact)} gap-1.5 whitespace-nowrap" do %>
             <%= render "shared/icons/swords", css_class: "size-4" %>
             <%= t(".start_turns") %>
-          </button>
+          <% end %>
         <% elsif !combat_running?(@game_room) %>
           <span class="relative flex shrink-0 items-center gap-2" data-strip-part="preparation">
             <%= button_to game_table_turn_by_turn_path(@game_room.game_table), method: :patch,
@@ -106,9 +109,6 @@
       <% if @game_room.game_master? %>
         <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
       <% end %>
-    <% end %>
-    <% if @game_room.game_master? %>
-      <%= render "game_rooms/turn_start_dialog" %>
     <% end %>
     <% if room_combat_strip.conditions.any? %>
       <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
