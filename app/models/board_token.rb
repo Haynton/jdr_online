@@ -1,16 +1,10 @@
 class BoardToken < ApplicationRecord
   include TokenFighter
 
-  NAME_MAX_LENGTH = 60
-
   belongs_to :game_map
   belongs_to :character
 
-  normalizes :name, with: ->(name) { name.strip.presence }
-
-  validates :name, length: { maximum: NAME_MAX_LENGTH }
   validates :hidden, inclusion: { in: [true, false] }
-  validates :name, absence: true, if: -> { character&.pc? }
   validates :column, :row, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :initiative, numericality: { only_integer: true }, allow_nil: true
   validates :turn_position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
@@ -46,12 +40,14 @@ class BoardToken < ApplicationRecord
     false
   end
 
+  # The first of a name shows none (« Gobelin », then « Gobelin 2 »)
   def shown_number
-    number unless name || number.nil? || number == 1
+    number unless number.nil? || number == 1
   end
 
+  # One creature, one sheet (docs/fiches-creatures.md): its name is its creature's, renamed in its window
   def displayed_name
-    name || character.name
+    character.name
   end
 
   # With the number of its portrait when several share the name (« Gobelin 2 »): which one an attack aims at

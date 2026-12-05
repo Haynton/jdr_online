@@ -8,6 +8,7 @@ module PlacedOnMaps
     scope :placeable_on_the_board, -> { of_game_master.or(pc.complete) }
 
     after_destroy :take_away_map_tokens
+    after_update :number_its_tokens_by_its_new_name, if: :saved_change_to_name?
     after_destroy_commit :send_board_tokens_to_players, unless: :destroyed_with_its_table?
     after_update_commit :send_new_look_to_players, if: -> { saved_change_to_name? || saved_change_to_kind? }
   end
@@ -16,7 +17,8 @@ module PlacedOnMaps
     kind.in?(Character::GAME_MASTER_KINDS) || (pc? && complete?)
   end
 
-  # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master
+  # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master,
+  # and the strips of the fighters, which name it too (a creature is renamed in its window, never on its token)
   def send_new_look_to_players
     board_map = game_table.board_game_map
     return unless board_map&.board_tokens&.exists?(character_id: id)
@@ -24,6 +26,7 @@ module PlacedOnMaps
     sender = BoardTokensSender.new(game_table)
     sender.call([self])
     sender.send_game_master_tokens
+    TurnByTurns::StripSender.new(game_table).after_board_change
   end
 
   private
@@ -34,6 +37,12 @@ module PlacedOnMaps
 
   def send_board_tokens_to_players
     BoardTokensSender.new(game_table).call if game_table.board_game_map
+  end
+
+  # The numbers the players read are counted by name (GameMap#take_token_number): renamed, its tokens shown take the
+  # next number of their new name (« Chef gobelin », alone of its name, shows none), the hidden ones once shown
+  def number_its_tokens_by_its_new_name
+    board_tokens.each { |token| token.update!(number: nil) }
   end
 
   def take_away_map_tokens

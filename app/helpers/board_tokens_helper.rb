@@ -58,7 +58,7 @@ module BoardTokensHelper
       number: token.shown_number, letter: (token.letter if game_master),
       hidden: board_token_hidden?(token, game_master:),
       picture: board_token_picture(character), character_id: board_token_character_id(character, game_master:),
-      custom_name: (token.name if game_master), character_name: (character.name if game_master),
+      character_name: (character.name if game_master),
       video_identity: board_token_video_identity(character) }
   end
 

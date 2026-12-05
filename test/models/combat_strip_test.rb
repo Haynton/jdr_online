@@ -78,9 +78,10 @@ class CombatStripTest < ActiveSupport::TestCase
     assert_equal tokens.map { |token| "token-#{token.id}" }, wolf_keys
   end
 
-  test "a token renamed by the game master shows its own name" do
+  test "a creature renamed by the game master shows its new name" do
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
-    @game_table.board_game_map.board_tokens.create!(character: wolf, column: 5, row: 5, name: "Croc-Blanc")
+    @game_table.board_game_map.board_tokens.create!(character: wolf, column: 5, row: 5)
+    wolf.update!(name: "Croc-Blanc")
 
     assert_includes game_master_strip.groups.map(&:name), "Croc-Blanc"
   end

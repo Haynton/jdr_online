@@ -19,8 +19,7 @@ module GameTables
     def update
       token = @board_map.board_tokens.find(params[:id])
       visibility = TurnByTurns::Visibility.new(token)
-      changed = params.key?(:hidden) ? visibility.change(hidden: params[:hidden]) : token.update(params.permit(:name))
-      return head :unprocessable_content unless changed
+      return head :unprocessable_content unless visibility.change(hidden: params[:hidden])
 
       answer_with_the_tokens(token, visibility)
     end

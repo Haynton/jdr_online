@@ -49,33 +49,28 @@ class BoardTokenTest < ActiveSupport::TestCase
     assert token.update(hidden: false)
   end
 
-  test "a token named on its own shows its name instead of its number, and its character's name when emptied" do
+  test "a token shows the name of its creature, and its number when several of that name are shown" do
     @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
     token = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1, hidden: false)
+
     assert_equal ["Gobelin", 2], [token.displayed_name, token.shown_number]
-
-    token.update!(name: "  Chef gobelin ")
-    assert_equal ["Chef gobelin", nil], [token.displayed_name, token.shown_number]
-
-    token.update!(name: "   ")
-    assert_equal ["Gobelin", 2], [token.reload.displayed_name, token.shown_number]
   end
 
-  test "renaming a token never changes the numbers of the others, nor the next one given" do
+  test "a creature renamed takes the numbers of its new name, never changing the others' nor giving one twice" do
     first, second, third = [1, 2, 3].map do |column|
       @tavern.board_tokens.create!(character: creature_like(@goblin), column:, row: 1, hidden: false)
     end
     hidden = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 4, row: 1)
 
-    second.update!(name: "Chef gobelin")
-    hidden.update!(name: "Gobelin espion")
-    assert_equal [nil, nil, 3], [first, second, third].each(&:reload).map(&:shown_number)
-    assert_equal [1, 2, 3], [first, second, third].map(&:number)
+    second.character.update!(name: "Chef gobelin")
+    hidden.character.update!(name: "Gobelin espion")
+    assert_equal ["Chef gobelin", nil], [second.reload.displayed_name, second.shown_number]
+    assert_equal [1, 3], [first, third].each(&:reload).map(&:number)
 
-    hidden.update!(hidden: false, name: nil)
-    assert_equal 4, hidden.reload.shown_number
-    second.update!(name: nil)
-    assert_equal 2, second.reload.shown_number
+    hidden.update!(hidden: false)
+    assert_equal ["Gobelin espion", nil], [hidden.reload.displayed_name, hidden.shown_number]
+    second.character.update!(name: "Gobelin")
+    assert_equal 4, second.reload.shown_number
   end
 
   test "a token is hidden or shown, nothing else" do
@@ -83,12 +78,6 @@ class BoardTokenTest < ActiveSupport::TestCase
 
     assert_not token.update(hidden: "")
     assert token.errors.of_kind?(:hidden, :inclusion)
-  end
-
-  test "a name longer than 60 characters is refused" do
-    token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-
-    assert_not token.update(name: "a" * 61)
   end
 
   test "a cell outside the grid is refused" do
@@ -121,7 +110,6 @@ class BoardTokenTest < ActiveSupport::TestCase
     assert second.errors.of_kind?(:character, :already_on_the_map)
     assert_equal [false], @tavern.board_tokens.reload.map(&:hidden)
     assert BoardToken.hidden_at_first?(@goblin)
-    assert_not @tavern.board_tokens.first.update(name: "Aria la brave")
   end
 
   test "the tokens go with their map and with their character" do

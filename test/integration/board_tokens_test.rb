@@ -173,7 +173,8 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
       end
       assert_includes players_broadcasts.first.to_html, "/rails/active_storage/"
     end
-    assert_equal 1, game_master_broadcasts.size
+    # Its token, and the strip, whose portrait shows it too
+    assert_equal %w[game-room-board-tokens-game-master game-room-combat-strip], game_master_broadcasts.pluck("target")
 
     removed = capture_turbo_stream_broadcasts(@game_table) { delete character_avatar_path(@aria), as: :turbo_stream }
     assert_not_includes removed.first.to_html, "/rails/active_storage/"
@@ -246,25 +247,22 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the game master renames a token, live for the players when it is shown; a player may not" do
+  test "a token takes no name of its own: the creature is renamed in its window, live for the players" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
     sign_in @game_master
 
-    renamed = capture_turbo_stream_broadcasts(@game_table) do
-      patch game_table_board_token_path(@game_table, token), params: { name: "Chef gobelin" }
-    end
-    assert_response :ok
-    assert_equal ["Chef gobelin", false], [token.reload.name, token.hidden?]
-    assert_includes renamed.first.to_html, "Chef gobelin"
-
-    patch game_table_board_token_path(@game_table, token), params: { name: "a" * 61 }
+    patch game_table_board_token_path(@game_table, token), params: { name: "Chef gobelin" }
     assert_response :unprocessable_content
-    assert_equal "Chef gobelin", token.reload.name
 
-    sign_in @player
-    patch game_table_board_token_path(@game_table, token), params: { name: "Gobelin peureux" }
-    assert_response :not_found
-    assert_equal "Chef gobelin", token.reload.name
+    player = @game_table.participations.find_by!(user: @player)
+    strip = capture_turbo_stream_broadcasts([@game_table, player]) do
+      renamed = capture_turbo_stream_broadcasts(@game_table) do
+        patch game_table_npc_path(@game_table, @goblin), params: { npc: { name: "Chef gobelin" } }
+      end
+      assert_includes renamed.first.to_html, "Chef gobelin"
+    end
+    assert_equal "Chef gobelin", token.reload.displayed_name
+    assert_includes strip.pluck("target"), "game-room-combat-strip"
   end
 
   test "the game master removes a token, or all the tokens of the board" do
