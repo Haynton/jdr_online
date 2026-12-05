@@ -48,10 +48,11 @@ class CombatStrip
   end
 
   # The place of an NPC or an enemy for its window (decision of Anthony, 5 December: « toujours les trois onglets »):
-  # its place on the board, the one asked first; off the board, a place of its own, without token nor initiative
+  # its place on the board, the one asked first (placed since the window opened, it is found all the same); off the
+  # board, a place of its own, without token nor initiative
   def creature_group(character, place: nil)
     on_the_board = groups.select { |group| group.fighters.first.character == character }
-    on_the_board.find { |group| place.blank? || group.key == place } ||
+    on_the_board.find { |group| group.key == place } || on_the_board.first ||
       build_group(fighter_of(character, self.class.side_of(character)), nil)
   end
 

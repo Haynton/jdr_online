@@ -104,6 +104,9 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     get edit_game_table_npc_path(@game_table, goblin, in_room: true), headers: { "Turbo-Frame" => "npc_dialog" }
     assert_select "[role=tablist] [role=tab]", count: 3
     assert_select "form#npc-form[action='#{game_table_npc_path(@game_table, goblin, place: "token-#{@token.id}")}']"
+    get edit_game_table_npc_path(@game_table, goblin, place: "character-#{goblin.id}"),
+        headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "form#npc-form[action='#{game_table_npc_path(@game_table, goblin, place: "token-#{@token.id}")}']"
     get edit_game_table_npc_path(@game_table, bandit, in_room: true), headers: { "Turbo-Frame" => "npc_dialog" }
     assert_select "[role=tablist] [role=tab]", count: 3
     assert_select "#npc-window-panel-in_play" do
