@@ -1,16 +1,18 @@
 <%# What is left of the moves of a token on its turn (TokenMovement), in the distance of the template, on one small
-    line as in the mock-up turn-actions.html: « Déplacement », the bar, what is left. Sent again after each drop; the
-    page reads what is left while dragging (data-remaining-cells, data-next-diagonal-doubled), and « Fin de tour » asks
-    first while some is left (data-turn-left) %>
-<div id="turn-movement-<%= token.id %>" class="flex items-center gap-2.5 px-0.5 text-[11px] text-muted"
+    line as in the mock-up turn-actions.html: « Déplacement » in the first column of the blocks (TurnPanelHelper), the
+    bar, what is left. Sent again after each drop; the page reads what is left while dragging (data-remaining-cells,
+    data-next-diagonal-doubled), and « Fin de tour » asks first while some is left (data-turn-left) %>
+<div id="turn-movement-<%= token.id %>" class="<%= turn_block_classes %> text-[11px] text-muted"
      data-remaining-cells="<%= token.remaining_cells %>" data-next-diagonal-doubled="<%= token.next_diagonal_doubled %>"
      <%= "data-turn-left" if token.remaining_cells.positive? %>>
-  <span class="shrink-0"><%= t("game_rooms.turn_panel.movement.title") %></span>
-  <span class="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-field" aria-hidden="true">
-    <span class="block h-full rounded-full bg-brass" style="width: <%= turn_movement_percent(token) %>%"></span>
-  </span>
-  <span class="shrink-0 font-semibold whitespace-nowrap text-ink tabular-nums" aria-live="polite">
-    <%= t("game_rooms.turn_panel.movement.left", left: turn_panel_distance(token, token.remaining_cells),
-                                                 total: turn_panel_distance(token, token.allowance_cells)) %>
+  <span class="truncate"><%= t("game_rooms.turn_panel.movement.title") %></span>
+  <span class="flex min-w-0 items-center gap-2.5">
+    <span class="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-field" aria-hidden="true">
+      <span class="block h-full rounded-full bg-brass" style="width: <%= turn_movement_percent(token) %>%"></span>
+    </span>
+    <span class="shrink-0 font-semibold whitespace-nowrap text-ink tabular-nums" aria-live="polite">
+      <%= t("game_rooms.turn_panel.movement.left", left: turn_panel_distance(token, token.remaining_cells),
+                                                   total: turn_panel_distance(token, token.allowance_cells)) %>
+    </span>
   </span>
 </div>

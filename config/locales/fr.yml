@@ -2059,6 +2059,7 @@ fr:
         title: "Déplacement"
         left: "%{left} sur %{total}"
       actions:
+        counter: "%{left}/%{total}"
         title: "Actions du tour"
         mark_used: "Jouée ? Un clic la marque utilisée"
         give_back: "Utilisée : un clic la rend"

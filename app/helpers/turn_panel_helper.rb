@@ -8,21 +8,32 @@ module TurnPanelHelper
     { partial: "game_rooms/turn_panel/actions", shown_if: :turn_actions_counted_on_its_turn? },
     { partial: "game_rooms/turn_panel/movement", shown_if: :moves_counted_on_its_turn? }
   ].freeze
-  # The actions of the turn, one token each, side by side (decision of Anthony, 4 December: in a well of the colour of
-  # the fields, the one left read as the tab chosen of a segmented control), its name alone (decision of Anthony: a
-  # diamond inside said the state twice and took room). Left, a gold token (its contour brass at 70 %: 3.7 on the card
-  # in light); used, only its dashed contour, its name muted and struck out
-  TURN_ACTIONS_ROW_CLASSES = "grid grid-cols-2 gap-1.5 sm:grid-cols-4".freeze
-  TURN_ACTION_CELL_SHAPE = "flex h-8 w-full min-w-0 items-center justify-center rounded-lg border px-1.5 " \
-                           "text-[11px] font-semibold whitespace-nowrap"
-  TURN_ACTION_CELL_CLASSES = {
-    left: "#{TURN_ACTION_CELL_SHAPE} border-brass/70 bg-primary-soft text-primary-soft-ink",
-    spent: "#{TURN_ACTION_CELL_SHAPE} border-dashed border-field-line text-muted line-through"
+  # The actions of the turn, in a line of words after a counter of those left (« 3/4 »), without a title (decision of
+  # Anthony, 5 December: the gold tokens read as four buttons of action, « toujours peu compréhensible »; choice « un
+  # compteur sans titre », then « avec une petite case à cocher devant les mots », « dans le style de notre DA »: the
+  # diamond of the choices of the creation pages, character_steps/_option_skills). Left, an empty gold diamond and its
+  # name in ink, a link underline when hovered; used, the diamond full, the name muted and struck out. A dot between
+  # two names at first, then spread across the card (« on organise ça joliment maintenant dans la card »)
+  # The blocks close together, one short line each, without a frame (decision of Anthony, 5 December: « on organise
+  # ça joliment », then « ça prend trop de place […] chaque pixel cache un peu plus la carte »): what it is in a first
+  # column of one width (« 3/4 », « Déplacement »), so that the actions start where the bar of the moves starts
+  TURN_BLOCKS_CLASSES = "flex flex-col gap-1".freeze
+  TURN_BLOCK_CLASSES = "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3".freeze
+  TURN_ACTIONS_ROW_CLASSES = "flex min-w-0 flex-wrap items-center justify-between gap-x-3 text-xs font-semibold".freeze
+  TURN_ACTION_CELL_SHAPE = "flex h-6 items-center gap-1.5 whitespace-nowrap".freeze
+  TURN_ACTION_BOX_SHAPE = "size-2.5 shrink-0 rotate-45 rounded-[2px] border border-brass".freeze
+  TURN_ACTION_BOX_CLASSES = {
+    left: TURN_ACTION_BOX_SHAPE,
+    spent: "#{TURN_ACTION_BOX_SHAPE} bg-brass"
   }.freeze
-  # A token that is a button: the hand, and its contour or its fill stronger when hovered
+  TURN_ACTION_CELL_CLASSES = {
+    left: "#{TURN_ACTION_CELL_SHAPE} text-ink",
+    spent: "#{TURN_ACTION_CELL_SHAPE} text-muted line-through"
+  }.freeze
+  # A name that is a button: the hand, underlined when hovered (a used one, in ink again: it can be given back)
   TURN_ACTION_BUTTON_CLASSES = {
-    left: "#{TURN_ACTION_CELL_CLASSES[:left]} cursor-pointer transition-colors hover:border-brass",
-    spent: "#{TURN_ACTION_CELL_CLASSES[:spent]} cursor-pointer transition-colors hover:bg-surface-raised hover:text-ink"
+    left: "#{TURN_ACTION_CELL_CLASSES[:left]} cursor-pointer underline-offset-4 hover:underline",
+    spent: "#{TURN_ACTION_CELL_CLASSES[:spent]} cursor-pointer hover:text-ink"
   }.freeze
   # A square that opens a window of the turn (« Attaquer », « Sorts », « Actions », « Objets »), set apart from the
   # squares of the panels of the card by a gold contour and a line between them (decision of Anthony, 4 December: « un
@@ -78,6 +89,20 @@ module TurnPanelHelper
     TURN_ACTIONS_ROW_CLASSES
   end
 
+  def turn_blocks_classes
+    TURN_BLOCKS_CLASSES
+  end
+
+  def turn_block_classes
+    TURN_BLOCK_CLASSES
+  end
+
+  # « 3/4 »: how many are left, out of all those the template declares
+  def turn_actions_counter(token)
+    left = token.turn_actions.count { |turn_action| !token.turn_action_spent?(turn_action["key"]) }
+    t("game_rooms.turn_panel.actions.counter", left: left, total: token.turn_actions.size)
+  end
+
   # A cell of an action: left, a button that marks it used, for the player as for the game master; used, a button that
   # gives it back for the game master alone, else its name, struck out for a screen reader by « utilisée »
   def turn_action_cell(token, turn_action, game_master:)
@@ -85,7 +110,8 @@ module TurnPanelHelper
     return turn_action_button(token, turn_action, :spent) if game_master
 
     tag.span(class: TURN_ACTION_CELL_CLASSES[:spent]) do
-      safe_join([turn_action["label"], tag.span(t("game_rooms.turn_panel.actions.used"), class: "sr-only")])
+      safe_join([turn_action_box(:spent), turn_action["label"],
+                 tag.span(t("game_rooms.turn_panel.actions.used"), class: "sr-only")])
     end
   end
 
@@ -100,7 +126,14 @@ module TurnPanelHelper
     options = { method: TURN_ACTION_METHODS.fetch(state), class: TURN_ACTION_BUTTON_CLASSES.fetch(state),
                 form: { class: "contents" }, title: t(TURN_ACTION_TITLE_KEYS.fetch(state)),
                 aria: { label: turn_action_name(turn_action, state) } }
-    button_to(turn_action_path(token, turn_action, state), options) { turn_action["label"] }
+    button_to(turn_action_path(token, turn_action, state), options) do
+      safe_join([turn_action_box(state), turn_action["label"]])
+    end
+  end
+
+  # The box before its name: drawn, never a check box of its own (the button around it is the control)
+  def turn_action_box(state)
+    tag.span(class: TURN_ACTION_BOX_CLASSES.fetch(state), aria: { hidden: true })
   end
 
   # Marked used by a POST, given back by a DELETE on the action itself

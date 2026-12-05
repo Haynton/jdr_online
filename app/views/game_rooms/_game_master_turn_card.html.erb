@@ -43,10 +43,12 @@
   <% if player %>
     <%= render "game_rooms/vitals/concentration", character: fighter.character %>
   <% end %>
-  <% if token %>
-    <% turn_panel_blocks(token).each do |partial| %>
-      <%= render partial, token: token, game_master: true %>
-    <% end %>
+  <% if token && (blocks = turn_panel_blocks(token)).any? %>
+    <div class="<%= turn_blocks_classes %>">
+      <% blocks.each do |partial| %>
+        <%= render partial, token: token, game_master: true %>
+      <% end %>
+    </div>
   <% end %>
   <% if attacks_offered %>
     <%# « En attente de la réaction de Grom » after a hit, sent again when it changes (ReactionOffers::Screens): on the
