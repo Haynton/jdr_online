@@ -40,6 +40,8 @@ Rails.application.routes.draw do
       # from the bestiary of the catalog (copied) or from nothing
       resources :npcs, only: %i[new create edit update destroy] do
         resource :avatar, only: %i[update destroy], controller: "npc_avatars"
+        # What it carries, from the card of its turn in the game room: the items given to it, one taken out at a time
+        resources :inventory_items, only: %i[index destroy], controller: "npc_inventory_items"
       end
       # The creatures at 0 hit points, deleted at once (« Supprimer les vaincus »)
       resource :defeated_npcs, only: :destroy
