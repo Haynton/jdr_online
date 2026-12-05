@@ -12,7 +12,7 @@
         <%= render "shared/icons/dices", css_class: "size-4 shrink-0 text-brass" %>
         <h2 id="roll-request-tracker-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-ink"><%= RollRequests::RequestLabel.new(request).text %></h2>
         <%= button_to game_table_roll_request_path(request.game_table, request), method: :delete,
-                      class: button_classes(:quiet, size: :compact_icon), aria: { label: t(".close") },
+                      class: button_classes(:quiet, size: :close), aria: { label: t(".close") },
                       title: t(".close") do %>
           <%= render "shared/icons/x", css_class: "size-4" %>
         <% end %>
