@@ -31,18 +31,22 @@ module CreatureQuickSheetsHelper
     creature_fields(token).find { |field| field["type"] == "ability" }&.dig("section")
   end
 
-  # Its short texts filled in (skills, senses, languages, resistances...): a line each. The long ones (traits,
-  # actions) are for its whole sheet
+  # Its short texts and its lists filled in (skills, senses, languages, resistances...): a line each, a list by the
+  # names of its options (« feu et poison »). The long texts (traits, actions) are for its whole sheet
   def creature_details(token)
     creature_fields(token).filter_map do |field|
       value = token.sheet_in_play[field["key"]]
-      next unless field["type"] == "text" && field["short"] && value.present?
+      next unless detail_field?(field) && value.present?
 
-      { label: field["label"], value: value }
+      { label: field["label"], value: FieldTypes.of(field).summary_text(value, field) }
     end
   end
 
   private
+
+  def detail_field?(field)
+    (field["type"] == "text" && field["short"]) || field["type"] == "picks"
+  end
 
   def creature_fields(token)
     token.character.game_table.npc_sheet_fields

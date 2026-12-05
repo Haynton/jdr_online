@@ -90,7 +90,38 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert line.event_params["long_range"]
   end
 
+  test "the defenses of the creature against the type of the weapon: halved, none, said in the feed" do
+    give_the_goblin_defenses("resistances" => ["tranchants"])
+    start_the_turns
+
+    attack(FixedDice.new(9, 6)) # hit, 6 + 3 = 9 slashing, halved and rounded down
+    assert_equal ["weapon_attack_hit", 4], last_outcome
+    assert_equal 6, @goblin.reload.hit_points["current"]
+    line = @game_table.chat_messages.last
+    assert_equal({ "defenses" => ["resistance"], "rolled_damage" => 9, "hit_points_taken" => 4 },
+                 line.event_params.slice("defenses", "rolled_damage", "hit_points_taken"))
+    I18n.with_locale(:fr) do
+      assert_includes ApplicationController.helpers.chat_event_text(line), "dégâts tranchants (résistance, 9 lancés)"
+    end
+
+    give_the_goblin_defenses("immunities" => ["tranchants"])
+    attack(FixedDice.new(9, 6))
+    assert_equal ["weapon_attack_hit", 0], last_outcome
+    assert_equal 6, @goblin.reload.hit_points["current"]
+  end
+
   private
+
+  # The goblin's sheet lists the damage types it withstands (FieldTypes::Picks, damage_defense)
+  def give_the_goblin_defenses(defenses)
+    defense_fields = DamageDefenses::KINDS.zip(%w[immunities resistances vulnerabilities]).map do |kind, key|
+      { "key" => key, "label" => key, "type" => "picks", "options" => ["tranchants"], "damage_defense" => kind }
+    end
+    npc_fields = { "fields" => TurnAttackBoard::NPC_FIELDS["fields"] + defense_fields }
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("npc_fields" => npc_fields))
+    goblin = @goblin.character
+    goblin.update!(sheet: goblin.sheet.except("immunities", "resistances", "vulnerabilities").merge(defenses))
+  end
 
   # A new action for each attack: the rolls only are checked here
   def attack(dice)

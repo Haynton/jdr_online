@@ -2,10 +2,12 @@
     its label (fieldset and legend). The options always known (granted: the Common tongue) come first, ticked and
     disabled, never sent; then the options to pick, count at most (said in the help, checked by the server).
     The hidden field before them sends "" so that unticking every box empties the field. pills: the options drawn as
-    pills, side by side (the Details step), each a real box under its label %>
+    pills, side by side (the Details step), each a real box under its label. With labels, each box shows the name of
+    its option and sends its key (the damage types of a creature: « feu », "fire") %>
 <% error = sheet_field_error(character, field) %>
 <% hint = sheet_field_hint(field) %>
 <% picked = Array(character.sheet[field["key"]]) %>
+<% options = FieldTypes.of(field).labelled_options(field) %>
 <% described_by = [("#{sheet_field_id(field)}_hint" if hint), ("#{sheet_field_id(field)}_error" if error)].compact %>
 <%= tag.fieldset class: "#{SimpleFormFieldClasses::FIELD_BLOCK} min-w-0",
                  aria: { describedby: described_by.join(" ").presence, invalid: (true if error) } do %>
@@ -22,10 +24,10 @@
           <%= render "shared/icons/check", css_class: "size-3.5 text-muted" %><%= option %>
         </span>
       <% end %>
-      <% field["options"].each do |option| %>
+      <% options.each do |label, option| %>
         <label class="<%= CharacterSheets::DetailsHelper::PICK_PILL_CLASSES %>">
           <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option), id: nil, class: "sr-only" %>
-          <%= option %>
+          <%= label %>
         </label>
       <% end %>
     </div>
@@ -39,13 +41,13 @@
           <%= option %>
         </label>
       <% end %>
-      <% field["options"].each_with_index do |option, index| %>
+      <% options.each_with_index do |(label, option), index| %>
         <% box_id = "#{sheet_field_id(field)}_#{index}" %>
         <%# The box on the first line of its label, which may take two (« Langue des signes commune ») %>
         <div class="flex items-start gap-2">
           <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option),
                             id: box_id, class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px" %>
-          <%= label_tag box_id, option, class: SimpleFormFieldClasses::CHECKBOX_LABEL %>
+          <%= label_tag box_id, label, class: SimpleFormFieldClasses::CHECKBOX_LABEL %>
         </div>
       <% end %>
     </div>

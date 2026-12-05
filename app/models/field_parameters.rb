@@ -9,6 +9,10 @@ module FieldParameters
     "label" => :text, "abbreviation" => :text, "help" => :long_text, "section" => :section,
     "required" => :boolean, "visible_to_others" => :boolean, "summary_only" => :boolean, "internal" => :boolean,
     "short" => :boolean, "receives_damage" => :boolean,
+    # What a list of damage types says of a creature: immune, resistant or vulnerable (DamageDefenses)
+    "damage_defense" => :choice,
+    # The damage types a line of attack may deal, and their names (FieldTypes::Attacks)
+    "damage_types" => :fixed, "damage_type_labels" => :fixed,
     # A long text shown on the summary of the creation and in « Détails » of the game room (FieldTypes::Text)
     "in_summary" => :boolean,
     # Shown beside the name of an NPC in the list of the table (its challenge, its armour class, its hit points)
@@ -77,7 +81,7 @@ module FieldParameters
     "column" => -> { %w[aside] }, "from_table" => -> { %w[starting_level] },
     "on_rest" => -> { %w[reset_to_max turn_off] }, "cards" => -> { %w[tall] },
     "modifier" => -> { ModifierRules.keys }, "rule" => -> { ComputedRules.keys },
-    "game_room" => -> { GameRoomPlaces::ALL }
+    "game_room" => -> { GameRoomPlaces::ALL }, "damage_defense" => -> { DamageDefenses::KINDS }
   }.freeze
 
   # The kind of input of a setting of that type: a setting that names another field is a reference
