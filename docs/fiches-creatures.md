@@ -1,6 +1,6 @@
 # Une créature = une fiche (refonte des PNJ et des ennemis)
 
-Document de conception, préparé le 5 décembre 2026 avec Anthony. **Commencé** dans `feature/p3-creature-sheets` (voir « Avancement » à la fin).
+Document de conception, préparé le 5 décembre 2026 avec Anthony. **Fait** dans `feature/p3-creature-sheets` (voir « Avancement » à la fin).
 
 ## Pourquoi
 
@@ -81,4 +81,4 @@ Tests d'intégration et système (bestiaire avec quantité, noms et lettres, cr�
 3. Fait : la quantité du bestiaire (« − 1 + » avant « Ajouter », de 1 à 20, `Catalogs::CreatureCopier::QUANTITY_MAX`), les fiches nommées comme l'entrée ; et le renommage, dans la fenêtre de la créature seulement (le serveur refuse un nom de jeton ; ses jetons reprennent un numéro de leur nouveau nom, et la barre des combattants suit en direct).
 4. Fait : les lettres du MJ par nom (`token_counters[nom]["placed"]`), montrées seulement une fois que deux créatures du même nom ont été posées sur la carte, puis gardées ; PNJ, ennemis et compagnons de même. La migration les redonne par nom aux tables existantes.
 5. Fait : **une créature à 0 PV est vaincue** (`Character#defeated?`, `CharacterFighter` ; jamais un personnage de joueur, qui est mourant), décision d'Anthony du 5 décembre : sa fiche est **gardée** et rangée dans un groupe plié « Vaincus (n) » au pied de la liste, dans le panneau « Jetons » et dans « Préparer ma campagne » (`defeated_npcs`, `game_tables/npcs/_defeated_group`). Son jeton reste sur le plateau. Le MJ en supprime une par sa fenêtre, ou toutes par « Supprimer les vaincus » (`GameTables::DefeatedNpcsController`, après la question de la fenêtre de confirmation). Rendue des PV (fiche rapide, annulation d'une attaque depuis le fil), elle revient seule dans « PNJ et ennemis » ; le panneau « Jetons » du MJ suit en direct, d'où que viennent les PV (`NpcListSender`, appelé par la fiche quand elle tombe à 0 ou en revient). Plus tard : le butin (l'inventaire d'une créature, à fouiller une fois vaincue) et la résurrection.
-6. À faire : retirer les colonnes `board_tokens.sheet`, `conditions` et `name` (plus rien ne les écrit), `game_maps.tokens_placed` (les lettres se comptent par nom) et `characters.one_of_a_kind`.
+6. Fait : les colonnes `board_tokens.sheet`, `conditions` et `name`, `game_maps.tokens_placed` et `characters.one_of_a_kind` retirées (`RemoveCreatureCopyColumns`, réversible : elles reviendraient vides). Le jeton ne garde plus d'états à lui (`TokenHitPoints` n'inclut plus `FighterConditions` : tout passe par `conditions_holder`, le personnage). Le test de la migration d'avant remet les colonnes le temps de chaque test, dans sa transaction.
