@@ -1,7 +1,8 @@
 <%# The details of an item of the inventory, in the window of the details (InventoryItemDetailsHelper): its
     description, then its curse and its persona when they are shown to this reader; for the game master, where its
-    curse stands and whether its persona is shown to the player %>
-<div class="flex flex-col gap-4 text-sm text-ink">
+    curse stands and whether its persona is shown to the player. data-narrow-details: the window of the details
+    narrows around it, as for an item of the catalog (game_rooms/panels/_item_details) %>
+<div class="flex flex-col gap-4 text-sm text-ink" data-narrow-details>
   <% if item.description.present? %>
     <p class="whitespace-pre-line leading-relaxed"><%= item.description %></p>
   <% end %>
