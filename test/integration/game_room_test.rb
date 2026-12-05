@@ -8,7 +8,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
   include LivekitEnvironment
 
-  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "Jetons", "Objets", "Dés"].freeze
+  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "Personnages", "Objets", "Dés"].freeze
   # The fields of the game the template declares, as the heroic fantasy: hit points, temporary ones, inspiration
   VITAL_FIELDS = [
     { "key" => "hp", "label" => "Points de vie", "type" => "resource", "receives_damage" => true,
@@ -723,7 +723,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the panel « Jetons » lists the players, then the NPCs and enemies, each put once a map" do
+  test "the panel « Personnages » lists the players, then the NPCs and enemies, each put once a map" do
     @game_table.characters.create!(kind: :npc, name: "Maître Hobb", visible_to_players: false)
     @character.participation.update!(in_room: true)
     sign_in @game_master

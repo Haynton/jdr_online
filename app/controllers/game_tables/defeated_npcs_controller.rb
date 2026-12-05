@@ -1,6 +1,6 @@
 # « Supprimer les vaincus », at the foot of the NPCs and enemies (game_tables/npcs/_defeated_group, asked first): every
 # creature of the table at 0 hit points deleted at once (Character#defeated?, decision of Anthony, 5 December), with
-# its tokens. The game master only. The page that asked is drawn again: the panel « Jetons » of the game room or
+# its tokens. The game master only. The page that asked is drawn again: the panel « Personnages » of the game room or
 # « Préparer ma campagne »
 module GameTables
   class DefeatedNpcsController < ApplicationController
