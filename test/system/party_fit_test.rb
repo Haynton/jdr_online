@@ -1,8 +1,9 @@
 require "application_system_test_case"
 
 # The fighters around the card of a player on a narrow screen (party_fit_controller.js, decision of Anthony,
-# 4 December): those nearest the card stay, the others go behind « +N », which lists them; Escape closes the list
-# without asking to leave; on a wide screen, all of them again
+# 4 December): those nearest the card stay, the others go behind « +N », which opens the window of all the fighters
+# in the middle of the screen (decision of Anthony, 5 December); Escape closes it without asking to leave; on a wide
+# screen, all of them again
 class PartyFitTest < ApplicationSystemTestCase
   NAMES = %w[Aria Brom Cora Dag Eli Fenn Gus].freeze
 
@@ -23,19 +24,20 @@ class PartyFitTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1000)
   end
 
-  test "on a narrow screen the others go behind « +N », listed when clicked; wide, all of them again" do
+  test "on a narrow screen the others go behind « +N », which opens the window of all; wide, all of them again" do
     page.current_window.resize_to(820, 800)
-    hidden_list = find("#game-room-party-hidden-after", visible: :all)
-    assert_selector "button[aria-controls=game-room-party-hidden-after]", text: /\A\+\d\z/
+    more = "#game-room-combat-strip button[aria-controls=game-room-fighters-window]:not([hidden])"
+    assert_selector more, text: /\A\+\d\z/
 
-    find("button[aria-controls=game-room-party-hidden-after]").click
-    assert_selector "#game-room-party-hidden-after li", text: "Gus"
-    find("button[aria-controls=game-room-party-hidden-after]").send_keys(:escape)
-    assert hidden_list.matches_selector?("[hidden]", visible: :all, wait: 5)
+    first(more, text: /\A\+\d\z/).click
+    assert_selector "dialog#game-room-fighters-window[open]"
+    NAMES.each { |name| assert_selector "#game-room-fighters-window li", text: name }
+    find("dialog#game-room-fighters-window").send_keys(:escape)
+    assert_no_selector "dialog#game-room-fighters-window[open]"
     assert_no_selector "#confirm-dialog[open]"
 
     page.current_window.resize_to(1400, 1000)
-    assert_no_selector "button[aria-controls=game-room-party-hidden-after]"
+    assert_no_selector more, text: /\A\+\d\z/
     assert_selector "#game-room-combat-strip [title=Gus]"
   end
 

@@ -2,12 +2,13 @@ import { Controller } from "@hotwired/stimulus"
 
 // One side of the fighters around the card in the middle of the game room (game_rooms/_story_party), on a screen too
 // narrow for all of them (decision of Anthony, 4 December): those nearest the card stay, the others are put away from
-// the far end, one by one, until the rest fits, and « +N » takes their place; clicked, it lists them above it, in
-// their order, faded as they were. The one nearest the card stays while it fits beside « +N »; on a screen too narrow
+// the far end, one by one, until the rest fits, and « +N » takes their place; clicked, it opens the window of all the
+// fighters in the middle of the screen (game_rooms/_fighters_window, fighters_window_controller.js; decision of
+// Anthony, 5 December, instead of a small list above it). The one nearest the card stays while it fits beside « +N »; on a screen too narrow
 // even for that, « +N » alone. Worked out again whenever the strip changes width (the width of the screen, the chat
 // shown); the server sends the strip again at each turn
 export default class extends Controller {
-  static targets = ["list", "more", "moreButton", "popover", "popoverList"]
+  static targets = ["list", "more", "moreButton"]
   static values = { keep: String, moreLabel: String }
 
   connect() {
@@ -31,7 +32,6 @@ export default class extends Controller {
     if (!this.hasListTarget) return
 
     this.fittedWidth = this.strip.clientWidth
-    this.close()
     this.showEveryPlace()
     if (this.fits) return
 
@@ -55,73 +55,6 @@ export default class extends Controller {
     })
   }
 
-  toggle() {
-    if (this.popoverTarget.hidden) return this.open()
-
-    this.close()
-  }
-
-  open() {
-    this.popoverListTarget.replaceChildren(...this.hiddenRows())
-    this.popoverTarget.hidden = false
-    this.placePopover()
-    this.moreButtonTarget.setAttribute("aria-expanded", "true")
-  }
-
-  close() {
-    if (!this.hasPopoverTarget || this.popoverTarget.hidden) return
-
-    this.popoverTarget.hidden = true
-    this.moreButtonTarget.setAttribute("aria-expanded", "false")
-  }
-
-  closeWithEscape(event) {
-    if (!this.hasPopoverTarget || this.popoverTarget.hidden) return
-
-    event.preventDefault()
-    this.close()
-    this.moreButtonTarget.focus()
-  }
-
-  closeOutside({ target }) {
-    if (!target.isConnected || this.element.contains(target)) return
-
-    this.close()
-  }
-
-  // Above « +N », toward the card, kept inside the side
-  placePopover() {
-    const side = this.element.getBoundingClientRect()
-    const button = this.moreButtonTarget.getBoundingClientRect()
-    const { style } = this.popoverTarget
-    if (this.keepValue === "end") {
-      style.left = `${Math.max(0, button.left - side.left)}px`
-      style.right = ""
-    } else {
-      style.right = `${Math.max(0, side.right - button.right)}px`
-      style.left = ""
-    }
-  }
-
-  // A row per fighter put away: a copy of their portrait (without its ids and its actions) and their name
-  hiddenRows() {
-    return this.hiddenPlaces.map((place) => this.fighterRow(place))
-  }
-
-  fighterRow(place) {
-    const portrait = place.querySelector("[data-group-key]")
-    const picture = portrait.firstElementChild.cloneNode(true)
-    picture.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"))
-    const row = document.createElement("li")
-    row.className = "flex items-center gap-3 p-1"
-    row.classList.toggle("opacity-60", place.hasAttribute("data-faded"))
-    const name = document.createElement("span")
-    name.className = "min-w-0 truncate text-sm font-medium text-ink"
-    name.textContent = portrait.title
-    row.append(picture, name)
-    return row
-  }
-
   get hiddenPlaces() {
     return this.places.filter((place) => place.hidden)
   }
@@ -130,7 +63,12 @@ export default class extends Controller {
     return [...this.listTarget.querySelectorAll(":scope > li[data-side]")]
   }
 
+  // By where the last place shown stands in the layout (offsetLeft: the list is relative), never by its scroll width,
+  // which the places sliding to their new places widen for a moment (the strip sent again during a drag: everything
+  // went behind « +N »)
   get fits() {
-    return this.listTarget.scrollWidth <= this.listTarget.clientWidth
+    const shown = [...this.listTarget.children].filter((child) => !child.hidden)
+    const last = shown.at(-1)
+    return !last || last.offsetLeft + last.offsetWidth <= this.listTarget.clientWidth
   }
 }

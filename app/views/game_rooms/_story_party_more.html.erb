@@ -1,10 +1,11 @@
 <%# « +N » at the far end of a side of the fighters (game_rooms/_story_party): the fighters that do not fit, put away
-    by party_fit_controller.js, listed above it when clicked; a square with the solid line of the islands (a dashed
+    by party_fit_controller.js; clicked, the window of all the fighters in the middle of the screen
+    (game_rooms/_fighters_window, decision of Anthony, 5 December); a square with the solid line of the islands (a dashed
     one looked odd in the dark theme, Anthony, 4 December). Shown by the controller only when some are put away.
     40 px, so that the one nearest the card still fits beside it on a narrow screen (« ça glisse encore », Anthony:
     it slipped under the card) %>
 <li class="flex shrink-0" hidden data-party-fit-target="more">
   <button type="button" class="flex size-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-sm font-bold text-ink tabular-nums shadow-md transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-          aria-expanded="false" aria-controls="<%= popover_id %>"
-          data-party-fit-target="moreButton" data-action="party-fit#toggle"></button>
+          aria-haspopup="dialog" aria-controls="<%= FightersWindowHelper::WINDOW_ID %>"
+          data-party-fit-target="moreButton" data-action="fighters-window#open"></button>
 </li>

@@ -1733,8 +1733,16 @@ fr:
         other: "Hors combat : %{count} combattants"
       open_sheet: "Ouvrir la fiche rapide de %{name}"
       title: "Hors combat"
+    fighters_window:
+      close: "Fermer la fenêtre des combattants"
+      hint: "Touchez une vignette pour ouvrir sa fiche rapide."
+      next: "Combattants suivants"
+      open_sheet: "Ouvrir la fiche rapide de %{name}"
+      previous: "Combattants précédents"
+      reorder_hint: "Glissez une vignette pour changer l'ordre, touchez-la pour ouvrir sa fiche rapide."
+      title: "Combattants"
+      title_turns: "Ordre des combattants"
     story_card:
-      hidden_list: "Autres combattants"
       more: "Voir les autres combattants (%{count})"
       party: "Le groupe"
     roll_request_dialog:

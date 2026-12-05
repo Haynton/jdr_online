@@ -64,7 +64,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    keys = css_select("ol[data-action~='pointerdown->combat-strip#pointerDown'] [data-group-key]").map { |portrait| portrait["data-group-key"] }
+    keys = css_select("ol[data-action~='pointerdown->combat-strip#pointerDown']:not([data-whole-order]) [data-group-key]").map { |portrait| portrait["data-group-key"] }
     assert_equal ["token-#{second_wolf.id}", "token-#{@wolf_token.id}", "character-#{@aria.id}"], keys
   end
 

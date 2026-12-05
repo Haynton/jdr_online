@@ -45,7 +45,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
       assert_select "ol[data-controller=scroll-to-end] [title=Brom]"
       assert_select "ol:last-of-type [title=Cora]"
       assert_select "ol:last-of-type [title=Dag]"
-      assert_select "ol [title=Aria]", count: 0
+      assert_select "ol[data-party-fit-target=list] [title=Aria]", count: 0
     end
   end
 

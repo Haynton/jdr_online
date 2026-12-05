@@ -10,16 +10,16 @@
     ends_at_card: the side on the left of the card, its end next to the card.
     When they do not all fit (a narrow screen, many fighters; decision of Anthony, 4 December: « on met ça pour les
     écrans quand ça réduit »), party_fit_controller.js keeps those nearest the card and puts the others away behind
-    « +N » at the far end, which lists them above it. Without JavaScript, the list scrolls %>
+    « +N » at the far end, which opens the window of all the fighters (game_rooms/_fighters_window). Without
+    JavaScript, the list scrolls %>
 <% out_of_fight = local_assigns.fetch(:out_of_fight, []) %>
 <% played_keys = local_assigns.fetch(:played_keys, []) %>
 <% side = local_assigns[:ends_at_card] ? :before : :after %>
-<% popover_id = "game-room-party-hidden-#{side}" %>
 <div class="relative flex min-w-0 <%= side_classes %>"
      data-controller="party-fit <%= "out-of-fight" if out_of_fight.any? %>"
      data-party-fit-keep-value="<%= side == :before ? "end" : "start" %>"
      data-party-fit-more-label-value="<%= t("game_rooms.story_card.more", count: "__COUNT__") %>"
-     data-action="keydown.esc->party-fit#closeWithEscape click@window->party-fit#closeOutside <%= "keydown.esc->out-of-fight#closeWithEscape click@window->out-of-fight#closeOutside" if out_of_fight.any? %>">
+     data-action="<%= "keydown.esc->out-of-fight#closeWithEscape click@window->out-of-fight#closeOutside" if out_of_fight.any? %>">
   <% if groups.any? || out_of_fight.any? %>
     <%# The game master drags a place within its side to change the order (combat_strip_controller.js#pointerDown);
         relative: the places are measured from the list %>
@@ -28,7 +28,7 @@
         <%= tag.attributes(data: { controller: ("scroll-to-end" if local_assigns[:ends_at_card]),
                                    action: ("pointerdown->combat-strip#pointerDown" if game_room.game_master?) }) %>>
       <% if side == :before %>
-        <%= render "game_rooms/story_party_more", popover_id: popover_id, side: side %>
+        <%= render "game_rooms/story_party_more" %>
       <% end %>
       <% groups.each do |group| %>
         <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: false, tile: true,
@@ -36,7 +36,7 @@
                                             fresh_rolls: local_assigns[:fresh_rolls] %>
       <% end %>
       <% if side == :after %>
-        <%= render "game_rooms/story_party_more", popover_id: popover_id, side: side %>
+        <%= render "game_rooms/story_party_more" %>
       <% end %>
       <% if out_of_fight.any? %>
         <%= render "game_rooms/out_of_fight_button", count: out_of_fight.size %>
@@ -45,11 +45,5 @@
     <% if out_of_fight.any? %>
       <%= render "game_rooms/out_of_fight", game_room: game_room, groups: out_of_fight %>
     <% end %>
-    <%# The fighters put away behind « +N », copied here by party_fit_controller.js, in their order %>
-    <div id="<%= popover_id %>" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto absolute bottom-full z-10 mb-3 max-h-80 w-56 overflow-y-auto p-2.5"
-         hidden data-party-fit-target="popover">
-      <ol class="flex flex-col gap-2" aria-label="<%= t("game_rooms.story_card.hidden_list") %>"
-          data-party-fit-target="popoverList"></ol>
-    </div>
   <% end %>
 </div>

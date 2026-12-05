@@ -80,7 +80,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "[data-controller=combat-strip]" do
+    assert_select "[data-controller~=combat-strip]" do
       assert_select "li[data-side=player]", count: 2
       assert_select "button[data-combat-strip-target=portrait][aria-label^=?]", "Aria"
       assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'] button[data-start-turns]", text: /Lancer le tour par tour/
@@ -97,7 +97,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "[data-controller=combat-strip]" do
+    assert_select "[data-controller~=combat-strip]" do
       assert_select "[data-group-key='character-#{@character.id}'] span[aria-hidden=true]", text: "AR"
       assert_select "[data-group-key='character-#{@other_character.id}'] img"
     end

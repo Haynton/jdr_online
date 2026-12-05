@@ -355,17 +355,34 @@ export default class extends Controller {
     const changed = this.orderBefore.some((place, index) => list.children[index] !== place)
     if (!changed) return
 
-    if (!(await this.saveOrder())) this.slideWhile(list, () => list.append(...this.orderBefore), SLIDE_DURATION)
+    if (!(await this.saveOrder(list))) this.slideWhile(list, () => list.append(...this.orderBefore), SLIDE_DURATION)
     focused?.focus()
   }
 
-  // The order of the fighters saved by the server, read from left to right: the places of the list, or during the
-  // turns those on the left of the card, the card, then those on its right; true once saved
-  async saveOrder() {
+  // The order of the fighters saved by the server, read from left to right; true once saved
+  async saveOrder(list) {
     const body = new FormData()
-    this.element.querySelectorAll(FIGHTER_PLACES).forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
+    this.placesInOrder(list).forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
     const response = await fetch(this.orderUrlValue, { method: "PATCH", body, headers: requestHeaders() }).catch(() => null)
     return response?.ok === true
+  }
+
+  // The row of the window of the fighters holds the whole order (data-whole-order, game_rooms/_fighters_window); else
+  // the places of the strip: its list, or during the turns those on the left of the card, the card, then those on
+  // its right, never the copies of the window
+  placesInOrder(list) {
+    if (list.hasAttribute("data-whole-order")) return [...list.querySelectorAll(":scope > li[data-token-id]")]
+
+    return [...this.element.querySelectorAll(FIGHTER_PLACES)].filter((place) => !place.closest("[data-whole-order]"))
+  }
+
+  // A picture of the window of the fighters: the window closes, the quick sheet of the fighter opens above the strip
+  // (decision of Anthony, 5 December); a drag released on it opens nothing
+  openSheetFromWindow(event) {
+    if (this.draggedJustNow) return
+
+    event.currentTarget.closest("dialog")?.close()
+    this.toggleSheet(event)
   }
 
   toggleSheet(event) {

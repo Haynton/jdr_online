@@ -1762,8 +1762,16 @@ en:
         other: "Out of the fight: %{count} fighters"
       open_sheet: "Open the quick sheet of %{name}"
       title: "Out of the fight"
+    fighters_window:
+      close: "Close the window of the fighters"
+      hint: "Tap a picture to open its quick sheet."
+      next: "Next fighters"
+      open_sheet: "Open the quick sheet of %{name}"
+      previous: "Previous fighters"
+      reorder_hint: "Drag a picture to change the order, tap it to open its quick sheet."
+      title: "Fighters"
+      title_turns: "Order of the fighters"
     story_card:
-      hidden_list: "Other fighters"
       more: "See the other fighters (%{count})"
       party: "The party"
     roll_request_dialog:
