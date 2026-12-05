@@ -21,7 +21,7 @@
         <% receivers.each_with_index do |character, index| %>
           <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
             <%= form.radio_button :character_id, character.id, checked: index.zero?, class: "sr-only" %>
-            <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4" %>
+            <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4", initials: true %>
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-medium text-ink"><%= character.name %></span>
               <span class="block truncate text-xs text-muted"><%= character.participation.user.username %></span>

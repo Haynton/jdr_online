@@ -12,9 +12,13 @@ module GameTables
 
     before_action { find_character_of_table(params[:id]) }
 
+    # Brought to 0 hit points, it can no longer concentrate (Character#concentration_ended_by_fall): written in the feed
     def update
       apply_changes
-      save_and_share
+      ended = @character.concentration_ended_by_fall
+      save_and_share do
+        ChatMessage.record_event(@game_table, "concentration_ended", fighter: @character.name, spell: ended) if ended
+      end
     end
 
     def long_rest

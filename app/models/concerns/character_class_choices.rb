@@ -22,6 +22,11 @@ module CharacterClassChoices
     self.spells = spell_choices.keep_offered(spells.to_a)
   end
 
+  # The mode of its saving throw of concentration an option picked gives (« Esprit occulte »: advantage), nil for none
+  def concentration_save_mode_key
+    class_choice_groups.picked_effects.filter_map { |_label, effects| effects["concentration_save_mode"] }.first
+  end
+
   # A class or a level changed drops the groups it no longer gives, and what goes beyond their count
   def keep_offered_class_choices
     groups = class_choice_groups.groups

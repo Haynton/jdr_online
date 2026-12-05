@@ -8,7 +8,7 @@ module FeedUndos
   class Refused < StandardError; end
 
   ALL = [FeedUndos::WeaponAttack, FeedUndos::GeneralAction, FeedUndos::ItemUse, FeedUndos::WeaponSwap,
-         FeedUndos::SpellCast].freeze
+         FeedUndos::SpellCast, FeedUndos::CreatureDamage].freeze
 
   # The class that undoes this line, nil for a line nobody undoes (a message, an item given)
   def self.of(line)

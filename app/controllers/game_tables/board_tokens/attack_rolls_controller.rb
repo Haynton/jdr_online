@@ -9,7 +9,11 @@
 # the window on: « Lancer les dégâts » after a hit (or a roll without an armour class to compare), closed after a miss
 # or the damage (game_tables/board_tokens/attack_rolls/_next_step). Decisions of Anthony, 5 December: a target out of
 # the reach of the attack is a 422 (TurnAttacks::CreatureReach), and on its turn « Toucher » is counted, its first
-# attack spending its action, no more than its « Attaques multiples » (TurnAttacks::CreatureAttackCount, else a 422)
+# attack spending its action, no more than its « Attaques multiples » (TurnAttacks::CreatureAttackCount, else a 422).
+# Its damage taken from the hit points of its target (TurnAttacks::DamageTaken, decision of Anthony, 5 December): those
+# of a player's character go to the whole table (game_tables/character_vitals/_streams), those of a companion to the
+# game master (game_tables/board_tokens/hit_points/_streams), as when the game master changes them by hand; a player's
+# character that concentrates then makes its saving throw (RollRequests::ConcentrationSave)
 module GameTables
   module BoardTokens
     class AttackRollsController < ApplicationController
@@ -28,7 +32,7 @@ module GameTables
         return head :unprocessable_content if @target&.status(@attack) == :out
 
         record_the_attack(part)
-        ReactionOffers::Offer.new(@chat_message).call
+        follow_the_attack
         render formats: :turbo_stream
       rescue DiceRolls::Roller::InvalidRoll, TurnAttacks::CreatureAttackCount::Refused
         head :unprocessable_content
@@ -48,6 +52,40 @@ module GameTables
           @chat_message = DiceRolls::CreatureAttackRecorder.new(@token, @attack, part, target: @target).call
         end
         @from_window = params[:from] == "window"
+      end
+
+      # What its line brings: the hit points of its target, the reaction of a player, the lines written after it
+      def follow_the_attack
+        send_the_wound if @chat_message.event_key == DiceRolls::CreatureAttackRecorder::DAMAGE_EVENT_KEYS[:dealt]
+        ReactionOffers::Offer.new(@chat_message).call
+        @written_lines = lines_written_since(@chat_message)
+      end
+
+      # The line of the roll and those it wrote after it (its death saving throws, a saving throw asked), in their
+      # order: appended again by the answer, a line already received moves to the end of the feed (Turbo)
+      def lines_written_since(line)
+        @game_table.chat_messages.where(kind: "event", id: line.id..).order(:id).to_a
+      end
+
+      # A player's character concentrating then makes its saving throw (RollRequests::ConcentrationSave)
+      def send_the_wound
+        wounded = @target.token
+        return send_to_the_game_master(wounded) unless wounded.character.pc?
+
+        send_to_the_table(wounded.character)
+        RollRequests::ConcentrationSave.new(wounded.character, @chat_message.event_params["damage"]).call
+      end
+
+      def send_to_the_table(character)
+        streams = render_to_string(partial: "game_tables/character_vitals/streams", formats: [:turbo_stream],
+                                   locals: { character: })
+        Turbo::StreamsChannel.broadcast_stream_to(@game_table, content: streams)
+      end
+
+      def send_to_the_game_master(token)
+        streams = render_to_string(partial: "game_tables/board_tokens/hit_points/streams", formats: [:turbo_stream],
+                                   locals: { token: })
+        Turbo::StreamsChannel.broadcast_stream_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE, content: streams)
       end
 
       def set_game_master_and_token

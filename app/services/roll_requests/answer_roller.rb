@@ -3,7 +3,8 @@ module RollRequests
   # eux »): the server rolls the die of the request, plus the modifier of the field on the sheet of the character
   # (FieldTypes#roll_modifier) and the bonus the game master added, with its mode. Dice typed by hand only where the
   # table allows them, and only by the player. The result goes to the feed for those the request names
-  # (result_seen_by), the window of the player and the follow-up of the game master show it
+  # (result_seen_by), the window of the player and the follow-up of the game master show it. A saving throw of
+  # concentration failed ends it (RollRequest#concentration?, ConcentrationLoss)
   class AnswerRoller
     include DiceRolls::Modes
 
@@ -22,6 +23,7 @@ module RollRequests
       fill(result)
       record(result)
       Screens.new(@game_table).rolled(@answer)
+      ConcentrationLoss.new(character).call if @request.concentration? && @answer.outcome == :failure
       @answer
     end
 

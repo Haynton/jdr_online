@@ -30,6 +30,11 @@ module CombatStripHelper
     PORTRAIT_SIDE_CLASSES.fetch(group.side)
   end
 
+  # The color of the side of a character, outside the strip (characters/_avatar, initials: true)
+  def character_side_classes(character)
+    PORTRAIT_SIDE_CLASSES.fetch(CombatStrip.side_of(character))
+  end
+
   # Like a token on the board (initialsOf, map_editor/token_renderer.js): « Guerrier gobelin » gives « GG »,
   # « Aubergiste » « AU »; the number of a numbered creature is shown apart
   def combat_initials(name)

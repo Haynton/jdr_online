@@ -9,7 +9,7 @@ module RollRequests
     class InvalidRequest < StandardError; end
 
     # asked: participation_ids, field_key (or sides and count for free dice), bonus, mode_key, difficulty,
-    # result_seen_by
+    # result_seen_by; purpose, only when the server asks it itself (RollRequest::PURPOSES)
     def initialize(game_master, asked)
       @game_master = game_master
       @game_table = game_master.game_table
@@ -34,7 +34,8 @@ module RollRequests
       declared_mode(@game_table, @asked[:mode_key].presence)
       @game_table.roll_requests.new(**die, bonus: @asked[:bonus].to_i, mode_key: @asked[:mode_key].presence,
                                            difficulty: @asked[:difficulty].presence&.to_i,
-                                           result_seen_by: @asked[:result_seen_by].presence || "table")
+                                           result_seen_by: @asked[:result_seen_by].presence || "table",
+                                           purpose: @asked[:purpose])
     rescue DiceRolls::Roller::InvalidRoll => error
       raise InvalidRequest, error.message
     end

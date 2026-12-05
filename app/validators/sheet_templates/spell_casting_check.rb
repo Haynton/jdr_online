@@ -5,10 +5,14 @@ module SheetTemplates
   # turn, each with the action of the turn it spends (casting_times: « Action bonus » spends the bonus action; one
   # without only gets its pill of filter; out_of_turn: true, spent out of its turn, « Réaction », and then it needs
   # its action), and the label of the pill of the others
-  # (other_casting_times_label: « Plus long »)
+  # (other_casting_times_label: « Plus long »). concentration_save: the saving throw asked to keep the concentration
+  # after a damage (decision of Anthony, 5 December), a field of the sheet that rolls (field), its difficulty the damage
+  # divided (damage_divisor), never under minimum nor over maximum (SpellCasting#concentration_save_difficulty)
   class SpellCastingCheck < Check
-    PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label].freeze
+    PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label
+                    concentration_save].freeze
     CASTING_TIME_PARAMETERS = %w[casting_time turn_action out_of_turn].freeze
+    CONCENTRATION_SAVE_PARAMETERS = %w[field minimum damage_divisor maximum].freeze
     MAX_CASTING_TIMES = 8
 
     def call
@@ -28,7 +32,26 @@ module SheetTemplates
       unless concentration.nil? || spell_field?(concentration, "boolean")
         errors << [:invalid_spell_concentration_from, {}]
       end
-      errors + other_casting_times_errors(spell_casting["other_casting_times_label"])
+      errors + other_casting_times_errors(spell_casting["other_casting_times_label"]) +
+        concentration_save_errors(spell_casting["concentration_save"])
+    end
+
+    def concentration_save_errors(save)
+      return [] if save.nil?
+      return [] if save.is_a?(Hash) && save.keys.sort == CONCENTRATION_SAVE_PARAMETERS.sort &&
+                   rollable_field?(save["field"]) && valid_difficulty_rule?(save)
+
+      [[:invalid_spell_concentration_save, {}]]
+    end
+
+    def rollable_field?(key)
+      field = character_fields.find { |candidate| candidate["key"] == key }
+      field.present? && FieldTypes.of(field).rollable?
+    end
+
+    def valid_difficulty_rule?(save)
+      numbers = save.values_at("minimum", "damage_divisor", "maximum")
+      numbers.all? { |number| number.is_a?(Integer) && number.positive? } && save["minimum"] <= save["maximum"]
     end
 
     def other_casting_times_errors(label)

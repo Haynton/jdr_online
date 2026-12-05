@@ -33,8 +33,8 @@
             <label class="<%= roll_request_chip_classes(with_round: true) %>">
               <%= check_box_tag "roll_request[participation_ids][]", player.id, false, id: "roll-request-player-#{player.id}",
                                 class: "sr-only", data: { roll_request_form_target: "player", action: "roll-request-form#choosePlayer" } %>
-              <%= render "characters/avatar", character: player.character, css_class: "size-6", icon_class: "size-3.5", round: true,
-                                              filled_placeholder: true %>
+              <%= render "characters/avatar", character: player.character, css_class: "size-6", round: true, initials: true,
+                                              initials_class: "text-[10px]" %>
               <%= player.played_name %>
             </label>
           <% end %>

@@ -204,6 +204,37 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
   end
 
+  test "the saving throw of concentration rolls a field of the sheet, its difficulty in positive whole numbers" do
+    save = { "field" => "strength", "minimum" => 10, "damage_divisor" => 2, "maximum" => 30 }
+    spell_casting = { "casting_time_from" => "casting_time", "concentration_save" => save,
+                      "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" }] }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { save["field"] = "level" }, :invalid_spell_concentration_save
+    save["field"] = "strength"
+    assert_error template.tap { save["damage_divisor"] = 0 }, :invalid_spell_concentration_save
+    save["damage_divisor"] = 2
+    assert_error template.tap { save["minimum"] = 40 }, :invalid_spell_concentration_save
+    save["minimum"] = 10
+    assert_error template.tap { save.delete("maximum") }, :invalid_spell_concentration_save
+  end
+
+  test "an option of a class may give a mode of the dice to the saving throw of concentration, a mode declared" do
+    option = { "key" => "eldritch-mind", "label" => "Esprit occulte", "description" => "Avantage.",
+               "effects" => { "concentration_save_mode" => "advantage" } }
+    template = build_template
+    template.character_fields["dice_rolls"] = { "modes" => [{ "key" => "advantage", "label" => "Avantage", "dice" => 2,
+                                                              "keep" => "highest" }] }
+    template.character_fields["class_choices"] = [{ "key" => "invocations", "label" => "Invocations",
+                                                    "changes" => "level_up_one", "options" => [option] }]
+    assert_predicate template, :valid?
+
+    assert_error template.tap { option["effects"]["concentration_save_mode"] = "luck" }, :invalid_class_choice_option
+  end
+
   test "a casting time may be listed without an action of the turn, for its pill; the others are named once" do
     spell_casting = { "casting_time_from" => "casting_time", "other_casting_times_label" => "Plus long",
                       "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" },

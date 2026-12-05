@@ -16,14 +16,21 @@ module CreatureAttacksHelper
     "creature_attack_hit" => "game_tables.board_tokens.attack_rolls.roll_window.hit",
     "creature_attack_missed" => "game_tables.board_tokens.attack_rolls.roll_window.missed",
     "creature_attack_rolled" => "game_tables.board_tokens.attack_rolls.roll_window.rolled",
-    "creature_damage_rolled" => "game_tables.board_tokens.attack_rolls.roll_window.damage_rolled"
+    "creature_damage_rolled" => "game_tables.board_tokens.attack_rolls.roll_window.damage_rolled",
+    "creature_damage_dealt" => "game_tables.board_tokens.attack_rolls.roll_window.damage_dealt"
   }.freeze
 
-  # « Touché : Pip, 13 contre une CA de 12. », « 6 perforants. »
+  # « Touché : Pip, 13 contre une CA de 12. », « 6 perforants. », « 6 dégâts perforants. Pip perd 6 PV. »
   def creature_attack_result_text(chat_message, target)
     params = chat_message.event_params
     t(RESULT_KEYS.fetch(chat_message.event_key), target: target&.token&.numbered_name, total: params["total"],
-                                                 armor_class: params["armor_class"], kind: params["damage_kind"])
+                                                 armor_class: params["armor_class"], kind: params["damage_kind"],
+                                                 damage: params["damage"])
+  end
+
+  # A line of its damage, rolled alone or taken from its target: nothing to roll after it
+  def creature_damage_line?(chat_message)
+    chat_message.event_key.in?(DiceRolls::CreatureAttackRecorder::DAMAGE_EVENT_KEYS.values)
   end
 
   # Its damage to roll next: a hit, or a roll without an armour class to compare, of an attack with dice of damage
