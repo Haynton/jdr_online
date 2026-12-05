@@ -1,6 +1,6 @@
 # Des dégâts appliqués selon les défenses de la cible
 
-Document de conception, préparé le 5 décembre 2026 avec Anthony. **Pas encore commencé** : rien n'est codé, ce document attend sa validation. Le chantier aura sa propre branche, partie de `main`.
+Document de conception, préparé le 5 décembre 2026 avec Anthony. **Pas encore commencé** : rien n'est codé. Le chantier aura sa propre branche, partie de `main` **après** la refonte « une créature = une fiche » (`docs/fiches-creatures.md`, voir Décisions).
 
 ## La question d'Anthony
 
@@ -62,31 +62,30 @@ Document de conception, préparé le 5 décembre 2026 avec Anthony. **Pas encore
 - Une tâche (rake ou script relu, jamais une migration de `main` modifiée) lit chaque `defenses` du catalogue : découpe par « ; », reconnaît « Résistances / Immunités / Vulnérabilités », fait correspondre chaque mot à une clé (une table de correspondance fr et en, singulier et pluriel), sépare les états.
 - Même chose pour le type des dégâts des attaques (« 2d6+5 contondants » → `2d6+5`, `bludgeoning`).
 - **Les mots non reconnus sont listés**, jamais devinés : corrigés à la main dans le JSON.
-- Le résultat est écrit **dans les fichiers du catalogue** (`db/seeds/catalogs`), relu, commité ; puis `bin/rails sheet_templates:load` (à faire valider, en local puis sur Heroku). Les tables existantes gardent leur copie (`template_snapshot`) : seules les nouvelles fiches importées du bestiaire ont les clés. À décider : convertir aussi les créatures déjà copiées dans les tables (une tâche à part).
+- Le résultat est écrit **dans les fichiers du catalogue** (`db/seeds/catalogs`), relu, commité ; puis `bin/rails sheet_templates:load` (à faire valider, en local puis sur Heroku). Les tables existantes gardent leur copie (`template_snapshot`) : seules les nouvelles fiches importées du bestiaire ont les clés. Les créatures déjà copiées dans les tables sont converties aussi (décision 3, une tâche à part).
 
 ### 5. L'application des dégâts
 
 - Un service commun, **`DamageApplication`** (un service, une méthode `call`) : des dégâts, leur type, une cible → les PV retirés selon ses défenses et les règles du modèle. Utilisé par l'attaque d'un joueur (`TurnAttacks::WeaponAttack#take_hit_points`) et par celle d'une créature.
-- **L'attaque d'une créature** : après « Dégâts » sur une cible touchée, les PV sont retirés comme pour un joueur, **à décider** :
-  - **(A)** tout seuls, comme l'attaque d'un joueur (décision du 4 décembre : garder le tour rapide), annulables depuis le fil ;
-  - **(B)** par un bouton « Appliquer » sous le jet, le MJ gardant la main (une créature peut avoir un effet que la fiche ne connaît pas).
+- **L'attaque d'une créature** : après « Dégâts » sur une cible touchée, les PV sont retirés **tout seuls**, comme pour l'attaque d'un joueur, annulables depuis le fil (décision 1).
 - **Le fil le dit** : « Gobelin A inflige 7 dégâts tranchants à Grom (résistance : 3) ». Annuler rend les PV vraiment retirés (déjà gardés dans la ligne, `hit_points_taken`).
 - **La cible** : ses défenses sont lues sur sa fiche en jeu (`sheet_in_play`). Avec la refonte « une créature = une fiche » (`docs/fiches-creatures.md`), elles seront sur sa propre fiche.
 
 ## Ordre de travail proposé
 
+0. La refonte « une créature = une fiche » fusionnée (décision 2).
 1. `damage_types` et `damage_defenses` dans le modèle fantasy, leur vérification (validateur), le type de champ `damage_defenses`, sans rien appliquer.
-2. La conversion du bestiaire et du type des armes, avec la liste des mots non reconnus.
+2. La conversion du bestiaire et du type des armes, avec la liste des mots non reconnus, puis celle des fiches de créatures des tables existantes (décision 3).
 3. `DamageApplication`, branché sur l'attaque d'un joueur (le cas qui retire déjà les PV).
-4. L'attaque d'une créature (A ou B).
+4. L'attaque d'une créature, qui retire les PV toute seule (décision 1).
 5. Les résistances des joueurs par leurs espèces et capacités (`ChoiceEffects`).
 
-## Questions pour Anthony
+## Décisions d'Anthony (5 décembre)
 
-1. **Attaque d'une créature** : PV retirés tout seuls (A) ou par un bouton « Appliquer » (B) ?
-2. **Avant ou après** la refonte « une créature = une fiche » (`docs/fiches-creatures.md`) ? Après, les défenses n'existent qu'à un endroit (la fiche de la créature) ; avant, il faut les lire aussi sur la copie du jeton.
-3. **Tables existantes** : convertir aussi les créatures déjà copiées dans les tables, ou seulement les nouvelles ?
-4. **Les joueurs** : faire les résistances des espèces et capacités dans ce chantier, ou plus tard ?
+1. **L'attaque d'une créature retire les PV toute seule**, comme celle d'un joueur : « de toute façon, le MJ peut modifier les PV des joueurs et des monstres à volonté » (et annuler depuis le fil).
+2. **Après la refonte « une créature = une fiche »** (conseil suivi) : les défenses n'existent alors qu'à un endroit, la fiche de la créature ; avant, il faudrait les lire et les convertir aussi sur la copie de chaque jeton (`board_tokens.sheet`), puis les migrer une seconde fois.
+3. **Tout convertir** : le catalogue fourni, et les créatures déjà copiées dans les tables (leurs fiches, après la refonte). Une tâche à part, vérifiée d'abord sur une copie de la base locale, comme la migration de la refonte ; la commande sur Heroku est à faire valider.
+4. **Les résistances des joueurs dans ce chantier** (espèces et capacités, `ChoiceEffects`), pas plus tard : l'étape 5 de l'ordre de travail en fait partie.
 
 ## Pour finir le chantier
 

@@ -62,6 +62,10 @@ Une migration de données (une **nouvelle** migration ou une tâche rake, jamais
 
 Un ennemi peut utiliser un objet (une potion). Une fois une fiche par créature, son inventaire s'ouvre depuis les carrés dorés des actions de la carte du tour du MJ (`TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES`, `game_rooms/_game_master_turn_card`), comme « Objets » sur la carte d'un joueur.
 
+## Ensuite : les dégâts selon les défenses
+
+Les dégâts appliqués selon les résistances, immunités et vulnérabilités de la cible (`docs/degats-appliques.md`) viennent **après** cette refonte (décision d'Anthony du 5 décembre) : les défenses d'une créature n'existeront qu'à un endroit, sa fiche.
+
 ## Pour finir la refonte
 
 Tests d'intégration et système (bestiaire avec quantité, noms et lettres, créature morte retirée, migration), `docs/salle-de-jeu.md` mis à jour, une entrée à la fin de `docs/historique.md`, captures en clair et en sombre, ordinateur et téléphone.
