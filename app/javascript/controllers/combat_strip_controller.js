@@ -394,6 +394,7 @@ export default class extends Controller {
 
     const place = this.dragged
     const lifted = this.lifted
+    this.balanceAroundTheCard(this.dropLists)
     const to = place.getBoundingClientRect()
     const landing = `translate(${to.left - this.liftedFrom.left}px, ${to.top - this.liftedFrom.top}px)`
     this.dragged = null
@@ -424,8 +425,32 @@ export default class extends Controller {
 
     this.cameFrom = { list: place.parentElement, next: place.nextElementSibling }
     this.slideWhile(lists, move, DRAG_SLIDE_DURATION)
+    this.balanceAroundTheCard(lists)
     event.currentTarget.focus()
     this.saveNewOrder(place, event.currentTarget)
+  }
+
+  // During the turns, the sides of the card keep the share the server gives them (TurnCardsHelper#room_turn_strip: half
+  // of those in the fight on the left, the rest on the right): a place dropped on one side pushes the one at its far
+  // end round to the other side, here at once (« la vignette la plus à gauche ne se décale dans la barre à droite
+  // qu'après », Anthony, 5 December: it waited for the strip sent again). The order read in a circle is the same
+  balanceAroundTheCard(lists) {
+    const left = lists.find((list) => list.hasAttribute("data-ends-at-card"))
+    const right = lists.find((list) => list !== left)
+    if (!left || !right) return
+
+    const crossed = []
+    this.slideWhile(lists, () => {
+      crossed.push(...movedRound(left, right))
+      lists.forEach((list) => this.fitSide(list))
+    }, DRAG_SLIDE_DURATION)
+    crossed.forEach((place) => showAtItsPlace(place))
+  }
+
+  // The side worked out again for « +N » (party_fit_controller.js), once its places have changed
+  fitSide(list) {
+    const side = list.closest("[data-controller~=party-fit]")
+    if (side) this.application.getControllerForElementAndIdentifier(side, "party-fit")?.fit()
   }
 
   // How a place moves one step, nil when it cannot: past its neighbour, or to the near end of the other side
@@ -594,6 +619,27 @@ function writeStored(storageKey, value) {
   } catch {
     // Nothing to do: the room opens with no quick sheet next time
   }
+}
+
+// The places gone round from one side of the card to the other: the far left one to the end of the right side, or
+// the far right one to the start of the left side, until the left side holds half of those in the fight
+function movedRound(left, right) {
+  const fightersOf = (list) => [...list.querySelectorAll(":scope > li[data-token-id]")]
+  const leftShare = Math.floor((fightersOf(left).length + fightersOf(right).length + 1) / 2)
+  const moved = []
+  while (fightersOf(left).length > leftShare) {
+    const place = fightersOf(left)[0]
+    const lastOnTheRight = fightersOf(right).at(-1)
+    lastOnTheRight ? lastOnTheRight.after(place) : right.prepend(place)
+    moved.push(place)
+  }
+  while (fightersOf(left).length < leftShare) {
+    const place = fightersOf(right).at(-1)
+    const firstOnTheLeft = fightersOf(left)[0]
+    firstOnTheLeft ? firstOnTheLeft.before(place) : left.append(place)
+    moved.push(place)
+  }
+  return moved
 }
 
 function showAtItsPlace(place) {

@@ -108,6 +108,25 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert_selector "ol[data-ends-at-card] li[data-token-id='#{fighters[1].id}']"
   end
 
+  # The far left one goes round to the right side at once, before the server answers (here, it never does)
+  test "while the turns run, a thumbnail dropped on the left side pushes the far left one to the right side at once" do
+    tavern = @game_table.game_maps.first
+    tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
+                                turn_position: 3)
+    TurnByTurns::Ready.new(@game_table.reload).call
+    fighters = open_the_room
+    assert_selector "ol[data-ends-at-card] li[data-token-id='#{fighters[2].id}']"
+    page.execute_script("window.fetch = () => new Promise(() => {})")
+    second = find("li[data-token-id='#{fighters[1].id}'] [data-combat-strip-target=portrait]")
+    fourth = find("li[data-token-id='#{fighters[3].id}'] [data-combat-strip-target=portrait]")
+
+    page.driver.browser.action.move_to(second.native).click_and_hold.move_by(-20, 0).move_by(-200, 0)
+        .move_to(fourth.native, -40, 0).move_to(fourth.native, -20, 0).release.perform
+
+    assert_selector "ol[data-drop-list]:not([data-ends-at-card]) li[data-token-id='#{fighters[2].id}']"
+    assert_selector "ol[data-ends-at-card] li[data-token-id]", count: 2
+  end
+
   test "in the window of the fighters, a picture dragged saves the whole order, the window stays; a click opens a sheet" do
     TurnByTurns::Ready.new(@game_table.reload).call
     fighters = open_the_room
