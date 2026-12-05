@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,13 +50,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
     t.boolean "hidden", default: true, null: false
     t.integer "placement", default: 0, null: false
     t.integer "number"
-    t.string "name", limit: 60
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.jsonb "sheet", default: {}, null: false
     t.integer "initiative"
     t.integer "turn_position"
-    t.string "conditions", default: [], null: false, array: true
     t.integer "movement_spent", default: 0, null: false
     t.boolean "next_diagonal_doubled", default: false, null: false
     t.string "turn_actions_spent", default: [], null: false, array: true
@@ -125,7 +122,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
     t.jsonb "multiclass_subclasses", default: {}, null: false
     t.string "unarmored_defense_from"
     t.integer "experience_points", default: 0, null: false
-    t.boolean "one_of_a_kind", default: false, null: false
     t.string "conditions", default: [], null: false, array: true
     t.string "concentration_spell"
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
@@ -188,7 +184,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_200000) do
     t.jsonb "layout"
     t.datetime "tokens_copied_at"
     t.jsonb "token_counters", default: {}, null: false
-    t.integer "tokens_placed", default: 0, null: false
     t.bigint "tokens_version", default: 0, null: false
     t.index ["game_table_id"], name: "index_game_maps_on_game_table_id"
     t.index ["map_template_id"], name: "index_game_maps_on_map_template_id"

@@ -25,7 +25,7 @@ module FighterConditions
 
   private
 
-  # The table whose template declares the conditions (a token reads its character's: TokenHitPoints)
+  # The table whose template declares the conditions
   def conditions_game_table
     game_table
   end

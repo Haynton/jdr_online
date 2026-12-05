@@ -1,10 +1,17 @@
 require "test_helper"
 require Rails.root.join("db/migrate/20261205200000_give_each_creature_its_own_sheet")
+require Rails.root.join("db/migrate/20261205230000_remove_creature_copy_columns")
 
 # An NPC or an enemy put as copies becomes as many creatures one of a kind: the n-th token of each map is its n-th
 # creature, the same on every map (decision of Anthony, 5 December), with what its token kept
 class GiveEachCreatureItsOwnSheetTest < ActiveSupport::TestCase
+  # The columns it reads were removed after it (RemoveCreatureCopyColumns): they come back for the test, inside its
+  # transaction, which takes them away again at its end (PostgreSQL rolls back a change of a table)
+  MODELS_OF_THE_COLUMNS = [BoardToken, Character, GameMap].freeze
+
   setup do
+    ActiveRecord::Migration.suppress_messages { RemoveCreatureCopyColumns.new.migrate(:down) }
+    MODELS_OF_THE_COLUMNS.each(&:reset_column_information)
     @game_table = GameTable.create!(name: "La Crypte")
     @goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin", gm_notes: "Fuit à la moitié de ses PV")
     # A table without template checks no field: the sheet is written as the template of a game would have it
@@ -38,7 +45,7 @@ class GiveEachCreatureItsOwnSheetTest < ActiveSupport::TestCase
     GiveEachCreatureItsOwnSheet.new.up
 
     tokens.each(&:reload)
-    assert_equal [[nil, {}, []]] * 2, tokens.map { |token| [token.name, token.sheet, token.conditions] }
+    assert_equal([[nil, {}, []]] * 2, tokens.map { |token| [token.name, token.sheet, token.conditions] })
   end
 
   test "a copy without tokens becomes a creature not put yet, a character one of a kind is left as it is" do
@@ -75,6 +82,10 @@ class GiveEachCreatureItsOwnSheetTest < ActiveSupport::TestCase
     assert_equal [1, 2, 1], [first_token, second_token].map { |token| token.reload.placement } +
                             [BoardToken.find_by!(character: wolf).placement]
     assert_equal({ "Gobelin" => { "placed" => 2 }, "Loup" => { "placed" => 1 } }, @cave.reload.token_counters)
+  end
+
+  teardown do
+    MODELS_OF_THE_COLUMNS.each(&:reset_column_information)
   end
 
   private

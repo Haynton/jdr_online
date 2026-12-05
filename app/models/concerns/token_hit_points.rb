@@ -5,8 +5,6 @@
 # BoardTokens::HitPointsController), never under 0 nor over the maximum
 module TokenHitPoints
   extend ActiveSupport::Concern
-  # Its conditions with them: on its character too (conditions_holder)
-  include FighterConditions
 
   def hit_points
     field = hit_points_field
@@ -38,7 +36,7 @@ module TokenHitPoints
     character.sheet.to_h
   end
 
-  # Who keeps the conditions of the creature, with its hit points (FighterConditions)
+  # Who keeps the conditions of the creature, with its hit points (FighterConditions): its character, the token none
   def conditions_holder
     character
   end
@@ -46,11 +44,5 @@ module TokenHitPoints
   # Its label on the card of its turn for the game master (game_rooms/_game_master_turn_card_stats)
   def hit_points_field
     character.game_table.npc_sheet_fields.find { |field| field["receives_damage"] }
-  end
-
-  private
-
-  def conditions_game_table
-    character.game_table
   end
 end

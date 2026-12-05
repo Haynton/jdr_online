@@ -105,7 +105,7 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
     delete game_table_board_token_condition_path(@game_table, @first_goblin, "blinded"), as: :turbo_stream
 
     assert_equal ["prone"], @goblin.reload.conditions
-    assert_empty @first_goblin.reload.read_attribute(:conditions)
+    assert_not @first_goblin.reload.has_attribute?(:conditions)
   end
 
   test "a player cannot change the conditions of a creature" do

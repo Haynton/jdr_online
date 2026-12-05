@@ -16,7 +16,7 @@ class BoardTokenSheetTest < ActiveSupport::TestCase
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
     @goblin.update_columns(sheet: { "hp" => { "current" => 12, "max" => 12 } })
 
-    assert_empty token.reload.read_attribute(:sheet)
+    assert_not token.reload.has_attribute?(:sheet)
     assert_equal 12, token.character.sheet.dig("hp", "current")
     assert_equal 1, @game_table.characters.monster.count
   end

@@ -63,7 +63,7 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     patch game_table_board_token_hit_points_path(@game_table, @first_goblin), params: { delta: -2 }
 
     assert_equal 5, @goblin.reload.sheet["hp"]["current"]
-    assert_equal({}, @first_goblin.reload.sheet)
+    assert_not @first_goblin.reload.has_attribute?(:sheet)
   end
 
   test "a player cannot change the hit points of a creature" do
