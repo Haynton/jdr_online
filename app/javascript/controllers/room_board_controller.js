@@ -18,11 +18,15 @@ const menuGap = 8
 // The token dropped slides to the centre of its cell
 const snapDuration = 100
 
+// The label of the creature in hand follows the pointer from this width, this far under and right of it
+const POINTER_HINT_MEDIA = "(min-width: 768px)"
+const POINTER_HINT_OFFSET = 18
+
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
                     "tokenVisibilityButton", "tokenPrivateMessageButton", "moveBubble",
-                    "handToken"]
-  static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
+                    "handToken", "hintKeys"]
+  static values = { hint: String, oneOfAKindHint: String, hintKeys: String, oneOfAKindHintKeys: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object,
                     movesLeftLabel: String }
 
@@ -134,6 +138,7 @@ export default class extends Controller {
     this.pressCreaturePlacer(event.currentTarget)
     const hint = this.creature.oneOfAKind ? this.oneOfAKindHintValue : this.hintValue
     this.hintNameTarget.textContent = hint.replace("__NAME__", this.creature.name)
+    this.hintKeysTarget.textContent = this.creature.oneOfAKind ? this.oneOfAKindHintKeysValue : this.hintKeysValue
     this.hintTarget.hidden = false
     this.drawHandTokenInHint()
     this.element.setAttribute("data-placing", "")
@@ -170,6 +175,7 @@ export default class extends Controller {
                                           opacity: refused ? refusedHandOpacity : handOpacity }, this.mapTarget)
     const [centerX, centerY] = [(column + 0.5) * CELL_SIZE, (row + 0.5) * CELL_SIZE]
     drawToken(hand, centerX, centerY, this.creature)
+    this.placeHintAtPointer(event)
     if (!refused) return
 
     createSvgElement("circle", { cx: centerX, cy: centerY, r: CELL_SIZE * 0.46, fill: "none", stroke: refusedMark,
@@ -178,6 +184,18 @@ export default class extends Controller {
 
   hideHand() {
     if (this.hasMapTarget) this.mapTarget.querySelector("[data-hand-token]")?.remove()
+    if (this.hasHintTarget) this.hintTarget.removeAttribute("data-at-pointer")
+  }
+
+  // From 768 px, the keys of the creature in hand under the pointer, a little to its right (decision of Anthony,
+  // 5 December: the bubble above the strip hid the card of the turn); on a phone, the bubble stays at the top
+  placeHintAtPointer({ clientX, clientY }) {
+    if (!this.hasHintTarget || !window.matchMedia(POINTER_HINT_MEDIA).matches) return
+
+    const room = this.hintTarget.offsetParent.getBoundingClientRect()
+    this.hintTarget.style.left = `${clientX - room.left + POINTER_HINT_OFFSET}px`
+    this.hintTarget.style.top = `${clientY - room.top + POINTER_HINT_OFFSET}px`
+    this.hintTarget.setAttribute("data-at-pointer", "")
   }
 
   // Read on the grid of the map, not on the part shown (zoomed out, it shows more than the map)

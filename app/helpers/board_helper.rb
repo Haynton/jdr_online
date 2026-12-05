@@ -1,4 +1,11 @@
 module BoardHelper
+  # The creature in hand (game_tables/show): a bubble at the top on a phone; from 768 px, a small label under the
+  # pointer (room_board_controller.js#placeHintAtPointer), seen only while the pointer is over the map
+  PLACING_HINT_CLASSES = %w[
+    absolute top-22 left-1/2 z-40 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 py-2 pr-4 pl-2
+    text-sm text-ink md:pointer-events-none md:max-w-none md:translate-x-0 md:rounded-lg md:px-2.5 md:py-1 md:text-xs
+    md:font-medium md:not-data-at-pointer:invisible
+  ].join(" ").freeze
   ZOOM_ACTIONS = %w[
     wheel->board-zoom#zoomOrMoveWithWheel:!passive gesturestart->board-zoom#startGesture:!passive
     gesturechange->board-zoom#zoomWithGesture:!passive pointerdown->board-zoom#pressPointer
