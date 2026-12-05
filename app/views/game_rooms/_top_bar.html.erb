@@ -7,7 +7,8 @@
     window, and by Escape in a quiet room, game_room_panels_controller.js#askToLeave), each named in its tooltip %>
 <h1 class="sr-only"><%= game_room.game_table.name %></h1>
 
-<div id="game-room-exits" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 right-3 z-20 flex gap-0.5 p-1 md:top-4 md:right-4">
+<%# Gone on a phone while the map is edited: « Annuler » and « Terminer » lead out of the editor (Anthony, 5 December) %>
+<div id="game-room-exits" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 right-3 z-20 flex gap-0.5 p-1 max-md:group-data-editing-map/room:hidden md:top-4 md:right-4">
   <button type="button" hidden class="<%= GameRoomHelper::EXIT_TOOL_CLASSES %>"
           aria-label="<%= t(".settings") %>" title="<%= t(".settings") %>"
           aria-haspopup="dialog" data-game-room-panels-target="settingsOpener" data-action="game-room-panels#openSettings">

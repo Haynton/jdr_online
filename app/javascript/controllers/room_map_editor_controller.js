@@ -43,7 +43,8 @@ export default class extends Controller {
                     "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage",
                     "copyFailedMessage", "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice",
                     "columnsInput", "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider",
-                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage", "boardTokens"]
+                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage", "boardTokens",
+                    "panelToggle"]
   static values = { layoutUrl: String, boardMapUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
@@ -244,6 +245,7 @@ export default class extends Controller {
     this.refreshIfHeld()
     this.clearMarks()
     this.closeCellMenu()
+    this.closePanel()
     this.element.removeAttribute("data-editing-map")
     this.element.removeAttribute("data-map-tool")
     if (this.hasEditorTarget) this.editorTarget.hidden = true
@@ -348,7 +350,24 @@ export default class extends Controller {
     this.useTool(isSame && toolsLeftByClickingAgain.includes(chosen.kind) ? noTool : chosen)
   }
 
+  // On a phone, the panel is a drawer over the bottom of the map (RoomMapToolsHelper::BUILD_PANEL_CLASSES)
+  togglePanel() {
+    this.showPanel(!this.editorTarget.hasAttribute("data-panel-open"))
+  }
+
+  closePanel() {
+    this.showPanel(false)
+  }
+
+  showPanel(open) {
+    if (!this.hasEditorTarget) return
+
+    this.editorTarget.toggleAttribute("data-panel-open", open)
+    this.panelToggleTargets.forEach((button) => button.setAttribute("aria-expanded", open))
+  }
+
   useTool(tool) {
+    this.closePanel()
     this.tool = tool
     this.clearMarks()
     this.closeCellMenu()

@@ -1976,6 +1976,8 @@ en:
         finish: "Finish"
         hint: "The players will see your changes when you finish."
         label: "Map editor"
+        panel_handle: "Grow or lower the panel"
+        panel_toggle: "Floors, objects and tokens"
         picture_size: "The picture is over %{count} MB: choose a lighter one."
         picture_type: "Choose a PNG, JPEG or WebP picture."
         picture_hint: "The grid follows the picture: choose how many cells across with « Grid », at the bottom."

@@ -1947,6 +1947,8 @@ fr:
         finish: "Terminer"
         hint: "Les joueurs verront vos changements quand vous terminerez."
         label: "Éditeur de carte"
+        panel_handle: "Agrandir ou abaisser le panneau"
+        panel_toggle: "Sols, objets et jetons"
         picture_size: "L'image dépasse %{count} Mo : choisissez-en une plus légère."
         picture_type: "Choisissez une image PNG, JPEG ou WebP."
         picture_hint: "La grille suit l'image : choisissez son nombre de cases en largeur avec « Grille », en bas."
