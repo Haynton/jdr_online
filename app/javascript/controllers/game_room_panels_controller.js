@@ -30,6 +30,17 @@ const BUSY_BOARD = [
   "[data-spell-deck-target=deck]:not([hidden])", "[data-combat-strip-target=sheet]:not([hidden]):not([data-turn-sheet])"
 ].join(", ")
 
+// The band of the screen an open panel keeps to from 768 px (Anthony, 5 December: « moins haut : ils couvrent une
+// partie des caméras et de la carte en bas »): under what stands at the top of its column (the cameras, the zoom),
+// above what stands at its foot (the portraits, the card of the turn), PANEL_GAP from each, centred in it; what does
+// not fit scrolls. Only what crosses its column counts; the quick sheet and the windows are never in the way
+const PANEL_GAP = 12
+const PANEL_SCREEN_MARGIN = 88
+const PANEL_SCREEN = "(min-width: 768px)"
+const TOP_OF_COLUMN = "#game-room-video-places > li, #game-room-view-tools"
+const FOOT_OF_COLUMN = "#game-room-combat-strip :is(section, li, button)"
+const NEVER_IN_THE_WAY = "[data-combat-strip-target=sheet], dialog"
+
 export default class extends Controller {
   static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar", "leaveForm"]
   static values = { settingsOpen: Boolean }
@@ -126,9 +137,15 @@ export default class extends Controller {
     if (this.hasToolbarTarget) this.toolbarTarget.removeAttribute("data-retracted")
   }
 
+  disconnect() {
+    this.placesObserver?.disconnect()
+  }
+
   open(panelId, { focus = true } = {}) {
     this.openPanelId = panelId
     this.panelTargets.forEach((panel) => panel.toggleAttribute("data-open", panel.id === panelId))
+    this.fitOpenPanel()
+    this.followThePlaces()
     this.openerTargets.forEach((opener) => {
       opener.setAttribute("aria-expanded", String(opener.dataset.panelId === panelId))
     })
@@ -145,6 +162,53 @@ export default class extends Controller {
     if (event.target.closest(kept)) return
 
     this.close()
+  }
+
+  fitOpenPanel() {
+    const panel = this.panelTargets.find((candidate) => candidate.id === this.openPanelId)
+    if (panel) this.fitPanel(panel)
+  }
+
+  // A stream may draw the strip of the fighters again (a new turn, a card that grows): measured once it is in
+  fitAfterStream() {
+    if (this.openPanelId) setTimeout(() => this.fitOpenPanel())
+  }
+
+  fitPanel(panel) {
+    panel.style.top = ""
+    panel.style.maxHeight = ""
+    if (!window.matchMedia(PANEL_SCREEN).matches) return
+
+    const column = panel.getBoundingClientRect()
+    const top = Math.max(PANEL_SCREEN_MARGIN - PANEL_GAP, ...this.edgesInColumn(TOP_OF_COLUMN, column, "bottom"))
+    const bottom = Math.min(window.innerHeight - PANEL_SCREEN_MARGIN + PANEL_GAP,
+                            ...this.edgesInColumn(FOOT_OF_COLUMN, column, "top"))
+    panel.style.top = `${(top + bottom) / 2}px`
+    panel.style.maxHeight = `${bottom - top - 2 * PANEL_GAP}px`
+  }
+
+  // The edge facing the panel of each element shown in its column: at the top of the screen for the top, at the
+  // bottom for the foot
+  edgesInColumn(selector, column, edge) {
+    const atTheTop = edge === "bottom"
+    return [...document.querySelectorAll(selector)]
+      .filter((element) => !element.closest(NEVER_IN_THE_WAY))
+      .map((element) => element.getBoundingClientRect())
+      .filter((box) => box.width > 0 && box.left < column.right && box.right > column.left)
+      .filter((box) => (atTheTop ? box.bottom < window.innerHeight / 2 : box.top > window.innerHeight / 2))
+      .map((box) => box[edge])
+  }
+
+  // The places of the call grow and shrink (folded, unfolded): the panel follows. The list is permanent, and arrives
+  // after the controller (see CLAUDE.md, data-turbo-permanent): watched once a panel opens
+  followThePlaces() {
+    const places = document.getElementById("game-room-video-places")
+    if (!places || this.followedPlaces === places) return
+
+    this.placesObserver?.disconnect()
+    this.followedPlaces = places
+    this.placesObserver = new ResizeObserver(() => this.fitOpenPanel())
+    this.placesObserver.observe(places)
   }
 
   keepScroll() {

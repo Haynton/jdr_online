@@ -2030,7 +2030,7 @@ en:
         title: "Maps"
       npcs:
         empty: "This table has no NPC or enemy yet."
-        title: "Tokens"
+        title: "Characters"
       player_tokens:
         title: "Players"
       features:
