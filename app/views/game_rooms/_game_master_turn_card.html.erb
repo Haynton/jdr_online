@@ -1,7 +1,7 @@
 <%# The card of the fighter whose turn it is, in the middle of the bottom of the room of the game master while the turns
     run (game_rooms/_turn_strip; decision of Anthony, 5 December: « le MJ doit avoir aussi la carte de ses PNJ et
     ennemis quand il joue », as wide as the card of a player, at the same place). Its picture or its initials, square,
-    its hit points in its contour (game_rooms/_combat_bar), which opens its quick sheet above the card
+    the band of its hit points at its bottom (game_rooms/_fighter_tile), which opens its quick sheet above the card
     (game_rooms/_combat_sheet, without what the card shows); its name, what it is, then:
     - a player's character: their gold box, speed and hit points, read only (game_rooms/_story_card_stats, sent again
       when they change), their badges and the spell they hold;
@@ -20,18 +20,12 @@
          aria-labelledby="game-room-turn-card-name"
          <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
   <div class="flex items-center gap-3">
-    <button type="button" class="relative m-[3px] flex size-12 shrink-0 cursor-pointer overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
+    <button type="button" class="relative m-[3px] flex size-12 shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
             aria-label="<%= t(".open_sheet", name: name) %>" title="<%= t(".open_sheet", name: name) %>"
             aria-expanded="false" aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
             data-action="combat-strip#toggleSheet">
-      <% if combat_picture?(group) %>
-        <%= render "characters/avatar", character: fighter.character, css_class: "size-12", icon_class: "size-6" %>
-      <% else %>
-        <span class="flex size-12 items-center justify-center text-base font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(name) %></span>
-      <% end %>
-      <% if percent %>
-        <%= render "game_rooms/combat_bar", group_key: group.key, percent: percent %>
-      <% end %>
+      <%= render "game_rooms/fighter_tile", character: fighter.character, group: group, percent: percent,
+                                            bar_key: group.key %>
     </button>
     <div class="min-w-0 flex-1">
       <h2 id="game-room-turn-card-name" class="truncate text-base font-semibold text-ink"><%= name %></h2>

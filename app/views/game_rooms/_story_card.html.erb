@@ -1,6 +1,6 @@
 <%# The card of a player at the bottom of the room, in the narration (game_rooms/_story_strip) and on their turn
-    (game_rooms/_turn_strip): their picture, square like the portraits around the card, its contour the gauge of the
-    hit points (game_rooms/_combat_bar), which opens « Ma fiche »; their name, what their template places under it,
+    (game_rooms/_turn_strip): their picture, square like the portraits around the card, the band of its
+    hit points at its bottom (game_rooms/_fighter_tile), which opens « Ma fiche »; their name, what their template places under it,
     what is granted to them in play on a line under it (game_rooms/_story_card_badges); on the same line, the gold box, their
     speed and their hit points (game_rooms/_story_card_stats); the spell they hold by their concentration
     (game_rooms/vitals/_concentration); then squares that open the panels of their sheet, the rules and the dice
@@ -23,10 +23,8 @@
             aria-controls="<%= game_room_panel_id("character") %>"
             data-game-room-panels-target="opener" data-panel-id="<%= game_room_panel_id("character") %>"
             data-action="game-room-panels#toggle">
-      <%= render "characters/avatar", character: character, css_class: "size-12", icon_class: "size-6" %>
-      <% if (hit_points = story_card_hit_points(character)) %>
-        <%= render "game_rooms/combat_bar", group_key: group.key, percent: hit_points[:percent] %>
-      <% end %>
+      <%= render "game_rooms/fighter_tile", character: character, percent: story_card_hit_points(character)&.dig(:percent),
+                                            bar_key: group.key %>
     </button>
     <div class="min-w-0 flex-1">
       <h2 id="game-room-story-card-name" class="truncate text-base font-semibold text-ink"><%= group.name %></h2>

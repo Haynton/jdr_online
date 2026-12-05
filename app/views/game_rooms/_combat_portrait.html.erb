@@ -5,7 +5,7 @@
     own portrait opens the panel « Ma fiche »; for the game master, a button that opens its quick sheet (online too);
     anyone else's, a picture alone. tile: true, at the bottom of a player's room (game_rooms/_story_party), a square
     of 48 px (smaller than the 64 px of the mock-up turn-actions.html, decision of Anthony, 4 December: nothing too
-    big), its hit points in its contour instead of a ring, without the presence dot (decision of Anthony, 4 December:
+    big), its hit points in a band at its bottom instead of a ring (game_rooms/_fighter_tile), without the presence dot (decision of Anthony, 4 December:
     only on the places of the video) %>
 <% shown_initiative = combat_shown_initiative(game_room, group, fresh_rolls: local_assigns[:fresh_rolls]) %>
 <% label = combat_portrait_label(group, shown_initiative) %>

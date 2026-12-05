@@ -1,12 +1,9 @@
-<%# The hit points of a square portrait of the bottom of a player's room (game_rooms/_combat_portrait, tile: true,
-    and the picture of the card in the middle, game_rooms/_story_card): a band of 4 px along its bottom edge, inside
-    it, as long as what is left of them, green above half, red at half or under, on a track in the colour of the
-    fields (« bas de la vignette », Anthony, 5 December, after the contour inside the square, which did not suit:
-    the line ran all around the picture). A bar under the portrait or along the edge of the card was too heavy, and a
-    contour outside took too much room. Over the whole square, cut by its round corners; its parent places it
-    (relative). Replaced at once when they change (game_tables/character_vitals/_streams), by its id: with_id: false
-    for a copy (the window of the fighters, game_rooms/_fighters_window), which keeps the one of the strip unique %>
-<span <%= tag.attributes(id: ("combat-bar-#{group_key}" if local_assigns.fetch(:with_id, true))) %> class=""pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden="true">
-  <span class="absolute inset-x-0 bottom-0 h-1 bg-field"></span>
-  <span class="absolute bottom-0 left-0 h-1 <%= hit_points_bar_color(percent) %>" style="width: <%= percent.to_i %>%"></span>
+<%# The hit points of a square picture (game_rooms/_fighter_tile): a band of 6 px under the picture, inside its frame,
+    as long as what is left of them, green above half, red at half or under, on a track in the colour of the fields
+    (« bas de la vignette », Anthony, 5 December; the mock-up of Anthony of the same day: in the frame, cut by it).
+    Replaced at once when they change (game_tables/character_vitals/_streams, board_tokens/hit_points/_streams), by
+    its id: with_id: false for a copy (the window of the fighters, game_rooms/_fighters_window), which keeps the one of
+    the strip unique %>
+<span <%= tag.attributes(id: ("combat-bar-#{group_key}" if local_assigns.fetch(:with_id, true))) %> class="flex h-1.5 w-full shrink-0 bg-field" aria-hidden="true">
+  <span class="h-full <%= hit_points_bar_color(percent) %>" style="width: <%= percent.to_i %>%"></span>
 </span>

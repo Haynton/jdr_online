@@ -7,18 +7,8 @@
 <% tile = local_assigns[:tile] %>
 <span class="relative flex <%= tile ? "size-12" : "size-10" %> items-center justify-center">
   <% if tile %>
-    <%# Square, as in the mock-up turn-actions.html; its hit points in its contour (game_rooms/_combat_bar) %>
-    <span class="relative flex size-12 overflow-hidden rounded-xl shadow-md">
-      <% if combat_picture?(group) %>
-        <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-12" %>
-      <% else %>
-        <span class="flex size-12 items-center justify-center text-base font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
-      <% end %>
-    </span>
-    <% if percent %>
-      <%= render "game_rooms/combat_bar", group_key: group.key, percent: percent,
-                                      with_id: local_assigns.fetch(:with_ids, true) %>
-    <% end %>
+    <%= render "game_rooms/fighter_tile", character: group.fighters.first.character, group: group, percent: percent,
+                                          bar_key: group.key, with_id: local_assigns.fetch(:with_ids, true) %>
   <% elsif combat_picture?(group) %>
     <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!" %>
   <% else %>
@@ -38,13 +28,13 @@
     </span>
   <% end %>
   <% if (number = combat_fighter_number(group)) %>
-    <span class="absolute -right-1.5 -bottom-1 rounded-md border border-line bg-surface px-1 text-[11px] font-semibold text-ink" aria-hidden="true"><%= number %></span>
+    <span class="absolute -right-1.5 -bottom-1 min-w-5 rounded-md border border-line bg-surface px-1 text-center text-[11px] font-semibold text-ink" aria-hidden="true"><%= number %></span>
   <% end %>
   <% if shown_initiative %>
     <span class="absolute -bottom-1 -left-1.5 min-w-5 rounded-md bg-primary-soft px-1 text-center text-[11px] font-semibold text-primary-soft-ink tabular-nums ring-1 ring-primary-soft-ink/50 ring-inset"
           aria-hidden="true" data-initiative-mark data-final="<%= shown_initiative %>"><%= shown_initiative %></span>
   <% end %>
   <% if (letter = combat_fighter_letter(game_room, group)) %>
-    <span class="absolute -top-1 -right-1.5 rounded-md border border-line bg-surface px-1 text-[11px] font-semibold text-muted" aria-hidden="true"><%= letter %></span>
+    <span class="absolute -top-1 -right-1.5 min-w-5 rounded-md border border-line bg-surface px-1 text-center text-[11px] font-semibold text-muted" aria-hidden="true"><%= letter %></span>
   <% end %>
 </span>
