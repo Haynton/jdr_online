@@ -222,6 +222,33 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { save.delete("maximum") }, :invalid_spell_concentration_save
   end
 
+  test "a stance spends a resource an option gives, and grants defenses by kind" do
+    template = build_template do |fields|
+      fields.first["effects"]["Guerrier"] = fields.first["effects"]["Guerrier"].merge(
+        "resources" => [{ "key" => "second_wind", "label" => "Second souffle", "uses" => [1] * 20,
+                          "recovery" => "short_rest" }]
+      )
+    end
+    stance = { "key" => "fury", "label" => "Furie", "resource" => "second_wind",
+               "damage_defenses" => { "resistance" => ["fire"] } }
+    template.character_fields["stances"] = [stance]
+    assert_predicate template, :valid?
+
+    assert_error template.tap { stance["resource"] = "rage" }, :invalid_stance
+    stance["resource"] = "second_wind"
+    assert_error template.tap { stance["damage_defenses"] = { "armor" => ["fire"] } }, :invalid_stance
+  end
+
+  test "an option may grant damage defenses by kind, never an unknown kind" do
+    template = build_template do |fields|
+      fields.first["effects"]["Guerrier"] = fields.first["effects"]["Guerrier"].merge(
+        "damage_defenses" => { "shield" => ["fire"] }
+      )
+    end
+
+    assert_error template, :unknown_effect_value
+  end
+
   test "an option of a class may give a mode of the dice to the saving throw of concentration, a mode declared" do
     option = { "key" => "eldritch-mind", "label" => "Esprit occulte", "description" => "Avantage.",
                "effects" => { "concentration_save_mode" => "advantage" } }

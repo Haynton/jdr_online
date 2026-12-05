@@ -13,6 +13,7 @@ module ChoiceEffects
     ChoiceEffects::OriginFeat, ChoiceEffects::FeatChoice, ChoiceEffects::SetValues, ChoiceEffects::UnarmoredDefense,
     ChoiceEffects::UnarmoredDefenseWithoutShield, ChoiceEffects::Training,
     ChoiceEffects::Tools, ChoiceEffects::FeaturesByLevel, ChoiceEffects::Resources, ChoiceEffects::Traits,
+    ChoiceEffects::GrantedDefenses,
     ChoiceEffects::StartingEquipment, ChoiceEffects::Multiclass
   ].freeze
 
