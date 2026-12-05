@@ -22,7 +22,7 @@
       <ul class="flex min-h-0 flex-col overflow-y-auto px-2 pb-2">
         <% request.answers.each do |answer| %>
           <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm">
-            <%= render "characters/avatar", character: answer.participation.character, css_class: "size-7", icon_class: "size-4" %>
+            <%= render "characters/avatar", character: answer.participation.character, css_class: "size-7", round: true, initials: true %>
             <span class="min-w-0 flex-1 truncate font-semibold text-ink"><%= answer.participation.played_name %></span>
             <% if answer.rolled? %>
               <span class="font-bold text-ink tabular-nums" title="<%= answer.notation %>"><%= answer.total %></span>

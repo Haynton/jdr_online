@@ -13,7 +13,7 @@
   <ul class="flex max-h-72 flex-col overflow-y-auto px-2 pb-2">
     <% players.each do |group| %>
       <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm">
-        <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-7", icon_class: "size-4" %>
+        <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-7 rounded-full!", initials: true %>
         <span class="min-w-0 flex-1 truncate font-semibold text-ink"><%= group.name %></span>
         <% if group.initiative.nil? %>
           <span class="flex items-center gap-1 text-xs text-muted">

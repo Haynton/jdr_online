@@ -17,6 +17,13 @@ class CombatStrip
 
   NUMBERED_NAME = /\s+\d+\z/
 
+  # The side a character fights on, its color everywhere in the room (CombatStripHelper::PORTRAIT_SIDE_CLASSES)
+  def self.side_of(character)
+    return :player if character.pc?
+
+    character.npc? ? :npc : :enemy
+  end
+
   def initialize(game_room)
     @game_room = game_room
     @game_table = game_room.game_table
@@ -54,7 +61,7 @@ class CombatStrip
 
   def placed_fighters
     seen_tokens.reject { |token| token.character.pc? }
-               .map { |token| fighter_of(token.character, token.character.npc? ? :npc : :enemy, token:) }
+               .map { |token| fighter_of(token.character, self.class.side_of(token.character), token:) }
   end
 
   def seen_tokens
