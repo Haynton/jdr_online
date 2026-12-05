@@ -36,7 +36,7 @@
        <%= tag.attributes(data: combat_turn_data(@game_room)) %>
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
-       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick resize@window->combat-strip#fitOpenSheet room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc@window->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick resize@window->combat-strip#fitOpenSheet room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
     <%# Square portraits floating on the board, without an island, like those around the card of the turns
         (game_rooms/_story_party; « il faut aligner notre élément à notre design », Anthony, 5 December, choice
         « Vignettes carrées flottantes »), « Jet » under each player in the narration of the game master; those out of
