@@ -86,21 +86,22 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     end
   end
 
-  test "the game master puts a player character from its quick sheet, once; its menu has no rename" do
+  test "the game master puts a player character from its window, once; its menu has no rename" do
     aria = @game_table.characters.find_by(name: "Aria")
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    within("#combat-sheet-character-#{aria.id}") { click_on "Placer sur la carte" }
+    within("#character-sheet-dialog[open]") { click_on "Placer sur la carte" }
+    # The window closes: the map is free
+    assert_no_selector "#character-sheet-dialog[open]"
     click_board_at_cell(5, 5)
 
     assert_selector game_master_token("[data-name=Aria][data-hidden=false]"), visible: :all
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria]", visible: :all }
-    # The quick sheet, closed by the token taken, loads afresh once opened again (GameTables::CombatSheetsController)
+    # The window loads afresh once opened again (GameTables::CharacterSheetsController)
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    assert_selector "#combat-sheet-character-#{aria.id} button[aria-disabled=true][data-room-board-kind-param=pc]",
-                    visible: :all
+    assert_selector "#character-sheet-dialog[open] button[aria-disabled=true][data-room-board-kind-param=pc]"
     send_keys :escape
     find(game_master_token("[data-name=Aria]"), visible: :all).click
     within("[data-room-board-target=tokenMenu]") do

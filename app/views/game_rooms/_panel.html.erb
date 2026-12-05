@@ -5,7 +5,11 @@
     board (it never moves it); on a phone, the screen above the bar. Its
     title on a header of 44 px, in 14 px, and the cross of 32 px of the windows (size :close; decision of Anthony,
     4 December: the title took too much room), then its content, which scrolls. Hidden until opened: by :target without
-    JavaScript, by data-open with it (game_room_panels_controller.js) %>
+    JavaScript, by data-open with it (game_room_panels_controller.js). « Ma fiche » of a player is a window instead
+    (game_rooms/_sheet_window) %>
+<% if panel == SheetTabsHelper::SHEET_PART %>
+  <%= render SheetTabsHelper::SHEET_WINDOW_PARTIAL, game_room: game_room %>
+<% else %>
 <% title = t("game_rooms.panels.#{panel}.title") %>
 <section id="<%= game_room_panel_id(panel) %>" aria-labelledby="<%= game_room_panel_id(panel) %>-title" tabindex="-1"
          class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute inset-x-3 top-3 bottom-20 z-30 hidden flex-col overflow-hidden shadow-xl outline-none target:flex data-open:flex md:top-1/2 md:right-auto md:bottom-auto md:left-22 md:max-h-[calc(100dvh-11rem)] md:w-[360px] md:-translate-y-1/2"
@@ -21,3 +25,4 @@
     <%= render game_room_panel_partial(game_room, panel), game_room: game_room, panel: panel %>
   </div>
 </section>
+<% end %>

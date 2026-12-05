@@ -3,20 +3,32 @@
 # places there (GameRoomPlaces), never found by their keys
 module CombatQuickSheetHelper
   # What opens the sheet of a fighter for the game master (its portrait, its picture on the card of the turn, its line
-  # « Hors combat » or in the window of the fighters). A creature: its window, in two tabs « En jeu » and « Fiche »
-  # (game_tables/npcs/_window_tabs, decision of Anthony, 5 December: no quick sheet in between), loaded into the
-  # frame of the window of an NPC by combat_strip_controller.js. A player's character: its quick sheet still
+  # « Hors combat » or in the window of the fighters): its window, loaded into its frame by combat_strip_controller.js
+  # (decisions of Anthony, 5 December: no quick sheet in between). A creature: the window of an NPC, in its tabs
+  # « En jeu », « Inventaire » and « Fiche » (game_tables/npcs/_window_tabs). A player's character: the window of the
+  # character (game_tables/character_sheets/_window), but on its turn, its quick sheet, which holds the blocks of the
+  # turn (decision of Anthony, 5 December: « garder le panneau de tour »)
   def combat_sheet_opener_attributes(game_room, group)
     fighter = group.fighters.first
-    return { aria: { expanded: false, controls: "combat-sheet-#{group.key}" } } if fighter.side == :player
+    return { aria: { expanded: false, controls: "combat-sheet-#{group.key}" } } if combat_quick_sheet?(game_room, group)
 
-    url = edit_game_table_npc_path(game_room.game_table, fighter.character, place: group.key)
-    { aria: { haspopup: "dialog" }, data: { window_url: url, window_frame: GameTables::NpcDialogHelper::NPC_FRAME } }
+    url, frame = combat_window_of(game_room, fighter, group)
+    { aria: { haspopup: "dialog" }, data: { window_url: url, window_frame: frame } }
   end
 
-  # Only a player's character keeps a quick sheet in the strip: a creature opens its window
-  def combat_quick_sheet?(group)
-    group.fighters.first.side == :player
+  def combat_window_of(game_room, fighter, group)
+    if fighter.side == :player
+      return [game_table_character_sheet_path(game_room.game_table, fighter.character), GameRoomHelper::SHEET_FRAME]
+    end
+
+    [edit_game_table_npc_path(game_room.game_table, fighter.character, place: group.key),
+     GameTables::NpcDialogHelper::NPC_FRAME]
+  end
+
+  # Only a player's character on its turn keeps a quick sheet in the strip, the panel of its turn: anything else opens
+  # its window
+  def combat_quick_sheet?(game_room, group)
+    group.fighters.first.side == :player && turn_sheet?(game_room, group)
   end
 
   # Under the name in the quick sheet: the choices of a player's character its template places there (GameRoomPlaces
@@ -45,6 +57,13 @@ module CombatQuickSheetHelper
     GameRoomPlaces.fields(character.sheet_fields, "fighter_stat").filter_map do |field|
       field["passive_base"] ? combat_passive_stat(field, computed) : own_quick_stat(character, field, computed)
     end
+  end
+
+  # The values of « En jeu » in the window of a player's character opened by the game master
+  # (game_tables/character_sheets/_in_play): its level and the other values the table sets, then those of its quick
+  # sheet
+  def game_master_play_stats(character, computed)
+    own_table_stats(character, computed) + combat_player_stats(character, computed)
   end
 
   # The passive score of a bonus the game master compares in secret: its base (10) plus the bonus

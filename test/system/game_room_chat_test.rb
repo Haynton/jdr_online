@@ -56,12 +56,12 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     end
   end
 
-  test "« Message privé » on the quick sheet of a player starts the field with « /mp », the message reaches them" do
+  test "« Message privé » in the window of a player starts the field with « /mp », the message reaches them" do
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    within("#combat-sheet-character-#{@game_table.characters.find_by!(name: 'Aria').id}") { click_on "Message privé" }
+    within("#character-sheet-dialog[open]") { click_on "Message privé" }
     field = find("#game-room-chat-form textarea[name='chat_message[body]']")
     assert_equal "/mp Aria ", field.value
     field.send_keys("Le coffre est piégé.", :enter)

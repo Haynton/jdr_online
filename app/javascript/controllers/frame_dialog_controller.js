@@ -21,6 +21,16 @@ export default class extends Controller {
   static targets = ["frame"]
   static values = { refreshAfterSave: Boolean, modal: { type: Boolean, default: true }, anchor: String }
 
+  // A window kept open across a refresh that replaces the page (data-turbo-permanent: the game room) is put back into
+  // the new page, out of the top layer: open, but no longer a window over the page. It opens as one again (the
+  // attribute removed, not close(), which would empty its frame)
+  connect() {
+    if (!this.modalValue || !this.element.open || this.element.matches(":modal")) return
+
+    this.element.removeAttribute("open")
+    this.element.showModal()
+  }
+
   // showModal focuses the first button, the close cross: the window takes the focus itself instead
   open() {
     if (this.element.open) return

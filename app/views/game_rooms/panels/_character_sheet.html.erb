@@ -1,13 +1,14 @@
-<%# The character of a player, the first tab of « Ma fiche » (game_rooms/panels/_character), opened by its tool, by
-    their own portrait in the strip of the fighters (decision of 26 November) or by the card at the bottom of the room. In the order they are looked at during a fight (the picture small, decision): their
-    picture, name and choices; their armour class and the values of a fight (initiative, speed, proficiency, hit
-    dice: PlayerSheetPanelsHelper#own_quick_stats; the initiative rolled is the strip's); what changes in a fight (hit
-    points, conditions, attacks: game_rooms/_fighter_status, the card of the quick sheets); their abilities
-    (modifier, the score raised by the bonus of the background, and the saving throw beside it when proficient: the
-    section of the template with one bonus per ability). The rest of the sheet is in the other tabs (skills,
-    features, details) and panels (inventory, spells); « Modifier ma fiche » opens what may change in the window of the room. In the art
-    direction of the summary of the creation (decision of 1 December): key numbers, gold titles, the diamond between
-    two lines between the blocks, the abilities as the cards of the step (game_rooms/_ability_card) %>
+<%# « En jeu », the first tab of « Ma fiche » (game_rooms/panels/_character, in its window game_rooms/_sheet_window):
+    their picture, name and choices are in the title band of the window. At the top, their armour class, their level
+    and the values of a fight (initiative, speed, proficiency, hit dice: PlayerSheetPanelsHelper#own_play_stats; the
+    initiative rolled is the strip's). Then two columns once the window is wide enough (decision of Anthony,
+    5 December: « fais des doubles colonnes si besoin »; one on a phone): on the left what changes in a fight (hit
+    points, conditions, attacks: game_rooms/_fighter_status, the card of the quick sheets); on the right their
+    abilities (modifier, the score raised by the bonus of the background, and the saving throw beside it when
+    proficient: the section of the template with one bonus per ability) and what opens the window of the room to change
+    a choice (« Modifier ma fiche »). In the art direction of the summary of the creation (decision of 1 December): key
+    numbers, gold titles, the diamond between two lines between the blocks, the abilities as the cards of the step
+    (game_rooms/_ability_card) %>
 <% character = game_room.own_character %>
 <% group = combat_own_group(game_room) %>
 <% fighter = group&.fighters&.first %>
@@ -15,56 +16,53 @@
 <% computed = character.computed_sheet_values %>
 <% bonus_sections = own_bonus_sections(character) %>
 <% _tile_section, tile_bonuses = own_tile_bonus_section(bonus_sections, ability_fields) %>
-<div class="flex flex-col gap-5">
+<div class="@container flex flex-col gap-5">
   <%= render "game_rooms/level_up_call", character: character, game_table: game_room.game_table %>
-  <div class="flex items-center gap-3">
-    <%= render "characters/avatar", character: character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
-    <div class="min-w-0 flex-1">
-      <p class="truncate text-base font-semibold text-ink"><%= character_display_name(character) %></p>
-      <p class="line-clamp-2 text-xs text-muted"><%= character_card_choices(character) %></p>
-    </div>
-  </div>
-
   <% if fighter %>
     <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, initiative_roll: false,
-                                            stats: own_quick_stats(character, computed) %>
+                                            stats: own_play_stats(character, computed) %>
     <%= render "shared/diamond_rule" %>
-    <section aria-label="<%= t("game_rooms.panels.character.fight") %>">
-      <%= render "game_rooms/fighter_status", fighter: fighter, spell_slots: false %>
-      <div class="mt-3 has-[>:empty]:hidden"><%= render "game_rooms/vitals/damage_defenses", character: character %></div>
-    </section>
   <% end %>
+  <div class="grid gap-x-10 gap-y-5 @2xl:grid-cols-2">
+    <% if fighter %>
+      <section aria-label="<%= t("game_rooms.panels.character.fight") %>">
+        <%= render "game_rooms/fighter_status", fighter: fighter, spell_slots: false %>
+        <div class="mt-3 has-[>:empty]:hidden"><%= render "game_rooms/vitals/damage_defenses", character: character %></div>
+      </section>
+    <% end %>
 
-  <% if ability_fields.any? %>
-    <%= render "shared/diamond_rule" %>
-    <section aria-labelledby="game-room-own-abilities">
-      <h3 id="game-room-own-abilities" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.panels.character.abilities") %></h3>
-      <ul class="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
-        <% ability_fields.each do |field| %>
-          <%= render "game_rooms/ability_card", character: character, field: field, computed: computed,
-                                                save: tile_bonuses&.dig(field["key"]) %>
-        <% end %>
-      </ul>
-    </section>
-  <% end %>
+    <div class="flex flex-col gap-5">
+      <% if ability_fields.any? %>
+        <section aria-labelledby="game-room-own-abilities">
+          <h3 id="game-room-own-abilities" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.panels.character.abilities") %></h3>
+          <ul class="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
+            <% ability_fields.each do |field| %>
+              <%= render "game_rooms/ability_card", character: character, field: field, computed: computed,
+                                                    save: tile_bonuses&.dig(field["key"]) %>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
 
-  <%# The class it keeps its unarmored defense from, when two of its classes give one (multiclassing) %>
-  <% if character.chooses_unarmored_defense? %>
-    <%= render "game_rooms/vitals/unarmored_defense", character: character, game_table: game_room.game_table %>
-  <% end %>
+      <%# The class it keeps its unarmored defense from, when two of its classes give one (multiclassing) %>
+      <% if character.chooses_unarmored_defense? %>
+        <%= render "game_rooms/vitals/unarmored_defense", character: character, game_table: game_room.game_table %>
+      <% end %>
 
-  <%# The fighting style and the weapon masteries, changed in the window of the room (decision of 26 November) %>
-  <% if character.weapon_mastery_choices.offered? %>
-    <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.change_masteries"), path: edit_game_table_weapon_mastery_choice_path(game_room.game_table) %>
-  <% end %>
+      <%# The fighting style and the weapon masteries, changed in the window of the room (decision of 26 November) %>
+      <% if character.weapon_mastery_choices.offered? %>
+        <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.change_masteries"), path: edit_game_table_weapon_mastery_choice_path(game_room.game_table) %>
+      <% end %>
 
-  <%# The groups of choices of the class (invocations, metamagic...), changed in the window of the room (decision of
-      27 November) %>
-  <% if character.class_choice_groups.offered? %>
-    <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.change_class_choices"), path: edit_game_table_class_choice_path(game_room.game_table) %>
-  <% end %>
+      <%# The groups of choices of the class (invocations, metamagic...), changed in the window of the room (decision of
+          27 November) %>
+      <% if character.class_choice_groups.offered? %>
+        <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.change_class_choices"), path: edit_game_table_class_choice_path(game_room.game_table) %>
+      <% end %>
 
-  <%# The whole sheet is opened only to change what may change (decision of 26 November: every piece of information is
-      in a panel), in the window of the room (characters/edit in its frame) %>
-  <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.edit_sheet"), path: edit_character_path(character) %>
+      <%# The whole sheet is opened only to change what may change (decision of 26 November: every piece of information is
+          in a panel), in the window of the room (characters/edit in its frame) %>
+      <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.edit_sheet"), path: edit_character_path(character) %>
+    </div>
+  </div>
 </div>

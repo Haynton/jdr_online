@@ -164,6 +164,12 @@ export default class extends Controller {
     this.close()
   }
 
+  // A panel shown as a window (« Ma fiche », game_rooms/_sheet_window) lies on a dark veil over the room: a click on
+  // the veil, beside the window, closes it
+  closeOnBackdrop(event) {
+    if (event.target === event.currentTarget) this.close(event)
+  }
+
   fitOpenPanel() {
     const panel = this.panelTargets.find((candidate) => candidate.id === this.openPanelId)
     if (panel) this.fitPanel(panel)
@@ -174,10 +180,11 @@ export default class extends Controller {
     if (this.openPanelId) setTimeout(() => this.fitOpenPanel())
   }
 
+  // A window (« Ma fiche », data-window) stays in the middle of the screen
   fitPanel(panel) {
     panel.style.top = ""
     panel.style.maxHeight = ""
-    if (!window.matchMedia(PANEL_SCREEN).matches) return
+    if (panel.hasAttribute("data-window") || !window.matchMedia(PANEL_SCREEN).matches) return
 
     const column = panel.getBoundingClientRect()
     const top = Math.max(PANEL_SCREEN_MARGIN - PANEL_GAP, ...this.edgesInColumn(TOP_OF_COLUMN, column, "bottom"))

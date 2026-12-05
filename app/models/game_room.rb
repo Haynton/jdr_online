@@ -17,7 +17,7 @@ class GameRoom
   end
 
   # The bar of the room, its tools in groups (GameRoomTools)
-  delegate :panels, :sheet_tabs, :opens_a_mode?, :coming_soon?, to: :tools
+  delegate :panels, :sheet_tabs, :sheet_tabs_of, :opens_a_mode?, :coming_soon?, to: :tools
 
   def tool_groups
     tools.groups

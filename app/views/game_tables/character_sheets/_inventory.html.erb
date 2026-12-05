@@ -1,0 +1,36 @@
+<%# « Inventaire » of the window of a player's character opened by the game master
+    (game_tables/character_sheets/_window): the values of the game kept with it (the gold), then one line per item, by
+    name, with how many and its damage or armour class, its details at hand (summary/_entry_details), and what the game
+    master does to it (its curse, its persona: summary/_item_tools). Read only: the player takes their items out
+    themselves (« Ma fiche ») %>
+<% items = character.inventory_items.sort_by(&:name) %>
+<% play_fields = own_inventory_play_fields(character) %>
+<% if items.empty? && play_fields.empty? %>
+  <p class="text-sm text-muted"><%= t("character_sheets.summary.inventory.empty") %></p>
+<% else %>
+  <% if play_fields.any? %>
+    <ul class="mb-4 flex flex-wrap gap-x-6 gap-y-1">
+      <% play_fields.each do |field| %>
+        <li class="text-sm font-medium text-brass">
+          <%= t("character_sheets.summary.inventory.play_value", label: field["label"],
+                                                                 value: FieldTypes.of(field).summary_text(character.sheet[field["key"]], field)) %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <ul class="grid items-start gap-x-8 gap-y-1 sm:grid-cols-2">
+    <% items.each do |item| %>
+      <li>
+        <%= render layout: "character_sheets/summary/entry_details",
+                   locals: { title: item.name, subtitle: inventory_item_detail(item), description: item.description,
+                             details: inventory_item_details(item, game_master: true) } do %>
+          <span class="text-ink"><%= inventory_item_text(item) %></span>
+          <% if (detail = inventory_item_detail(item)) %>
+            <span class="text-xs text-muted"><%= detail %></span>
+          <% end %>
+        <% end %>
+        <%= render "character_sheets/summary/item_tools", item: item %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

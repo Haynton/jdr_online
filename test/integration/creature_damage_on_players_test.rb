@@ -27,7 +27,7 @@ class CreatureDamageOnPlayersTest < ActionDispatch::IntegrationTest
                                                                   "temporary_hit_points_taken")
     assert_equal 20 - damage, grom.hit_points["current"]
     assert line.game_master_only?
-    assert(broadcasts.any? { |stream| stream["target"] == "character-#{grom.id}-hit-points" })
+    assert(broadcasts.any? { |stream| stream["targets"] == "#character-#{grom.id}-hit-points" })
     assert_select "turbo-stream[target=creature-attack-roll] p[role=status]", text: /Grom perd #{damage} PV/
   end
 

@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# A panel and a quick sheet of the game room stay open when the server refreshes the room (a player who levels up,
+# A panel and the window of a character in the game room stay open when the server refreshes the room (a player who levels up,
 # a gift); only a click outside, their cross or Escape close them (Anthony's rule of 30 November)
 class GameRoomPanelsLiveTest < ApplicationSystemTestCase
   setup do
@@ -26,13 +26,16 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_no_selector "#game-room-panel-items[data-open]"
   end
 
-  test "the quick sheet of a player stays open when the room is refreshed" do
+  test "the window of a player's character stays open, on its tab, when the room is refreshed" do
     find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
-    assert_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
+    within("#character-sheet-dialog[open]") { click_on "Détails" }
+    assert_selector "#character-sheet-dialog [role=tab][aria-selected=true]", text: "Détails"
 
     refresh_the_room
 
-    assert_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
+    assert_selector "#character-sheet-dialog[open] h2", text: "Aria"
+    assert_selector "#character-sheet-dialog [role=tab][aria-selected=true]", text: "Détails"
+    assert page.evaluate_script("document.getElementById('character-sheet-dialog').matches(':modal')")
   end
 
   test "Escape closes the open panel first, then asks to leave the game" do
@@ -51,13 +54,12 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_current_path game_table_path(@game_table)
   end
 
-  test "Escape closes the quick sheet of a portrait first, even with the focus outside the strip, then asks to leave" do
+  test "Escape closes the window of a portrait first, then asks to leave" do
     find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
-    assert_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
+    assert_selector "#character-sheet-dialog[open] h2", text: "Aria"
 
-    # The focus out of the strip, as after a click on the board
-    find("a[aria-label='Objets']").send_keys(:escape)
-    assert_no_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
+    find("#character-sheet-dialog").send_keys(:escape)
+    assert_no_selector "#character-sheet-dialog[open]"
     assert_no_selector "#confirm-dialog[open]"
 
     find("a[aria-label='Objets']").send_keys(:escape)

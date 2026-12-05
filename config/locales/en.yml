@@ -1928,9 +1928,11 @@ en:
       title: "Give money"
     panel:
       close: "Close %{name}"
+    sheet_window:
+      close: "Close my sheet"
     panels:
       character:
-        sheet: "Sheet"
+        in_play: "In play"
         tabs: "Parts of my sheet"
         change_class_choices: "Change my class choices"
         change_masteries: "Change my masteries"

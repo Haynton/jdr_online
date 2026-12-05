@@ -1899,9 +1899,11 @@ fr:
       title: "Donner de l'argent"
     panel:
       close: "Fermer %{name}"
+    sheet_window:
+      close: "Fermer ma fiche"
     panels:
       character:
-        sheet: "Fiche"
+        in_play: "En jeu"
         tabs: "Parties de ma fiche"
         change_class_choices: "Changer mes choix de classe"
         change_masteries: "Changer mes maîtrises"
