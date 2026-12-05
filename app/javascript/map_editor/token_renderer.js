@@ -3,10 +3,13 @@
 // name, and its number when the same character has several tokens on the map (a band: « Gobelin 2 »)
 import { cellSize } from "map_editor/square_grid"
 import { createSvgElement } from "map_editor/svg"
-import { enemyToken, npcToken, playerToken, ink, tokenLetters, allowedMark } from "map_editor/palette"
+import { enemyToken, npcToken, playerToken, ink, tokenLetters, allowedMark, refusedMark } from "map_editor/palette"
 
 const tokenRadius = cellSize * 0.4
 const hiddenTokenOpacity = 0.5
+const downVeilOpacity = 0.6
+const skullJaw = "m12.5 17-.5-1-.5 1h1z"
+const skullHead = "M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"
 let picturesDrawn = 0
 
 // characters: { id: { name, kind } }, from the page
@@ -66,7 +69,8 @@ export function drawHiddenMark(group, centerX, centerY) {
                              stroke: tokenLetters, "stroke-width": 0.8, "stroke-linecap": "round" }, group)
 }
 
-export function drawToken(group, centerX, centerY, { name, kind, picture }, number = null) {
+// down: a fighter at 0 hit points (BoardTokensHelper), dying or defeated
+export function drawToken(group, centerX, centerY, { name, kind, picture, down = false }, number = null) {
   createSvgElement("circle", { cx: centerX, cy: centerY + 1, r: tokenRadius, fill: ink, opacity: 0.25 }, group)
   createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: tokenColorOf(kind) }, group)
   if (picture) {
@@ -80,7 +84,23 @@ export function drawToken(group, centerX, centerY, { name, kind, picture }, numb
   }
   createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: "none", stroke: tokenLetters,
                                "stroke-width": 1.4 }, group)
+  if (down) drawDownMark(group, centerX, centerY)
   if (number) drawNumber(group, centerX + tokenRadius * 0.75, centerY - tokenRadius * 0.75, number)
+}
+
+// At 0 hit points (« à terre », Anthony's request of 5 December): the token darkened, a red ring, a skull (Lucide
+// skull, see app/views/shared/icons/LUCIDE-LICENSE.txt) in white over it, seen from far on the board
+const drawDownMark = (group, centerX, centerY) => {
+  createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: ink, opacity: downVeilOpacity }, group)
+  createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: "none", stroke: refusedMark,
+                               "stroke-width": 1.6 }, group)
+  const skull = createSvgElement("g", { transform: `translate(${centerX - 6} ${centerY - 6.2}) scale(0.5)`, fill: "none",
+                                        stroke: tokenLetters, "stroke-width": 2, "stroke-linecap": "round",
+                                        "stroke-linejoin": "round" }, group)
+  createSvgElement("path", { d: skullJaw }, skull)
+  createSvgElement("path", { d: skullHead }, skull)
+  createSvgElement("circle", { cx: 15, cy: 12, r: 1 }, skull)
+  createSvgElement("circle", { cx: 9, cy: 12, r: 1 }, skull)
 }
 
 function tokenColorOf(kind) {

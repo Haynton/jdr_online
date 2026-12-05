@@ -1,7 +1,8 @@
 <%# The picture of a fighter of the strip (game_rooms/_combat_portrait), apart from its button: also copied in the
     window of the fighters (game_rooms/_fighters_window, with_ids: false: its hit points without their id, which
-    stays on the strip's). The picture of the character or its initials, its hit points, its marks: crossed eye while
-    it is hidden from the players, number, initiative, letter %>
+    stays on the strip's). The picture of the character or its initials, its hit points, its marks: a skull over it at
+    0 hit points (combat_down?, for everyone, like its token), crossed eye while it is hidden from the players,
+    number, initiative, letter %>
 <% percent = combat_group_percent(group) if combat_gauge_shown?(game_room, group) %>
 <% shown_initiative = combat_shown_initiative(game_room, group, fresh_rolls: local_assigns[:fresh_rolls]) %>
 <% tile = local_assigns[:tile] %>
@@ -13,6 +14,12 @@
     <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!" %>
   <% else %>
     <span class="flex size-8 items-center justify-center rounded-full text-xs font-semibold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
+  <% end %>
+  <% if combat_down?(group) %>
+    <span class="absolute flex items-center justify-center bg-logo-bg/70 text-white ring-2 ring-danger <%= tile ? "inset-0 rounded-xl" : "size-8 rounded-full" %>"
+          aria-hidden="true" data-down-mark>
+      <%= render "shared/icons/skull", css_class: tile ? "size-6" : "size-5" %>
+    </span>
   <% end %>
   <% if group.side == :player && !tile %>
     <%= render "game_rooms/presence_dot", participation: group.fighters.first.character.participation, place: :combat,
