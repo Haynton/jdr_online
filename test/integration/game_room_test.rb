@@ -721,16 +721,17 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the panel « Jetons » lists the players in the room, then the NPCs one of a kind, then those put as copies" do
+  test "the panel « Jetons » lists the players, then the NPCs one of a kind, then those put as copies" do
     @game_table.characters.create!(kind: :npc, name: "Maître Hobb", one_of_a_kind: true, visible_to_players: false)
     @character.participation.update!(in_room: true)
     sign_in @game_master
     get game_table_path(@game_table)
 
-    # Every player is listed, only those in the room shown: their line carries the marker of their presence
-    assert_select "#game-room-npc-list li:has(#tokens-presence-#{@character.participation.id}[data-in-room])",
+    # Every player is listed and shown, in the room or not (Anthony, 5 December); the marker of their presence says
+    # which are in it (the green dot)
+    assert_select "#game-room-npc-list li:not(.hidden):has(#tokens-presence-#{@character.participation.id}[data-in-room])",
                   text: /Aria.*Joué par joueur.*Placer/m
-    assert_select "#game-room-npc-list li:has(#tokens-presence-#{@other_character.participation.id}:not([data-in-room]))",
+    assert_select "#game-room-npc-list li:not(.hidden):has(#tokens-presence-#{@other_character.participation.id}:not([data-in-room]))",
                   text: /Borin/
     assert_select "#game-room-npc-list button[data-room-board-name-param=Aria][data-room-board-one-of-a-kind-param=true]"
     titles_and_names = css_select("#game-room-npc-list h3, #game-room-npc-list li a > span:first-child")
