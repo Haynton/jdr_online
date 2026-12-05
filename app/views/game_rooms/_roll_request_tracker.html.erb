@@ -1,12 +1,13 @@
-<%# The follow-up of the game master, while the roll they asked is open (RollRequest): an island above the strip of
-    the fighters, left of the chat, that never hides the board (no window): what was asked, the difficulty and the mode,
+<%# The follow-up of the game master, while the roll they asked is open (RollRequest): an island in the middle of the
+    screen, like the windows of the room, without their veil, the board seen around it (« la fenêtre n'est pas
+    centrée », Anthony, 5 December: at the right, it sat over the card of the turn): what was asked, the difficulty and the mode,
     each player asked with their total and, against a difficulty, a success or a failure. « Lancer pour eux » rolls for
     the players who wait (the server, never a typed die), « Redemander » asks the same roll again of the same players,
     the cross closes the request (the windows still open close). Sent live on the stream of the game master
     (RollRequests::Screens) %>
 <div id="<%= RollRequestsHelper::TRACKER_ID %>">
   <% if request %>
-    <section class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute right-4 bottom-24 z-30 flex w-80 max-w-[calc(100%-2rem)] flex-col group-data-editing-map/room:hidden lg:right-88"
+    <section class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-1/2 left-1/2 z-40 flex max-h-[calc(100%-2rem)] w-80 max-w-[calc(100%-2rem)] -translate-1/2 flex-col group-data-editing-map/room:hidden"
              aria-labelledby="roll-request-tracker-title">
       <header class="flex items-center gap-2 py-2 pr-2 pl-4">
         <%= render "shared/icons/dices", css_class: "size-4 shrink-0 text-brass" %>
@@ -18,7 +19,7 @@
         <% end %>
       </header>
       <p class="px-4 pb-2 text-xs text-muted"><%= roll_request_details(request) %></p>
-      <ul class="flex flex-col px-2 pb-2">
+      <ul class="flex min-h-0 flex-col overflow-y-auto px-2 pb-2">
         <% request.answers.each do |answer| %>
           <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm">
             <%= render "characters/avatar", character: answer.participation.character, css_class: "size-7", icon_class: "size-4" %>
