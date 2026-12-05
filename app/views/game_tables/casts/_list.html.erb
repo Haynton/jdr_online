@@ -1,6 +1,6 @@
-<%# The NPCs and enemies of the table, the characters one of a kind first, then those put as copies (npc_groups, as in
-    the panel of the game room), each group in the order they were added, two columns of lines from 768 px; a dashed
-    box while there is none. Replaced as a whole when a creature is added from the bestiary (id cast-list) %>
+<%# The NPCs and enemies of the table under their title (npc_groups, as in the panel of the game room), in the order
+    they were added, two columns of lines from 768 px, then the defeated, folded (game_tables/npcs/_defeated_group);
+    a dashed box while there is none. Replaced as a whole when a creature is added from the bestiary (id cast-list) %>
 <div id="cast-list" class="mt-8">
   <% if npcs.empty? %>
     <p class="max-w-xl rounded-xl border border-dashed border-line px-6 py-8 text-sm text-muted"><%= cast_empty_message(table_preparation(@game_table)) %></p>
@@ -12,6 +12,15 @@
           <%= render "game_tables/casts/npc", npc: npc %>
         <% end %>
       </ul>
+    <% end %>
+    <% defeated = defeated_npcs(npcs) %>
+    <% if defeated.any? %>
+      <%= render layout: "game_tables/npcs/defeated_group",
+                 locals: { game_table: @game_table, npcs: defeated, list_class: "mt-2 grid gap-x-12 border-t border-line md:grid-cols-2" } do %>
+        <% defeated.each do |npc| %>
+          <%= render "game_tables/casts/npc", npc: npc %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
 </div>

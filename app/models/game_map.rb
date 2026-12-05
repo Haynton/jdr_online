@@ -61,15 +61,14 @@ class GameMap < ApplicationRecord
   end
 
   # For the board: the tokens put in the editor, where the game begins (Anthony's decision: the board starts from
-  # them). [{ character:, column:, row:, number:, hidden: }], number counting the tokens of the same character on this
-  # map (« Gobelin 2 »), in the order they were put; hidden from the players unless the game master shows it
+  # them). [{ character:, column:, row:, hidden: }], in the order they were put; hidden from the players unless the game
+  # master shows it
   def placed_tokens
     tokens = layout.to_h.fetch("tokens", [])
     characters = game_table.characters.placeable_on_the_board.where(id: tokens.pluck("character_id")).index_by(&:id)
-    numbers = Hash.new(0)
     tokens.map do |token|
       character = characters.fetch(token["character_id"])
-      { character:, column: token["column"], row: token["row"], number: numbers[character.id] += 1,
+      { character:, column: token["column"], row: token["row"],
         hidden: token.fetch("hidden") { BoardToken.hidden_at_first?(character) } }
     end
   end
@@ -78,19 +77,21 @@ class GameMap < ApplicationRecord
     tokens_copied_at.present?
   end
 
-  def take_token_placement
-    with_lock do
-      increment!(:tokens_placed)
-      tokens_placed
-    end
+  # The letters of the game master (A, B, C) and the numbers of the players (« Gobelin 2 ») are counted by the name of
+  # the creature (decisions of Anthony, 5 December), now that a band of goblins is a goblin each
+  # (docs/fiches-creatures.md): token_counters["Gobelin"] = { "placed" => 3, "revealed" => 2 }. Never given twice
+  def take_token_placement(creature_name)
+    take_next(creature_name, "placed")
   end
 
-  def take_token_number(character_id)
-    with_lock do
-      next_number = token_counters.dig(character_id.to_s, "revealed").to_i + 1
-      update_columns(token_counters: token_counters.merge(character_id.to_s => { "revealed" => next_number }))
-      next_number
-    end
+  def take_token_number(creature_name)
+    take_next(creature_name, "revealed")
+  end
+
+  # A letter tells apart the creatures of one name: none while a creature is the only one of its name put on the map.
+  # Once two were, the letters stay, even if one goes (a letter never changes during a fight)
+  def letters_shown_for?(creature_name)
+    token_counters.dig(creature_name, "placed").to_i > 1
   end
 
   # Each list of its tokens read for a page takes the next number, in the order they are read: a page drops a list
@@ -110,6 +111,15 @@ class GameMap < ApplicationRecord
   end
 
   private
+
+  def take_next(creature_name, counter)
+    with_lock do
+      counters = token_counters.fetch(creature_name, {})
+      next_value = counters[counter].to_i + 1
+      update_columns(token_counters: token_counters.merge(creature_name => counters.merge(counter => next_value)))
+      next_value
+    end
+  end
 
   def drop_events_the_game_no_longer_declares
     events = layout.is_a?(Hash) ? layout["events"] : nil

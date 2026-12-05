@@ -28,7 +28,7 @@ export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
                     "tokenVisibilityButton", "tokenPrivateMessageButton", "moveBubble",
                     "handToken", "hintKeys"]
-  static values = { hint: String, oneOfAKindHint: String, hintKeys: String, oneOfAKindHintKeys: String, tokensUrl: String, showLabel: String, hideLabel: String,
+  static values = { hint: String, hintKeys: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object,
                     movesLeftLabel: String }
 
@@ -118,13 +118,14 @@ export default class extends Controller {
 
   placerTitle(button) {
     if (!this.hasMapTarget) return button.dataset.needsMapLabel
-    if (this.oneOfAKindAlreadyPlaced(button)) return button.dataset.alreadyPlacedLabel
+    if (this.alreadyPlaced(button)) return button.dataset.alreadyPlacedLabel
 
     return button.dataset.placeLabel
   }
 
-  oneOfAKindAlreadyPlaced(button) {
-    if (button.dataset.roomBoardOneOfAKindParam !== "true" || !this.hasTokensTarget) return false
+  // One creature, one sheet: a character has one token a map (BoardToken#keep_one_token_of_a_character)
+  alreadyPlaced(button) {
+    if (!this.hasTokensTarget) return false
 
     const characterId = Number(button.dataset.roomBoardIdParam)
     return this.tokensOfTheMap().some((token) => token.character_id === characterId)
@@ -135,12 +136,10 @@ export default class extends Controller {
     if (this.creature?.id === event.params.id) return this.dropCreature()
 
     this.closeTokenMenu()
-    this.creature = { id: event.params.id, name: event.params.name, kind: event.params.kind,
-                      oneOfAKind: event.params.oneOfAKind === true }
+    this.creature = { id: event.params.id, name: event.params.name, kind: event.params.kind }
     this.pressCreaturePlacer(event.currentTarget)
-    const hint = this.creature.oneOfAKind ? this.oneOfAKindHintValue : this.hintValue
-    this.hintNameTarget.textContent = hint.replace("__NAME__", this.creature.name)
-    this.hintKeysTarget.textContent = this.creature.oneOfAKind ? this.oneOfAKindHintKeysValue : this.hintKeysValue
+    this.hintNameTarget.textContent = this.hintValue.replace("__NAME__", this.creature.name)
+    this.hintKeysTarget.textContent = this.hintKeysValue
     this.hintTarget.hidden = false
     this.drawHandTokenInHint()
     this.element.setAttribute("data-placing", "")
@@ -536,7 +535,7 @@ export default class extends Controller {
     if (column < 0 || row < 0 || this.cellTaken(column, row) || this.cellBlocked(column, row)) return
 
     this.sendTokenRequest(this.tokensUrlValue, "POST", { character_id: this.creature.id, column, row })
-    if (!event.shiftKey || this.creature.oneOfAKind) this.dropCreature()
+    this.dropCreature()
   }
 
   // Read on the map, which follows the blocked zones painted during the game (room_map_tools_controller.js)

@@ -75,15 +75,14 @@ module MapEditorHelper
       map_editor_copy_failed_message_value: t("map_templates.editor.copy_failed") }
   end
 
-  # What the editor draws of each non-player character and enemy of the table on its tokens: { id => { name, kind } },
-  # and whether it stands once a map (one_of_a_kind, Character#one_of_a_kind?). None on a map of « Mes cartes »
+  # What the editor draws of each non-player character and enemy of the table on its tokens: { id => { name, kind } }.
+  # None on a map of « Mes cartes »
   def map_token_characters(map)
     return {} unless map_of_table?(map)
 
     characters = map.game_table.characters.placeable_on_the_board.includes(avatar_attachment: :blob)
     characters.to_h do |character|
-      [character.id, { name: character.name, kind: character.kind, picture: board_token_picture(character),
-                       one_of_a_kind: (true if character.one_of_a_kind?) }.compact]
+      [character.id, { name: character.name, kind: character.kind, picture: board_token_picture(character) }.compact]
     end
   end
 

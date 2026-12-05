@@ -18,6 +18,12 @@ module ActiveSupport
 
     # Long enough for the 12 characters rule (config.password_length in config/initializers/devise.rb)
     TEST_PASSWORD = "correct-horse-battery".freeze
+
+    # One creature, one sheet (docs/fiches-creatures.md): a band of goblins is a goblin each. Another creature of the
+    # same table, with the same name and the same sheet, as the bestiary makes them
+    def creature_like(creature)
+      creature.dup.tap(&:save!)
+    end
   end
 end
 

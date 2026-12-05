@@ -23,7 +23,7 @@ module ReactionBoard
                                              "npc_fields" => { "fields" => npc_fields } })
     sheet = @grom_token.character.sheet.merge("class" => "Mage", "level" => 3, "armor_class" => 12)
     @grom_token.character.update!(sheet:, spells: SPELLS)
-    @goblin.update!(sheet: @goblin.sheet.merge("attacks" => ATTACKS))
+    @goblin.character.update!(sheet: @goblin.character.sheet.merge("attacks" => ATTACKS))
   end
 
   def character_fields

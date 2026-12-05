@@ -24,7 +24,7 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10, layout: room_layout)
     BoardMapChanger.new(@game_table, @tavern).call
     @first_goblin = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    @second_goblin = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
+    @second_goblin = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1)
   end
 
   test "the game master hurts one goblin, the other keeps its hit points, the game master alone is told" do
@@ -57,16 +57,13 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     assert_equal 7, @first_goblin.reload.hit_points["current"]
   end
 
-  test "a character one of a kind keeps its hit points in its own sheet" do
-    innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste", one_of_a_kind: true,
-                                               sheet: { "hp" => hit_points(5) })
-    token = @tavern.board_tokens.create!(character: innkeeper, column: 3, row: 1)
+  test "the hit points live in the sheet of the creature, its token reads them there" do
     sign_in @game_master
 
-    patch game_table_board_token_hit_points_path(@game_table, token), params: { delta: -2 }
+    patch game_table_board_token_hit_points_path(@game_table, @first_goblin), params: { delta: -2 }
 
-    assert_equal 3, innkeeper.reload.sheet["hp"]["current"]
-    assert_equal 3, token.reload.hit_points["current"]
+    assert_equal 5, @goblin.reload.sheet["hp"]["current"]
+    assert_not @first_goblin.reload.has_attribute?(:sheet)
   end
 
   test "a player cannot change the hit points of a creature" do

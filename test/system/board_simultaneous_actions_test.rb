@@ -30,7 +30,7 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     @brune_token = @tavern.board_tokens.create!(character: @brune, column: 1, row: 3, hidden: false)
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
     @goblin_token = @tavern.board_tokens.create!(character: goblin, column: 5, row: 6, hidden: false)
-    @lurker_token = @tavern.board_tokens.create!(character: goblin, column: 8, row: 8, hidden: true)
+    @lurker_token = @tavern.board_tokens.create!(character: creature_like(goblin), column: 8, row: 8, hidden: true)
     SESSIONS.each { |session, username| using_session(session) { open_room_as(username) } }
   end
 

@@ -30,8 +30,8 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     @token = tavern.board_tokens.create!(character: goblin, column: 1, row: 1)
   end
 
-  test "the game master reads the speed, the abilities and the short texts of the sheet of the token" do
-    @token.update!(sheet: @token.sheet.merge("strength" => 16))
+  test "the game master reads the speed, the abilities and the short texts of the sheet of the creature" do
+    @token.character.update!(sheet: @token.character.sheet.merge("strength" => 16))
     sign_in @game_master
 
     get game_table_combat_sheet_path(@game_table, "token-#{@token.id}")

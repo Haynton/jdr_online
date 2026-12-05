@@ -26,7 +26,7 @@ class TurnByTurnStarterTest < ActiveSupport::TestCase
 
   test "with initiative, every shown creature rolls at once, the players wait for their own roll" do
     first_wolf = put(@wolf, 1, hidden: false)
-    second_wolf = put(@wolf, 2, hidden: false)
+    second_wolf = put(creature_like(@wolf), 2, hidden: false)
     aria_token = put(@aria, 3, hidden: false)
 
     turn_by_turn = start(with_initiative: true)
@@ -45,7 +45,8 @@ class TurnByTurnStarterTest < ActiveSupport::TestCase
   end
 
   test "the places follow the strip: the players first, then the creatures by name and in the order they were put" do
-    tokens = [put(@wolf, 5, hidden: false), put(@aria, 6, hidden: false), put(@wolf, 4, hidden: false)]
+    tokens = [put(@wolf, 5, hidden: false), put(@aria, 6, hidden: false),
+              put(creature_like(@wolf), 4, hidden: false)]
 
     start(with_initiative: false)
 

@@ -1,16 +1,10 @@
 class BoardToken < ApplicationRecord
   include TokenFighter
 
-  NAME_MAX_LENGTH = 60
-
   belongs_to :game_map
   belongs_to :character
 
-  normalizes :name, with: ->(name) { name.strip.presence }
-
-  validates :name, length: { maximum: NAME_MAX_LENGTH }
   validates :hidden, inclusion: { in: [true, false] }
-  validates :name, absence: true, if: -> { character&.pc? }
   validates :column, :row, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :initiative, numericality: { only_integer: true }, allow_nil: true
   validates :turn_position, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
@@ -19,16 +13,21 @@ class BoardToken < ApplicationRecord
   validate :cell_not_blocked, on: :create
   validate :character_of_the_table
 
-  before_create :copy_character_sheet, unless: -> { character.one_of_a_kind? }
   before_create :take_placement, unless: -> { character.pc? }
-  before_create :keep_one_token_of_a_one_of_a_kind_character
+  # One creature, one sheet (docs/fiches-creatures.md): a character has one token a map, its hit points and its
+  # conditions on its own sheet, which follows it from a map to another
+  before_create :keep_one_token_of_a_character
   before_save :take_number_when_first_shown, unless: -> { character.pc? }
 
   def self.hidden_at_first?(character)
     !character.pc?
   end
 
+  # For the game master: A, B, C among the creatures of its name on the map, none for the only one of its name
+  # (GameMap#letters_shown_for?) nor for a player's token
   def letter
+    return unless placement.positive? && game_map.letters_shown_for?(character.name)
+
     remaining = placement
     letters = +""
     while remaining.positive?
@@ -45,12 +44,14 @@ class BoardToken < ApplicationRecord
     false
   end
 
+  # The first of a name shows none (« Gobelin », then « Gobelin 2 »)
   def shown_number
-    number unless name || number.nil? || number == 1
+    number unless number.nil? || number == 1
   end
 
+  # One creature, one sheet (docs/fiches-creatures.md): its name is its creature's, renamed in its window
   def displayed_name
-    name || character.name
+    character.name
   end
 
   # With the number of its portrait when several share the name (« Gobelin 2 »): which one an attack aims at
@@ -70,17 +71,11 @@ class BoardToken < ApplicationRecord
 
   private
 
-  def copy_character_sheet
-    self.sheet = character.sheet.deep_dup
-  end
-
   def take_placement
-    self.placement = game_map.take_token_placement
+    self.placement = game_map.take_token_placement(character.name)
   end
 
-  def keep_one_token_of_a_one_of_a_kind_character
-    return unless character.one_of_a_kind?
-
+  def keep_one_token_of_a_character
     game_map.lock!
     return unless game_map.board_tokens.exists?(character:)
 
@@ -91,7 +86,7 @@ class BoardToken < ApplicationRecord
   def take_number_when_first_shown
     return if hidden? || number
 
-    self.number = game_map.take_token_number(character_id)
+    self.number = game_map.take_token_number(character.name)
   end
 
   def cell_not_blocked

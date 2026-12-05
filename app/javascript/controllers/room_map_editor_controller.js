@@ -187,7 +187,7 @@ export default class extends Controller {
                                   tokens: tokensForEditing(this.boardTokensAtOpening) }, this.grid)
     this.drawingAtOpening = JSON.stringify(this.layout.toJSON())
     const sceneCharacters = this.sceneCharacters()
-    this.tokenCharacters = { ...sceneCharacters, ...charactersOfTokens(this.boardTokensAtOpening, sceneCharacters) }
+    this.tokenCharacters = { ...sceneCharacters, ...charactersOfTokens(this.boardTokensAtOpening) }
     this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
     this.showBoardTokens(false)
   }
@@ -881,8 +881,9 @@ export default class extends Controller {
     if (this.hasCellMenuTarget) this.cellMenuTarget.hidden = true
   }
 
-  // A creature of the bestiary, copied into the table by the server at its first token (like in the map editor): its
-  // copy joins the enemies of the panel and becomes the tool, its token is put. One copy at a time
+  // A creature of the bestiary, copied into the table by the server at each token put (like in the map editor): its
+  // copy joins the enemies of the panel, its token is put, the creature of the bestiary stays the tool. One copy at a
+  // time
   async copyCreature(creatureKey, column, row) {
     if (this.isCopying || !this.hasSceneTarget) return
 
@@ -899,7 +900,6 @@ export default class extends Controller {
     this.tokenCharacters = { ...this.tokenCharacters, [character.id]: { name: character.name, kind: character.kind } }
     this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
     this.addTableToken(character)
-    this.useTool({ kind: "token", key: String(character.id) })
     const before = this.layout.snapshot()
     if (this.layout.placeToken(character.id, column, row)) this.keepChange(before)
   }

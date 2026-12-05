@@ -123,8 +123,8 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
       { "key" => "attacks_per_action", "label" => "Attaques par action", "type" => "number", "min" => 1 }
     ]
     @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("npc_fields" => { "fields" => fields }))
-    @goblin.update!(sheet: @goblin.sheet_in_play.merge("attacks" => ATTACKS,
-                                                       "attacks_per_action" => attacks_per_action))
+    @goblin.character.update!(sheet: @goblin.sheet_in_play.merge("attacks" => ATTACKS,
+                                                                 "attacks_per_action" => attacks_per_action))
   end
 
   # 27 m from the goblin: beyond its cimeterre, at long range of its bow

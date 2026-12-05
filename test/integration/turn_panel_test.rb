@@ -118,7 +118,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
   end
 
   test "on the turn of a creature with a speed, the game master sees its moves on its card" do
-    @goblin_token.update!(sheet: { "speed" => 6 })
+    @goblin_token.character.update!(sheet: { "speed" => 6 })
     start_the_turns(@goblin_token)
     sign_in @game_master
 
@@ -132,7 +132,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
   end
 
   test "the game master's drops spend his creature's moves on its turn, never stopped by them" do
-    @goblin_token.update!(sheet: { "speed" => 6 })
+    @goblin_token.character.update!(sheet: { "speed" => 6 })
     start_the_turns(@goblin_token)
     sign_in @game_master
 

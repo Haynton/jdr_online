@@ -1,7 +1,7 @@
 require "test_helper"
 
-# The step "NPCs and enemies" of a table: an empty list at first, creatures copied from the bestiary (numbered when
-# added again), an NPC created, changed, shown to the players and deleted in its window, never a player character
+# The step "NPCs and enemies" of a table: an empty list at first, creatures copied from the bestiary (as many as asked,
+# named like the entry), an NPC created, changed, shown to the players and deleted in its window, never a player character
 class TableNpcsStepTest < ActionDispatch::IntegrationTest
   NPC_HEADERS = { "Turbo-Frame" => GameTables::NpcDialogHelper::NPC_FRAME }.freeze
   BESTIARY_HEADERS = { "Turbo-Frame" => GameTables::NpcDialogHelper::BESTIARY_FRAME }.freeze
@@ -48,21 +48,36 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a creature added from the bestiary is copied, numbered when added again, the bestiary staying open" do
+  test "a creature added from the bestiary is copied as many times as asked, named like it, the bestiary staying open" do
+    get game_table_bestiary_path(@game_table), headers: BESTIARY_HEADERS
+    assert_select "form:has(input[name=catalog_key][value=goblin-warrior]) input[name=quantity][value='1'][min='1'][max='20']"
+    assert_select "button[aria-label='Augmenter le nombre de Guerrier gobelin'][hidden]"
+
     post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior" }, headers: BESTIARY_HEADERS
-    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior" }, headers: BESTIARY_HEADERS
+    assert_includes response.body, "Ajouté à la table : Guerrier gobelin."
+    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior", quantity: "2" },
+                                            headers: BESTIARY_HEADERS
 
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_includes response.body, %(target="cast-list")
     # The list of the panel of the game room too, when the bestiary is opened from the game
     assert_includes response.body, %(target="game-room-npc-list")
-    assert_includes response.body, "Ajouté à la table : Guerrier gobelin 2."
+    assert_includes response.body, "Ajoutés à la table : 2 × Guerrier gobelin."
     goblins = @game_table.npcs.to_a
-    assert_equal ["Guerrier gobelin", "Guerrier gobelin 2"], goblins.map(&:name)
+    assert_equal ["Guerrier gobelin"] * 3, goblins.map(&:name)
+    assert_equal 3, goblins.map(&:id).uniq.size
     assert goblins.all?(&:monster?)
     assert goblins.none?(&:visible_to_players)
     assert_equal({ "current" => 10, "max" => 10 }, goblins.first.sheet["hp"])
     assert_equal "Cimeterre", goblins.first.sheet["attacks"].first["name"]
+  end
+
+  test "never more than the bestiary allows at once, never none" do
+    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior", quantity: "500" }
+    assert_equal Catalogs::CreatureCopier::QUANTITY_MAX, @game_table.npcs.count
+
+    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior", quantity: "-3" }
+    assert_equal Catalogs::CreatureCopier::QUANTITY_MAX + 1, @game_table.npcs.count
   end
 
   test "a creature the table does not offer is not found" do
@@ -90,52 +105,14 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
                  npc.sheet["attacks"]
   end
 
-  test "a new NPC offers copies or one character on the board, copies at first, saved as chosen" do
+  test "a new NPC offers no choice between copies and one character: each creature stands once a map" do
     get new_game_table_npc_path(@game_table), headers: NPC_HEADERS
 
-    assert_select "input[type=radio][name='npc[one_of_a_kind]'][value=false][checked]"
-    assert_select "input[type=radio][name='npc[one_of_a_kind]'][value=true]:not([checked])"
-    post game_table_npcs_path(@game_table), headers: NPC_HEADERS,
-                                            params: { npc: { name: "Grishnak", kind: "monster", one_of_a_kind: "true" } }
-    assert_predicate @game_table.npcs.find_by!(name: "Grishnak"), :one_of_a_kind?
-  end
-
-  test "once created, the choice is no longer offered nor changed: no token is ever taken away" do
-    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
-    floors = (0..4).to_a.product((0..4).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
-    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
-                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
-    2.times { |column| tavern.board_tokens.create!(character: goblin, column:, row: 1) }
-    get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
-
     assert_select "input[name='npc[one_of_a_kind]']", count: 0
-    patch game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS,
-                                                    params: { npc: { name: goblin.name, one_of_a_kind: "true" } }
-    assert_not_predicate goblin.reload, :one_of_a_kind?
-    assert_equal 2, tavern.board_tokens.count
-  end
-
-  test "an NPC put as copies opens a new window to make a character one of a kind from it, created once saved" do
-    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
-    goblin.avatar.attach(io: file_fixture("map.png").open, filename: "map.png", content_type: "image/png")
-    get new_game_table_npc_path(@game_table, copy_of: goblin.id), headers: NPC_HEADERS
-
-    assert_select "input[name='npc[name]'][value=?]", goblin.name
-    assert_select "#npc-dialog-title", text: "Nouveau personnage unique"
-    assert_select "input[type=radio][name='npc[one_of_a_kind]']", count: 0
-    assert_select "input[type=hidden][name='npc[one_of_a_kind]'][value=true]"
-    assert_select "input[type=hidden][name=copy_of][value=?]", goblin.id.to_s
-    assert_no_difference -> { @game_table.characters.count } do
-      get new_game_table_npc_path(@game_table, copy_of: goblin.id), headers: NPC_HEADERS
-    end
-
-    post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: {
-      copy_of: goblin.id, npc: { name: "Grishnak", kind: "monster", one_of_a_kind: "true" }
-    }
-    chief = @game_table.npcs.find_by!(name: "Grishnak")
-    assert_predicate chief, :one_of_a_kind?
-    assert_equal goblin.avatar.blob, chief.avatar.blob
-    assert_not_predicate goblin.reload, :one_of_a_kind?
+    assert_select "input[name=copy_of]", count: 0
+    post game_table_npcs_path(@game_table), headers: NPC_HEADERS,
+                                            params: { npc: { name: "Grishnak", kind: "monster" } }
+    assert @game_table.npcs.exists?(name: "Grishnak")
   end
 
   test "the window of an NPC is a compact sheet: an empty long text waits behind its button, a filled one is shown" do
@@ -158,14 +135,13 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     assert_select "button[data-action='number-stepper#increase'][aria-label=?]", "Augmenter Force"
   end
 
-  test "the list of « Préparer ma campagne » shows the characters one of a kind first, the crown on the copies only" do
-    @game_table.characters.create!(kind: :npc, name: "Hobb", one_of_a_kind: true)
-    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+  test "the list of « Préparer ma campagne » shows the NPCs and enemies together, without a crown" do
+    @game_table.characters.create!(kind: :npc, name: "Hobb")
+    Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
     get game_table_preparation_path(@game_table, tab: "npcs")
 
-    assert_equal ["Personnages uniques", "Exemplaires"], css_select("#cast-list h2").map { |title| title.text.strip }
-    assert_select "#cast-list a[href=?]", new_game_table_npc_path(@game_table, copy_of: goblin.id), count: 1
-    assert_select "#cast-list a[href*='copy_of=']", count: 1
+    assert_equal(["PNJ et ennemis"], css_select("#cast-list h2").map { |title| title.text.strip })
+    assert_select "#cast-list a[href*='copy_of=']", count: 0
   end
 
   test "a new NPC takes its picture with it when it is saved; a file that is no picture refuses it" do
@@ -199,7 +175,7 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
   end
 
   test "the list shows each NPC with its values, hidden from the players, and its window deletes it" do
-    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior").sole
     get game_table_preparation_path(@game_table, tab: "npcs")
 
     assert_select "li", text: /Guerrier gobelin\s*Ennemi · FP 1\/4 · CA 15 · PV 10/

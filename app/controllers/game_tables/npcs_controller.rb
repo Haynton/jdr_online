@@ -2,9 +2,9 @@
 # (GameTables::NpcDialogHelper): its name, what it is (an NPC or an enemy), the notes of the game master, then every
 # value of the NPC sheet the template declares, checked by their types (CharacterSheetValidator). Saved in the window,
 # the list behind is refreshed and the window closes; refused, the errors stay in it.
-# From the bestiary (catalog_key), a creature is copied in one click (Catalogs::CreatureCopier): the list behind is
-# replaced and the bestiary stays open, to add several. An NPC is hidden from the players (visible_to_players): the
-# game room will show it when it is met
+# From the bestiary (catalog_key), a creature is copied in one click, as many times as the quantity of its line
+# (Catalogs::CreatureCopier, one sheet each): the list behind is replaced and the bestiary stays open, to add others.
+# An NPC is hidden from the players (visible_to_players): the game room will show it when it is met
 module GameTables
   class NpcsController < ApplicationController
     include TableOfGameMaster
@@ -14,13 +14,13 @@ module GameTables
     before_action :set_npc, only: %i[edit update destroy]
 
     def new
-      @npc = npc_to_create
+      @npc = new_npc
     end
 
     def create
       return add_from_bestiary if params[:catalog_key].present?
 
-      @npc = npc_to_create
+      @npc = new_npc
       save_npc(:new)
     end
 
@@ -37,15 +37,6 @@ module GameTables
     end
 
     private
-
-    # A new NPC, or the copy of one put as copies, made one of a kind (copy_of, from the panel of the game room:
-    # OneOfAKindNpcCopier), kept in the form until it is saved
-    def npc_to_create
-      return new_npc if params[:copy_of].blank?
-
-      @copied_npc = @game_table.npcs.find(params[:copy_of])
-      OneOfAKindNpcCopier.new(@copied_npc).call
-    end
 
     # Hidden from the players until the game master shows it (the column says shown, as for a player character)
     def new_npc
@@ -65,8 +56,7 @@ module GameTables
     end
 
     # What was sent. The values of the sheet are converted by the type of their field (CharacterSheets::Builder), as on
-    # a player character sheet. One of a kind or put as copies is chosen at its creation only (decision of 30
-    # November): a character one of a kind never holds two tokens, none is ever taken away by a change
+    # a player character sheet
     def npc_attributes
       attributes = npc_params.slice(:name, :gm_notes).to_h
       attributes[:kind] = npc_params[:kind] if Character::GAME_MASTER_KINDS.include?(npc_params[:kind])
@@ -74,12 +64,12 @@ module GameTables
       attributes.merge(creation_attributes)
     end
 
-    # Given at its creation only: how it stands on the board, and its picture, framed in the window and sent with the
-    # rest (game_tables/npcs/_new_picture); once saved, its picture is changed apart (NpcAvatarsController)
+    # Given at its creation only: its picture, framed in the window and sent with the rest (game_tables/npcs/
+    # _new_picture); once saved, its picture is changed apart (NpcAvatarsController)
     def creation_attributes
       return {} unless @npc.new_record?
 
-      npc_params.slice(:one_of_a_kind, :avatar).to_h.compact_blank.symbolize_keys
+      npc_params.slice(:avatar).to_h.compact_blank.symbolize_keys
     end
 
     def submitted_sheet
@@ -87,15 +77,15 @@ module GameTables
     end
 
     def npc_params
-      params.fetch(:npc, {}).permit(:name, :kind, :gm_notes, :one_of_a_kind, :avatar, sheet: {})
+      params.fetch(:npc, {}).permit(:name, :kind, :gm_notes, :avatar, sheet: {})
     end
 
     # The bestiary stays open: the list behind is replaced, and the window says what was added (for screen readers).
     # The list of the step or the one of the panel of the game room, whichever the page has, and the tiles of « Préparer
     # ma campagne » (what the table holds): Turbo leaves out a target the page does not hold
     def add_from_bestiary
-      npc = Catalogs::CreatureCopier.new(@game_table).call(params[:catalog_key])
-      notice = t(".added", name: npc.name)
+      npcs = Catalogs::CreatureCopier.new(@game_table).call(params[:catalog_key], quantity: params[:quantity].to_i)
+      notice = t(".added", name: npcs.first.name, count: npcs.size)
       return render(turbo_stream: bestiary_streams(notice)) if bestiary_in_dialog?
 
       redirect_to game_table_preparation_path(@game_table, tab: "npcs"), notice: notice

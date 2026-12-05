@@ -12,43 +12,38 @@ class BoardTokenSheetTest < ActiveSupport::TestCase
                                             layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
   end
 
-  test "each token put keeps the character it comes from and a copy of its sheet of its own" do
-    first = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    second = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
-
-    assert_equal [@goblin, @goblin], [first.character, second.character]
-    assert_equal @goblin.sheet, second.sheet
-    assert_equal 1, @game_table.characters.monster.count
-
-    first.sheet["hp"]["current"] = 2
-    first.save!
-    assert_equal [7, 7], [second.reload.sheet.dig("hp", "current"), @goblin.reload.sheet.dig("hp", "current")]
-  end
-
-  test "a sheet changed after a token was put does not change that token" do
+  test "a token keeps no copy of the sheet: it reads its creature's, which a change reaches at once" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
     @goblin.update_columns(sheet: { "hp" => { "current" => 12, "max" => 12 } })
 
-    assert_equal 7, token.reload.sheet.dig("hp", "current")
-    assert_equal 12, @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1).sheet.dig("hp", "max")
+    assert_not token.reload.has_attribute?(:sheet)
+    assert_equal 12, token.character.sheet.dig("hp", "current")
+    assert_equal 1, @game_table.characters.monster.count
   end
 
-  test "a character one of a kind gets no copy: its token reads its sheet, and one token on the map" do
-    @goblin.update_columns(one_of_a_kind: true)
-    token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
+  test "a creature stands once on a map, and on several maps with one sheet" do
+    @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
     second = @tavern.board_tokens.build(character: @goblin, column: 2, row: 1)
+    cave = @game_table.game_maps.create!(name: "Grotte", columns: 10, rows: 10, layout: @tavern.layout)
 
-    assert_empty token.sheet
     assert_not second.save
     assert second.errors.of_kind?(:character, :already_on_the_map)
+    assert cave.board_tokens.create!(character: @goblin, column: 1, row: 1)
   end
 
-  test "the tokens of a character are numbered in the order they are shown, never twice the same number" do
-    first = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
-    second = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1, hidden: false)
+  test "the creatures of the same name are numbered in the order they are shown, never twice the same number" do
+    first, second, third = [1, 2, 3].map do |column|
+      @tavern.board_tokens.create!(character: another_goblin, column:, row: 1, hidden: false)
+    end
     second.destroy!
-    third = @tavern.board_tokens.create!(character: @goblin, column: 3, row: 1, hidden: false)
+    fourth = @tavern.board_tokens.create!(character: another_goblin, column: 4, row: 1, hidden: false)
 
-    assert_equal [1, 3], [first.number, third.number]
+    assert_equal [1, 3, 4], [first.number, third.number, fourth.number]
+  end
+
+  private
+
+  def another_goblin
+    @game_table.characters.create!(kind: :monster, name: "Gobelin")
   end
 end

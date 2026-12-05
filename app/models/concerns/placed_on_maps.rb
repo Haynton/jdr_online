@@ -6,10 +6,9 @@ module PlacedOnMaps
 
   included do
     scope :placeable_on_the_board, -> { of_game_master.or(pc.complete) }
-    # Same rule as one_of_a_kind?, for a query: one token a map
-    scope :one_of_a_kind_characters, -> { where(kind: %w[pc companion]).or(where(one_of_a_kind: true)) }
 
     after_destroy :take_away_map_tokens
+    after_update :number_its_tokens_by_its_new_name, if: :saved_change_to_name?
     after_destroy_commit :send_board_tokens_to_players, unless: :destroyed_with_its_table?
     after_update_commit :send_new_look_to_players, if: -> { saved_change_to_name? || saved_change_to_kind? }
   end
@@ -18,11 +17,8 @@ module PlacedOnMaps
     kind.in?(Character::GAME_MASTER_KINDS) || (pc? && complete?)
   end
 
-  def one_of_a_kind?
-    pc? || companion? || super
-  end
-
-  # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master
+  # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master,
+  # and the strips of the fighters, which name it too (a creature is renamed in its window, never on its token)
   def send_new_look_to_players
     board_map = game_table.board_game_map
     return unless board_map&.board_tokens&.exists?(character_id: id)
@@ -30,6 +26,7 @@ module PlacedOnMaps
     sender = BoardTokensSender.new(game_table)
     sender.call([self])
     sender.send_game_master_tokens
+    TurnByTurns::StripSender.new(game_table).after_board_change
   end
 
   private
@@ -40,6 +37,17 @@ module PlacedOnMaps
 
   def send_board_tokens_to_players
     BoardTokensSender.new(game_table).call if game_table.board_game_map
+  end
+
+  # The letters and the numbers are counted by name (GameMap#take_token_placement, #take_token_number): renamed, its
+  # tokens take the next letter of their new name, and the next number once shown (« Chef gobelin », alone of its
+  # name, shows neither). A player's token has neither
+  def number_its_tokens_by_its_new_name
+    return if pc?
+
+    board_tokens.includes(:game_map).find_each do |token|
+      token.update!(number: nil, placement: token.game_map.take_token_placement(name))
+    end
   end
 
   def take_away_map_tokens

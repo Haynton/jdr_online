@@ -66,7 +66,7 @@ class GameRoomVideoTest < ApplicationSystemTestCase
                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(game_table, cellar).call
     wolf = game_table.characters.create!(kind: :monster, name: "Loup")
-    2.times { |column| cellar.board_tokens.create!(character: wolf, column:, row: 2, hidden: false) }
+    2.times { |column| cellar.board_tokens.create!(character: creature_like(wolf), column:, row: 2, hidden: false) }
     TurnByTurns::Starter.new(game_table.reload, with_initiative: false).call
     TurnByTurns::Ready.new(game_table.reload).call
   end

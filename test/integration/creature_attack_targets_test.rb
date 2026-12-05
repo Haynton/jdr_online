@@ -12,7 +12,7 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
   setup do
     build_the_table
     give_grom_an_armour_class
-    @goblin.update!(sheet: @goblin.sheet.merge("attacks" => ATTACKS))
+    @goblin.character.update!(sheet: @goblin.character.sheet.merge("attacks" => ATTACKS))
     @attack = ATTACKS.first
     sign_in @game_master
   end

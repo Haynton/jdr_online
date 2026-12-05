@@ -136,17 +136,18 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_equal [], JSON.parse(css_select("#game-room-board-own-tokens").first["data-tokens"])
   end
 
-  test "a player character shows its picture and takes no letter: the next creature still gets A" do
+  test "a player character shows its picture and takes no letter; the creatures of one name take A and B" do
     @aria.avatar.attach(fixture_file_upload("map.png", "image/png"))
     @tavern.board_tokens.create!(character: @aria, column: 2, row: 2, hidden: false)
     @tavern.board_tokens.create!(character: @goblin, column: 3, row: 2)
+    @tavern.board_tokens.create!(character: creature_like(@goblin), column: 4, row: 2)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    aria_token, goblin_token = JSON.parse(css_select("#game-room-board-tokens-game-master").first["data-tokens"])
-    assert_match %r{\A/rails/active_storage/}, aria_token["picture"]
-    assert_equal ["", "A"], [aria_token["letter"], goblin_token["letter"]]
+    tokens = JSON.parse(css_select("#game-room-board-tokens-game-master").first["data-tokens"])
+    assert_match %r{\A/rails/active_storage/}, tokens.first["picture"]
+    assert_equal [nil, "A", "B"], tokens.pluck("letter")
   end
 
   test "the token of a player names its player in the video call, a creature names nobody, and the menu can aside" do
@@ -173,7 +174,8 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
       end
       assert_includes players_broadcasts.first.to_html, "/rails/active_storage/"
     end
-    assert_equal 1, game_master_broadcasts.size
+    # Its token, and the strip, whose portrait shows it too
+    assert_equal %w[game-room-board-tokens-game-master game-room-combat-strip], game_master_broadcasts.pluck("target")
 
     removed = capture_turbo_stream_broadcasts(@game_table) { delete character_avatar_path(@aria), as: :turbo_stream }
     assert_not_includes removed.first.to_html, "/rails/active_storage/"
@@ -246,30 +248,27 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the game master renames a token, live for the players when it is shown; a player may not" do
+  test "a token takes no name of its own: the creature is renamed in its window, live for the players" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
     sign_in @game_master
 
-    renamed = capture_turbo_stream_broadcasts(@game_table) do
-      patch game_table_board_token_path(@game_table, token), params: { name: "Chef gobelin" }
-    end
-    assert_response :ok
-    assert_equal ["Chef gobelin", false], [token.reload.name, token.hidden?]
-    assert_includes renamed.first.to_html, "Chef gobelin"
-
-    patch game_table_board_token_path(@game_table, token), params: { name: "a" * 61 }
+    patch game_table_board_token_path(@game_table, token), params: { name: "Chef gobelin" }
     assert_response :unprocessable_content
-    assert_equal "Chef gobelin", token.reload.name
 
-    sign_in @player
-    patch game_table_board_token_path(@game_table, token), params: { name: "Gobelin peureux" }
-    assert_response :not_found
-    assert_equal "Chef gobelin", token.reload.name
+    player = @game_table.participations.find_by!(user: @player)
+    strip = capture_turbo_stream_broadcasts([@game_table, player]) do
+      renamed = capture_turbo_stream_broadcasts(@game_table) do
+        patch game_table_npc_path(@game_table, @goblin), params: { npc: { name: "Chef gobelin" } }
+      end
+      assert_includes renamed.first.to_html, "Chef gobelin"
+    end
+    assert_equal "Chef gobelin", token.reload.displayed_name
+    assert_includes strip.pluck("target"), "game-room-combat-strip"
   end
 
   test "the game master removes a token, or all the tokens of the board" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
+    @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1)
     sign_in @game_master
 
     delete game_table_board_token_path(@game_table, token)
@@ -355,7 +354,9 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
   end
 
   test "a player sees the numbers of the tokens shown, given when they were shown, never a hidden one" do
-    hidden, first, second = [1, 2, 3].map { |column| @tavern.board_tokens.create!(character: @goblin, column:, row: 1) }
+    hidden, first, second = [1, 2, 3].map do |column|
+      @tavern.board_tokens.create!(character: creature_like(@goblin), column:, row: 1)
+    end
     first.update!(hidden: false)
     sign_in @player
 

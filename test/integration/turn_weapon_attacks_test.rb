@@ -73,7 +73,8 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert_equal ["weapon_attack_critical", 12], last_outcome
     attack(FixedDice.new(8)) # 8 + 3 = 11
     assert_equal ["weapon_attack_missed", 0], last_outcome
-    @goblin.update!(sheet: @goblin.sheet.merge("armor_class" => 30, "hp" => { "current" => 10, "max" => 10 }))
+    goblin_sheet = @goblin.character.sheet
+    @goblin.character.update!(sheet: goblin_sheet.merge("armor_class" => 30, "hp" => { "current" => 10, "max" => 10 }))
     attack(FixedDice.new(20, 1, 1)) # beyond any total, still a hit
     assert_equal ["weapon_attack_critical", 5], last_outcome
   end
