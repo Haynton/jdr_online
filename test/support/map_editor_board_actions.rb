@@ -1,5 +1,5 @@
 # What a system test does with the pointer on the board of a map editor: aim at a cell, hover it, drag from one cell
-# to another, read the cursor. A cell of the drawing is 24 units wide (square_grid.js)
+# to another, click it, read the cursor. A cell of the drawing is 24 units wide (square_grid.js)
 module MapEditorBoardActions
   private
 
@@ -16,6 +16,10 @@ module MapEditorBoardActions
                   .move_to_location(start_x + 4, start_y + 4).move_to_location(end_x, end_y)
     actions = actions.send_keys(while_held) if while_held
     actions.release.perform
+  end
+
+  def click_board_cell(column, row)
+    page.driver.browser.action.move_to_location(*board_cell_point(column, row)).click.perform
   end
 
   def hover_board_cell(column, row)

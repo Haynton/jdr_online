@@ -53,6 +53,30 @@ class DefeatedCreaturesTest < ActionDispatch::IntegrationTest
     assert_select "details", count: 0
   end
 
+  test "at 0 hit points its token and its portrait in the strip show it down, at once" do
+    sign_in @game_master
+
+    broadcasts = game_master_broadcasts { hurt_the_goblin(-7) }
+
+    tokens = broadcasts.find { |stream| stream["target"] == "game-room-board-tokens-game-master" }
+    tokens_data = JSON.parse(tokens.at_css("[data-tokens]")["data-tokens"])
+    assert tokens_data.find { |token| token["id"] == @goblin_token.id }["down"]
+    strip = broadcasts.find { |stream| stream["target"] == "game-room-combat-strip" }
+    assert strip.at_css("[data-down-mark]"), "the portrait of the goblin shows it down"
+    assert strip.at_css("[aria-label='Gobelin, à terre']")
+  end
+
+  test "a player's character at 0 hit points is down, never defeated" do
+    aria = @game_table.participations.find_by!(user: @player)
+                      .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+    # The template of the test declares no hit points for the players: the field of the creatures stands in for it
+    aria.define_singleton_method(:hit_points_field) { NPC_FIELDS["fields"].first }
+    aria.update_columns(sheet: { "hp" => hit_points(9, current: 0) })
+
+    assert aria.down?
+    assert_not aria.defeated?
+  end
+
   test "a creature hurt without falling sends no list" do
     sign_in @game_master
 

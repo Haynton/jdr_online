@@ -27,15 +27,38 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     assert_no_selector "[data-map-editor-target=tool][aria-pressed=true]", visible: :all
   end
 
-  test "with no tool in hand, an object put is dragged elsewhere, keeping the cell it was taken by" do
+  test "with no tool in hand, one click takes an object put back in hand, outlined, and the next click puts it" do
     open_editor
     put_tool_down
 
-    drag_on_board(from: [2, 1], to: [5, 6])
+    click_board_cell(2, 1)
+    assert_selector "[data-map-editor-target=tool][data-tool-kind=object][data-tool-key=long_table][aria-pressed=true]",
+                    visible: :all
+    hover_board_cell(5, 6)
+    # The object about to be put, faded under the pointer, and its cells dashed
+    assert_selector "[data-map-editor-target=pointerMarks] g[opacity=\"0.45\"]", visible: :all
+    assert_selector "[data-map-editor-target=pointerMarks] path[stroke-dasharray]", minimum: 2, visible: :all
+    click_board_cell(5, 6)
 
-    wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [4, 6] }
+    wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [5, 6] }
     assert_equal 0, @tavern.layout["objects"].first["rotation"]
-    assert_board_cursor "grab"
+    assert_no_selector "[data-map-editor-target=tool][aria-pressed=true]", visible: :all
+  end
+
+  test "an object taken back in hand goes back where it was when the tool is put down, and one undo moves it back" do
+    open_editor
+    put_tool_down
+    click_board_cell(2, 1)
+    find("body").send_keys(:escape)
+    assert_selector "[data-map-editor-target=figures]", text: "1 objet"
+    assert_equal [1, 1], @tavern.reload.layout["objects"].first.values_at("column", "row")
+
+    click_board_cell(2, 1)
+    click_board_cell(5, 6)
+    wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [5, 6] }
+    find("[data-map-editor-target=undoButton]").click
+
+    wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [1, 1] }
   end
 
   test "an open hand over an object put, gone with it when it is taken away under a still pointer" do
@@ -50,25 +73,15 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     wait_for_saved_object(&:nil?)
   end
 
-  test "delete right after a drag takes away what was dropped, under the pointer" do
+  test "delete with an object in hand throws it away" do
     open_editor
     put_tool_down
-    drag_on_board(from: [2, 1], to: [5, 6])
-    wait_for_saved_object { |placed_object| placed_object.values_at("column", "row") == [4, 6] }
+    click_board_cell(2, 1)
 
     find("body").send_keys(:delete)
 
     wait_for_saved_object(&:nil?)
-  end
-
-  test "delete while something is dragged does nothing: the object is put down at the release" do
-    open_editor
-    put_tool_down
-    hover_board_cell(2, 1)
-
-    drag_on_board(from: [2, 1], to: [3, 1], while_held: :delete)
-
-    wait_for_saved_object { |placed_object| placed_object&.values_at("column", "row") == [2, 1] }
+    assert_no_selector "[data-map-editor-target=tool][aria-pressed=true]", visible: :all
   end
 
   test "delete does nothing while the hand is in hand, and works again once it is left, the pointer still" do
@@ -87,14 +100,15 @@ class MapEditorMoveObjectTest < ApplicationSystemTestCase
     assert_selector "[data-map-editor-target=figures]", text: "0 objet"
   end
 
-  test "an object is never dragged onto another one" do
+  test "an object in hand is never put on another one" do
     @tavern.update!(layout: @tavern.layout.merge("objects" => @tavern.layout["objects"] +
                                                    [{ "key" => "chair", "column" => 1, "row" => 5, "rotation" => 0 }]))
     open_editor
     put_tool_down
 
-    drag_on_board(from: [1, 5], to: [2, 1])
-    drag_on_board(from: [1, 5], to: [1, 7])
+    click_board_cell(1, 5)
+    click_board_cell(2, 1)
+    click_board_cell(1, 7)
 
     wait_for_saved_object(1) { |placed_object| placed_object.values_at("column", "row") == [1, 7] }
   end

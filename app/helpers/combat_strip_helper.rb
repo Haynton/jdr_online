@@ -39,6 +39,12 @@ module CombatStripHelper
     (words.first || "?")[0, 2].upcase
   end
 
+  # At 0 hit points, dying or defeated (Character#down?): a skull over its portrait, for everyone, like its token on the
+  # board
+  def combat_down?(group)
+    group.fighters.first.character.down?
+  end
+
   # Its picture when it has one, like its token on the board; else its initials
   def combat_picture?(group)
     group.fighters.first.character.avatar.attached?
