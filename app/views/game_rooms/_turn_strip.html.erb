@@ -8,7 +8,9 @@
     The game master has the same bottom (game_rooms/_game_master_turn_card in the middle), the round pill opening
     « Fin du tour par tour », the portraits opening their quick sheets above the card (game_rooms/_combat_sheet) %>
 <% game_master = game_room.game_master? %>
-<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden has-[#game-room-out-of-fight:not([hidden])]:z-50 has-[[data-strip-part=status-menu][open]]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
+<%# From 768 px, right of the bar of tools on the left (60 px, 20 px apart: it hid the round pill and « +N », Anthony,
+    5 December); where the card of a player is at the bottom, the bar keeps the zoom alone at the top left %>
+<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 md:left-24 md:group-has-[#game-room-story-card]/room:left-4 z-30 hidden has-[#game-room-out-of-fight:not([hidden])]:z-50 has-[[data-strip-part=status-menu][open]]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
      data-controller="combat-strip fighters-window" <%= tag.attributes(data: combat_turn_data(game_room)) %>
      data-first-group-key="<%= turn_strip.first_key %>"
      <% if game_master %>
@@ -27,7 +29,9 @@
         strip). In gold, glowing when a turn starts (« pas assez visible », Anthony, 4 December;
         TurnCardsHelper::TURN_STATUS_CLASSES) %>
     <% status = capture do %>
-      <%= render "shared/icons/swords", css_class: "size-4 shrink-0" %>
+      <%# Without the swords where the side is narrower still (beside the bar of tools, the chat open): « Tour 22 » and its
+          arrow stay whole %>
+      <%= render "shared/icons/swords", css_class: "size-4 shrink-0 @max-[8rem]:hidden" %>
       <span class="truncate @max-[12rem]:sr-only"><%= turn_strip_status_text(game_room, turn_strip) %></span>
       <span class="@min-[12rem]:hidden" aria-hidden="true"><%= turn_strip_round_text(game_room) %></span>
     <% end %>

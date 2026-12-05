@@ -20,7 +20,8 @@ module TurnCardsHelper
   # side of the strip, its text then ending in an ellipsis
   TURN_STATUS_PLACE_CLASSES = "pointer-events-auto absolute bottom-full left-0 mb-3 max-w-full".freeze
   TURN_STATUS_PILL_CLASSES = %w[
-    flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70 bg-primary-soft px-3.5 text-sm
+    flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70 bg-primary-soft px-3.5 @max-[8rem]:gap-1
+    @max-[8rem]:px-2.5 text-sm
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
   TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
