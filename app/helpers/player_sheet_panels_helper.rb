@@ -47,6 +47,14 @@ module PlayerSheetPanelsHelper
     fields.filter_map { |field| own_quick_stat(character, field, computed) }
   end
 
+  # The values of « En jeu » beside the armour class: its level and the other values the table sets (from_table,
+  # decision of Anthony, 5 December: « le niveau doit être dans le récap en jeu aussi »), then those of a fight
+  def own_play_stats(character, computed)
+    table_fields = character.sheet_fields.select { |field| field["from_table"] }
+    table_stats = table_fields.filter_map { |field| own_quick_stat(character, field, computed) }
+    table_stats + own_quick_stats(character, computed)
+  end
+
   def own_quick_stat(character, field, computed)
     value = own_stat_value(character, field, computed)
     return if value.blank? || value == "—"

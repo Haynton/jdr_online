@@ -1,24 +1,25 @@
-<%# « Ma fiche » of a player (decision of Anthony, 4 December: one panel for the whole sheet): the sheet itself
-    (game_rooms/panels/_character_sheet), then the parts it has among skills, features and details, as tabs drawn like
-    the theme selector (SheetTabsHelper, tabs_controller.js). The tab list is rendered hidden
-    and shown by the controller: without JavaScript, the parts follow each other under their names %>
-<% if game_room.sheet_tabs.empty? %>
-  <%= render SheetTabsHelper::SHEET_PART_PARTIAL, game_room: game_room %>
-<% else %>
-  <div class="flex flex-col gap-4" data-controller="tabs" data-action="turbo:morph@document->tabs#refresh">
-    <div hidden role="tablist" aria-label="<%= t(".tabs") %>" class="<%= SheetTabsHelper::SHEET_TAB_LIST_CLASSES %>" data-tabs-target="list">
-      <% sheet_tab_parts(game_room).each do |part| %>
-        <button type="button" role="tab" id="<%= sheet_tab_id(part) %>-tab" aria-controls="<%= sheet_tab_id(part) %>"
-                aria-selected="false" class="<%= SheetTabsHelper::SHEET_TAB_CLASSES %>"
-                data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys"><%= sheet_tab_name(part) %></button>
-      <% end %>
-    </div>
-    <% sheet_tab_parts(game_room).each do |part| %>
+<%# The tabs of « Ma fiche » (game_rooms/_sheet_window), drawn as the tabs of a binder like those of the window of a
+    creature (WindowTabsHelper): « En jeu » first (game_rooms/panels/_character_sheet), then the parts the sheet has
+    among its inventory, skills, features and details (GameRoomTools::SHEET_TABS; « Sorts » keeps its own deck,
+    decision of Anthony, 5 December). Each part scrolls on its own. The tab list shows from the first paint with
+    JavaScript (scripted:, the window may open as the room loads); without it, the parts follow each other under their
+    names %>
+<% parts = sheet_tab_parts(game_room) %>
+<div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-action="turbo:morph@document->tabs#refresh">
+  <div role="tablist" aria-label="<%= t(".tabs") %>" class="<%= WindowTabsHelper::WINDOW_TAB_LIST_CLASSES %> hidden scripted:flex" data-tabs-target="list">
+    <% parts.each_with_index do |part, index| %>
+      <button type="button" role="tab" id="<%= sheet_tab_id(part) %>-tab" aria-controls="<%= sheet_tab_id(part) %>"
+              aria-selected="<%= index.zero? %>" class="<%= WindowTabsHelper::WINDOW_TAB_CLASSES %>"
+              data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys"><%= sheet_tab_name(part) %></button>
+    <% end %>
+  </div>
+  <div class="flex min-h-0 flex-1 flex-col overflow-y-auto scripted:overflow-visible">
+    <% parts.each_with_index do |part, index| %>
       <section id="<%= sheet_tab_id(part) %>" role="tabpanel" aria-labelledby="<%= sheet_tab_id(part) %>-tab"
-               data-tabs-target="panel">
+               class="<%= window_panel_classes(0, index) %> scripted:overflow-y-auto px-6 py-5" data-tabs-target="panel" data-panel-scroll>
         <h3 class="mb-3 text-sm font-semibold text-ink scripted:hidden"><%= sheet_tab_name(part) %></h3>
         <%= render sheet_tab_partial(part), game_room: game_room %>
       </section>
     <% end %>
   </div>
-<% end %>
+</div>
