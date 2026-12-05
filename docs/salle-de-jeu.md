@@ -38,11 +38,11 @@ Sur téléphone (simplifié, décision) : la barre d'outils en bas, un panneau p
 
 ## Barre d'outils (gauche)
 
-- Outils en **groupes sous un petit nom**, séparés d'un trait :
+- Outils en **groupes séparés d'un trait**, le nom du groupe lu par les lecteurs d'écran seulement (décision du 5 décembre : une barre plus compacte, voir plus bas) :
   - MJ : **Carte** (Cartes, Éditeur de carte), **Biblio.** (Jetons, Objets), **Dés** (Dés, avec le jet d'initiative dans le même panneau).
   - Joueur : **Fiche** (Ma fiche), **Biblio.** (Règles : seulement les fiches que le modèle montre aux joueurs, `"players": true` : jouer, actions, combat, dégâts et soins, exploration, glossaire ; décision du 28 novembre), **Dés**.
 - **Un outil sans contenu n'est pas montré, et un groupe vide disparaît avec son nom** (`GameRoomTools`, décision du 1er décembre pour « Plateau libre ») : « Objets » (MJ) et « Inventaire » (joueur) seulement quand la table a des objets (`TablePreparation#offers_catalog?`), « Biblio. » du joueur seulement avec des fiches de règles. Le panneau « Jetons » n'a « Ajouter depuis le bestiaire » que si la table propose des créatures (`offers_bestiary?`, sinon « Créer » est le bouton principal) ; la fiche rapide n'a « Repos court » et « Repos long » que si le modèle déclare ses repos (`rest_rules`, `TemplateCopy#takes_rests?`).
-- Repliée : icônes seules, centrées, 60 px de large. **Elle se déplie au survol** (après 150 ms) ou quand le clavier y entre avec un focus visible : seule sa largeur glisse (60 → 240 px, 200 ms), les noms apparaissent en fondu. Le nom d'un groupe passe de centré à aligné à gauche, en fondu.
+- Repliée : icônes seules, centrées, 60 px de large. **Elle se déplie au survol** (après 150 ms) ou quand le clavier y entre avec un focus visible : seule sa largeur glisse (60 → 240 px, 200 ms), les noms apparaissent en fondu. Outils de 40 px de haut, le zoom de 32 px : la barre tient en 400 à 520 px, centrée en hauteur, et le bandeau des tours repart du bord gauche quand l'écran fait au moins 800 px de haut (en dessous, il commence à droite de la barre).
 - **Elle se replie dès qu'on choisit un outil**, jusqu'à ce que la souris la quitte (les noms couvraient le panneau ouvert). Fermer un panneau à la souris ne la redéplie pas.
 - Le dépliage au survol se coupe dans Paramètres › Affichage (« Déplier la barre au survol », le clavier la déplie toujours).
 - Un outil à venir porte un petit point et « (bientôt) ».

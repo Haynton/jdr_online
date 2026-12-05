@@ -1,5 +1,5 @@
-# The classes of the bar of tools of the game room (game_rooms/_toolbar, game_rooms/_tool_group_name), written
-# once: its width that slides, its tools, their names, the names of its groups
+# The classes of the bar of tools of the game room (game_rooms/_toolbar, game_rooms/_toolbar_view_tools), written
+# once: its width that slides, its tools, their names
 module GameRoomToolbarHelper
   # From 768 px, while the card of a player is at the bottom of the room (game_rooms/_story_card, decision of Anthony,
   # 4 December): the card opens their panels, the bar keeps the zoom alone, and goes while no map is on the board
@@ -24,6 +24,8 @@ module GameRoomToolbarHelper
     md:group-has-[#game-room-story-card]/room:px-0
   ].join(" ").freeze
   BESIDE_CARD_LABEL_CLASSES = "md:group-has-[#game-room-story-card]/room:hidden".freeze
+  # The zoom, 32 px high from 768 px: used less than the panels, it gives the bar its room (decision of 5 December)
+  VIEW_TOOL_CLASSES = "md:h-8".freeze
 
   # The bar of tools from 768 px (game_rooms/_toolbar): 60 px wide while folded, like the islands at the top are high
   # (decision), its icons centred; it unfolds to
@@ -40,11 +42,12 @@ module GameRoomToolbarHelper
     md:[&:hover:not([data-retracted]):not([data-hover-off])]:delay-150
     md:[&:has(:focus-visible):not([data-retracted])]:w-60
   ].join(" ").freeze
-  # A tool of the bar: a square of 44 px on a phone; from 768 px, the whole width of the bar (46 px folded), its icon
-  # 13 px from its left edge, centred in the folded bar and its name beside it
+  # A tool of the bar: a square of 44 px on a phone; from 768 px, the whole width of the bar (46 px folded) and 40 px
+  # high (decision of 5 December, a bar more compact: 44 before), its icon 13 px from its left edge, centred in the
+  # folded bar and its name beside it
   TOOLBAR_TOOL_CLASSES = %w[
     relative flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors
-    md:w-full md:justify-start md:px-[13px]
+    md:h-10 md:w-full md:justify-start md:px-[13px]
     hover:bg-surface-raised hover:text-ink aria-expanded:bg-surface-raised aria-expanded:text-ink
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
@@ -54,21 +57,6 @@ module GameRoomToolbarHelper
     hidden ml-3 min-w-0 text-sm font-medium whitespace-nowrap opacity-0 md:block
     motion-safe:transition-opacity motion-safe:duration-150
     md:group-[:hover:not([data-retracted]):not([data-hover-off])]/bar:opacity-100
-    md:group-[:hover:not([data-retracted]):not([data-hover-off])]/bar:delay-200
-    md:group-[:has(:focus-visible):not([data-retracted])]/bar:opacity-100
-  ].join(" ").freeze
-  # The name of a group of tools, written twice in the same place (decision: no jump): short and centred over the
-  # folded bar, then on the left, over the names, once it is open, the one fading into the other
-  TOOLBAR_GROUP_NAME_CLASSES = %w[
-    col-start-1 row-start-1 text-[10px] leading-none font-semibold tracking-wider whitespace-nowrap text-muted uppercase
-    motion-safe:transition-opacity motion-safe:duration-150
-  ].join(" ").freeze
-  TOOLBAR_GROUP_NAME_FOLDED_CLASSES = %w[
-    flex w-full justify-center md:group-[:hover:not([data-retracted]):not([data-hover-off])]/bar:opacity-0
-    md:group-[:has(:focus-visible):not([data-retracted])]/bar:opacity-0
-  ].join(" ").freeze
-  TOOLBAR_GROUP_NAME_OPEN_CLASSES = %w[
-    px-3 opacity-0 md:group-[:hover:not([data-retracted]):not([data-hover-off])]/bar:opacity-100
     md:group-[:hover:not([data-retracted]):not([data-hover-off])]/bar:delay-200
     md:group-[:has(:focus-visible):not([data-retracted])]/bar:opacity-100
   ].join(" ").freeze
