@@ -3,16 +3,21 @@
 # damage types of its template: immune (no damage), resistant (halved, rounded down), vulnerable (doubled). As the
 # rules of the template say (« Résistance, vulnérabilité, immunité »): the resistance first, then the vulnerability;
 # twice the same counts once. A damage without a type, or a sheet without these fields (a table made before them),
-# is taken as it is
+# is taken as it is. granted: those a player's character has from elsewhere than its sheet, by kind (its species, its
+# magic items, its rage: CharacterDamageDefenses)
 class DamageDefenses
   KINDS = %w[immunity resistance vulnerability].freeze
 
   # total: the damage once the defenses applied; defenses: the kinds that changed it, in the order of KINDS
   Result = Data.define(:total, :defenses)
 
-  def initialize(fields, sheet)
+  # By kind, the types read (as many times as they are listed)
+  attr_reader :types_by_kind
+
+  def initialize(fields, sheet, granted = {})
     @types_by_kind = KINDS.index_with do |kind|
-      fields.select { |field| field["damage_defense"] == kind }.flat_map { |field| Array(sheet[field["key"]]) }
+      listed = fields.select { |field| field["damage_defense"] == kind }.flat_map { |field| Array(sheet[field["key"]]) }
+      listed + Array(granted[kind])
     end
   end
 

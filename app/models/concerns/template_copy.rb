@@ -165,6 +165,10 @@ module TemplateCopy
   # in the template as it is now like the dice; none for a template that does not declare them
   def turn_actions = declared_in_template("turn_actions").to_a
 
+  # The stances a player's character may take (character_fields.stances: the rage, CharacterStances), read in the
+  # template as it is now like the turn actions
+  def stances = declared_in_template("stances").to_a
+
   # The general actions of the window « Actions » (character_fields.general_actions) and the improvised one
   def general_actions = declared_in_template("general_actions").to_a
   def improvised_action = declared_in_template("improvised_action")

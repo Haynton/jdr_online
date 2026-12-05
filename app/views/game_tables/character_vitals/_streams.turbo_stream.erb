@@ -24,6 +24,8 @@
 <% end %>
 <%= turbo_stream.replace "character-#{id}-resources", partial: "game_rooms/vitals/resources", locals: { character: } %>
 <%= turbo_stream.replace "character-#{id}-concentration", partial: "game_rooms/vitals/concentration", locals: { character: } %>
+<%= turbo_stream.replace "character-#{id}-stance", partial: "game_rooms/vitals/stance", locals: { character: } %>
+<%= turbo_stream.replace "character-#{id}-damage-defenses", partial: "game_rooms/vitals/damage_defenses", locals: { character: } %>
 <%= turbo_stream.replace "character-#{id}-armor-class", partial: "game_rooms/vitals/armor_class", locals: { character: } %>
 <%= turbo_stream.replace "character-#{id}-attacks", partial: "game_rooms/vitals/attacks", locals: { character: } %>
 <%# The speed, slowed or not by the weight carried, when the table counts it (CharacterEncumbrance): its value only,

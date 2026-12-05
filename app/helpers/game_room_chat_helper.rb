@@ -28,6 +28,8 @@ module GameRoomChatHelper
     "spell_cast" => "game_rooms.chat.events.spell_cast",
     "spell_cast_with_slot" => "game_rooms.chat.events.spell_cast_with_slot",
     "concentration_ended" => "game_rooms.chat.events.concentration_ended",
+    "stance_taken" => "game_rooms.chat.events.stance_taken",
+    "stance_ended" => "game_rooms.chat.events.stance_ended",
     "reaction_ignored" => "game_rooms.chat.events.reaction_ignored",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",

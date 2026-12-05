@@ -114,6 +114,7 @@ module CharacterVitals
     give_back_resources
     give_back_spell_slots
     give_back_hit_dice
+    self.stance = nil
   end
 
   private

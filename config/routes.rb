@@ -144,6 +144,10 @@ Rails.application.routes.draw do
         resource :unarmored_defense, only: :update
         resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
         resource :concentration, only: :destroy, controller: "character_concentrations"
+        # The rage of a barbarian taken or ended from its card (CharacterStances)
+        resource :stance, only: %i[create destroy], controller: "character_stances"
+        # The damage defenses ticked by hand by the game master (CharacterDamageDefenses)
+        resource :damage_defenses, only: :update, controller: "character_damage_defenses"
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
       resources :chat_messages, only: :create do
