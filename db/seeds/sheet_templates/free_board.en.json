@@ -6,6 +6,7 @@
   "description": "Just the map and tokens, no rules and no sheet: everyone keeps their own notes.",
   "character_fields": {
     "grid": {"cell_length": 5, "unit": "ft"},
+    "dice_rolls": {"initiative": {"label": "Initiative", "sides": 20}},
     "creation_steps": [
       {"key": "identity", "label": "Your character", "intro": "Give them a name and, if you like, a face: it is their token on the map.", "sections": [], "asks_name": true},
       {"key": "notes", "label": "Notes", "intro": "Whatever you want to keep at hand. Nothing is required.", "sections": ["Notes"]}
