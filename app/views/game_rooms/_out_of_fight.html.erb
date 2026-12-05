@@ -39,7 +39,7 @@
               (combat_strip_controller.js; « cette zone, nom compris, doit être cliquable », Anthony, 5 December) %>
           <button type="button" class="<%= OutOfFightHelper::FIGHTER_BUTTON_CLASSES %>"
                   title="<%= t(".open_sheet", name: group.name) %>"
-                  aria-expanded="false" aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
+                  <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
                   data-action="combat-strip#toggleSheet out-of-fight#close"><%= who %></button>
         <% else %>
           <div class="flex min-w-0 flex-1 items-center gap-3 p-1"><%= who %></div>

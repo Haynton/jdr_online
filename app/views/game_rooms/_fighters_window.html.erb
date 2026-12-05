@@ -50,7 +50,7 @@
           <% if game_master %>
             <button type="button" class="<%= FightersWindowHelper::TILE_CLASSES %>"
                     aria-label="<%= t("game_rooms.fighters_window.open_sheet", name: group.name) %>"
-                    aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
+                    <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
                     data-action="combat-strip#openSheetFromWindow"><%= picture %></button>
           <% else %>
             <span class="flex rounded-xl"><%= picture %></span>

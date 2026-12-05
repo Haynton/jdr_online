@@ -100,7 +100,8 @@ module CombatStripHelper
       link_to t("game_rooms.combat_strip.full_sheet"), game_table_character_sheet_path(game_room.game_table, character),
               class: "font-medium text-link hover:underline", data: character_sheet_dialog_link_data
     else
-      link_to t("game_rooms.combat_strip.full_sheet"), edit_game_table_npc_path(game_room.game_table, character),
+      link_to t("game_rooms.combat_strip.full_sheet"),
+              edit_game_table_npc_path(game_room.game_table, character, in_room: true),
               class: "font-medium text-link hover:underline", data: npc_dialog_link_data
     end
   end

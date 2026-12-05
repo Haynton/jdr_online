@@ -1,27 +1,24 @@
 <%# Under the hit points and the attacks of an NPC or an enemy, in its quick sheet (game_rooms/_combat_sheet, decision
-    of Anthony, 2 December: the stat block at hand in a fight): its six abilities, in small boxes like the saving
-    throws of a player (game_rooms/_save_row), the modifier large and the score under it; the template has no saving
-    throw for a creature, its modifier serves. Then its short texts (skills, senses, languages, resistances), a line
-    each. Read in the sheet of its token (CreatureQuickSheetsHelper); the titles are the template's %>
-<% abilities = creature_abilities(token) %>
-<% details = creature_details(token) %>
+    of Anthony, 2 December: the stat block at hand in a fight): its six abilities, small Art Deco cards like those of
+    « Ma fiche » (game_rooms/_creature_ability_card; decision of Anthony, 5 December: « notre DA avec les losanges »),
+    six on a line where the room allows; the template has no saving throw for a creature, its modifier serves. Then its short texts (skills, senses, languages, resistances), a line
+    each (two_columns: side by side where the room allows, in the tab « En jeu » of its window). Read in the sheet of
+    its character (CreatureQuickSheetsHelper); the titles are the template's. owner_key: « token-34 » on its card,
+    « npc-12 » in its window %>
+<% abilities = creature_abilities(character) %>
+<% details = creature_details(character) %>
 <% if abilities.any? %>
-  <section class="mt-4 border-t border-line pt-4" aria-labelledby="token-<%= token.id %>-abilities-title">
-    <h3 id="token-<%= token.id %>-abilities-title" class="text-xs font-semibold tracking-wider text-muted uppercase"><%= abilities_section_title(token) %></h3>
-    <ul class="mt-2 grid grid-cols-6 gap-1.5">
+  <section class="mt-4 border-t border-line pt-4" aria-labelledby="<%= owner_key %>-abilities-title">
+    <h3 id="<%= owner_key %>-abilities-title" class="text-xs font-semibold tracking-wider text-muted uppercase"><%= abilities_section_title(character) %></h3>
+    <ul class="mt-2 grid grid-cols-3 gap-x-2 gap-y-1 @md:grid-cols-6">
       <% abilities.each do |ability| %>
-        <li class="flex flex-col items-center rounded-md border border-line py-1" title="<%= ability[:label] %>">
-          <span class="text-[10px] font-semibold tracking-wider text-muted uppercase" aria-hidden="true"><%= ability[:short_label] %></span>
-          <span class="text-sm font-bold text-ink tabular-nums" aria-hidden="true"><%= format_bonus(ability[:modifier]) %></span>
-          <span class="text-[10px] text-muted tabular-nums" aria-hidden="true"><%= ability[:score] %></span>
-          <span class="sr-only"><%= ability[:label] %> <%= ability[:score] %> (<%= format_bonus(ability[:modifier]) %>)</span>
-        </li>
+        <%= render "game_rooms/creature_ability_card", ability: ability %>
       <% end %>
     </ul>
   </section>
 <% end %>
 <% if details.any? %>
-  <dl class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-sm">
+  <dl class="mt-4 grid gap-2 border-t border-line pt-4 text-sm <%= "@md:grid-cols-2 @md:gap-x-6" if local_assigns[:two_columns] %>">
     <% details.each do |detail| %>
       <div>
         <dt class="text-xs font-semibold text-muted"><%= detail[:label] %></dt>

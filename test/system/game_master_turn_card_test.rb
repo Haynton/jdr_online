@@ -41,15 +41,15 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "section[data-combat-strip-target=sheet]"
   end
 
-  test "a portrait of the strip opens its own quick sheet; Escape closes it, and only it" do
+  test "the portrait of a creature opens its window on « En jeu »; Escape closes it, and only it" do
     open_room_as_game_master
 
-    goblin_portrait = find("button[data-combat-strip-target=portrait][aria-label*=Gobelin]")
-    goblin_portrait.click
-    assert_selector "section[data-combat-strip-target=sheet]", text: "Gobelin"
+    find("button[data-combat-strip-target=portrait][aria-label*=Gobelin]").click
+    assert_selector "dialog#npc-dialog[open] #npc-dialog-title", text: "Gobelin"
+    assert_selector "#npc-window-tab-in_play[aria-selected=true]"
 
-    goblin_portrait.send_keys(:escape)
-    assert_no_selector "section[data-combat-strip-target=sheet]"
+    find("dialog#npc-dialog").send_keys(:escape)
+    assert_no_selector "dialog#npc-dialog[open]"
     # The Escape that closed it never reached the room, which would have asked to leave the game
     assert_no_selector "dialog[open]"
   end
