@@ -35,9 +35,9 @@ import { gridSizeFor } from "map_editor/grid_size"
 // right and at the bottom, asked first when something drawn would go, undone like a stroke. The bar says when the
 // drawing was saved. On a map of a table, the brush « Zones bloquantes » paints the cells no token stands on, drawn or
 // on a picture (the first cell of the stroke says whether it paints or takes the paint away), and the tab Jetons puts
-// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, the same
-// character as many times as wanted; a token clicked again goes), or of any creature of the bestiary, copied into the
-// table when its first token is put (the server copies it; its band then shares the copy). The board and the tools are
+// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, each
+// creature once a map; a token clicked again goes), or of any creature of the bestiary, copied into the table at each
+// token put (the server copies it: one creature, one sheet, docs/fiches-creatures.md). The board and the tools are
 // rendered hidden and shown here: without JavaScript there is nothing to draw with
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
@@ -827,7 +827,8 @@ export default class extends Controller {
              copyCreature: (creatureKey, column, row) => this.copyCreature(creatureKey, column, row) }
   }
 
-  // One copy at a time. The copy joins the list of the table, and becomes the tool: the next tokens of its band share it
+  // One copy at a time. The copy joins the list of the table; the creature of the bestiary stays the tool, each token
+  // put being a creature of its own (decision of Anthony, 5 December)
   async copyCreature(creatureKey, column, row) {
     if (this.isCopying) return
 
@@ -844,8 +845,6 @@ export default class extends Controller {
     const character = await response.json()
     this.tokenCharactersValue = { ...this.tokenCharactersValue, [character.id]: { name: character.name, kind: character.kind } }
     this.addTableToken(character)
-    this.tool = { kind: "token", key: String(character.id) }
-    this.pressCurrentTool()
     const before = this.layout.snapshot()
     if (!this.layout.placeToken(character.id, column, row)) return
 
