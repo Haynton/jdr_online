@@ -12,9 +12,13 @@ module GameTables
 
       before_action :set_game_master_and_token
 
+      # Under a lock on its character: two quick clicks on − each start from the value the other left
       def update
-        change_hit_points
-        return head :unprocessable_content unless @token.save_hit_points
+        saved = @token.character.with_lock do
+          change_hit_points
+          @token.save_hit_points
+        end
+        return head :unprocessable_content unless saved
 
         share_creature_vitals(@token.character)
       end

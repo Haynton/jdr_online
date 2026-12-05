@@ -9,9 +9,13 @@ module GameTables
 
     before_action :set_npc_with_hit_points
 
+    # Under a lock: two quick clicks on − each start from the value the other left
     def update
-      change_hit_points
-      return head :unprocessable_content unless @npc.save
+      saved = @npc.with_lock do
+        change_hit_points
+        @npc.save
+      end
+      return head :unprocessable_content unless saved
 
       share_creature_vitals(@npc)
     end
