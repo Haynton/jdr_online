@@ -12,12 +12,17 @@ module GameTables
 
     before_action { find_character_of_table(params[:id]) }
 
-    # Brought to 0 hit points, it can no longer concentrate (Character#concentration_ended_by_fall): written in the feed
+    # Brought to 0 hit points, it can no longer concentrate (Character#concentration_ended_by_fall) nor hold its stance
+    # (CharacterStances#stance_ended_by_fall): written in the feed
     def update
       apply_changes
       ended = @character.concentration_ended_by_fall
+      stance = @character.stance_ended_by_fall
       save_and_share do
         ChatMessage.record_event(@game_table, "concentration_ended", fighter: @character.name, spell: ended) if ended
+        if stance
+          ChatMessage.record_event(@game_table, "stance_ended", fighter: @character.name, stance: stance["label"])
+        end
       end
     end
 

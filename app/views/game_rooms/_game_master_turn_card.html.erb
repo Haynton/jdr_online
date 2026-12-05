@@ -4,7 +4,8 @@
     the band of its hit points at its bottom (game_rooms/_fighter_tile), which opens its quick sheet above the card
     (game_rooms/_combat_sheet, without what the card shows); its name, what it is, then:
     - a player's character: their gold box, speed and hit points, read only (game_rooms/_story_card_stats, sent again
-      when they change), their badges and the spell they hold;
+      when they change), their badges, their stance (the rage) beside their
+      numbers and the spell they hold;
     - an NPC or an enemy: its armour class and its hit points between − and + (saved on its token, TokenHitPoints).
     Then what is left of its turn, which the game master marks used or gives back (game_rooms/turn_panel, game_master:
     true, an NPC or an enemy too); « Attaquer » for a creature with attacks, greyed once it has none left, its window above the card like a player's: the attack, then the target,
@@ -36,6 +37,7 @@
       <% end %>
     </div>
     <% if player %>
+      <%= render "game_rooms/vitals/stance", character: fighter.character %>
       <%= render "game_rooms/story_card_stats", character: fighter.character %>
     <% else %>
       <%= render "game_rooms/game_master_turn_card_stats", fighter: fighter %>

@@ -55,15 +55,16 @@ module StoryCardsHelper
     character.play_switch_fields.select { |field| character.switched_on?(field) }.pluck("label")
   end
 
-  # Its hit points among the values: the short label of their field, « 23/31 », what is left from 0 to 100; nil
-  # for a template without
+  # Its hit points among the values: the short label of their field, « 23 », what is left from 0 to 100 (their colour
+  # says how far from the maximum, decision of Anthony, 5 December: « juste la valeur actuelle suffit »; the maximum
+  # is in « Ma fiche »); nil for a template without
   def story_card_hit_points(character)
     points = character.hit_points
     return unless points && points["max"].positive?
 
     field = character.hit_points_field
     { short_label: field["abbreviation"] || field["label"], label: field["label"],
-      value: "#{points['current']}/#{points['max']}", percent: character.hit_points_percent }
+      value: points["current"].to_s, percent: character.hit_points_percent }
   end
 
   # The numbers of the hit points in the colour of their bar (hit_points_bar_color): green above half, red at half

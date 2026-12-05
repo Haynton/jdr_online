@@ -1,0 +1,51 @@
+<%# The window « Défenses » of the quick sheet of the game master (decision of Anthony, 5 December: « une fenêtre pour
+    cocher les résistances à la main, sur la fiche rapide »): for each field of its sheet marked damage_defense, the
+    types as boxes to tick, and under them those already granted by its species, its magic items or its stance, which
+    it cannot untick here. Sent to GameTables::CharacterDamageDefensesController, which sends it back closed. Escape,
+    the cross or a click beside it close it (dialog_opener_controller.js) %>
+<% fields = character.damage_defense_fields %>
+<% granted = character.granted_damage_defenses %>
+<% dialog_id = "character-#{character.id}-damage-defenses-dialog" %>
+<div id="<%= dialog_id %>" class="shrink-0" data-controller="dialog-opener"><% if fields.any? %>
+  <button type="button" hidden class="<%= button_classes(:secondary, size: :compact) %>" aria-haspopup="dialog"
+          data-dialog-opener-target="opener" data-action="dialog-opener#open">
+    <%= render "shared/icons/shield", css_class: "size-4" %>
+    <span><%= t("game_rooms.vitals.damage_defenses.open") %></span>
+  </button>
+  <dialog aria-labelledby="<%= dialog_id %>-title" tabindex="-1"
+          class="pointer-events-auto m-auto max-h-[calc(100dvh-4rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+          data-dialog-opener-target="dialog" data-action="click->dialog-opener#closeOnBackdrop">
+    <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+      <h2 id="<%= dialog_id %>-title" class="truncate text-base font-semibold text-ink"><%= t("game_rooms.vitals.damage_defenses.title", name: character.name) %></h2>
+      <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t("game_rooms.vitals.damage_defenses.close") %>"
+              title="<%= t("game_rooms.vitals.damage_defenses.close") %>" data-action="dialog-opener#close">
+        <%= render "shared/icons/x", css_class: "size-5" %>
+      </button>
+    </header>
+    <%= form_with url: game_table_character_vital_damage_defenses_path(character.game_table, character), method: :patch,
+                  class: "flex min-h-0 flex-col gap-5 overflow-y-auto p-6" do |form| %>
+      <% fields.each do |field| %>
+        <fieldset>
+          <legend class="text-sm font-semibold text-ink"><%= field["label"] %></legend>
+          <%= hidden_field_tag "damage_defenses[#{field["key"]}][]", "", id: nil %>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <% FieldTypes.of(field).labelled_options(field).each do |label, option| %>
+              <label class="flex h-8 cursor-pointer items-center rounded-full border border-line px-3 text-sm text-ink transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring">
+                <%= check_box_tag "damage_defenses[#{field["key"]}][]", option, Array(character.sheet.to_h[field["key"]]).include?(option),
+                                  id: "#{dialog_id}-#{field["key"]}-#{option}", class: "sr-only" %>
+                <%= label %>
+              </label>
+            <% end %>
+          </div>
+          <% if (given = granted[field["damage_defense"]]).any? %>
+            <p class="mt-2 text-xs text-muted"><%= t("game_rooms.vitals.damage_defenses.granted", types: FieldTypes.of(field).summary_text(given, field)) %></p>
+          <% end %>
+        </fieldset>
+      <% end %>
+      <div class="flex justify-end gap-2">
+        <button type="button" class="<%= button_classes(:secondary) %>" data-action="dialog-opener#close"><%= t("game_rooms.vitals.damage_defenses.cancel") %></button>
+        <%= form.button t("game_rooms.vitals.damage_defenses.save"), class: button_classes(:primary) %>
+      </div>
+    <% end %>
+  </dialog>
+<% end %></div>

@@ -93,12 +93,12 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     sign_in @player
 
     get game_table_path(@game_table)
-    assert_select "#character-#{@aria.id}-story-stats dd.text-health", text: "9/10"
+    assert_select "#character-#{@aria.id}-story-stats dd.text-health", text: "9"
     assert_select "#character-#{@aria.id}-story-badges", text: ""
 
     @aria.update!(sheet: @aria.sheet.merge("hp" => { "current" => 5, "max" => 10 }, "inspiration" => true))
     get game_table_path(@game_table)
-    assert_select "#character-#{@aria.id}-story-stats dd.text-error-ink", text: "5/10"
+    assert_select "#character-#{@aria.id}-story-stats dd.text-error-ink", text: "5"
     assert_select "#character-#{@aria.id}-story-badges", text: "Inspiration héroïque"
   end
 

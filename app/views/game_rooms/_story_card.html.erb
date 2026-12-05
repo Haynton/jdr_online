@@ -1,8 +1,8 @@
 <%# The card of a player at the bottom of the room, in the narration (game_rooms/_story_strip) and on their turn
     (game_rooms/_turn_strip): their picture, square like the portraits around the card, the band of its
     hit points at its bottom (game_rooms/_fighter_tile), which opens « Ma fiche »; their name, what their template places under it,
-    what is granted to them in play on a line under it (game_rooms/_story_card_badges); on the same line, the gold box, their
-    speed and their hit points (game_rooms/_story_card_stats); the spell they hold by their concentration
+    what is granted to them in play on a line under it (game_rooms/_story_card_badges); on the same line, their stance
+    (game_rooms/vitals/_stance, the rage), the gold box, their speed and their hit points (game_rooms/_story_card_stats); the spell they hold by their concentration
     (game_rooms/vitals/_concentration); then squares that open the panels of their sheet, the rules and the dice
     (decision of Anthony, 4 December: from 768 px the card takes them over from the bar, as compact as the mock-up
     turn-actions.html; each named when hovered and for screen readers); « Sorts » opens the deck of their spells above the card
@@ -31,6 +31,7 @@
       <p class="truncate text-xs text-muted"><%= combat_fighter_subtitle(fighter) %></p>
       <%= render "game_rooms/story_card_badges", character: character %>
     </div>
+    <%= render "game_rooms/vitals/stance", character: character %>
     <%= render "game_rooms/story_card_stats", character: character %>
   </div>
   <%= render "game_rooms/vitals/concentration", character: character %>
