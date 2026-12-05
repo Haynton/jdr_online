@@ -4,7 +4,8 @@ import { createSvgElement } from "map_editor/svg"
 import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
 import { renderAimMarks } from "map_editor/aim_marks"
-import { passageOf, walkTowards, pathCost, sameCell } from "map_editor/board_moves"
+import { passageOf, walkTowards, pathCost, reachableCells, sameCell } from "map_editor/board_moves"
+import { renderReachVeil } from "map_editor/reach_renderer"
 import { currentCall } from "video_call_room"
 import { tableLanguageHeaders } from "table_language"
 
@@ -17,6 +18,7 @@ const clickMovementTolerance = 5
 const menuGap = 8
 // The token dropped slides to the centre of its cell
 const snapDuration = 100
+const veilFadeDuration = 150
 
 // The label of the creature in hand follows the pointer from this width, this far under and right of it
 const POINTER_HINT_MEDIA = "(min-width: 768px)"
@@ -315,7 +317,10 @@ export default class extends Controller {
     if (!drag || event.pointerId !== drag.pointerId) return
     if (!drag.started && !this.movedFrom(drag.pressedAt, event)) return
 
-    if (!drag.started) this.closeTokenMenu()
+    if (!drag.started) {
+      this.closeTokenMenu()
+      this.showReach(drag)
+    }
     drag.started = true
     const [pointerX, pointerY] = this.mapPointAt(event)
     drag.corner = [pointerX - drag.grab[0], pointerY - drag.grab[1]]
@@ -325,21 +330,27 @@ export default class extends Controller {
     this.showDistance(drag, event)
   }
 
-  withinMovesLeft(drag, cell) {
-    if (!drag.movesLeft) return true
+  // On its turn, a player's token sees where it can still go (decision of 4 December): the rest of the map darkened.
+  // Worked out once a drag: the walk stops at its edge, the bubble reads its costs
+  showReach(drag) {
+    if (!drag.movesLeft) return
 
-    const cost = this.costFromStart(drag, cell)
-    return cost !== null && cost <= drag.movesLeft.cells
+    const size = this.gridSize()
+    drag.reach = reachableCells(drag.start, drag.passage, size, drag.movesLeft.cells, drag.movesLeft.nextDiagonalDoubled)
+    fadeIn(renderReachVeil(this.mapTarget, drag.reach, size))
+  }
+
+  withinMovesLeft(drag, cell) {
+    return !drag.reach || drag.reach.has(cell.join(","))
   }
 
   // The cheapest way from the start, as the server counts it (from the alternation of diagonals the turn left), never
   // the whole way of the pointer; counted once a cell
   costFromStart(drag, cell) {
     const key = cell.join(",")
-    if (!drag.costs.has(key)) {
-      const nextDiagonalDoubled = drag.movesLeft?.nextDiagonalDoubled ?? false
-      drag.costs.set(key, pathCost(drag.start, cell, drag.passage, this.gridSize(), nextDiagonalDoubled))
-    }
+    if (drag.reach) return drag.reach.get(key) ?? null
+
+    if (!drag.costs.has(key)) drag.costs.set(key, pathCost(drag.start, cell, drag.passage, this.gridSize()))
     return drag.costs.get(key)
   }
 
@@ -392,6 +403,7 @@ export default class extends Controller {
     this.tokenDrag = null
     if (this.hasMoveBubbleTarget) this.moveBubbleTarget.hidden = true
     this.mapTarget.querySelector("[data-drag-ghost]")?.remove()
+    this.mapTarget.querySelector("[data-reach-veil]")?.remove()
   }
 
   tokenData(tokenId) {
@@ -657,6 +669,16 @@ function clamp(value, lowest, highest) {
 
 function motionReduced() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+// From transparent to seen, at once when the device asks for less motion
+function fadeIn(element) {
+  if (motionReduced()) return
+
+  element.style.opacity = "0"
+  element.style.transition = `opacity ${veilFadeDuration}ms ease-out`
+  element.getBoundingClientRect()
+  element.style.opacity = "1"
 }
 
 // A copy of a token keeps the clip of its picture: its own id, an id being unique in the page
