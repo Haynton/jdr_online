@@ -1832,7 +1832,6 @@ en:
       initiative_label: "Init."
       label: "Fighters"
       next_turn: "Next turn"
-      out_of_fight: "Out of the fight"
       open_own_panel: "Open my sheet (%{name})"
       portrait: "%{name}, initiative %{initiative}"
       preparing: "Preparing"

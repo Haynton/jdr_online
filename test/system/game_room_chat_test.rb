@@ -82,7 +82,6 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
 
     assert_selector "#game-room-chat-feed li[data-kind=event]", text: "Aria arrive dans la salle."
     assert_selector "#video-presence-#{player.id} + span[title='Dans la salle']", visible: true
-    assert_selector "#combat-presence-#{player.id} + span[title='Dans la salle']", visible: true
   end
 
   test "a message that follows one of the same author shortly after shows without its header again" do

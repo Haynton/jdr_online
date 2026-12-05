@@ -141,7 +141,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
-    tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false, initiative: 17)
+    tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false, initiative: 17,
+                                turn_position: 0)
     turn_by_turn = @game_table.create_turn_by_turn!(with_initiative: true)
 
     sign_in @game_master
