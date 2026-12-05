@@ -130,14 +130,4 @@ module RollRequestsHelper
 
     [answer.dice.public_send(DiceRolls::Roller::KEPT_DIE.fetch(mode["keep"]))]
   end
-
-  # The kept dice stand out; the dropped one of a mode (advantage) fades
-  def roll_answer_faces(answer)
-    kept = roll_answer_kept_dice(answer).dup
-    answer.dice.first(MOST_DICE_SHOWN).map do |value|
-      index = kept.index(value)
-      kept.delete_at(index) if index
-      [value, !index.nil?]
-    end
-  end
 end

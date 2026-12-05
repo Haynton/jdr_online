@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // (data-participation-id). Shows the fields of the section chosen (the others are disabled, never sent), keeps
 // « Toute la table » in step with the players, steps the numbers, and closes once the request is sent
 export default class extends Controller {
-  static targets = ["form", "everyone", "player", "panel", "difficulty", "mode", "audienceHelp", "audienceHelps", "submit"]
+  static targets = ["everyone", "player", "panel", "difficulty", "mode", "audienceHelp", "audienceHelps", "submit"]
 
   openFrom(event) {
     const opener = event.target.closest("[data-roll-request-opener]")

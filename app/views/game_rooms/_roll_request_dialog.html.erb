@@ -19,7 +19,7 @@
     <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
   </header>
   <%= form_with url: game_table_roll_requests_path(game_room.game_table), scope: :roll_request,
-                class: "flex min-h-0 flex-1 flex-col", data: { roll_request_form_target: "form" } do |form| %>
+                class: "flex min-h-0 flex-1 flex-col" do |form| %>
     <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
       <fieldset class="flex min-w-0 flex-col gap-2.5">
         <legend class="<%= roll_request_legend_classes %>"><%= t(".who") %></legend>

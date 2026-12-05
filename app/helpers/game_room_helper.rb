@@ -85,26 +85,12 @@ module GameRoomHelper
 
   # An island over the board: a card of surface with its thin border and a shadow, which detaches it from the map
   ISLAND_CLASSES = "rounded-xl border border-line bg-surface shadow-lg".freeze
-  # A button of the islands (settings, the way out), an icon alone in a square of 44 px, its name in its tooltip and
-  # for screen readers; the open panel in surface-raised, like the current page in the navigation of the app
-  TOOL_CLASSES = %w[
-    group relative flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors
-    hover:bg-surface-raised hover:text-ink aria-expanded:bg-surface-raised aria-expanded:text-ink
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
-  ].join(" ").freeze
   # « Paramètres » and « Quitter la partie » in their island at the top right (game_rooms/_top_bar, decision of Anthony,
   # 4 December: « pas trop gros »), like the zoom at the top left: squares of 32 px, the icon 18 px, named in their
   # tooltip and for screen readers
   EXIT_TOOL_CLASSES = %w[
     flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink transition-colors
     hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
-  ].join(" ").freeze
-  # The name of the island buttons at the top right, shown when they are hovered or reached with the keyboard, under
-  # them, after 150 ms. Hidden from screen readers: the button is named by its aria-label. Ink on page: 14 and more
-  TOOLTIP_CLASSES = %w[
-    pointer-events-none absolute top-full right-0 z-40 mt-2 rounded-md bg-ink px-2 py-1 text-xs font-medium
-    whitespace-nowrap text-page opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-hover:delay-150
-    group-focus-visible:opacity-100
   ].join(" ").freeze
 
   def game_room_panel_id(panel)

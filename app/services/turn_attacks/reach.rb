@@ -5,8 +5,6 @@ module TurnAttacks
   # template at long range, disadvantage), :out beyond. A ranged weapon without range in numbers (a copy made before
   # the catalog had them) is never out of range, like a token without speed is never limited
   class Reach
-    STATUSES = %i[normal long out].freeze
-
     def initialize(line, cell_length)
       @line = line
       @cell_length = cell_length.to_d
