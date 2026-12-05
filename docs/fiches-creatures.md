@@ -15,6 +15,13 @@ La différence est difficile à comprendre, et elle bloque la suite : un inventa
 
 **Un jeton sur le plateau = une créature = une fiche.** Toute fiche de PNJ ou d'ennemi devient « unique ». Le réglage « copie / unique » disparaît pour le MJ.
 
+**Une créature fonctionne comme le personnage d'un joueur** (Anthony, 5 décembre : « c'était exactement ça qu'il fallait faire, puisque la table avec les colonnes existe déjà ») :
+
+- une ligne dans `characters`, qui porte tout : sa fiche, ses PV, ses états (`CharacterFighter`), son nom, son inventaire (`inventory_items`) ;
+- un jeton qui ne porte que sa place : sa case, `hidden`, son étiquette, son initiative et ce qu'il a fait dans son tour.
+
+Le code des joueurs sert de modèle. Le chemin à part des « copies » est **retiré**, pas réparé : `BoardToken#copy_character_sheet`, les colonnes `sheet`, `conditions` et `name` de `board_tokens`, et `TokenHitPoints#sheet_holder`, un raccourci qui obligeait à dédoubler chaque donnée entre la fiche et le jeton.
+
 ## Décisions d'Anthony (5 décembre)
 
 1. **Depuis le bestiaire, une quantité.** Dans la liste du bestiaire (aujourd'hui « + Ajouter » sur chaque ligne), le MJ choisit une quantité : autant de fiches sont créées, une ligne chacune dans l'onglet « Jetons ». Chaque fiche se pose **une seule fois**. Pour en poser une autre, le MJ importe de nouveau, depuis le bestiaire ou depuis ses propres ennemis.
@@ -29,7 +36,7 @@ La différence est difficile à comprendre, et elle bloque la suite : un inventa
 ## Ce que ça change dans le code (à vérifier en commençant)
 
 - **Fiche copiée sur le jeton** : `BoardToken#copy_character_sheet` et la colonne `board_tokens.sheet` ne servent plus. Les points de vie et les états se lisent toujours sur la fiche (`TokenHitPoints#sheet_holder` renvoie toujours le personnage).
-- **Un seul jeton** : la règle de `keep_one_token_of_a_one_of_a_kind_character` est aujourd'hui « un jeton par carte ». Il faut décider si une créature peut avoir un jeton sur deux cartes de la même table (une fiche qui « suit » d'une carte à l'autre, comme un PNJ unique aujourd'hui), ou un seul jeton en tout. **Question pour Anthony.**
+- **Un jeton par carte** (décision d'Anthony, 5 décembre) : une créature peut avoir un jeton sur plusieurs cartes de la même table, **une seule fiche** pour tous (ses points de vie la suivent d'une carte à l'autre), comme un PNJ unique aujourd'hui. La règle de `keep_one_token_of_a_one_of_a_kind_character` (« un jeton par carte ») reste telle quelle.
 - **Chiffres des joueurs** : `GameMap#take_token_number` compte aujourd'hui **par fiche** (`token_counters`, clé `character_id`). Avec une fiche par créature, tous seraient « Gobelin 1 » : il faut compter **par nom affiché**.
 - **Lettres du MJ** : `BoardToken#letter` lit `placement`, pris sur la carte (`GameMap#take_token_placement`). À revoir pour donner des lettres aux créatures **du même nom**, et seulement quand il y en a plusieurs (décision 2).
 - **Nom d'un jeton** : `board_tokens.name` (un nom propre au jeton) fait doublon avec le nom de la fiche. Le nom de la fiche suffit.
