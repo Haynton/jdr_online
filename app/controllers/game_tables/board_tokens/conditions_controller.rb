@@ -2,11 +2,12 @@
 # FighterConditions), added and removed by the game master from its quick sheet: on its token for a copy, on its
 # character for one of a kind (BoardToken#conditions_holder). The game master only: anyone else, a player's token or
 # a token off the board is a 404; a key the template does not declare is refused. The new list goes to the pages of
-# the game master alone, like the hit points of a creature
+# the game master alone, its window and all its tokens, like the hit points of a creature (SharesCreatureVitals)
 module GameTables
   module BoardTokens
     class ConditionsController < ApplicationController
       include BoardMapOfTable
+      include SharesCreatureVitals
 
       before_action :set_game_master_and_token
 
@@ -35,10 +36,7 @@ module GameTables
       def save_and_share
         return head(:unprocessable_content) unless @token.conditions_holder.save
 
-        streams = render_to_string(partial: "game_tables/board_tokens/conditions/streams", formats: [:turbo_stream],
-                                   locals: { token: @token })
-        Turbo::StreamsChannel.broadcast_stream_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE, content: streams)
-        render turbo_stream: streams
+        share_creature_vitals(@token.character)
       end
     end
   end

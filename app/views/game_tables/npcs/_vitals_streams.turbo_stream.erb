@@ -1,0 +1,23 @@
+<%# What play changes on an NPC or an enemy (its hit points, its temporary hit points, its conditions: CharacterVitals,
+    FighterConditions), sent to the pages of the game master (SharesCreatureVitals) wherever it shows: the tab
+    « En jeu » of its window (npc-<id>), then each of its tokens (token-<id>: the value and the bar of its card, the ring
+    of its portrait, the contour of its square in the strip and on the card of the turn, game_rooms/_combat_bar).
+    Written without a translated text but the labels of the template, the same for every reader %>
+<% owner_key = "npc-#{character.id}" %>
+<% if character.hit_points %>
+<%= turbo_stream.replace "#{owner_key}-hit-points", partial: "game_rooms/vitals/hit_points_value", locals: { owner_key:, points: character.hit_points } %>
+<%= turbo_stream.replace "#{owner_key}-hit-points-bar", partial: "game_rooms/vitals/hit_points_bar", locals: { owner_key:, percent: character.hit_points_percent } %>
+<%= turbo_stream.replace "#{owner_key}-temporary-hit-points", partial: "game_rooms/creature_temporary_hit_points_value", locals: { owner_key:, character: } %>
+<% end %>
+<%= turbo_stream.replace "#{owner_key}-conditions", html: fighter_conditions_list(character) %>
+<% character.board_tokens.each do |token| %>
+  <% token_key = "token-#{token.id}" %>
+  <% if token.hit_points %>
+  <%= turbo_stream.replace "#{token_key}-hit-points", partial: "game_rooms/vitals/hit_points_value", locals: { owner_key: token_key, points: token.hit_points } %>
+  <%= turbo_stream.replace "#{token_key}-hit-points-bar", partial: "game_rooms/vitals/hit_points_bar", locals: { owner_key: token_key, percent: token.hit_points_percent } %>
+  <%= turbo_stream.replace "#{token_key}-temporary-hit-points", partial: "game_rooms/creature_temporary_hit_points_value", locals: { owner_key: token_key, character: } %>
+  <%= turbo_stream.replace "combat-ring-#{token_key}", partial: "game_rooms/combat_ring", locals: { group_key: token_key, percent: token.hit_points_percent } %>
+  <%= turbo_stream.replace "combat-bar-#{token_key}", partial: "game_rooms/combat_bar", locals: { group_key: token_key, percent: token.hit_points_percent } %>
+  <% end %>
+  <%= turbo_stream.replace "#{token_key}-conditions", html: fighter_conditions_list(token) %>
+<% end %>

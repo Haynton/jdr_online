@@ -12,7 +12,7 @@ class CombatStrip
   # The key of a place of the strip, the one a fresh roll is shown by: a player's character by its character (one
   # place, with or without its token), a creature by its token
   def self.place_key(character, token)
-    character.pc? ? "character-#{character.id}" : "token-#{token.id}"
+    character.pc? || token.nil? ? "character-#{character.id}" : "token-#{token.id}"
   end
 
   NUMBERED_NAME = /\s+\d+\z/
@@ -47,6 +47,14 @@ class CombatStrip
     @game_table.conditions
   end
 
+  # The place of an NPC or an enemy for its window (decision of Anthony, 5 December: « toujours les trois onglets »):
+  # its place on the board, the one asked first; off the board, a place of its own, without token nor initiative
+  def creature_group(character, place: nil)
+    on_the_board = groups.select { |group| group.fighters.first.character == character }
+    on_the_board.find { |group| place.blank? || group.key == place } ||
+      build_group(fighter_of(character, self.class.side_of(character)), nil)
+  end
+
   private
 
   def fighters
@@ -78,15 +86,15 @@ class CombatStrip
 
   def fighter_of(character, side, token: nil)
     fields = side == :player ? @game_table.character_sheet_fields : @game_table.npc_sheet_fields
-    Fighter.new(character:, token:, side:, gauge: gauge_of(character, token, fields),
+    Fighter.new(character:, token:, side:, gauge: gauge_of(character, fields),
                 armor_class: character.armor_class_shown,
-                attacks: attacks_of(character, token, fields),
+                attacks: attacks_of(character, fields),
                 spell_slots: (side == :player ? character.spell_slot_pools : []))
   end
 
-  # A creature's are on its token (TokenHitPoints: a copy has its own); a player's in its sheet
-  def gauge_of(character, token, fields)
-    return creature_gauge(token) unless character.pc?
+  # A creature's are in its sheet (CharacterVitals; TokenHitPoints for its token), a player's too
+  def gauge_of(character, fields)
+    return creature_gauge(character) unless character.pc?
 
     field = fields.find { |candidate| candidate["receives_damage"] }
     value = character.sheet.to_h[field["key"]] if field
@@ -95,18 +103,18 @@ class CombatStrip
     { current: value["current"].to_i, max: value["max"].to_i }
   end
 
-  def creature_gauge(token)
-    points = token.hit_points
-    { current: points["current"].to_i, max: points["max"].to_i } if points
+  def creature_gauge(character)
+    points = character.hit_points
+    { current: points["current"].to_i, max: points["max"].to_i } if points && points["max"].to_i.positive?
   end
 
   # A player's character attacks with the weapons it holds (CharacterSheets::WeaponAttacks); a creature with the
-  # attacks of the sheet of its token (TokenHitPoints#sheet_in_play)
-  def attacks_of(character, token, fields)
+  # attacks of its sheet
+  def attacks_of(character, fields)
     return CharacterSheets::WeaponAttacks.new(character).call if character.pc?
 
     field = fields.find { |candidate| candidate["type"] == "attacks" }
-    Array(token.sheet_in_play[field["key"]]) if field
+    Array(character.sheet.to_h[field["key"]]) if field
   end
 
   def kind_name(fighter)

@@ -79,8 +79,8 @@ module TurnAttacks
       outcome = outcome_of(to_hit, target.token)
       damage = roll_damage(outcome) if outcome != :missed
       defended = defended_damage(target.token, damage&.total.to_i)
-      hit_points_taken = take_hit_points(target.token, defended.total)
-      record(target, to_hit, outcome, damage_params(damage, defended).merge(hit_points_taken:))
+      taken = take_hit_points(target.token, defended.total)
+      record(target, to_hit, outcome, damage_params(damage, defended).merge(taken))
     end
 
     def roll_to_hit(status)
@@ -116,12 +116,14 @@ module TurnAttacks
       DamageDefenses.new(token.character.sheet_fields, token.sheet_in_play).apply(total, line["damage_type"])
     end
 
-    # What it really took (never under 0), kept on the line of the feed to give it back
+    # What it really took of its hit points and of its temporary hit points (taken first), kept on the line of the
+    # feed to give it back
     def take_hit_points(token, damage)
-      before = token.hit_points["current"].to_i
+      before = [token.hit_points["current"].to_i, token.temporary_hit_points]
       token.change_hit_points(-damage)
       token.save_hit_points
-      before - token.hit_points["current"].to_i
+      { hit_points_taken: before.first - token.hit_points["current"].to_i,
+        temporary_hit_points_taken: before.last - token.temporary_hit_points }
     end
 
     def record(target, to_hit, outcome, damage_params)
