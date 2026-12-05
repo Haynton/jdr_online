@@ -79,6 +79,6 @@ Tests d'intégration et système (bestiaire avec quantité, noms et lettres, cr�
 1. Fait : la migration (une fiche par jeton, « la même partout », compteurs par nom).
 2. Fait : toute fiche unique dans le code. Plus de réglage « copie / unique », plus de couronne, plus de fiche copiée sur le jeton (`copy_character_sheet`, `sheet_holder` retirés) ; un jeton par carte pour toute créature (`keep_one_token_of_a_character`, erreur `character_twice` d'une carte dessinée) ; chiffres des joueurs comptés par nom (`GameMap#take_token_number`) ; bestiaire de l'éditeur : un jeton posé, une créature.
 3. Fait : la quantité du bestiaire (« − 1 + » avant « Ajouter », de 1 à 20, `Catalogs::CreatureCopier::QUANTITY_MAX`), les fiches nommées comme l'entrée ; et le renommage, dans la fenêtre de la créature seulement (le serveur refuse un nom de jeton ; ses jetons reprennent un numéro de leur nouveau nom, et la barre des combattants suit en direct).
-4. À faire : les lettres du MJ par nom.
+4. Fait : les lettres du MJ par nom (`token_counters[nom]["placed"]`), montrées seulement une fois que deux créatures du même nom ont été posées sur la carte, puis gardées ; PNJ, ennemis et compagnons de même. La migration les redonne par nom aux tables existantes.
 5. À faire : une créature morte retirée du plateau, sa fiche supprimée.
-6. À faire : retirer les colonnes `board_tokens.sheet`, `conditions` et `name` (plus rien ne les écrit) et `characters.one_of_a_kind`.
+6. À faire : retirer les colonnes `board_tokens.sheet`, `conditions` et `name` (plus rien ne les écrit), `game_maps.tokens_placed` (les lettres se comptent par nom) et `characters.one_of_a_kind`.
