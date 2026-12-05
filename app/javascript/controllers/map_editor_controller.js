@@ -606,11 +606,25 @@ export default class extends Controller {
   // change is undone like a stroke, tokens included. On a picture, the grid is laid over it, in the same step
   async chooseMaking(event) {
     const before = this.layout.snapshot()
+    const leavesTheDrawing = event.target.value === "picture" && !this.layout.isPicture()
+    if (leavesTheDrawing) this.drawingBeforePicture = this.layout.keptDrawing()
     this.layout.mode = event.target.value
     this.layout.removeTokens()
+    if (!this.layout.isPicture() && this.drawingBeforePicture) return this.takeDrawingBack(before)
     if (this.layout.isPicture() && !this.layout.picture) this.layout.picture = defaultPicture(this.grid)
     if (this.pictureFollowsGrid() && (await this.changeGridSize(this.grid.columns, before))) return
 
+    this.render()
+    this.keepChange(before)
+  }
+
+  // Back to Draw (Anthony's report of 5 December: the grid stayed the one of the picture): the grid and the drawing as
+  // they were before the picture, what was laid on the picture kept where it holds, in the same step. Remembered while
+  // the editor stays open (Anthony's decision), kept after an undo: the map may go on the picture and back again
+  takeDrawingBack(before) {
+    const { columns, rows } = this.drawingBeforePicture
+    this.layout.takeDrawingBack(this.drawingBeforePicture, new SquareGrid(columns, rows))
+    this.useGridSize({ columns, rows })
     this.render()
     this.keepChange(before)
   }

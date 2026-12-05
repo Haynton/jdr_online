@@ -72,7 +72,44 @@ class RoomMapEditorLiveTest < ApplicationSystemTestCase
     assert_edited_tokens_count(1)
   end
 
+  test "back from a picture to Draw, the grid and the drawing are those from before the picture" do
+    @game_table.board_game_map.image.attach(io: file_fixture("wide.jpg").open, filename: "wide.jpg")
+    visit game_table_path(@game_table)
+    find("button[aria-label='Éditeur de carte']").click
+    assert_selector "[data-editing-map]"
+    wait_for_picture_proportions
+
+    find("label[title='Utiliser une image']").click
+    # A picture wider than the grid: fewer rows, the drawing cut with them, once the game master says yes
+    within("#confirm-dialog[open]") { find("button[value=confirm]").click }
+    assert_edited_grid(20, 11, floors: 220)
+    find("label[title='Dessiner']").click
+
+    assert_edited_grid(20, 15, floors: 300)
+  end
+
   private
+
+  # Read by the editor once the picture is loaded: before, the grid would not follow it
+  def wait_for_picture_proportions
+    page.document.synchronize do
+      ratio = page.evaluate_script(<<~JS)
+        window.Stimulus.getControllerForElementAndIdentifier(
+          document.querySelector("[data-controller~=room-map-editor]"), "room-map-editor").pictureRatio
+      JS
+      raise Capybara::ExpectationNotMet, "the picture is not loaded yet" unless ratio
+    end
+  end
+
+  def assert_edited_grid(columns, rows, floors:)
+    page.document.synchronize do
+      map = find("[data-room-map-editor-target=map]", visible: :all)
+      edited = [map["data-map-preview-columns-value"].to_i, map["data-map-preview-rows-value"].to_i,
+                JSON.parse(map["data-map-preview-layout-value"])["floors"].size]
+      expected = [columns, rows, floors]
+      raise Capybara::ExpectationNotMet, "#{edited} in the editor, #{expected} expected" unless edited == expected
+    end
+  end
 
   def assert_edited_tokens_count(count)
     page.document.synchronize do
