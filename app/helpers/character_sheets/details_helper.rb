@@ -19,6 +19,9 @@ module CharacterSheets
       has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
     ].join(" ").freeze
     # A language always known (the Common tongue): ticked, never clickable
+    # The gold diamond of a chip (character_sheets/fields/_picks with diamonds), full once ticked
+    PICK_DIAMOND_CLASSES = "size-2.5 shrink-0 rotate-45 rounded-[2px] border border-brass " \
+                           "group-has-checked/pick:bg-brass".freeze
     GRANTED_PILL_CLASSES = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-field px-3 text-[13px] " \
                            "font-medium text-ink".freeze
     # The long texts kept low (decision: the three side by side fit in the screen with the bands above)
