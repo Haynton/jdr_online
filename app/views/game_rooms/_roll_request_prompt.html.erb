@@ -18,7 +18,7 @@
         <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
         <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
         <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
-        <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= t(".asked") %></p>
+        <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= roll_prompt_reason(request) %></p>
         <h2 id="roll-request-title" class="mt-1 text-lg leading-tight font-extrabold text-balance text-ink">
           <%= roll_request_title(request) %>
           <% if (based_on = roll_request_based_on(request)) %>
@@ -31,7 +31,7 @@
           <% end %>
           <li class="<%= badge_classes(:pending) %>"><%= t(".modifier", value: roll_request_modifier_text(answer.modifier)) %></li>
           <% if request.difficulty %>
-            <li class="<%= badge_classes(:pending) %>"><%= t(".difficulty_kept") %></li>
+            <li class="<%= badge_classes(:pending) %>"><%= roll_prompt_difficulty(request) %></li>
           <% end %>
         </ul>
         <div class="my-4 flex min-h-28 w-full flex-col items-center justify-center">
@@ -53,6 +53,9 @@
           <p class="mb-4 text-sm text-muted" role="status">
             <% if shown %>
               <span class="sr-only"><%= t(".total", total: answer.total) %></span>
+              <% if (concentration_outcome = roll_prompt_concentration_outcome(answer)) %>
+                <span class="block font-semibold text-ink"><%= concentration_outcome %></span>
+              <% end %>
               <%= roll_prompt_result_note(request) %>
             <% else %>
               <%= t(".kept_by_game_master") %>

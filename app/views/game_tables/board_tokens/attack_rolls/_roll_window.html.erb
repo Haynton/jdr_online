@@ -6,7 +6,7 @@
     (data-settled): « Touché : Pip, 13 contre une CA de 12. » and « Lancer les dégâts », which rolls them in the same
     window; a miss, or the damage rolled, and it goes away by itself (creature_attack_roll_controller.js). Its cross
     and Escape close it. In the middle of the room, the board behind it still in use %>
-<% damage_next = chat_message.event_key != "creature_damage_rolled" && creature_attack_damage_next?(chat_message, attack) %>
+<% damage_next = !creature_damage_line?(chat_message) && creature_attack_damage_next?(chat_message, attack) %>
 <section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> group/attack-roll pointer-events-auto w-[min(340px,calc(100vw-2rem))] motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
          role="dialog" aria-labelledby="creature-attack-roll-title"
          data-controller="creature-attack-roll" data-creature-attack-roll-leaves-value="<%= !damage_next %>"
@@ -20,7 +20,7 @@
   <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
   <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= token.numbered_name %></p>
   <h2 id="creature-attack-roll-title" class="mt-1 text-lg leading-tight font-extrabold text-balance text-ink">
-    <%= t(chat_message.event_key == "creature_damage_rolled" ? ".damage_title" : ".hit_title", attack: attack["name"]) %>
+    <%= t(creature_damage_line?(chat_message) ? ".damage_title" : ".hit_title", attack: attack["name"]) %>
     <% if target %>
       <span class="block text-sm font-medium text-muted"><%= t(".against", target: target.token.numbered_name) %></span>
     <% end %>

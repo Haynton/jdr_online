@@ -7,12 +7,16 @@ module DiceRolls
   # armour class like a player's attack (TurnAttacks::WeaponAttack: always a hit on critical_hit, never on
   # critical_miss): « touche » or « rate ». A target without armour class: the roll alone, as before. A target at
   # long range (TurnAttacks::CreatureReach, decision of Anthony, 5 December): the d20 in the mode the template gives a
-  # long range (weapon_attacks.long_range_mode: disadvantage), as for a player.
+  # long range (weapon_attacks.long_range_mode: disadvantage), as for a player. The damage against a target that has
+  # hit points is taken from them at once (TurnAttacks::DamageTaken, decision of Anthony, 5 December), its own line
+  # (creature_damage_dealt) keeping what it took, for the game master to give it back from the feed.
   # Raises Roller::InvalidRoll for a damage without dice to roll
   class CreatureAttackRecorder
     PARTS = %w[hit damage].freeze
     # The line of the feed of each outcome against a target, written once
     EVENT_KEYS = { hit: "creature_attack_hit", missed: "creature_attack_missed" }.freeze
+    # The lines of a damage: rolled alone, or taken from the hit points of its target
+    DAMAGE_EVENT_KEYS = { rolled: "creature_damage_rolled", dealt: "creature_damage_dealt" }.freeze
 
     # attack: a line of the attacks of the sheet of the token (name, to_hit, damage); part: "hit" or "damage"; target:
     # a TurnAttacks::CreatureTargets::Target, or nil
@@ -62,7 +66,23 @@ module DiceRolls
       raise Roller::InvalidRoll, "no dice in the damage: #{@attack['damage']}" unless dice
 
       result = Roller.new(count: dice.count, sides: dice.sides, bonus: dice.bonus, random: @random).call
-      record(:creature_damage_rolled, result, damage_kind: dice.kind)
+      token = wounded_target
+      return record(DAMAGE_EVENT_KEYS[:rolled], result, damage_kind: dice.kind) unless token
+
+      deal_damage(token, result, dice.kind)
+    end
+
+    def wounded_target
+      @target.token if @target && TurnAttacks::DamageTaken.applies_to?(@target.token)
+    end
+
+    def deal_damage(token, result, damage_kind)
+      damage = TurnAttacks::DamageTaken.new(token, @attack["damage_type"])
+      taken = damage.take(result.total)
+      line = record(DAMAGE_EVENT_KEYS[:dealt], result, damage_kind:, target: token.numbered_name,
+                                                       target_token_id: token.id, creature_token_id: @token.id, **taken)
+      damage.record_death_saves
+      line
     end
 
     def record(event_key, result, **details)

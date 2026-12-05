@@ -3,7 +3,10 @@
     the big die on the page of who rolled, like a roll of the panel « Dés » (game_tables/dice_rolls/create); rolled from
     the window « Attaquer », its own window of dice instead (_next_step); counted on its turn, its actions and
     « Attaquer » on the card of its turn (TurnAttacks::CreatureAttackCount) %>
-<%= turbo_stream.append ChatMessage::FEED_TARGET, partial: "game_rooms/chat_line", locals: { line: @chat_message } %>
+<%# The lines it wrote after its own come with it, in their order (AttackRollsController#lines_written_since) %>
+<% @written_lines.each do |line| %>
+  <%= turbo_stream.append ChatMessage::FEED_TARGET, partial: "game_rooms/chat_line", locals: { line: } %>
+<% end %>
 <% unless @from_window %>
   <%= turbo_stream.update DiceRollCardsHelper::STAGE_ID, partial: "shared/dice_roll_card",
                                                          locals: { roll: @chat_message.event_params } %>

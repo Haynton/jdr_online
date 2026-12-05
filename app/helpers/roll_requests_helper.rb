@@ -14,6 +14,28 @@ module RollRequestsHelper
   ROLL_PROMPT_HIDDEN_DIE_CLASSES =
     "flex size-14 items-center justify-center rounded-xl bg-field text-2xl font-bold text-muted".freeze
 
+  # What a saving throw of concentration says once rolled (RollRequests::ConcentrationSave): kept or lost
+  CONCENTRATION_OUTCOMES = { success: "game_rooms.roll_request_prompt.concentration_kept",
+                             failure: "game_rooms.roll_request_prompt.concentration_lost" }.freeze
+
+  # Over the title of the window: who asks it, or why the server does (« Garder votre concentration »)
+  def roll_prompt_reason(request)
+    t(request.concentration? ? "game_rooms.roll_request_prompt.concentration" : "game_rooms.roll_request_prompt.asked")
+  end
+
+  # The difficulty of a roll of the game master stays theirs; the one of a concentration is the rule's, said
+  def roll_prompt_difficulty(request)
+    return t("game_rooms.roll_request_prompt.difficulty_kept") unless request.concentration?
+
+    t("game_rooms.roll_request_prompt.difficulty", value: request.difficulty)
+  end
+
+  # « Vous gardez votre concentration. » once a saving throw of concentration is rolled, nil for the others
+  def roll_prompt_concentration_outcome(answer)
+    key = CONCENTRATION_OUTCOMES[answer.outcome] if answer.roll_request.concentration?
+    t(key) if key
+  end
+
   # The roll a player still has to make when the room opens; nil for the game master
   def awaited_roll_answer(game_room)
     RollRequestAnswer.awaited_by(game_room.participation) unless game_room.game_master?
