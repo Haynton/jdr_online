@@ -34,6 +34,10 @@ let focusedKeyBeforeSwap = null
 // The fresh rolls last played, and when: the tab of the game master hears its answer and the stream of its other
 // tabs, the same strip twice; the second one does not play them again
 let lastRollsPlayed = null
+// The strip last drawn from the server: the tab that passed the turn gets the same strip twice, the answer to its
+// click and its stream (TurnByTurns::StripSender, the same HTML); the second one is left out. Drawn again, it closed
+// the menu of the round pill opened in between, and started the moves of the places over
+let lastStripDrawn = null
 
 export default class extends Controller {
   static targets = [
@@ -63,6 +67,10 @@ export default class extends Controller {
 
   notePositions(event) {
     if (event.target.getAttribute("target") !== this.element.id) return
+
+    const html = event.target.templateElement?.innerHTML
+    if (html === lastStripDrawn) return (event.detail.render = () => {})
+    lastStripDrawn = html
 
     // Those put away behind « +N » have no place to slide from
     positionsBeforeSwap = new Map(this.portraitTargets.filter((portrait) => portrait.getClientRects().length > 0)

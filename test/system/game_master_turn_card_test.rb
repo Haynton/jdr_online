@@ -63,6 +63,22 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_selector "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
   end
 
+  # The tab that passes the turn gets the same strip in its answer and in its stream: the second one changes nothing
+  test "the same strip sent again leaves the page as it is: the menu of the round pill stays open" do
+    open_room_as_game_master
+    mark_the_strip
+    TurnByTurns::StripSender.new(@game_table.reload).to_game_master
+    assert_no_selector "#game-room-combat-strip[data-marked]"
+    mark_the_strip
+    find("[data-strip-part=status-menu] summary").click
+    assert_selector "[data-strip-part=status-menu][open]"
+
+    TurnByTurns::StripSender.new(@game_table.reload).to_game_master
+    sleep 0.5
+
+    assert_selector "#game-room-combat-strip[data-marked=yes] [data-strip-part=status-menu][open]"
+  end
+
   test "when the turn passes, the card changes without a move and the one who has played shows at its place" do
     open_room_as_game_master
     note_the_animations
@@ -88,6 +104,11 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
         return animate.apply(this, options)
       }
     JS
+  end
+
+  # A mark on the strip in the page: gone once the server's strip has replaced it
+  def mark_the_strip
+    page.execute_script("document.getElementById('game-room-combat-strip').dataset.marked = 'yes'")
   end
 
   def open_room_as_game_master
