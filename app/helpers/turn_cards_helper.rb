@@ -7,9 +7,13 @@
 # takes the middle, with what it has for its turn; without a place of their own in the fight, the card of the one
 # whose turn it is. The game master has the same bottom (decision of Anthony, 5 December: « le MJ doit avoir aussi la
 # carte de ses PNJ et ennemis quand il joue »), the card of the one whose turn it is in the middle, on every turn
-# (game_rooms/_game_master_turn_card)
+# (game_rooms/_game_master_turn_card).
+# The order turns around the card, as the carousel of the mock-up (« tu vois ton résultat par rapport à la maquette »,
+# Anthony, 5 December): half of the others on its left, the rest on its right, the order going on after the last
+# with the first. When the turn passes, every picture slides one place to the left. first_key: the first of the
+# order, from which the page reads the circle back when the game master drags a place (combat_strip_controller.js)
 module TurnCardsHelper
-  TurnStrip = Data.define(:before, :middle, :after, :out_of_fight, :playing, :played_keys)
+  TurnStrip = Data.define(:before, :middle, :after, :out_of_fight, :playing, :played_keys, :first_key)
   # The round pill (« Tour 2 · Pip joue »), in gold tonal like the badge « MJ » (primary-soft-ink on primary-soft:
   # 6,05 in light, 8,24 in dark), its contour in brass; it glows three times when it comes, at each turn, since the
   # server sends the strip again then (decision of Anthony, 4 December: « pas assez visible »). Never wider than its
@@ -29,10 +33,11 @@ module TurnCardsHelper
     current_index = in_fight.index { |group| combat_current?(game_room, group) }
     return unless current_index
 
-    middle_index = turn_strip_middle_index(game_room, in_fight, current_index)
-    TurnStrip.new(before: in_fight.first(middle_index), middle: in_fight[middle_index],
-                  after: in_fight.drop(middle_index + 1), out_of_fight:, playing: in_fight[current_index],
-                  played_keys: in_fight.first(current_index).map(&:key))
+    half = in_fight.size / 2
+    around = in_fight.rotate(turn_strip_middle_index(game_room, in_fight, current_index) - half)
+    TurnStrip.new(before: around.first(half), middle: around[half], after: around.drop(half + 1), out_of_fight:,
+                  playing: in_fight[current_index], played_keys: in_fight.first(current_index).map(&:key),
+                  first_key: in_fight.first.key)
   end
 
   # « Tour 2 · Pip joue »

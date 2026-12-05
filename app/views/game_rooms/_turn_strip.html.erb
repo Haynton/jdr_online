@@ -10,6 +10,7 @@
 <% game_master = game_room.game_master? %>
 <div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden has-[#game-room-out-of-fight:not([hidden])]:z-50 has-[[data-strip-part=status-menu][open]]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
      data-controller="combat-strip fighters-window" <%= tag.attributes(data: combat_turn_data(game_room)) %>
+     data-first-group-key="<%= turn_strip.first_key %>"
      <% if game_master %>
        data-reordering data-combat-strip-order-url-value="<%= game_table_turn_order_path(game_room.game_table) %>"
        data-combat-strip-conditions-title-value="<%= t("game_rooms.combat_strip.conditions_title", name: "__NAME__") %>"

@@ -3,7 +3,7 @@
     narration, the game master has « Jet » under each player: the window « Demander un jet » with that player chosen.
     tile: a square portrait (game_rooms/_combat_portrait); played: a fighter who has played this round, faded %>
 <% faded = out_of_fight || local_assigns[:played] %>
-<li class="flex flex-col items-center data-dragged:relative data-dragged:z-10 <%= "opacity-60" if faded %>"
+<li class="flex flex-col items-center data-dragged:opacity-0 <%= "opacity-60" if faded %>"
     <%= tag.attributes(data: { token_id: combat_place_token_id(group) }) %>
     data-side="<%= group.side %>" <%= "data-faded" if faded %>
     <%= "data-awaited" if combat_awaited?(game_room, group) %>>

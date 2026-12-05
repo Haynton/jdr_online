@@ -3,7 +3,8 @@ require "application_system_test_case"
 # The card of the fighter whose turn it is, for the game master (decision of Anthony, 5 December: « le MJ doit avoir
 # aussi la carte de ses PNJ et ennemis quand il joue »), in the middle of the bottom of the room like a player's: its
 # picture opens its quick sheet above the card, Escape or a click on the board closes it; « Tour suivant » moves the
-# card on to the next fighter; « Fin du tour par tour » is behind the round pill
+# card on to the next fighter, at once, the pictures of the strip sliding (turn_strip_moves.js); « Fin du tour par tour »
+# is behind the round pill
 class GameMasterTurnCardTest < ApplicationSystemTestCase
   setup do
     game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
@@ -62,7 +63,32 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_selector "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
   end
 
+  test "when the turn passes, the card changes without a move and the one who has played shows at its place" do
+    open_room_as_game_master
+    note_the_animations
+
+    within("#game-room-turn-card") { click_on "Tour suivant" }
+    assert_selector "#game-room-turn-card h2", text: "Gobelin"
+
+    animated = page.evaluate_script("window.animatedElements")
+    assert_not_includes animated, "game-room-turn-card"
+    assert_includes animated, "place of Aria"
+  end
+
   private
+
+  # Every element given an animation: by its id, a place of the strip by the name of its fighter
+  def note_the_animations
+    page.execute_script(<<~JS)
+      window.animatedElements = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function (...options) {
+        const portrait = this.querySelector?.("[data-combat-strip-target=portrait]")
+        window.animatedElements.push(portrait ? `place of ${portrait.dataset.fighterName}` : this.id)
+        return animate.apply(this, options)
+      }
+    JS
+  end
 
   def open_room_as_game_master
     visit new_user_session_path

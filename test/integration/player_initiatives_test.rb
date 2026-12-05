@@ -166,7 +166,7 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
 
     TurnByTurns::Ready.new(@game_table.reload).call
     get game_table_path(@game_table)
-    assert_equal resting_order.reverse, strip_token_ids, "after « Prêt », the order of the rolls"
+    assert_equal resting_order.reverse, fight_order_player_token_ids, "after « Prêt », the order of the rolls"
     assert_select "#game-room-combat-strip [data-side]:not([data-side=player])", count: 1
   end
 
@@ -227,6 +227,18 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
   def strip_token_ids
     get game_table_path(@game_table)
     css_select("#game-room-combat-strip [data-side=player][data-token-id]").map { |place| place["data-token-id"] }
+  end
+
+  # The strip turns around the card of the player (TurnCardsHelper): the order of the fight read back from its first
+  def fight_order_player_token_ids
+    strip = css_select("#game-room-combat-strip").first
+    places = css_select("#game-room-combat-strip [data-side][data-token-id]").to_a
+    first_index = places.index { |place| group_key_of(place) == strip["data-first-group-key"] }
+    places.rotate(first_index).select { |place| place["data-side"] == "player" }.map { |place| place["data-token-id"] }
+  end
+
+  def group_key_of(place)
+    place["data-group-key"] || place.at_css("[data-group-key]")&.[]("data-group-key")
   end
 
   def roll_for(token_id, typed_die:)

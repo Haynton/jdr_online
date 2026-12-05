@@ -16,7 +16,7 @@
     a gold glow under it (« pas assez visible », then « pas ouf l'indicateur avec le contour »; a diamond above it,
     tried then left: « le losange au-dessus finalement pas », Anthony, 4 December) %>
 <% current_classes = tile ? "data-current:-translate-y-4 data-current:shadow-[0_10px_22px_-4px_var(--color-brass)]" : "data-current:outline-2 data-current:outline-brass" %>
-<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-xl" : "rounded-full"} outline-offset-2 transition-opacity select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab in-data-dragged:opacity-50" %>
+<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-xl" : "rounded-full"} outline-offset-2 transition-opacity select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab" %>
 <% if combat_own_place?(game_room, group) %>
   <%# A player's own portrait: the panel « Ma fiche » (game_room_panels_controller.js), like its tool in the bar %>
   <button type="button" class="<%= portrait_classes %> cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"

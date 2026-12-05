@@ -45,7 +45,7 @@
       <% fighters_window_groups(game_room).each do |group| %>
         <% picture = render "game_rooms/combat_portrait_picture", game_room: game_room, group: group, tile: true,
                                                                  with_ids: false %>
-        <li class="flex w-16 shrink-0 flex-col items-center gap-1.5 data-dragged:relative data-dragged:z-10"
+        <li class="flex w-16 shrink-0 flex-col items-center gap-1.5 data-dragged:opacity-0"
             <%= tag.attributes(data: { token_id: combat_place_token_id(group) }) %>>
           <% if game_master %>
             <button type="button" class="<%= FightersWindowHelper::TILE_CLASSES %>"
