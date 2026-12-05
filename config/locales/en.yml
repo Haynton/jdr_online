@@ -2188,6 +2188,12 @@ en:
       silence: "Stop hearing them"
       volume: "Volume"
   game_tables:
+    ability_rolls:
+      roll_window:
+        title: "Your ability rolls"
+        close: "Close the dice"
+        place: "Place my results"
+        results: "Results of the dice: %{results}."
     board_tokens:
       general_actions:
         new:
