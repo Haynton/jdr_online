@@ -44,7 +44,16 @@ module TurnPanelHelper
   TURN_DRAWER_BUTTON_CLASSES = [
     ButtonsHelper::BUTTON_BASE_CLASSES, "size-10", ButtonsHelper::BUTTON_VARIANT_CLASSES.fetch(:attention)
   ].join(" ").freeze
-  TURN_TOOLS_SEPARATOR_CLASSES = "mx-0.5 h-8 w-px self-center bg-field-line".freeze
+  # Hidden on a phone, where the actions leave the card for their island (TURN_ACTIONS_ON_PHONE_CLASSES)
+  TURN_TOOLS_SEPARATOR_CLASSES = "mx-0.5 h-8 w-px self-center bg-field-line max-md:hidden".freeze
+  # The squares of the actions of the turn on a phone: out of the card at the top of the screen, in their own island at
+  # the top left, the settings and the way out at the top right (decision of Anthony, 5 December), the same size as
+  # their island (game_rooms/_top_bar: squares of 32 px, 4 px inside, 12 px from the edges; « les tailles des îlots en
+  # haut ne sont pas harmonisées »)
+  TURN_ACTIONS_ON_PHONE_CLASSES = %w[
+    max-md:fixed max-md:top-3 max-md:left-3 max-md:z-40 max-md:gap-1 max-md:rounded-xl max-md:border
+    max-md:border-line max-md:bg-surface max-md:p-1 max-md:shadow-lg max-md:[&_a]:size-8 max-md:[&_button]:size-8
+  ].join(" ").freeze
   TURN_ACTION_METHODS = { left: :post, spent: :delete }.freeze
   TURN_ACTION_TITLE_KEYS = {
     left: "game_rooms.turn_panel.actions.mark_used", spent: "game_rooms.turn_panel.actions.give_back"

@@ -2,7 +2,7 @@
     mock-up turn-actions.html: « Attaquer », « Sorts », « Actions », « Objets »; « Fin de tour » takes the rest of their
     line (game_rooms/_turn_panel). Drawn again together after each change of the actions of the turn
     (TurnByTurns::TurnActionsSender) %>
-<div id="turn-drawers-<%= token.id %>" class="flex shrink-0 gap-1.5">
+<div id="turn-drawers-<%= token.id %>" class="flex shrink-0 gap-1.5 <%= TurnPanelHelper::TURN_ACTIONS_ON_PHONE_CLASSES %>">
   <% if turn_attack_offered?(token) %>
     <%= render "game_rooms/turn_panel/attack", token: token %>
   <% end %>

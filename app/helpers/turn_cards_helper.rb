@@ -18,7 +18,10 @@ module TurnCardsHelper
   # 6,05 in light, 8,24 in dark), its contour in brass; it glows three times when it comes, at each turn, since the
   # server sends the strip again then (decision of Anthony, 4 December: « pas assez visible »). Never wider than its
   # side of the strip, its text then ending in an ellipsis
-  TURN_STATUS_PLACE_CLASSES = "pointer-events-auto absolute right-0 bottom-full mb-3 max-w-full".freeze
+  # On a phone, in the line under the card (TURN_STRIP_ON_PHONE_CLASSES)
+  TURN_STATUS_PLACE_CLASSES = %w[
+    pointer-events-auto absolute right-0 bottom-full mb-3 max-w-full max-md:static max-md:mb-0
+  ].join(" ").freeze
   TURN_STATUS_PILL_CLASSES = %w[
     flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70 bg-primary-soft px-3.5 @max-[8rem]:gap-1
     @max-[8rem]:px-2.5 text-sm
@@ -37,6 +40,20 @@ module TurnCardsHelper
     group-hover/end-turns:delay-150 group-focus-visible/end-turns:opacity-100
   ].join(" ").freeze
   TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
+  # The strip of the turns on a phone (decision of Anthony, 5 December: before, hidden there, and with it the card of
+  # the turn: a player on a phone could neither attack nor end their turn): at the top, under the islands of the
+  # settings and the way out, the card across the width, then the round pill and « +N »; the actions of the card in
+  # their own island at the top left (TurnPanelHelper::TURN_ACTIONS_ON_PHONE_CLASSES), the bar of tools at the bottom
+  TURN_STRIP_ON_PHONE_CLASSES = %w[
+    max-md:top-16 max-md:bottom-auto max-md:flex max-md:flex-col max-md:items-stretch max-md:gap-2
+  ].join(" ").freeze
+  # « +N » beside the pill on a phone, like the one at the end of a side of the card (game_rooms/_story_party_more)
+  PHONE_OTHERS_BUTTON_CLASSES = %w[
+    pointer-events-auto flex h-9 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border
+    border-line bg-surface px-2 text-sm font-bold text-ink tabular-nums shadow-lg transition-colors
+    hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+    md:hidden
+  ].join(" ").freeze
 
   # nil where the strip of the fighters stays: while the order is set, or without a fighter whose turn it is in sight
   def room_turn_strip(game_room)

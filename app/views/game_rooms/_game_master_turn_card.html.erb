@@ -61,15 +61,17 @@
         5 December: icons alone, their names in their tooltips, there is no room for them): « Attaquer » for a creature,
         then « Demander un jet » on every turn, the player whose turn it is chosen (Athletics to climb, Perception to
         search), the whole table on a creature's (the saving throws of its targets) %>
-    <% if attacks_offered %>
-      <%= render "game_rooms/turn_card_attack", token: token %>
-    <% end %>
-    <% asked_player = roll_request_sheet_player(game_room, fighter) %>
-    <button type="button" class="<%= TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES %>" aria-haspopup="dialog"
-            aria-label="<%= t("game_rooms.combat_strip.ask_roll") %>" title="<%= t("game_rooms.combat_strip.ask_roll") %>"
-            data-roll-request-opener <%= tag.attributes(data: { participation_id: asked_player&.id }) %>>
-      <%= render "shared/icons/dices", css_class: "size-5" %>
-    </button>
+    <div class="flex shrink-0 gap-1.5 <%= TurnPanelHelper::TURN_ACTIONS_ON_PHONE_CLASSES %>">
+      <% if attacks_offered %>
+        <%= render "game_rooms/turn_card_attack", token: token %>
+      <% end %>
+      <% asked_player = roll_request_sheet_player(game_room, fighter) %>
+      <button type="button" class="<%= TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES %>" aria-haspopup="dialog"
+              aria-label="<%= t("game_rooms.combat_strip.ask_roll") %>" title="<%= t("game_rooms.combat_strip.ask_roll") %>"
+              data-roll-request-opener <%= tag.attributes(data: { participation_id: asked_player&.id }) %>>
+        <%= render "shared/icons/dices", css_class: "size-5" %>
+      </button>
+    </div>
     <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
     <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %>"
             aria-label="<%= t(".sheet") %>" title="<%= t(".sheet") %>" aria-expanded="false"
