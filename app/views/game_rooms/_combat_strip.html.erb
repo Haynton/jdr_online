@@ -33,7 +33,7 @@
        <%= tag.attributes(data: combat_turn_data(@game_room)) %>
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
-       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick resize@window->combat-strip#fitOpenSheet room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
     <%# Taller in the narration of the game master: « Jet » under each player %>
     <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex <%= roll_requests_from_strip?(@game_room) ? "min-h-15 py-0.5" : "h-15" %> max-w-full items-center gap-5 px-2" role="group"
          aria-label="<%= t(".label") %>">

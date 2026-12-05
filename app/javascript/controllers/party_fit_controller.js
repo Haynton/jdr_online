@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus"
 // even for that, « +N » alone. Worked out again whenever the strip changes width (the width of the screen, the chat
 // shown); the server sends the strip again at each turn
 export default class extends Controller {
-  static targets = ["list", "more", "moreButton", "separator", "separatorLabel", "popover", "popoverList"]
+  static targets = ["list", "more", "moreButton", "popover", "popoverList"]
   static values = { keep: String, moreLabel: String }
 
   connect() {
@@ -43,7 +43,6 @@ export default class extends Controller {
 
   showEveryPlace() {
     this.places.forEach((place) => { place.hidden = false })
-    if (this.hasSeparatorTarget) this.separatorTarget.hidden = false
     if (this.hasMoreTarget) this.moreTarget.hidden = true
   }
 
@@ -52,16 +51,8 @@ export default class extends Controller {
     const places = this.keepValue === "end" ? this.places : this.places.reverse()
     places.find((place) => {
       place.hidden = true
-      this.hideLonelySeparator()
       return this.fits
     })
-  }
-
-  // « Hors combat » alone at the end, once those after it are put away
-  hideLonelySeparator() {
-    if (!this.hasSeparatorTarget) return
-
-    this.separatorTarget.hidden = this.placesAfter(this.separatorTarget).every((place) => place.hidden)
   }
 
   toggle() {
@@ -112,16 +103,9 @@ export default class extends Controller {
     }
   }
 
-  // A row per fighter put away: a copy of their portrait (without its ids and its actions) and their name; the
-  // separator as a small title
+  // A row per fighter put away: a copy of their portrait (without its ids and its actions) and their name
   hiddenRows() {
-    return this.hiddenElements.map((element) => {
-      if (this.hasSeparatorTarget && element === this.separatorTarget) {
-        return this.titleRow(this.separatorLabelTarget.textContent)
-      }
-
-      return this.fighterRow(element)
-    })
+    return this.hiddenPlaces.map((place) => this.fighterRow(place))
   }
 
   fighterRow(place) {
@@ -136,21 +120,6 @@ export default class extends Controller {
     name.textContent = portrait.title
     row.append(picture, name)
     return row
-  }
-
-  titleRow(text) {
-    const row = document.createElement("li")
-    row.className = "px-1.5 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-muted uppercase"
-    row.textContent = text
-    return row
-  }
-
-  placesAfter(element) {
-    return this.places.filter((place) => element.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING)
-  }
-
-  get hiddenElements() {
-    return [...this.listTarget.children].filter((element) => element.hidden && element !== this.moreTarget)
   }
 
   get hiddenPlaces() {

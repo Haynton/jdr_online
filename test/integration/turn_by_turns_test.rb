@@ -219,8 +219,15 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_not_equal first, @game_table.reload.turn_by_turn.current_board_token
-    assert_select "li[data-party-fit-target=separator]", text: "Hors combat"
-    assert_select "li[data-party-fit-target=separator] ~ li [data-group-key='token-#{hidden_wolf.id}']"
+    assert_select "button[aria-controls=game-room-out-of-fight][aria-label='Hors combat : 1 combattant']"
+    assert_select "#game-room-out-of-fight[hidden]" do
+      assert_select "button[aria-controls='combat-sheet-token-#{hidden_wolf.id}'][data-action~='combat-strip#toggleSheet']",
+                    text: /Loup/
+      assert_select "form[action='#{game_table_board_token_path(@game_table, hidden_wolf)}']" do
+        assert_select "input[name=hidden][value=false]"
+        assert_select "button", text: "Ajouter"
+      end
+    end
     assert_select "li[data-token-id='#{hidden_wolf.id}']", count: 0
   end
 

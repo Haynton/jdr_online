@@ -17,6 +17,9 @@ const SHOWN_BEFORE_FADING = 3000
 const FADE_DURATION = 600
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
+// A quick sheet keeps this much room under the top of the screen, and never gets shorter than MIN_SHEET_HEIGHT
+const SHEET_TOP_MARGIN = 16
+const MIN_SHEET_HEIGHT = 160
 
 // Where each portrait stood before the server sent the strip again: the new strip slides them from there
 let positionsBeforeSwap = null
@@ -181,6 +184,7 @@ export default class extends Controller {
     if (!portrait || !sheet) return
 
     sheet.hidden = false
+    this.fitSheet(sheet)
     portrait.setAttribute("aria-expanded", "true")
   }
 
@@ -196,7 +200,21 @@ export default class extends Controller {
     if (readStored(this.turnStorageKey) === this.turnValue) return
 
     sheet.hidden = false
+    this.fitSheet(sheet)
     this.portraitOf(sheet)?.setAttribute("aria-expanded", "true")
+  }
+
+  // Above the card, as high as the screen leaves it (« ça déborde de l'écran », Anthony, 5 December): its bottom on the
+  // card, its top SHEET_TOP_MARGIN under the top of the screen, what does not fit scrolling inside it
+  fitSheet(sheet) {
+    sheet.style.maxHeight = ""
+    const roomAbove = sheet.getBoundingClientRect().bottom - SHEET_TOP_MARGIN
+    sheet.style.maxHeight = `${Math.max(roomAbove, MIN_SHEET_HEIGHT)}px`
+  }
+
+  fitOpenSheet() {
+    const sheet = this.sheetTargets.find((candidate) => !candidate.hidden)
+    if (sheet) this.fitSheet(sheet)
   }
 
   collapseTurnSheet() {
@@ -367,6 +385,7 @@ export default class extends Controller {
     if (!opening) return this.closeSheets()
 
     sheet.hidden = false
+    this.fitSheet(sheet)
     event.currentTarget.setAttribute("aria-expanded", "true")
     writeStored(this.sheetStorageKey, key)
   }

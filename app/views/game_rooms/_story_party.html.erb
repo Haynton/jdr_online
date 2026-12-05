@@ -3,7 +3,8 @@
     (game_rooms/_combat_portrait, tile: true), 12 px apart (« trop espacées », Anthony, 4 December: 20 px before),
     their foot on the line of the foot of the card (4 px kept around them for the ring of the keyboard focus, which
     the list would cut, taken back under it by -mb-1), then
-    those out of the fight after « Hors combat », faded (out_of_fight, while the turns run); played: those who have
+    those out of the fight behind « Hors combat » at the far end (game_rooms/_out_of_fight, while the turns run);
+    played: those who have
     played this round (played_keys), faded too; nothing when that side is empty. fresh_rolls: the rolls the game master
     sees a moment (a reinforcement's, game_rooms/_combat_portrait).
     ends_at_card: the side on the left of the card, its end next to the card.
@@ -15,9 +16,10 @@
 <% side = local_assigns[:ends_at_card] ? :before : :after %>
 <% popover_id = "game-room-party-hidden-#{side}" %>
 <div class="relative flex min-w-0 <%= side_classes %>"
-     data-controller="party-fit" data-party-fit-keep-value="<%= side == :before ? "end" : "start" %>"
+     data-controller="party-fit <%= "out-of-fight" if out_of_fight.any? %>"
+     data-party-fit-keep-value="<%= side == :before ? "end" : "start" %>"
      data-party-fit-more-label-value="<%= t("game_rooms.story_card.more", count: "__COUNT__") %>"
-     data-action="keydown.esc->party-fit#closeWithEscape click@window->party-fit#closeOutside">
+     data-action="keydown.esc->party-fit#closeWithEscape click@window->party-fit#closeOutside <%= "keydown.esc->out-of-fight#closeWithEscape click@window->out-of-fight#closeOutside" if out_of_fight.any? %>">
   <% if groups.any? || out_of_fight.any? %>
     <ol class="pointer-events-auto -mb-1.5 flex min-w-0 items-end gap-3 overflow-x-auto px-1.5 pt-6 pb-1.5 no-scrollbar"
         aria-label="<%= t("game_rooms.story_card.party") %>" data-party-fit-target="list"
@@ -30,19 +32,16 @@
                                             played: played_keys.include?(group.key),
                                             fresh_rolls: local_assigns[:fresh_rolls] %>
       <% end %>
-      <% if out_of_fight.any? %>
-        <li class="flex shrink-0 items-center gap-2 self-stretch" data-party-fit-target="separator">
-          <span class="h-10 w-px bg-line" aria-hidden="true"></span>
-          <span class="text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase" data-party-fit-target="separatorLabel"><%= t("game_rooms.combat_strip.out_of_fight") %></span>
-        </li>
-        <% out_of_fight.each do |group| %>
-          <%= render "game_rooms/combat_place", game_room: game_room, group: group, out_of_fight: true, tile: true %>
-        <% end %>
-      <% end %>
       <% if side == :after %>
         <%= render "game_rooms/story_party_more", popover_id: popover_id, side: side %>
       <% end %>
+      <% if out_of_fight.any? %>
+        <%= render "game_rooms/out_of_fight_button", count: out_of_fight.size %>
+      <% end %>
     </ol>
+    <% if out_of_fight.any? %>
+      <%= render "game_rooms/out_of_fight", game_room: game_room, groups: out_of_fight %>
+    <% end %>
     <%# The fighters put away behind « +N », copied here by party_fit_controller.js, in their order %>
     <div id="<%= popover_id %>" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto absolute bottom-full z-10 mb-3 max-h-80 w-56 overflow-y-auto p-2.5"
          hidden data-party-fit-target="popover">
