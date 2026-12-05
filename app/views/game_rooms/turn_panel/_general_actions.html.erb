@@ -1,0 +1,7 @@
+<%# « Actions » of the card of a player's turn (decisions of 4 December): loads the window of the general actions of
+    the template and of the improvised one (game_rooms/_turn_general_actions_dialog). Every action they would spend
+    used, greyed, saying why %>
+<%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/hand", name: t(".actions"),
+                                                   path: new_game_table_board_token_general_action_path(token.character.game_table, token),
+                                                   frame: GeneralActionsHelper::FRAME,
+                                                   spent_reason: (t(".spent") if general_actions_spent?(token)) %>

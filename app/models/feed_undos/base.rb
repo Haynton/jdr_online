@@ -1,0 +1,57 @@
+module FeedUndos
+  # What every undo of a choice made on a turn shares (decisions of Anthony, 4 December): the line keeps what to put
+  # back (its event_params: the action of the turn it spent, the token that spent it), the line is struck through, and
+  # the action of the turn comes back if it is still spent (a turn gone by has already given it back). Under the lock
+  # of the turn by turn, then of the tokens, then of the line, then of what it put back: two clicks at once never give
+  # back twice. Each kind of line says what else it puts back (put_back), the question asked before (question, its
+  # texts under SCOPE: question, confirm, keep). Raises Refused for a line already undone
+  class Base
+    # What came back, for the pages that show it: the fighter whose action of the turn came back, the token whose hit
+    # points came back, the character whose values or bag changed, the other lines undone with it
+    Result = Data.define(:fighter, :target, :character, :lines) do
+      def initialize(fighter: nil, target: nil, character: nil, lines: []) = super
+    end
+
+    # A line written before it kept the action of the turn it spent is never offered
+    def self.undoable?(params) = params.key?("turn_action")
+
+    # The label of the action of the turn the line spent, in the words of the template (« Action bonus »)
+    def self.turn_action_label(line)
+      key = line.event_params["turn_action"]
+      line.game_table.turn_actions.find { |action| action["key"] == key }&.dig("label") || key
+    end
+
+    def initialize(line)
+      @line = line
+      @params = line.event_params
+    end
+
+    def call
+      ActiveRecord::Base.transaction do
+        TurnByTurn.lock.find_by(game_table_id: @line.game_table_id)
+        put_back
+      end
+    end
+
+    private
+
+    def locked_token(param)
+      BoardToken.lock.find_by(id: @params[param])
+    end
+
+    def undo_the_line
+      @line.lock!
+      raise Refused if @line.undone?
+
+      @line.update!(undone_at: Time.current)
+    end
+
+    # Whether it came back: false once its turn is over, or for a token removed since
+    def give_back_the_action(token)
+      key = @params["turn_action"]
+      return false unless token && key && token.turn_action_spent?(key)
+
+      token.update!(turn_actions_spent: token.turn_actions_spent - [key])
+    end
+  end
+end

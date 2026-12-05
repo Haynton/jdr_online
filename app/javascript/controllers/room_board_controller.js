@@ -3,6 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { createSvgElement } from "map_editor/svg"
 import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
+import { renderAimMarks } from "map_editor/aim_marks"
 import { passageOf, walkTowards, pathCost, reachableCells, sameCell } from "map_editor/board_moves"
 import { renderReachVeil } from "map_editor/reach_renderer"
 import { currentCall } from "video_call_room"
@@ -19,11 +20,15 @@ const menuGap = 8
 const snapDuration = 100
 const veilFadeDuration = 150
 
+// The label of the creature in hand follows the pointer from this width, this far under and right of it
+const POINTER_HINT_MEDIA = "(min-width: 768px)"
+const POINTER_HINT_OFFSET = 18
+
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
-                    "tokenVisibilityButton", "tokenRenameButton", "tokenPrivateMessageButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
-                    "handToken"]
-  static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
+                    "tokenVisibilityButton", "tokenPrivateMessageButton", "moveBubble",
+                    "handToken", "hintKeys"]
+  static values = { hint: String, oneOfAKindHint: String, hintKeys: String, oneOfAKindHintKeys: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object,
                     movesLeftLabel: String }
 
@@ -75,7 +80,16 @@ export default class extends Controller {
   drawTokens() {
     if (!this.hasMapTarget || !this.hasTokensTarget) return
 
-    renderBoardTokens(this.tokensLayer(), this.tokensOfTheMap())
+    const tokens = this.tokensOfTheMap()
+    renderBoardTokens(this.tokensLayer(), tokens)
+    renderAimMarks(this.tokensLayer(), tokens, this.attackAim)
+  }
+
+  // Told by the window « Attaquer » (turn_attack_form_controller.js): the creatures the weapon chosen reaches, lit on
+  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone
+  aim({ detail: { attacker, reachable, chosen } }) {
+    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen } : null
+    if (this.hasMapTarget) renderAimMarks(this.tokensLayer(), this.tokensOfTheMap(), this.attackAim)
   }
 
   // Between the message to all the players and the one to a player alone, a token may be in both: drawn once, as the
@@ -126,6 +140,7 @@ export default class extends Controller {
     this.pressCreaturePlacer(event.currentTarget)
     const hint = this.creature.oneOfAKind ? this.oneOfAKindHintValue : this.hintValue
     this.hintNameTarget.textContent = hint.replace("__NAME__", this.creature.name)
+    this.hintKeysTarget.textContent = this.creature.oneOfAKind ? this.oneOfAKindHintKeysValue : this.hintKeysValue
     this.hintTarget.hidden = false
     this.drawHandTokenInHint()
     this.element.setAttribute("data-placing", "")
@@ -162,6 +177,7 @@ export default class extends Controller {
                                           opacity: refused ? refusedHandOpacity : handOpacity }, this.mapTarget)
     const [centerX, centerY] = [(column + 0.5) * CELL_SIZE, (row + 0.5) * CELL_SIZE]
     drawToken(hand, centerX, centerY, this.creature)
+    this.placeHintAtPointer(event)
     if (!refused) return
 
     createSvgElement("circle", { cx: centerX, cy: centerY, r: CELL_SIZE * 0.46, fill: "none", stroke: refusedMark,
@@ -170,6 +186,18 @@ export default class extends Controller {
 
   hideHand() {
     if (this.hasMapTarget) this.mapTarget.querySelector("[data-hand-token]")?.remove()
+    if (this.hasHintTarget) this.hintTarget.removeAttribute("data-at-pointer")
+  }
+
+  // From 768 px, the keys of the creature in hand under the pointer, a little to its right (decision of Anthony,
+  // 5 December: the bubble above the strip hid the card of the turn); on a phone, the bubble stays at the top
+  placeHintAtPointer({ clientX, clientY }) {
+    if (!this.hasHintTarget || !window.matchMedia(POINTER_HINT_MEDIA).matches) return
+
+    const room = this.hintTarget.offsetParent.getBoundingClientRect()
+    this.hintTarget.style.left = `${clientX - room.left + POINTER_HINT_OFFSET}px`
+    this.hintTarget.style.top = `${clientY - room.top + POINTER_HINT_OFFSET}px`
+    this.hintTarget.setAttribute("data-at-pointer", "")
   }
 
   // Read on the grid of the map, not on the part shown (zoomed out, it shows more than the map)
@@ -219,14 +247,26 @@ export default class extends Controller {
   clickBoardAsPlayer(event) {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
 
-    this.dispatch("plain-click")
     const token = this.tokenUnder(event)
+    if (this.aimAt(token)) return
+
+    this.dispatch("plain-click")
     const identity = this.otherPersonInCall(token)
     if (!identity) return
 
     window.dispatchEvent(new CustomEvent("video-call:person-menu", {
       detail: { identity, name: token.dataset.name, box: token.getBoundingClientRect() }
     }))
+  }
+
+  // A creature lit by the window « Attaquer » clicked: chosen there (room-board:aim-token, read by
+  // turn_attack_form_controller.js), the panels left open
+  aimAt(token) {
+    const tokenId = Number(token?.dataset.boardTokenId)
+    if (!this.attackAim?.reachable.includes(tokenId)) return false
+
+    window.dispatchEvent(new CustomEvent("room-board:aim-token", { detail: { tokenId } }))
+    return true
   }
 
   // The player of a token, when one is in the video call and it is someone else, there too
@@ -521,15 +561,12 @@ export default class extends Controller {
 
   openTokenMenu(token) {
     this.menuToken = { id: token.dataset.boardTokenId, hidden: token.dataset.hidden === "true",
-                       customName: token.dataset.customName, characterName: token.dataset.characterName,
-                       player: token.dataset.kind === "pc",
+                       characterName: token.dataset.characterName, player: token.dataset.kind === "pc",
                        videoIdentity: this.otherPersonInCall(token) }
     this.tokenAsideButtonTarget.hidden = !this.menuToken.videoIdentity
     this.tokenAsideButtonTarget.setAttribute("aria-pressed", String(Boolean(this.menuToken.videoIdentity) &&
                                                                     currentCall()?.asideWith === this.menuToken.videoIdentity))
     this.tokenMenuTitleTarget.textContent = token.dataset.name
-    this.tokenRenameFormTarget.hidden = true
-    this.tokenRenameButtonTarget.hidden = token.dataset.kind === "pc"
     this.tokenPrivateMessageButtonTarget.hidden = !this.menuToken.player
     this.tokenVisibilityButtonTarget.textContent = this.menuToken.hidden ? this.showLabelValue : this.hideLabelValue
     this.placeTokenMenuBeside(token)
@@ -562,23 +599,6 @@ export default class extends Controller {
     if (!this.menuToken) return
 
     this.sendTokenRequest(this.tokenUrl(), "DELETE")
-  }
-
-  openTokenRename() {
-    if (!this.menuToken) return
-
-    this.tokenNameInputTarget.value = this.menuToken.customName
-    this.tokenNameInputTarget.placeholder = this.menuToken.characterName
-    this.tokenRenameFormTarget.hidden = false
-    this.tokenNameInputTarget.focus()
-    this.tokenNameInputTarget.select()
-  }
-
-  renameToken(event) {
-    event.preventDefault()
-    if (!this.menuToken) return
-
-    this.sendTokenRequest(this.tokenUrl(), "PATCH", { name: this.tokenNameInputTarget.value })
   }
 
   tokenUrl() {

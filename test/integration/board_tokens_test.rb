@@ -35,7 +35,7 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_not_includes players_broadcasts.first.to_html, "Gobelin"
   end
 
-  test "out of a turn by turn, the game master's strip follows the board: a token put, the board cleared, a map put" do
+  test "out of a turn by turn, the strips follow the board: a token put, the board cleared, a map put" do
     sign_in @game_master
     game_master_strip = [@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]
 
@@ -46,7 +46,8 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
       strip = strips.find { |stream| stream["target"] == "game-room-combat-strip" }
       assert_includes strip.to_html, "Gobelin"
     end
-    assert_not(players.any? { |stream| stream["target"] == "game-room-combat-strip" }, "no strip for the players")
+    # The players' strips too, which show the creatures they see (Anthony, 5 December)
+    assert(players.any? { |stream| stream["target"] == "game-room-combat-strip" }, "the strip of the players")
 
     assert_turbo_stream_broadcasts(game_master_strip) do
       post game_table_board_clearing_path(@game_table), as: :turbo_stream
@@ -114,8 +115,10 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
       end
       assert_not_includes shared.first.to_html, "Aria"
     end
-    assert_equal 1, own_stream.size
-    assert_equal([[token.id, true]], own_tokens_in(own_stream.first).map { |own| own.values_at("id", "hidden") })
+    # Their tokens, and their strip, which follows the board too
+    own_tokens = own_stream.reject { |stream| stream["target"] == "game-room-combat-strip" }
+    assert_equal 1, own_tokens.size
+    assert_equal([[token.id, true]], own_tokens_in(own_tokens.first).map { |own| own.values_at("id", "hidden") })
   end
 
   test "the room of a player holds their own hidden token, and never the one of another player" do

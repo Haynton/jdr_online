@@ -1,0 +1,29 @@
+<%# The armour class and the hit points of an NPC or an enemy on the card of its turn for the game master
+    (game_rooms/_game_master_turn_card), on the line of its name like the values of a player's card
+    (game_rooms/_story_card_stats): the armour class in gold, the hit points between − and + (the same ids as in its
+    quick sheet, which leaves them out meanwhile: game_tables/board_tokens/hit_points/_streams replaces them) %>
+<% token = fighter.token %>
+<% name = fighter.character.name %>
+<% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
+<% hit_points_field = token.hit_points_field %>
+<dl class="flex shrink-0 items-center gap-3 text-center">
+  <% if fighter.armor_class %>
+    <div class="flex flex-col-reverse items-center" title="<%= fighter.character.defense_field["label"] %>">
+      <dt class="<%= label_classes %>"><%= combat_defense_label(fighter) %></dt>
+      <dd class="<%= StoryCardsHelper::STAT_VALUE_CLASSES %> text-brass"><%= fighter.armor_class %></dd>
+    </div>
+  <% end %>
+  <% if fighter.gauge %>
+    <% path = game_table_board_token_hit_points_path(fighter.character.game_table, token) %>
+    <div class="flex flex-col-reverse items-center gap-0.5" title="<%= hit_points_field&.dig("label") %>">
+      <dt class="<%= label_classes %>"><%= hit_points_field&.dig("abbreviation") || t("game_rooms.combat_strip.hit_points") %></dt>
+      <dd>
+        <%= render layout: "game_rooms/vitals/stepper_pill",
+                   locals: { minus: { path: path, params: { delta: -1 }, label: t("game_rooms.combat_strip.decrease", name: name) },
+                             plus: { path: path, params: { delta: 1 }, label: t("game_rooms.combat_strip.increase", name: name) } } do %>
+          <%= render "game_rooms/vitals/hit_points_value", owner_key: "token-#{token.id}", points: token.hit_points %>
+        <% end %>
+      </dd>
+    </div>
+  <% end %>
+</dl>

@@ -36,7 +36,7 @@ class WeaponAttacksTest < ActiveSupport::TestCase
 
     assert_equal [{ "name" => "Épée longue", "to_hit" => 5, "damage" => "1d8+3 tranchants" },
                   { "name" => "Épée longue, à deux mains", "to_hit" => 5, "damage" => "1d10+3 tranchants" },
-                  { "name" => "Arc court", "to_hit" => 4, "damage" => "1d6+2 perforants" },
+                  { "name" => "Arc court", "to_hit" => 4, "damage" => "1d6+2 perforants", "ranged" => true },
                   { "name" => "Dague", "to_hit" => 5, "damage" => "1d4+3 perforants" }], attacks
   end
 

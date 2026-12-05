@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // (role: GM or player, status: draft or in progress) and the covers of a new table (theme). Within a group, the pressed values add up;
 // between the groups, they combine. A group with no pressed pill lets every card through.
 // The pills are rendered hidden: without JavaScript they would do nothing, and every table stays in view.
-// A user with no table gets no pills at all (nothing to filter)
+// A user with no table gets no pills at all (nothing to filter). The spells of the window « Sorts » of a turn too
+// (casting: their casting time), where a pill always lets one through: no message for no match there
 export default class extends Controller {
   static targets = ["pills", "pill", "card", "noMatch"]
 
@@ -23,7 +24,7 @@ export default class extends Controller {
     this.cardTargets.forEach((card) => {
       card.hidden = !this.isMatching(card, chosenValues)
     })
-    this.noMatchTarget.hidden = this.cardTargets.some((card) => this.isShown(card))
+    if (this.hasNoMatchTarget) this.noMatchTarget.hidden = this.cardTargets.some((card) => this.isShown(card))
     // The row has changed length: card_row_controller.js updates its arrows
     this.dispatch("changed")
   }

@@ -53,6 +53,11 @@ class BoardToken < ApplicationRecord
     name || character.name
   end
 
+  # With the number of its portrait when several share the name (« Gobelin 2 »): which one an attack aims at
+  def numbered_name
+    [displayed_name, shown_number].compact.join(" ")
+  end
+
   # The game master moves any token; a player the token of their own character, and those of its companions
   def movable_by?(participation)
     return true if participation.game_master?

@@ -1,0 +1,12 @@
+<%# The window « Attaquer » of an NPC or an enemy, from the card of its turn for the game master
+    (GameTables::BoardTokens::AttackRollsController#new; decision of Anthony, 5 December: « choisir l'arme puis la cible
+    comme le joueur », game_tables/board_tokens/weapon_attacks/new): its attacks, then the characters of the players
+    each reaches (_choose). « Toucher » alone (« je choisis mon arme, ma cible, je lance le jet ; si je touche, la
+    fenêtre des dégâts apparaît », Anthony, 5 December): the big die shows the roll, and the window moves on to its
+    damage after a hit, to its next attack when it has one left, or closes (_next_step). Its cross closes it, no
+    « Fermer » %>
+<%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
+  <%= render "game_tables/board_tokens/attack_rolls/header", token: @token %>
+  <%= render "game_tables/board_tokens/attack_rolls/choose", token: @token, game_table: @game_table, attacks: @attacks,
+                                                              targets: @targets %>
+<% end %>

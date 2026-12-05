@@ -13,7 +13,7 @@
            class="absolute bottom-full -left-1.5 mb-4.5 max-md:fixed max-md:inset-x-3 max-md:top-3 max-md:bottom-auto max-md:z-50 max-md:mb-0 max-md:w-auto max-md:max-w-none max-h-[min(36rem,calc(100dvh-10rem))] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-line bg-surface p-4 shadow-lg">
     <div class="mb-2 flex items-center justify-between gap-3">
       <h2 id="map-editor-help-title" class="text-sm font-bold text-ink"><%= t(".title") %></h2>
-      <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> -my-2 -mr-2"
+      <button type="button" class="<%= button_classes(:quiet, size: :close) %> -my-1 -mr-1"
               aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="map-help#close">
         <%= render "shared/icons/x", css_class: "size-4" %>
       </button>

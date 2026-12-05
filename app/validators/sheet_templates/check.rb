@@ -49,6 +49,13 @@ module SheetTemplates
       end
     end
 
+    # A key of character_fields.turn_actions: what the turn of a fighter may spend (« Action », « Interaction »...)
+    def turn_action?(key)
+      Array(@sheet_template.character_fields.to_h["turn_actions"]).any? do |turn_action|
+        turn_action.is_a?(Hash) && turn_action["key"] == key
+      end
+    end
+
     def keys_of_type(fields, type)
       fields.select { |field| field["type"] == type }.pluck("key")
     end

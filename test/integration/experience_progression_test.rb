@@ -56,7 +56,7 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
 
   test "the game master gives points from the quick sheet, written in the chat of the game master only" do
     sign_in @game_master
-    get game_table_path(@game_table)
+    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
     assert_select "form[action=?] input[name=amount][min='1']",
                   game_table_experience_gift_path(@game_table, character_id: @character.id)
     assert_select "p", text: "0 sur 300"
@@ -77,7 +77,7 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
   test "once the points reach the next level, the game master is told and still gives the level" do
     @character.update!(experience_points: 350)
     sign_in @game_master
-    get game_table_path(@game_table)
+    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
 
     assert_select "p", text: "Niveau 2 atteint."
     assert_select "form[action=?] button.border-brass",

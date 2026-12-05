@@ -6,8 +6,11 @@
     to come carries a small dot and « (bientôt) ». Each tool is a link to its panel (#game-room-panel-…): without
     JavaScript, the panel shows by :target; with it, game_room_panels_controller.js opens and closes it in place, one
     at a time. On a phone, a row along the bottom, without the names of the groups. The players are in the strip of
-    the fighters (game_rooms/_combat_strip), no more in the bar (decision) %>
-<nav id="game-room-toolbar" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto p-1.5 no-scrollbar md:top-1/2 md:bottom-auto md:left-4 md:max-w-none md:translate-x-0 md:-translate-y-1/2 md:max-h-[calc(100dvh-11rem)] md:flex-col md:items-stretch group-data-editing-map/room:hidden <%= GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES %> group/bar"
+    the fighters (game_rooms/_combat_strip), no more in the bar (decision), the zoom at the top left
+    (game_rooms/_view_tools) and the actions of the game master in his dock (game_rooms/_action_dock): the bar holds
+    the aids (decision of 5 December). From 768 px, while the card of a player is at the bottom of the room
+    (game_rooms/_story_card), the card opens their panels and the bar goes (decision of Anthony, 4 December) %>
+<nav id="game-room-toolbar" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto p-1.5 no-scrollbar md:top-1/2 md:bottom-auto md:left-4 md:max-w-none md:translate-x-0 md:-translate-y-1/2 md:max-h-[calc(100dvh-11rem)] md:flex-col md:items-stretch group-data-editing-map/room:hidden <%= GameRoomToolbarHelper::GIVEN_TO_CARD_CLASSES %> <%= GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES %> group/bar"
      aria-label="<%= t(".label") %>" data-game-room-panels-target="toolbar"
      data-action="mouseleave->game-room-panels#releaseToolbar">
   <% game_room.tool_groups.each_with_index do |(group, panels), index| %>
@@ -38,6 +41,4 @@
       <% end %>
     </div>
   <% end %>
-  <%= render "game_rooms/toolbar_view_tools" %>
-
 </nav>

@@ -26,6 +26,15 @@ module FieldTypes
       "sheet_templates.calculations.modifiers.#{field['modifier']}" if ModifierRules.find(field["modifier"])
     end
 
+    # Its modifier, 0 while it has no score yet
+    def roll_modifier(field, calculated)
+      calculated[:modifiers][field["key"]].to_i
+    end
+
+    def rollable?
+      true
+    end
+
     def convert(typed_value, _field)
       integer_or_typed_value(typed_value)
     end

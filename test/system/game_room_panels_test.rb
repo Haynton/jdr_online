@@ -35,6 +35,22 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
   end
 
+  test "Escape closes the open panel first, then asks to leave the game" do
+    find("a[aria-label='Objets']").click
+    assert_selector "#game-room-panel-items[data-open]"
+
+    # From the panel, which takes the focus: Escape on the <body> would be outside the room
+    find("#game-room-panel-items").send_keys(:escape)
+    assert_no_selector "#game-room-panel-items[data-open]"
+    assert_no_selector "#confirm-dialog[open]"
+
+    find("a[aria-label='Objets']").send_keys(:escape)
+    assert_selector "#confirm-dialog[open]", text: "Quitter la partie « La Crypte » ?"
+    within("#confirm-dialog") { click_on "Annuler" }
+    assert_no_selector "#confirm-dialog[open]"
+    assert_current_path game_table_path(@game_table)
+  end
+
   private
 
   # Sent by the server, as when a player levels up; the room rendered again is a new <body> (no mark left on it)

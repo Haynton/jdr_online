@@ -48,18 +48,19 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     placer = find("button[aria-label='Placer Gobelin sur la carte']")
 
     # Taken in hand, the creature closes its panel: the map is free (decision of 29 November)
+    # Its label follows the pointer, seen only over the map (decision of Anthony, 5 December)
     placer.click
-    assert_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint]:not([hidden])", visible: :all
     assert_no_selector "#game-room-panel-npcs[data-open]", visible: :all
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=true]", visible: :all
     click_board_at_cell(1, 1, shift: true)
     click_board_at_cell(1, 1, shift: true)
     click_board_at_cell(2, 1, shift: true)
     assert_selector game_master_token, visible: :all, count: 2
-    assert_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint]:not([hidden])", visible: :all
 
     find("body").send_keys(:escape)
-    assert_no_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint][hidden]", visible: :all
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=false]", visible: :all
 
     # Placer again, from the panel opened again, lets it go
@@ -67,25 +68,20 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     placer.click
     find("a[aria-label='Jetons']").click
     placer.click
-    assert_no_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint][hidden]", visible: :all
   end
 
-  test "the game master renames a token from its menu, and the player sees the new name live" do
+  test "the menu of a creature's token hides it or takes it off, never renames it" do
     goblin = @game_table.characters.find_by(name: "Gobelin")
     @game_table.board_game_map.board_tokens.create!(character: goblin, column: 3, row: 3, hidden: false)
-    using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
     find(game_master_token, visible: :all).click
     within("[data-room-board-target=tokenMenu]") do
-      click_on "Renommer"
-      assert_equal "Gobelin", find_field("Nom du jeton")[:placeholder]
-      fill_in "Nom du jeton", with: "Chef gobelin"
-      click_on "Enregistrer le nom"
+      assert_button "Cacher aux joueurs"
+      assert_button "Retirer du plateau"
+      assert_no_button "Renommer"
     end
-
-    assert_selector game_master_token("[data-name='Chef gobelin']"), visible: :all
-    using_session(:player) { assert_selector "[data-board-token-id][data-name='Chef gobelin']", visible: :all }
   end
 
   test "the game master puts a player character from its quick sheet, once; its menu has no rename" do
@@ -99,8 +95,11 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
 
     assert_selector game_master_token("[data-name=Aria][data-hidden=false]"), visible: :all
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria]", visible: :all }
+    # The quick sheet, closed by the token taken, loads afresh once opened again (GameTables::CombatSheetsController)
+    find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
     assert_selector "#combat-sheet-character-#{aria.id} button[aria-disabled=true][data-room-board-kind-param=pc]",
                     visible: :all
+    send_keys :escape
     find(game_master_token("[data-name=Aria]"), visible: :all).click
     within("[data-room-board-target=tokenMenu]") do
       assert_button "Cacher aux joueurs"
@@ -154,7 +153,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
     assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
-    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
+    assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 
   def game_master_token(state = "")

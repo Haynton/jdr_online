@@ -3,14 +3,6 @@
 # and what each panel reads. The page itself only checks that the person is at the table (GameTablesController#show);
 # a player never gets what this object keeps for the game master, the panels are not merely hidden
 class GameRoom
-  # The parts of the room that are still simulated in the page of the game master (nothing saved, nothing shared: the
-  # conditions, the hit points of the creatures in the quick sheet), shown in
-  # development and in the tests only (decision of 26 November: a player online never meets a feature that forgets
-  # what it did). docs/salle-de-jeu.md says what each one needs to be wired
-  def self.preview_features?
-    Rails.env.local?
-  end
-
   attr_reader :participation
 
   delegate :game_table, :game_master?, to: :participation
@@ -25,7 +17,7 @@ class GameRoom
   end
 
   # The bar of the room, its tools in groups (GameRoomTools)
-  delegate :panels, :opens_a_mode?, :coming_soon?, to: :tools
+  delegate :panels, :sheet_tabs, :opens_a_mode?, :coming_soon?, to: :tools
 
   def tool_groups
     tools.groups

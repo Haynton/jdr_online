@@ -73,6 +73,82 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert_not evaluate_script(on_a_portrait), "the focus stays out of the portrait"
   end
 
+  # The strip turns around the card (TurnCardsHelper): with four fighters, the third and the fourth on the left of
+  # the card, the second on its right; the order saved is read again from the first
+  test "while the turns run, a thumbnail dragged within its side of the card: the new order is saved" do
+    tavern = @game_table.game_maps.first
+    tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
+                                turn_position: 3)
+    TurnByTurns::Ready.new(@game_table.reload).call
+    fighters = open_the_room
+    assert_selector "#game-room-combat-strip section[data-token-id='#{fighters.first.id}']"
+
+    hold_the_last_fighter_dragged_left(fighters)
+    page.driver.browser.action.release.perform
+
+    moved = [fighters[0], fighters[1], fighters[3], fighters[2]]
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "not saved yet" unless saved_order == moved }
+  end
+
+  # Four fighters: the third and the fourth on the left of the card, the second on its right
+  test "while the turns run, a thumbnail of the right side dropped on the left side: the new order is saved" do
+    tavern = @game_table.game_maps.first
+    tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
+                                turn_position: 3)
+    TurnByTurns::Ready.new(@game_table.reload).call
+    fighters = open_the_room
+    second = find("li[data-token-id='#{fighters[1].id}'] [data-combat-strip-target=portrait]")
+    fourth = find("li[data-token-id='#{fighters[3].id}'] [data-combat-strip-target=portrait]")
+
+    page.driver.browser.action.move_to(second.native).click_and_hold.move_by(-20, 0).move_by(-200, 0)
+        .move_to(fourth.native, -40, 0).move_to(fourth.native, -20, 0).release.perform
+
+    moved = [fighters[0], fighters[2], fighters[1], fighters[3]]
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "not saved yet" unless saved_order == moved }
+    assert_selector "ol[data-ends-at-card] li[data-token-id='#{fighters[1].id}']"
+  end
+
+  # The far left one goes round to the right side at once, before the server answers (here, it never does)
+  test "while the turns run, a thumbnail dropped on the left side pushes the far left one to the right side at once" do
+    tavern = @game_table.game_maps.first
+    tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
+                                turn_position: 3)
+    TurnByTurns::Ready.new(@game_table.reload).call
+    fighters = open_the_room
+    assert_selector "ol[data-ends-at-card] li[data-token-id='#{fighters[2].id}']"
+    page.execute_script("window.fetch = () => new Promise(() => {})")
+    second = find("li[data-token-id='#{fighters[1].id}'] [data-combat-strip-target=portrait]")
+    fourth = find("li[data-token-id='#{fighters[3].id}'] [data-combat-strip-target=portrait]")
+
+    page.driver.browser.action.move_to(second.native).click_and_hold.move_by(-20, 0).move_by(-200, 0)
+        .move_to(fourth.native, -40, 0).move_to(fourth.native, -20, 0).release.perform
+
+    assert_selector "ol[data-drop-list]:not([data-ends-at-card]) li[data-token-id='#{fighters[2].id}']"
+    assert_selector "ol[data-ends-at-card] li[data-token-id]", count: 2
+  end
+
+  test "in the window of the fighters, a picture dragged saves the whole order, the window stays; a click opens a sheet" do
+    TurnByTurns::Ready.new(@game_table.reload).call
+    fighters = open_the_room
+    # « +N » shows only on a narrow screen: clicked here through the page
+    first("button[aria-controls=game-room-fighters-window]", visible: :all).execute_script("this.click()")
+    assert_selector "dialog#game-room-fighters-window[open]"
+
+    last = find("#game-room-fighters-window li[data-token-id='#{fighters.last.id}'] button")
+    page.driver.browser.action.move_to(last.native).click_and_hold
+        .move_by(-30, 0).move_by(-30, 0).move_by(-30, 0).move_by(-30, 0).move_by(-30, 0).perform
+    page.driver.browser.action.release.perform
+
+    moved = [fighters[0], fighters[2], fighters[1]]
+    page.document.synchronize { raise Capybara::ExpectationNotMet, "not saved yet" unless saved_order == moved }
+    assert_selector "dialog#game-room-fighters-window[open] li[data-token-id]:nth-child(2)" \
+                    "[data-token-id='#{fighters.last.id}']"
+
+    find("#game-room-fighters-window li[data-token-id='#{fighters[1].id}'] button").click
+    assert_no_selector "dialog#game-room-fighters-window[open]"
+    assert_selector "section#combat-sheet-token-#{fighters[1].id}"
+  end
+
   private
 
   def open_the_room

@@ -70,10 +70,6 @@ module CombatStripHelper
   # Above half of its hit points, a bar in green; at half or under, in red (hit_points_bar_color)
   HEALTHY_ABOVE_PERCENT = 50
 
-  def combat_gauge_percent(gauge)
-    (100.0 * gauge[:current] / gauge[:max]).round
-  end
-
   # The bar of the hit points green above half of them, red at half or under (decision of 1 December: green and red
   # only; half, the « bloodied » of the game). The colors in full: Tailwind reads them here
   def hit_points_bar_color(percent)
@@ -84,18 +80,6 @@ module CombatStripHelper
     to_hit = attack["to_hit"].to_i
     ["#{attack['name']} #{to_hit.negative? ? to_hit : "+#{to_hit}"}", attack["damage"], attack["range"],
      attack["mastery"]].compact_blank
-  end
-
-  # The buttons under an attack of a creature, in its quick sheet (game_rooms/_attack_list): « Toucher », then
-  # « Dégâts » when its damage has dice to roll (CreatureDamage)
-  def creature_attack_buttons(attack)
-    name = attack["name"]
-    buttons = [{ part: "hit", text: t("game_rooms.attack_list.hit"),
-                 label: t("game_rooms.attack_list.hit_label", attack: name) }]
-    return buttons unless CreatureDamage.parse(attack["damage"])
-
-    buttons << { part: "damage", text: t("game_rooms.attack_list.damage"),
-                 label: t("game_rooms.attack_list.damage_label", attack: name) }
   end
 
   def combat_full_sheet_link(game_room, fighter)

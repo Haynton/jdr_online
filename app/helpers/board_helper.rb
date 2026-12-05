@@ -1,4 +1,11 @@
 module BoardHelper
+  # The creature in hand (game_tables/show): a bubble at the top on a phone; from 768 px, a small label under the
+  # pointer (room_board_controller.js#placeHintAtPointer), seen only while the pointer is over the map
+  PLACING_HINT_CLASSES = %w[
+    absolute top-22 left-1/2 z-40 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 py-2 pr-4 pl-2
+    text-sm text-ink md:pointer-events-none md:max-w-none md:translate-x-0 md:rounded-lg md:px-2.5 md:py-1 md:text-xs
+    md:font-medium md:not-data-at-pointer:invisible
+  ].join(" ").freeze
   ZOOM_ACTIONS = %w[
     wheel->board-zoom#zoomOrMoveWithWheel:!passive gesturestart->board-zoom#startGesture:!passive
     gesturechange->board-zoom#zoomWithGesture:!passive pointerdown->board-zoom#pressPointer
@@ -24,9 +31,6 @@ module BoardHelper
   ].join(" ").freeze
   # A plain click of a player on the map closes the open panels (decision of 29 November)
   PLAYER_ACTIONS = "pointerdown->room-board#notePointerDown click->room-board#clickBoardAsPlayer".freeze
-  HAND_PRESSED_CLASSES = %w[
-    aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
-  ].join(" ").freeze
   TOKEN_MENU_ITEM_CLASSES = %w[
     rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-raised
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring

@@ -15,7 +15,9 @@ class ChatMessage < ApplicationRecord
     death_save_dead death_save_hit resource_used resource_pool_used spell_slot_spent hit_die_spent
     weapon_masteries_changed level_granted level_reached level_reached_rolled class_choices_changed spell_copied
     experience_given map_event_triggered entered_room game_master_entered_room creature_attack_rolled
-    creature_damage_rolled
+    creature_attack_hit creature_attack_missed creature_damage_rolled roll_asked roll_answered free_dice_answered
+    weapon_attack_hit weapon_attack_critical weapon_attack_missed general_action_taken improvised_action_taken
+    item_used weapon_drawn weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 
@@ -68,10 +70,21 @@ class ChatMessage < ApplicationRecord
   end
   private_class_method :recipient_attributes
 
-  def self.record_event(game_table, event_key, game_master_only: false, **event_params)
+  # between: [author, reader], two participations: a line only they read, like a private message (the result of a roll
+  # the game master asked, kept between the player and them: RollRequests::Audience)
+  def self.record_event(game_table, event_key, game_master_only: false, between: nil, **event_params)
     game_table.chat_messages.create!(kind: "event", event_key: event_key.to_s, event_params: event_params,
-                                     game_master_only: game_master_only)
+                                     game_master_only: game_master_only, **private_event_attributes(between))
   end
+
+  def self.private_event_attributes(between)
+    return {} unless between
+
+    author, reader = between
+    { user: author.user, author_name: author.played_name, author_game_master: author.game_master?,
+      recipient: reader.user, recipient_name: reader.played_name, recipient_game_master: reader.game_master? }
+  end
+  private_class_method :private_event_attributes
 
   def message?
     kind == "message"
@@ -83,6 +96,21 @@ class ChatMessage < ApplicationRecord
 
   def private?
     recipient_name.present?
+  end
+
+  # Undone by the game master (FeedUndos): struck through in the feed
+  def undone?
+    undone_at.present?
+  end
+
+  # A line changed (undone): drawn again in the feed of those who read it
+  def send_again_to_table
+    game_table.in_its_language do
+      audiences.each do |audience|
+        Turbo::StreamsChannel.broadcast_replace_to(*audience, target: ActionView::RecordIdentifier.dom_id(self),
+                                                              partial: "game_rooms/chat_line", locals: { line: self })
+      end
+    end
   end
 
   private

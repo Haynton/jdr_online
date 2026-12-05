@@ -1,0 +1,14 @@
+<%# The square « Hors combat » at the far end of the fighters, in their list (game_rooms/_out_of_fight, which it
+    opens above it, out_of_fight_controller.js) %>
+<% list_id = OutOfFightHelper::LIST_ID %>
+<% label = t("game_rooms.out_of_fight.open", count: count) %>
+<%# pe-1: its dot overflows the square, the list of the fighters (which scrolls) would cut it %>
+<li class="flex shrink-0 pe-1">
+  <button type="button" class="<%= OutOfFightHelper::BUTTON_CLASSES %>"
+          aria-label="<%= label %>" title="<%= label %>"
+          aria-expanded="false" aria-controls="<%= list_id %>"
+          data-out-of-fight-target="button" data-action="out-of-fight#toggle">
+    <%= render "shared/icons/eye_off", css_class: "size-5" %>
+    <span class="<%= OutOfFightHelper::COUNT_CLASSES %>" aria-hidden="true"><%= count %></span>
+  </button>
+</li>

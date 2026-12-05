@@ -2,9 +2,11 @@ module SheetTemplates
   # The dice of the game room (character_fields.dice_rolls), when the template declares them: its modes (advantage,
   # disadvantage: `dice` dice rolled for one, keeping the highest or the lowest, on any die: decision of 26 November)
   # and its roll of initiative (a die, plus the value of a field of the sheet of a character and of an NPC). The die
-  # of the initiative is one the roller knows (DiceRolls::Roller::SIDES)
+  # of the initiative is one the roller knows (DiceRolls::Roller::SIDES). Its checks (a die, plus the modifier of a
+  # field the game master names, RollRequests) roll one the roller knows too
   class DiceRollsCheck < Check
-    PARAMETERS = %w[modes initiative].freeze
+    PARAMETERS = %w[modes initiative checks].freeze
+    CHECK_PARAMETERS = %w[sides].freeze
     MODE_PARAMETERS = %w[key label help dice keep].freeze
     INITIATIVE_PARAMETERS = %w[label sides modifier_from npc_modifier_from].freeze
     MODE_DICE = (2..5)
@@ -18,7 +20,7 @@ module SheetTemplates
       return [[:invalid_dice_rolls, {}]] unless dice_rolls.is_a?(Hash)
 
       unknown_errors(dice_rolls.keys - PARAMETERS, :unknown_dice_rolls_parameter) +
-        modes_errors(dice_rolls) + initiative_errors(dice_rolls["initiative"])
+        modes_errors(dice_rolls) + initiative_errors(dice_rolls["initiative"]) + checks_errors(dice_rolls["checks"])
     end
 
     private
@@ -81,6 +83,14 @@ module SheetTemplates
       errors + sides_errors(initiative["sides"], :invalid_initiative_sides) +
         modifier_field_errors(initiative["modifier_from"], "character_fields") +
         modifier_field_errors(initiative["npc_modifier_from"], "npc_fields")
+    end
+
+    def checks_errors(checks)
+      return [] if checks.nil?
+      return [[:invalid_checks_roll, {}]] unless checks.is_a?(Hash)
+
+      unknown_errors(checks.keys - CHECK_PARAMETERS, :unknown_checks_parameter) +
+        sides_errors(checks["sides"], :invalid_checks_sides)
     end
 
     # Each one is optional: without it, nothing is added to the die

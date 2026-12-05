@@ -1,0 +1,7 @@
+<%# What an item used or a weapon swapped changes, for the player: what is left of the turn and its buttons, the panel
+    « Inventaire » (one fewer potion, a weapon in hand); the values of the character sent to the whole table are added
+    by the controller (SharesCharacterChanges) %>
+<%= turbo_stream.replace "turn-actions-#{@token.id}", partial: "game_rooms/turn_panel/actions",
+                                                      locals: { token: @token, game_master: false } %>
+<%= turbo_stream.replace "turn-drawers-#{@token.id}", partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>
+<%= turbo_stream.replace "game-room-inventory", partial: "game_rooms/panels/inventory", locals: { game_room: @game_room } %>

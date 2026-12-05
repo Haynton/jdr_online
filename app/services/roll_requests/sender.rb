@@ -1,0 +1,74 @@
+module RollRequests
+  # A roll the game master asks from the game room, to the whole table or to some players: what the template offers
+  # (RollRequestChoices: a field of the sheet on the die of its checks) or free dice. The request before it, still
+  # open, is closed: one request at a time, the windows of the players follow the last one. Written in the feed for the
+  # table (who is asked, never the difficulty), the window opens on the screen of each player asked
+  class Sender
+    include DiceRolls::Modes
+
+    class InvalidRequest < StandardError; end
+
+    # asked: participation_ids, field_key (or sides and count for free dice), bonus, mode_key, difficulty,
+    # result_seen_by
+    def initialize(game_master, asked)
+      @game_master = game_master
+      @game_table = game_master.game_table
+      @asked = asked
+    end
+
+    def call
+      raise InvalidRequest, "only the game master asks a roll" unless @game_master.game_master?
+
+      request = build_request
+      raise InvalidRequest, request.errors.full_messages.to_sentence unless request.valid?
+
+      save(request)
+      record(request)
+      Screens.new(@game_table).show(request)
+      request
+    end
+
+    private
+
+    def build_request
+      declared_mode(@game_table, @asked[:mode_key].presence)
+      @game_table.roll_requests.new(**die, bonus: @asked[:bonus].to_i, mode_key: @asked[:mode_key].presence,
+                                           difficulty: @asked[:difficulty].presence&.to_i,
+                                           result_seen_by: @asked[:result_seen_by].presence || "table")
+    rescue DiceRolls::Roller::InvalidRoll => error
+      raise InvalidRequest, error.message
+    end
+
+    # A field of the sheet rolls one die of the checks; free dice say their own
+    def die
+      field_key = @asked[:field_key].presence
+      return { field_key:, sides: RollRequestChoices.new(@game_table).sides, count: 1 } if field_key
+
+      { sides: @asked[:sides].to_i, count: (@asked[:count].presence || 1).to_i }
+    end
+
+    def save(request)
+      RollRequest.transaction do
+        @game_table.roll_requests.open.update_all(closed_at: Time.current)
+        request.save!
+        players.each { |player| request.answers.create!(participation: player) }
+      end
+    end
+
+    # The players asked, with a character made: a draft has no sheet to roll from
+    def players
+      @players ||= begin
+        chosen = @game_table.participations.player.accepted.where(id: Array(@asked[:participation_ids]))
+                            .includes(:character).order(:id).select { |player| player.character&.complete? }
+        raise InvalidRequest, "nobody to ask" if chosen.empty?
+
+        chosen
+      end
+    end
+
+    def record(request)
+      ChatMessage.record_event(@game_table, :roll_asked, label: RequestLabel.new(request).text,
+                                                         names: players.map(&:played_name))
+    end
+  end
+end

@@ -1,9 +1,12 @@
 <%# One place of the strip of the fighters: a fighter of the turn by turn (its token in the order, which the game
-    master drags), or one out of the fight (a hidden token, a player without a token on the map), faded %>
-<li class="data-dragged:relative data-dragged:z-10 <%= "opacity-60" if out_of_fight %>"
+    master drags), or one out of the fight (a hidden token, a player without a token on the map), faded. Nothing
+    under the portrait (decision of 5 December: « Jet » under each player moved the whole row; it is in the quick
+    sheet now, game_rooms/_combat_sheet_body). tile: a square portrait (game_rooms/_combat_portrait); played: a fighter who has played this round, faded %>
+<% faded = out_of_fight || local_assigns[:played] %>
+<li class="flex flex-col items-center data-dragged:opacity-0 <%= "opacity-60" if faded %>"
     <%= tag.attributes(data: { token_id: combat_place_token_id(group) }) %>
-    data-side="<%= group.side %>"
+    data-side="<%= group.side %>" <%= "data-faded" if faded %>
     <%= "data-awaited" if combat_awaited?(game_room, group) %>>
   <%= render "game_rooms/combat_portrait", game_room: game_room, group: group, current: combat_current?(game_room, group),
-                                           fresh_rolls: local_assigns[:fresh_rolls] %>
+                                           fresh_rolls: local_assigns[:fresh_rolls], tile: local_assigns[:tile] %>
 </li>

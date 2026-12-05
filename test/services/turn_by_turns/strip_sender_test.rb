@@ -23,4 +23,12 @@ class TurnByTurnStripSenderTest < ActiveSupport::TestCase
 
     assert_includes broadcasts.first.to_html, "Hors combat"
   end
+
+  test "out of a turn by turn, a change of the board reaches the strips of the players too" do
+    @game_table.turn_by_turn.destroy!
+
+    assert_turbo_stream_broadcasts([@game_table, @participation]) do
+      TurnByTurns::StripSender.new(@game_table.reload).after_board_change
+    end
+  end
 end

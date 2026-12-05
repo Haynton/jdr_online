@@ -9,15 +9,28 @@ import { Controller } from "@hotwired/stimulus"
 // where it was. Only a click outside it (on the map or anywhere else), its tool, its cross or Escape close it
 // (Anthony's rule of 30 November)
 //
-// « Paramètres », in the island at the top right (game_rooms/_top_bar), opens the window of the settings of the game
+// « Paramètres », in the small island at the top left (game_rooms/_top_bar), opens the window of the settings of the game
 // (game_rooms/_settings_dialog), a native <dialog> (Escape, the cross or a click beside it close it). A section saved
 // there brings back to the room on ?settings=…: the window opens again (settingsOpen), and the address loses that
 // parameter once it is closed
+//
+// Escape in a quiet room (no panel, window, creature in hand, token dragged, menu on the board, map being drawn,
+// field being typed in) asks to leave the game, in the confirmation window (decision of Anthony, 4 December).
+// Declared first among the actions on Escape of the room (layouts/game_room): the others put back what they had open
+// before it could see it
 // The scroll of the open panel when the room is rendered again: read back by the new controller (a module keeps it)
 let keptScroll = null
+// What Escape puts back on the board first (room_board_controller.js, room_map_tools_controller.js): a token being
+// dragged (its ghost, the bubble of its distance), the menu of a token or of an event; and the deck of spells of the
+// card (spell_deck_controller.js)
+const BUSY_BOARD = [
+  "[data-drag-ghost]", "[data-room-board-target=moveBubble]:not([hidden])",
+  "[data-room-board-target=tokenMenu]:not([hidden])", "[data-room-map-tools-target=eventMenu]:not([hidden])",
+  "[data-spell-deck-target=deck]:not([hidden])"
+].join(", ")
 
 export default class extends Controller {
-  static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar"]
+  static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar", "leaveForm"]
   static values = { settingsOpen: Boolean }
 
   connect() {
@@ -32,7 +45,7 @@ export default class extends Controller {
     }
     if (!this.hasSettingsOpenerTarget) return
 
-    this.settingsOpenerTarget.hidden = false
+    this.settingsOpenerTargets.forEach((opener) => { opener.hidden = false })
     if (this.settingsOpenValue) this.openSettings()
   }
 
@@ -66,8 +79,28 @@ export default class extends Controller {
       address.searchParams.delete("settings")
       history.replaceState(history.state, "", address.pathname + address.search)
     }
-    this.settingsOpenerTarget.focus({ focusVisible: Boolean(this.settingsClosedWithKeyboard) })
+    this.shownSettingsOpener()?.focus({ focusVisible: Boolean(this.settingsClosedWithKeyboard) })
     this.settingsClosedWithKeyboard = false
+  }
+
+  shownSettingsOpener() {
+    return this.hasSettingsOpenerTarget ? this.settingsOpenerTarget : null
+  }
+
+  askToLeave(event) {
+    if (event.defaultPrevented || !this.hasLeaveFormTarget || !this.roomIsQuiet(event)) return
+
+    event.preventDefault()
+    this.leaveFormTarget.requestSubmit()
+  }
+
+  roomIsQuiet(event) {
+    // A window open: a <dialog>, or a window kept in the page as an element (the roll of a creature, role="dialog")
+    if (this.openPanelId || document.querySelector("dialog[open], [role=dialog]")) return false
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return false
+    if (this.element.matches("[data-placing], [data-editing-map]")) return false
+
+    return !this.element.querySelector(BUSY_BOARD)
   }
 
   toggle(event) {

@@ -57,9 +57,23 @@ Rails.application.routes.draw do
         # The hit points of a creature in play, changed by the game master from its quick sheet
         resource :hit_points, only: :update, module: :board_tokens
         # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
-        resource :attack_roll, only: :create, module: :board_tokens
+        resource :attack_roll, only: %i[new create], module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
         resources :conditions, only: %i[create destroy], param: :key, module: :board_tokens
+        # What is left of a turn besides the moves: marked used by the player, given back by the game master
+        resources :turn_actions, only: %i[create destroy], param: :key, module: :board_tokens
+        # A weapon attack of a player on their turn, from the window « Attaquer » (TurnAttacks::WeaponAttack)
+        resource :weapon_attack, only: %i[new create], module: :board_tokens
+        # A general action of a player on their turn (« Foncer », an improvised one), from the window « Actions »
+        resource :general_action, only: %i[new create], module: :board_tokens
+        resource :item_use, only: %i[new create], module: :board_tokens
+        resource :weapon_swap, only: :create, module: :board_tokens
+        resource :spell_cast, only: :create, module: :board_tokens
+        # The reaction of a player out of their turn, from the window « Réaction » of their card: an attack of
+        # opportunity or a spell cast out of the turn
+        resource :reaction, only: :new, module: :board_tokens
+        resource :opportunity_attack, only: :create, module: :board_tokens
+        resource :reaction_cast, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
@@ -107,6 +121,8 @@ Rails.application.routes.draw do
       resource :purse, only: :update
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
+      # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
+      resource :spell_use, only: :create
       resource :spellbook_copy, only: :create
       resource :weapon_mastery_choice, only: %i[edit update]
       resource :class_choice, only: %i[edit update]
@@ -125,14 +141,27 @@ Rails.application.routes.draw do
         resources :spell_slots, only: :update, param: :level, controller: "character_spell_slots"
         resource :unarmored_defense, only: :update
         resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
+        resource :concentration, only: :destroy, controller: "character_concentrations"
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
-      resources :chat_messages, only: :create
+      resources :chat_messages, only: :create do
+        # « Annuler » of the game master on a line of the feed (FeedUndos)
+        resource :undoing, only: :create, module: :chat_messages
+        # The answer of a player to a creature that hit their character, out of its turn (ReactionOffers)
+        resource :reaction, only: %i[create destroy], module: :chat_messages
+      end
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create
+      # A roll the game master asks from the game room, and the answer of each player (RollRequests)
+      resources :roll_requests, only: %i[create update destroy]
+      resources :roll_request_answers, only: :update
       resource :turn_by_turn, only: %i[create update destroy]
       resource :player_initiative, only: :create
+      # « Lancer pour eux » of the panel of the initiatives, during the preparation (TurnByTurns::PlayersInitiatives)
+      resource :players_initiatives, only: :create
       resource :turn_order, only: :update
+      # A quick sheet of the strip of the fighters, loaded when the game master opens it (game_rooms/_combat_sheet)
+      resources :combat_sheets, only: :show
       resource :next_turn, only: :create
       # « Fin de tour » of a player, on the turn of their character or of one of its companions
       resource :turn_end, only: :create

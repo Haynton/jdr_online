@@ -86,7 +86,7 @@ class BoardZoomLiveTest < ApplicationSystemTestCase
 
   def open_room
     visit game_table_path(@game_table)
-    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
+    assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 
   def board_view_box
@@ -94,7 +94,7 @@ class BoardZoomLiveTest < ApplicationSystemTestCase
   end
 
   def click_zoom_button(label)
-    find("#game-room-toolbar button[aria-label='#{label}']").click
+    find("#game-room-view-tools button[aria-label='#{label}']").click
   end
 
   def turn_wheel_over(selector)

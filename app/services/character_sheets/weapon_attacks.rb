@@ -9,6 +9,9 @@
 # hands, while no shield is equipped (decision: the player takes the line that fits how they hold it)
 module CharacterSheets
   class WeaponAttacks
+    # How far the weapon strikes, in the unit of the grid of the template (TurnAttacks::Reach): its reach in melee when
+    # longer than a cell, its normal and long range when shot or thrown, and whether it is a ranged weapon
+    REACH_PROPERTIES = %w[ranged reach range_normal range_long].freeze
     def initialize(character)
       @character = character
       @settings = character.game_table.weapon_attacks
@@ -36,7 +39,8 @@ module CharacterSheets
 
     def attack_line(name, to_hit, dice, modifier, properties)
       damage = ["#{dice}#{signed(modifier) unless modifier.zero?}", properties["damage_type"]].compact_blank.join(" ")
-      { "name" => name, "to_hit" => to_hit, "damage" => damage, "mastery" => mastery_of(properties) }.compact
+      { "name" => name, "to_hit" => to_hit, "damage" => damage, "mastery" => mastery_of(properties) }
+        .merge(properties.slice(*REACH_PROPERTIES)).compact
     end
 
     # The bonus of the fighting style to a ranged weapon (Archery)

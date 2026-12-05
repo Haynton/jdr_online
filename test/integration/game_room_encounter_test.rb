@@ -52,7 +52,7 @@ class GameRoomEncounterTest < ActionDispatch::IntegrationTest
   test "the game master reads every rule sheet of the template, a player only those shown to the players" do
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_select "#game-room-panel-rules" do
+    assert_select "#game-room-panel-reference" do
       assert_select "h3", text: "Environnement"
       assert_select "h3", text: "Glossaire"
       assert_select "summary", text: "Froid extrême"

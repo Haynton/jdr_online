@@ -1,0 +1,34 @@
+<%# The initiatives of the players while the game master prepares a turn by turn with rolls (InitiativeTrackerHelper):
+    drawn like the follow-up of « Demander un jet » (game_rooms/_roll_request_tracker), above the strip of the fighters,
+    each player in the order with their roll or « En attente ». « Lancer pour eux » rolls for those who wait (the
+    server, GameTables::PlayersInitiativesController); « Prêt » of the strip starts the turns and the panel goes. Part
+    of the strip, sent again with it at each roll (TurnByTurns::StripSender) %>
+<section class="<%= GameRoomHelper::ISLAND_CLASSES %> mb-3 flex w-80 max-w-full flex-col"
+         aria-labelledby="initiative-tracker-title" data-initiative-tracker>
+  <header class="flex items-center gap-2 pt-3 pr-4 pl-4">
+    <%= render "shared/icons/dices", css_class: "size-4 shrink-0 text-brass" %>
+    <h2 id="initiative-tracker-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-ink"><%= initiative_tracker_label(game_table) %></h2>
+  </header>
+  <p class="px-4 pt-0.5 pb-2 text-xs text-muted"><%= initiative_tracker_status(players) %></p>
+  <ul class="flex max-h-72 flex-col overflow-y-auto px-2 pb-2">
+    <% players.each do |group| %>
+      <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm">
+        <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-7", icon_class: "size-4" %>
+        <span class="min-w-0 flex-1 truncate font-semibold text-ink"><%= group.name %></span>
+        <% if group.initiative.nil? %>
+          <span class="flex items-center gap-1 text-xs text-muted">
+            <%= render "shared/icons/hourglass", css_class: "size-3.5" %><%= t(".waiting") %>
+          </span>
+        <% else %>
+          <span class="font-bold text-ink tabular-nums"><%= group.initiative %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <% if players.any? { |group| group.initiative.nil? } %>
+    <footer class="flex border-t border-line px-3 py-2.5">
+      <%= button_to t(".roll_for_them"), game_table_players_initiatives_path(game_table),
+                    form_class: "flex-1", class: button_classes(:secondary, size: :compact, full_width: true) %>
+    </footer>
+  <% end %>
+</section>

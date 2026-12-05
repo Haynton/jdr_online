@@ -1,0 +1,33 @@
+<%# The window « Réaction » (GameTables::BoardTokens::ReactionsController, decision of Anthony, 5 December), in the
+    tiles of « Attaquer »: the attack of opportunity first, with each melee weapon against the creatures within its
+    reach (turn_attack_form_controller.js, the board lighting them; OpportunityAttacksController), then the spells
+    cast out of the turn, each with what it spends (ReactionCastsController). Its title and its frame like the
+    window « Attaquer » %>
+<%= turbo_frame_tag TurnReactionsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
+  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
+    <h2 id="turn-reaction-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
+            title="<%= t(".close") %>" data-action="frame-dialog#close">
+      <%= render "shared/icons/x", css_class: "size-4" %>
+    </button>
+    <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
+  </header>
+  <div class="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 py-5">
+    <% if @refused %>
+      <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
+      <% refused = t(".refused") %>
+      <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
+    <% end %>
+    <% if opportunity_attack_offered?(@token) %>
+      <%= render "game_tables/board_tokens/reactions/opportunity_attack", token: @token %>
+    <% end %>
+    <%= render "game_tables/board_tokens/reactions/spells", token: @token %>
+    <% if turn_reaction_empty?(@token) %>
+      <p class="text-sm text-ink"><%= t(".nothing") %></p>
+    <% end %>
+  </div>
+  <footer class="relative flex shrink-0 border-t border-line px-6 py-4">
+    <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
+    <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="frame-dialog#close"><%= t(".cancel") %></button>
+  </footer>
+<% end %>

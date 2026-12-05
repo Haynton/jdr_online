@@ -68,6 +68,12 @@ module FieldTypes
       true
     end
 
+    # Whether the game master may ask it as a roll (RollRequestChoices); such a type says what it adds to the die
+    # (roll_modifier, read in Character#computed_sheet_values)
+    def rollable?
+      false
+    end
+
     # The errors of its own settings beside those every type shares, [[error_type, options]]
     # (SheetTemplates::FieldsCheck adds where they are)
     def settings_errors(_field, _fields)

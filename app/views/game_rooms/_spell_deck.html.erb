@@ -1,0 +1,79 @@
+<%# The deck of spells of a player (SpellDecksHelper, decisions of Anthony, 4 December), above their card
+    (game_rooms/_story_card), out of a fight as on their turn (token:), opened by « Sorts » (spell_deck_controller.js):
+    the cards of the Spells step, smaller, one pile a level, laid over each other within the width of the card; under
+    them, the tabs of the levels set on the top edge of the card like dividers (« Mineurs », 1, 2…, one diamond a slot
+    under each, filled while left): a tab shows the pile of its level, and while a big card is open it is the slot that
+    will be spent; then « Changer mes sorts », the last divider. A card chosen opens big in the middle of the screen (game_rooms/_spell_deck_big_card), over the band, the
+    piles put away meanwhile; the levels that may pay it are offered on it, labels of the tabs of the band. Closed by « Sorts » again, Escape or a click beside it. Drawn again by the
+    server once cast (GameTables::SpellUsesController, GameTables::BoardTokens::SpellCastsController): closed, or open
+    on the card refused (refused_spell) %>
+<% spells = spell_deck_spells(character) %>
+<% token = local_assigns[:token] %>
+<% refused_spell = local_assigns[:refused_spell] %>
+<% piles = spell_deck_piles(spells) %>
+<% tabs = spell_deck_tabs(character, piles) %>
+<% shown_level = tabs.first&.level %>
+<% changeable = own_spells_changeable?(character) %>
+<%= tag.div id: SpellDecksHelper::DECK_ID, hidden: refused_spell.blank?, role: "region",
+            aria: { label: t("game_rooms.spell_deck.title") },
+            class: "absolute inset-x-0 bottom-full z-30 flex flex-col items-center gap-3",
+            data: { spell_deck_target: "deck" } do %>
+  <% if spells.empty? %>
+    <p class="<%= GameRoomHelper::ISLAND_CLASSES %> px-4 py-3 text-sm text-muted"><%= t("game_rooms.spell_deck.empty") %></p>
+  <% else %>
+    <% spells.each do |spell| %>
+      <%= render "game_rooms/spell_deck_big_card", spell: spell, character: character, token: token,
+                                                   refused: spell["key"] == refused_spell %>
+    <% end %>
+    <div class="flex justify-center pt-5" data-spell-deck-target="fan">
+      <% piles.each do |level, pile| %>
+        <ol class="flex items-end" aria-label="<%= spell_deck_slot_name(tabs.find { |tab| tab.level == level }) %>"
+            <%= "hidden" unless level == shown_level %> data-spell-deck-target="pile" data-level="<%= level %>">
+          <% pile.each_with_index do |spell, index| %>
+            <%= render "game_rooms/spell_deck_card", spell: spell, character: character, token: token,
+                                                     style: spell_deck_card_style(index, pile.size) %>
+          <% end %>
+        </ol>
+      <% end %>
+      <p class="<%= GameRoomHelper::ISLAND_CLASSES %> px-4 py-3 text-sm text-muted" hidden data-spell-deck-target="noSpell"><%= t("game_rooms.spell_deck.no_spell_at_level") %></p>
+    </div>
+  <% end %>
+  <%# contents: the form holds the tabs; the big cards send their spell to it by form= %>
+  <%= form_with url: spell_deck_url(character, token), id: SpellDecksHelper::FORM_ID, class: "contents" do %>
+    <% if tabs.any? || changeable %>
+      <div class="<%= SpellDeckTabsHelper::TAB_STRIP_CLASSES %>">
+        <% if tabs.any? %>
+          <fieldset class="flex min-w-0 flex-none items-stretch">
+            <legend class="sr-only"><%= t("game_rooms.spell_deck.levels") %></legend>
+            <% tabs.each_with_index do |tab, index| %>
+              <label class="<%= spell_deck_tab_classes(tab) %>" title="<%= spell_deck_slot_name(tab) %>">
+                <%= radio_button_tag :slot, tab.value, index.zero?,
+                                     id: spell_deck_tab_id(tab), class: "sr-only",
+                                     aria: { label: spell_deck_slot_name(tab) },
+                                     data: { spell_deck_target: "slot", level: tab.level, left: tab.left,
+                                             action: "spell-deck#filter" } %>
+                <span aria-hidden="true"><%= spell_deck_tab_label(tab) %></span>
+                <% if tab.count.positive? %>
+                  <span class="flex gap-[3px]" aria-hidden="true">
+                    <% tab.count.times do |slot_index| %>
+                      <span class="<%= SpellDeckTabsHelper::SLOT_DIAMOND_CLASSES[slot_index < tab.left] %>"></span>
+                    <% end %>
+                  </span>
+                <% end %>
+              </label>
+            <% end %>
+          </fieldset>
+        <% end %>
+        <span class="<%= SpellDeckTabsHelper::TAB_FILLER_CLASSES %>" aria-hidden="true"></span>
+        <% if changeable %>
+          <%= link_to edit_game_table_spell_choice_path(character.game_table),
+                      class: SpellDeckTabsHelper::CHANGE_TAB_CLASSES,
+                      title: t("game_rooms.spell_deck.change"), aria: { label: t("game_rooms.spell_deck.change") },
+                      data: character_sheet_dialog_link_data do %>
+            <%= render "shared/icons/pencil" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

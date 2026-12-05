@@ -1,0 +1,20 @@
+<%# The spells of the window « Réaction »: those cast out of the turn while the reaction is there, each with the lowest
+    slot left that casts it (ReactionOffers::Choices), « Lancer » and what it spends, as in the window of a hit
+    (game_rooms/_reaction_prompt) %>
+<% choices = reaction_choices(token) %>
+<% if choices.any? %>
+  <% action_label = reaction_action_label(token, choices) %>
+  <section class="flex flex-col gap-3" aria-labelledby="turn-reaction-spells-title">
+    <h3 id="turn-reaction-spells-title" class="text-base font-bold text-ink"><%= t(".title") %></h3>
+    <% choices.each do |choice| %>
+      <div class="flex flex-col gap-1.5">
+        <%= button_to game_table_board_token_reaction_cast_path(token.character.game_table, token),
+                      params: { spell: choice.spell["key"], slot: choice.slot }, form_class: "w-full",
+                      class: "#{button_classes(:secondary, full_width: true)} gap-2" do %>
+          <%= render "shared/icons/wand_sparkles", css_class: "size-4" %><%= t(".cast", spell: choice.spell["name"]) %>
+        <% end %>
+        <p class="text-xs text-muted"><%= reaction_cost_text(choice, action_label) %></p>
+      </div>
+    <% end %>
+  </section>
+<% end %>

@@ -1,0 +1,40 @@
+<%# The picture of a fighter of the strip (game_rooms/_combat_portrait), apart from its button: also copied in the
+    window of the fighters (game_rooms/_fighters_window, with_ids: false: its hit points without their id, which
+    stays on the strip's). The picture of the character or its initials, its hit points, its marks: crossed eye while
+    it is hidden from the players, number, initiative, letter %>
+<% percent = combat_group_percent(group) if combat_gauge_shown?(game_room, group) %>
+<% shown_initiative = combat_shown_initiative(game_room, group, fresh_rolls: local_assigns[:fresh_rolls]) %>
+<% tile = local_assigns[:tile] %>
+<span class="relative flex <%= tile ? "size-12" : "size-10" %> items-center justify-center">
+  <% if tile %>
+    <%= render "game_rooms/fighter_tile", character: group.fighters.first.character, group: group, percent: percent,
+                                          bar_key: group.key, with_id: local_assigns.fetch(:with_ids, true) %>
+  <% elsif combat_picture?(group) %>
+    <%= render "characters/avatar", character: group.fighters.first.character, css_class: "size-8 rounded-full!" %>
+  <% else %>
+    <span class="flex size-8 items-center justify-center rounded-full text-xs font-semibold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
+  <% end %>
+  <% if group.side == :player && !tile %>
+    <%= render "game_rooms/presence_dot", participation: group.fighters.first.character.participation, place: :combat,
+                                          css_class: "absolute right-0 bottom-0" %>
+  <% end %>
+  <% if percent && !tile %>
+    <%= render "game_rooms/combat_ring", group_key: group.key, percent: percent %>
+  <% end %>
+  <% if combat_hidden_from_players?(group) %>
+    <span class="absolute -top-1 -left-1.5 flex size-4 items-center justify-center rounded-full border border-line bg-surface text-muted"
+          aria-hidden="true" data-hidden-mark>
+      <%= render "shared/icons/eye_off", css_class: "size-2.5" %>
+    </span>
+  <% end %>
+  <% if (number = combat_fighter_number(group)) %>
+    <span class="absolute -right-1.5 -bottom-1 min-w-5 rounded-md border border-line bg-surface px-1 text-center text-[11px] font-semibold text-ink" aria-hidden="true"><%= number %></span>
+  <% end %>
+  <% if shown_initiative %>
+    <span class="absolute -bottom-1 -left-1.5 min-w-5 rounded-md bg-primary-soft px-1 text-center text-[11px] font-semibold text-primary-soft-ink tabular-nums ring-1 ring-primary-soft-ink/50 ring-inset"
+          aria-hidden="true" data-initiative-mark data-final="<%= shown_initiative %>"><%= shown_initiative %></span>
+  <% end %>
+  <% if (letter = combat_fighter_letter(game_room, group)) %>
+    <span class="absolute -top-1 -right-1.5 min-w-5 rounded-md border border-line bg-surface px-1 text-center text-[11px] font-semibold text-muted" aria-hidden="true"><%= letter %></span>
+  <% end %>
+</span>

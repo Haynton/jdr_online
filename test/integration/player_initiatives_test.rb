@@ -166,15 +166,79 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
 
     TurnByTurns::Ready.new(@game_table.reload).call
     get game_table_path(@game_table)
-    assert_equal resting_order.reverse, strip_token_ids, "after « Prêt », the order of the rolls"
-    assert_select "#game-room-combat-strip li[data-side]:not([data-side=player])", count: 1
+    assert_equal resting_order.reverse, fight_order_player_token_ids, "after « Prêt », the order of the rolls"
+    assert_select "#game-room-combat-strip [data-side]:not([data-side=player])", count: 1
+  end
+
+  test "the game master follows the initiatives of the players in a panel while they prepare, never the player" do
+    start_with_initiative
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "section[data-initiative-tracker]" do
+      assert_select "h2", text: "Initiative des joueurs"
+      assert_select "p", text: "1 en attente"
+      assert_select "li", text: /Aria\s+En attente/
+      assert_select "form[action='#{game_table_players_initiatives_path(@game_table)}'] button", text: "Lancer pour eux"
+    end
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "section[data-initiative-tracker]", count: 0
+  end
+
+  test "« Lancer pour eux » rolls for the players who wait; the turns still wait for « Prêt »" do
+    start_with_initiative
+    sign_in @game_master
+
+    post game_table_players_initiatives_path(@game_table), as: :turbo_stream
+
+    assert_response :success
+    assert_not_nil @aria_token.reload.initiative
+    assert_predicate @game_table.reload.turn_by_turn, :preparing?
+    assert_select "section[data-initiative-tracker]" do
+      assert_select "p", text: "Tout le monde a lancé"
+      assert_select "li", text: /Aria\s+#{@aria_token.initiative}/
+      assert_select "form[action='#{game_table_players_initiatives_path(@game_table)}']", count: 0
+    end
+  end
+
+  test "once the turns run, or without a roll, no panel and nobody is rolled for" do
+    TurnByTurns::Starter.new(@game_table.reload, with_initiative: false).call
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "section[data-initiative-tracker]", count: 0
+
+    post game_table_players_initiatives_path(@game_table), as: :turbo_stream
+    assert_nil @aria_token.reload.initiative
+  end
+
+  test "a player may not roll for the others" do
+    start_with_initiative
+    sign_in @player
+
+    post game_table_players_initiatives_path(@game_table), as: :turbo_stream
+
+    assert_response :not_found
+    assert_nil @aria_token.reload.initiative
   end
 
   private
 
   def strip_token_ids
     get game_table_path(@game_table)
-    css_select("#game-room-combat-strip li[data-side=player]").map { |place| place["data-token-id"] }
+    css_select("#game-room-combat-strip [data-side=player][data-token-id]").map { |place| place["data-token-id"] }
+  end
+
+  # The strip turns around the card of the player (TurnCardsHelper): the order of the fight read back from its first
+  def fight_order_player_token_ids
+    strip = css_select("#game-room-combat-strip").first
+    places = css_select("#game-room-combat-strip [data-side][data-token-id]").to_a
+    first_index = places.index { |place| group_key_of(place) == strip["data-first-group-key"] }
+    places.rotate(first_index).select { |place| place["data-side"] == "player" }.map { |place| place["data-token-id"] }
+  end
+
+  def group_key_of(place)
+    place["data-group-key"] || place.at_css("[data-group-key]")&.[]("data-group-key")
   end
 
   def roll_for(token_id, typed_die:)

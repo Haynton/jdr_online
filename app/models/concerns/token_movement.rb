@@ -1,26 +1,25 @@
 # How far a token moves on its turn during the turn by turn (decisions of 3 December): its speed, read in the number
 # field the grid of the template names (speed_from for a player's character, npc_speed_from for the others), slowed
 # when the character carries too much, in whole cells of the map. What it spent this turn (movement_spent) and
-# whether its next diagonal costs 2 (next_diagonal_doubled) are set back by TurnByTurn when its turn starts. No speed:
-# no limit
+# whether its next diagonal costs 2 (next_diagonal_doubled) are set back by TurnByTurn when its turn starts, and so
+# are the times it dashed (movement_dashes, « Foncer »: its speed once more each time, GeneralActionEffects::Dash). No
+# speed: no limit. A creature of the game master counts its moves too, never stopped by them (move_as_the_game_master)
 module TokenMovement
   extend ActiveSupport::Concern
 
   included do
-    validates :movement_spent, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    validates :movement_spent, :movement_dashes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   end
 
-  # The cells it walks on its turn, nil when nothing limits it; worked out once (the weight carried reads the whole
-  # sheet), again once reloaded. The one place a dash will add to
+  # The cells it walks on its turn, nil when nothing limits it: its speed, once more for each dash of this turn
   def allowance_cells
-    return @allowance_cells if defined?(@allowance_cells)
-
-    @allowance_cells = cells_of_its_speed
+    speed = speed_cells
+    speed * (1 + movement_dashes) if speed
   end
 
   # Read again from the database, its speed with it (the weight carried may have changed)
   def reload(*)
-    remove_instance_variable(:@allowance_cells) if defined?(@allowance_cells)
+    remove_instance_variable(:@speed_cells) if defined?(@speed_cells)
     super
   end
 
@@ -43,10 +42,21 @@ module TokenMovement
     character.game_table.turn_by_turn&.current_board_token_id == id
   end
 
-  # Its moves count on its turn: a player's character or a companion with a speed (the creatures of the game master
-  # are never limited)
+  # Its moves count on its turn, for any fighter with a speed: a limit for a player's character or a companion; for a
+  # creature of the game master, an indicator only (decision of Anthony, 5 December: « vitesse et déplacement mais
+  # pas de limitation pour le MJ », « c'est un indicateur »)
   def moves_counted_on_its_turn?
-    its_turn? && (character.pc? || character.companion?) && allowance_cells.present?
+    its_turn? && allowance_cells.present?
+  end
+
+  # The game master puts a token straight on a cell, never stopped by its speed. On the turn of one of his creatures,
+  # the way there is spent all the same (the cheapest, as a player's), what is left never under 0
+  def move_as_the_game_master(column, row)
+    walk = [[self.column, self.row], [column, row]]
+    arrival = arrival_counted_for_the_game_master(column, row)
+    assign_attributes(column:, row:)
+    spend_movement(arrival.cost, next_diagonal_doubled: arrival.next_diagonal_doubled) if arrival
+    walk if save_on_its_cell
   end
 
   # Moves a player's token towards a cell: the cells it walked over, nil when no way leads there, its cell is refused
@@ -79,6 +89,13 @@ module TokenMovement
   end
 
   private
+
+  # Worked out once (the weight carried reads the whole sheet), again once reloaded
+  def speed_cells
+    return @speed_cells if defined?(@speed_cells)
+
+    @speed_cells = cells_of_its_speed
+  end
 
   def cells_of_its_speed
     speed = speed_on_the_sheet
@@ -115,6 +132,14 @@ module TokenMovement
     return field_named(game_table.character_sheet_fields, game_table.grid["speed_from"]) if character.pc?
 
     field_named(game_table.npc_sheet_fields, game_table.grid["npc_speed_from"])
+  end
+
+  # Only on the turn of a creature of the game master, with a speed; nil when no way leads there (it is put there all
+  # the same)
+  def arrival_counted_for_the_game_master(column, row)
+    return if character.pc? || character.companion? || !moves_counted_on_its_turn?
+
+    game_map.passage.way([self.column, self.row], [column, row], next_diagonal_doubled:)&.last
   end
 
   def field_named(fields, key)

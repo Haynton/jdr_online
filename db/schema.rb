@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -59,6 +59,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.string "conditions", default: [], null: false, array: true
     t.integer "movement_spent", default: 0, null: false
     t.boolean "next_diagonal_doubled", default: false, null: false
+    t.string "turn_actions_spent", default: [], null: false, array: true
+    t.integer "movement_dashes", default: 0, null: false
+    t.integer "attacks_made", default: 0, null: false
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
@@ -124,6 +127,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.integer "experience_points", default: 0, null: false
     t.boolean "one_of_a_kind", default: false, null: false
     t.string "conditions", default: [], null: false, array: true
+    t.string "concentration_spell"
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
     t.index ["game_table_id"], name: "index_characters_on_game_table_id"
     t.index ["owner_character_id"], name: "index_characters_on_owner_character_id"
@@ -149,6 +153,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.bigint "recipient_id"
     t.string "recipient_name", limit: 60
     t.boolean "recipient_game_master", default: false, null: false
+    t.datetime "undone_at"
     t.index ["game_table_id", "created_at"], name: "index_chat_messages_on_game_table_id_and_created_at"
     t.index ["recipient_id"], name: "index_chat_messages_on_recipient_id"
     t.index ["user_id"], name: "index_chat_messages_on_user_id"
@@ -276,6 +281,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
     t.index ["user_id"], name: "index_participations_on_user_id"
     t.check_constraint "role::text = ANY (ARRAY['game_master'::character varying, 'player'::character varying]::text[])", name: "participations_role_check"
     t.check_constraint "status::text = ANY (ARRAY['accepted'::character varying, 'pending'::character varying]::text[])", name: "participations_status_check"
+  end
+
+  create_table "roll_request_answers", force: :cascade do |t|
+    t.bigint "roll_request_id", null: false
+    t.bigint "participation_id", null: false
+    t.integer "total"
+    t.string "notation"
+    t.jsonb "dice", default: [], null: false
+    t.datetime "rolled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["participation_id"], name: "index_roll_request_answers_on_participation_id"
+    t.index ["roll_request_id", "participation_id"], name: "idx_on_roll_request_id_participation_id_4c664bfae4", unique: true
+  end
+
+  create_table "roll_requests", force: :cascade do |t|
+    t.bigint "game_table_id", null: false
+    t.string "field_key"
+    t.integer "sides", null: false
+    t.integer "count", default: 1, null: false
+    t.integer "bonus", default: 0, null: false
+    t.string "mode_key"
+    t.integer "difficulty"
+    t.string "result_seen_by", default: "table", null: false
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_table_id"], name: "index_roll_requests_on_game_table_id"
+    t.check_constraint "result_seen_by::text = ANY (ARRAY['table'::character varying, 'roller'::character varying, 'game_master'::character varying]::text[])", name: "roll_requests_result_seen_by_check"
   end
 
   create_table "sheet_templates", force: :cascade do |t|
@@ -520,6 +554,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_120000) do
   add_foreign_key "map_templates", "users", column: "owner_id"
   add_foreign_key "participations", "game_tables"
   add_foreign_key "participations", "users"
+  add_foreign_key "roll_request_answers", "participations"
+  add_foreign_key "roll_request_answers", "roll_requests"
+  add_foreign_key "roll_requests", "game_tables"
   add_foreign_key "sheet_templates", "sheet_templates", column: "parent_id"
   add_foreign_key "sheet_templates", "users", column: "owner_id"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade

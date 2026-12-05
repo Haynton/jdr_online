@@ -1,0 +1,81 @@
+<%# The window « Attaquer » (GameTables::BoardTokens::WeaponAttacksController): the weapons the character holds, a tile
+    each (CharacterSheets::WeaponAttacks), then, for the weapon chosen, the creatures of the board nearest first, each
+    with its distance and how the weapon reaches it (TurnAttacks::Targets); out of reach, greyed and never chosen.
+    turn_attack_form_controller.js shows the creatures of the weapon chosen and lets « Attaquer » go once one is; the
+    board lights them, and a creature clicked there is chosen here %>
+<%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
+  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
+    <h2 id="turn-attack-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
+            title="<%= t(".close") %>" data-action="frame-dialog#close">
+      <%= render "shared/icons/x", css_class: "size-4" %>
+    </button>
+    <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
+  </header>
+  <% if @lines.empty? %>
+    <p class="px-6 py-6 text-sm text-ink"><%= t(".no_weapon") %></p>
+  <% else %>
+    <% targets = TurnAttacks::Targets.new(@token) %>
+    <%= form_with url: game_table_board_token_weapon_attack_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
+                  data: { controller: "turn-attack-form", turn_attack_form_attacker_value: @token.id,
+                          action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" } do %>
+      <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+        <% if @refused %>
+          <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
+          <% refused = t(".refused") %>
+          <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
+        <% end %>
+        <fieldset class="flex min-w-0 flex-col gap-2.5">
+          <legend class="<%= roll_request_legend_classes %>"><%= t(".weapon") %></legend>
+          <div class="flex flex-col gap-1.5">
+            <% @lines.each_with_index do |line, index| %>
+              <label class="<%= roll_request_field_choice_classes %> py-2">
+                <%= radio_button_tag :line, index, index.zero?, id: "turn-attack-line-#{index}", class: "peer sr-only",
+                                     data: { action: "turn-attack-form#chooseWeapon" } %>
+                <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="font-semibold"><%= line["name"] %></span>
+                  <span class="text-xs font-normal text-muted"><%= turn_attack_line_text(line) %> · <%= turn_attack_reach_text(@game_table, line) %></span>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+        <% @lines.each_with_index do |line, index| %>
+          <% line_targets = targets.call(line) %>
+          <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless index.zero? %>" data-turn-attack-form-target="panel" data-line="<%= index %>">
+            <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
+            <% if line_targets.empty? %>
+              <p class="text-sm text-muted"><%= t(".no_target") %></p>
+            <% elsif line_targets.any?(&:reachable?) %>
+              <p class="flex items-center gap-1.5 text-xs text-muted">
+                <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %><%= t(".on_the_board") %>
+              </p>
+            <% end %>
+            <div class="flex flex-col gap-1.5">
+              <% line_targets.each do |target| %>
+                <label class="<%= turn_attack_target_classes(target) %> py-2">
+                  <%= radio_button_tag :target, target.token.id, false, id: "turn-attack-#{index}-target-#{target.token.id}",
+                                       class: "peer sr-only", disabled: !index.zero? || !target.reachable?,
+                                       data: { reachable: target.reachable?, action: "turn-attack-form#chooseTarget" } %>
+                  <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+                  <span class="min-w-0 flex-1 font-semibold"><%= target.token.numbered_name %></span>
+                  <span class="text-right text-xs font-normal text-muted">
+                    <%= turn_attack_distance_text(@game_table, target.distance) %> · <%= turn_attack_status_text(target.status) %>
+                  </span>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+        <% end %>
+      </div>
+      <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
+        <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
+        <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="frame-dialog#close"><%= t(".cancel") %></button>
+        <button type="submit" class="<%= button_classes(:primary, full_width: true) %> gap-2" disabled data-turn-attack-form-target="submit">
+          <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
+        </button>
+      </footer>
+    <% end %>
+  <% end %>
+<% end %>
