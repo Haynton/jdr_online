@@ -17,6 +17,8 @@ module DiceRollCardsHelper
   BARE_CARD_CLASSES = "py-2".freeze
   DIE_SIZE_CLASSES = { 1 => "size-28", 2 => "size-24" }.freeze
   SMALL_DIE_SIZE_CLASS = "size-16".freeze
+  # A roll among several in one window (shared/_dice_roll_card, small: true)
+  SMALL_CARD_DIE_CLASS = "size-10".freeze
   # The die kept dims once the roll stops: with advantage, the die thrown away
   THROWN_AWAY_DIE_CLASSES = "transition-opacity duration-300 group-data-settled/roll:opacity-35".freeze
   # A natural 20 fills the die in gold, a natural 1 draws it in red, once it stops; no glow (Anthony's request)
@@ -50,6 +52,12 @@ module DiceRollCardsHelper
   def dice_roll_stage
     tag.div(id: STAGE_ID, aria: { hidden: true },
             class: "pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4")
+  end
+
+  # One ability rolled for a new character (CharacterSheets::AbilityScoreRoller, kept on it as ability_rolls), as a
+  # card of a roll reads it: its dice, the best ones kept, their sum
+  def ability_roll_params(result, sides)
+    { "dice" => result["dice"], "kept" => result["kept"], "total" => result["total"], "sides" => sides, "bonus" => 0 }
   end
 
   def roll_card_critical_classes(critical)
