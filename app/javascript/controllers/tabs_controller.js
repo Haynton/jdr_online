@@ -65,6 +65,9 @@ export default class extends Controller {
   }
 
   show() {
+    // Written in the element: a window kept open across a refresh of the page (data-turbo-permanent, the window of a
+    // character in the game room) connects again on the tab chosen
+    this.selectedIndexValue = this.selectedIndex
     this.listTarget.hidden = false
     this.tabTargets.forEach((tab, index) => {
       const isSelected = index === this.selectedIndex
