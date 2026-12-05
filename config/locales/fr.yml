@@ -2159,6 +2159,12 @@ fr:
       silence: "Ne plus l'entendre"
       volume: "Volume"
   game_tables:
+    ability_rolls:
+      roll_window:
+        title: "Vos jets de caractéristiques"
+        close: "Fermer les dés"
+        place: "Placer mes résultats"
+        results: "Résultats des dés : %{results}."
     board_tokens:
       general_actions:
         new:

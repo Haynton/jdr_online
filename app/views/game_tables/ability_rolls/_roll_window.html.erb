@@ -1,0 +1,39 @@
+<%# The window where the dice of the abilities roll, once the server has rolled them (« Lancer les dés » of the step
+    Abilities, when the table plays them by a roll; ability_roll_controller.js opens it, Anthony's request of
+    5 December: « afficher la fenêtre avec notre animation de dés »). Framed like the window of a roll of the game room
+    (game_tables/board_tokens/attack_rolls/_roll_window): the gold line, the stepped corners, the fan. One small card
+    per ability (shared/_dice_roll_card, bare, stays), the dice kept bright and the others dimmed, their sum once they
+    stop; one sound only, the first card's. On a phone, only the list of the dice scrolls: the title and « Placer mes
+    résultats » stay in sight. The results are already in the tray behind it: « Placer mes résultats »,
+    the cross or Escape close it. Not opened for a player who turned « Animation des dés » off.
+    results: the rolls kept on the character (ability_rolls); method: the way the table rolls them (dice, sides,
+    summary, in the words of the template) %>
+<dialog class="m-auto max-h-[calc(100dvh-2rem)] w-[min(480px,calc(100vw-2rem))] overflow-visible bg-transparent p-0 outline-none backdrop:bg-black/50"
+        aria-labelledby="ability-roll-window-title" tabindex="-1"
+        data-ability-roll-target="window" data-action="close->ability-roll#windowClosed click->ability-roll#closeWindowOnBackdrop">
+  <section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:overflow-hidden">
+    <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-4 right-4"
+            aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="ability-roll#closeWindow">
+      <%= render "shared/icons/x", css_class: "size-4" %>
+    </button>
+    <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
+    <h2 id="ability-roll-window-title" class="mt-2 text-lg leading-tight font-extrabold text-balance text-ink"><%= t(".title") %></h2>
+    <% if method["summary"].present? %>
+      <p class="mt-1 text-sm text-muted"><%= method["summary"] %></p>
+    <% end %>
+    <ul class="my-4 grid min-h-0 w-full grid-cols-1 gap-x-4 gap-y-1 max-sm:overflow-y-auto sm:grid-cols-2" aria-hidden="true">
+      <% results.each_with_index do |result, index| %>
+        <li class="flex justify-center">
+          <%= render "shared/dice_roll_card", roll: ability_roll_params(result, method["sides"]), bare: true, stays: true,
+                                              small: true, sound: index.zero? %>
+        </li>
+      <% end %>
+    </ul>
+    <p class="sr-only" role="status"><%= t(".results", results: results.map { |result| result["total"] }.to_sentence) %></p>
+    <button type="button" class="<%= button_classes(:primary, full_width: true) %>" data-action="ability-roll#closeWindow">
+      <%= t(".place") %>
+    </button>
+  </section>
+</dialog>
