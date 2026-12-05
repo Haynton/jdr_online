@@ -161,6 +161,28 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "its window asks the maximum of its hit points, without any help; saving keeps what it has left" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin",
+                                            sheet: { "hp" => { "current" => 4, "max" => 7 } })
+
+    get edit_game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
+    assert_select "label", text: "Points de vie max"
+    assert_select "[data-help-bubble-target], [data-info-notes-target]", count: 0
+
+    patch game_table_npc_path(@game_table, goblin), params: { npc: { name: "Gobelin chef", sheet: { "hp" => "12" } } }
+    assert_equal({ "current" => 4, "max" => 12 }, goblin.reload.sheet["hp"])
+
+    patch game_table_npc_path(@game_table, goblin), params: { npc: { sheet: { "hp" => "3" } } }
+    assert_equal({ "current" => 3, "max" => 3 }, goblin.reload.sheet["hp"])
+  end
+
+  test "a creature unhurt stays unhurt at its new maximum" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin",
+                                            sheet: { "hp" => { "current" => 7, "max" => 7 } })
+    patch game_table_npc_path(@game_table, goblin), params: { npc: { sheet: { "hp" => "10" } } }
+    assert_equal({ "current" => 10, "max" => 10 }, goblin.reload.sheet["hp"])
+  end
+
   test "a refused NPC keeps its window with its errors" do
     post game_table_npcs_path(@game_table), headers: NPC_HEADERS, params: { npc: {
       name: "", sheet: { armor_class: "99", attacks: { "0" => { name: "", to_hit: "4" } } }

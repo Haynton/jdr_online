@@ -15,9 +15,12 @@ module FieldTypes
     end
 
     # In a plain form (the window of an NPC): its maximum in a field like a number, beside the lists (decision of 30
-    # November: the box of a sheet left the window of an NPC with gaps)
+    # November: the box of a sheet left the window of an NPC with gaps), named as its maximum (« Points de vie max »,
+    # decision of Anthony, 5 December: a game master lowered the maximum while lowering the hit points)
+    FORM_PARTIAL = "character_sheets/fields/resource_maximum_field".freeze
+
     def form_partial_for(_field)
-      Number::FORM_PARTIAL
+      FORM_PARTIAL
     end
 
     def form_flow_group(_field)
@@ -43,6 +46,14 @@ module FieldTypes
     # Read by its maximum
     def summary_text(value, _field)
       value.is_a?(Hash) ? ActiveSupport::NumberHelper.number_to_delimited(value["max"]) : nil
+    end
+
+    # A new maximum keeps what is left: the same value, no more than the maximum; full before, full after
+    def keep_in_play(new_value, previous_value)
+      return new_value unless new_value.is_a?(Hash) && previous_value.is_a?(Hash)
+      return new_value if previous_value["current"] == previous_value["max"]
+
+      new_value.merge("current" => [previous_value["current"].to_i, new_value["max"]].min)
     end
 
     def initial_value(value)
