@@ -1,7 +1,8 @@
 <%# One panel of the game room, opened by its tool (game_rooms/_toolbar): a floating card beside the bar from 768 px,
-    360 px wide, 12 px beside the bar and centred on the height of the screen like it (Anthony's request: a short
-    panel opens level with the bar, a tall one grows both ways), never closer than 88 px to the top and the foot (12 px
-    under the islands at the top), scrolling beyond, laid over the board (it never moves it); on a phone, the screen above the bar. Its
+    360 px wide, 12 px beside the bar, between the cameras and the card at the bottom (decision of Anthony, 5 December:
+    game_room_panels_controller.js#fitPanel places it under what stands at the top of its column and above what stands
+    at its foot, centred between them; without them, 88 px from the top and the foot), scrolling beyond, laid over the
+    board (it never moves it); on a phone, the screen above the bar. Its
     title on a header of 44 px, in 14 px, and the cross of 32 px of the windows (size :close; decision of Anthony,
     4 December: the title took too much room), then its content, which scrolls. Hidden until opened: by :target without
     JavaScript, by data-open with it (game_room_panels_controller.js) %>

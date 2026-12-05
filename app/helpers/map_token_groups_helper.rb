@@ -15,7 +15,7 @@ module MapTokenGroupsHelper
   end
 
   # The finished characters of the players, with who plays them: in the editor, and in the group « Joueurs » of the
-  # panel « Jetons » of the game room (game_rooms/panels/_player_tokens)
+  # panel « Personnages » of the game room (game_rooms/panels/_player_tokens)
   def room_token_players(game_table)
     game_table.characters.pc.complete.includes(participation: :user).order(:name)
   end

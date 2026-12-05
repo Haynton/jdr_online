@@ -21,7 +21,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     find("button[aria-label='Placer Gobelin sur la carte']").click
     click_board_at_cell(4, 4)
     assert_no_selector "[data-room-board-target=hint]"
@@ -44,7 +44,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
 
   test "one click puts the token of the creature, once a map: its placer then says so; Escape or Placer again stop" do
     open_room_as("maitre")
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     placer = find("button[aria-label='Placer Gobelin sur la carte']")
 
     # Taken in hand, the creature closes its panel: the map is free (decision of 29 November)
@@ -58,9 +58,9 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=false]", visible: :all
 
     # Placer again, from the panel opened again, lets it go
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     placer.click
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     placer.click
     assert_selector "[data-room-board-target=hint][hidden]", visible: :all
 

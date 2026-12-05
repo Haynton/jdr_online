@@ -3,7 +3,7 @@
 # was theirs), then the strips follow. Its conditions in a fight (FighterConditions) come with it.
 # A fighter that falls to 0 hit points, or gets some back, however it happened (the quick sheet, an attack, an undo
 # from the feed): its token and its portrait in the strip show it at once to everyone (« à terre », Anthony's request
-# of 5 December), and a creature moves between its group and « Vaincus » in the panel « Jetons » of the game master
+# of 5 December), and a creature moves between its group and « Vaincus » in the panel « Personnages » of the game master
 module CharacterFighter
   extend ActiveSupport::Concern
   include FighterConditions

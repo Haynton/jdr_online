@@ -9,7 +9,7 @@ module GameRoomHelper
   end
 
   PANEL_ICONS = {
-    "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/skull", "maps" => "shared/icons/map",
+    "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/users_round", "maps" => "shared/icons/map",
     "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/d20",
     "items" => "shared/icons/breastplate", "inventory" => "shared/icons/adventurer_pack",
     "spells" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
