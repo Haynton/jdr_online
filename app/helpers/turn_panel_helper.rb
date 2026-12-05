@@ -37,11 +37,12 @@ module TurnPanelHelper
   }.freeze
   # A square that opens a window of the turn (« Attaquer », « Sorts », « Actions », « Objets »), set apart from the
   # squares of the panels of the card by a gold contour and a line between them (decision of Anthony, 4 December: « un
-  # trait pour séparer, bord doré »; bigger buttons with their names took too much room). Brass at 70 %, as the
-  # actions left above them
+  # trait pour séparer, bord doré »; bigger buttons with their names took too much room). In the gold tonal of the
+  # buttons « attention », what to click first on this turn, for a player and for the game master (decision of
+  # Anthony, 5 December: « le style du bouton pourrait montrer que c'est ce qu'il faut cliquer en priorité »; their
+  # names do not fit beside each other), the squares of the panels in secondary after the line
   TURN_DRAWER_BUTTON_CLASSES = [
-    ButtonsHelper::BUTTON_BASE_CLASSES, "size-10 border border-brass/70 bg-surface text-ink",
-    "hover:border-brass hover:bg-surface-raised"
+    ButtonsHelper::BUTTON_BASE_CLASSES, "size-10", ButtonsHelper::BUTTON_VARIANT_CLASSES.fetch(:attention)
   ].join(" ").freeze
   TURN_TOOLS_SEPARATOR_CLASSES = "mx-0.5 h-8 w-px self-center bg-field-line".freeze
   TURN_ACTION_METHODS = { left: :post, spent: :delete }.freeze

@@ -32,8 +32,9 @@ module RollRequestsHelper
     game_room.game_master? && (!combat_turn_by_turn?(game_room) || combat_running?(game_room))
   end
 
-  # The player « Demander un jet » of their quick sheet asks alone: a player whose character is complete, like the
-  # window (decision of 5 December: no more « Jet » under each portrait, which moved the whole row)
+  # The player « Demander un jet » of their quick sheet, or of the card of their turn, asks alone (nil: the whole
+  # table): a player whose character is complete, like the window (decision of 5 December: no more « Jet » under each
+  # portrait, which moved the whole row)
   def roll_request_sheet_player(game_room, fighter)
     return unless game_room.game_master? && fighter.side == :player
 

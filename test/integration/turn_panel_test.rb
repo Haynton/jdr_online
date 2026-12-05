@@ -107,10 +107,14 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
       assert_select "button[aria-controls='combat-sheet-character-#{@aria_token.character.id}']", minimum: 1
       assert_select "button", text: "Tour suivant"
       assert_select "button[aria-label=Attaquer]", count: 0
+      # A roll asked of this player alone
+      assert_select "button[data-roll-request-opener][aria-label='Demander un jet'][data-participation-id=?]",
+                    @aria_token.character.participation.id.to_s
     end
     assert_select "section[data-turn-sheet]", count: 0
     assert_select "#game-room-turn-panel", count: 0
-    assert_select "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
+    assert_select "button[data-strip-part=status]", text: /Quitter le tour par tour/
+    assert_select "[data-strip-part=dock]", count: 0
   end
 
   test "on the turn of a creature with a speed, the game master sees its moves on its card" do
@@ -122,6 +126,8 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     assert_select "#game-room-turn-card" do
       assert_select "#turn-movement-#{@goblin_token.id}", text: /6 m sur 6 m/
+      # On an enemy's turn, the whole table (its targets' saving throws)
+      assert_select "[data-roll-request-opener]:not([data-participation-id])", count: 1
     end
   end
 
