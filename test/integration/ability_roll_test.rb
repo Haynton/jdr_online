@@ -30,6 +30,16 @@ class AbilityRollTest < ActionDispatch::IntegrationTest
     results.each { |result| assert_equal result["kept"].sum, result["total"] }
   end
 
+  test "the answer brings the window where the dice roll, one card per ability" do
+    sign_in @player
+    post game_table_ability_roll_path(@game_table), as: :json
+
+    window = Nokogiri::HTML.fragment(response.parsed_body["window"])
+    assert window.at_css("dialog[data-ability-roll-target=window]")
+    assert_equal 3, window.css("[data-controller=dice-roll-animation]").size
+    assert_equal 1, window.css("[data-dice-roll-animation-sound-url-value]").size
+  end
+
   test "the sheet offers the roll, its method, and its results to place on each ability as tokens" do
     sign_in @player
     get game_table_character_step_path(@game_table, "sheet")
