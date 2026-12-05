@@ -29,6 +29,16 @@ class SpellCasting
 
   def concentration?(spell) = spell.dig("properties", @settings["concentration_from"]) == true
 
+  # The field of the sheet rolled to keep the concentration after a damage, nil when the template asks none
+  def concentration_save_field = @settings.dig("concentration_save", "field")
+
+  # Its difficulty: the damage divided, never under the minimum nor over the maximum (« DD 10 ou la moitié des dégâts
+  # si plus haut, 30 au plus »)
+  def concentration_save_difficulty(damage)
+    save = @settings["concentration_save"]
+    (damage / save["damage_divisor"]).clamp(save["minimum"], save["maximum"])
+  end
+
   # Every action of the turn the window may spend: once all are used, its button greys
   def turn_actions = casting_times.reject { |time| time["out_of_turn"] }.pluck("turn_action").compact.uniq
 
