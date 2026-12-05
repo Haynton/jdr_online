@@ -1834,6 +1834,7 @@ en:
       conditions_title: "Add a condition to %{name}"
       decrease: "Take 1 HP from %{name}"
       end_turns: "End turn by turn"
+      leave_turns: "Leave turn by turn"
       end_turns_confirm: "End turn by turn? The order and the rounds are cleared, hit points and conditions stay."
       full_sheet: "See the whole sheet"
       hit_points: "Hit points"

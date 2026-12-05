@@ -53,30 +53,30 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  test "« Tour suivant » moves the card on; « Fin du tour par tour » is behind the round pill" do
+  test "« Tour suivant » moves the card on; the round pill ends the turns" do
     open_room_as_game_master
 
     within("#game-room-turn-card") { click_on "Tour suivant" }
     assert_selector "#game-room-turn-card h2", text: "Gobelin"
 
-    find("[data-strip-part=status-menu] summary").click
-    assert_selector "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
+    find("button[data-strip-part=status]").click
+    within("dialog[open]") { click_on "Fin du tour par tour" }
+    assert_no_selector "#game-room-turn-card"
+    assert_nil @game_table.reload.turn_by_turn
   end
 
   # The tab that passes the turn gets the same strip in its answer and in its stream: the second one changes nothing
-  test "the same strip sent again leaves the page as it is: the menu of the round pill stays open" do
+  test "the same strip sent again leaves the page as it is" do
     open_room_as_game_master
     mark_the_strip
     TurnByTurns::StripSender.new(@game_table.reload).to_game_master
     assert_no_selector "#game-room-combat-strip[data-marked]"
     mark_the_strip
-    find("[data-strip-part=status-menu] summary").click
-    assert_selector "[data-strip-part=status-menu][open]"
 
     TurnByTurns::StripSender.new(@game_table.reload).to_game_master
     sleep 0.5
 
-    assert_selector "#game-room-combat-strip[data-marked=yes] [data-strip-part=status-menu][open]"
+    assert_selector "#game-room-combat-strip[data-marked=yes]"
   end
 
   test "when the turn passes, the card changes without a move and the one who has played shows at its place" do

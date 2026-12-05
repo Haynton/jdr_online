@@ -1805,6 +1805,7 @@ fr:
       conditions_title: "Ajouter un état à %{name}"
       decrease: "Retirer 1 PV à %{name}"
       end_turns: "Fin du tour par tour"
+      leave_turns: "Quitter le tour par tour"
       end_turns_confirm: "Mettre fin au tour par tour ? L'ordre et les tours seront effacés, les PV et les états restent."
       full_sheet: "Voir la fiche complète"
       hit_points: "Points de vie"

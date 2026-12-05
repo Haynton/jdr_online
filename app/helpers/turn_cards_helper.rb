@@ -18,20 +18,24 @@ module TurnCardsHelper
   # 6,05 in light, 8,24 in dark), its contour in brass; it glows three times when it comes, at each turn, since the
   # server sends the strip again then (decision of Anthony, 4 December: « pas assez visible »). Never wider than its
   # side of the strip, its text then ending in an ellipsis
-  TURN_STATUS_PLACE_CLASSES = "pointer-events-auto absolute bottom-full left-0 mb-3 max-w-full".freeze
+  TURN_STATUS_PLACE_CLASSES = "pointer-events-auto absolute right-0 bottom-full mb-3 max-w-full".freeze
   TURN_STATUS_PILL_CLASSES = %w[
     flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70 bg-primary-soft px-3.5 @max-[8rem]:gap-1
     @max-[8rem]:px-2.5 text-sm
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
-  # « Fin du tour par tour » in the menu of the round of the game master (game_rooms/_turn_status_menu): a line of a
-  # menu, not a button set in a box
-  TURN_MENU_ITEM_CLASSES = "flex h-9 w-full cursor-pointer items-center rounded-lg px-3 text-sm font-medium " \
-                           "whitespace-nowrap text-ink hover:bg-surface-raised focus-visible:outline-2 " \
-                           "focus-visible:outline-focus-ring".freeze
-  # The columns of the strip of the turns: the side before the card, the card, the side after it; the dock of the game
-  # master last, against the chat (game_rooms/_action_dock)
-  TURN_STRIP_COLUMNS = { true => "grid-cols-[1fr_auto_1fr_auto]", false => "grid-cols-[1fr_auto_1fr]" }.freeze
+  # The game master's pill is a button which ends the turns (game_rooms/_turn_strip): its border in full brass, thicker,
+  # when hovered (its background stays: a see-through one let the light board under the gold text in dark), « Quitter
+  # le tour par tour » above it (ink on page, like the tooltips of the room), after 150 ms
+  END_TURNS_PILL_CLASSES = %w[
+    group/end-turns relative cursor-pointer transition-colors hover:border-brass hover:ring-1 hover:ring-brass
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  END_TURNS_TOOLTIP_CLASSES = %w[
+    pointer-events-none absolute bottom-full left-0 mb-2 rounded-md bg-ink px-2 py-1 text-xs font-medium
+    whitespace-nowrap text-page opacity-0 shadow-md transition-opacity group-hover/end-turns:opacity-100
+    group-hover/end-turns:delay-150 group-focus-visible/end-turns:opacity-100
+  ].join(" ").freeze
   TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
 
   # nil where the strip of the fighters stays: while the order is set, or without a fighter whose turn it is in sight

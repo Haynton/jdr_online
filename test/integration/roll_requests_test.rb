@@ -255,6 +255,7 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
 
     @game_table.turn_by_turn.update!(status: :running)
     get game_table_path(@game_table)
+    # Without a fighter whose turn it is, no card of the turn: the dock stays, with « Tour suivant »
     assert_select "[data-strip-part=dock] [data-roll-request-opener]", count: 1
 
     sign_in @player
