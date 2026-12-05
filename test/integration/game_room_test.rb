@@ -35,7 +35,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   RESOURCE = { "key" => "arcane_recovery", "label" => "Restauration arcanique", "uses" => [1] * 20,
                "recovery" => "long_rest" }.freeze
   # The details are a tab of « Ma fiche » (GameRoomTools::SHEET_TABS)
-  PLAYER_TOOLS = ["Ma fiche", "Inventaire", "Dés"].freeze
+  PLAYER_TOOLS = ["Ma fiche", "Dés"].freeze
 
   setup do
     @game_master = create_user("maitre")
@@ -768,7 +768,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_equal PLAYER_TOOLS, tool_names
     assert_select "#game-room-panel-character a[href=?][data-turbo-frame=?]", edit_character_path(@character),
                   GameRoomHelper::SHEET_FRAME, text: /Modifier ma fiche/
-    assert_select "#game-room-panel-character [role=tab]", text: "Détails"
+    assert_equal %w[En\ jeu Inventaire Détails], css_select("#game-room-panel-character [role=tab]").map { |tab| tab.text.strip }
+    assert_select "#game-room-panel-character[data-window] h2", text: @character.name
     assert_select "#game-room-panel-details", text: /Niveau/
     assert_select "#game-room-panel-npcs, #game-room-panel-items, #game-room-panel-maps", count: 0
     assert_no_match(/Gobelin/, response.body)

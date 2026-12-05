@@ -11,15 +11,16 @@ class GameRoomTools
     "map" => %w[maps map_editor], "library" => %w[npcs items encounter reference], "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
-  # their character in a fight (with their skills, features and the rest of their sheet in its tabs, SHEET_TABS),
-  # their inventory, their spells, and the rules they read too (decision of 28 November: playing the game, combat,
-  # the glossary)
+  # their character, in its window (with their inventory, skills, features and the rest of their sheet in its tabs,
+  # SHEET_TABS), their spells, and the rules they read too (decision of 28 November: playing the game, combat, the
+  # glossary)
   PLAYER_GROUPS = {
-    "sheet" => %w[character inventory spells], "library" => %w[rules], "dice" => %w[dice]
+    "sheet" => %w[character spells], "library" => %w[rules], "dice" => %w[dice]
   }.freeze
-  # The parts of a player's sheet read as tabs of « Ma fiche » after the sheet itself (decision of Anthony, 4 December:
-  # one panel for the sheet, the card at the bottom of the room opening it)
-  SHEET_TABS = %w[skills features details].freeze
+  # The parts of a player's sheet read as tabs of « Ma fiche » after « En jeu » (decision of Anthony, 4 December: one
+  # panel for the sheet, the card at the bottom of the room opening it; 5 December: a window on the model of that of a
+  # creature, the inventory in it, the spells kept apart, their deck already shows and changes them)
+  SHEET_TABS = %w[inventory skills features details].freeze
   COMING_SOON_PANELS = %w[].freeze
   # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
   # the bar of tools and the tools that build the map of the map editor, over the board)

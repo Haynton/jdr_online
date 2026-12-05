@@ -6,13 +6,14 @@ module StoryCardsHelper
   STAT_VALUE_CLASSES = "text-xl leading-tight font-extrabold tabular-nums".freeze
 
   # The panels the card opens, in this order, when the room offers them (game_rooms/_toolbar opens the same; decision
-  # of Anthony, 4 December: from 768 px the card takes them over from the bar). On the player's turn, the inventory
-  # and the spells give way to the squares of the turn, « Objets » and « Sorts » (game_rooms/turn_panel/_drawers)
+  # of Anthony, 4 December: from 768 px the card takes them over from the bar). On the player's turn, the spells give
+  # way to the squares of the turn, « Objets » and « Sorts » (game_rooms/turn_panel/_drawers)
   # « Ma fiche » has its square too, beside its portrait (decision of Anthony, 4 December: taken away while the card
   # was 424 px wide, as it pushed « Fin de tour » onto a line of its own; back once the card was 512 px, « il manque
   # l'icône Ma fiche »)
-  STORY_CARD_PANELS = %w[character inventory spells rules dice].freeze
-  TURN_GIVEN_PANELS = %w[inventory spells].freeze
+  # (decision of Anthony, 5 December: the inventory is a tab of the window « Ma fiche », opened by its square)
+  STORY_CARD_PANELS = %w[character spells rules dice].freeze
+  TURN_GIVEN_PANELS = %w[spells].freeze
 
   # The place of the player's own character in the strip, out of the turns; nil for the game master
   def story_card_group(game_room)
