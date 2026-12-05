@@ -18,11 +18,13 @@ module TurnByTurns
       to_players
     end
 
-    # A change of the board: the game master's strip shows every creature of the board, in or out of a turn by turn;
-    # the players' strips change with the board only during one
+    # A change of the board (a token put, shown, hidden, renamed or taken away; never a move): every strip, in or out
+    # of a turn by turn, the players' too, which show the creatures they see (« il faut résoudre le problème
+    # d'actualisation de la barre du joueur », Anthony, 5 December: out of the turns, a creature shown or hidden
+    # reached a player's strip only when their page was loaded again)
     def after_board_change(rolled: nil)
       to_game_master(rolled:)
-      to_players if TurnByTurn.exists?(game_table_id: @game_table.id)
+      to_players
     end
 
     def to_game_master(rolled: nil)
