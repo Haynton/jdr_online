@@ -1,5 +1,5 @@
 <%# One NPC or enemy of the panel « Jetons » (game_rooms/panels/_npc_list): its name, then what it is and its listed
-    values, the line opening its window, and « Placer » %>
+    values, the line opening its window, and « Placer »; a defeated one its bin as well (defeated: true) %>
 <li class="flex items-center gap-2">
   <%= link_to edit_game_table_npc_path(game_table, npc), data: npc_dialog_link_data,
               class: "block min-w-0 flex-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-raised" do %>
@@ -7,4 +7,5 @@
     <span class="block truncate text-xs text-muted"><%= npc_facts(game_table, npc) %></span>
   <% end %>
   <%= render "game_rooms/panels/creature_placer", character: npc %>
+  <%= render "game_tables/npcs/defeated_removal", game_table: game_table, npc: npc if local_assigns[:defeated] %>
 </li>

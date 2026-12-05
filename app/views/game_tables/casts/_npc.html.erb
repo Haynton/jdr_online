@@ -1,7 +1,7 @@
 <%# One NPC or enemy of the table: its name, what it is and the values the template lists ("Enemy · CR 1/4 · AC 15 ·
     HP 10"), and "Change", which opens its window (the pencil alone on a phone, its word for screen readers). No switch
     "shown to the players" here (decision: nothing shows an NPC to the players yet; the game master will show one from
-    the game room, when it is met) %>
+    the game room, when it is met). A defeated one has its bin as well (defeated: true) %>
 <li class="flex min-h-14 items-center justify-between gap-4 border-b border-line py-2.5">
   <div class="min-w-0">
     <p class="truncate text-sm font-semibold text-ink" title="<%= npc.name %>"><%= npc.name %></p>
@@ -14,5 +14,6 @@
       <span class="max-sm:sr-only"><%= t("game_tables.catalogs.edit.change_short") %></span>
       <span class="sr-only"><%= npc.name %></span>
     <% end %>
+    <%= render "game_tables/npcs/defeated_removal", game_table: @game_table, npc: npc if local_assigns[:defeated] %>
   </div>
 </li>
