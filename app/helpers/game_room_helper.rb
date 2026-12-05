@@ -50,8 +50,8 @@ module GameRoomHelper
   VIDEO_CLASSES = %w[
     group/video absolute top-4 left-1/2 z-20 hidden max-w-[calc(100%-25rem)] -translate-x-1/2 flex-col items-center
     md:flex
-    data-[size=stage]:top-22 data-[size=stage]:right-4 data-[size=stage]:bottom-22 data-[size=stage]:left-22
-    data-[size=stage]:z-10
+    data-[size=stage]:top-22 data-[size=stage]:right-4 data-[size=stage]:bottom-[var(--stage-bottom,5.5rem)]
+    data-[size=stage]:left-22 data-[size=stage]:z-10
     md:group-has-[[data-game-room-panels-target=panel][data-open]]/room:data-[size=stage]:left-[460px]
     lg:group-has-[[data-game-room-chat]:not([hidden])]/room:data-[size=stage]:right-[21rem]
     data-[size=stage]:max-w-none data-[size=stage]:translate-x-0 data-[size=stage]:justify-center

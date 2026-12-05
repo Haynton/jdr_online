@@ -22,6 +22,12 @@ const MORE_PLACES_WIDTH = 40
 const STAGE_GAP = 12
 const STAGE_LARGEST_PLACE = 320
 const STAGE_PILL_HEIGHT = 64
+// In the middle, the call ends this far above the strip of the fighters, whose card in the middle can be tall (« la
+// visio est cachée par la card », Anthony, 5 December: the card hid the cameras and « Revenir en haut »); never lower
+// than the islands at the bottom (bottom-22)
+const STAGE_GAP_ABOVE_STRIP = 16
+const STAGE_LOWEST_BOTTOM = 88
+const STRIP_ID = "game-room-combat-strip"
 // The room kept around the line for the island at the top right (max-w-[calc(100%-25rem)]): the name of the table
 // has no island any more (decision of Anthony, 4 December)
 const ROOM_FOR_THE_ISLAND_ON_THE_RIGHT = 400
@@ -54,11 +60,31 @@ export default class extends Controller {
     // The room of the call in the middle changes with the window, a panel opened, the chat shown or hidden: the places follow
     this.stageObserver = new ResizeObserver(() => this.fitStagePlaces())
     this.stageObserver.observe(this.element)
+    this.followTheStrip()
     this.refresh()
   }
 
   disconnect() {
     this.stageObserver?.disconnect()
+    this.stripObserver?.disconnect()
+    this.stripReplacedObserver?.disconnect()
+  }
+
+  // The strip of the fighters grows and shrinks (the card of the turn), and is sent again whole (a Turbo Stream
+  // replaces it): the call in the middle follows its top
+  followTheStrip() {
+    this.stripObserver = new ResizeObserver(() => this.fitStagePlaces())
+    this.stripReplacedObserver = new MutationObserver(() => this.watchTheStrip())
+    const strip = document.getElementById(STRIP_ID)
+    if (strip?.parentElement) this.stripReplacedObserver.observe(strip.parentElement, { childList: true })
+    this.watchTheStrip()
+  }
+
+  watchTheStrip() {
+    this.stripObserver.disconnect()
+    const strip = document.getElementById(STRIP_ID)
+    if (strip) this.stripObserver.observe(strip)
+    this.fitStagePlaces()
   }
 
   // The list of places is permanent (data-turbo-permanent): after a Turbo visit from one room to another, Turbo puts it
@@ -148,6 +174,7 @@ export default class extends Controller {
   fitStagePlaces() {
     if (!this.stage || !this.hasPlacesTarget) return
 
+    this.keepAboveTheStrip()
     const count = this.placesShown().length
     if (count === 0) return
 
@@ -160,6 +187,20 @@ export default class extends Controller {
     }
     this.element.style.setProperty("--stage-place-width", `${best.width}px`)
     this.element.style.setProperty("--stage-row-width", `${best.rowWidth}px`)
+  }
+
+  // Its foot just above the top of the strip of the fighters, measured from the foot of the room
+  keepAboveTheStrip() {
+    const strip = document.getElementById(STRIP_ID)
+    const room = this.element.offsetParent
+    if (!strip || !room || strip.hidden || strip.offsetHeight === 0) {
+      this.element.style.removeProperty("--stage-bottom")
+      return
+    }
+
+    const stripHeight = room.getBoundingClientRect().bottom - strip.getBoundingClientRect().top
+    const bottom = Math.max(STAGE_LOWEST_BOTTOM, stripHeight + STAGE_GAP_ABOVE_STRIP)
+    this.element.style.setProperty("--stage-bottom", `${bottom}px`)
   }
 
   // On the line, the first 7 places, one's own always among them (it takes the last one when it is further); in the
