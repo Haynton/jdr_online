@@ -2,6 +2,23 @@
 # panel « Ma fiche » of a player: what shows under its name and beside its gold box, read in the fields its template
 # places there (GameRoomPlaces), never found by their keys
 module CombatQuickSheetHelper
+  # What opens the sheet of a fighter for the game master (its portrait, its picture on the card of the turn, its line
+  # « Hors combat » or in the window of the fighters). A creature: its window, in two tabs « En jeu » and « Fiche »
+  # (game_tables/npcs/_window_tabs, decision of Anthony, 5 December: no quick sheet in between), loaded into the
+  # frame of the window of an NPC by combat_strip_controller.js. A player's character: its quick sheet still
+  def combat_sheet_opener_attributes(game_room, group)
+    fighter = group.fighters.first
+    return { aria: { expanded: false, controls: "combat-sheet-#{group.key}" } } if fighter.side == :player
+
+    url = edit_game_table_npc_path(game_room.game_table, fighter.character, place: group.key)
+    { aria: { haspopup: "dialog" }, data: { window_url: url, window_frame: GameTables::NpcDialogHelper::NPC_FRAME } }
+  end
+
+  # Only a player's character keeps a quick sheet in the strip: a creature opens its window
+  def combat_quick_sheet?(group)
+    group.fighters.first.side == :player
+  end
+
   # Under the name in the quick sheet: the choices of a player's character its template places there (GameRoomPlaces
   # subtitle: the class and the species, Anthony's request), then what the table gives (its level: « Druide · Elfe ·
   # Niveau 3 »), « PNJ » or « Ennemi » for a creature

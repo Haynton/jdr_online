@@ -1,39 +1,12 @@
 <%# What an NPC, an enemy or a companion carries (GameTables::NpcInventoryItemsController), in its window over the game
     room (game_tables/npcs/_dialog), opened by « Inventaire » on the card of its turn: the items given to it (panel
     « Objets », « Donner »), each with its details at hand and its « −1 », the last one asked first. The window stays
-    open after a « −1 » (data-keeps-dialog-open), redrawn in place. Opened directly, the same list on a page %>
+    open after a « −1 » (data-keeps-dialog-open), redrawn in place. Opened directly, the same list on a page. The list
+    is also the tab « Inventaire » of the window of a creature (game_tables/npcs/_window_tabs) %>
 <% subtitle = t(".subtitle", kind: t("game_tables.npcs.kinds.#{@npc.kind}")) %>
 <%= turbo_frame_tag GameTables::NpcDialogHelper::NPC_FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <%= render "game_tables/npcs/window_header", title: @npc.name, subtitle: subtitle %>
-  <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4" data-controller="details-dialog">
-    <% if @items.any? %>
-      <ul class="flex flex-col">
-        <% @items.each do |item| %>
-          <li class="<%= PlayerSheetPanelsHelper::ITEM_ROW_CLASSES %>">
-            <div class="min-w-0 flex-1">
-              <%= render layout: "character_sheets/summary/entry_details",
-                         locals: { title: item.name, subtitle: inventory_item_detail(item),
-                                   description: item.description, details: inventory_item_details(item) } do %>
-                <span class="min-w-0">
-                  <span class="block text-ink"><%= inventory_item_text(item) %></span>
-                  <% if (detail = inventory_item_detail(item)) %>
-                    <span class="block text-xs text-muted"><%= detail %></span>
-                  <% end %>
-                </span>
-              <% end %>
-            </div>
-            <%= button_to t("game_rooms.panels.inventory.take_one_short"),
-                          game_table_npc_inventory_item_path(@game_table, @npc, item), method: :delete,
-                          class: PlayerSheetPanelsHelper::TAKE_ONE_BUTTON_CLASSES, form_class: "shrink-0",
-                          title: t("game_rooms.panels.inventory.take_one", name: item.name),
-                          aria: { label: t("game_rooms.panels.inventory.take_one", name: item.name) },
-                          form: { data: own_inventory_removal_form_data(item).merge(keeps_dialog_open: true) } %>
-          </li>
-        <% end %>
-      </ul>
-    <% else %>
-      <p class="text-sm text-muted"><%= t(".empty") %></p>
-    <% end %>
-    <%= render "shared/details_dialog" %>
+  <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+    <%= render "game_tables/npc_inventory_items/list", npc: @npc %>
   </div>
 <% end %>

@@ -29,7 +29,7 @@
   <%# Its quick sheet, online too (decision of 26 November: the hit points, the temporary ones and the inspiration of
       a player are saved; the turns stay in development) %>
   <button type="button" class="<%= portrait_classes %> cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
-          aria-label="<%= label %>" title="<%= label %>" aria-expanded="false" aria-controls="combat-sheet-<%= group.key %>"
+          aria-label="<%= label %>" title="<%= label %>" <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %>
           <%= "data-current" if current %> data-combat-strip-target="portrait" data-group-key="<%= group.key %>"
           data-fighter-name="<%= group.name %>"
           data-action="combat-strip#toggleSheet keydown->combat-strip#moveWithKeys"><%= portrait %></button>

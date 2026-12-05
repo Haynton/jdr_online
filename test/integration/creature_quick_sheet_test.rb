@@ -45,6 +45,75 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "from the room, the window of the creature has its tabs: in play its hit points, its sheet the form" do
+    sign_in @game_master
+    goblin = @token.character
+    place = "token-#{@token.id}"
+
+    get edit_game_table_npc_path(@game_table, goblin, place:), headers: { "Turbo-Frame" => "npc_dialog" }
+
+    assert_select "[role=tablist] [role=tab]", count: 3
+    assert_select "[data-tabs-selected-index-value='0']"
+    assert_select "#npc-window-panel-in_play[data-keeps-dialog-open]" do
+      assert_select "form[action='#{game_table_npc_hit_points_path(@game_table, goblin)}']", count: 2
+      assert_select "#npc-#{goblin.id}-stat-speed-value", text: "9"
+      assert_select "h2", count: 0
+    end
+    assert_select "#npc-window-panel-sheet[class~='scripted:hidden']" do
+      assert_select "form#npc-form[action='#{game_table_npc_path(@game_table, goblin, place:)}']"
+    end
+  end
+
+  test "« Inventaire » of the card of its turn opens the window on what it carries" do
+    sign_in @game_master
+    goblin = @token.character
+
+    get edit_game_table_npc_path(@game_table, goblin, place: "token-#{@token.id}", tab: "inventory"),
+        headers: { "Turbo-Frame" => "npc_dialog" }
+
+    assert_select "[data-tabs-selected-index-value='1']"
+    assert_select "#npc-window-panel-inventory[data-keeps-dialog-open] turbo-frame#npc_inventory_#{goblin.id}"
+  end
+
+  test "a sheet refused in the window opens on its tab; out of the room, « Fiche » first, then « Inventaire »" do
+    sign_in @game_master
+    goblin = @token.character
+
+    patch game_table_npc_path(@game_table, goblin, place: "token-#{@token.id}"),
+          params: { npc: { name: "" } }, headers: { "Turbo-Frame" => "npc_dialog" }
+
+    assert_response :unprocessable_content
+    assert_select "[data-tabs-selected-index-value='2']"
+    get edit_game_table_npc_path(@game_table, goblin), headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "[role=tablist] [role=tab]", count: 2
+    assert_select "#npc-window-panel-in_play", count: 0
+    assert_equal %w[npc-window-tab-sheet npc-window-tab-inventory], css_select("[role=tab]").pluck("id")
+    assert_select "[data-tabs-selected-index-value='0'] #npc-window-panel-sheet form#npc-form"
+    assert_select "#npc-window-panel-inventory turbo-frame#npc_inventory_#{goblin.id}"
+    get new_game_table_npc_path(@game_table), headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "[role=tablist]", count: 0
+  end
+
+  test "from the panel « Personnages », the window finds the place of a creature on the board, or has its own" do
+    sign_in @game_master
+    goblin = @token.character
+    bandit = @game_table.characters.create!(kind: :monster, name: "Bandit", sheet: GOBLIN_SHEET)
+
+    get game_table_path(@game_table)
+    assert_select "#game-room-npc-list a[href='#{edit_game_table_npc_path(@game_table, goblin, in_room: true)}']"
+    get edit_game_table_npc_path(@game_table, goblin, in_room: true), headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "[role=tablist] [role=tab]", count: 3
+    assert_select "form#npc-form[action='#{game_table_npc_path(@game_table, goblin, place: "token-#{@token.id}")}']"
+    get edit_game_table_npc_path(@game_table, goblin, place: "character-#{goblin.id}"),
+        headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "form#npc-form[action='#{game_table_npc_path(@game_table, goblin, place: "token-#{@token.id}")}']"
+    get edit_game_table_npc_path(@game_table, bandit, in_room: true), headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "[role=tablist] [role=tab]", count: 3
+    assert_select "#npc-window-panel-in_play" do
+      assert_select "form[action='#{game_table_npc_hit_points_path(@game_table, bandit)}']", count: 2
+    end
+  end
+
   private
 
   def room_layout

@@ -88,7 +88,10 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
         post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "blinded" },
                                                                                  as: :turbo_stream
       end
-      assert_equal(["token-#{@first_goblin.id}-conditions"], game_master_broadcasts.map { |stream| stream["target"] })
+      targets = game_master_broadcasts.map { |stream| stream["target"] }
+      assert_includes targets, "token-#{@first_goblin.id}-conditions"
+      assert_includes targets, "npc-#{@goblin.id}-conditions"
+      assert_not_includes targets, "token-#{@second_goblin.id}-conditions"
     end
 
     assert_response :ok
@@ -108,10 +111,27 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
     assert_not @first_goblin.reload.has_attribute?(:conditions)
   end
 
+  test "its window changes them on its character, placed on the board or not" do
+    sign_in @game_master
+    bandit = @game_table.characters.create!(kind: :monster, name: "Bandit")
+
+    post game_table_npc_conditions_path(@game_table, bandit), params: { key: "prone" }, as: :turbo_stream
+    assert_select "turbo-stream[target=npc-#{bandit.id}-conditions] button[title=?]", "Vous rampez."
+    post game_table_npc_conditions_path(@game_table, @goblin), params: { key: "blinded" }, as: :turbo_stream
+    assert_select "turbo-stream[target=token-#{@first_goblin.id}-conditions]"
+    delete game_table_npc_condition_path(@game_table, bandit, "prone"), as: :turbo_stream
+
+    assert_empty bandit.reload.conditions
+    assert_equal ["blinded"], @goblin.reload.conditions
+  end
+
   test "a player cannot change the conditions of a creature" do
     sign_in @player
 
     post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" }, as: :turbo_stream
+    assert_response :not_found
+    sign_in @player
+    post game_table_npc_conditions_path(@game_table, @goblin), params: { key: "prone" }, as: :turbo_stream
 
     assert_response :not_found
     assert_empty @goblin.reload.conditions

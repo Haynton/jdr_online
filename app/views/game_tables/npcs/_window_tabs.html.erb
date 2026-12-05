@@ -1,0 +1,30 @@
+<%# The window of a creature opened from the game room on one of its tokens (decision of Anthony, 5 December: one
+    window, no quick sheet in between), in three tabs drawn as the tabs of a binder (NpcWindowTabsHelper::WINDOW_TAB_CLASSES):
+    « En jeu » first, what play changes (game_tables/npcs/_in_play; its changes save at once, the window stays open:
+    data-keeps-dialog-open); « Inventaire », what it carries (game_tables/npc_inventory_items/_list); then « Fiche »,
+    the values it starts with, saved by « Enregistrer » (its form). The hit points left are never in the form, their
+    maximum never in « En jeu ». It opens on the tab asked (tab: « Inventaire » of the card of its turn), on « Fiche »
+    when its form was refused. Out of the game room (group: nil, « Préparer ma campagne »), « Fiche » first and open, then « Inventaire »
+    (NpcWindowTabsHelper#npc_window_tabs). Without JavaScript, the tabs follow each other %>
+<% parts = npc_window_tabs(group) %>
+<% selected_index = npc_window_selected_tab(npc, params[:tab], parts) %>
+<div class="flex min-h-0 flex-1 flex-col" data-window-tabs data-controller="tabs" data-tabs-selected-index-value="<%= selected_index %>">
+  <div hidden role="tablist" aria-label="<%= t("game_tables.npcs.window_tabs.label", name: npc.name_in_database) %>"
+       class="<%= GameTables::NpcWindowTabsHelper::WINDOW_TAB_LIST_CLASSES %>" data-tabs-target="list">
+    <% parts.each do |part| %>
+      <button type="button" role="tab" id="npc-window-tab-<%= part %>" aria-controls="npc-window-panel-<%= part %>"
+              aria-selected="false" class="<%= GameTables::NpcWindowTabsHelper::WINDOW_TAB_CLASSES %>"
+              data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys">
+        <%= t("game_tables.npcs.window_tabs.#{part}") %>
+      </button>
+    <% end %>
+  </div>
+  <%# In the order of the tabs: the tabs controller shows the panel of the same rank %>
+  <% parts.each do |part| %>
+    <% panel = GameTables::NpcWindowTabsHelper::WINDOW_PANELS.fetch(part) %>
+    <section id="npc-window-panel-<%= part %>" role="tabpanel" aria-labelledby="npc-window-tab-<%= part %>" data-tabs-target="panel"
+             <%= "data-keeps-dialog-open" if panel[:keeps_dialog_open] %> class="<%= npc_window_panel_classes(selected_index, parts.index(part)) %> <%= panel[:classes] %>">
+      <%= render panel[:partial], group: group, npc: npc, in_dialog: true %>
+    </section>
+  <% end %>
+</div>

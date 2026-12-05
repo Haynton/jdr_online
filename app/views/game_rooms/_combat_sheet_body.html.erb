@@ -18,7 +18,7 @@
   <p class="mt-0.5 truncate text-xs text-muted" title="<%= subtitle %>"><%= subtitle %></p>
   <div class="mt-3">
     <%= render "game_rooms/fighter_badges", fighter: fighter, group: group,
-                                            stats: player ? combat_player_stats(fighter.character, computed) : creature_stats(fighter.token) %>
+                                            stats: player ? combat_player_stats(fighter.character, computed) : creature_stats(fighter.character, "token-#{fighter.token.id}") %>
   </div>
   <% if player %>
     <button type="button" hidden aria-pressed="false" class="<%= board_map_button_classes %> mt-3 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
@@ -75,7 +75,7 @@
 <% if player %>
   <%= render "game_rooms/save_row", character: fighter.character, computed: computed %>
 <% else %>
-  <%= render "game_rooms/creature_sheet_details", token: fighter.token %>
+  <%= render "game_rooms/creature_sheet_details", character: fighter.character, owner_key: "token-#{fighter.token.id}" %>
 <% end %>
 <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-xs">
   <%= combat_full_sheet_link(game_room, fighter) %>

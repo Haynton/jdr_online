@@ -1,9 +1,9 @@
 <%# The conditions of a fighter, saved (FighterConditions, decision of 2 December), under « Ajouter un état » on its
     card (game_rooms/_fighter_status), in the order they were added: each a button that removes it, its rule as a tip.
     Replaced at once on every page that shows it (game_tables/character_vitals/_streams for a player, game_tables/
-    board_tokens/conditions/_streams for a creature). Out of the page while there are none.
-    owner_key: « character-12 » or « token-34 »; entries: FighterConditions#condition_entries; path_of: the address that
-    removes one, from its key %>
+    npcs/_vitals_streams for a creature, in its window and on its tokens). Out of the page while there are none.
+    owner_key: « character-12 », « token-34 » or « npc-56 »; entries: FighterConditions#condition_entries;
+    path_of: the address that removes one, from its key %>
 <div id="<%= owner_key %>-conditions" class="mt-3 flex flex-wrap gap-2 empty:hidden"><% entries.each do |condition| %><%= button_to condition["label"], path_of.call(condition["key"]),
         method: :delete, form_class: "contents", title: condition["description"],
         aria: { label: t("game_rooms.combat_strip.remove_condition", label: condition["label"]) },

@@ -7,7 +7,6 @@ module GameTables
   module NpcDialogHelper
     NPC_FRAME = "npc_dialog".freeze
     BESTIARY_FRAME = "bestiary_dialog".freeze
-
     # Into its window, never prefetched (an answer laid out for the window must not be reused for the whole page)
     def npc_dialog_link_data
       { turbo_frame: NPC_FRAME, turbo_prefetch: false }
@@ -76,12 +75,10 @@ module GameTables
       end
     end
 
-    # The values of the window sit on lines that wrap (decision of 30 November: in a grid of four, the fifth value of
-    # the combat stood alone on its line). Each takes its room by its look and grows to fill its line: a number
-    # 128 px at least (its "−" and "+" around two digits), a list or a short text 160 px; the rest across
-    NPC_CELL_CLASSES = {
-      number: "min-w-0 grow basis-32", list: "min-w-0 grow basis-40", across: "min-w-0 basis-full"
-    }.freeze
+    # The values of the window sit in columns, four where the room allows (decision of Anthony, 5 December: on lines
+    # that wrap, each value growing to fill its line, the edges of the fields went « en escalier » from a line to the
+    # next): a number, a list or a short text in one column; the rest across
+    NPC_CELL_CLASSES = { number: "min-w-0", list: "min-w-0", across: "col-span-full min-w-0" }.freeze
 
     # A cell of the lines; a folded one hidden as the page opens, found by its key when its button opens it
     # (folded_fields_controller.js)

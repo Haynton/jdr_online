@@ -1,10 +1,14 @@
 # One NPC or enemy of a table (a character of kind npc or monster), in a window over the step "NPCs and enemies"
 # (GameTables::NpcDialogHelper): its name, what it is (an NPC or an enemy), the notes of the game master, then every
 # value of the NPC sheet the template declares, checked by their types (CharacterSheetValidator). Saved in the window,
-# the list behind is refreshed and the window closes; refused, the errors stay in it.
-# From the bestiary (catalog_key), a creature is copied in one click, as many times as the quantity of its line
-# (Catalogs::CreatureCopier, one sheet each): the list behind is replaced and the bestiary stays open, to add others.
-# An NPC is hidden from the players (visible_to_players): the game room will show it when it is met
+# the list behind is refreshed and the window closes; refused, the errors stay in it. From the bestiary (catalog_key), a
+# creature is copied in one click, as many times as the quantity of its line (Catalogs::CreatureCopier, one sheet each):
+# the list behind is replaced and the bestiary stays open, to add others. An NPC is hidden from the players
+# (visible_to_players): the game room will show it when it is met. Opened from the game room (place: the key of its
+# place in the strip of the fighters, CombatStrip; in_room: from the panel « Personnages »), the window has its tabs
+# (game_tables/npcs/_window_tabs), placed on the board or not. « Ajouter » beside « Arme du jeu » saves the form, then
+# gives the creature the weapon chosen (Catalogs::WeaponGivenToCreature: its attack and the item) and opens the form
+# again, the window staying
 module GameTables
   class NpcsController < ApplicationController
     include TableOfGameMaster
@@ -12,6 +16,7 @@ module GameTables
     include VariesOnTurboFrame
 
     before_action :set_npc, only: %i[edit update destroy]
+    before_action :set_fighter_group, only: %i[edit update]
 
     def new
       @npc = new_npc
@@ -48,11 +53,29 @@ module GameTables
       @npc = @game_table.npcs.find(params[:id])
     end
 
+    # Opened from the game room (place: from its place in the strip of the fighters; in_room: from the panel
+    # « Personnages »), the window always has its three tabs (decision of Anthony, 5 December): its place on the
+    # board, or one of its own when it is not placed (CombatStrip#creature_group)
+    def set_fighter_group
+      return if params[:place].blank? && params[:in_room].blank?
+
+      @game_room = GameRoom.new(@game_table.participations.find_by!(user: current_user))
+      @fighter_group = CombatStrip.new(@game_room).creature_group(@npc, place: params[:place])
+    end
+
     def save_npc(form_action)
       @npc.assign_attributes(npc_attributes)
-      return show_list if @npc.save
+      return render(form_action, status: :unprocessable_content) unless @npc.save
+      return give_weapon if params[:give_weapon]
 
-      render form_action, status: :unprocessable_content
+      show_list
+    end
+
+    # Nothing chosen: the form saved, opened again
+    def give_weapon
+      Catalogs::WeaponGivenToCreature.new(@npc).call(params[:weapon_key]) if params[:weapon_key].present?
+      redirect_to edit_game_table_npc_path(@game_table, @npc, place: @fighter_group&.key, tab: "sheet",
+                                                              weapon_given: 1), status: :see_other
     end
 
     # What was sent. The values of the sheet are converted by the type of their field (CharacterSheets::Builder), as on
@@ -72,8 +95,13 @@ module GameTables
       npc_params.slice(:avatar).to_h.compact_blank.symbolize_keys
     end
 
+    # A creature in play keeps what play changed (its hit points left: CharacterSheets::InPlayValues)
     def submitted_sheet
-      CharacterSheets::Builder.new(fields: @game_table.npc_sheet_fields, submitted_values: npc_params[:sheet]).call
+      fields = @game_table.npc_sheet_fields
+      sheet = CharacterSheets::Builder.new(fields: fields, submitted_values: npc_params[:sheet]).call
+      return sheet if @npc.new_record?
+
+      CharacterSheets::InPlayValues.new(fields: fields, previous_sheet: @npc.sheet, submitted_sheet: sheet).call
     end
 
     def npc_params

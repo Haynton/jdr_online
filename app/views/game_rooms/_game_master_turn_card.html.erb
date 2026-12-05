@@ -6,7 +6,7 @@
     - a player's character: their gold box, speed and hit points, read only (game_rooms/_story_card_stats, sent again
       when they change), their badges, their stance (the rage) beside their
       numbers and the spell they hold;
-    - an NPC or an enemy: its armour class and its hit points between − and + (saved on its token, TokenHitPoints).
+    - an NPC or an enemy: its armour class and its hit points between − and + (kept by its character, sent by its token: TokenHitPoints).
     Then what is left of its turn, which the game master marks used or gives back (game_rooms/turn_panel, game_master:
     true, an NPC or an enemy too); « Attaquer » for a creature with attacks, greyed once it has none left, its window above the card like a player's: the attack, then the target,
     « Toucher », the die then rolling in its own window, « Lancer les dégâts » there once it stops on a hit
@@ -26,7 +26,7 @@
   <div class="flex items-center gap-3">
     <button type="button" class="relative m-[3px] flex size-12 shrink-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring"
             aria-label="<%= t(".open_sheet", name: name) %>" title="<%= t(".open_sheet", name: name) %>"
-            aria-expanded="false" aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
+            <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
             data-action="combat-strip#toggleSheet">
       <%= render "game_rooms/fighter_tile", character: fighter.character, group: group, percent: percent,
                                             bar_key: group.key %>
@@ -78,13 +78,13 @@
     </div>
     <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
     <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %>"
-            aria-label="<%= t(".sheet") %>" title="<%= t(".sheet") %>" aria-expanded="false"
-            aria-controls="combat-sheet-<%= group.key %>" data-group-key="<%= group.key %>"
+            aria-label="<%= t(".sheet") %>" title="<%= t(".sheet") %>"
+            <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
             data-action="combat-strip#toggleSheet">
       <%= render "shared/icons/venetian_mask", css_class: "size-5" %>
     </button>
     <% unless player %>
-      <%= link_to game_table_npc_inventory_items_path(game_room.game_table, fighter.character),
+      <%= link_to edit_game_table_npc_path(game_room.game_table, fighter.character, place: group.key, tab: "inventory"),
                   class: button_classes(:secondary, size: :compact_icon), data: npc_dialog_link_data,
                   aria: { label: t(".inventory", name: name), haspopup: "dialog" }, title: t(".inventory", name: name) do %>
         <%= render "shared/icons/adventurer_pack", css_class: "size-5" %>

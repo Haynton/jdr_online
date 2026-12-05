@@ -4,7 +4,7 @@
 # Anthony, 5 December: the bestiary takes a quantity), all named like the entry: the board tells them apart (numbers
 # for the players, letters for the game master). Hidden from the players until the game master shows them (an
 # encounter stays a surprise). Only the values the NPC sheet of the table declares are kept: a template changed since
-# the table copied it may have others
+# the table copied it may have others. Each gets the weapons of its attacks in its inventory (Catalogs::CreatureWeapons)
 module Catalogs
   class CreatureCopier
     QUANTITY_MAX = 20
@@ -20,7 +20,9 @@ module Catalogs
       attributes = { kind: :monster, name: creature.name.first(Character::NAME_MAX_LENGTH), visible_to_players: false,
                      sheet: creature.properties.slice(*npc_field_keys) }
       @game_table.transaction do
-        Array.new(quantity.clamp(1, QUANTITY_MAX)) { @game_table.characters.create!(attributes) }
+        Array.new(quantity.clamp(1, QUANTITY_MAX)) do
+          @game_table.characters.create!(attributes).tap { |creature| CreatureWeapons.new(@game_table).call(creature) }
+        end
       end
     end
 

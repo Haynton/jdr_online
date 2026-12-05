@@ -12,6 +12,7 @@ class SheetTemplateValidator < ActiveModel::Validator
     SheetTemplates::ConditionsCheck, SheetTemplates::MapEventsCheck, SheetTemplates::DiceRollsCheck, SheetTemplates::WeaponAttacksCheck,
     SheetTemplates::DeathSavesCheck, SheetTemplates::FightingStylesCheck, SheetTemplates::ClassChoicesCheck,
     SheetTemplates::FeatsCheck, SheetTemplates::AttunementCheck, SheetTemplates::EncountersCheck,
+    SheetTemplates::CreatureWeaponAttacksCheck,
     SheetTemplates::RuleSheetsCheck, SheetTemplates::PriceListsCheck, SheetTemplates::GridCheck,
     SheetTemplates::SentientItemsCheck, SheetTemplates::MulticlassingCheck, SheetTemplates::EncumbranceCheck,
     SheetTemplates::PresetsCheck, SheetTemplates::TurnActionsCheck, SheetTemplates::GeneralActionsCheck,

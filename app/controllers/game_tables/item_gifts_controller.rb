@@ -12,7 +12,7 @@ module GameTables
   class ItemGiftsController < ApplicationController
     include TableOfGameMaster
 
-    QUANTITIES = (1..99)
+    QUANTITIES = InventoryItem::QUANTITIES
 
     def create
       item = Catalogs::TableCatalog.new(@game_table).entries("item").find_by!(key: params.require(:key))

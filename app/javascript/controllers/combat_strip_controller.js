@@ -515,6 +515,7 @@ export default class extends Controller {
 
   toggleSheet(event) {
     if (this.draggedJustNow) return
+    if (event.currentTarget.dataset.windowUrl) return this.openWindow(event.currentTarget)
 
     const key = event.currentTarget.dataset.groupKey
     const sheet = this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
@@ -528,6 +529,13 @@ export default class extends Controller {
     this.fitSheet(sheet)
     event.currentTarget.setAttribute("aria-expanded", "true")
     writeStored(this.sheetStorageKey, key)
+  }
+
+  // A creature has no quick sheet: its window, in two tabs « En jeu » and « Fiche » (game_tables/npcs/_window_tabs),
+  // loads into its frame and opens once arrived (frame_dialog_controller.js); a quick sheet left open goes
+  openWindow(opener) {
+    this.closeSheets()
+    Turbo.visit(opener.dataset.windowUrl, { frame: opener.dataset.windowFrame })
   }
 
   // Escape, a click elsewhere, a creature taken: the sheet opened goes, the one of the turn stays or comes back. The

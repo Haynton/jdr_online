@@ -19,8 +19,8 @@
       par tour ». A token out of the fight (hidden, a player without a token on the map) comes after « Hors combat »;
       shown, it joins as a reinforcement (TurnByTurns::Visibility).
     The rolls show to the game master alone, while the order is set; once the turns run, only a reinforcement's, a
-    moment. The hit points and the conditions of the creatures are saved on their tokens (TokenHitPoints,
-    FighterConditions) %>
+    moment. The hit points and the conditions of the creatures are kept by their characters, sent by their
+    tokens (TokenHitPoints, FighterConditions) %>
 <% groups = room_combat_strip.groups %>
 <% if (story_group = story_card_group(@game_room)) %>
   <%# A player in the narration: their card in the middle, the party around it (game_rooms/_story_strip) %>
@@ -89,7 +89,7 @@
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
     <% end %>
     <% groups.each do |group| %>
-      <% if @game_room.game_master? %>
+      <% if @game_room.game_master? && combat_quick_sheet?(group) %>
         <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
       <% end %>
     <% end %>

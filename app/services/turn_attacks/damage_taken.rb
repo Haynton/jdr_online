@@ -49,7 +49,7 @@ module TurnAttacks
 
     def remaining
       hit_points = @character.pc? ? @character.hit_points : @token.hit_points
-      [hit_points["current"].to_i, @character.pc? ? @character.temporary_hit_points : 0]
+      [hit_points["current"].to_i, (@character.pc? ? @character : @token).temporary_hit_points]
     end
 
     def taken_since(before)

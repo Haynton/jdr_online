@@ -3,7 +3,8 @@
     disabled, never sent; then the options to pick, count at most (said in the help, checked by the server).
     The hidden field before them sends "" so that unticking every box empties the field. pills: the options drawn as
     pills, side by side (the Details step), each a real box under its label. With labels, each box shows the name of
-    its option and sends its key (the damage types of a creature: « feu », "fire") %>
+    its option and sends its key (the damage types of a creature: « feu », "fire"). diamonds: chips with the gold
+    diamond of the creation pages (the window of a creature) %>
 <% error = sheet_field_error(character, field) %>
 <% hint = sheet_field_hint(field) %>
 <% picked = Array(character.sheet[field["key"]]) %>
@@ -17,7 +18,19 @@
     <p id="<%= sheet_field_id(field) %>_hint" class="-mt-0.5 mb-2.5 text-xs text-muted"><%= hint %></p>
   <% end %>
   <%= hidden_field_tag "#{sheet_field_name(field)}[]", "", id: nil %>
-  <% if local_assigns[:pills] %>
+  <% if local_assigns[:diamonds] %>
+    <%# Chips with the gold diamond of the choices of the creation pages (the window of a creature, decision of
+        Anthony, 5 December: « notre DA avec les losanges »), the diamond full once ticked %>
+    <div class="flex flex-wrap gap-1.5">
+      <% options.each do |label, option| %>
+        <label class="<%= CharacterSheets::WeaponMasteryChoicesHelper::MASTERY_CHIP_CLASSES %>">
+          <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option), id: nil, class: "sr-only" %>
+          <span class="<%= CharacterSheets::DetailsHelper::PICK_DIAMOND_CLASSES %>" aria-hidden="true"></span>
+          <%= label %>
+        </label>
+      <% end %>
+    </div>
+  <% elsif local_assigns[:pills] %>
     <div class="flex flex-wrap gap-2">
       <% field["granted"].to_a.each do |option| %>
         <span class="<%= CharacterSheets::DetailsHelper::GRANTED_PILL_CLASSES %>">

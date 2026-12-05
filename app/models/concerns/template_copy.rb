@@ -84,6 +84,11 @@ module TemplateCopy
     template_snapshot.to_h.dig("character_fields", "weapon_attacks")
   end
 
+  # How the attack of a weapon given to a creature is worked out (character_fields.creature_weapon_attacks,
+  # CharacterSheets::CreatureWeaponAttack), read in the template as it is now like the NPC sheet; nil when the template
+  # does not say it (no weapon of the game to give as an attack)
+  def creature_weapon_attacks = declared_in_template("creature_weapon_attacks")
+
   # The conditions of the game (character_fields.conditions: key, label, description, levels), for the characters of
   # the players and the NPCs alike. Read in the template as it is now, like the NPC sheet (decision: a table already
   # made gets them at once), in the copy once the template is deleted; none for a template that has no conditions

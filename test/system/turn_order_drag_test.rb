@@ -58,19 +58,17 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     page.document.synchronize { raise Capybara::ExpectationNotMet unless saved_order == moved_twice }
   end
 
-  test "a control of an open quick sheet keeps the focus when the strip is sent again" do
+  test "the window of a creature stays open, its focus kept, when the strip is sent again" do
     fighters = open_the_room
     find("[data-group-key='token-#{fighters.first.id}'][data-combat-strip-target=portrait]").click
-    sheet = find("section#combat-sheet-token-#{fighters.first.id}")
-    sheet.first("button, a, input", minimum: 1).execute_script("this.focus()")
-    assert evaluate_script("document.activeElement?.closest('section[id^=combat-sheet]') !== null"), "in the sheet"
+    find("dialog#npc-dialog[open] #npc-window-tab-sheet").execute_script("this.focus()")
 
     TurnByTurns::StripSender.new(@game_table.reload).to_game_master
 
-    assert_selector "section#combat-sheet-token-#{fighters.first.id}"
+    assert_selector "[data-combat-strip-target=portrait][data-group-key='token-#{fighters.first.id}']"
     sleep 0.5
-    on_a_portrait = "document.activeElement?.closest('[data-combat-strip-target=portrait]') !== null"
-    assert_not evaluate_script(on_a_portrait), "the focus stays out of the portrait"
+    assert_selector "dialog#npc-dialog[open]"
+    assert evaluate_script("document.activeElement?.closest('#npc-dialog') !== null"), "the focus stays in the window"
   end
 
   # The strip turns around the card (TurnCardsHelper): with four fighters, the third and the fourth on the left of
@@ -127,7 +125,7 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert_selector "ol[data-ends-at-card] li[data-token-id]", count: 2
   end
 
-  test "in the window of the fighters, a picture dragged saves the whole order, the window stays; a click opens a sheet" do
+  test "in the window of the fighters, a picture dragged saves the whole order, the window stays; a click opens a window" do
     TurnByTurns::Ready.new(@game_table.reload).call
     fighters = open_the_room
     # « +N » shows only on a narrow screen: clicked here through the page
@@ -146,7 +144,7 @@ class TurnOrderDragTest < ApplicationSystemTestCase
 
     find("#game-room-fighters-window li[data-token-id='#{fighters[1].id}'] button").click
     assert_no_selector "dialog#game-room-fighters-window[open]"
-    assert_selector "section#combat-sheet-token-#{fighters[1].id}"
+    assert_selector "dialog#npc-dialog[open] #npc-window-panel-in_play"
   end
 
   private

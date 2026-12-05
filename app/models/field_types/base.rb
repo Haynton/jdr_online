@@ -1,6 +1,7 @@
 module FieldTypes
   # What a field type may say about itself, with the behavior of most types. A type changes only what differs.
   # The unknown type (a key the registry does not know) is this class itself: it refuses any value
+  # rubocop:disable-next Metrics/ClassLength -- the defaults of the registry: one short method for each thing a type says
   class Base
     # The settings every field may have; a type adds its own (OWN_PARAMETERS). The template editor will ask them, and
     # the validator of the template refuses any other (SheetTemplateValidator: a typo like maxx never passes)
@@ -121,6 +122,12 @@ module FieldTypes
     # still change it once the character is complete, from « Mes personnages » (decision: identity and description only)
     def describes_character?(_field)
       false
+    end
+
+    # The value to store when a form gives this field a new value (the window of an NPC): the new one, unless the type
+    # keeps what play has changed in it (the hit points a creature has left, CharacterSheets::InPlayValues)
+    def keep_in_play(new_value, _previous_value)
+      new_value
     end
 
     # A computed value is worked out every time, never stored

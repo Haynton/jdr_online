@@ -32,11 +32,9 @@ module FeedUndos
 
     def give_back(target)
       character = target.character
-      taken = @params["hit_points_taken"].to_i
-      return target.change_hit_points(taken) unless character.pc?
-
-      character.change_hit_points(taken)
-      character.change_temporary_hit_points(@params["temporary_hit_points_taken"].to_i)
+      holder = character.pc? ? character : target
+      holder.change_hit_points(@params["hit_points_taken"].to_i)
+      holder.change_temporary_hit_points(@params["temporary_hit_points_taken"].to_i)
     end
   end
 end

@@ -68,9 +68,13 @@ export default class extends Controller {
     if (frame.hasAttribute("data-closes-dialog")) this.close()
   }
 
-  // A refused form stays in the window, with its errors
+  // A refused form stays in the window, with its errors. A form marked to keep it open, or in a part marked so (the
+  // tab « En jeu » of a creature: its hit points between − and +, game_tables/npcs/_window_tabs), or sent by a button
+  // marked so (« Ajouter » a weapon of the game in the form of a creature), leaves it open
   closeOnSuccess(event) {
-    if (event.detail.success && !event.target.dataset.keepsDialogOpen) this.close()
+    const submitter = event.detail.formSubmission?.submitter
+    const keptOpen = event.target.closest("[data-keeps-dialog-open]") || submitter?.closest("[data-keeps-dialog-open]")
+    if (event.detail.success && !keptOpen) this.close()
   }
 
   // A form that leaves the window for a whole page (data-turbo-frame="_top": accepting an invitation, deleting a table)
