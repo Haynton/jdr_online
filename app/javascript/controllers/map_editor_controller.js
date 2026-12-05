@@ -21,6 +21,7 @@ import { confirmWithDialog } from "confirm_dialog"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
 import { showPlacedCharacters } from "map_editor/placed_characters"
+import CarriedObject from "map_editor/carried_object"
 import { gridSizeFor } from "map_editor/grid_size"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
@@ -289,6 +290,7 @@ export default class extends Controller {
 
   useTool(tool) {
     this.closeTokenMenu()
+    this.putCarriedObjectBack()
     this.tool = tool
     this.pressCurrentTool()
     // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape), unless the
@@ -409,6 +411,7 @@ export default class extends Controller {
 
     this.stroke = { changed: false, removing: null, hasApplied: false, before: this.layout.snapshot() }
     this.applyTool(event)
+    if (this.carried && this.stroke.changed) this.putCarriedObjectDown()
   }
 
   continueStroke(event) {
@@ -435,6 +438,7 @@ export default class extends Controller {
     if (!content) return false
 
     event.preventDefault()
+    if (content.kind === "object") return this.takeObjectInHand(column, row, event)
     this.press = { ...content, cell: [column, row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
     return true
@@ -453,6 +457,52 @@ export default class extends Controller {
     Object.assign(dragged, { column, row })
     this.press.moved = true
     this.render()
+  }
+
+  // One click on an object put takes it back in hand, as the tool of its kind (map_editor/carried_object.js)
+  takeObjectInHand(column, row, event) {
+    const carried = CarriedObject.takeAt(this.layout, column, row)
+    this.useTool(carried.tool)
+    this.carried = carried
+    this.rotationBeforeCarrying = this.placementRotation
+    this.placementRotation = carried.rotation
+    this.showRotation()
+    this.render()
+    this.markPointer(event)
+    return true
+  }
+
+  // Put where the click was: one step of the history with its taking, then the tool is put down
+  putCarriedObjectDown() {
+    this.stroke.before = this.carried.before
+    this.finishStroke()
+    this.forgetCarriedObject()
+    this.useTool(noTool)
+  }
+
+  // Put down anywhere else, it goes back where it was
+  putCarriedObjectBack() {
+    if (!this.carried) return
+
+    this.carried.putBack(this.layout)
+    this.forgetCarriedObject()
+    this.render()
+  }
+
+  // Delete with an object in hand: it goes, as if taken away where it stood
+  throwCarriedObjectAway(event) {
+    event.preventDefault()
+    const { before } = this.carried
+    this.forgetCarriedObject()
+    this.useTool(noTool)
+    this.render()
+    this.keepChange(before)
+  }
+
+  forgetCarriedObject() {
+    this.carried = null
+    this.placementRotation = this.rotationBeforeCarrying
+    this.showRotation()
   }
 
   // The menu belongs to the tokens and the traps only
@@ -531,12 +581,14 @@ export default class extends Controller {
   undo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 
@@ -746,6 +798,7 @@ export default class extends Controller {
     renderBlockedCells(this.drawingTarget, this.layout.blocked)
     renderEvents(this.drawingTarget, this.layout.events)
     renderTokens(this.drawingTarget, this.layout.tokens, this.tokenCharactersValue)
+    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     this.showMaking()
     this.showFigures()
     this.showBoardCursor()
@@ -771,6 +824,7 @@ export default class extends Controller {
   // (Stimulus knows neither as a key filter of an action: checked here)
   deleteWithKey(event) {
     if (!deletingKeys.includes(event.key)) return
+    if (this.carried && !isTyping(event)) return this.throwCarriedObjectAway(event)
     if (!this.isPointerOverBoard || !this.lastPoint || isTyping(event) || this.press) return
 
     event.preventDefault()
@@ -797,7 +851,6 @@ export default class extends Controller {
     const doorCount = [...this.layout.edges.values()].filter((edgeKey) => edgeKey === doorKey).length
     const counts = { cells: this.layout.floors.size, walls: this.layout.edges.size - doorCount, doors: doorCount,
                      objects: this.layout.objects.length }
-    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     const pluralRules = new Intl.PluralRules(document.documentElement.lang || "en")
     this.figuresTarget.textContent = Object.entries(counts).map(([figure, count]) => {
       const labels = this.figureLabelsValue[figure]

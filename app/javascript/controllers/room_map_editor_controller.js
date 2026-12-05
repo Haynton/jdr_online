@@ -5,6 +5,7 @@ import MapLayout from "map_editor/map_layout"
 import DrawingHistory from "map_editor/drawing_history"
 import { pointerMarks } from "map_editor/pointer_marks"
 import { showPlacedCharacters } from "map_editor/placed_characters"
+import CarriedObject from "map_editor/carried_object"
 import { createSvgElement } from "map_editor/svg"
 import { drawToolSwatch } from "map_editor/tool_swatches"
 import { isTyping } from "map_editor/typing"
@@ -109,10 +110,11 @@ export default class extends Controller {
     return this.hasSceneTarget ? JSON.parse(this.sceneTarget.dataset.tokenCharacters) : {}
   }
 
-  toolTargetConnected() {
+  // A line of the panel arrives after the opening when the panel of another map is loaded again: marked at once
+  toolTargetConnected(button) {
     this.pressCurrentTool()
-  }
     if (this.editing) showPlacedCharacters([button], this.layout.tokens)
+  }
 
   // Opening and closing ---------------------------------------------------------------------------------------------
 
@@ -208,6 +210,7 @@ export default class extends Controller {
 
   // A map still hidden from the players is saved even unchanged: « Terminer » is what shows it to them
   async finish() {
+    this.putCarriedObjectBack()
     if (!this.hasChanges() && !this.hiddenFromPlayers()) return this.leave()
 
     this.finishButtonTarget.disabled = true
@@ -244,6 +247,7 @@ export default class extends Controller {
   // saved
   leave({ keepDrawing = false } = {}) {
     this.editing = false
+    this.carried = null
     // A finger still down on the map would otherwise write its drag on the board, the editor closed
     this.press = null
     this.stroke = null
@@ -376,6 +380,7 @@ export default class extends Controller {
 
   useTool(tool) {
     this.closePanel()
+    this.putCarriedObjectBack()
     this.tool = tool
     this.clearMarks()
     this.closeCellMenu()
@@ -446,12 +451,14 @@ export default class extends Controller {
   undo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 
@@ -678,6 +685,7 @@ export default class extends Controller {
     event.preventDefault()
     this.stroke = { changed: false, removing: null, hasApplied: false, before: this.layout.snapshot() }
     this.applyTool(event)
+    if (this.carried && this.stroke.changed) this.putCarriedObjectDown()
   }
 
   continueStroke(event) {
@@ -727,6 +735,7 @@ export default class extends Controller {
 
   drawLayout() {
     this.mapTarget.dataset.mapPreviewLayoutValue = JSON.stringify(this.layout.toJSON())
+    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     this.showDraggableCursor()
   }
 
@@ -734,7 +743,6 @@ export default class extends Controller {
   markPointer(event) {
     this.clearMarks()
     const side = this.sideAt(event)
-    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     if (!side || !this.toolActsHere() || this.movesTheMap()) return
 
     const group = createSvgElement("g", { "data-map-tool-marks": "", "pointer-events": "none" }, this.mapTarget)
@@ -770,8 +778,44 @@ export default class extends Controller {
     if (!content) return this.closeCellMenu()
 
     event.preventDefault()
+    if (content.kind === "object") return this.takeObjectInHand(side, event)
     this.press = { ...content, cell: [side.column, side.row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
+  }
+
+  // One click on an object put takes it back in hand, as the tool of its kind (map_editor/carried_object.js)
+  takeObjectInHand(side, event) {
+    const carried = CarriedObject.takeAt(this.layout, side.column, side.row)
+    this.useTool(carried.tool)
+    this.carried = carried
+    this.rotationBeforeCarrying = this.placementRotation
+    this.placementRotation = carried.rotation
+    this.showRotation()
+    this.drawLayout()
+    this.markPointer(event)
+  }
+
+  // Put where the click was: one step of the history with its taking, then the tool is put down
+  putCarriedObjectDown() {
+    this.stroke.before = this.carried.before
+    this.endTheStroke()
+    this.forgetCarriedObject()
+    this.useTool(noTool)
+  }
+
+  // Put down anywhere else, it goes back where it was
+  putCarriedObjectBack() {
+    if (!this.carried) return
+
+    this.carried.putBack(this.layout)
+    this.forgetCarriedObject()
+    this.drawLayout()
+  }
+
+  forgetCarriedObject() {
+    this.carried = null
+    this.placementRotation = this.rotationBeforeCarrying
+    this.showRotation()
   }
 
   // From the cell it was taken by: a large object keeps its grip
