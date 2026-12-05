@@ -22,9 +22,16 @@ const SHEET_TOP_MARGIN = 16
 // The places of the fighters in the order, in the strip (a list of places, or the card in the middle of the turns)
 const FIGHTER_PLACES = "li[data-token-id], section[data-token-id]"
 const MIN_SHEET_HEIGHT = 160
+// The card in the middle of the turns (game_rooms/_turn_strip), and how it comes when it shows another fighter: grown
+// from a third of its size, from its bottom, as in the mock-up turn-actions.html (« il manque l'animation de card qui
+// s'agrandit », Anthony, 5 December)
+const MIDDLE_CARD = "section[data-group-key]"
+const CARD_GROW_DURATION = 420
 
 // Where each portrait stood before the server sent the strip again: the new strip slides them from there
 let positionsBeforeSwap = null
+// The fighter of the card in the middle before the strip was sent again: another one grows in its place
+let middleKeyBeforeSwap = null
 // The place that had the keyboard focus before the strip was sent again (Alt and an arrow): it gets it back
 let focusedKeyBeforeSwap = null
 // The fresh rolls last played, and when: the tab of the game master hears its answer and the stream of its other
@@ -47,6 +54,7 @@ export default class extends Controller {
     this.showTheTurnSheet()
     if (this.freshRollsValue) this.showTheRolls()
     this.slideFromNotedPositions()
+    this.growANewMiddleCard()
     this.bringTheCurrentIntoView()
     this.giveFocusBack()
   }
@@ -57,6 +65,7 @@ export default class extends Controller {
     positionsBeforeSwap = new Map(this.portraitTargets.map((portrait) => {
       return [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]
     }))
+    middleKeyBeforeSwap = this.element.querySelector(MIDDLE_CARD)?.dataset.groupKey ?? null
     const focused = this.element.contains(document.activeElement) ? document.activeElement : null
     focusedKeyBeforeSwap = focused?.closest("[data-combat-strip-target=portrait]")?.dataset.groupKey ?? null
   }
@@ -79,6 +88,21 @@ export default class extends Controller {
 
       this.slidePlace(portrait.closest("li"), before - portrait.getBoundingClientRect().left, SLIDE_DURATION)
     })
+  }
+
+  // Only after a strip sent again, never when the page opens (the mock-up: a card that was there does not grow)
+  growANewMiddleCard() {
+    const keyBefore = middleKeyBeforeSwap
+    middleKeyBeforeSwap = null
+    const card = this.element.querySelector(MIDDLE_CARD)
+    if (!keyBefore || !card || card.dataset.groupKey === keyBefore) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+    card.animate([
+      { transform: "scale(0.35)", opacity: 0, transformOrigin: "50% 100%" },
+      { opacity: 1, offset: 0.6 },
+      { transform: "none", opacity: 1, transformOrigin: "50% 100%" }
+    ], { duration: CARD_GROW_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
   }
 
   // A place set back by its shift, then slid to where it stands
