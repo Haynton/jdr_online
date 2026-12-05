@@ -35,9 +35,9 @@
   <% items.group_by { |item| item.properties["category"].presence || t(".no_category") }.sort.each do |category, category_items| %>
     <section class="mt-5" data-catalog-search-target="group">
       <h3 class="text-xs font-semibold tracking-wider text-brass uppercase"><%= category %></h3>
-      <ul class="mt-1 flex flex-col gap-1.5">
+      <ul class="mt-1 flex flex-col">
         <% category_items.each do |item| %>
-          <li class="flex items-start justify-between gap-3" data-catalog-search-target="entry"
+          <li class="<%= PlayerSheetPanelsHelper::ITEM_ROW_CLASSES %>" data-catalog-search-target="entry"
               data-search-name="<%= catalog_search_name(item) %>">
             <div class="min-w-0 flex-1">
               <%= render layout: "character_sheets/summary/entry_details",
@@ -53,7 +53,7 @@
               <% end %>
             </div>
             <% if gift_groups.any? %>
-              <button type="button" hidden class="<%= button_classes(:secondary, size: :compact) %> h-7 shrink-0 px-2.5 text-xs select-none"
+              <button type="button" hidden class="<%= button_classes(:secondary, size: :row) %> shrink-0 select-none"
                       aria-haspopup="dialog" aria-label="<%= t(".give_item", item: item.name) %>"
                       data-item-gift-target="opener" data-action="item-gift#open"
                       data-item-gift-key-param="<%= item.key %>" data-item-gift-name-param="<%= item.name %>"
