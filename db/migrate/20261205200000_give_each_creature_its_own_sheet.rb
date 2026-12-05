@@ -5,7 +5,9 @@
 # the sheet of the copy, the others are new sheets made from it. Each creature takes what its token kept (its sheet with
 # its hit points, its conditions, its own name), from its token touched last when it stands on several maps. The tokens
 # of the drawings of the maps (layout "tokens", where the board starts from) follow, in their order: they were copied
-# to the board in that order (BoardTokenCopier). A copy without tokens becomes a creature not put yet
+# to the board in that order (BoardTokenCopier). A copy without tokens becomes a creature not put yet. The numbers the
+# players read (« Gobelin 2 ») are counted by name from now on, no longer by sheet (GameMap#take_token_number): each
+# counter of a map goes to the name of its character, the highest kept, so that no number is given twice
 class GiveEachCreatureItsOwnSheet < ActiveRecord::Migration[8.1]
   # Copies of the tables, independent of the models: this migration must still run when they change
   class MigrationCharacter < ActiveRecord::Base
@@ -31,6 +33,7 @@ class GiveEachCreatureItsOwnSheet < ActiveRecord::Migration[8.1]
     MigrationCharacter.where(kind: CREATURE_KINDS, one_of_a_kind: false).find_each do |copy|
       split_into_creatures(copy)
     end
+    MigrationMap.where.not("token_counters = '{}'::jsonb").find_each { |map| count_numbers_by_name(map) }
   end
 
   def down
@@ -81,6 +84,15 @@ class GiveEachCreatureItsOwnSheet < ActiveRecord::Migration[8.1]
       MigrationAttachment.create!(attachment.attributes.except("id", "created_at").merge("record_id" => creature.id))
     end
     creature
+  end
+
+  def count_numbers_by_name(map)
+    names = MigrationCharacter.where(game_table_id: map.game_table_id).pluck(:id, :name).to_h
+    counters = map.token_counters.each_with_object({}) do |(character_id, counter), by_name|
+      name = names[character_id.to_i] or next
+      by_name[name] = { "revealed" => [by_name.dig(name, "revealed").to_i, counter["revealed"].to_i].max }
+    end
+    map.update_columns(token_counters: counters)
   end
 
   # The sheet, the conditions and the name now live on the creature alone: its tokens keep nothing of them

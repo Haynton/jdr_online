@@ -52,12 +52,23 @@ class GiveEachCreatureItsOwnSheetTest < ActiveSupport::TestCase
     assert_equal 1, @game_table.characters.where(name: "Chef").count
   end
 
+  test "the numbers the players read are counted by the name of the creature, the highest kept" do
+    chief = @game_table.characters.create!(kind: :npc, name: "Gobelin", one_of_a_kind: true)
+    @cave.update_columns(token_counters: { @goblin.id.to_s => { "revealed" => 3 }, chief.id.to_s => { "revealed" => 1 },
+                                           "999999" => { "revealed" => 5 } })
+
+    GiveEachCreatureItsOwnSheet.new.up
+
+    assert_equal({ "Gobelin" => { "revealed" => 3 } }, @cave.reload.token_counters)
+  end
+
   private
 
   def put_two_goblins_in_the_cave
     draw_tokens(@cave, [@goblin, @goblin])
-    first_token = @cave.board_tokens.create!(character: @goblin, column: 0, row: 0)
-    second_token = @cave.board_tokens.create!(character: @goblin, column: 1, row: 0)
+    # Two tokens of one sheet, as a copy had them: the model now refuses them, they are written as they were
+    BoardToken.insert_all([0, 1].map { |column| { game_map_id: @cave.id, character_id: @goblin.id, column:, row: 0 } })
+    first_token, second_token = @cave.board_tokens.order(:id).to_a
     first_token.update_columns(name: "Grishnak", sheet: { "hp" => hit_points(7, current: 3) })
     second_token.update_columns(conditions: ["prone"])
     [first_token, second_token]
