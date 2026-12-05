@@ -51,6 +51,20 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_current_path game_table_path(@game_table)
   end
 
+  test "Escape closes the quick sheet of a portrait first, even with the focus outside the strip, then asks to leave" do
+    find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
+    assert_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
+
+    # The focus out of the strip, as after a click on the board
+    find("a[aria-label='Objets']").send_keys(:escape)
+    assert_no_selector "[data-combat-strip-target=sheet]:not([hidden])", text: "Aria"
+    assert_no_selector "#confirm-dialog[open]"
+
+    find("a[aria-label='Objets']").send_keys(:escape)
+    assert_selector "#confirm-dialog[open]", text: "Quitter la partie « La Crypte » ?"
+    within("#confirm-dialog") { click_on "Annuler" }
+  end
+
   private
 
   # Sent by the server, as when a player levels up; the room rendered again is a new <body> (no mark left on it)

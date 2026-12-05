@@ -104,6 +104,21 @@ export default class MapLayout {
     }
   }
 
+  // The drawing alone (floors, walls and doors, objects) with the size of its grid: kept by an editor when the map goes
+  // on a picture, whose grid may cut it, and given back when it comes back to Draw (takeDrawingBack)
+  keptDrawing() {
+    return { columns: this.grid.columns, rows: this.grid.rows, floors: new Map(this.floors), edges: new Map(this.edges),
+             objects: this.objects.map((placedObject) => ({ ...placedObject })) }
+  }
+
+  // The drawing kept, on its own grid: what was laid on the picture (blocked cells, events) stays where it still holds
+  takeDrawingBack({ floors, edges, objects }, grid) {
+    this.cropTo(grid)
+    this.floors = new Map(floors)
+    this.edges = new Map(edges)
+    this.objects = objects.map((placedObject) => ({ ...placedObject }))
+  }
+
   // What goes out of the new grid is taken out: floors, walls and doors, objects that do not hold in it whole
   cropTo(grid) {
     const isOutside = ([column, row]) => !grid.inside(column, row)
