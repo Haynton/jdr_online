@@ -1,10 +1,10 @@
-<%# The gold box, the speed and the hit points of the card of a player (game_rooms/_story_card), on the line of their
-    name (decision of Anthony, 4 December: a line of six values took the height of the card, the other values stay in
-    « Ma fiche »); the hit points green above half and red at half or under, like the band under the picture of the
-    card (game_rooms/_combat_bar). Sent again whole when they change (game_tables/character_vitals/_streams): its
+<%# The gold box and the hit points of the card of a player (game_rooms/_story_card), on the line of their name
+    (decision of Anthony, 4 December: a line of six values took the height of the card, the other values stay in
+    « Ma fiche »; the speed left on 5 December: « Déplacement » says it on their turn, « pareil pour les joueurs »);
+    the hit points green above half and red at half or under, like the band under the picture of the card
+    (game_rooms/_combat_bar). Sent again whole when they change (game_tables/character_vitals/_streams): its
     values carry no id of their own, « Ma fiche » has these %>
 <% defense_field = character.defense_field %>
-<% stats = story_card_stats(character) %>
 <% hit_points = story_card_hit_points(character) %>
 <% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
 <% value_classes = StoryCardsHelper::STAT_VALUE_CLASSES %>
@@ -14,14 +14,6 @@
       <div class="flex flex-col-reverse items-center" title="<%= defense_field["label"] %>">
         <dt class="<%= label_classes %>"><%= defense_field["abbreviation"] || defense_field["label"] %></dt>
         <dd class="<%= value_classes %> text-brass"><%= character.armor_class_shown %></dd>
-      </div>
-    <% end %>
-    <% stats.each do |stat| %>
-      <div class="flex flex-col-reverse items-center" title="<%= stat[:label] %>">
-        <dt class="<%= label_classes %>">
-          <span aria-hidden="true"><%= stat[:short_label] %></span><span class="sr-only"><%= stat[:label] %></span>
-        </dt>
-        <dd class="<%= stat[:slowed] ? "text-error-ink" : "text-ink" %> <%= value_classes %>"><%= stat[:value] %></dd>
       </div>
     <% end %>
     <% if hit_points %>

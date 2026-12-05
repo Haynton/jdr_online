@@ -42,14 +42,6 @@ module StoryCardsHelper
     party.partition.with_index { |_group, index| index < party.size / 2 }
   end
 
-  # Beside the gold box and the hit points, the one value of « Ma fiche » a turn needs on the card (decision of Anthony,
-  # 4 December: the initiative, the hit dice or the proficiency were never read there): the speed the grid of the
-  # template moves the tokens by (TokenMovement#speed_field); the others stay in « Ma fiche »
-  def story_card_stats(character)
-    speed_key = character.game_table.grid["speed_from"]
-    own_quick_stats(character, character.computed_sheet_values, keys: [speed_key].compact)
-  end
-
   def story_card_stats_id(character)
     "character-#{character.id}-story-stats"
   end

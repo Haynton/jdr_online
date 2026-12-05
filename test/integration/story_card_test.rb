@@ -60,14 +60,14 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-story-card form[data-game-room-panels-target=leaveForm]", count: 0
   end
 
-  test "beside the name, the speed the grid moves by; the other values stay in « Ma fiche »" do
+  test "beside the name, neither the speed (« Déplacement » says it on their turn) nor the other values" do
     @aria.update!(sheet: @aria.sheet.merge("speed" => 9, "initiative" => 2))
     sign_in @player
 
     get game_table_path(@game_table)
 
     assert_select "#character-#{@aria.id}-story-stats" do
-      assert_select "[title=Vitesse] dd", text: "9"
+      assert_select "[title=Vitesse]", count: 0
       assert_select "[title=Initiative]", count: 0
     end
   end
