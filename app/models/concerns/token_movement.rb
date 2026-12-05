@@ -3,7 +3,7 @@
 # when the character carries too much, in whole cells of the map. What it spent this turn (movement_spent) and
 # whether its next diagonal costs 2 (next_diagonal_doubled) are set back by TurnByTurn when its turn starts, and so
 # are the times it dashed (movement_dashes, « Foncer »: its speed once more each time, GeneralActionEffects::Dash). No
-# speed: no limit
+# speed: no limit. A creature of the game master counts its moves too, never stopped by them (move_as_the_game_master)
 module TokenMovement
   extend ActiveSupport::Concern
 
@@ -42,10 +42,21 @@ module TokenMovement
     character.game_table.turn_by_turn&.current_board_token_id == id
   end
 
-  # Its moves count on its turn: a player's character or a companion with a speed (the creatures of the game master
-  # are never limited)
+  # Its moves count on its turn, for any fighter with a speed: a limit for a player's character or a companion; for a
+  # creature of the game master, an indicator only (decision of Anthony, 5 December: « vitesse et déplacement mais
+  # pas de limitation pour le MJ », « c'est un indicateur »)
   def moves_counted_on_its_turn?
-    its_turn? && (character.pc? || character.companion?) && allowance_cells.present?
+    its_turn? && allowance_cells.present?
+  end
+
+  # The game master puts a token straight on a cell, never stopped by its speed. On the turn of one of his creatures,
+  # the way there is spent all the same (the cheapest, as a player's), what is left never under 0
+  def move_as_the_game_master(column, row)
+    walk = [[self.column, self.row], [column, row]]
+    arrival = arrival_counted_for_the_game_master(column, row)
+    assign_attributes(column:, row:)
+    spend_movement(arrival.cost, next_diagonal_doubled: arrival.next_diagonal_doubled) if arrival
+    walk if save_on_its_cell
   end
 
   # Moves a player's token towards a cell: the cells it walked over, nil when no way leads there, its cell is refused
@@ -121,6 +132,14 @@ module TokenMovement
     return field_named(game_table.character_sheet_fields, game_table.grid["speed_from"]) if character.pc?
 
     field_named(game_table.npc_sheet_fields, game_table.grid["npc_speed_from"])
+  end
+
+  # Only on the turn of a creature of the game master, with a speed; nil when no way leads there (it is put there all
+  # the same)
+  def arrival_counted_for_the_game_master(column, row)
+    return if character.pc? || character.companion? || !moves_counted_on_its_turn?
+
+    game_map.passage.way([self.column, self.row], [column, row], next_diagonal_doubled:)&.last
   end
 
   def field_named(fields, key)

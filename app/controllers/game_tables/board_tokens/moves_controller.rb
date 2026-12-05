@@ -45,22 +45,19 @@ module GameTables
         @participation.game_master? || !@token.turns_running? || @token.its_turn?
       end
 
-      # The cells the token goes over, nil when it may not stop there: straight there for the game master, the way of
-      # a player otherwise
+      # The cells the token goes over, nil when it may not stop there: straight there for the game master (his
+      # creature spends its moves on its turn, never stopped), the way of a player otherwise
       def move_to(column, row)
         return @token.walk_as_a_player(column, row) unless @participation.game_master?
 
-        walk = [[@token.column, @token.row], [column, row]]
-        @token.assign_attributes(column:, row:)
-        walk if @token.save_on_its_cell
+        @token.move_as_the_game_master(column, row)
       end
 
+      # What is left of the moves goes to the game master, his own drop too (the card of his creature's turn)
       def send_the_new_place
         sender = BoardTokensSender.new(@game_table)
         sender.call([@token.character])
-        return if @participation.game_master?
-
-        sender.send_game_master_tokens
+        sender.send_game_master_tokens unless @participation.game_master?
         TurnByTurns::MovementSender.new(@game_table).to_game_master(@token)
       end
     end

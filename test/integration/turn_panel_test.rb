@@ -113,7 +113,46 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_select "[data-strip-part=status-menu] button", text: "Fin du tour par tour"
   end
 
-  test "on the turn of a creature, the game master has its card, without moves to count" do
+  test "on the turn of a creature with a speed, the game master sees its moves on its card" do
+    @goblin_token.update!(sheet: { "speed" => 6 })
+    start_the_turns(@goblin_token)
+    sign_in @game_master
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-turn-card" do
+      assert_select "#turn-movement-#{@goblin_token.id}", text: /6 m sur 6 m/
+    end
+  end
+
+  test "the game master's drops spend his creature's moves on its turn, never stopped by them" do
+    @goblin_token.update!(sheet: { "speed" => 6 })
+    start_the_turns(@goblin_token)
+    sign_in @game_master
+
+    sent = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_board_token_move_path(@game_table, @goblin_token), params: { column: 8, row: 5 }
+    end
+    assert_includes sent.find { |stream| stream["target"] == "turn-movement-#{@goblin_token.id}" }.to_html,
+                    "1,5 m sur 6 m"
+
+    patch game_table_board_token_move_path(@game_table, @goblin_token), params: { column: 8, row: 0 }
+
+    assert_response :success
+    assert_equal [8, 0], [@goblin_token.reload.column, @goblin_token.row]
+    assert_equal 0, @goblin_token.remaining_cells
+  end
+
+  test "the game master moving a player's token on its turn spends none of its moves" do
+    start_the_turns(@aria_token)
+    sign_in @game_master
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 1, row: 5 }
+
+    assert_equal 0, @aria_token.reload.movement_spent
+  end
+
+  test "on the turn of a creature without a speed, the game master has its card, without moves to count" do
     start_the_turns(@goblin_token)
     sign_in @game_master
 
