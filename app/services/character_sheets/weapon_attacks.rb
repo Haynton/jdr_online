@@ -37,10 +37,27 @@ module CharacterSheets
       lines << attack_line(two_handed_name(weapon.name), to_hit, two_handed_dice, modifier, weapon.properties)
     end
 
+    # Its type of damage as a key the server reads (DamageDefenses), and by its name in the damage the page shows
     def attack_line(name, to_hit, dice, modifier, properties)
-      damage = ["#{dice}#{signed(modifier) unless modifier.zero?}", properties["damage_type"]].compact_blank.join(" ")
-      { "name" => name, "to_hit" => to_hit, "damage" => damage, "mastery" => mastery_of(properties) }
-        .merge(properties.slice(*REACH_PROPERTIES)).compact
+      damage_type = properties["damage_type"].presence
+      dice_and_bonus = "#{dice}#{signed(modifier) unless modifier.zero?}"
+      damage = [dice_and_bonus, damage_type_name(damage_type)].compact_blank.join(" ")
+      { "name" => name, "to_hit" => to_hit, "damage" => damage, "damage_type" => damage_type,
+        "mastery" => mastery_of(properties) }.merge(properties.slice(*REACH_PROPERTIES)).compact
+    end
+
+    # The name the field of the items gives a type (« perforant » for "piercing"), the type as written for an item
+    # whose field is a text (a table made before the types)
+    def damage_type_name(damage_type)
+      return unless damage_type
+
+      field = damage_type_field
+      field ? FieldTypes.of(field).summary_text(damage_type, field) : damage_type
+    end
+
+    def damage_type_field
+      @damage_type_field ||= @character.game_table.current_template_fields("item_fields")
+                                       .find { |field| field["key"] == "damage_type" }
     end
 
     # The bonus of the fighting style to a ranged weapon (Archery)
