@@ -17,6 +17,15 @@ module CreatureQuickSheetsHelper
     end
   end
 
+  # Where the − and + of its hit points send them, and the key of what they replace (game_rooms/_creature_hit_points):
+  # in its window, its character, placed on the board or not; on its card, its token
+  def creature_hit_points_target(fighter, in_window:)
+    character = fighter.character
+    return ["npc-#{character.id}", game_table_npc_hit_points_path(character.game_table, character)] if in_window
+
+    ["token-#{fighter.token.id}", game_table_board_token_hit_points_path(character.game_table, fighter.token)]
+  end
+
   # Its abilities, each with its score and its modifier by the rule of its field (ModifierRules)
   def creature_abilities(character)
     creature_fields(character).filter_map do |field|

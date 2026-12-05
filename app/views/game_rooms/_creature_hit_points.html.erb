@@ -4,9 +4,7 @@
     temporary: true, its temporary hit points between − and + too, where the template has them (as a player's,
     game_rooms/vitals/_character_vitals) %>
 <% character = fighter.character %>
-<% in_window = local_assigns.fetch(:in_window, false) %>
-<% owner_key = in_window ? "npc-#{character.id}" : "token-#{fighter.token.id}" %>
-<% path = in_window ? game_table_npc_hit_points_path(character.game_table, character) : game_table_board_token_hit_points_path(character.game_table, fighter.token) %>
+<% owner_key, path = creature_hit_points_target(fighter, in_window: local_assigns.fetch(:in_window, false)) %>
 <% name = character.name %>
 <div class="flex items-center gap-2">
   <span class="flex-1 <%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.combat_strip.hit_points") %></span>
