@@ -77,21 +77,21 @@ class GameMap < ApplicationRecord
     tokens_copied_at.present?
   end
 
-  def take_token_placement
-    with_lock do
-      increment!(:tokens_placed)
-      tokens_placed
-    end
+  # The letters of the game master (A, B, C) and the numbers of the players (« Gobelin 2 ») are counted by the name of
+  # the creature (decisions of Anthony, 5 December), now that a band of goblins is a goblin each
+  # (docs/fiches-creatures.md): token_counters["Gobelin"] = { "placed" => 3, "revealed" => 2 }. Never given twice
+  def take_token_placement(creature_name)
+    take_next(creature_name, "placed")
   end
 
-  # Counted by the name of the creature (decision of Anthony, 5 December: « Gobelin 1, 2 » for the players), now that a
-  # band of goblins is a goblin each (docs/fiches-creatures.md)
   def take_token_number(creature_name)
-    with_lock do
-      next_number = token_counters.dig(creature_name, "revealed").to_i + 1
-      update_columns(token_counters: token_counters.merge(creature_name => { "revealed" => next_number }))
-      next_number
-    end
+    take_next(creature_name, "revealed")
+  end
+
+  # A letter tells apart the creatures of one name: none while a creature is the only one of its name put on the map.
+  # Once two were, the letters stay, even if one goes (a letter never changes during a fight)
+  def letters_shown_for?(creature_name)
+    token_counters.dig(creature_name, "placed").to_i > 1
   end
 
   # Each list of its tokens read for a page takes the next number, in the order they are read: a page drops a list
@@ -111,6 +111,15 @@ class GameMap < ApplicationRecord
   end
 
   private
+
+  def take_next(creature_name, counter)
+    with_lock do
+      counters = token_counters.fetch(creature_name, {})
+      next_value = counters[counter].to_i + 1
+      update_columns(token_counters: token_counters.merge(creature_name => counters.merge(counter => next_value)))
+      next_value
+    end
+  end
 
   def drop_events_the_game_no_longer_declares
     events = layout.is_a?(Hash) ? layout["events"] : nil

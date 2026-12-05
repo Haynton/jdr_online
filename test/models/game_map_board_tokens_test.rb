@@ -44,7 +44,7 @@ class GameMapBoardTokensTest < ActiveSupport::TestCase
     assert_equal "D", place_goblins(1, from_column: 5).first.letter
   end
 
-  test "each token of the map has its own letter, whatever its character; the numbers go by the name of the creature" do
+  test "the letters and the numbers go by the name of the creature, a letter only once two share the name" do
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
     goblin = place_goblins(1).first
     wolves = [2, 3].map do |column|
@@ -52,7 +52,7 @@ class GameMapBoardTokensTest < ActiveSupport::TestCase
     end
     goblin.update!(hidden: false)
 
-    assert_equal %w[A B C], [goblin, *wolves].map(&:letter)
+    assert_equal [nil, "A", "B"], [goblin, *wolves].map(&:letter)
     assert_equal [1, 1, 2], [goblin, *wolves].each(&:reload).map(&:number)
   end
 

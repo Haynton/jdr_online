@@ -6,8 +6,10 @@
 # its hit points, its conditions, its own name), from its token touched last when it stands on several maps. The tokens
 # of the drawings of the maps (layout "tokens", where the board starts from) follow, in their order: they were copied
 # to the board in that order (BoardTokenCopier). A copy without tokens becomes a creature not put yet. The numbers the
-# players read (« Gobelin 2 ») are counted by name from now on, no longer by sheet (GameMap#take_token_number): each
-# counter of a map goes to the name of its character, the highest kept, so that no number is given twice
+# players read (« Gobelin 2 ») and the letters of the game master (A, B) are counted by name from now on, no longer by
+# sheet nor for the whole map (GameMap#take_token_number, #take_token_placement): each counter of numbers of a map goes
+# to the name of its character, the highest kept, so that no number is given twice; the letters are given again by
+# name, in the order the tokens were put
 class GiveEachCreatureItsOwnSheet < ActiveRecord::Migration[8.1]
   # Copies of the tables, independent of the models: this migration must still run when they change
   class MigrationCharacter < ActiveRecord::Base
@@ -33,7 +35,7 @@ class GiveEachCreatureItsOwnSheet < ActiveRecord::Migration[8.1]
     MigrationCharacter.where(kind: CREATURE_KINDS, one_of_a_kind: false).find_each do |copy|
       split_into_creatures(copy)
     end
-    MigrationMap.where.not("token_counters = '{}'::jsonb").find_each { |map| count_numbers_by_name(map) }
+    MigrationMap.find_each { |map| count_by_name(map) }
   end
 
   def down
@@ -86,13 +88,27 @@ class GiveEachCreatureItsOwnSheet < ActiveRecord::Migration[8.1]
     creature
   end
 
-  def count_numbers_by_name(map)
+  def count_by_name(map)
     names = MigrationCharacter.where(game_table_id: map.game_table_id).pluck(:id, :name).to_h
-    counters = map.token_counters.each_with_object({}) do |(character_id, counter), by_name|
+    counters = numbers_by_name(map, names)
+    letters_by_name(map, names).each { |name, placed| counters[name] = counters.fetch(name, {}).merge("placed" => placed) }
+    map.update_columns(token_counters: counters)
+  end
+
+  def numbers_by_name(map, names)
+    map.token_counters.each_with_object({}) do |(character_id, counter), by_name|
       name = names[character_id.to_i] or next
       by_name[name] = { "revealed" => [by_name.dig(name, "revealed").to_i, counter["revealed"].to_i].max }
     end
-    map.update_columns(token_counters: counters)
+  end
+
+  # A player's token has none (placement 0)
+  def letters_by_name(map, names)
+    placed = Hash.new(0)
+    MigrationToken.where(game_map_id: map.id).where("placement > 0").order(:placement, :id).each do |token|
+      token.update_columns(placement: placed[names[token.character_id]] += 1)
+    end
+    placed
   end
 
   # The sheet, the conditions and the name now live on the creature alone: its tokens keep nothing of them

@@ -136,17 +136,18 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     assert_equal [], JSON.parse(css_select("#game-room-board-own-tokens").first["data-tokens"])
   end
 
-  test "a player character shows its picture and takes no letter: the next creature still gets A" do
+  test "a player character shows its picture and takes no letter; the creatures of one name take A and B" do
     @aria.avatar.attach(fixture_file_upload("map.png", "image/png"))
     @tavern.board_tokens.create!(character: @aria, column: 2, row: 2, hidden: false)
     @tavern.board_tokens.create!(character: @goblin, column: 3, row: 2)
+    @tavern.board_tokens.create!(character: creature_like(@goblin), column: 4, row: 2)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    aria_token, goblin_token = JSON.parse(css_select("#game-room-board-tokens-game-master").first["data-tokens"])
-    assert_match %r{\A/rails/active_storage/}, aria_token["picture"]
-    assert_equal ["", "A"], [aria_token["letter"], goblin_token["letter"]]
+    tokens = JSON.parse(css_select("#game-room-board-tokens-game-master").first["data-tokens"])
+    assert_match %r{\A/rails/active_storage/}, tokens.first["picture"]
+    assert_equal [nil, "A", "B"], tokens.pluck("letter")
   end
 
   test "the token of a player names its player in the video call, a creature names nobody, and the menu can aside" do

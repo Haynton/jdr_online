@@ -111,12 +111,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
     tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false)
-    goblin = tavern.board_tokens.create!(character: @game_table.characters.find_by(name: "Gobelin"), column: 2, row: 1)
+    goblin_sheet = @game_table.characters.find_by(name: "Gobelin")
+    goblin = tavern.board_tokens.create!(character: goblin_sheet, column: 2, row: 1)
+    tavern.board_tokens.create!(character: creature_like(goblin_sheet), column: 3, row: 1)
     sign_in @game_master
     get game_table_path(@game_table)
 
     assert_select "[data-group-key='character-#{@character.id}'] span[class*='-right-1.5']", count: 0
-    assert_select "[data-group-key='token-#{goblin.id}'] span[class*='-right-1.5']", text: goblin.letter
+    assert_select "[data-group-key='token-#{goblin.id}'] span[class*='-right-1.5']", text: "A"
   end
 
   test "out of the turns, the game master sees every creature of the board, the hidden one with a crossed eye" do

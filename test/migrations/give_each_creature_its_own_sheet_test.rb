@@ -62,6 +62,21 @@ class GiveEachCreatureItsOwnSheetTest < ActiveSupport::TestCase
     assert_equal({ "Gobelin" => { "revealed" => 3 } }, @cave.reload.token_counters)
   end
 
+  test "the letters of the game master are given again by name, in the order the tokens were put" do
+    wolf = @game_table.characters.create!(kind: :monster, name: "Loup", one_of_a_kind: true)
+    first_token, second_token = put_two_goblins_in_the_cave
+    BoardToken.insert_all([{ game_map_id: @cave.id, character_id: wolf.id, column: 2, row: 0, placement: 2 }])
+    # Without a name of its own, the first goblin stays « Gobelin »
+    first_token.update_columns(placement: 1, name: nil)
+    second_token.update_columns(placement: 3)
+
+    GiveEachCreatureItsOwnSheet.new.up
+
+    assert_equal [1, 2, 1], [first_token, second_token].map { |token| token.reload.placement } +
+                            [BoardToken.find_by!(character: wolf).placement]
+    assert_equal({ "Gobelin" => { "placed" => 2 }, "Loup" => { "placed" => 1 } }, @cave.reload.token_counters)
+  end
+
   private
 
   def put_two_goblins_in_the_cave

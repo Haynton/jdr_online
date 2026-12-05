@@ -39,10 +39,15 @@ module PlacedOnMaps
     BoardTokensSender.new(game_table).call if game_table.board_game_map
   end
 
-  # The numbers the players read are counted by name (GameMap#take_token_number): renamed, its tokens shown take the
-  # next number of their new name (« Chef gobelin », alone of its name, shows none), the hidden ones once shown
+  # The letters and the numbers are counted by name (GameMap#take_token_placement, #take_token_number): renamed, its
+  # tokens take the next letter of their new name, and the next number once shown (« Chef gobelin », alone of its
+  # name, shows neither). A player's token has neither
   def number_its_tokens_by_its_new_name
-    board_tokens.each { |token| token.update!(number: nil) }
+    return if pc?
+
+    board_tokens.includes(:game_map).find_each do |token|
+      token.update!(number: nil, placement: token.game_map.take_token_placement(name))
+    end
   end
 
   def take_away_map_tokens

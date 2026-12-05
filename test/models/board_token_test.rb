@@ -64,7 +64,8 @@ class BoardTokenTest < ActiveSupport::TestCase
 
     second.character.update!(name: "Chef gobelin")
     hidden.character.update!(name: "Gobelin espion")
-    assert_equal ["Chef gobelin", nil], [second.reload.displayed_name, second.shown_number]
+    assert_equal ["Chef gobelin", nil, nil], [second.reload.displayed_name, second.shown_number, second.letter]
+    assert_equal %w[A C], [first, third].map(&:letter)
     assert_equal [1, 3], [first, third].each(&:reload).map(&:number)
 
     hidden.update!(hidden: false)

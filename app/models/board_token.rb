@@ -23,7 +23,11 @@ class BoardToken < ApplicationRecord
     !character.pc?
   end
 
+  # For the game master: A, B, C among the creatures of its name on the map, none for the only one of its name
+  # (GameMap#letters_shown_for?) nor for a player's token
   def letter
+    return unless placement.positive? && game_map.letters_shown_for?(character.name)
+
     remaining = placement
     letters = +""
     while remaining.positive?
@@ -68,7 +72,7 @@ class BoardToken < ApplicationRecord
   private
 
   def take_placement
-    self.placement = game_map.take_token_placement
+    self.placement = game_map.take_token_placement(character.name)
   end
 
   def keep_one_token_of_a_character
