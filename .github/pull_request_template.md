@@ -4,6 +4,9 @@ Ce que fait la PR, en une ou deux phrases.
 ## Pourquoi
 User story concernée (ex. J11, MJ59) et palier.
 
+## Décisions d'architecture à valider
+Gem, migration, registre, nouveau dossier, configuration, temps réel, composant partagé : ce qui change, pourquoi, ce qui a été écarté. « Aucune » sinon. Anthony tranche et pose l'étiquette `architecture-ok` (voir « Qui décide de l'architecture » dans CLAUDE.md).
+
 ## Comment tester
 - Étapes pour vérifier en local
 - Commandes à lancer (migration, seed)
