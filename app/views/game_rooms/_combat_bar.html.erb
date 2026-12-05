@@ -4,8 +4,9 @@
     fields (« bas de la vignette », Anthony, 5 December, after the contour inside the square, which did not suit:
     the line ran all around the picture). A bar under the portrait or along the edge of the card was too heavy, and a
     contour outside took too much room. Over the whole square, cut by its round corners; its parent places it
-    (relative). Replaced at once when they change (game_tables/character_vitals/_streams) %>
-<span id="combat-bar-<%= group_key %>" class="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden="true">
+    (relative). Replaced at once when they change (game_tables/character_vitals/_streams), by its id: with_id: false
+    for a copy (the window of the fighters, game_rooms/_fighters_window), which keeps the one of the strip unique %>
+<span <%= tag.attributes(id: ("combat-bar-#{group_key}" if local_assigns.fetch(:with_id, true))) %> class=""pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden="true">
   <span class="absolute inset-x-0 bottom-0 h-1 bg-field"></span>
   <span class="absolute bottom-0 left-0 h-1 <%= hit_points_bar_color(percent) %>" style="width: <%= percent.to_i %>%"></span>
 </span>
