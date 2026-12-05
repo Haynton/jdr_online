@@ -604,7 +604,7 @@ export default class extends Controller {
 
 // Storage can be blocked (private window): the sheet still opens, only the room forgets it (an open sheet, a sheet of
 // the turn collapsed)
-function readStored(storageKey) {
+const readStored = (storageKey) => {
   try {
     return sessionStorage.getItem(storageKey)
   } catch {
@@ -612,7 +612,7 @@ function readStored(storageKey) {
   }
 }
 
-function writeStored(storageKey, value) {
+const writeStored = (storageKey, value) => {
   try {
     if (value) sessionStorage.setItem(storageKey, value)
     else sessionStorage.removeItem(storageKey)
@@ -623,7 +623,7 @@ function writeStored(storageKey, value) {
 
 // The places gone round from one side of the card to the other: the far left one to the end of the right side, or
 // the far right one to the start of the left side, until the left side holds half of those in the fight
-function movedRound(left, right) {
+const movedRound = (left, right) => {
   const fightersOf = (list) => [...list.querySelectorAll(":scope > li[data-token-id]")]
   const leftShare = Math.floor((fightersOf(left).length + fightersOf(right).length + 1) / 2)
   const moved = []
@@ -642,16 +642,16 @@ function movedRound(left, right) {
   return moved
 }
 
-function showAtItsPlace(place) {
+const showAtItsPlace = (place) => {
   place.animate(showingAtItsPlace(place),
     { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
 }
 
-function requestHeaders() {
+const requestHeaders = () => {
   return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
 }
 
 // The fighter of a place: the card carries its key, a place of the strip its portrait
-function groupKeyOf(place) {
+const groupKeyOf = (place) => {
   return place.dataset.groupKey ?? place.querySelector("[data-group-key]")?.dataset.groupKey
 }

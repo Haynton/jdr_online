@@ -16,7 +16,7 @@ let noted = null
 // The moves of the turn playing now, and when they started
 let playing = null
 
-export function noteTheTurnStrip(strip, portraits) {
+export const noteTheTurnStrip = (strip, portraits) => {
   const card = strip.querySelector(MIDDLE_CARD)
   if (!card) return (noted = null)
 
@@ -29,7 +29,7 @@ export function noteTheTurnStrip(strip, portraits) {
 }
 
 // True when the turn has passed and the places moved here: the strip then leaves them alone
-export function moveTheTurnStrip(strip, portraits) {
+export const moveTheTurnStrip = (strip, portraits) => {
   const before = noted
   noted = null
   const card = strip.querySelector(MIDDLE_CARD)
@@ -43,7 +43,7 @@ export function moveTheTurnStrip(strip, portraits) {
   return play(strip, 0)
 }
 
-function play(strip, elapsed) {
+const play = (strip, elapsed) => {
   playing.places.forEach(({ key, frames }) => {
     const place = strip.querySelector(`[data-combat-strip-target=portrait][data-group-key="${key}"]`)?.closest("li")
     if (place) place.animate(frames, { duration: DURATION, easing: EASING }).currentTime = elapsed
@@ -53,7 +53,7 @@ function play(strip, elapsed) {
 
 // What each place in sight does: slides from where its picture stood, or shows at its place when it was not on the
 // same side of the card (going round, out of the card, out of « +N »)
-function placeMoves(card, portraits, before) {
+const placeMoves = (card, portraits, before) => {
   const cardBox = card.getBoundingClientRect()
   return shownPortraits(portraits).flatMap((portrait) => {
     const key = portrait.dataset.groupKey
@@ -70,15 +70,15 @@ function placeMoves(card, portraits, before) {
 
 // Up to its own opacity: faded at once for the one who has played (« le passage des vignettes en grisé est un peu
 // lent », Anthony, 5 December: it came up whole, then dropped to faded at the end)
-export function showingAtItsPlace(place) {
+export const showingAtItsPlace = (place) => {
   return [{ opacity: 0, transform: "scale(0.6)" }, { opacity: getComputedStyle(place).opacity, transform: "none" }]
 }
 
-function sideOf(box, cardBox) {
+const sideOf = (box, cardBox) => {
   return box.left + box.width / 2 < cardBox.left + cardBox.width / 2 ? "left" : "right"
 }
 
 // The pictures in sight: not those put away behind « +N »
-function shownPortraits(portraits) {
+const shownPortraits = (portraits) => {
   return portraits.filter((portrait) => portrait.getClientRects().length > 0)
 }

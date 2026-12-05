@@ -9,7 +9,7 @@ const ringRadius = cellSize * 0.5
 const ringWidth = cellSize * 0.06
 
 // aim: { attacker, reachable: [ids], chosen: id or null }; tokens: those drawn on the board
-export function renderAimMarks(layer, tokens, aim) {
+export const renderAimMarks = (layer, tokens, aim) => {
   layer.querySelector("[data-aim-marks]")?.remove()
   if (!aim || aim.reachable.length === 0) return
 
@@ -19,11 +19,11 @@ export function renderAimMarks(layer, tokens, aim) {
   aim.reachable.forEach((id) => drawRing(marks, centers.get(id), id === aim.chosen))
 }
 
-function centerOf({ column, row }) {
+const centerOf = ({ column, row }) => {
   return [(column + 0.5) * cellSize, (row + 0.5) * cellSize]
 }
 
-function drawRing(marks, center, chosen) {
+const drawRing = (marks, center, chosen) => {
   if (!center) return
 
   const [cx, cy] = center
@@ -32,7 +32,7 @@ function drawRing(marks, center, chosen) {
                                "stroke-dasharray": chosen ? "none" : `${ringWidth * 2} ${ringWidth * 1.5}` }, marks)
 }
 
-function drawAimLine(marks, from, to) {
+const drawAimLine = (marks, from, to) => {
   if (!from || !to) return
 
   createSvgElement("line", { x1: from[0], y1: from[1], x2: to[0], y2: to[1], stroke: refusedMark,

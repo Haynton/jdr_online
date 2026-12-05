@@ -39,7 +39,7 @@ export default class extends Controller {
   }
 }
 
-function readStored(storageKey) {
+const readStored = (storageKey) => {
   try {
     return sessionStorage.getItem(storageKey)
   } catch {
@@ -47,7 +47,7 @@ function readStored(storageKey) {
   }
 }
 
-function writeStored(storageKey, value) {
+const writeStored = (storageKey, value) => {
   try {
     if (value) {
       sessionStorage.setItem(storageKey, value)
