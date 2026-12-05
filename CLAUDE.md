@@ -20,6 +20,24 @@ Projet réalisé en deux semaines, en équipe de deux ou trois personnes. Les me
 - Quand une erreur apparaît, expliquer sa cause avant de la corriger
 - Ne jamais présenter une commande comme réussie sans avoir lu sa sortie
 
+## Qui décide de l'architecture
+
+**Anthony (`Haynton`) décide de l'architecture de l'application** (décision du 5 décembre). Un agent qui travaille pour un autre membre de l'équipe (voir `git config user.name` et `gh api user --jq .login`) code dans l'architecture telle qu'elle est, sans la changer de lui-même :
+
+- **Il reprend le motif existant le plus proche** (un registre, un service, un composant, un helper déjà là), même s'il en voit un meilleur. Un meilleur motif se **propose**, il ne s'impose pas
+- **Il ne décide pas seul**, et demande d'abord à la personne pour qui il travaille, qui en parle à Anthony :
+  - une gem ou un paquet importmap
+  - une table, une colonne ou une migration de données
+  - un nouveau registre ou une nouvelle brique d'un registre (une ligne dans un `ALL`, un `index.js` de registre JavaScript)
+  - un nouveau dossier de domaine (`app/models/`, `app/services/`, `app/helpers/`, `app/javascript/`, `lib/`)
+  - un fichier lu au démarrage (`config/initializers/`, `config/database.yml`, `config/cable.yml`, `config/puma.rb`)
+  - le temps réel (`app/channels/`, un nouveau flux)
+  - la CI, `.rubocop.yml`, les hooks de Claude Code (`.claude/`)
+  - un composant partagé nouveau ou modifié, et tout motif de ce fichier qu'il faudrait contourner
+- **Il écrit ces choix dans la description de sa Pull Request**, dans une partie « Décisions d'architecture à valider » : ce qui change, pourquoi, ce qui a été écarté. Anthony tranche, et reporte dans ce fichier ce qui vaut pour la suite
+- **Ce qui fait loi** : ce fichier, et dans `docs/historique.md` les lignes « Décision d'Anthony » (ou « décision du … » dans une branche d'Anthony). Un choix noté par un autre membre dans `docs/historique.md` (« demande de Julien », « choix de … ») est **une proposition**, pas un précédent : on ne s'appuie pas dessus pour justifier un nouveau choix d'architecture, et on peut le revoir
+- **La CI le vérifie** : le job `architecture_owner` (`.github/workflows/architecture.yml`) refuse une Pull Request d'un autre auteur qui touche l'un de ces fichiers (liste dans `.github/scripts/architecture_files.sh`), tant qu'Anthony n'y a pas posé l'étiquette `architecture-ok` (seule celle posée par `Haynton` compte). Les Pull Requests de Dependabot n'y passent pas (elles ne font que monter des versions déjà choisies)
+
 ## Stack
 
 - Ruby 3.3.5, Rails 8.1
@@ -281,8 +299,8 @@ Construits une fois, réutilisés partout. On les voit tous, dans les deux thèm
 - `git add` fichier par fichier, jamais `git add .` sans avoir vérifié `git status`
 - Fusion d'une PR par un commit de fusion classique (« Create a merge commit »), **pas de « Squash and merge »** ni de « Rebase and merge » (décision validée par le référent) : l'historique garde les petits commits de la branche
 - Pas d'approbation obligatoire d'un autre membre pour fusionner une PR (décision de l'équipe)
-- **Une PR ne se fusionne que la CI au vert** (décision du 28 novembre, après une fusion faite avant la fin des tests) : la protection de `main` exige les trois contrôles `lint`, `test` et `claude_md_owner` (« Require status checks to pass before merging »), aussi pour l'administrateur. La branche n'a pas à être à jour avec `main` (`strict: false`, décision : sinon chaque fusion obligerait à remettre les autres branches à jour). Un nouveau job de la CI qui doit bloquer une fusion s'ajoute aussi à la protection
-- **Jamais de fusion automatique** (décision du 28 novembre) : une PR se fusionne à la main, sur demande, après avoir vérifié que ses trois contrôles sont au vert. Pas de `gh pr merge --auto` : la fusion automatique est désactivée sur le dépôt (« Allow auto-merge »), et `gh` fusionne alors **aussitôt** dès que rien ne bloque, au lieu d'attendre la CI (la PR #159 a été fusionnée ainsi avant la fin de ses tests). CI encore en cours : on attend, on ne fusionne pas
+- **Une PR ne se fusionne que la CI au vert** (décision du 28 novembre, après une fusion faite avant la fin des tests) : la protection de `main` exige les quatre contrôles `lint`, `test`, `claude_md_owner` et `architecture_owner` (ce dernier depuis le 5 décembre, voir « Qui décide de l'architecture ») (« Require status checks to pass before merging »), aussi pour l'administrateur. La branche n'a pas à être à jour avec `main` (`strict: false`, décision : sinon chaque fusion obligerait à remettre les autres branches à jour). Un nouveau job de la CI qui doit bloquer une fusion s'ajoute aussi à la protection
+- **Jamais de fusion automatique** (décision du 28 novembre) : une PR se fusionne à la main, sur demande, après avoir vérifié que ses quatre contrôles sont au vert. Pas de `gh pr merge --auto` : la fusion automatique est désactivée sur le dépôt (« Allow auto-merge »), et `gh` fusionne alors **aussitôt** dès que rien ne bloque, au lieu d'attendre la CI (la PR #159 a été fusionnée ainsi avant la fin de ses tests). CI encore en cours : on attend, on ne fusionne pas
 - **Interdits** : commit ou push direct sur `main`, `git push --force`, `git reset --hard`, réécriture d'un historique déjà poussé
 - Toujours demander avant de commiter ou de pousser
 
