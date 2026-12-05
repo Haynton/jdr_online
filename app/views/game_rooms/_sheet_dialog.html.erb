@@ -1,11 +1,14 @@
 <%# The window of a character sheet in the game room: empty until « Voir la fiche » loads the sheet into its frame
     (GameTables::CharacterSheetsController), or « Modifier ma fiche » the form of the character (characters/edit),
     then frame_dialog_controller.js opens it. Wide (1120 px at most): the sheet keeps its columns, a panel of 360 px
-    would be too narrow for it %>
-<dialog id="character-sheet-dialog" aria-labelledby="character-sheet-dialog-title" tabindex="-1" data-turbo-prefetch="false"
-        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(1120px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+    would be too narrow for it. The window of a character opened by the game master, in tabs, keeps the size of the
+    window « Ma fiche » of the player (880 px, one height: a tab does not move the window). A character taken to be
+    placed on the map (« Placer sur la carte ») closes it: the map is free. Kept open when the server refreshes
+    the room (data-turbo-permanent, as the window of an NPC: Anthony's rule of 30 November) %>
+<dialog id="character-sheet-dialog" aria-labelledby="character-sheet-dialog-title" tabindex="-1" data-turbo-prefetch="false" data-turbo-permanent
+        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(1120px,calc(100vw-2rem))] has-[[data-window-tabs]]:h-[min(760px,calc(100dvh-2rem))] has-[[data-window-tabs]]:w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-controller="frame-dialog"
-        data-action="turbo:frame-load->frame-dialog#open click->frame-dialog#closeOnBackdrop close->frame-dialog#empty turbo:before-cache@document->frame-dialog#close">
+        data-action="turbo:frame-load->frame-dialog#open click->frame-dialog#closeOnBackdrop close->frame-dialog#empty turbo:before-cache@document->frame-dialog#close room-board:creature-taken@window->frame-dialog#close">
   <%= turbo_frame_tag GameRoomHelper::SHEET_FRAME, class: "flex min-h-0 flex-1 flex-col",
                                                    data: { frame_dialog_target: "frame" } %>
 </dialog>

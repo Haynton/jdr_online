@@ -40,10 +40,10 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal ["prone"], @character.reload.conditions
-    assert_includes broadcasts.map { |stream| stream["target"] }, "character-#{@character.id}-conditions"
+    assert_includes broadcasts.map { |stream| stream["targets"] }, "#character-#{@character.id}-conditions"
     assert_includes broadcasts.map { |stream| stream["target"] }, "character-#{@character.id}-story-stats"
     assert_includes broadcasts.map { |stream| stream["target"] }, "character-#{@character.id}-story-badges"
-    assert_select "turbo-stream[target=character-#{@character.id}-conditions] button[title=?]", "Vous rampez.",
+    assert_select "turbo-stream[targets='#character-#{@character.id}-conditions'] button[title=?]", "Vous rampez.",
                   text: "À terre"
   end
 

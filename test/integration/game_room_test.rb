@@ -90,7 +90,10 @@ class GameRoomTest < ActionDispatch::IntegrationTest
       assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'][data-turbo-confirm]", count: 0
       assert_select "dialog form[action='#{game_table_turn_by_turn_path(@game_table)}']", count: 0
       assert_select "ol[data-action*='combat-strip#pointerDown']"
-      assert_select "section[data-combat-strip-target=sheet]", count: 2
+      # Out of the turns, a player's portrait opens their window, no quick sheet (decision of Anthony, 5 December)
+      assert_select "section[data-combat-strip-target=sheet]", count: 0
+      assert_select "button[data-combat-strip-target=portrait][data-window-url=?][data-window-frame=?]",
+                    game_table_character_sheet_path(@game_table, @character), GameRoomHelper::SHEET_FRAME
     end
   end
 
@@ -263,8 +266,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
 
     assert_select "turbo-stream[action=replace][target=game-room-inventory]"
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-armor-class", text: "16"
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-attacks"
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-armor-class", text: "16"
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-attacks"
     assert chain_mail.reload.equipped
     assert_not leather.reload.equipped
 
@@ -529,10 +532,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'] [data-start-turns]", count: 1
     assert_select "[data-room-board-target=creaturePlacer]:not([data-room-board-kind-param=pc])", count: 1
     assert_select "[data-action='fighter-card#changeHitPoints'], [data-action='fighter-card#openConditions']", count: 0
-    assert_select "section[data-combat-strip-target=sheet]", count: 2
-    # The quick sheet loads once opened (GameTables::CombatSheetsController)
-    assert_select "section#combat-sheet-character-#{@character.id} turbo-frame[loading=lazy][src=?]",
-                  game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    # The quick sheet of a player, the panel of their turn, loads once opened (GameTables::CombatSheetsController)
     get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
     assert_select "turbo-frame#combat-sheet-body-character-#{@character.id}" do
       assert_select "[data-room-board-target=creaturePlacer][data-room-board-kind-param=pc]" \
@@ -560,7 +560,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
       patch game_table_character_vital_path(@game_table, @character), params: { hit_points_delta: -3 },
                                                                        as: :turbo_stream
     end
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-hit-points", text: %r{7/12}
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-hit-points", text: %r{7/12}
     assert_equal 7, @character.reload.sheet.dig("hp", "current")
 
     post long_rest_game_table_character_vital_path(@game_table, @character), as: :turbo_stream
@@ -585,8 +585,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
             params: { adjust: "armor_class_bonus", adjust_delta: 2 }, as: :turbo_stream
     end
     assert_equal 2, @character.reload.sheet["armor_class_bonus"]
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-armor-class", text: "18"
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-adjusted-armor_class_bonus",
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-armor-class", text: "18"
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-adjusted-armor_class_bonus",
                   text: "+2"
   end
 
@@ -620,9 +620,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal 1, @character.reload.sheet.values_at("death_successes", "death_failures").compact.sum
     assert_match(/\Adeath_save_/, ChatMessage.last.event_key)
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-death-saves"
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-death-saves"
     # The content of the window only: the stage of its die stays while the change reaches the table
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-death-saves-window-bottom"
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-death-saves-window-bottom"
     # The die falls in the window of who rolled
     assert_select "turbo-stream[action=update][target=?] template [data-controller=dice-roll-animation]",
                   "character-#{@character.id}-death-save-stage"
@@ -661,7 +661,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     patch path, params: { resource_change: "spend" }, as: :turbo_stream
     assert_equal({ "arcane_recovery" => 1 }, @character.reload.resources_used)
     assert_equal "resource_used", ChatMessage.last.event_key
-    assert_select "turbo-stream[action=replace][target=?]", "character-#{@character.id}-resources"
+    assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-resources"
 
     patch path, params: { resource_change: "spend" }, as: :turbo_stream
     assert_response :unprocessable_content
@@ -818,13 +818,16 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "form[data-turbo-confirm] button[aria-label=?]", "Quitter la partie"
   end
 
-  test "the game master reads the sheet of any player, without the button to change it" do
+  test "the game master opens the window of any player, in tabs, without the button to change their sheet" do
     sign_in @game_master
     get game_table_character_sheet_path(@game_table, @other_character),
         headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
 
     assert_response :success
-    assert_select "turbo-frame#character_sheet_dialog h1", text: /Borin/
+    assert_select "turbo-frame#character_sheet_dialog h2#character-sheet-dialog-title", text: /Borin/
+    assert_select "[role=tab]", text: "En jeu"
+    assert_select "#character-window-panel-in_play form[action=?]",
+                  game_table_character_vital_path(@game_table, @other_character)
     assert_select "a[href=?]", edit_character_path(@other_character), count: 0
   end
 

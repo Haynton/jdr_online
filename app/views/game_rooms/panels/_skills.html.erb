@@ -5,7 +5,8 @@
     26 November). Only for a template that has some (GameRoom#tool_groups). Side by side once the window « Ma fiche »
     is wide enough (decision of Anthony, 5 December: « des doubles colonnes si besoin »), the saving throws beside the
     skills %>
-<% character = game_room.own_character %>
+<%# character: the one the game master opened in its window (game_tables/character_sheets/_window), else their own %>
+<% character = local_assigns[:character] || game_room.own_character %>
 <% computed = character.computed_sheet_values %>
 <div class="@container">
   <div class="grid items-start gap-x-10 gap-y-6 @2xl:grid-cols-2">

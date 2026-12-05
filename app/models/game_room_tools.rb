@@ -47,6 +47,15 @@ class GameRoomTools
     SHEET_TABS - missing_panels
   end
 
+  # Those of SHEET_TABS the sheet of this character has: the window of a player's character the game master opens
+  # (game_tables/character_sheets/_window)
+  def sheet_tabs_of(character)
+    missing = missing_character_panels(character)
+    missing << "inventory" unless table_offers_catalog?
+    missing << "skills" unless bonus_rows?(character)
+    SHEET_TABS - missing
+  end
+
   def opens_a_mode?(tool)
     MODE_TOOLS.include?(tool)
   end
@@ -79,13 +88,12 @@ class GameRoomTools
   def player_missing
     missing = []
     missing << "inventory" unless table_offers_catalog?
-    missing << "skills" unless own_sheet_fields.any? { |field| field["type"] == "bonus" }
+    missing << "skills" unless bonus_rows?(@game_room.own_character)
     missing << "rules" if @game_room.rule_sheets.empty?
-    missing + missing_character_panels
+    missing + missing_character_panels(@game_room.own_character)
   end
 
-  def missing_character_panels
-    character = @game_room.own_character
+  def missing_character_panels(character)
     return %w[spells features] if character.nil?
 
     missing = []
@@ -94,8 +102,8 @@ class GameRoomTools
     missing
   end
 
-  def own_sheet_fields
-    @game_room.own_character&.sheet_fields.to_a
+  def bonus_rows?(character)
+    character&.sheet_fields.to_a.any? { |field| field["type"] == "bonus" }
   end
 
   def table_offers_catalog?

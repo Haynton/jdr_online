@@ -3,7 +3,8 @@
     groups of the summary sheet, read only (summary/_facts, _boxes: the level, the size, the alignment, the languages,
     the age, the eyes...). The long texts (appearance, story) are not here (decision: too long for the panel), they
     are read and changed in « Modifier ma fiche » (panel « Ma fiche »), like everything that may change %>
-<% character = game_room.own_character %>
+<%# character: the one the game master opened in its window (game_tables/character_sheets/_window), else their own %>
+<% character = local_assigns[:character] || game_room.own_character %>
 <% computed = character.computed_sheet_values %>
 <div class="flex flex-col gap-6">
   <% own_detail_sections(character).each do |section, groups| %>

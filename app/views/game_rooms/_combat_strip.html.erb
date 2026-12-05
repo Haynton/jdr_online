@@ -89,7 +89,7 @@
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
     <% end %>
     <% groups.each do |group| %>
-      <% if @game_room.game_master? && combat_quick_sheet?(group) %>
+      <% if @game_room.game_master? && combat_quick_sheet?(@game_room, group) %>
         <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
       <% end %>
     <% end %>

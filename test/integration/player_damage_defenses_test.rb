@@ -99,7 +99,7 @@ class PlayerDamageDefensesTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal ["fire"], grom.sheet["resistances"]
     assert_not grom.sheet.key?("immunities")
-    assert_select "turbo-stream[target=character-#{grom.id}-damage-defenses]", text: /Résistances : feu et poison/
+    assert_select "turbo-stream[targets='#character-#{grom.id}-damage-defenses']", text: /Résistances : feu et poison/
   end
 
   private
