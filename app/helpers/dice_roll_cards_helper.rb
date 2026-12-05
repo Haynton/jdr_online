@@ -8,9 +8,11 @@ module DiceRollCardsHelper
   MOST_DICE_SHOWN = 6
   CRITICAL_SIDES = 20
 
-  # The drawing of the islands of the game room, its shadow in the dark theme only (decision of 28 November: in the
-  # light theme, the shadow weighed on the card)
-  CARD_CLASSES = "rounded-xl border border-line bg-surface dark:shadow-lg".freeze
+  # Its shadow in the dark theme only (decision of 28 November: in the light theme, the shadow weighed on the card);
+  # framed like the roll a player is asked (decision of Anthony, 5 December: « la bordure avec les éléments en escalier
+  # de la DA »): a gold line inside its edge and the stepped corners (shared/_dice_roll_card)
+  CARD_CLASSES = "relative rounded-[18px] border border-line bg-surface dark:shadow-lg " \
+                 "[--line-art:color-mix(in_srgb,var(--color-brass)_55%,transparent)]".freeze
   # A roll in the flow of a window (shared/_dice_roll_card, bare: true): no frame, a little room around its die
   BARE_CARD_CLASSES = "py-2".freeze
   DIE_SIZE_CLASSES = { 1 => "size-28", 2 => "size-24" }.freeze

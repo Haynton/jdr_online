@@ -1,0 +1,144 @@
+require "test_helper"
+
+# The attacks of an NPC or an enemy from the card of its turn (decisions of Anthony, 5 December): a target out of the
+# reach of the attack greyed and refused (TurnAttacks::CreatureReach), a target at long range rolled with
+# disadvantage, and on its turn its attacks counted, the first spending its action, no more than its « Attaques
+# multiples » (TurnAttacks::CreatureAttackCount)
+class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
+  include TurnAttackBoard
+
+  ATTACKS = [
+    { "name" => "Cimeterre", "to_hit" => 4, "damage" => "1d6+2 tranchants", "reach" => 1.5 },
+    { "name" => "Arc court", "to_hit" => 4, "damage" => "1d6+2 perforants", "range_normal" => 24, "range_long" => 96 }
+  ].freeze
+
+  setup do
+    build_the_table
+    give_the_goblin_its_attacks(attacks_per_action: 1)
+    sign_in @game_master
+  end
+
+  test "the window greys a character out of the reach of the attack chosen, and says when it is at long range" do
+    move_grom_away
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+
+    assert_select "fieldset[data-attack='0']" do
+      assert_select "input[name=target][value='#{@grom_token.id}'][disabled]:not([checked])"
+      assert_select "label", text: /Hors de portée/
+      assert_select "p", text: "Aucun personnage à portée de cette attaque."
+    end
+    assert_select "fieldset[data-attack='1'] label", text: /Longue portée : désavantage/
+    assert_select "button[name=part][value=hit][disabled]"
+  end
+
+  test "a target out of reach is refused; at long range, the d20 is rolled twice and the lowest kept" do
+    move_grom_away
+    path = game_table_board_token_attack_roll_path(@game_table, @goblin)
+
+    post path, params: { attack: 0, part: "hit", target: @grom_token.id }
+    assert_response :unprocessable_content
+
+    target = TurnAttacks::CreatureTargets.new(@goblin).find(@grom_token.id)
+    dice = FixedDice.new(18, 3)
+    line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.second, "hit", target:, random: dice).call
+    assert_equal 7, line.event_params["total"]
+  end
+
+  test "an attack without its reach in numbers is never out of reach: the game master judges it" do
+    move_grom_away
+    attack = ATTACKS.first.except("reach")
+
+    assert_equal :normal, TurnAttacks::CreatureReach.new(attack, 1.5).status(60)
+    assert_equal :out, TurnAttacks::CreatureReach.new(ATTACKS.first, 1.5).status(3)
+    assert_equal :long, TurnAttacks::CreatureReach.new(ATTACKS.second, 1.5).status(30)
+  end
+
+  test "on its turn, its card shows its actions; the first attack spends its action, one more is refused" do
+    start_the_goblin_turn
+
+    get game_table_path(@game_table)
+    assert_select "#game-room-turn-card #turn-actions-#{@goblin.id}"
+
+    attack_grom
+    assert_response :ok
+    @goblin.reload
+    assert_equal [1, ["action"]], [@goblin.attacks_made, @goblin.turn_actions_spent]
+    assert_select "turbo-stream[action=replace][target=turn-card-attack-#{@goblin.id}] button[disabled]"
+    assert_select "turbo-stream[action=replace][target=turn-actions-#{@goblin.id}]"
+
+    attack_grom
+    assert_response :unprocessable_content
+  end
+
+  test "its « Attaques multiples »: « Attaquer » stays until the last, its window says which attack it is at" do
+    give_the_goblin_its_attacks(attacks_per_action: 2)
+    start_the_goblin_turn
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+    assert_select "p", text: "Attaque 1 sur 2"
+
+    attack_grom
+    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label=Attaquer]"
+    attack_grom(part: "damage")
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+    assert_select "p", text: "Attaque 2 sur 2"
+
+    attack_grom
+    assert_select "turbo-stream[action=replace][target=turn-card-attack-#{@goblin.id}] button[disabled]"
+    attack_grom
+    assert_response :unprocessable_content
+  end
+
+  test "its action spent on something else refuses its first attack; given back, all its attacks come back" do
+    start_the_goblin_turn
+    post game_table_board_token_turn_actions_path(@game_table, @goblin, key: "action"), as: :turbo_stream
+
+    attack_grom
+    assert_response :unprocessable_content
+
+    delete game_table_board_token_turn_action_path(@game_table, @goblin, "action"), as: :turbo_stream
+    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label=Attaquer]"
+    attack_grom
+    assert_response :ok
+
+    delete game_table_board_token_turn_action_path(@game_table, @goblin, "action"), as: :turbo_stream
+    assert_equal 0, @goblin.reload.attacks_made
+  end
+
+  test "out of its turn, nothing is counted" do
+    start_the_turns
+
+    2.times { attack_grom }
+
+    assert_response :ok
+    assert_equal 0, @goblin.reload.attacks_made
+  end
+
+  private
+
+  def give_the_goblin_its_attacks(attacks_per_action:)
+    fields = NPC_FIELDS["fields"] + [
+      { "key" => "attacks", "label" => "Attaques", "type" => "attacks", "per_action_from" => "attacks_per_action" },
+      { "key" => "attacks_per_action", "label" => "Attaques par action", "type" => "number", "min" => 1 }
+    ]
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("npc_fields" => { "fields" => fields }))
+    @goblin.update!(sheet: @goblin.sheet_in_play.merge("attacks" => ATTACKS,
+                                                       "attacks_per_action" => attacks_per_action))
+  end
+
+  # 27 m from the goblin: beyond its cimeterre, at long range of its bow
+  def move_grom_away
+    @grom_token.update!(column: 20, row: 2)
+  end
+
+  def start_the_goblin_turn
+    start_the_turns
+    @game_table.turn_by_turn.update!(current_board_token: @goblin)
+  end
+
+  def attack_grom(part: "hit")
+    post game_table_board_token_attack_roll_path(@game_table, @goblin),
+         params: { attack: 0, part:, target: @grom_token.id, from: "window" }, as: :turbo_stream
+  end
+end

@@ -1,0 +1,12 @@
+<%# What follows a roll made from the window « Attaquer » of a creature (attack_rolls/create; decisions of Anthony,
+    5 December): the window of the attack closes at once (data-closes-dialog, frame_dialog_controller.js), and the roll
+    shows in its own window of dice, in the middle of the room (_roll_window): the result once the die stops, then
+    « Lancer les dégâts » after a hit, rolled in the same window. Its next attack (« Attaques multiples »): « Attaquer »
+    of the card again, never while a die rolls %>
+<%= turbo_stream.replace TurnAttacksHelper::FRAME do %>
+  <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",
+                                                data: { frame_dialog_target: "frame", closes_dialog: "" } %>
+<% end %>
+<%= turbo_stream.update CreatureAttacksHelper::ROLL_WINDOW_ID do %>
+  <%= render "game_tables/board_tokens/attack_rolls/roll_window", chat_message:, token:, attack:, attack_index:, target: %>
+<% end %>

@@ -1,8 +1,9 @@
 require "test_helper"
 
-# « Cible » above the attacks of a creature on its quick sheet (decision of Anthony, 4 December): the game master
-# chooses a character of the players before « Toucher », and the server compares the roll to its armour class
-# (TurnAttacks::CreatureTargets, DiceRolls::CreatureAttackRecorder, GameTables::BoardTokens::AttackRollsController)
+# The target of an attack of a creature (decision of Anthony, 4 December): the game master chooses a character of the
+# players before « Toucher », in the window « Attaquer » of the card of its turn, and the server compares the roll to
+# its armour class (TurnAttacks::CreatureTargets, DiceRolls::CreatureAttackRecorder,
+# GameTables::BoardTokens::AttackRollsController). Its quick sheet lists its attacks, to read only (5 December)
 class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
   include TurnAttackBoard
 
@@ -16,15 +17,15 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
   end
 
-  test "the quick sheet lists the characters of the players, nearest first, with their distance" do
+  test "the characters of the players, nearest first, with their distance; the quick sheet only reads the attacks" do
     targets = TurnAttacks::CreatureTargets.new(@goblin).call
 
     assert_equal([[@grom_token, 1.5]], targets.map { |target| [target.token, target.distance] })
     assert_equal 12, targets.first.armor_class
 
     get game_table_path(@game_table)
-    assert_select "select#creature-attack-target-#{@goblin.id} option[value='#{@grom_token.id}']", text: "Grom · 1,5 m"
-    assert_select "form[action$='/attack_roll'] input[name=target]"
+    assert_select "#combat-sheet-token-#{@goblin.id} li", text: /Cimeterre \+4/
+    assert_select "#combat-sheet-token-#{@goblin.id} form[action$='/attack_roll']", count: 0
   end
 
   test "on its turn, the card of the game master has its hit points and « Attaquer », which opens its window" do
@@ -35,23 +36,52 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
 
     assert_select "#game-room-turn-card" do
       assert_select "#token-#{@goblin.id}-hit-points"
-      assert_select "a[aria-label=Attaquer][href='#{new_game_table_board_token_attack_roll_path(@game_table, @goblin)}']"
+      attack_window = new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+      assert_select "a[aria-label=Attaquer][href='#{attack_window}']"
     end
     # Once in the page: its quick sheet leaves out what the card shows
     assert_select "#token-#{@goblin.id}-hit-points", count: 1
-    assert_select "#creature-attack-target-#{@goblin.id}", count: 0
   end
 
-  test "the window « Attaquer »: its attacks, then the characters of the players, the nearest chosen" do
+  test "the window « Attaquer »: its attacks, then the players' characters, the nearest chosen, « Toucher » alone" do
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
 
     assert_response :ok
     assert_select "label", text: /Cimeterre \+4/
-    assert_select "input[name=attack][value='0'][checked][data-damage=true]"
+    assert_select "input[name=attack][value='0'][checked]"
     assert_select "input[name=target][value='#{@grom_token.id}'][checked]"
     assert_select "label", text: /Grom\s+1,5 m/
+    assert_select "turbo-frame#turn-attack button[type=submit]", count: 1
     assert_select "button[name=part][value=hit]", text: /Toucher/
-    assert_select "button[name=part][value=damage]", text: "Dégâts"
+  end
+
+  test "rolled from the window, it closes; the roll shows in its window of dice, then « Lancer les dégâts » there" do
+    path = game_table_board_token_attack_roll_path(@game_table, @goblin)
+
+    post path, params: { attack: 0, part: "hit", target: "", from: "window" }, as: :turbo_stream
+    assert_select "turbo-stream[target=turn-attack] template turbo-frame[data-closes-dialog]"
+    assert_select "turbo-stream[target=dice-roll-stage]", count: 0
+    assert_select "turbo-stream[action=update][target=creature-attack-roll] template" do
+      assert_select "section[role=dialog][data-creature-attack-roll-leaves-value=false]"
+      assert_select "[data-dice-roll-animation-stays-value=true]"
+      assert_select "input[name=attack][value='0']"
+      assert_select "button[name=part][value=damage]", text: /Lancer les dégâts/
+      assert_select "p", text: "Dégâts : 1d6+2 tranchants"
+    end
+
+    post path, params: { attack: 0, part: "damage", target: "", from: "window" }, as: :turbo_stream
+    assert_select "turbo-stream[target=creature-attack-roll] template" do
+      assert_select "section[data-creature-attack-roll-leaves-value=true]"
+      assert_select "p[role=status]", text: /dégâts tranchants/
+      assert_select "button[name=part]", count: 0
+    end
+  end
+
+  test "rolled from the quick sheet, the window is left alone" do
+    post game_table_board_token_attack_roll_path(@game_table, @goblin),
+         params: { attack: 0, part: "hit", target: "" }, as: :turbo_stream
+
+    assert_select "turbo-stream[target=turn-attack]", count: 0
   end
 
   test "a player gets no window « Attaquer » of a creature" do

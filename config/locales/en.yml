@@ -182,6 +182,7 @@ en:
       messages:
         attack_bonus_not_integer: "the bonus to hit of an attack must be a whole number, from -20 to +100"
         attack_without_name: "each attack needs a name"
+        attack_distance_invalid: "the reach and the range of an attack must be positive numbers, up to %{count}"
         too_many_attacks: "%{count} attacks at most"
         ability_bonus_too_high: "goes past %{count} with the bonus"
         not_a_rolled_result: "to pick among your results: %{values}"
@@ -636,6 +637,9 @@ en:
         damage: "Damage"
         name: "Name"
         range: "Reach or range"
+        range_long: "Long range"
+        range_normal: "Range"
+        reach: "Reach"
         remove: "Remove the attack"
         to_hit: "To hit"
   devise:
@@ -1409,6 +1413,9 @@ en:
       passive_base:
         hint: "The quick sheet of the game master shows the passive score: this number plus the bonus (10 for the passive Perception)."
         label: "Base of the passive score"
+      per_action_from:
+        hint: "The number that says how many attacks its Attack action makes: the game room allows no more on its turn."
+        label: "Attacks per action"
       proficiency:
         hint: "The computed field that gives the proficiency bonus."
         label: "Proficiency bonus"
@@ -1534,13 +1541,6 @@ en:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
-    attack_list:
-      damage: "Damage"
-      damage_label: "Roll the damage of %{attack}"
-      hit: "To hit"
-      hit_label: "Roll to hit with %{attack}"
-      no_target: "No target"
-      target: "Target"
     stat_box:
       slowed: "slowed by the weight carried"
     experience:
@@ -1570,6 +1570,7 @@ en:
       hand: "Move the map"
       hand_tip: "Move the map (H). Also: Space + drag, wheel click + drag, two fingers on the touchpad or the screen."
       hint: "Click a cell to place “%{name}”. Shift + click to place several. Escape to stop."
+      hint_keys: "Shift + click: several · Escape: stop"
       move_cells:
         one: "%{count} cell"
         other: "%{count} cells"
@@ -1581,6 +1582,7 @@ en:
       place_player: "Place on the map"
       already_placed: "%{name} is already on the map."
       one_of_a_kind_hint: "Click a cell to place “%{name}”. Escape to stop."
+      one_of_a_kind_hint_keys: "Escape: stop"
       place_map: "Place %{name} on the board"
       remove: "Take off"
       remove_map: "Take %{name} off the board"
@@ -1750,6 +1752,16 @@ en:
       spent: "This action of the turn is already used."
       refused: "This spell cannot be used now."
       ends_concentration: "Ends your concentration on “%{spell}”."
+    out_of_fight:
+      add: "Add"
+      add_named: "Add %{name} to the fight"
+      hint: "Once added, it joins the turn order and the players see it."
+      not_on_board: "Not on the map"
+      open:
+        one: "Out of the fight: 1 fighter"
+        other: "Out of the fight: %{count} fighters"
+      open_sheet: "Open the quick sheet of %{name}"
+      title: "Out of the fight"
     story_card:
       hidden_list: "Other fighters"
       more: "See the other fighters (%{count})"
@@ -2049,11 +2061,13 @@ en:
         view: "View"
       label: "Tools of the game"
     game_master_turn_card:
-      attack: "Attack"
       open_sheet: "Quick sheet of %{name}"
       sheet: "Quick sheet"
     turn_card:
       their_turn: "It's their turn."
+    turn_card_attack:
+      attack: "Attack"
+      no_attack_left: "No attack left this turn"
     turn_panel:
       your_turn: "Your turn"
       companion_turn: "%{name}'s turn"
@@ -2212,15 +2226,28 @@ en:
           title: "Spells"
           cast: "Cast %{spell}"
       attack_rolls:
-        new:
+        header:
           title: "Attack · %{name}"
           close: "Close"
+        choose:
           attack: "Attack"
+          attack_count: "Attack %{number} of %{count}"
           target: "Target"
           no_target: "No character of the players on the board: the roll goes without a target."
+          none_in_reach: "No character within reach of this attack."
           on_the_board: "Or click a lit character on the board."
           hit: "To hit"
-          damage: "Damage"
+        roll_window:
+          against: "against %{target}"
+          close: "Close"
+          damage_rolled: "%{total} %{kind} damage"
+          damage_title: "Damage · %{attack}"
+          hit: "Hit: %{total} against an AC of %{armor_class}."
+          hit_title: "%{attack}"
+          missed: "Miss: %{total} against an AC of %{armor_class}."
+          damage: "Damage: %{damage}"
+          roll_damage: "Roll the damage"
+          rolled: "Roll to hit: %{total}."
       weapon_attacks:
         new:
           title: "Attack"

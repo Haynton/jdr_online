@@ -86,27 +86,6 @@ module CombatStripHelper
      attack["mastery"]].compact_blank
   end
 
-  # The buttons under an attack of a creature, in its quick sheet (game_rooms/_attack_list): « Toucher », then
-  # « Dégâts » when its damage has dice to roll (CreatureDamage)
-  def creature_attack_buttons(attack)
-    name = attack["name"]
-    buttons = [{ part: "hit", text: t("game_rooms.attack_list.hit"),
-                 label: t("game_rooms.attack_list.hit_label", attack: name) }]
-    return buttons unless CreatureDamage.parse(attack["damage"])
-
-    buttons << { part: "damage", text: t("game_rooms.attack_list.damage"),
-                 label: t("game_rooms.attack_list.damage_label", attack: name) }
-  end
-
-  # The characters of the players a creature may attack, nearest first, with their distance: the list « Cible » above
-  # its attacks (game_rooms/_attack_list, TurnAttacks::CreatureTargets)
-  def creature_attack_target_options(token)
-    game_table = token.character.game_table
-    TurnAttacks::CreatureTargets.new(token).call.map do |target|
-      ["#{target.token.numbered_name} · #{turn_attack_distance_text(game_table, target.distance)}", target.token.id]
-    end
-  end
-
   def combat_full_sheet_link(game_room, fighter)
     character = fighter.character
     if fighter.side == :player

@@ -95,7 +95,8 @@ export default class extends Controller {
   }
 
   roomIsQuiet(event) {
-    if (this.openPanelId || document.querySelector("dialog[open]")) return false
+    // A window open: a <dialog>, or a window kept in the page as an element (the roll of a creature, role="dialog")
+    if (this.openPanelId || document.querySelector("dialog[open], [role=dialog]")) return false
     if (event.target.closest?.("input, textarea, select, [contenteditable]")) return false
     if (this.element.matches("[data-placing], [data-editing-map]")) return false
 

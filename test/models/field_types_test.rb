@@ -164,6 +164,19 @@ class FieldTypesTest < ActiveSupport::TestCase
     assert_equal [:too_many_attacks, { count: 20 }], attacks.error_for(Array.new(21) { { "name" => "Griffe" } }, {})
   end
 
+  test "an attack keeps its reach and its range in numbers, typed with a comma or a point, refused when not positive" do
+    attacks = FieldTypes.find("attacks")
+    typed = { "0" => { "name" => "Javeline", "reach" => "1,5", "range_normal" => "9", "range_long" => " 36 " } }
+
+    assert_equal [{ "name" => "Javeline", "reach" => 1.5, "range_normal" => 9, "range_long" => 36 }],
+                 attacks.convert(typed, {})
+    assert_nil attacks.error_for(attacks.convert(typed, {}), {})
+    [{ "reach" => "loin" }, { "range_normal" => "-3" }, { "range_long" => "0" }].each do |distance|
+      line = attacks.convert({ "0" => { "name" => "Arc" }.merge(distance) }, {})
+      assert_equal [:attack_distance_invalid, { count: 10_000 }], attacks.error_for(line, {}), distance
+    end
+  end
+
   test "a text is checked by its length, and a short one reads with the facts" do
     text = FieldTypes.find("text")
 

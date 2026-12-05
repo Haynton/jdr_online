@@ -7,8 +7,9 @@
       when they change), their badges and the spell they hold;
     - an NPC or an enemy: its armour class and its hit points between − and + (saved on its token, TokenHitPoints).
     Then what is left of its turn, which the game master marks used or gives back (game_rooms/turn_panel, game_master:
-    true); « Attaquer » for a creature with attacks, its window above the card like a player's: the attack, then the target,
-    « Toucher » and « Dégâts » (game_tables/board_tokens/attack_rolls/new, game_rooms/_turn_attack_dialog); « Fiche rapide »; « Tour suivant » %>
+    true, an NPC or an enemy too); « Attaquer » for a creature with attacks, greyed once it has none left, its window above the card like a player's: the attack, then the target,
+    « Toucher », the die then rolling in its own window, « Lancer les dégâts » there once it stops on a hit
+    (game_tables/board_tokens/attack_rolls/new and _roll_window, game_rooms/_turn_attack_dialog); « Fiche rapide »; « Tour suivant » %>
 <% fighter = group.fighters.first %>
 <% player = fighter.side == :player %>
 <% token = fighter.token %>
@@ -60,9 +61,7 @@
   <% end %>
   <div class="flex flex-wrap items-center gap-1.5">
     <% if attacks_offered %>
-      <%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/swords", name: t(".attack"),
-                                                         path: new_game_table_board_token_attack_roll_path(game_room.game_table, token),
-                                                         frame: TurnAttacksHelper::FRAME, spent_reason: nil %>
+      <%= render "game_rooms/turn_card_attack", token: token %>
       <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
     <% end %>
     <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %>"

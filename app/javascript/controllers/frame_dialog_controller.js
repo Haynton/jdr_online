@@ -62,6 +62,12 @@ export default class extends Controller {
     if (event.target === this.element) this.close()
   }
 
+  // A window the server ends (an attack of a creature missed or its damage rolled, attack_rolls/_next_step): its frame
+  // comes back marked
+  frameTargetConnected(frame) {
+    if (frame.hasAttribute("data-closes-dialog")) this.close()
+  }
+
   // A refused form stays in the window, with its errors
   closeOnSuccess(event) {
     if (event.detail.success && !event.target.dataset.keepsDialogOpen) this.close()

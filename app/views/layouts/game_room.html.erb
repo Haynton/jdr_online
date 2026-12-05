@@ -17,6 +17,8 @@
          data-game-room-panels-settings-open-value="<%= game_room_settings_open?(@game_room) %>"
          data-room-board-hint-value="<%= t("game_rooms.board.hint", name: "__NAME__") %>"
          data-room-board-one-of-a-kind-hint-value="<%= t("game_rooms.board.one_of_a_kind_hint", name: "__NAME__") %>"
+         data-room-board-hint-keys-value="<%= t("game_rooms.board.hint_keys") %>"
+         data-room-board-one-of-a-kind-hint-keys-value="<%= t("game_rooms.board.one_of_a_kind_hint_keys") %>"
          data-room-board-tokens-url-value="<%= game_table_board_tokens_path(@game_room.game_table) %>"
          data-room-board-show-label-value="<%= t("game_rooms.board.show_token") %>"
          data-room-board-hide-label-value="<%= t("game_rooms.board.hide_token") %>"
@@ -63,8 +65,10 @@
 
     <%= render "game_rooms/sheet_dialog" %>
     <% if @game_room.game_master? %>
-      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card) %>
+      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card), then the window of its roll
+          (game_tables/board_tokens/attack_rolls/_roll_window) %>
       <%= render "game_rooms/turn_attack_dialog", anchor: "#game-room-turn-card" %>
+      <div id="<%= CreatureAttacksHelper::ROLL_WINDOW_ID %>" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 empty:hidden"></div>
     <% else %>
       <%= render "game_rooms/turn_attack_dialog" %>
       <%= render "game_rooms/turn_reaction_dialog" %>

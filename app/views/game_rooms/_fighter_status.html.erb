@@ -7,8 +7,8 @@
     (game_rooms/vitals/_character_vitals). An NPC or an enemy: its hit points between − and + and its conditions, saved
     on its token (or its character, one of a kind) and sent to the game master (TokenHitPoints, FighterConditions,
     decisions of 2 December). Online too: nothing here is simulated. on_card: in the quick sheet of a creature whose card
-    is in the middle of the room of the game master (game_rooms/_game_master_turn_card), without its hit points and its
-    attacks, which the card has %>
+    is in the middle of the room of the game master (game_rooms/_game_master_turn_card), without its hit points, which
+    the card has; its attacks stay, to read (« Attaquer » of the card rolls them) %>
 <% on_card = local_assigns.fetch(:on_card, false) %>
 <% name = fighter.character.name %>
 <% conditions_owner = fighter.side == :player ? fighter.character : fighter.token %>
@@ -64,7 +64,7 @@
 
   <% if fighter.side == :player %>
     <%= render "game_rooms/vitals/attacks", character: fighter.character, attacks: fighter.attacks %>
-  <% elsif fighter.attacks.present? && !on_card %>
-    <%= render "game_rooms/attack_list", attacks: fighter.attacks, token: fighter.token %>
+  <% elsif fighter.attacks.present? %>
+    <%= render "game_rooms/attack_list", attacks: fighter.attacks %>
   <% end %>
 </div>

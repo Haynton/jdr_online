@@ -1,10 +1,15 @@
 module TurnAttacks
   # Who a creature of the game master may attack (decision of Anthony, 4 December: the target chosen before « Toucher »
   # on its quick sheet): the characters of the players and their companions shown on the board, nearest first, each
-  # with its distance in the unit of the grid (GridDistance) and its armour class (nil when its sheet has none). No
-  # reach: the game master judges it from the distance
+  # with its distance in the unit of the grid (GridDistance) and its armour class (nil when its sheet has none). How far
+  # each attack of the creature strikes it (status: :normal, :long or :out, CreatureReach; decision of Anthony,
+  # 5 December: a target out of reach greyed, refused by the server)
   class CreatureTargets
-    Target = Data.define(:token, :distance) do
+    Target = Data.define(:token, :distance, :cell_length) do
+      def status(attack)
+        CreatureReach.new(attack, cell_length).status(distance)
+      end
+
       # A player's character works it out from what it wears; a companion reads it on the sheet it plays with. Read
       # only for the target chosen: the list of the quick sheet never needs it
       def armor_class
@@ -21,7 +26,7 @@ module TurnAttacks
 
     def call
       player_side_tokens.map do |token|
-        Target.new(token:, distance: GridDistance.between(@creature, token, @cell_length))
+        Target.new(token:, distance: GridDistance.between(@creature, token, @cell_length), cell_length: @cell_length)
       end.sort_by(&:distance)
     end
 

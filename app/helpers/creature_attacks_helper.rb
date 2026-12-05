@@ -1,0 +1,63 @@
+# The window « Attaquer » of the card of the turn of an NPC or an enemy, for the game master
+# (game_tables/board_tokens/attack_rolls/_choose, decisions of Anthony, 5 December): the characters of the players each
+# attack reaches (TurnAttacks::CreatureReach), greyed beyond, like the window of a player (TurnAttacksHelper), and the
+# attack it is at on its turn when it makes several (« Attaques multiples »). Then the window of its roll
+# (attack_rolls/_roll_window, decision of Anthony, 5 December): the die first, what it says and « Lancer les dégâts »
+# once it stops, the damage rolled in the same window
+module CreatureAttacksHelper
+  # Where the window of a roll of « Attaquer » shows, in the middle of the room of the game master
+  ROLL_WINDOW_ID = "creature-attack-roll".freeze
+  # The lines and the button that wait for the die to stop (data-settled, dice_roll_animation_controller.js)
+  AFTER_THE_DIE_CLASSES = "invisible opacity-0 transition-opacity duration-300 " \
+                          "group-has-[[data-settled]]/attack-roll:visible " \
+                          "group-has-[[data-settled]]/attack-roll:opacity-100".freeze
+  # What the roll to hit says once the die stops, by its line in the feed
+  RESULT_KEYS = {
+    "creature_attack_hit" => "game_tables.board_tokens.attack_rolls.roll_window.hit",
+    "creature_attack_missed" => "game_tables.board_tokens.attack_rolls.roll_window.missed",
+    "creature_attack_rolled" => "game_tables.board_tokens.attack_rolls.roll_window.rolled",
+    "creature_damage_rolled" => "game_tables.board_tokens.attack_rolls.roll_window.damage_rolled"
+  }.freeze
+
+  # « Touché : Pip, 13 contre une CA de 12. », « 6 perforants. »
+  def creature_attack_result_text(chat_message, target)
+    params = chat_message.event_params
+    t(RESULT_KEYS.fetch(chat_message.event_key), target: target&.token&.numbered_name, total: params["total"],
+                                                 armor_class: params["armor_class"], kind: params["damage_kind"])
+  end
+
+  # Its damage to roll next: a hit, or a roll without an armour class to compare, of an attack with dice of damage
+  def creature_attack_damage_next?(chat_message, attack)
+    return false unless chat_message.event_key.in?(%w[creature_attack_hit creature_attack_rolled])
+
+    CreatureDamage.parse(attack["damage"]).present?
+  end
+
+  # The targets as this attack reaches them, nearest first
+  def creature_attack_targets(targets, attack)
+    targets.map do |target|
+      TurnAttacks::Targets::Target.new(token: target.token, distance: target.distance, status: target.status(attack))
+    end
+  end
+
+  # The nearest it reaches, chosen when its attack is
+  def creature_attack_first_reachable(targets)
+    targets.find(&:reachable?)
+  end
+
+  # « Toucher » ready for the first attack: no character on the board (the roll alone), or one within its reach
+  def creature_attack_ready?(targets, attacks)
+    first_attack, = attacks.first
+    return false unless first_attack
+
+    targets.empty? || creature_attack_first_reachable(creature_attack_targets(targets, first_attack)).present?
+  end
+
+  # « Attaque 2 sur 3 », on its turn only, for a creature that makes several; nil otherwise
+  def creature_attack_count_text(token)
+    return unless token.creature_attacks_counted? && token.attacks_per_action > 1
+
+    t("game_tables.board_tokens.attack_rolls.choose.attack_count",
+      number: [token.attacks_made + 1, token.attacks_per_action].min, count: token.attacks_per_action)
+  end
+end

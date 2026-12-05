@@ -5,7 +5,9 @@ module DiceRolls
   # and the bonus of the attack; the damage, the dice of its text (CreatureDamage) and its kind as it is written.
   # With a target chosen before (TurnAttacks::CreatureTargets, decision of 4 December), the d20 is compared to its
   # armour class like a player's attack (TurnAttacks::WeaponAttack: always a hit on critical_hit, never on
-  # critical_miss): « touche » or « rate ». A target without armour class: the roll alone, as before.
+  # critical_miss): « touche » or « rate ». A target without armour class: the roll alone, as before. A target at
+  # long range (TurnAttacks::CreatureReach, decision of Anthony, 5 December): the d20 in the mode the template gives a
+  # long range (weapon_attacks.long_range_mode: disadvantage), as for a player.
   # Raises Roller::InvalidRoll for a damage without dice to roll
   class CreatureAttackRecorder
     PARTS = %w[hit damage].freeze
@@ -20,6 +22,7 @@ module DiceRolls
       @part = part
       @target = target
       @random = random
+      @game_table = token.character.game_table
     end
 
     def call
@@ -29,7 +32,7 @@ module DiceRolls
     private
 
     def record_hit
-      result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i, random: @random).call
+      result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i, mode: to_hit_mode, random: @random).call
       armor_class = @target&.armor_class
       return record(:creature_attack_rolled, result) unless armor_class
 
@@ -38,8 +41,15 @@ module DiceRolls
              target: token.numbered_name, target_token_id: token.id, armor_class:, creature_token_id: @token.id)
     end
 
+    def to_hit_mode
+      return unless @target&.status(@attack) == :long
+
+      long_range_mode = @game_table.weapon_attack_rules["long_range_mode"]
+      Array(@game_table.dice_rolls["modes"]).find { |mode| mode["key"] == long_range_mode }
+    end
+
     def outcome_of(result, armor_class)
-      rules = @token.character.game_table.weapon_attack_rules
+      rules = @game_table.weapon_attack_rules
       natural = result.kept.first
       return :hit if natural == rules["critical_hit"]
       return :missed if natural == rules["critical_miss"]
@@ -56,11 +66,11 @@ module DiceRolls
     end
 
     def record(event_key, result, **details)
-      ChatMessage.record_event(@token.character.game_table, event_key, game_master_only: true,
-                                                                       creature: @token.displayed_name,
-                                                                       attack: @attack["name"].to_s,
-                                                                       notation: result.notation, **details,
-                                                                       **Animation.params(result))
+      ChatMessage.record_event(@game_table, event_key, game_master_only: true,
+                                                       creature: @token.displayed_name,
+                                                       attack: @attack["name"].to_s,
+                                                       notation: result.notation, **details,
+                                                       **Animation.params(result))
     end
   end
 end

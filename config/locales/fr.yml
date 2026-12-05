@@ -153,6 +153,7 @@ fr:
       messages:
         attack_bonus_not_integer: "le toucher d'une attaque doit être un nombre entier, de -20 à +100"
         attack_without_name: "chaque attaque doit avoir un nom"
+        attack_distance_invalid: "l'allonge et la portée d'une attaque doivent être des nombres positifs, jusqu'à %{count}"
         too_many_attacks: "%{count} attaques au plus"
         ability_bonus_too_high: "dépasse %{count} avec le bonus"
         not_a_rolled_result: "à choisir parmi vos résultats : %{values}"
@@ -607,6 +608,9 @@ fr:
         damage: "Dégâts"
         name: "Nom"
         range: "Allonge ou portée"
+        range_long: "Portée longue"
+        range_normal: "Portée"
+        reach: "Allonge"
         remove: "Retirer l'attaque"
         to_hit: "Toucher"
   devise:
@@ -1380,6 +1384,9 @@ fr:
       passive_base:
         hint: "La fiche rapide du MJ montre la valeur passive : ce nombre plus le bonus (10 pour la Perception passive)."
         label: "Base de la valeur passive"
+      per_action_from:
+        hint: "Le nombre qui dit combien d'attaques fait son action Attaquer : la salle de jeu n'en permet pas plus à son tour."
+        label: "Attaques par action"
       proficiency:
         hint: "Le champ calculé qui donne le bonus de maîtrise."
         label: "Bonus de maîtrise"
@@ -1505,13 +1512,6 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
-    attack_list:
-      damage: "Dégâts"
-      damage_label: "Lancer les dégâts de %{attack}"
-      hit: "Toucher"
-      hit_label: "Lancer pour toucher avec %{attack}"
-      no_target: "Sans cible"
-      target: "Cible"
     stat_box:
       slowed: "ralentie par le poids porté"
     experience:
@@ -1541,6 +1541,7 @@ fr:
       hand: "Déplacer la carte"
       hand_tip: "Déplacer la carte (H). Aussi : Espace + glisser, clic de la molette + glisser, deux doigts sur le pavé tactile ou l'écran."
       hint: "Cliquez sur une case pour placer « %{name} ». Maj + clic pour en placer plusieurs. Échap pour arrêter."
+      hint_keys: "Maj + clic : plusieurs · Échap : arrêter"
       move_cells:
         one: "%{count} case"
         other: "%{count} cases"
@@ -1552,6 +1553,7 @@ fr:
       place_player: "Placer sur la carte"
       already_placed: "%{name} est déjà sur la carte."
       one_of_a_kind_hint: "Cliquez sur une case pour placer « %{name} ». Échap pour arrêter."
+      one_of_a_kind_hint_keys: "Échap : arrêter"
       place_map: "Placer %{name} sur le plateau"
       remove: "Retirer"
       remove_map: "Retirer %{name} du plateau"
@@ -1721,6 +1723,16 @@ fr:
       spent: "Cette action du tour est déjà utilisée."
       refused: "Ce sort ne peut pas être utilisé maintenant."
       ends_concentration: "Met fin à votre concentration sur « %{spell} »."
+    out_of_fight:
+      add: "Ajouter"
+      add_named: "Ajouter %{name} au combat"
+      hint: "Ajouté, il rejoint l'ordre du tour et les joueurs le voient."
+      not_on_board: "Pas sur la carte"
+      open:
+        one: "Hors combat : 1 combattant"
+        other: "Hors combat : %{count} combattants"
+      open_sheet: "Ouvrir la fiche rapide de %{name}"
+      title: "Hors combat"
     story_card:
       hidden_list: "Autres combattants"
       more: "Voir les autres combattants (%{count})"
@@ -2020,11 +2032,13 @@ fr:
         view: "Vue"
       label: "Outils de la partie"
     game_master_turn_card:
-      attack: "Attaquer"
       open_sheet: "Fiche rapide de %{name}"
       sheet: "Fiche rapide"
     turn_card:
       their_turn: "C'est son tour."
+    turn_card_attack:
+      attack: "Attaquer"
+      no_attack_left: "Plus d'attaque à ce tour"
     turn_panel:
       your_turn: "Votre tour"
       companion_turn: "Tour de %{name}"
@@ -2183,15 +2197,28 @@ fr:
           title: "Sorts"
           cast: "Lancer %{spell}"
       attack_rolls:
-        new:
+        header:
           title: "Attaquer · %{name}"
           close: "Fermer"
+        choose:
           attack: "Attaque"
+          attack_count: "Attaque %{number} sur %{count}"
           target: "Cible"
           no_target: "Aucun personnage des joueurs sur le plateau : le jet se fait sans cible."
+          none_in_reach: "Aucun personnage à portée de cette attaque."
           on_the_board: "Ou cliquez sur un personnage allumé du plateau."
           hit: "Toucher"
-          damage: "Dégâts"
+        roll_window:
+          against: "contre %{target}"
+          close: "Fermer"
+          damage_rolled: "%{total} dégâts %{kind}"
+          damage_title: "Dégâts · %{attack}"
+          hit: "Touché : %{total} contre une CA de %{armor_class}."
+          hit_title: "%{attack}"
+          missed: "Raté : %{total} contre une CA de %{armor_class}."
+          damage: "Dégâts : %{damage}"
+          roll_damage: "Lancer les dégâts"
+          rolled: "Jet pour toucher : %{total}."
       weapon_attacks:
         new:
           title: "Attaquer"

@@ -1,44 +1,13 @@
-<%# The attacks of a fighter (its name and bonus to hit, then its damage), on its card (game_rooms/_fighter_status).
-    token: a creature's, whose attacks the game master rolls from its quick sheet (decision of Anthony, 2 December):
-    « Toucher » and « Dégâts » under each, two buttons (the damage only when the attack hits), rolled by the server and
-    written in their feed alone (GameTables::BoardTokens::AttackRollsController). No « Dégâts » for a damage without
-    dice to roll (CreatureDamage: « 1 tranchant »). Above them, « Cible » (decision of Anthony, 4 December): a character
-    of the players, nearest first, chosen before « Toucher », which the server compares to its armour class; copied
-    into each « Toucher » by creature_attack_target_controller.js (without JavaScript, the roll alone, as before). Under
-    them, the reaction a player it hit still owes (game_rooms/_reaction_wait) %>
-<% token = local_assigns[:token] %>
-<% target_options = token ? creature_attack_target_options(token) : [] %>
-<ul class="mt-4 flex flex-col gap-3 border-t border-line pt-4 text-xs"
-    <%= tag.attributes(data: { controller: "creature-attack-target" }) if target_options.any? %>>
-  <% if target_options.any? %>
-    <li class="flex items-center gap-3">
-      <% select_id = "creature-attack-target-#{token.id}" %>
-      <label for="<%= select_id %>" class="font-medium text-ink"><%= t(".target") %></label>
-      <div class="relative min-w-0 flex-1">
-        <%= select_tag nil, options_for_select(target_options), include_blank: t(".no_target"), id: select_id,
-                       class: CharacterSheets::FieldsHelper::SELECT_CLASSES,
-                       data: { creature_attack_target_target: "select", action: "creature-attack-target#copy" } %>
-        <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
-      </div>
-    </li>
-  <% end %>
-  <% attacks.each_with_index do |attack, index| %>
+<%# The attacks of a fighter, to read: its name and bonus to hit, then its damage and its reach (game_rooms/
+    _fighter_status, game_rooms/vitals/_attacks). Nothing to roll here (decision of Anthony, 5 December, on the quick
+    sheet of an enemy: « pas utile, juste besoin de connaître son équipement »): a creature attacks from the card of its
+    turn, « Attaquer » (game_rooms/_turn_card_attack) %>
+<ul class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-xs">
+  <% attacks.each do |attack| %>
     <% name_and_bonus, *details = combat_attack_text(attack) %>
-    <li class="flex flex-col gap-1.5">
-      <div class="flex justify-between gap-3"><span class="font-medium text-ink"><%= name_and_bonus %></span><span class="text-right text-muted"><%= details.join(" · ") %></span></div>
-      <% if token %>
-        <div class="flex justify-end gap-2">
-          <% creature_attack_buttons(attack).each do |button| %>
-            <%= button_to button[:text], game_table_board_token_attack_roll_path(token.character.game_table, token),
-                          params: { attack: index, part: button[:part], target: "" }, form_class: "inline-flex",
-                          class: "#{button_classes(:secondary, size: :compact)} h-7 text-xs",
-                          aria: { label: button[:label] } %>
-          <% end %>
-        </div>
-      <% end %>
+    <li class="flex justify-between gap-3">
+      <span class="font-medium text-ink"><%= name_and_bonus %></span>
+      <span class="text-right text-muted"><%= details.join(" · ") %></span>
     </li>
-  <% end %>
-  <% if token %>
-    <%= render "game_rooms/reaction_wait", token: %>
   <% end %>
 </ul>

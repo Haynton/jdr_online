@@ -13,6 +13,13 @@ module CharacterSheets
       ATTACK_PART_CLASSES.fetch(part)
     end
 
+    # A reach or a range in the numbers of the language (« 1,5 » in French), as FieldTypes::Attacks reads it back
+    def attack_distance_value(distance)
+      return distance unless distance.is_a?(Numeric)
+
+      number_with_precision(distance, precision: 2, strip_insignificant_zeros: true)
+    end
+
     # The group of attacks adds and removes its lines; in a block of with_help_bubbles, its help opens in a bubble
     def attacks_block_data(hint)
       bubble = sheet_help_bubble_block_data(hint)

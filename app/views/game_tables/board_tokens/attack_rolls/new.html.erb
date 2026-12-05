@@ -1,72 +1,12 @@
 <%# The window « Attaquer » of an NPC or an enemy, from the card of its turn for the game master
     (GameTables::BoardTokens::AttackRollsController#new; decision of Anthony, 5 December: « choisir l'arme puis la cible
-    comme le joueur », game_tables/board_tokens/weapon_attacks/new): its attacks, a tile each, then the characters of the
-    players nearest first with their distance (TurnAttacks::CreatureTargets: no reach, the game master judges it), the
-    nearest chosen. The board lights them, a token clicked there is chosen here (creature_attack_form_controller.js).
-    « Toucher » rolls against the armour class of the target, « Dégâts » (an attack with dice to roll only) its damage:
-    the window stays open between the two, a reaction of the player may come in between (ReactionOffers;
-    « En attente de la réaction de … » on the card, game_rooms/_game_master_turn_card) %>
+    comme le joueur », game_tables/board_tokens/weapon_attacks/new): its attacks, then the characters of the players
+    each reaches (_choose). « Toucher » alone (« je choisis mon arme, ma cible, je lance le jet ; si je touche, la
+    fenêtre des dégâts apparaît », Anthony, 5 December): the big die shows the roll, and the window moves on to its
+    damage after a hit, to its next attack when it has one left, or closes (_next_step). Its cross closes it, no
+    « Fermer » %>
 <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
-  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
-    <h2 id="turn-attack-dialog-title" class="flex-1 truncate text-lg font-bold text-ink"><%= t(".title", name: @token.numbered_name) %></h2>
-    <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
-            title="<%= t(".close") %>" data-action="frame-dialog#close">
-      <%= render "shared/icons/x", css_class: "size-4" %>
-    </button>
-    <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
-  </header>
-  <%= form_with url: game_table_board_token_attack_roll_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
-                data: { keeps_dialog_open: "", controller: "creature-attack-form", creature_attack_form_attacker_value: @token.id,
-                        action: "room-board:aim-token@window->creature-attack-form#aimFromBoard" } do %>
-    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
-      <fieldset class="flex min-w-0 flex-col gap-2.5">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".attack") %></legend>
-        <div class="flex flex-col gap-1.5">
-          <% @attacks.each_with_index do |(attack, index), position| %>
-            <% name_and_bonus, *details = combat_attack_text(attack) %>
-            <label class="<%= roll_request_field_choice_classes %> py-2">
-              <%= radio_button_tag :attack, index, position.zero?, id: "creature-attack-#{index}", class: "peer sr-only",
-                                   data: { damage: CreatureDamage.parse(attack["damage"]).present?,
-                                           action: "creature-attack-form#chooseAttack" } %>
-              <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-              <span class="flex min-w-0 flex-1 flex-col">
-                <span class="font-semibold"><%= name_and_bonus %></span>
-                <span class="text-xs font-normal text-muted"><%= details.join(" · ") %></span>
-              </span>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
-      <fieldset class="flex min-w-0 flex-col gap-2.5">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
-        <% if @targets.empty? %>
-          <p class="text-sm text-muted"><%= t(".no_target") %></p>
-        <% else %>
-          <p class="flex items-center gap-1.5 text-xs text-muted">
-            <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %><%= t(".on_the_board") %>
-          </p>
-          <div class="flex flex-col gap-1.5">
-            <% @targets.each_with_index do |target, position| %>
-              <label class="<%= roll_request_field_choice_classes %> py-2">
-                <%= radio_button_tag :target, target.token.id, position.zero?, id: "creature-attack-target-#{target.token.id}",
-                                     class: "peer sr-only", data: { action: "creature-attack-form#chooseTarget" } %>
-                <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-                <span class="min-w-0 flex-1 font-semibold"><%= target.token.numbered_name %></span>
-                <span class="text-right text-xs font-normal text-muted"><%= turn_attack_distance_text(@game_table, target.distance) %></span>
-              </label>
-            <% end %>
-          </div>
-        <% end %>
-      </fieldset>
-    </div>
-    <footer class="relative grid shrink-0 grid-cols-3 gap-3 border-t border-line px-6 py-4">
-      <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="frame-dialog#close"><%= t(".close") %></button>
-      <button type="submit" name="part" value="damage" class="<%= button_classes(:secondary, full_width: true) %>"
-              data-creature-attack-form-target="damage"><%= t(".damage") %></button>
-      <button type="submit" name="part" value="hit" class="<%= button_classes(:primary, full_width: true) %> gap-2">
-        <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".hit") %>
-      </button>
-    </footer>
-  <% end %>
+  <%= render "game_tables/board_tokens/attack_rolls/header", token: @token %>
+  <%= render "game_tables/board_tokens/attack_rolls/choose", token: @token, game_table: @game_table, attacks: @attacks,
+                                                              targets: @targets %>
 <% end %>
