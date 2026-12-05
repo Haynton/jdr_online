@@ -7,6 +7,11 @@ module PlayerSheetPanelsHelper
   PLACES_SHOWN_ELSEWHERE = %w[defense quick_stat spell_stat].freeze
   # « −1 » beside an item of the inventory: a small button with its border, the text says what it does (decision: a
   # bare − without a border read as an empty value). line on surface; muted on surface 9.25 and 4.6 or more
+  # A line of a list of items (the panel « Objets », an inventory): its name and its button centred on one line, a thin
+  # line under it but the last (decision of Anthony, 5 December: « compliqué de voir quel bouton est en face de quelle
+  # ligne »). No background on hover: the muted line of its damage would fall under 4.5 on surface-raised
+  ITEM_ROW_CLASSES = "flex items-center justify-between gap-3 border-b border-line py-2 last:border-b-0".freeze
+
   TAKE_ONE_BUTTON_CLASSES = %w[
     inline-flex h-7 min-w-10 cursor-pointer items-center justify-center rounded-md border border-line px-2 text-xs
     font-semibold text-muted tabular-nums transition-colors hover:border-field-line hover:bg-surface-raised

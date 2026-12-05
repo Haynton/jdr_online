@@ -11,6 +11,8 @@
     true, an NPC or an enemy too); « Attaquer » for a creature with attacks, greyed once it has none left, its window above the card like a player's: the attack, then the target,
     « Toucher », the die then rolling in its own window, « Lancer les dégâts » there once it stops on a hit
     (game_tables/board_tokens/attack_rolls/new and _roll_window, game_rooms/_turn_attack_dialog); « Fiche rapide »;
+    « Inventaire » for an NPC or an enemy, what it carries in its window (GameTables::NpcInventoryItemsController), as a
+    player has the panel « Inventaire »;
     « Demander un jet »; « Tour suivant » %>
 <% fighter = group.fighters.first %>
 <% player = fighter.side == :player %>
@@ -81,6 +83,13 @@
             data-action="combat-strip#toggleSheet">
       <%= render "shared/icons/venetian_mask", css_class: "size-5" %>
     </button>
+    <% unless player %>
+      <%= link_to game_table_npc_inventory_items_path(game_room.game_table, fighter.character),
+                  class: button_classes(:secondary, size: :compact_icon), data: npc_dialog_link_data,
+                  aria: { label: t(".inventory", name: name), haspopup: "dialog" }, title: t(".inventory", name: name) do %>
+        <%= render "shared/icons/adventurer_pack", css_class: "size-5" %>
+      <% end %>
+    <% end %>
     <%= button_to game_table_next_turn_path(game_room.game_table), params: { from: combat_current_token_id(game_room) },
                   class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap", form_class: "ml-auto shrink-0" do %>
       <%= t("game_rooms.combat_strip.next_turn") %>

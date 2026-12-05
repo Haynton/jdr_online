@@ -89,7 +89,7 @@
           <span aria-hidden="true" class="w-10 shrink-0"></span>
         <% end %>
       </div>
-      <ul class="flex flex-col gap-2">
+      <ul class="flex flex-col">
         <% group_items.each do |item| %>
           <%= render "game_rooms/panels/inventory_item", game_table: game_room.game_table, item: item,
                                                          attune_column: attune_column %>

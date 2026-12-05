@@ -50,6 +50,19 @@ class GameRoom
     game_master? ? party.reject(&:draft?) : []
   end
 
+  # The creatures an item may be given to as well (decision of Anthony, 5 December: each has its own sheet, so its
+  # own inventory): the NPCs, enemies and companions of the table, by name, the defeated left out
+  def gift_creatures
+    return [] unless game_master?
+
+    game_table.npcs.includes(avatar_attachment: :blob).reject(&:defeated?).sort_by(&:name)
+  end
+
+  # Who may receive an item, by group (the window « Donner »): the players, then the creatures; an empty group left out
+  def gift_groups
+    { players: gift_receivers.to_a, creatures: gift_creatures }.select { |_group, characters| characters.any? }
+  end
+
   # The video call needs a LiveKit server (VideoCalls::Server); without one, the places show the people of the table
   # without their cameras
   def video_call_available?

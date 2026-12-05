@@ -1,0 +1,10 @@
+<%# One who may receive an item in the window « Donner » (game_rooms/_item_gift_dialog): a radio hidden behind its
+    avatar and its name, then who plays it, or what a creature is (« Ennemi », « PNJ ») %>
+<label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
+  <%= form.radio_button :character_id, character.id, checked: checked, class: "sr-only" %>
+  <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4", initials: true %>
+  <span class="min-w-0 flex-1">
+    <span class="block truncate text-sm font-medium text-ink"><%= character.name %></span>
+    <span class="block truncate text-xs text-muted"><%= character.pc? ? character.participation.user.username : t("game_tables.npcs.kinds.#{character.kind}") %></span>
+  </span>
+</label>

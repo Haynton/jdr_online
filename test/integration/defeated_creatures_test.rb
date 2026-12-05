@@ -97,6 +97,22 @@ class DefeatedCreaturesTest < ActionDispatch::IntegrationTest
     assert Character.exists?(@wolf.id)
   end
 
+  test "the bin of one defeated deletes it alone; a creature still standing is never deleted this way" do
+    @goblin.update!(sheet: { "hp" => hit_points(7, current: 0) })
+    @wolf.update!(sheet: { "hp" => hit_points(11, current: 0) })
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "form[action=?] input[name=npc_id][value=?]", game_table_defeated_npcs_path(@game_table), @goblin.id.to_s
+
+    delete game_table_defeated_npcs_path(@game_table), params: { npc_id: @goblin.id }, as: :turbo_stream
+    assert_not Character.exists?(@goblin.id)
+    assert Character.exists?(@wolf.id)
+
+    ogre = @game_table.characters.create!(kind: :monster, name: "Ogre", sheet: { "hp" => hit_points(30) })
+    delete game_table_defeated_npcs_path(@game_table), params: { npc_id: ogre.id }, as: :turbo_stream
+    assert Character.exists?(ogre.id)
+  end
+
   test "a player cannot delete the defeated" do
     @goblin.update!(sheet: { "hp" => hit_points(7, current: 0) })
     sign_in @player

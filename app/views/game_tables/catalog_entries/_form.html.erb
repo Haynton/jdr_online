@@ -18,7 +18,8 @@
 <% sections = catalog_entry_sections(fields).map { |section, section_fields| [section, section_fields - [lead_field]] } %>
 <%= simple_form_for entry, as: :catalog_entry, url: url, method: (creating ? :post : :patch),
                            html: { id: "catalog-entry-form", class: "flex min-h-0 flex-1 flex-col",
-                                   data: { controller: "shown-with", action: "change->shown-with#refresh" } } do |form| %>
+                                   data: { controller: "shown-with", action: "change->shown-with#refresh",
+                                           narrow_window: (true if entry.kind == "item") } } do |form| %>
   <div class="<%= in_dialog ? "@container min-h-0 flex-1 overflow-y-auto px-6 py-6" : "" %>">
     <%= form_error_notification(form) %>
     <div class="grid grid-cols-1 gap-x-6 @xl:grid-cols-2">
@@ -34,7 +35,7 @@
       <% end %>
     </div>
     <div class="mt-4">
-      <%= form.input :description, as: :text, required: false, input_html: { class: "min-h-32", rows: 5 } %>
+      <%= form.input :description, as: :text, required: false, input_html: { class: "min-h-24", rows: 3 } %>
     </div>
     <% sections.reject { |_section, section_fields| section_fields.empty? }.each do |section, section_fields| %>
       <section class="mt-6 border-t border-line pt-5" data-shown-with-target="section"

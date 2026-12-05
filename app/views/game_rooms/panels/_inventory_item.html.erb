@@ -3,7 +3,7 @@
     shield or a weapon its switch « Équipé » (game_rooms/panels/_equip_switch, in the column of its heading), a magic item
     that requires attunement its switch « Lié » (attune_column: the group has that column), and its « −1 »
     (GameTables::InventoryItemsController) %>
-<li class="flex items-center gap-3">
+<li class="<%= PlayerSheetPanelsHelper::ITEM_ROW_CLASSES %>">
   <div class="min-w-0 flex-1">
     <%= render layout: "character_sheets/summary/entry_details",
                locals: { title: item.name, subtitle: inventory_item_detail(item),

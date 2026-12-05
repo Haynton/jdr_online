@@ -23,7 +23,7 @@
       <%= render layout: "game_tables/npcs/defeated_group",
                  locals: { game_table:, npcs: defeated, list_class: "mt-1 -mx-2 flex flex-col" } do %>
         <% defeated.each do |npc| %>
-          <%= render "game_rooms/panels/npc_line", game_table:, npc: %>
+          <%= render "game_rooms/panels/npc_line", game_table:, npc:, defeated: true %>
         <% end %>
       <% end %>
     <% end %>
