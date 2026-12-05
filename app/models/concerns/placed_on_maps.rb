@@ -6,8 +6,6 @@ module PlacedOnMaps
 
   included do
     scope :placeable_on_the_board, -> { of_game_master.or(pc.complete) }
-    # Same rule as one_of_a_kind?, for a query: one token a map
-    scope :one_of_a_kind_characters, -> { where(kind: %w[pc companion]).or(where(one_of_a_kind: true)) }
 
     after_destroy :take_away_map_tokens
     after_destroy_commit :send_board_tokens_to_players, unless: :destroyed_with_its_table?
@@ -16,10 +14,6 @@ module PlacedOnMaps
 
   def placeable_on_the_board?
     kind.in?(Character::GAME_MASTER_KINDS) || (pc? && complete?)
-  end
-
-  def one_of_a_kind?
-    pc? || companion? || super
   end
 
   # Its name, its kind or its picture changed: its tokens on the board, at once, for the players and the game master

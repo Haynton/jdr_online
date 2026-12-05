@@ -44,10 +44,12 @@ class GameMapBoardTokensTest < ActiveSupport::TestCase
     assert_equal "D", place_goblins(1, from_column: 5).first.letter
   end
 
-  test "each token of the map has its own letter, whatever its character; the numbers stay by character" do
+  test "each token of the map has its own letter, whatever its character; the numbers go by the name of the creature" do
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
     goblin = place_goblins(1).first
-    wolves = [2, 3].map { |column| @tavern.board_tokens.create!(character: wolf, column:, row: 1, hidden: false) }
+    wolves = [2, 3].map do |column|
+      @tavern.board_tokens.create!(character: creature_like(wolf), column:, row: 1, hidden: false)
+    end
     goblin.update!(hidden: false)
 
     assert_equal %w[A B C], [goblin, *wolves].map(&:letter)
@@ -58,7 +60,7 @@ class GameMapBoardTokensTest < ActiveSupport::TestCase
     wide_floors = (0..11).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
     @tavern.update!(columns: 12, layout: @tavern.layout.merge("floors" => wide_floors))
     @tavern.board_tokens.create!(character: @goblin, column: 11, row: 1)
-    kept = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
+    kept = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 1, row: 1)
     @game_table.update!(board_game_map: @tavern)
     narrow_floors = wide_floors.select { |cell, _floor| cell.split(",").first.to_i < 10 }
 
@@ -112,6 +114,6 @@ class GameMapBoardTokensTest < ActiveSupport::TestCase
 
   def place_goblins(count, from_column: 1)
     columns = from_column...(from_column + count)
-    columns.map { |column| @tavern.board_tokens.create!(character: @goblin, column:, row: 1) }
+    columns.map { |column| @tavern.board_tokens.create!(character: creature_like(@goblin), column:, row: 1) }
   end
 end

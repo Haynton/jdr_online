@@ -54,8 +54,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   test "during a preparation with initiative, the strip follows the rolls: the highest first, the awaited after" do
-    second_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 5, row: 5,
-                                                            hidden: false)
+    another_wolf = creature_like(@wolf_token.character)
+    second_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 5, row: 5, hidden: false)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
     @wolf_token.update_columns(initiative: 3)
@@ -205,7 +205,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   test "next turn: the gold ring moves on, the players get the strip; a hidden token stays out of the fight" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    another_wolf = creature_like(@wolf_token.character)
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 6, row: 6)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
@@ -232,7 +233,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   test "a reinforcement shown by the game master during the turns joins the order, the strips go to everyone" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    another_wolf = creature_like(@wolf_token.character)
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 6, row: 6)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
@@ -250,7 +252,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   test "once the turns run, the game master gets the roll of a reinforcement alone, to show it a moment" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    another_wolf = creature_like(@wolf_token.character)
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 6, row: 6)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream

@@ -12,9 +12,7 @@
                          html: { id: "npc-form", class: "flex min-h-0 flex-1 flex-col", multipart: true } do |form| %>
   <div class="<%= in_dialog ? "@container min-h-0 flex-1 overflow-y-auto px-6 py-6" : "" %>">
     <%= form_error_notification(form) %>
-    <%= hidden_field_tag :copy_of, @copied_npc.id if @copied_npc %>
-    <%# Who it is, as at the top of a summary: the picture of its tokens beside its name and its role, then, at its
-        creation only, how it stands on the board (game_tables/npcs/_on_the_board) %>
+    <%# Who it is, as at the top of a summary: the picture of its tokens beside its name and its role %>
     <div class="flex flex-col gap-x-5 gap-y-4 @md:flex-row @md:items-start">
       <% if creating %>
         <%= render "game_tables/npcs/new_picture", npc: npc %>
@@ -31,12 +29,6 @@
         </div>
       </div>
     </div>
-    <%# Made from the crown of a line put as copies, it is one character: nothing to choose %>
-    <% if @copied_npc %>
-      <%= form.hidden_field :one_of_a_kind, value: true %>
-    <% elsif creating %>
-      <%= render "game_tables/npcs/on_the_board", form: form %>
-    <% end %>
     <%# A long text still empty waits behind its button at the foot of its section (« + Réactions »: decision of 30
         November, five empty boxes made the window long), opened by folded_fields_controller.js; without JavaScript,
         every box is shown %>

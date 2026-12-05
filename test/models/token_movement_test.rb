@@ -55,7 +55,7 @@ class TokenMovementTest < ActiveSupport::TestCase
   test "a companion walks the speed of its own sheet, read in the speed of an NPC" do
     aria = player_character("Aria", speed: 9)
     wolf = @game_table.characters.create!(kind: :companion, name: "Loup", owner_character: aria,
-                                          one_of_a_kind: true, sheet: { "speed" => 12 })
+                                          sheet: { "speed" => 12 })
 
     assert_equal 8, token_of(wolf).allowance_cells
   end

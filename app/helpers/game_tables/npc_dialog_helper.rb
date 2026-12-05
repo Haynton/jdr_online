@@ -53,13 +53,13 @@ module GameTables
       game_table.npc_sheet_fields.reject { |field| field["internal"] }
     end
 
-    # The NPCs and enemies of a table in two groups with their titles (decision of 30 November), in the panel of the
-    # game room and on « Préparer ma campagne »: the characters one of a kind first (a named NPC, a boss, a
-    # companion), then those put as copies. An empty group is left out
+    # The NPCs and enemies of a table with their title, in the panel of the game room and on « Préparer ma campagne »:
+    # one group since each is one creature (docs/fiches-creatures.md; before, those one of a kind, then the copies).
+    # None when the table has none
     def npc_groups(npcs)
-      one_of_a_kind, copies = npcs.partition(&:one_of_a_kind?)
-      [[t("game_tables.npcs.groups.one_of_a_kind"), one_of_a_kind], [t("game_tables.npcs.groups.copies"), copies]]
-        .reject { |_title, group| group.empty? }
+      return [] if npcs.empty?
+
+      [[t("game_tables.npcs.groups.creatures"), npcs]]
     end
 
     # The long texts still empty of a section (the reactions of a goblin): each waits behind its button at the foot of
@@ -101,29 +101,6 @@ module GameTables
     def npc_folded_openers_classes(folded_fields, section_fields)
       spacing = folded_fields.size == section_fields.size ? "" : "mt-3"
       "hidden flex-wrap gap-2 scripted:flex #{spacing}"
-    end
-
-    # The picture already stored of a new NPC: the one of the line its crown copies. A file refused with the rest of the
-    # form is not stored: the frame comes back empty
-    def new_npc_picture_url(npc)
-      return unless npc.avatar.attached? && npc.avatar.blob.persisted?
-
-      rails_blob_path(npc.avatar.blob, only_path: true)
-    end
-
-    # « Nouveau PNJ ou ennemi », or « Nouveau personnage unique » when it is made from the crown of a line put as copies
-    def new_npc_window_title(copied_npc)
-      t(copied_npc ? "game_tables.npcs.window.new_one_of_a_kind" : "game_tables.npcs.window.new")
-    end
-
-    # The two tiles of « Sur le plateau » (game_tables/npcs/_on_the_board): copies, or one character
-    def npc_board_presence_choices
-      [
-        { value: false, icon: "shared/icons/users_round", title: t("game_tables.npcs.form.copies"),
-          description: t("game_tables.npcs.form.copies_hint") },
-        { value: true, icon: "shared/icons/crown", title: t("game_tables.npcs.form.one_character"),
-          description: t("game_tables.npcs.form.one_character_hint") }
-      ]
     end
 
     def npc_kind_choices

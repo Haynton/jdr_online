@@ -1,8 +1,7 @@
 <%# The panel « Jetons » of the game room: the characters of the players in the room first
-    (game_rooms/panels/_player_tokens), then the NPCs and enemies, the characters one of a kind first, then those put as copies
-    (npc_groups): name, then what it is and its listed values (« Ennemi · FP 1/4 · CA 15 · PV 10 »), each line
-    opening its window, the crown of a line put as copies (a character one of a kind made from it, in the window of a
-    new NPC: OneOfAKindNpcCopier), and « Placer », which takes it as the tool of the board
+    (game_rooms/panels/_player_tokens), then the NPCs and enemies (npc_groups): name, then what it is and its listed
+    values (« Ennemi · FP 1/4 · CA 15 · PV 10 »), each line opening its window, and « Placer », which takes it as the
+    tool of the board
     (room_board_controller.js; only once a map is on the board, it says so before). Replaced as a whole when a creature is added from the bestiary
     (id game-room-npc-list, GameTables::NpcsController#add_from_bestiary) or by the map editor of the room (NpcListSender) %>
 <div id="game-room-npc-list">
@@ -19,14 +18,6 @@
                         class: "block min-w-0 flex-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-raised" do %>
               <span class="block truncate text-sm font-semibold text-ink" title="<%= npc.name %>"><%= npc.name %></span>
               <span class="block truncate text-xs text-muted"><%= npc_facts(game_table, npc) %></span>
-            <% end %>
-            <% unless npc.one_of_a_kind? %>
-              <%= link_to new_game_table_npc_path(game_table, copy_of: npc.id), data: npc_dialog_link_data,
-                          class: "#{board_map_button_classes} shrink-0 px-1.5",
-                          aria: { label: t("game_tables.npcs.make_one_of_a_kind", name: npc.name) },
-                          title: t("game_tables.npcs.make_one_of_a_kind", name: npc.name) do %>
-                <%= render "shared/icons/crown", css_class: "size-4" %>
-              <% end %>
             <% end %>
             <%= render "game_rooms/panels/creature_placer", character: npc %>
           </li>

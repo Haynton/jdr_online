@@ -53,7 +53,7 @@ class TurnByTurnTest < ActiveSupport::TestCase
 
   test "the fighter whose turn starts has spent nothing yet, its next diagonal back to 1" do
     first = @tavern.board_tokens.create!(character: @wolf, column: 1, row: 1)
-    second = @tavern.board_tokens.create!(character: @wolf, column: 2, row: 1,
+    second = @tavern.board_tokens.create!(character: creature_like(@wolf), column: 2, row: 1,
                                           movement_spent: 4, next_diagonal_doubled: true)
     turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: first)
     first.update!(movement_spent: 3)

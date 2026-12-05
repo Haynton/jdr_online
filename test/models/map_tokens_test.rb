@@ -1,7 +1,7 @@
 require "test_helper"
 
 # The tokens put on a map of a table (MapLayouts::TokensCheck, GameMap#placed_tokens): non-player characters and
-# enemies of the table, as many of each as wanted, one per cell; gone with the character they stand for
+# enemies of the table, each once a map (one creature, one sheet), one per cell; gone with the character they stand for
 class MapTokensTest < ActiveSupport::TestCase
   setup do
     owner = User.create!(email: "cartographer@example.com", username: "cartographer", password: TEST_PASSWORD)
@@ -11,12 +11,15 @@ class MapTokensTest < ActiveSupport::TestCase
     @innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste")
   end
 
-  test "a band of the same enemy is accepted, each token numbered for the board" do
-    game_map = map_with(tokens: [token(@goblin, 1, 1), token(@innkeeper, 2, 1), token(@goblin, 3, 1)])
+  test "a band of enemies of the same name is accepted, one creature a token, the same creature twice is refused" do
+    other_goblin = creature_like(@goblin)
+    game_map = map_with(tokens: [token(@goblin, 1, 1), token(@innkeeper, 2, 1), token(other_goblin, 3, 1)])
 
     assert game_map.valid?, game_map.errors.full_messages.to_sentence
-    placed = game_map.placed_tokens.map { |token| [token[:character].name, *token.values_at(:column, :row, :number)] }
-    assert_equal [["Gobelin", 1, 1, 1], ["Aubergiste", 2, 1, 1], ["Gobelin", 3, 1, 2]], placed
+    placed = game_map.placed_tokens.map { |token| [token[:character], *token.values_at(:column, :row)] }
+    assert_equal [[@goblin, 1, 1], [@innkeeper, 2, 1], [other_goblin, 3, 1]], placed
+    twice = map_with(tokens: [token(@goblin, 1, 1), token(@goblin, 3, 1)])
+    assert twice.tap(&:validate).errors.of_kind?(:layout, :character_twice)
   end
 
   test "a token of another table, outside the grid, on a taken cell or of a wrong form is refused" do
@@ -36,7 +39,8 @@ class MapTokensTest < ActiveSupport::TestCase
 
   test "a token says whether it starts hidden from the players, hidden when it says nothing" do
     shown = token(@goblin, 1, 1).merge("hidden" => false)
-    game_map = map_with(tokens: [shown, token(@innkeeper, 2, 1).merge("hidden" => true), token(@goblin, 3, 1)])
+    game_map = map_with(tokens: [shown, token(@innkeeper, 2, 1).merge("hidden" => true),
+                                 token(creature_like(@goblin), 3, 1)])
 
     assert game_map.valid?, game_map.errors.full_messages.to_sentence
     assert_equal [false, true, true], game_map.placed_tokens.pluck(:hidden)
@@ -49,7 +53,7 @@ class MapTokensTest < ActiveSupport::TestCase
 
     assert game_map.valid?, game_map.errors.full_messages.to_sentence
     assert_equal [false, true], game_map.placed_tokens.pluck(:hidden)
-    refused = { [token(aria, 1, 1), token(aria, 2, 1)] => :one_of_a_kind_twice,
+    refused = { [token(aria, 1, 1), token(aria, 2, 1)] => :character_twice,
                 [token(draft, 1, 1)] => :unknown_token_character }
     refused.each do |tokens, error|
       assert map_with(tokens:).tap(&:validate).errors.of_kind?(:layout, error), error

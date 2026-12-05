@@ -46,7 +46,8 @@ module TurnAttackBoard
     hall = build_the_hall
     @grom_token = hall.board_tokens.create!(character: build_grom, column: 1, row: 1, hidden: false)
     @goblin = hall.board_tokens.create!(character: goblin, column: 2, row: 2, hidden: false)
-    @far_goblin = hall.board_tokens.create!(character: goblin, column: 31, row: 1, hidden: false, number: 2)
+    @far_goblin = hall.board_tokens.create!(character: creature_like(goblin), column: 31, row: 1, hidden: false,
+                                            number: 2)
   end
 
   # An axe in melee, a short bow that shoots 24 m, 96 m at long range

@@ -80,28 +80,26 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     assert_includes game_map.passage.blocked_cells, [5, 5]
   end
 
-  test "the editor of a map of the table lists its NPCs and enemies for their tokens, one of a kind apart" do
+  test "the editor of a map of the table lists its NPCs and enemies for their tokens, together" do
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
-    innkeeper = @game_table.characters.create!(kind: :npc, name: "Hobb", one_of_a_kind: true)
+    innkeeper = @game_table.characters.create!(kind: :npc, name: "Hobb")
     game_map = MapTemplates::TableCopier.new(@game_master.map_templates.create!(name: "Taverne"), @game_table).call
 
     get edit_game_table_game_map_path(@game_table, game_map)
     assert_select "[role=tab]#map-editor-tab-scene", text: "Mise en scène"
-    assert_select "#map-editor-panel-scene details summary", text: /Personnages uniques/
-    assert_select "#map-editor-panel-scene details summary", text: /Exemplaires/
-    assert_select "#map-editor-panel-scene details", text: /Personnages uniques.*Hobb/m
+    assert_select "#map-editor-panel-scene details summary", text: /PNJ et ennemis/
+    assert_select "#map-editor-panel-scene details", text: /PNJ et ennemis.*Gobelin.*Hobb/m
     assert_select "[data-map-help-storage-key-value=map_editor_table_help] p", text: /Carte de votre table/
     assert_select "button[data-tool-kind=token][data-tool-key=?]", goblin.id.to_s, text: /Gobelin\s+Ennemi/
     editor = css_select("main[data-controller=map-editor]").first
     token_characters = JSON.parse(editor["data-map-editor-token-characters-value"])
     assert_equal({ goblin.id.to_s => { "name" => "Gobelin", "kind" => "monster" },
-                   innkeeper.id.to_s => { "name" => "Hobb", "kind" => "npc", "one_of_a_kind" => true } }, token_characters)
+                   innkeeper.id.to_s => { "name" => "Hobb", "kind" => "npc" } }, token_characters)
 
     patch game_table_game_map_layout_path(@game_table, game_map),
           params: { layout: drawing.merge("tokens" => [{ character_id: goblin.id, column: 1, row: 1 }]).to_json }
     assert_response :no_content
-    placed = game_map.reload.placed_tokens.map { |token| token.values_at(:character, :number) }
-    assert_equal [[goblin, 1]], placed
+    assert_equal([goblin], game_map.reload.placed_tokens.pluck(:character))
 
     get game_table_preparation_path(@game_table, tab: "maps")
     assert_select "#map-list li span.sr-only", text: "1 jeton"

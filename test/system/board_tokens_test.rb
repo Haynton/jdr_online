@@ -42,7 +42,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     using_session(:player) { assert_no_selector "[data-board-token-id]", visible: :all }
   end
 
-  test "one click puts one token, Shift and click put several, never two on a cell, Escape or Placer again stop" do
+  test "one click puts the token of the creature, once a map: its placer then says so; Escape or Placer again stop" do
     open_room_as("maitre")
     find("a[aria-label='Jetons']").click
     placer = find("button[aria-label='Placer Gobelin sur la carte']")
@@ -53,12 +53,6 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector "[data-room-board-target=hint]:not([hidden])", visible: :all
     assert_no_selector "#game-room-panel-npcs[data-open]", visible: :all
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=true]", visible: :all
-    click_board_at_cell(1, 1, shift: true)
-    click_board_at_cell(1, 1, shift: true)
-    click_board_at_cell(2, 1, shift: true)
-    assert_selector game_master_token, visible: :all, count: 2
-    assert_selector "[data-room-board-target=hint]:not([hidden])", visible: :all
-
     find("body").send_keys(:escape)
     assert_selector "[data-room-board-target=hint][hidden]", visible: :all
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=false]", visible: :all
@@ -69,6 +63,14 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     find("a[aria-label='Jetons']").click
     placer.click
     assert_selector "[data-room-board-target=hint][hidden]", visible: :all
+
+    # One creature, one sheet (docs/fiches-creatures.md): put, it is let go, and stands once on the map. Placer let it
+    # go with its panel still open
+    placer.click
+    click_board_at_cell(1, 1, shift: true)
+    assert_selector game_master_token, visible: :all, count: 1
+    assert_selector "[data-room-board-target=hint][hidden]", visible: :all
+    assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-disabled=true]", visible: :all
   end
 
   test "the menu of a creature's token hides it or takes it off, never renames it" do

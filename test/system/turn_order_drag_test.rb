@@ -13,7 +13,7 @@ class TurnOrderDragTest < ApplicationSystemTestCase
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
-    3.times { |column| tavern.board_tokens.create!(character: wolf, column:, row: 4, hidden: false) }
+    3.times { |column| tavern.board_tokens.create!(character: creature_like(wolf), column:, row: 4, hidden: false) }
     TurnByTurns::Starter.new(@game_table.reload, with_initiative: false).call
   end
 

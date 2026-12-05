@@ -61,15 +61,14 @@ class GameMap < ApplicationRecord
   end
 
   # For the board: the tokens put in the editor, where the game begins (Anthony's decision: the board starts from
-  # them). [{ character:, column:, row:, number:, hidden: }], number counting the tokens of the same character on this
-  # map (« Gobelin 2 »), in the order they were put; hidden from the players unless the game master shows it
+  # them). [{ character:, column:, row:, hidden: }], in the order they were put; hidden from the players unless the game
+  # master shows it
   def placed_tokens
     tokens = layout.to_h.fetch("tokens", [])
     characters = game_table.characters.placeable_on_the_board.where(id: tokens.pluck("character_id")).index_by(&:id)
-    numbers = Hash.new(0)
     tokens.map do |token|
       character = characters.fetch(token["character_id"])
-      { character:, column: token["column"], row: token["row"], number: numbers[character.id] += 1,
+      { character:, column: token["column"], row: token["row"],
         hidden: token.fetch("hidden") { BoardToken.hidden_at_first?(character) } }
     end
   end
@@ -85,10 +84,12 @@ class GameMap < ApplicationRecord
     end
   end
 
-  def take_token_number(character_id)
+  # Counted by the name of the creature (decision of Anthony, 5 December: « Gobelin 1, 2 » for the players), now that a
+  # band of goblins is a goblin each (docs/fiches-creatures.md)
+  def take_token_number(creature_name)
     with_lock do
-      next_number = token_counters.dig(character_id.to_s, "revealed").to_i + 1
-      update_columns(token_counters: token_counters.merge(character_id.to_s => { "revealed" => next_number }))
+      next_number = token_counters.dig(creature_name, "revealed").to_i + 1
+      update_columns(token_counters: token_counters.merge(creature_name => { "revealed" => next_number }))
       next_number
     end
   end

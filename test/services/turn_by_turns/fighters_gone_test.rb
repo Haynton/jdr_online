@@ -16,7 +16,8 @@ class TurnByTurnFightersGoneTest < ActiveSupport::TestCase
     BoardMapChanger.new(@game_table, @tavern).call
     @first = @tavern.board_tokens.create!(character: @wolf, column: 1, row: 1, hidden: false, turn_position: 0)
     @second = @tavern.board_tokens.create!(character: @goblin, column: 11, row: 11, hidden: false, turn_position: 1)
-    @third = @tavern.board_tokens.create!(character: @wolf, column: 2, row: 1, hidden: false, turn_position: 2)
+    @third = @tavern.board_tokens.create!(character: creature_like(@wolf), column: 2, row: 1, hidden: false,
+                                          turn_position: 2)
     @turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: @second)
   end
 

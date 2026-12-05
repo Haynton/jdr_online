@@ -27,7 +27,7 @@ class BoardTokenTest < ActiveSupport::TestCase
 
   test "two tokens put at once on the same cell: the database refuses the second, said as a cell taken" do
     @tavern.board_tokens.create!(character: @goblin, column: 2, row: 2)
-    late_token = BoardToken.new(game_map: @tavern, character: @goblin, column: 2, row: 2)
+    late_token = BoardToken.new(game_map: @tavern, character: creature_like(@goblin), column: 2, row: 2)
     late_token.define_singleton_method(:cell_free) { nil }
 
     assert_not late_token.save_on_its_cell
@@ -51,7 +51,7 @@ class BoardTokenTest < ActiveSupport::TestCase
 
   test "a token named on its own shows its name instead of its number, and its character's name when emptied" do
     @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1, hidden: false)
-    token = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1, hidden: false)
+    token = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1, hidden: false)
     assert_equal ["Gobelin", 2], [token.displayed_name, token.shown_number]
 
     token.update!(name: "  Chef gobelin ")
@@ -63,9 +63,9 @@ class BoardTokenTest < ActiveSupport::TestCase
 
   test "renaming a token never changes the numbers of the others, nor the next one given" do
     first, second, third = [1, 2, 3].map do |column|
-      @tavern.board_tokens.create!(character: @goblin, column:, row: 1, hidden: false)
+      @tavern.board_tokens.create!(character: creature_like(@goblin), column:, row: 1, hidden: false)
     end
-    hidden = @tavern.board_tokens.create!(character: @goblin, column: 4, row: 1)
+    hidden = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 4, row: 1)
 
     second.update!(name: "Chef gobelin")
     hidden.update!(name: "Gobelin espion")

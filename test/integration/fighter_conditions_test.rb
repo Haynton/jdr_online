@@ -27,7 +27,7 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
     @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10, layout: room_layout)
     BoardMapChanger.new(@game_table, @tavern).call
     @first_goblin = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    @second_goblin = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
+    @second_goblin = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1)
   end
 
   test "a player adds a condition to their character, the whole table gets its list" do
@@ -93,20 +93,19 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_empty players_broadcasts
-    assert_equal ["blinded"], @first_goblin.reload.conditions
-    assert_empty @second_goblin.reload.conditions
+    assert_equal ["blinded"], @goblin.reload.conditions
+    assert_empty @second_goblin.character.reload.conditions
   end
 
-  test "a character one of a kind keeps its conditions on itself" do
-    innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste", one_of_a_kind: true)
-    token = @tavern.board_tokens.create!(character: innkeeper, column: 3, row: 1)
+  test "the conditions live on the creature, never on its token" do
     sign_in @game_master
 
-    post game_table_board_token_conditions_path(@game_table, token), params: { key: "prone" }, as: :turbo_stream
-    delete game_table_board_token_condition_path(@game_table, token, "blinded"), as: :turbo_stream
+    post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" },
+                                                                             as: :turbo_stream
+    delete game_table_board_token_condition_path(@game_table, @first_goblin, "blinded"), as: :turbo_stream
 
-    assert_equal ["prone"], innkeeper.reload.conditions
-    assert_empty token.reload.conditions
+    assert_equal ["prone"], @goblin.reload.conditions
+    assert_empty @first_goblin.reload.read_attribute(:conditions)
   end
 
   test "a player cannot change the conditions of a creature" do
@@ -115,7 +114,7 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
     post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" }, as: :turbo_stream
 
     assert_response :not_found
-    assert_empty @first_goblin.reload.conditions
+    assert_empty @goblin.reload.conditions
   end
 
   private

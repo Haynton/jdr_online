@@ -11,7 +11,7 @@ class TurnByTurnOrderTest < ActiveSupport::TestCase
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
     @first, @second, @third, @fourth = 4.times.map do |position|
-      tavern.board_tokens.create!(character: wolf, column: position, row: 1, turn_position: position)
+      tavern.board_tokens.create!(character: creature_like(wolf), column: position, row: 1, turn_position: position)
     end
     @order = TurnByTurns::Order.new(@game_table)
   end

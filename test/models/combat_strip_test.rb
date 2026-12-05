@@ -49,12 +49,10 @@ class CombatStripTest < ActiveSupport::TestCase
     assert_equal [["Guerrier gobelin 2", 2], ["Guerrier gobelin", nil]], initiatives
   end
 
-  test "a band put from one sheet gives one place per token, each with its own key, in the order they were put" do
-    wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
-    board_map = @game_table.board_game_map
-    wolves = [5, 6, 7].map { |column| board_map.board_tokens.create!(character: wolf, column:, row: 5) }
+  test "a band of the same name gives one place per creature, each with its own key, in the order they were put" do
+    wolves = put_a_band_of_wolves([5, 6, 7])
 
-    wolf_groups = game_master_strip.groups.select { |group| group.fighters.first.character == wolf }
+    wolf_groups = game_master_strip.groups.select { |group| group.name == "Loup" }
 
     assert_equal wolves.map { |token| "token-#{token.id}" }, wolf_groups.map(&:key).sort_by { |key| key[/\d+/].to_i }
     assert_equal %w[Loup Loup Loup], wolf_groups.map(&:name)
@@ -64,7 +62,7 @@ class CombatStripTest < ActiveSupport::TestCase
     wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
     board_map = @game_table.board_game_map
     board_map.board_tokens.create!(character: wolf, column: 5, row: 5, hidden: false)
-    board_map.board_tokens.create!(character: wolf, column: 6, row: 5, hidden: true)
+    board_map.board_tokens.create!(character: creature_like(wolf), column: 6, row: 5, hidden: true)
     player_character("Aria")
     player_strip = CombatStrip.new(GameRoom.new(@game_table.participations.find_by(role: :player)))
 
@@ -73,9 +71,7 @@ class CombatStripTest < ActiveSupport::TestCase
   end
 
   test "out of the turns, the tokens of a band follow the order they were put" do
-    wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
-    board_map = @game_table.board_game_map
-    tokens = [7, 5, 6].map { |column| board_map.board_tokens.create!(character: wolf, column:, row: 5) }
+    tokens = put_a_band_of_wolves([7, 5, 6])
 
     wolf_keys = game_master_strip.resting_groups.select { |group| group.name == "Loup" }.map(&:key)
 
@@ -90,10 +86,8 @@ class CombatStripTest < ActiveSupport::TestCase
   end
 
   test "on the same initiative, the tokens of a band follow the order they were put" do
-    wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
-    board_map = @game_table.board_game_map
-    tokens = [7, 5, 6].map { |column| board_map.board_tokens.create!(character: wolf, column:, row: 5) }
-    roll_initiative(wolf, 12)
+    tokens = put_a_band_of_wolves([7, 5, 6])
+    @game_table.board_game_map.board_tokens.where(id: tokens).update_all(initiative: 12)
 
     wolf_keys = game_master_strip.groups.select { |group| group.name == "Loup" }.map(&:key)
 
@@ -110,6 +104,13 @@ class CombatStripTest < ActiveSupport::TestCase
     player = User.create!(email: "#{name.downcase}@example.com", username: name.downcase, password: TEST_PASSWORD)
     participation = @game_table.participations.create!(user: player, role: :player)
     participation.create_character!(game_table: @game_table, kind: :pc, status:, name:)
+  end
+
+  def put_a_band_of_wolves(columns)
+    wolf = @game_table.characters.create!(kind: :monster, name: "Loup")
+    columns.map do |column|
+      @game_table.board_game_map.board_tokens.create!(character: creature_like(wolf), column:, row: 5)
+    end
   end
 
   def roll_initiative(character, total)

@@ -1,7 +1,7 @@
 # The conditions of a fighter of the game room (decision of Anthony, 2 December: saved, like its hit points): the keys
 # of the conditions of the template (game_table.conditions: « blinded », « prone »), in the order they were added. On
-# the character of a player and of an NPC one of a kind, on the token of a copy (BoardToken#conditions_holder). A key
-# the template does not declare is refused; one already there is not added twice
+# the character, of a player or of the game master (BoardToken#conditions_holder). A key the template does not declare
+# is refused; one already there is not added twice
 module FighterConditions
   extend ActiveSupport::Concern
 

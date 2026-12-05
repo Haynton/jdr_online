@@ -19,9 +19,10 @@ class BoardToken < ApplicationRecord
   validate :cell_not_blocked, on: :create
   validate :character_of_the_table
 
-  before_create :copy_character_sheet, unless: -> { character.one_of_a_kind? }
   before_create :take_placement, unless: -> { character.pc? }
-  before_create :keep_one_token_of_a_one_of_a_kind_character
+  # One creature, one sheet (docs/fiches-creatures.md): a character has one token a map, its hit points and its
+  # conditions on its own sheet, which follows it from a map to another
+  before_create :keep_one_token_of_a_character
   before_save :take_number_when_first_shown, unless: -> { character.pc? }
 
   def self.hidden_at_first?(character)
@@ -70,17 +71,11 @@ class BoardToken < ApplicationRecord
 
   private
 
-  def copy_character_sheet
-    self.sheet = character.sheet.deep_dup
-  end
-
   def take_placement
     self.placement = game_map.take_token_placement
   end
 
-  def keep_one_token_of_a_one_of_a_kind_character
-    return unless character.one_of_a_kind?
-
+  def keep_one_token_of_a_character
     game_map.lock!
     return unless game_map.board_tokens.exists?(character:)
 
@@ -91,7 +86,7 @@ class BoardToken < ApplicationRecord
   def take_number_when_first_shown
     return if hidden? || number
 
-    self.number = game_map.take_token_number(character_id)
+    self.number = game_map.take_token_number(character.name)
   end
 
   def cell_not_blocked

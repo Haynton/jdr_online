@@ -126,7 +126,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
     tavern.board_tokens.create!(character: wolf, column: 1, row: 1, hidden: false)
-    tavern.board_tokens.create!(character: wolf, column: 2, row: 1, hidden: true)
+    tavern.board_tokens.create!(character: creature_like(wolf), column: 2, row: 1, hidden: true)
 
     sign_in @game_master
     get game_table_path(@game_table)
@@ -721,8 +721,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the panel « Jetons » lists the players, then the NPCs one of a kind, then those put as copies" do
-    @game_table.characters.create!(kind: :npc, name: "Maître Hobb", one_of_a_kind: true, visible_to_players: false)
+  test "the panel « Jetons » lists the players, then the NPCs and enemies, each put once a map" do
+    @game_table.characters.create!(kind: :npc, name: "Maître Hobb", visible_to_players: false)
     @character.participation.update!(in_room: true)
     sign_in @game_master
     get game_table_path(@game_table)
@@ -733,13 +733,13 @@ class GameRoomTest < ActionDispatch::IntegrationTest
                   text: /Aria.*Joué par joueur.*Placer/m
     assert_select "#game-room-npc-list li:not(.hidden):has(#tokens-presence-#{@other_character.participation.id}:not([data-in-room]))",
                   text: /Borin/
-    assert_select "#game-room-npc-list button[data-room-board-name-param=Aria][data-room-board-one-of-a-kind-param=true]"
+    assert_select "#game-room-npc-list button[data-room-board-name-param=Aria]"
     titles_and_names = css_select("#game-room-npc-list h3, #game-room-npc-list li a > span:first-child")
-    assert_equal ["Joueurs", "Personnages uniques", "Maître Hobb", "Exemplaires", "Gobelin"],
-                 titles_and_names.map { |element| element.text.strip }
-    assert_select "#game-room-npc-list button[data-room-board-name-param='Maître Hobb'][data-room-board-one-of-a-kind-param=true]"
-    assert_select "#game-room-npc-list a[data-turbo-frame=npc_dialog][href*='copy_of=']", count: 1
-    assert_select "#game-room-npc-list a[aria-label=?]", "Faire de « Gobelin » un personnage unique"
+    assert_equal(["Joueurs", "PNJ et ennemis", "Gobelin", "Maître Hobb"],
+                 titles_and_names.map { |element| element.text.strip })
+    assert_select "#game-room-npc-list button[data-room-board-name-param='Maître Hobb']"
+    assert_select "#game-room-npc-list [data-room-board-one-of-a-kind-param]", count: 0
+    assert_select "#game-room-npc-list a[href*='copy_of=']", count: 0
   end
 
   test "adding an NPC, an enemy, an item or a map opens its window in the room, never leaves it" do

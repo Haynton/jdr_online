@@ -269,7 +269,7 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
 
   test "the game master removes a token, or all the tokens of the board" do
     token = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
+    @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1)
     sign_in @game_master
 
     delete game_table_board_token_path(@game_table, token)
@@ -355,7 +355,9 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
   end
 
   test "a player sees the numbers of the tokens shown, given when they were shown, never a hidden one" do
-    hidden, first, second = [1, 2, 3].map { |column| @tavern.board_tokens.create!(character: @goblin, column:, row: 1) }
+    hidden, first, second = [1, 2, 3].map do |column|
+      @tavern.board_tokens.create!(character: creature_like(@goblin), column:, row: 1)
+    end
     first.update!(hidden: false)
     sign_in @player
 
