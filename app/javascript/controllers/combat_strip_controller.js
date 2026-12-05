@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { tableLanguageHeaders } from "table_language"
-import { noteTheTurnStrip, moveTheTurnStrip } from "turn_strip_moves"
+import { noteTheTurnStrip, moveTheTurnStrip, showingAtItsPlace } from "turn_strip_moves"
 import { laidCopy } from "laid_copy"
 
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
@@ -570,7 +570,7 @@ function writeStored(storageKey, value) {
 }
 
 function showAtItsPlace(place) {
-  place.animate([{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }],
+  place.animate(showingAtItsPlace(place),
     { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
 }
 

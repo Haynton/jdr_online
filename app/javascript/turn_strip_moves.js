@@ -10,7 +10,6 @@
 const DURATION = 450
 const EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)"
 const MIDDLE_CARD = "section[data-group-key]"
-const SHOWING_AT_ITS_PLACE = [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }]
 
 // The strip before it was sent again: the fighter of the card, its box, the box of each picture in sight
 let noted = null
@@ -60,11 +59,19 @@ function placeMoves(card, portraits, before) {
     const key = portrait.dataset.groupKey
     const box = portrait.getBoundingClientRect()
     const was = before.pictures.get(key)
-    if (!was || sideOf(was, before.cardBox) !== sideOf(box, cardBox)) return [{ key, frames: SHOWING_AT_ITS_PLACE }]
+    if (!was || sideOf(was, before.cardBox) !== sideOf(box, cardBox)) {
+      return [{ key, frames: showingAtItsPlace(portrait.closest("li")) }]
+    }
     if (was.left === box.left) return []
 
     return [{ key, frames: [{ transform: `translateX(${was.left - box.left}px)` }, { transform: "none" }] }]
   })
+}
+
+// Up to its own opacity: faded at once for the one who has played (« le passage des vignettes en grisé est un peu
+// lent », Anthony, 5 December: it came up whole, then dropped to faded at the end)
+export function showingAtItsPlace(place) {
+  return [{ opacity: 0, transform: "scale(0.6)" }, { opacity: getComputedStyle(place).opacity, transform: "none" }]
 }
 
 function sideOf(box, cardBox) {
