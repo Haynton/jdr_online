@@ -10,9 +10,9 @@ class MapEditorTokenStateTest < ApplicationSystemTestCase
     @game_table.participations.create!(user: game_master, role: :game_master)
     @aria = @game_table.participations.create!(user: player, role: :player)
                        .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
-    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    @goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
-    tokens = [{ "character_id" => goblin.id, "column" => 4, "row" => 4 }]
+    tokens = [{ "character_id" => @goblin.id, "column" => 4, "row" => 4 }]
     @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
                                             layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors,
                                                                                     "tokens" => tokens))
@@ -56,7 +56,23 @@ class MapEditorTokenStateTest < ApplicationSystemTestCase
     assert_equal [[2, 2, false]], aria_token_cells
   end
 
+  test "« Mise en scène » says which characters already stand on the map, and follows the tokens put" do
+    visit edit_game_table_game_map_path(@game_table, @tavern)
+    find("[role=tab]", text: "Mise en scène", match: :first).click
+
+    assert_selector "#{token_line(@goblin)}[data-placed]", visible: :all
+    assert_no_selector "#{token_line(@aria)}[data-placed]", visible: :all
+    find(token_line(@aria), match: :first).click
+    click_board_at_cell(1, 1)
+
+    assert_selector "#{token_line(@aria)}[data-placed]", text: "Sur la carte", match: :first
+  end
+
   private
+
+  def token_line(character)
+    "button[data-tool-kind=token][data-tool-key='#{character.id}']"
+  end
 
   def aria_token_cells
     aria_tokens = @tavern.reload.layout["tokens"].select { |token| token["character_id"] == @aria.id }

@@ -20,6 +20,7 @@ import { drawToolSwatch } from "map_editor/tool_swatches"
 import { confirmWithDialog } from "confirm_dialog"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
+import { showPlacedCharacters } from "map_editor/placed_characters"
 import { gridSizeFor } from "map_editor/grid_size"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
@@ -796,6 +797,7 @@ export default class extends Controller {
     const doorCount = [...this.layout.edges.values()].filter((edgeKey) => edgeKey === doorKey).length
     const counts = { cells: this.layout.floors.size, walls: this.layout.edges.size - doorCount, doors: doorCount,
                      objects: this.layout.objects.length }
+    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     const pluralRules = new Intl.PluralRules(document.documentElement.lang || "en")
     this.figuresTarget.textContent = Object.entries(counts).map(([figure, count]) => {
       const labels = this.figureLabelsValue[figure]

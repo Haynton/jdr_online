@@ -4,6 +4,7 @@ import SquareGrid from "map_editor/square_grid"
 import MapLayout from "map_editor/map_layout"
 import DrawingHistory from "map_editor/drawing_history"
 import { pointerMarks } from "map_editor/pointer_marks"
+import { showPlacedCharacters } from "map_editor/placed_characters"
 import { createSvgElement } from "map_editor/svg"
 import { drawToolSwatch } from "map_editor/tool_swatches"
 import { isTyping } from "map_editor/typing"
@@ -111,6 +112,7 @@ export default class extends Controller {
   toolTargetConnected() {
     this.pressCurrentTool()
   }
+    if (this.editing) showPlacedCharacters([button], this.layout.tokens)
 
   // Opening and closing ---------------------------------------------------------------------------------------------
 
@@ -732,6 +734,7 @@ export default class extends Controller {
   markPointer(event) {
     this.clearMarks()
     const side = this.sideAt(event)
+    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     if (!side || !this.toolActsHere() || this.movesTheMap()) return
 
     const group = createSvgElement("g", { "data-map-tool-marks": "", "pointer-events": "none" }, this.mapTarget)

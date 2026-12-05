@@ -1171,6 +1171,7 @@ en:
       no_match: "No character, creature or trap matches this search."
       npcs_hint: "One token for each creature on a map: put elsewhere, it moves there. Hidden from the players at first."
       npcs_title: "NPCs and enemies"
+      placed: "On the map"
       player_detail: "Played by %{username}"
       players_hint: "One token for each character: put elsewhere, it moves there. Shown to the players at first."
       players_title: "Player characters"

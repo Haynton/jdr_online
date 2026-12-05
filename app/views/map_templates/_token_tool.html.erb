@@ -7,7 +7,7 @@
 <% presence_of = local_assigns[:presence_of] %>
 <li data-catalog-search-target="entry" data-search-name="<%= I18n.transliterate(name).downcase %>">
   <button type="button" aria-pressed="false" data-<%= controller %>-target="tool" data-action="<%= controller %>#chooseTool"
-          data-tool-kind="<%= kind %>" data-tool-key="<%= key %>" class="<%= MapTemplatesHelper::MAP_TOKEN_TOOL_CLASSES %>">
+          data-tool-kind="<%= kind %>" data-tool-key="<%= key %>" class="group/token <%= MapTemplatesHelper::MAP_TOKEN_TOOL_CLASSES %>">
     <svg viewBox="0 0 24 24" class="size-8 shrink-0" aria-hidden="true" data-<%= controller %>-target="swatch"
          data-tool-kind="<%= kind %>" data-tool-key="<%= key %>" data-tool-name="<%= name %>"></svg>
     <span class="flex min-w-0 flex-1 flex-col text-left">
@@ -15,7 +15,14 @@
         <span class="truncate text-[13px] font-semibold" data-token-name><%= name %></span>
         <%= render "game_rooms/presence_dot", participation: presence_of, place: :map_editor, css_class: "" if presence_of %>
       </span>
-      <span class="truncate text-[11px] text-muted"><%= detail %></span>
+      <span class="flex min-w-0 items-center gap-1.5 text-[11px]">
+        <span class="truncate text-muted"><%= detail %></span>
+        <% if kind == "token" %>
+          <span class="hidden shrink-0 items-center gap-0.5 font-semibold text-brass group-data-placed/token:inline-flex">
+            <%= render "shared/icons/check", css_class: "size-3" %><%= t("map_templates.token_tools.placed") %>
+          </span>
+        <% end %>
+      </span>
     </span>
   </button>
 </li>

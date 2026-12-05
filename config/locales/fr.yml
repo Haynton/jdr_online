@@ -1142,6 +1142,7 @@ fr:
       no_match: "Aucun personnage, créature ni piège ne correspond à cette recherche."
       npcs_hint: "Un seul jeton par créature sur une carte : la poser ailleurs la déplace. Cachée aux joueurs au départ."
       npcs_title: "PNJ et ennemis"
+      placed: "Sur la carte"
       player_detail: "Joué par %{username}"
       players_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Montré aux joueurs au départ."
       players_title: "Personnages des joueurs"
