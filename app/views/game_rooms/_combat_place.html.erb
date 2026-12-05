@@ -1,7 +1,7 @@
 <%# One place of the strip of the fighters: a fighter of the turn by turn (its token in the order, which the game
-    master drags), or one out of the fight (a hidden token, a player without a token on the map), faded. In the
-    narration, the game master has « Jet » under each player: the window « Demander un jet » with that player chosen.
-    tile: a square portrait (game_rooms/_combat_portrait); played: a fighter who has played this round, faded %>
+    master drags), or one out of the fight (a hidden token, a player without a token on the map), faded. Nothing
+    under the portrait (decision of 5 December: « Jet » under each player moved the whole row; it is in the quick
+    sheet now, game_rooms/_combat_sheet_body). tile: a square portrait (game_rooms/_combat_portrait); played: a fighter who has played this round, faded %>
 <% faded = out_of_fight || local_assigns[:played] %>
 <li class="flex flex-col items-center data-dragged:opacity-0 <%= "opacity-60" if faded %>"
     <%= tag.attributes(data: { token_id: combat_place_token_id(group) }) %>
@@ -9,12 +9,4 @@
     <%= "data-awaited" if combat_awaited?(game_room, group) %>>
   <%= render "game_rooms/combat_portrait", game_room: game_room, group: group, current: combat_current?(game_room, group),
                                            fresh_rolls: local_assigns[:fresh_rolls], tile: local_assigns[:tile] %>
-  <% if (asked_player = roll_request_strip_player(game_room, group)) %>
-    <button type="button" class="<%= RollRequestsHelper::STRIP_ROLL_BUTTON_CLASSES %>" aria-haspopup="dialog"
-            aria-label="<%= t("game_rooms.combat_strip.ask_roll_from", name: group.name) %>"
-            data-roll-request-opener data-participation-id="<%= asked_player.id %>">
-      <%= render "shared/icons/dices", css_class: "size-3" %>
-      <%= t("game_rooms.combat_strip.roll") %>
-    </button>
-  <% end %>
 </li>

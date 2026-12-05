@@ -1,15 +1,16 @@
-<%# The round pill of the game master at the bottom of the room while the turns run (game_rooms/_turn_strip): the same
-    gold pill as a player's, which opens « Fin du tour par tour » above it (decision of Anthony, 5 December: « Tour
-    suivant » is on the card, the end of the turns, rarer, one click further). A <details>: it opens without JavaScript %>
-<details class="<%= TurnCardsHelper::TURN_STATUS_PLACE_CLASSES %> group/turn-menu" data-strip-part="status-menu">
-  <summary class="<%= TurnCardsHelper::TURN_STATUS_PILL_CLASSES %> cursor-pointer list-none hover:border-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring [&::-webkit-details-marker]:hidden"
+<%# The round of the game master, first in his dock while the turns run (game_rooms/_action_dock): a button of the
+    island that opens « Fin du tour par tour » above it, a line of a menu set on the edge of the dock (decision of
+    Anthony, 5 December: « Tour suivant » is on the card, the end of the turns, rarer, one click further; the gold pill
+    and its floating island looked « bizarrement intégré » once in the dock). A <details>: it opens without JavaScript %>
+<details class="relative group/turn-menu" data-strip-part="status-menu">
+  <summary class="<%= button_classes(:secondary, size: :compact) %> cursor-pointer list-none gap-1.5 whitespace-nowrap tabular-nums group-open/turn-menu:bg-surface-raised [&::-webkit-details-marker]:hidden"
            data-strip-part="status">
     <%= status %>
     <%= render "shared/icons/chevron_down", css_class: "size-4 shrink-0 transition-transform group-open/turn-menu:rotate-180" %>
   </summary>
-  <div class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-full left-0 mb-2 w-max p-1.5">
+  <div class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-full -left-1.5 mb-3 w-max p-1.5">
     <%= button_to t("game_rooms.combat_strip.end_turns"), game_table_turn_by_turn_path(game_room.game_table), method: :delete,
-                  class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap",
+                  class: TurnCardsHelper::TURN_MENU_ITEM_CLASSES,
                   form: { data: { turbo_confirm: t("game_rooms.combat_strip.end_turns_confirm"),
                                   confirm_button: t("game_rooms.combat_strip.end_turns") } } %>
   </div>

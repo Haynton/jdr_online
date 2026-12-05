@@ -1788,11 +1788,12 @@ fr:
       roll_for_them: "Lancer pour eux"
       title: "%{label} des joueurs"
       waiting: "En attente"
+    action_dock:
+      label: "Actions du MJ"
     combat_sheet:
       collapse: "Réduire"
     combat_strip:
       ask_roll: "Demander un jet"
-      ask_roll_from: "Demander un jet à %{name}"
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
       short_rest: "Repos court"
@@ -1820,7 +1821,6 @@ fr:
         other: "Préparation · %{count} joueurs en attente"
       ready: "Prêt"
       remove_condition: "Retirer l'état %{label}"
-      roll: "Jet"
       round: "Tour %{count}"
       round_playing: "Tour %{count} · %{name} joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
@@ -1966,6 +1966,11 @@ fr:
         title: "Capacités"
       prices:
         title: "Prix"
+      reference:
+        prices: "Prix"
+        rules: "Règles"
+        tabs: "Parties de la référence"
+        title: "Référence"
       rules:
         no_match: "Aucune règle ne correspond à cette recherche."
         search: "Rechercher une règle"

@@ -1,0 +1,17 @@
+<%# The view of the board: the zoom, in a small island at the top left of the room, in a row, like the exits at the
+    top right (decision of Anthony, 5 December: out of the bar of tools on the left, which keeps the panels, so that it
+    is shorter; before, the bar held it under its tools, and moved it alone to the top left beside the card of a
+    player). Not the hand (Space, the middle button, two fingers and H move the map; the bar of the map editor keeps
+    it). Held by the controller of the board (board_zoom_controller.js), through room_map_tools_controller.js. Only
+    while a map is on the board, from 768 px (on a phone, two fingers move and zoom the map); each button named by its
+    title, read by screen readers through its aria-label %>
+<% scope = "game_rooms.board" %>
+<div id="game-room-view-tools" role="group" aria-label="<%= t("game_rooms.toolbar.groups.view") %>"
+     class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-4 left-4 z-20 hidden gap-0.5 p-1 md:group-has-[svg[data-board-zoom-target=map]]/room:flex group-data-editing-map/room:hidden!">
+  <% [["zoomIn", "zoom_in", "plus"], ["zoomOut", "zoom_out", "minus"], ["showWholeMap", "whole_map", "maximize"]].each do |action, key, icon| %>
+    <button type="button" class="<%= GameRoomHelper::EXIT_TOOL_CLASSES %> text-muted hover:text-ink" aria-label="<%= t("#{scope}.#{key}") %>"
+            title="<%= t("#{scope}.#{key}") %>" data-action="room-map-tools#<%= action %>">
+      <%= render MapTemplatesHelper::ZOOM_ICON_PARTIALS.fetch(icon), css_class: "size-5 shrink-0" %>
+    </button>
+  <% end %>
+</div>

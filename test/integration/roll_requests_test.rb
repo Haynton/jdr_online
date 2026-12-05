@@ -239,16 +239,23 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert_select "##{RollRequestsHelper::PROMPT_ID} dialog", count: 0
   end
 
-  test "in the narration the game master asks a player from the strip; never in the turn by turn, never a player" do
-    pill = "#game-room-combat-strip [data-roll-request-opener][data-participation-id='#{@participation.id}']"
-
+  test "the game master asks from his dock, also while the turns run, and one player from their quick sheet" do
+    dock = "#game-room-combat-strip [data-strip-part=dock] [data-roll-request-opener]:not([data-participation-id])"
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_select pill, count: 1
+    assert_select dock, count: 1
+    assert_select "#game-room-combat-strip li [data-roll-request-opener]", count: 0
+
+    get game_table_combat_sheet_path(@game_table, "character-#{@participation.character.id}")
+    assert_select "[data-roll-request-opener][data-participation-id='#{@participation.id}']", count: 1
 
     @game_table.create_turn_by_turn!(status: :preparing)
     get game_table_path(@game_table)
-    assert_select pill, count: 0
+    assert_select dock, count: 0
+
+    @game_table.turn_by_turn.update!(status: :running)
+    get game_table_path(@game_table)
+    assert_select "[data-strip-part=dock] [data-roll-request-opener]", count: 1
 
     sign_in @player
     get game_table_path(@game_table)

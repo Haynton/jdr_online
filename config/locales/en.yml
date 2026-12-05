@@ -1817,11 +1817,12 @@ en:
       roll_for_them: "Roll for them"
       title: "Players' %{label}"
       waiting: "Waiting"
+    action_dock:
+      label: "Game master actions"
     combat_sheet:
       collapse: "Collapse"
     combat_strip:
       ask_roll: "Ask for a roll"
-      ask_roll_from: "Ask %{name} for a roll"
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
       short_rest: "Short rest"
@@ -1849,7 +1850,6 @@ en:
         other: "Preparing · waiting for %{count} players"
       ready: "Ready"
       remove_condition: "Remove the condition %{label}"
-      roll: "Roll"
       round: "Round %{count}"
       round_playing: "Round %{count} · %{name} plays"
       slot: "Level %{level} slot %{number} used"
@@ -1995,6 +1995,11 @@ en:
         title: "Features"
       prices:
         title: "Prices"
+      reference:
+        prices: "Prices"
+        rules: "Rules"
+        tabs: "Parts of the reference"
+        title: "Reference"
       rules:
         no_match: "No rule matches this search."
         search: "Search a rule"

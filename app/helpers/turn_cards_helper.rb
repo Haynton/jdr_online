@@ -24,6 +24,14 @@ module TurnCardsHelper
     @max-[8rem]:px-2.5 text-sm
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
+  # « Fin du tour par tour » in the menu of the round of the game master (game_rooms/_turn_status_menu): a line of a
+  # menu, not a button set in a box
+  TURN_MENU_ITEM_CLASSES = "flex h-9 w-full cursor-pointer items-center rounded-lg px-3 text-sm font-medium " \
+                           "whitespace-nowrap text-ink hover:bg-surface-raised focus-visible:outline-2 " \
+                           "focus-visible:outline-focus-ring".freeze
+  # The columns of the strip of the turns: the side before the card, the card, the side after it; the dock of the game
+  # master last, against the chat (game_rooms/_action_dock)
+  TURN_STRIP_COLUMNS = { true => "grid-cols-[1fr_auto_1fr_auto]", false => "grid-cols-[1fr_auto_1fr]" }.freeze
   TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
 
   # nil where the strip of the fighters stays: while the order is set, or without a fighter whose turn it is in sight

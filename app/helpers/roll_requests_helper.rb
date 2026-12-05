@@ -13,10 +13,6 @@ module RollRequestsHelper
   # A die of the window before the roll, or kept by the game master
   ROLL_PROMPT_HIDDEN_DIE_CLASSES =
     "flex size-14 items-center justify-center rounded-xl bg-field text-2xl font-bold text-muted".freeze
-  # The pill « Jet » under a player in the strip of the game master, out of the turns (the narration)
-  STRIP_ROLL_BUTTON_CLASSES = "mt-1 flex h-6 cursor-pointer items-center gap-1 rounded-full border border-line " \
-                              "bg-surface px-2 text-[11px] font-semibold whitespace-nowrap text-ink " \
-                              "hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-focus-ring".freeze
 
   # The roll a player still has to make when the room opens; nil for the game master
   def awaited_roll_answer(game_room)
@@ -30,17 +26,18 @@ module RollRequestsHelper
     game_room.game_table.roll_requests.open.includes(answers: { participation: %i[user character] }).last
   end
 
-  # The game master asks a roll from the strip of the fighters while no turn by turn runs
-  def roll_requests_from_strip?(game_room)
-    game_room.game_master? && !combat_turn_by_turn?(game_room)
+  # « Demander un jet » of the dock of the game master (game_rooms/_action_dock): in the narration and while the turns
+  # run, not while the order is set (the rolls of initiative are asked then)
+  def action_dock_asks_rolls?(game_room)
+    game_room.game_master? && (!combat_turn_by_turn?(game_room) || combat_running?(game_room))
   end
 
-  # The player the pill « Jet » under their portrait asks: a player whose character is complete, like the window
-  def roll_request_strip_player(game_room, group)
-    return unless roll_requests_from_strip?(game_room) && group.side == :player
+  # The player « Demander un jet » of their quick sheet asks alone: a player whose character is complete, like the
+  # window (decision of 5 December: no more « Jet » under each portrait, which moved the whole row)
+  def roll_request_sheet_player(game_room, fighter)
+    return unless game_room.game_master? && fighter.side == :player
 
-    character = group.fighters.first.character
-    character.participation if character.complete?
+    fighter.character.participation if fighter.character.complete?
   end
 
   # « Perception », with the ability it rests on beside it in the window (« Sagesse »); the notation of free dice

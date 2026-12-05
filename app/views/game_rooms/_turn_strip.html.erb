@@ -8,11 +8,9 @@
     The game master has the same bottom (game_rooms/_game_master_turn_card in the middle), the round pill opening
     « Fin du tour par tour », the portraits opening their quick sheets above the card (game_rooms/_combat_sheet) %>
 <% game_master = game_room.game_master? %>
-<%# From 768 px, right of the bar of tools on the left (60 px, 20 px apart: it hid the round pill and « +N », Anthony,
-    5 December), unless the screen is high enough for the bar, centred, to end above the strip (from 800 px, the bar
-    made compact: about 500 px); where the card of a player is at the bottom, the bar keeps the zoom alone at the top
-    left %>
-<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 md:left-24 md:[@media(min-height:50rem)]:left-4 md:group-has-[#game-room-story-card]/room:left-4 z-30 hidden has-[#game-room-out-of-fight:not([hidden])]:z-50 has-[[data-strip-part=status-menu][open]]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
+<%# From the left edge: the bar of tools, short since the zoom went to the top left and the actions of the game
+    master to his dock (decision of 5 December), ends above it %>
+<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden has-[#game-room-out-of-fight:not([hidden])]:z-50 has-[[data-strip-part=status-menu][open]]:z-50 <%= TurnCardsHelper::TURN_STRIP_COLUMNS.fetch(game_master) %> items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
      data-controller="combat-strip fighters-window" <%= tag.attributes(data: combat_turn_data(game_room)) %>
      data-first-group-key="<%= turn_strip.first_key %>"
      <% if game_master %>
@@ -37,9 +35,7 @@
       <span class="truncate @max-[12rem]:sr-only"><%= turn_strip_status_text(game_room, turn_strip) %></span>
       <span class="@min-[12rem]:hidden" aria-hidden="true"><%= turn_strip_round_text(game_room) %></span>
     <% end %>
-    <% if game_master %>
-      <%= render "game_rooms/turn_status_menu", game_room: game_room, status: status %>
-    <% else %>
+    <% unless game_master %>
       <p class="<%= TurnCardsHelper::TURN_STATUS_CLASSES %>" data-strip-part="status"><%= status %></p>
     <% end %>
     <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.before, side_classes: "min-w-0",
@@ -61,6 +57,17 @@
   <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.after,
                                        out_of_fight: turn_strip.out_of_fight, side_classes: "justify-start",
                                        played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
+  <% if game_master %>
+    <%# The dock of the game master in its own column, at the end, against the chat (game_rooms/_action_dock; in a side
+        of the card, it ran out of the room): the round and its menu first, the card saying who plays; the whole
+        sentence for screen readers %>
+    <% round = capture do %>
+      <span aria-hidden="true"><%= turn_strip_round_text(game_room) %></span>
+      <span class="sr-only"><%= turn_strip_status_text(game_room, turn_strip) %></span>
+    <% end %>
+    <%= render "game_rooms/action_dock", game_room: game_room,
+                                         status: render("game_rooms/turn_status_menu", game_room: game_room, status: round) %>
+  <% end %>
   <% if game_master %>
     <%# The quick sheets, one at a time, above the card; the one of the card without what the card shows %>
     <div class="pointer-events-none absolute bottom-full left-1/2 flex -translate-x-1/2 flex-col items-center *:pointer-events-auto">

@@ -153,7 +153,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
     assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
-    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
+    assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 
   def game_master_token(state = "")

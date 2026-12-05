@@ -5,9 +5,10 @@
 class GameRoomTools
   # The bar of the room (maquette C, decision of 26 November). The initiative roll will join the panel of the dice
   # (decision); the budget of an encounter and the prices of what is paid without being carried (the inn, a hireling)
+  # (decision of 5 December: the rules and the prices in one panel « Référence », its tabs, so that the bar is shorter)
   # only when the template declares them (TemplateCopy#encounters, #rule_sheets, #price_lists)
   GAME_MASTER_GROUPS = {
-    "map" => %w[maps map_editor], "library" => %w[npcs items encounter rules prices], "dice" => %w[dice]
+    "map" => %w[maps map_editor], "library" => %w[npcs items encounter reference], "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
   # their character in a fight (with their skills, features and the rest of their sheet in its tabs, SHEET_TABS),
@@ -68,8 +69,7 @@ class GameRoomTools
     missing = []
     missing << "items" unless table_offers_catalog?
     missing << "encounter" if @game_table.encounters.blank?
-    missing << "rules" if @game_table.rule_sheets.empty?
-    missing << "prices" if @game_table.price_lists.empty?
+    missing << "reference" if @game_table.rule_sheets.empty? && @game_table.price_lists.empty?
     missing
   end
 

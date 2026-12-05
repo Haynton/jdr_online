@@ -6,17 +6,18 @@
     to come carries a small dot and « (bientôt) ». Each tool is a link to its panel (#game-room-panel-…): without
     JavaScript, the panel shows by :target; with it, game_room_panels_controller.js opens and closes it in place, one
     at a time. On a phone, a row along the bottom, without the names of the groups. The players are in the strip of
-    the fighters (game_rooms/_combat_strip), no more in the bar (decision). From 768 px, while the card of a player is
-    at the bottom of the room (game_rooms/_story_card), the card opens their panels and the bar keeps the zoom alone
-    (decision of Anthony, 4 December), gone with it while no map is on the board %>
-<nav id="game-room-toolbar" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto p-1.5 no-scrollbar md:top-1/2 md:bottom-auto md:left-4 md:max-w-none md:translate-x-0 md:-translate-y-1/2 md:max-h-[calc(100dvh-11rem)] md:flex-col md:items-stretch group-data-editing-map/room:hidden <%= GameRoomToolbarHelper::EMPTY_BESIDE_CARD_CLASSES %> <%= GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES %> <%= GameRoomToolbarHelper::BESIDE_CARD_BAR_CLASSES %> group/bar"
+    the fighters (game_rooms/_combat_strip), no more in the bar (decision), the zoom at the top left
+    (game_rooms/_view_tools) and the actions of the game master in his dock (game_rooms/_action_dock): the bar holds
+    the aids (decision of 5 December). From 768 px, while the card of a player is at the bottom of the room
+    (game_rooms/_story_card), the card opens their panels and the bar goes (decision of Anthony, 4 December) %>
+<nav id="game-room-toolbar" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto p-1.5 no-scrollbar md:top-1/2 md:bottom-auto md:left-4 md:max-w-none md:translate-x-0 md:-translate-y-1/2 md:max-h-[calc(100dvh-11rem)] md:flex-col md:items-stretch group-data-editing-map/room:hidden <%= GameRoomToolbarHelper::GIVEN_TO_CARD_CLASSES %> <%= GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES %> group/bar"
      aria-label="<%= t(".label") %>" data-game-room-panels-target="toolbar"
      data-action="mouseleave->game-room-panels#releaseToolbar">
   <% game_room.tool_groups.each_with_index do |(group, panels), index| %>
     <% if index.positive? %>
-      <span class="mx-0.5 h-8 w-px shrink-0 bg-line md:mx-1.5 md:my-1 md:h-px md:w-auto <%= GameRoomToolbarHelper::GIVEN_TO_CARD_CLASSES %>" aria-hidden="true"></span>
+      <span class="mx-0.5 h-8 w-px shrink-0 bg-line md:mx-1.5 md:my-1 md:h-px md:w-auto" aria-hidden="true"></span>
     <% end %>
-    <div role="group" aria-labelledby="game-room-tool-group-<%= group %>" class="flex items-center gap-1 md:flex-col md:items-stretch <%= GameRoomToolbarHelper::GIVEN_TO_CARD_CLASSES %>">
+    <div role="group" aria-labelledby="game-room-tool-group-<%= group %>" class="flex items-center gap-1 md:flex-col md:items-stretch">
       <%= render "game_rooms/tool_group_name", id: "game-room-tool-group-#{group}", name: t(".groups.#{group}") %>
       <% panels.each do |panel| %>
         <% name = game_room_tool_name(game_room, panel) %>
@@ -40,6 +41,4 @@
       <% end %>
     </div>
   <% end %>
-  <%= render "game_rooms/toolbar_view_tools" %>
-
 </nav>

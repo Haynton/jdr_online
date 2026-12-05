@@ -1,0 +1,23 @@
+<%# The dock of the actions of the game master: one island at the bottom right, against the chat, at the end of the
+    fighters (decision of Anthony, 5 December: the actions of the game apart from the bar of tools, which keeps the
+    aids, « il faut distinguer les actions des aides »; then « mieux à droite du chat », and in one island: « les
+    boutons sont toujours flottants sans rien qui les lie »): the same place in the narration, while the order is set
+    and while the turns run, written buttons, never icons alone, one under the other, all of the same width (« il faut
+    que ça prenne moins de place en largeur »). status: what the turn by turn is at, on top (the round and its menu,
+    « Préparation »); actions: the buttons of that moment. « Demander un jet »
+    stays there while the turns run (a saving throw in the middle of a fight), never while the order is set %>
+<div class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex shrink-0 flex-col items-stretch gap-1.5 self-end p-1.5 [&_button]:w-full [&_summary]:w-full" role="group"
+     aria-label="<%= t(".label") %>" data-strip-part="dock">
+  <%= local_assigns[:status] %>
+  <div class="flex flex-col gap-1.5">
+    <% if action_dock_asks_rolls?(game_room) %>
+      <%# The window « Demander un jet » (game_rooms/_roll_request_dialog), the whole table chosen %>
+      <button type="button" class="<%= button_classes(:attention, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
+              aria-haspopup="dialog" data-roll-request-opener>
+        <%= render "shared/icons/dices", css_class: "size-4" %>
+        <%= t("game_rooms.combat_strip.ask_roll") %>
+      </button>
+    <% end %>
+    <%= local_assigns[:actions] %>
+  </div>
+</div>

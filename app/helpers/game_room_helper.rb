@@ -14,8 +14,8 @@ module GameRoomHelper
     "items" => "shared/icons/breastplate", "inventory" => "shared/icons/adventurer_pack",
     "spells" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
     "features" => "shared/icons/aura", "details" => "shared/icons/scroll_text",
-    "prices" => "shared/icons/coins", "encounter" => "shared/icons/swords",
-    "rules" => "shared/icons/book_open"
+    "encounter" => "shared/icons/swords",
+    "rules" => "shared/icons/book_open", "reference" => "shared/icons/book_open"
   }.freeze
   # Written in full, so that a search for the file name finds them (rule of the project)
   PANEL_PARTIALS = {
@@ -23,10 +23,12 @@ module GameRoomHelper
     "maps" => "game_rooms/panels/maps", "items" => "game_rooms/panels/items",
     "inventory" => "game_rooms/panels/inventory", "spells" => "game_rooms/panels/spells",
     "skills" => "game_rooms/panels/skills", "features" => "game_rooms/panels/features",
-    "details" => "game_rooms/panels/details", "prices" => "game_rooms/panels/prices",
+    "details" => "game_rooms/panels/details",
     "encounter" => "game_rooms/panels/encounter", "rules" => "game_rooms/panels/rules",
-    "dice" => "game_rooms/panels/dice"
+    "reference" => "game_rooms/panels/reference", "dice" => "game_rooms/panels/dice"
   }.freeze
+  # The parts of « Référence » of the game master (game_rooms/panels/_reference), written in full too
+  REFERENCE_PARTIALS = { "rules" => "game_rooms/panels/rules", "prices" => "game_rooms/panels/prices" }.freeze
   # The sections of the window of the settings, written in full too (GameRoom#settings_sections)
   SETTINGS_PARTIALS = {
     "participants" => "game_rooms/settings/participants", "rules" => "game_rooms/settings/rules",
@@ -114,6 +116,14 @@ module GameRoomHelper
   end
 
   # The name of a tool, « (bientôt) » after it for a tool to come
+  # The parts of « Référence » the table has: its rule sheets, its price lists
+  def reference_parts(game_room)
+    parts = []
+    parts << "rules" if game_room.rule_sheets.any?
+    parts << "prices" if game_room.game_table.price_lists.any?
+    parts
+  end
+
   def game_room_tool_name(game_room, panel)
     name = t("game_rooms.panels.#{panel}.title")
     game_room.coming_soon?(panel) ? t("game_rooms.toolbar.coming_soon_label", name: name) : name

@@ -46,13 +46,23 @@
 <% end %>
 <% if player %>
   <%= render "game_rooms/level_grant", character: fighter.character, game_table: game_room.game_table %>
-  <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
-  <button type="button" class="<%= button_classes(:secondary, size: :compact) %> mt-3 gap-2"
-          data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
-          data-action="private-message-button#start">
-    <%= render "shared/icons/lock", css_class: "size-4" %>
-    <%= t("game_rooms.chat.private_message") %>
-  </button>
+  <div class="mt-3 flex flex-wrap gap-2">
+    <%# A roll asked of this player alone: the window « Demander un jet » with them chosen (game_rooms/_roll_request_dialog) %>
+    <% if (asked_player = roll_request_sheet_player(game_room, fighter)) %>
+      <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2" aria-haspopup="dialog"
+              data-roll-request-opener data-participation-id="<%= asked_player.id %>">
+        <%= render "shared/icons/dices", css_class: "size-4" %>
+        <%= t("game_rooms.combat_strip.ask_roll") %>
+      </button>
+    <% end %>
+    <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
+    <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2"
+            data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
+            data-action="private-message-button#start">
+      <%= render "shared/icons/lock", css_class: "size-4" %>
+      <%= t("game_rooms.chat.private_message") %>
+    </button>
+  </div>
 <% end %>
 <% if player %>
   <%= render "game_rooms/save_row", character: fighter.character, computed: computed %>

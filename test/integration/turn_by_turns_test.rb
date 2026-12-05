@@ -162,7 +162,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_predicate @game_table.reload.turn_by_turn, :running?
-    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status] span.truncate",
+    assert_select "[data-combat-strip-state-value=running] [data-strip-part=dock] [data-strip-part=status] .sr-only",
                   text: "Tour 1 · Aria joue"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
   end

@@ -68,12 +68,14 @@ class GameRoomTest < ActionDispatch::IntegrationTest
                                                           .merge("price_lists" => lists))
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_equal GAME_MASTER_TOOLS.dup.insert(4, "Prix"), tool_names
-    assert_select "#game-room-panel-prices", text: /Auberge \(une nuit\).*Modeste.*5 pa.*Un lit propre/m
+    # In « Référence », with the rules when the template has some (decision of 5 December)
+    assert_equal GAME_MASTER_TOOLS.dup.insert(4, "Référence"), tool_names
+    assert_select "#game-room-panel-reference", text: /Auberge \(une nuit\).*Modeste.*5 pa.*Un lit propre/m
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "#game-room-panel-prices", count: 0
+    assert_select "#game-room-panel-reference", count: 0
+    assert_select "dt", text: "Modeste", count: 0
   end
 
   test "the strip of the fighters shows the players out of the turns, the game master may start them" do
