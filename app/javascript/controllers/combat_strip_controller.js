@@ -38,6 +38,8 @@ let lastRollsPlayed = null
 // click and its stream (TurnByTurns::StripSender, the same HTML); the second one is left out. Drawn again, it closed
 // the menu of the round pill opened in between, and started the moves of the places over
 let lastStripDrawn = null
+// The content of the quick sheet open when the strip is sent again: shown in the new sheet while it loads afresh
+let openSheetBeforeSwap = null
 
 export default class extends Controller {
   static targets = [
@@ -78,6 +80,22 @@ export default class extends Controller {
     noteTheTurnStrip(this.element, this.portraitTargets)
     const focused = this.element.contains(document.activeElement) ? document.activeElement : null
     focusedKeyBeforeSwap = focused?.closest("[data-combat-strip-target=portrait]")?.dataset.groupKey ?? null
+    this.noteTheOpenSheet()
+  }
+
+  noteTheOpenSheet() {
+    const sheet = this.sheetTargets.find((candidate) => !candidate.hidden)
+    const frame = sheet?.querySelector("turbo-frame")
+    openSheetBeforeSwap = frame ? { key: sheet.dataset.groupKey, content: [...frame.childNodes] } : null
+  }
+
+  // Only the sheet of the turn comes with the strip, the others load once shown (game_rooms/_combat_sheet): the one
+  // reopened keeps what it showed until its new content comes, instead of opening empty
+  fillWithItsLastContent(sheet) {
+    const noted = openSheetBeforeSwap
+    openSheetBeforeSwap = null
+    const frame = sheet.querySelector("turbo-frame")
+    if (noted?.key === sheet.dataset.groupKey && frame && !frame.hasChildNodes()) frame.replaceChildren(...noted.content)
   }
 
   giveFocusBack() {
@@ -212,6 +230,7 @@ export default class extends Controller {
     const sheet = key && this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
     if (!portrait || !sheet) return
 
+    this.fillWithItsLastContent(sheet)
     sheet.hidden = false
     this.fitSheet(sheet)
     portrait.setAttribute("aria-expanded", "true")

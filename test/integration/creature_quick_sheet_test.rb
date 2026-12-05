@@ -34,9 +34,9 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     @token.update!(sheet: @token.sheet.merge("strength" => 16))
     sign_in @game_master
 
-    get game_table_path(@game_table)
+    get game_table_combat_sheet_path(@game_table, "token-#{@token.id}")
 
-    assert_select "#combat-sheet-token-#{@token.id}" do
+    assert_select "#combat-sheet-body-token-#{@token.id}" do
       assert_select "#token-#{@token.id}-stat-speed-value", text: "9"
       assert_select "[aria-labelledby=token-#{@token.id}-abilities-title] li", count: 1
       assert_select "li[title=Force]", text: /\+3/

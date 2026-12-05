@@ -160,6 +160,8 @@ Rails.application.routes.draw do
       # « Lancer pour eux » of the panel of the initiatives, during the preparation (TurnByTurns::PlayersInitiatives)
       resource :players_initiatives, only: :create
       resource :turn_order, only: :update
+      # A quick sheet of the strip of the fighters, loaded when the game master opens it (game_rooms/_combat_sheet)
+      resources :combat_sheets, only: :show
       resource :next_turn, only: :create
       # « Fin de tour » of a player, on the turn of their character or of one of its companions
       resource :turn_end, only: :create

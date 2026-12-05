@@ -95,8 +95,11 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
 
     assert_selector game_master_token("[data-name=Aria][data-hidden=false]"), visible: :all
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria]", visible: :all }
+    # The quick sheet, closed by the token taken, loads afresh once opened again (GameTables::CombatSheetsController)
+    find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
     assert_selector "#combat-sheet-character-#{aria.id} button[aria-disabled=true][data-room-board-kind-param=pc]",
                     visible: :all
+    send_keys :escape
     find(game_master_token("[data-name=Aria]"), visible: :all).click
     within("[data-room-board-target=tokenMenu]") do
       assert_button "Cacher aux joueurs"
