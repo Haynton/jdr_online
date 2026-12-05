@@ -1,6 +1,6 @@
 # Une créature = une fiche (refonte des PNJ et des ennemis)
 
-Document de conception, préparé le 5 décembre 2026 avec Anthony. **Pas encore commencé** : la refonte attend la fin du tour par tour (`feature/p3-turn-actions`). Elle aura sa propre branche, partie de `main` une fois le tour par tour fusionné.
+Document de conception, préparé le 5 décembre 2026 avec Anthony. **Commencé** dans `feature/p3-creature-sheets` (voir « Avancement » à la fin).
 
 ## Pourquoi
 
@@ -32,6 +32,10 @@ Le code des joueurs sert de modèle. Le chemin à part des « copies » est **re
    - Créature **morte** (état « mort ») : sa fiche est supprimée.
    - Sinon : la fiche reste liée à la table, ses valeurs à jour (points de vie, états, ressources), **jamais remises à zéro**, que le jeton soit sur le plateau ou non.
 4. **Les tables existantes** : une fiche par jeton (voir Migration).
+5. **D'où vient une créature** (5 décembre) :
+   - importée (bestiaire, « Ajouter » d'un PNJ) : une créature, une fiche ;
+   - posée depuis le **bestiaire de l'éditeur de cartes** : **chaque jeton posé crée une nouvelle créature** (l'outil du bestiaire reste en main) ;
+   - posée depuis l'onglet **« Jetons »** : la créature elle-même, une fois par carte. Posée sur deux cartes, c'est **la même** (un fil rouge les relie : ses points de vie la suivent).
 
 ## Ce que ça change dans le code (à vérifier en commençant)
 
@@ -46,7 +50,7 @@ Le code des joueurs sert de modèle. Le chemin à part des « copies » est **re
 
 ## Migration des tables existantes
 
-Une migration de données (une **nouvelle** migration ou une tâche rake, jamais une migration déjà sur `main` modifiée), en une transaction. Pour chaque fiche « copie » qui a des jetons :
+Une migration de données (décision : une **migration**, `GiveEachCreatureItsOwnSheet`), en une transaction. **« La même partout »** (décision du 5 décembre) : sur chaque carte, le n-ième jeton d'une fiche « copie » devient la n-ième créature, la même d'une carte à l'autre ; elle prend ce que garde son jeton touché en dernier. Les jetons dessinés des cartes (`layout["tokens"]`) suivent, dans leur ordre. Les compteurs des chiffres des joueurs (`token_counters`) passent d'une clé par fiche à une clé par nom (le plus grand gardé). Pour chaque fiche « copie » qui a des jetons :
 
 1. le **premier** jeton garde la fiche d'origine ;
 2. chaque **autre** jeton reçoit une **nouvelle fiche**, copie de l'originale, avec :
@@ -56,7 +60,7 @@ Une migration de données (une **nouvelle** migration ou une tâche rake, jamais
 3. toutes ces fiches deviennent « uniques » ;
 4. une fiche « copie » **sans jeton** reste telle quelle : elle devient une créature unique pas encore posée.
 
-À vérifier d'abord sur une **copie de la base locale**, avant toute commande sur Heroku (à faire valider, comme toute commande Heroku).
+Vérifiée sur une **copie de la base locale** (`jdr_online_migration_check`) le 5 décembre, avant toute commande sur Heroku (à faire valider, comme toute commande Heroku).
 
 ## Ensuite : l'inventaire des créatures
 
@@ -69,3 +73,12 @@ Les dégâts appliqués selon les résistances, immunités et vulnérabilités d
 ## Pour finir la refonte
 
 Tests d'intégration et système (bestiaire avec quantité, noms et lettres, créature morte retirée, migration), `docs/salle-de-jeu.md` mis à jour, une entrée à la fin de `docs/historique.md`, captures en clair et en sombre, ordinateur et téléphone.
+
+## Avancement (`feature/p3-creature-sheets`)
+
+1. Fait : la migration (une fiche par jeton, « la même partout », compteurs par nom).
+2. Fait : toute fiche unique dans le code. Plus de réglage « copie / unique », plus de couronne, plus de fiche copiée sur le jeton (`copy_character_sheet`, `sheet_holder` retirés) ; un jeton par carte pour toute créature (`keep_one_token_of_a_character`, erreur `character_twice` d'une carte dessinée) ; chiffres des joueurs comptés par nom (`GameMap#take_token_number`) ; bestiaire de l'éditeur : un jeton posé, une créature.
+3. À faire : la quantité du bestiaire, les fiches nommées comme l'entrée (aujourd'hui « Gobelin 2 », `Catalogs::CreatureCopier#free_name`).
+4. À faire : les lettres du MJ par nom.
+5. À faire : une créature morte retirée du plateau, sa fiche supprimée.
+6. À faire : retirer les colonnes `board_tokens.sheet`, `conditions` et `name` (le renommage d'un jeton écrit encore `name`) et `characters.one_of_a_kind`.
