@@ -2697,7 +2697,10 @@ fr:
           one: "%{count} créature"
           other: "%{count} créatures"
         empty: "Le modèle de cette table n'a pas de bestiaire. Créez vos PNJ vous-même."
+        fewer: "Diminuer le nombre de %{name}"
+        more: "Augmenter le nombre de %{name}"
         no_match: "Aucune créature ne correspond à cette recherche."
+        quantity: "Nombre de %{name} à ajouter"
         search: "Rechercher une créature"
         title: "Bestiaire"
     casts:
@@ -2899,7 +2902,9 @@ fr:
         regenerated: "Nouveau lien généré : l'ancien ne fonctionne plus."
     npcs:
       create:
-        added: "Ajouté à la table : %{name}."
+        added:
+          one: "Ajouté à la table : %{name}."
+          other: "Ajoutés à la table : %{count} × %{name}."
       form:
         confirm_delete: "Supprimer « %{name} » ?"
         delete: "Supprimer"

@@ -105,7 +105,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     assert_select "#map-list li span.sr-only", text: "1 jeton"
   end
 
-  test "a creature of the bestiary is listed and copied into the table when its first token is put" do
+  test "a creature of the bestiary is listed and copied into the table at each token put, named like it" do
     @game_table.sheet_template.catalog_entries.create!(kind: "monster", key: "goblin", name: "Gobelin éclaireur")
     game_map = MapTemplates::TableCopier.new(@game_master.map_templates.create!(name: "Taverne"), @game_table).call
 
@@ -116,8 +116,8 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
 
     2.times { post game_table_game_map_creatures_path(@game_table, game_map), params: { key: "goblin" } }
     assert_response :created
-    assert_equal ["Gobelin éclaireur", "Gobelin éclaireur 2"], @game_table.npcs.pluck(:name)
-    assert_equal({ "id" => @game_table.npcs.last.id, "name" => "Gobelin éclaireur 2", "kind" => "monster" },
+    assert_equal ["Gobelin éclaireur"] * 2, @game_table.npcs.pluck(:name)
+    assert_equal({ "id" => @game_table.npcs.last.id, "name" => "Gobelin éclaireur", "kind" => "monster" },
                  response.parsed_body)
 
     post game_table_game_map_creatures_path(@game_table, game_map), params: { key: "dragon" }

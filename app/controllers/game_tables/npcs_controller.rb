@@ -2,8 +2,8 @@
 # (GameTables::NpcDialogHelper): its name, what it is (an NPC or an enemy), the notes of the game master, then every
 # value of the NPC sheet the template declares, checked by their types (CharacterSheetValidator). Saved in the window,
 # the list behind is refreshed and the window closes; refused, the errors stay in it.
-# From the bestiary (catalog_key), a creature is copied in one click (Catalogs::CreatureCopier): the list behind is
-# replaced and the bestiary stays open, to add several. An NPC is hidden from the players (visible_to_players): the
+# From the bestiary (catalog_key), a creature is copied in one click, as many times as the quantity of its line
+# (Catalogs::CreatureCopier, one sheet each): the list behind is replaced and the bestiary stays open, to add others. An NPC is hidden from the players (visible_to_players): the
 # game room will show it when it is met
 module GameTables
   class NpcsController < ApplicationController
@@ -84,8 +84,8 @@ module GameTables
     # The list of the step or the one of the panel of the game room, whichever the page has, and the tiles of « Préparer
     # ma campagne » (what the table holds): Turbo leaves out a target the page does not hold
     def add_from_bestiary
-      npc = Catalogs::CreatureCopier.new(@game_table).call(params[:catalog_key])
-      notice = t(".added", name: npc.name)
+      npcs = Catalogs::CreatureCopier.new(@game_table).call(params[:catalog_key], quantity: params[:quantity].to_i)
+      notice = t(".added", name: npcs.first.name, count: npcs.size)
       return render(turbo_stream: bestiary_streams(notice)) if bestiary_in_dialog?
 
       redirect_to game_table_preparation_path(@game_table, tab: "npcs"), notice: notice

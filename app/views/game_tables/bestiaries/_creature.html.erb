@@ -1,5 +1,6 @@
-<%# One creature of the bestiary: its name, the values the template lists ("CR 1/4 · AC 15 · HP 10"), and "Add",
-    named "Add Goblin Warrior" for screen readers, which copies it into the table %>
+<%# One creature of the bestiary: its name, the values the template lists ("CR 1/4 · AC 15 · HP 10"), how many to add
+    (game_tables/bestiaries/_quantity, one at first) and "Add", named "Add Goblin Warrior" for screen readers, which
+    copies it into the table as many times, each a creature with its own sheet (Catalogs::CreatureCopier) %>
 <li class="flex min-h-14 items-center justify-between gap-4 border-b border-line py-2.5"
     data-catalog-search-target="entry" data-search-name="<%= catalog_search_name(creature) %>"
     data-filter-values="<%= catalog_filter_values(creature, filter_keys) %>">
@@ -7,12 +8,15 @@
     <p class="truncate text-sm font-semibold text-ink" title="<%= creature.name %>"><%= creature.name %></p>
     <p class="truncate text-xs text-muted"><%= creature_facts(@game_table, creature) %></p>
   </div>
-  <%= button_to game_table_npcs_path(@game_table), params: { catalog_key: creature.key },
-                class: "#{button_classes(:secondary, size: :compact)} shrink-0 gap-1.5",
-                title: t("game_tables.bestiaries.show.add", name: creature.name),
-                form: { class: "shrink-0" } do %>
-    <%= render "shared/icons/plus" %>
-    <span><%= t("game_tables.bestiaries.show.add_short") %></span>
-    <span class="sr-only"><%= creature.name %></span>
+  <%= form_with url: game_table_npcs_path(@game_table), method: :post, class: "flex shrink-0 items-center gap-2" do %>
+    <%= hidden_field_tag :catalog_key, creature.key, id: nil %>
+    <%= render "game_tables/bestiaries/quantity", creature: creature %>
+    <%= button_tag type: :submit, class: "#{button_classes(:secondary, size: :compact)} shrink-0 gap-1.5 max-sm:w-10 max-sm:px-0",
+                   title: t("game_tables.bestiaries.show.add", name: creature.name) do %>
+      <%= render "shared/icons/plus" %>
+      <%# On a phone, the "+" alone: the line keeps the room of the name (its full name for screen readers and in title) %>
+      <span class="max-sm:sr-only"><%= t("game_tables.bestiaries.show.add_short") %></span>
+      <span class="sr-only"><%= creature.name %></span>
+    <% end %>
   <% end %>
 </li>

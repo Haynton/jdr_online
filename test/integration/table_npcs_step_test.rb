@@ -1,7 +1,7 @@
 require "test_helper"
 
-# The step "NPCs and enemies" of a table: an empty list at first, creatures copied from the bestiary (numbered when
-# added again), an NPC created, changed, shown to the players and deleted in its window, never a player character
+# The step "NPCs and enemies" of a table: an empty list at first, creatures copied from the bestiary (as many as asked,
+# named like the entry), an NPC created, changed, shown to the players and deleted in its window, never a player character
 class TableNpcsStepTest < ActionDispatch::IntegrationTest
   NPC_HEADERS = { "Turbo-Frame" => GameTables::NpcDialogHelper::NPC_FRAME }.freeze
   BESTIARY_HEADERS = { "Turbo-Frame" => GameTables::NpcDialogHelper::BESTIARY_FRAME }.freeze
@@ -48,21 +48,36 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a creature added from the bestiary is copied, numbered when added again, the bestiary staying open" do
+  test "a creature added from the bestiary is copied as many times as asked, named like it, the bestiary staying open" do
+    get game_table_bestiary_path(@game_table), headers: BESTIARY_HEADERS
+    assert_select "form:has(input[name=catalog_key][value=goblin-warrior]) input[name=quantity][value='1'][min='1'][max='20']"
+    assert_select "button[aria-label='Augmenter le nombre de Guerrier gobelin'][hidden]"
+
     post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior" }, headers: BESTIARY_HEADERS
-    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior" }, headers: BESTIARY_HEADERS
+    assert_includes response.body, "Ajouté à la table : Guerrier gobelin."
+    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior", quantity: "2" },
+                                            headers: BESTIARY_HEADERS
 
     assert_equal "text/vnd.turbo-stream.html", response.media_type
     assert_includes response.body, %(target="cast-list")
     # The list of the panel of the game room too, when the bestiary is opened from the game
     assert_includes response.body, %(target="game-room-npc-list")
-    assert_includes response.body, "Ajouté à la table : Guerrier gobelin 2."
+    assert_includes response.body, "Ajoutés à la table : 2 × Guerrier gobelin."
     goblins = @game_table.npcs.to_a
-    assert_equal ["Guerrier gobelin", "Guerrier gobelin 2"], goblins.map(&:name)
+    assert_equal ["Guerrier gobelin"] * 3, goblins.map(&:name)
+    assert_equal 3, goblins.map(&:id).uniq.size
     assert goblins.all?(&:monster?)
     assert goblins.none?(&:visible_to_players)
     assert_equal({ "current" => 10, "max" => 10 }, goblins.first.sheet["hp"])
     assert_equal "Cimeterre", goblins.first.sheet["attacks"].first["name"]
+  end
+
+  test "never more than the bestiary allows at once, never none" do
+    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior", quantity: "500" }
+    assert_equal Catalogs::CreatureCopier::QUANTITY_MAX, @game_table.npcs.count
+
+    post game_table_npcs_path(@game_table), params: { catalog_key: "goblin-warrior", quantity: "-3" }
+    assert_equal Catalogs::CreatureCopier::QUANTITY_MAX + 1, @game_table.npcs.count
   end
 
   test "a creature the table does not offer is not found" do
@@ -160,7 +175,7 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
   end
 
   test "the list shows each NPC with its values, hidden from the players, and its window deletes it" do
-    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior")
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior").sole
     get game_table_preparation_path(@game_table, tab: "npcs")
 
     assert_select "li", text: /Guerrier gobelin\s*Ennemi · FP 1\/4 · CA 15 · PV 10/

@@ -1,0 +1,20 @@
+<%# How many creatures of a line of the bestiary to add (decision of Anthony, 5 December: the bestiary takes a
+    quantity), from 1 to Catalogs::CreatureCopier::QUANTITY_MAX: the field of a number of the catalog windows, its "−"
+    and "+" inside it (CharacterSheets::NumberFieldHelper, number_stepper_controller.js), named after the creature.
+    Without JavaScript, the number is typed %>
+<div class="<%= CharacterSheets::NumberFieldHelper::FIELD_CLASSES %> w-28" data-controller="number-stepper">
+  <button type="button" hidden class="<%= CharacterSheets::NumberFieldHelper::BUTTON_CLASSES %>"
+          aria-label="<%= t("game_tables.bestiaries.show.fewer", name: creature.name) %>"
+          data-number-stepper-target="button" data-action="number-stepper#decrease">
+    <%= render "shared/icons/minus" %>
+  </button>
+  <%= number_field_tag :quantity, 1, id: nil, min: 1, max: Catalogs::CreatureCopier::QUANTITY_MAX, required: true,
+                       class: "#{CharacterSheets::NumberFieldHelper::INPUT_CLASSES} text-center",
+                       aria: { label: t("game_tables.bestiaries.show.quantity", name: creature.name) },
+                       data: { number_stepper_target: "input" } %>
+  <button type="button" hidden class="<%= CharacterSheets::NumberFieldHelper::BUTTON_CLASSES %>"
+          aria-label="<%= t("game_tables.bestiaries.show.more", name: creature.name) %>"
+          data-number-stepper-target="button" data-action="number-stepper#increase">
+    <%= render "shared/icons/plus" %>
+  </button>
+</div>

@@ -2726,7 +2726,10 @@ en:
           one: "%{count} creature"
           other: "%{count} creatures"
         empty: "The template of this table has no bestiary. Create your NPCs yourself."
+        fewer: "Fewer %{name}"
+        more: "More %{name}"
         no_match: "No creature matches this search."
+        quantity: "Number of %{name} to add"
         search: "Search a creature"
         title: "Bestiary"
     casts:
@@ -2928,7 +2931,9 @@ en:
         regenerated: "New link generated: the old one no longer works."
     npcs:
       create:
-        added: "Added to the table: %{name}."
+        added:
+          one: "Added to the table: %{name}."
+          other: "Added to the table: %{count} × %{name}."
       form:
         confirm_delete: "Delete “%{name}”?"
         delete: "Delete"
