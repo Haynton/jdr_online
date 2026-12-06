@@ -1,0 +1,30 @@
+<%# What the player chooses for the d20 of their attack (TurnAttacks::RollChoices), in « Attaquer » and in the attack of
+    opportunity of « Réaction »: the mode of the dice (game_rooms/_roll_mode_choice), a die added or taken away
+    (Bénédiction +1d4, Fléau −1d4) in the same segments, and a bonus of the situation (a cover). id_prefix: of the fields %>
+<%= render "game_rooms/roll_mode_choice", game_table:, name: :mode_key, id_prefix: "#{id_prefix}-mode" %>
+<fieldset class="flex min-w-0 flex-col gap-1.5">
+  <legend class="<%= roll_request_legend_classes %>"><%= t(".die") %></legend>
+  <div class="<%= roll_request_segments_grid_classes(3) %>" role="radiogroup" aria-label="<%= t(".die") %>">
+    <% TurnAttacksHelper::BONUS_DICE_CHOICES.each do |value, key| %>
+      <label class="<%= roll_request_segment_classes %>">
+        <%= radio_button_tag :bonus_die, value, value.empty?, id: "#{id_prefix}-die-#{key}", class: "peer sr-only",
+                                                              aria: { describedby: "#{id_prefix}-die-help" } %>
+        <%= render "game_tables/deco_choice_marks" %>
+        <%= t(".dice.#{key}") %>
+      </label>
+    <% end %>
+  </div>
+  <p id="<%= id_prefix %>-die-help" class="text-xs text-muted"><%= t(".die_help") %></p>
+</fieldset>
+<div class="flex flex-col gap-1.5">
+  <span id="<%= id_prefix %>-bonus-label" class="<%= roll_request_legend_classes(spaced: false) %>"><%= t(".bonus") %></span>
+  <div class="flex items-center gap-3">
+    <%= render "shared/quantity_stepper", label: t(".bonus"),
+               input: number_field_tag(:situational_bonus, 0, min: TurnAttacks::RollChoices::SITUATIONAL_BONUSES.min,
+                                       max: TurnAttacks::RollChoices::SITUATIONAL_BONUSES.max,
+                                       id: "#{id_prefix}-bonus", class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                       aria: { labelledby: "#{id_prefix}-bonus-label", describedby: "#{id_prefix}-bonus-help" },
+                                       data: { number_stepper_target: "input" }) %>
+    <p id="<%= id_prefix %>-bonus-help" class="text-xs text-muted"><%= t(".bonus_help") %></p>
+  </div>
+</div>

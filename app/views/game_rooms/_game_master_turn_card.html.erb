@@ -80,7 +80,8 @@
       <button type="button" class="<%= TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES %>" aria-haspopup="dialog"
               aria-label="<%= t("game_rooms.combat_strip.ask_roll") %>" title="<%= t("game_rooms.combat_strip.ask_roll") %>"
               data-roll-request-opener <%= tag.attributes(data: { participation_id: asked_player&.id,
-                                                                    creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter) }) %>>
+                                                                    creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter),
+                                                                    creature_name: (fighter.character.name unless fighter.side == :player) }) %>>
         <%= render "shared/icons/dices", css_class: "size-5" %>
       </button>
     </div>

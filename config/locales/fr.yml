@@ -1561,6 +1561,15 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    attack_roll_choices:
+      die: "Dé"
+      die_help: "Bénédiction : +1d4. Fléau : −1d4."
+      dice:
+        none: "Aucun"
+        blessing: "+1d4"
+        bane: "−1d4"
+      bonus: "Bonus"
+      bonus_help: "Ajouté au jet pour toucher : l'abri de la cible, un effet…"
     stat_box:
       slowed: "ralentie par le poids porté"
     experience:
@@ -1614,6 +1623,8 @@ fr:
       in_room: "Dans la salle"
     chat:
       damage_defense: " (%{defenses}, %{rolled} lancés)"
+      situational_bonus: "bonus %{bonus}"
+      bonus_die: "%{notation} : %{total}"
       damage_defenses:
         immunity: "immunité"
         resistance: "résistance"
@@ -2374,6 +2385,16 @@ fr:
             normal: "À portée"
             long: "Longue portée : désavantage"
             out: "Hors de portée"
+        roll_window:
+          against: "contre %{target}"
+          close: "Fermer"
+          hit: "Touché !"
+          critical: "Coup critique !"
+          missed: "Raté."
+          against_armor_class: "%{total} contre une CA de %{armor_class}"
+          bonus: "%{attack} à l'attaque, %{bonus} de bonus"
+          bonus_die: "%{notation} : %{total}"
+          damage: "%{damage} dégâts %{kind} (%{notation} : %{dice})"
     roll_creatures:
       index:
         hint: "Créatures du plateau : le serveur lance leurs dés tout de suite, vous seul voyez leurs résultats."
