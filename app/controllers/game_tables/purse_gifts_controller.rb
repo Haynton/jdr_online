@@ -14,10 +14,19 @@ module GameTables
       @field = @giver&.complete? && @giver.currency_field(params[:coin])
       raise ActiveRecord::RecordNotFound unless @field
 
-      answer(gift_error || give)
+      error = Character.transaction do
+        hold_the_purses
+        gift_error || give
+      end
+      answer(error)
     end
 
     private
+
+    # Read again under a lock, in a fixed order: two gifts sent at once never spend the same coins twice
+    def hold_the_purses
+      [@giver, *receivers].sort_by(&:id).each(&:lock!)
+    end
 
     def asked_ids
       @asked_ids ||= Array(params[:character_ids]).compact_blank.map(&:to_i).uniq

@@ -38,7 +38,8 @@ class PurseGiftsTest < ActionDispatch::IntegrationTest
   test "a player gives that much to each player ticked, said in the chat, the purses sent to the table" do
     sign_in @player
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
-      give(5, @borin, @cyra)
+      # The giver and the receivers under a lock: two gifts at once never spend the same coins twice
+      assert_queries_match(/FOR UPDATE/, count: 3) { give(5, @borin, @cyra) }
     end
 
     assert_response :ok

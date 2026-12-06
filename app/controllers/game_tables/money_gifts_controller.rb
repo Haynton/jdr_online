@@ -16,7 +16,10 @@ module GameTables
       field = characters.first.currency_field(params.require(:coin))
       raise ActiveRecord::RecordNotFound unless field
 
-      give(characters, field, params[:amount].to_i.clamp(AMOUNTS.min, AMOUNTS.max))
+      Character.transaction do
+        characters.each(&:lock!)
+        give(characters, field, params[:amount].to_i.clamp(AMOUNTS.min, AMOUNTS.max))
+      end
     end
 
     private

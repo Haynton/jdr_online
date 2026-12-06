@@ -18,10 +18,8 @@ module Catalogs
     private
 
     def taken?(key)
-      CatalogEntry.where(kind: @kind, key: key)
-                  .where(sheet_template_id: @game_table.sheet_template_id).or(
-                    CatalogEntry.where(kind: @kind, key: key, game_table_id: @game_table.id)
-                  ).exists?
+      CatalogEntry.of_the_template_of(@game_table).exists?(kind: @kind, key: key) ||
+        @game_table.catalog_entries.exists?(kind: @kind, key: key)
     end
   end
 end

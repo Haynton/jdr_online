@@ -34,7 +34,7 @@ module Catalogs
     private
 
     def template_entries(kind)
-      CatalogEntry.where(sheet_template_id: @game_table.sheet_template_id, kind: kind)
+      CatalogEntry.of_the_template_of(@game_table).where(kind: kind)
     end
 
     def turned_off_keys(kind)

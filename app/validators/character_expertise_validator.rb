@@ -7,7 +7,8 @@ class CharacterExpertiseValidator < ActiveModel::Validator
     return unless character.checks_skill_choices && character.pc? && character.draft?
 
     choices = CharacterSheets::ExpertiseChoices.new(character)
-    picked = choices.picked_keys(character.skill_choices.skill_keys)
+    skill_choices = character.skill_choices
+    picked = choices.picked_keys(skill_choices.skill_keys | skill_choices.givable_keys)
     labels = character.sheet_fields.to_h { |field| [field["key"], field["label"]] }
     picked.reject { |key| choices.offered?(key) }.each do |key|
       character.errors.add(:"sheet.#{key}", :expertise_not_offered, skill: labels[key])

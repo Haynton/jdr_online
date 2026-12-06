@@ -23,6 +23,7 @@ import { pointerMarks } from "map_editor/pointer_marks"
 import { showPlacedCharacters } from "map_editor/placed_characters"
 import CarriedObject from "map_editor/carried_object"
 import { gridSizeFor } from "map_editor/grid_size"
+import { fitsKeepalive } from "map_editor/save_body"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
 // floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each stroke
@@ -976,35 +977,32 @@ export default class extends Controller {
     this.saveStateTarget.textContent = text
   }
 
-  // keepalive: the last stroke is still saved when the page is left right after it
+  // keepalive: the last stroke is still saved when the page is left right after it, when the map is small enough
   request() {
+    const layout = JSON.stringify(this.layout.toJSON())
     const body = new FormData()
-    body.append("layout", JSON.stringify(this.layout.toJSON()))
+    body.append("layout", layout)
     body.append("columns", this.grid.columns)
     body.append("rows", this.grid.rows)
     return fetch(this.urlValue, {
       method: "PATCH",
       body,
-      keepalive: true,
+      keepalive: fitsKeepalive(layout),
       headers: jsonHeaders()
     })
   }
 }
 
-function jsonHeaders() {
-  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "application/json" }
-}
+const jsonHeaders = () => (
+  { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "application/json" }
+)
 
 // Hours and minutes in the language of the page
-function currentTime() {
-  return new Intl.DateTimeFormat(document.documentElement.lang || "en", { hour: "2-digit", minute: "2-digit" })
+const currentTime = () => (
+  new Intl.DateTimeFormat(document.documentElement.lang || "en", { hour: "2-digit", minute: "2-digit" })
     .format(new Date())
-}
+)
 
-function isSameTool(first, second) {
-  return first.kind === second.kind && first.key === second.key
-}
+const isSameTool = (first, second) => first.kind === second.kind && first.key === second.key
 
-function toolOf(button) {
-  return { kind: button.dataset.toolKind, key: button.dataset.toolKey }
-}
+const toolOf = (button) => ({ kind: button.dataset.toolKind, key: button.dataset.toolKey })

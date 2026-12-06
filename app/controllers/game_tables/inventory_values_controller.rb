@@ -9,7 +9,9 @@ module GameTables
       participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
       character = participation.character
       field = removable_field(character)
-      error = take_amount_out(character, field, Integer(params[:amount].to_s, exception: false))
+      error = Character.transaction do
+        take_amount_out(character, field, Integer(params[:amount].to_s, exception: false))
+      end
 
       locals = { game_room: GameRoom.new(participation), value_errors: { field["key"] => error } }
       render turbo_stream: turbo_stream.replace("game-room-inventory", partial: "game_rooms/panels/inventory",
@@ -30,6 +32,7 @@ module GameTables
 
     # The error to show, nil once the amount is taken out
     def take_amount_out(character, field, amount)
+      character.lock!
       current = character.sheet[field["key"]].to_i
       return t(".invalid_amount", count: current) unless amount&.between?(1, current)
 

@@ -12,7 +12,7 @@ module Catalogs
     def entries(kind)
       turned_off = turned_off_keys(kind)
       own_entries = CatalogEntry.where(game_table_id: @game_table.id, kind: kind)
-      template_entries = CatalogEntry.where(sheet_template_id: @game_table.sheet_template_id, kind: kind)
+      template_entries = CatalogEntry.of_the_template_of(@game_table).where(kind: kind)
                                      .where.not(key: turned_off + own_entries.pluck(:key))
       template_entries.or(own_entries.where.not(key: turned_off))
     end

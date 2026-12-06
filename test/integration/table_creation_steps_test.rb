@@ -67,6 +67,7 @@ class TableCreationStepsTest < ActionDispatch::IntegrationTest
       assert_match(/player\s*MJ/, participants.first.text)
       assert_select participants.first, "form", count: 0
       assert_match(/Luara\s*En attente/, participants.last.text)
+      assert_select participants.last, "form[data-confirm-variant=danger][data-turbo-confirm*=Luara]"
     end
   end
 

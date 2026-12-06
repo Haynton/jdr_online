@@ -24,6 +24,11 @@ class CatalogEntry < ApplicationRecord
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validates_with CatalogPropertiesValidator
 
+  # The entries of the template of a table; none once its template is deleted: a nil template id would match the own
+  # entries of every table (they have no template)
+  scope :of_the_template_of, lambda { |game_table|
+    game_table.sheet_template_id ? where(sheet_template_id: game_table.sheet_template_id) : none
+  }
   scope :spells, -> { where(kind: "spell") }
   scope :monsters, -> { where(kind: "monster") }
   # The spells a class can learn: its option of the class list is among their classes ("Magicien")

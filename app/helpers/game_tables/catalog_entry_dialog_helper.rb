@@ -113,8 +113,7 @@ module GameTables
     def catalog_entry_origin(game_table, entry)
       return if entry.new_record? || entry.game_table_id.nil?
 
-      template_has_key = CatalogEntry.exists?(sheet_template_id: game_table.sheet_template_id, kind: entry.kind,
-                                              key: entry.key)
+      template_has_key = CatalogEntry.of_the_template_of(game_table).exists?(kind: entry.kind, key: entry.key)
       template_has_key ? :changed : :added
     end
   end

@@ -53,8 +53,7 @@ module GameTables
     # The table's own entry of this key (a copy or an entry added), otherwise the one of its template
     def set_entry
       @entry = @game_table.catalog_entries.find_by(kind: @catalog_kind, key: params[:key]) ||
-               CatalogEntry.find_by!(sheet_template_id: @game_table.sheet_template_id, kind: @catalog_kind,
-                                     key: params[:key])
+               CatalogEntry.of_the_template_of(@game_table).find_by!(kind: @catalog_kind, key: params[:key])
     end
 
     def template_entry?
@@ -69,8 +68,7 @@ module GameTables
 
     # The copy of the entry of the template picked, unless the table lists it already (a copy, or turned off)
     def list_from_the_catalog
-      original = CatalogEntry.find_by!(sheet_template_id: @game_table.sheet_template_id, kind: @catalog_kind,
-                                       key: params[:from_key])
+      original = CatalogEntry.of_the_template_of(@game_table).find_by!(kind: @catalog_kind, key: params[:from_key])
       copy_for_the_table(original).save! unless listed_keys.include?(original.key)
       return render(turbo_stream: catalog_picked_streams(original)) if catalog_picker_in_dialog?
 
