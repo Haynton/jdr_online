@@ -4,6 +4,7 @@ import { drawSwatchTile, verticalSide } from "map_editor/swatch"
 
 export default {
   key: "wall",
+  blocksTokens: true,
   joinsOutline: false,
   thickness: 0,
   castsShadow: true,
