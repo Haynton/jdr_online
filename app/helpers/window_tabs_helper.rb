@@ -4,11 +4,14 @@
 # joined to it (its border line, none under it); the others muted, as if behind. The focus: a ring inside the tab,
 # following its rounded top
 module WindowTabsHelper
+  # The title band above the tabs, roomy (decision of Anthony, 6 December: « plus d'espace au-dessus des onglets »),
+  # clear of the stepped corners of the frame (shared/_window_frame)
+  WINDOW_HEADER_CLASSES = "flex shrink-0 items-start justify-between gap-4 pt-6 pr-8 pb-6 pl-8".freeze
   # Without its display: a list shown from the first paint is « hidden scripted:flex », else « flex » under the
   # hidden attribute. Its line at the bottom is a shadow inside it, which the chosen tab covers: a border would need
   # the tab to step over it (-mb-px), and the list, which scrolls sideways on a phone, would cut that pixel off
   WINDOW_TAB_LIST_CLASSES = %w[
-    shrink-0 items-end gap-1 overflow-x-auto bg-page px-4 shadow-[inset_0_-1px_0_var(--color-line)] no-scrollbar
+    shrink-0 items-end gap-1 overflow-x-auto bg-page px-6 shadow-[inset_0_-1px_0_var(--color-line)] no-scrollbar
   ].join(" ").freeze
   WINDOW_TAB_CLASSES = %w[
     h-10 shrink-0 cursor-pointer rounded-t-lg border border-transparent px-4 text-sm font-medium

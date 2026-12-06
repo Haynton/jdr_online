@@ -7,7 +7,8 @@
 <% fighter = @fighter_group&.fighters&.first %>
 <% parts = character_window_tabs(@game_room, @character) %>
 <% selected_index = character_window_selected_tab(params[:tab], parts) %>
-<header class="flex shrink-0 items-start justify-between gap-4 bg-page py-3 pr-3 pl-6">
+<%= render "shared/window_frame" %>
+<header class="<%= WindowTabsHelper::WINDOW_HEADER_CLASSES %> bg-page">
   <div class="flex min-w-0 items-center gap-3">
     <%= render "characters/avatar", character: @character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
     <div class="min-w-0">

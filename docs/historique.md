@@ -2224,6 +2224,11 @@ Fait dans `fix/p3-monk-martial-arts` (bug 11 du 6 décembre : les Arts martiaux 
 - **Pas fait** (suite du bug 11) : les états qui donnent l'avantage ou le désavantage (empoisonné, à terre, aveuglé, invisible, entravé), l'Attaque téméraire, les coups à mains nues et l'action bonus des Arts martiaux
 - Tests : `martial_arts_test.rb` (Dextérité et dé du moine, dé qui grandit avec le niveau de moine en multiclassage, rien en armure, avec un bouclier, avec une épée longue ou un arc), `choice_effects_test.rb` (ordre du registre), `sheet_template_validator_test.rb` (Arts martiaux mal formés refusés)
 
+Fait dans `style/p3-window-frame` (demandes d'Anthony du 6 décembre : « plus d'espace au-dessus des onglets, une bordure intérieure et les escaliers art déco », et la pastille des PV coupée, « 122/12 ») :
+
+- **Cadre des fenêtres** (« Ma fiche », fenêtre d'un joueur du MJ, fenêtre d'une créature à bandeau) : `shared/_window_frame`, un trait intérieur `brass` à 45 % et les coins en escalier des cartes (`card_corners`), posés par-dessus sans prendre les clics ; entête plus aéré (`WindowTabsHelper::WINDOW_HEADER_CLASSES`, 24 px dessus et dessous), onglets décalés comme le contenu
+- **Pastille des PV** : elle s'élargit avec sa valeur (`min-w-14`, sans retour à la ligne) au lieu de couper « 122/122 » sous le +
+
 Fait dans `fix/p3-portrait-token-colors` (demande d'Anthony du 6 décembre : « la vignette des joueurs n'a pas le même fond de couleur que les jetons ») :
 
 - Les vignettes de la salle (barre des combattants, carte du tour, fenêtre des combattants, « Hors combat », initiales d'un personnage) prennent la couleur de leur jeton sur le plateau : doré pour un joueur, vert pour un PNJ, rouge pour un ennemi, lettres blanches. Avant, le joueur était en vert tonal et le PNJ en doré tonal : l'inverse du plateau
