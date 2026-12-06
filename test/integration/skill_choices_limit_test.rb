@@ -3,10 +3,12 @@ require "test_helper"
 # The skills a player ticks, limited or not by the table to what the class offers (limit_skill_choices, step Settings)
 class SkillChoicesLimitTest < ActionDispatch::IntegrationTest
   # The ranger offers 2 skills among Stealth, Survival, Perception and Athletics, the wizard Arcana; the criminal
-  # background gives Stealth
+  # background gives Stealth. Each class gives its saving throw: Dexterity, Wisdom
   CLASS_EFFECTS = { "Rôdeur" => { "skill_choices" => { "count" => 2,
-                                                       "from" => %w[stealth survival perception athletics] } },
-                    "Magicien" => { "skill_choices" => { "count" => 1, "from" => %w[arcana] } } }.freeze
+                                                       "from" => %w[stealth survival perception athletics] },
+                                  "proficient" => ["dexterity_save"] },
+                    "Magicien" => { "skill_choices" => { "count" => 1, "from" => %w[arcana] },
+                                    "proficient" => ["wisdom_save"] } }.freeze
   BACKGROUND_EFFECTS = { "Criminel" => { "proficient" => ["stealth"] } }.freeze
   FIELDS = [
     { "key" => "class", "label" => "Classe", "type" => "choice", "section" => "Identité",
@@ -17,7 +19,9 @@ class SkillChoicesLimitTest < ActionDispatch::IntegrationTest
     { "key" => "survival", "label" => "Survie", "type" => "bonus", "section" => "Compétences" },
     { "key" => "perception", "label" => "Perception", "type" => "bonus", "section" => "Compétences" },
     { "key" => "athletics", "label" => "Athlétisme", "type" => "bonus", "section" => "Compétences" },
-    { "key" => "arcana", "label" => "Arcanes", "type" => "bonus", "section" => "Compétences" }
+    { "key" => "arcana", "label" => "Arcanes", "type" => "bonus", "section" => "Compétences" },
+    { "key" => "dexterity_save", "label" => "Sauvegarde de Dextérité", "type" => "bonus", "section" => "Compétences" },
+    { "key" => "wisdom_save", "label" => "Sauvegarde de Sagesse", "type" => "bonus", "section" => "Compétences" }
   ].freeze
 
   setup do
@@ -28,6 +32,27 @@ class SkillChoicesLimitTest < ActionDispatch::IntegrationTest
     @game_table.participations.create!(user: game_master, role: :game_master)
     @participation = @game_table.participations.create!(user: @player, role: :player)
     sign_in @player
+  end
+
+  test "a saving throw the class does not give is never ticked, limited or not: the page disables it" do
+    send_skills(stealth: "1", survival: "1", perception: "1", dexterity_save: "1")
+    assert_redirected_to game_table_character_step_path(@game_table, "summary")
+    assert @participation.reload.character.sheet["dexterity_save"]
+
+    send_skills(stealth: "1", survival: "1", perception: "1", wisdom_save: "1")
+    assert_response :unprocessable_content
+    assert_select "p.text-error-ink", text: /Sauvegarde de Sagesse n'est pas proposée par vos choix/
+
+    @game_table.update!(limit_skill_choices: false)
+    send_skills(survival: "1", wisdom_save: "1")
+    assert_response :unprocessable_content
+    assert_not @participation.reload.character.sheet["wisdom_save"]
+  end
+
+  test "a saving throw given by the class never takes expertise" do
+    send_skills(stealth: "1", survival: "1", perception: "1", dexterity_save: "2")
+
+    assert_equal true, @participation.reload.character.sheet["dexterity_save"]
   end
 
   test "a table limits the skills by default" do

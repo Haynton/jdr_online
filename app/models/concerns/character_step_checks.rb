@@ -24,6 +24,6 @@ module CharacterStepChecks
     self.checks_name = step.asks_name
     self.required_sheet_fields = step.required_fields
     self.checks_ability_method = step.fields.any? { |field| field["type"] == "ability" }
-    self.checks_skill_choices = step.field_keys.intersect?(skill_choices.skill_keys)
+    self.checks_skill_choices = step.field_keys.intersect?(skill_choices.skill_keys | skill_choices.givable_keys)
   end
 end

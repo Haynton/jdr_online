@@ -3,13 +3,15 @@
 # another option gives staying ticked (the background). Only on the step that asks the skills, while the character is
 # made (Character#checks_skill_choices); too few, when the player goes on (Continue, the summary:
 # Character#going_on). Errors go on each skill refused, so that a draft saved in the background keeps
-# its skills from before (Character#save_draft_step)
+# its skills from before (Character#save_draft_step). Limited or not, a box only an option gives (the saving throw of
+# another class, disabled on the page) is never ticked by hand
 class CharacterSkillChoicesValidator < ActiveModel::Validator
   def validate(character)
-    return unless checked?(character)
+    return unless being_made?(character)
 
     choices = character.skill_choices
-    return unless choices.offered?
+    add_errors(character, choices.not_given_keys, :skill_not_offered)
+    return unless character.game_table&.limit_skill_choices && choices.offered?
 
     add_not_offered_errors(character, choices)
     add_too_many_errors(character, choices) || add_not_fitting_errors(character, choices)
@@ -18,15 +20,17 @@ class CharacterSkillChoicesValidator < ActiveModel::Validator
 
   private
 
-  def checked?(character)
-    character.checks_skill_choices && character.pc? && character.draft? && character.game_table&.limit_skill_choices
+  def being_made?(character)
+    character.checks_skill_choices && character.pc? && character.draft?
   end
 
   def add_not_offered_errors(character, choices)
+    add_errors(character, choices.not_offered_keys, :skill_not_offered)
+  end
+
+  def add_errors(character, keys, type)
     labels = character.sheet_fields.to_h { |field| [field["key"], field["label"]] }
-    choices.not_offered_keys.each do |key|
-      character.errors.add(:"sheet.#{key}", :skill_not_offered, skill: labels[key])
-    end
+    keys.each { |key| character.errors.add(:"sheet.#{key}", type, skill: labels[key]) }
   end
 
   def add_too_many_errors(character, choices)

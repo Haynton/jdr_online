@@ -55,6 +55,11 @@ module CharacterSheets
       ticked_keys - offered_keys - granted_keys
     end
 
+    # Ticked though only an option may give it, and no option picked does (the saving throw of another class)
+    def not_given_keys
+      (givable_keys - skill_keys - granted_keys).select { |key| FieldTypes::Bonus.proficient?(@sheet[key]) }
+    end
+
     def too_many?
       chosen_keys.size > allowed_count
     end
