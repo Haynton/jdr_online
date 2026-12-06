@@ -2105,3 +2105,10 @@ Fait dans `fix/p3-room-face-updates` (point 2 du chantier des rechargements, dem
 - **Catalogue de la table changé** : les panneaux « Objets » et « Référence » du MJ se rechargent seuls (`TableBroadcasts#reload_room_panels`, qui sert aussi à « Rencontre »)
 - **Pseudo ou avatar changé** : `PartySender` (places de la visio, joueurs des réglages, fenêtres de don, barre des combattants) au lieu de recharger chaque salle ; un MJ renommé l'est aussi sur la page d'attente
 - Tests : `live_updates_test.rb` (renommage, catalogue, pseudo, MJ renommé sur la page d'attente, jamais de `refresh`), test système `game_room_panels_test.rb` (table renommée : la question de « Quitter » suit, la salle ne se recharge pas)
+
+Fait dans `fix/p3-turn-order-defeated` (rapport d'Anthony du 6 décembre : les vaincus et les joueurs morts restaient dans l'ordre des tours) :
+
+- **Un combattant hors de combat quitte l'ordre**, d'où que viennent ses PV (fiche rapide, attaque, « Annuler ») : une créature à 0 PV, un personnage de joueur mort (`CharacterDeathSaves#dead?`, échecs au nombre demandé). Un joueur mourant garde son tour : il y lance ses jets contre la mort. Si c'était son tour, la main passe au suivant (`TurnByTurns::Visibility.leave_all`). Le jeton reste sur le plateau, à terre
+- **Remis sur pied, il revient en renfort** (`Visibility#rejoin`, après celui qui joue, avec un jet s'il y a l'initiative), sauf s'il est caché aux joueurs. Choix fait sans demande : à confirmer par Anthony
+- `CharacterFighter#note_a_fall` note aussi un changement « hors de combat » (`out_of_the_fight_by?`), `send_the_fall` suit l'ordre (`follow_the_order`) avant d'envoyer la barre
+- Test : `test/services/turn_by_turns/out_of_the_fight_test.rb`
