@@ -7,6 +7,6 @@
     <%= link_to class_name_of(character, choices.class_option),
                 edit_game_table_spell_choice_path(params[:game_table_id], class_option: choices.class_option),
                 aria: { current: (shown ? "page" : nil) },
-                class: "-mb-px border-b-2 border-transparent pb-2 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:border-brass aria-[current=page]:text-ink" %>
+                class: "-mb-px border-b-2 border-transparent pb-2 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:border-chosen-line aria-[current=page]:text-ink" %>
   <% end %>
 </nav>

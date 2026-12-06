@@ -61,7 +61,7 @@ module BoardHelper
 
   def board_map_button_classes
     "#{button_classes(:secondary, size: :compact)} h-7 px-2.5 text-xs select-none " \
-      "aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink"
+      "aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink"
   end
 
   private

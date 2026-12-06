@@ -7,7 +7,7 @@ module SheetTemplates
     # A field of the list of the editor: a light line that opens its form as a whole, gold outline on hover
     FIELD_LINE_CLASSES = %w[
       flex items-center justify-between gap-3 rounded-lg bg-surface px-4 py-3 ring-1 ring-line transition-shadow
-      hover:ring-2 hover:ring-brass
+      hover:ring-2 hover:ring-chosen-line
       focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
     ].join(" ").freeze
     # The fields a sentence of calculation may name, by the setting that names them

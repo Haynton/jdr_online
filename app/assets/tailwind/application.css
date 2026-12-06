@@ -357,8 +357,8 @@
     --color-logo-bg: #1f1b18;
     /* 10.1 on page, 9.14 on surface, 11.69 on page-deep */
     --color-brass: #e2c07c;
-    /* Duller than brass in the dark theme (decision): bright gold borders stood out too much. 3.39 on page */
-    --color-chosen-line: #806a3e;
+    /* Duller than brass in the dark theme: bright gold borders stood out too much. 3.93 on page, 3.55 on surface */
+    --color-chosen-line: #877550;
     /* page-deep, the background of "My tables" in the dark theme: ink at 75 % 9.28 on it */
     --color-card-veil: #030605;
     --color-danger: #b91c1c;

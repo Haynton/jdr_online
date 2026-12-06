@@ -42,7 +42,7 @@ module CharacterSheets
     # A part to pick at the Spells step, as an underlined tab: its name, its count; pressed, a gold line under it
     PART_PILL_CLASSES = "group/pill -mb-px inline-flex h-9 cursor-pointer items-center gap-2 border-b-2 " \
                         "border-transparent text-sm font-semibold whitespace-nowrap text-muted hover:text-ink " \
-                        "aria-pressed:border-brass aria-pressed:text-ink".freeze
+                        "aria-pressed:border-chosen-line aria-pressed:text-ink".freeze
     LEVEL_PILL_CLASSES = "h-6 cursor-pointer rounded-full border border-line px-2 text-[11px] font-semibold " \
                          "whitespace-nowrap text-muted hover:border-field-line aria-pressed:border-chosen-line " \
                          "aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink".freeze

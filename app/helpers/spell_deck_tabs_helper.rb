@@ -46,7 +46,7 @@ module SpellDeckTabsHelper
   # chosen (data-chosen, spell_deck_controller.js#markChosen)
   SLOT_CHOICE_CLASSES = %w[
     flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-bold text-ink
-    tabular-nums transition-colors hover:bg-surface-raised data-chosen:border-brass/70 data-chosen:bg-primary-soft
+    tabular-nums transition-colors hover:bg-surface-raised data-chosen:border-chosen-line data-chosen:bg-primary-soft
     data-chosen:text-primary-soft-ink
   ].join(" ").freeze
   SLOT_DIAMOND_CLASSES = {

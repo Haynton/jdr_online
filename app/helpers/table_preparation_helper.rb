@@ -20,7 +20,7 @@ module TablePreparationHelper
   TILE_CLASSES = "flex flex-col gap-2 rounded-xl bg-surface p-4 text-left transition-shadow focus-visible:outline-2 " \
                  "focus-visible:outline-offset-2 focus-visible:outline-focus-ring".freeze
   TILE_STATE_CLASSES = {
-    current: "ring-1 ring-brass",
+    current: "ring-1 ring-chosen-line",
     other: "ring-1 ring-line hover:ring-field-line"
   }.freeze
   # The state at the foot of a tile: in gold when the table holds none of it and the game needs it (no map: the board
