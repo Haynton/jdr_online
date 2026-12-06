@@ -103,8 +103,10 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
   test "the conditions live on the creature, never on its token" do
     sign_in @game_master
 
-    post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" },
-                                                                             as: :turbo_stream
+    assert_queries_match(/FROM "characters" .*FOR UPDATE/) do
+      post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" },
+                                                                               as: :turbo_stream
+    end
     delete game_table_board_token_condition_path(@game_table, @first_goblin, "blinded"), as: :turbo_stream
 
     assert_equal ["prone"], @goblin.reload.conditions
@@ -115,7 +117,9 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     bandit = @game_table.characters.create!(kind: :monster, name: "Bandit")
 
-    post game_table_npc_conditions_path(@game_table, bandit), params: { key: "prone" }, as: :turbo_stream
+    assert_queries_match(/FROM "characters" .*FOR UPDATE/) do
+      post game_table_npc_conditions_path(@game_table, bandit), params: { key: "prone" }, as: :turbo_stream
+    end
     assert_select "turbo-stream[target=npc-#{bandit.id}-conditions] button[title=?]", "Vous rampez."
     post game_table_npc_conditions_path(@game_table, @goblin), params: { key: "blinded" }, as: :turbo_stream
     assert_select "turbo-stream[target=token-#{@first_goblin.id}-conditions]"

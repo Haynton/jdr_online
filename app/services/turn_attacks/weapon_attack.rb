@@ -71,7 +71,8 @@ module TurnAttacks
       target = Targets.new(@attacker).find(line, @target_id)
       raise Refused unless target&.reachable?
 
-      target.token.lock!
+      # Its hit points live on its character, locked by every other change of them (DamageTaken, the game master)
+      [target.token, target.token.character].each(&:lock!)
       target
     end
 

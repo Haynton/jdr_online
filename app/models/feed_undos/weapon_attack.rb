@@ -33,6 +33,7 @@ module FeedUndos
     def give_back_the_hit_points(target)
       return target if target.nil?
 
+      target.character.lock!
       target.change_hit_points(@params["hit_points_taken"].to_i)
       target.change_temporary_hit_points(@params["temporary_hit_points_taken"].to_i)
       target.save_hit_points

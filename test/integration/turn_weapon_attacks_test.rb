@@ -29,8 +29,11 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     start_the_turns
     sign_in @player
 
-    post game_table_board_token_weapon_attack_path(@game_table, @grom_token), params: { line: 0, target: @goblin.id },
-                                                                              as: :turbo_stream
+    # Its hit points live on its character, locked like a change of the game master (BoardTokens::HitPointsController)
+    assert_queries_match(/FROM "characters" .*FOR UPDATE/) do
+      post game_table_board_token_weapon_attack_path(@game_table, @grom_token), params: { line: 0, target: @goblin.id },
+                                                                                as: :turbo_stream
+    end
 
     assert_response :ok
     line = @game_table.chat_messages.last
