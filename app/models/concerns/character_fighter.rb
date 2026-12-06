@@ -4,6 +4,7 @@
 # A fighter that falls to 0 hit points, or gets some back, however it happened (the quick sheet, an attack, an undo
 # from the feed): its token and its portrait in the strip show it at once to everyone (« à terre », Anthony's request
 # of 5 December), and a creature moves between its group and « Vaincus » in the panel « Personnages » of the game master
+# Out of the fight, it leaves the order of a turn by turn; back on its feet, it joins it again as a reinforcement
 module CharacterFighter
   extend ActiveSupport::Concern
   include FighterConditions
@@ -13,6 +14,11 @@ module CharacterFighter
     after_destroy_commit :send_the_combat_strips, if: :was_on_the_board?
     before_update :note_a_fall, if: :sheet_changed?
     after_update_commit :send_the_fall, if: :fall_changed?
+  end
+
+  # A creature at 0 hit points, a player's character dead after its death saving throws
+  def out_of_the_fight?
+    out_of_the_fight_by?(sheet)
   end
 
   # At 0 hit points: a player's character is dying, a creature defeated
@@ -40,8 +46,13 @@ module CharacterFighter
     TurnByTurns::Visibility.leave_all(board_tokens.to_a)
   end
 
+  def out_of_the_fight_by?(sheet_values)
+    pc? ? dead_by?(sheet_values) : down_by?(sheet_values)
+  end
+
   def note_a_fall
-    @fall_changed = down_by?(sheet) != down_by?(sheet_was)
+    @order_left_or_joined = out_of_the_fight_by?(sheet) != out_of_the_fight_by?(sheet_was)
+    @fall_changed = @order_left_or_joined || down_by?(sheet) != down_by?(sheet_was)
   end
 
   def fall_changed?
@@ -51,8 +62,17 @@ module CharacterFighter
   # Its tokens and the strips through PlacedOnMaps#send_new_look_to_players (nothing when it is off the board)
   def send_the_fall
     @fall_changed = false
+    follow_the_order if @order_left_or_joined
     NpcListSender.new(game_table).call unless pc?
     send_new_look_to_players
+  end
+
+  def follow_the_order
+    @order_left_or_joined = false
+    tokens = board_tokens.where(game_map_id: game_table.board_game_map_id).to_a
+    return TurnByTurns::Visibility.leave_all(tokens) if out_of_the_fight?
+
+    tokens.each { |token| TurnByTurns::Visibility.new(token).rejoin }
   end
 
   def was_on_the_board?

@@ -90,6 +90,50 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert line.event_params["long_range"]
   end
 
+  test "the player chooses advantage: two dice, the highest kept, the mode said in the feed" do
+    give_the_table_advantage
+    start_the_turns
+    sign_in @player
+
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_select "input[type=radio][name=mode_key][value=advantage]"
+    post game_table_board_token_weapon_attack_path(@game_table, @grom_token),
+         params: { line: 0, target: @goblin.id, mode_key: "advantage" }, as: :turbo_stream
+
+    assert_response :ok
+    assert_equal "Avantage", @game_table.chat_messages.last.event_params["mode"]
+  end
+
+  test "the advantage chosen and the disadvantage of a long range cancel out: one die" do
+    give_the_table_advantage
+    start_the_turns
+
+    TurnAttacks::WeaponAttack.new(@grom_token, 1, @far_goblin.id, random: FixedDice.new(18, 3))
+                             .with_mode("advantage").call
+
+    line = @game_table.chat_messages.last
+    assert_equal [18 + 2, nil], line.event_params.values_at("to_hit", "mode")
+  end
+
+  test "with advantage, the highest of two dice decides" do
+    give_the_table_advantage
+    start_the_turns
+
+    TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(4, 15, 5))
+                             .with_mode("advantage").call
+
+    line = @game_table.chat_messages.last
+    assert_equal ["weapon_attack_hit", 15 + 3], [line.event_key, line.event_params["to_hit"]]
+  end
+
+  test "a mode the template does not declare is refused" do
+    start_the_turns
+
+    assert_raises(TurnAttacks::WeaponAttack::Refused) do
+      TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id).with_mode("triple").call
+    end
+  end
+
   test "the defenses of the creature against the type of the weapon: halved, none, said in the feed" do
     give_the_goblin_defenses("resistances" => ["tranchants"])
     start_the_turns
@@ -124,6 +168,15 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
   end
 
   # A new action for each attack: the rolls only are checked here
+  def give_the_table_advantage
+    advantage = { "key" => "advantage", "label" => "Avantage", "dice" => 2, "keep" => "highest" }
+    fields = @game_table.template_snapshot["character_fields"]
+    modes = fields["dice_rolls"]["modes"] + [advantage]
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge(
+      "character_fields" => fields.merge("dice_rolls" => { "modes" => modes })
+    ))
+  end
+
   def attack(dice)
     @grom_token.update!(turn_actions_spent: [])
     TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).call

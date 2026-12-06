@@ -33,7 +33,7 @@ module CharacterDeathSaves
   end
 
   def dead?
-    death_saves_settings.present? && death_save_failures >= death_saves_needed
+    dead_by?(sheet)
   end
 
   def stable?
@@ -55,6 +55,11 @@ module CharacterDeathSaves
   end
 
   private
+
+  def dead_by?(sheet_values)
+    settings = death_saves_settings
+    settings.present? && sheet_values.to_h[settings["failures_from"]].to_i >= settings["needed"].to_i
+  end
 
   def death_save_count(parameter)
     sheet.to_h[death_saves_settings[parameter]].to_i

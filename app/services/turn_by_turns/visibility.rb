@@ -63,6 +63,11 @@ module TurnByTurns
       under_the_lock { leave_the_order }
     end
 
+    # A fighter back on its feet (healed, an undo) joins again as a reinforcement, when it is shown and out of the order
+    def rejoin
+      under_the_lock { join_the_order if fight_on_the_board? && !@token.hidden? && @token.reload.turn_position.nil? }
+    end
+
     private
 
     # Each change decides on the turn by turn read under its lock: « Prêt » or its end from another tab cannot slip

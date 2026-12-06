@@ -462,6 +462,7 @@ en:
           invalid_initiative_sides: "The initiative: the die must be a die among %{sides}"
           invalid_checks_roll: "The checks: they need a die (sides)"
           unknown_checks_parameter: "The checks: the setting “%{parameter}” is unknown"
+          invalid_difficulty_mark: "The checks: the word before a difficulty must be filled in, on one line, in %{count} characters at most"
           invalid_checks_sides: "The checks: the die must be a die among %{sides}"
           invalid_initiative_field: "The initiative: %{part} has no field “%{key}” that gives a number (number, calculated value or ability)"
           duplicate_step: "The step “%{step}” is declared twice"
@@ -494,6 +495,7 @@ en:
           invalid_class_slots_label: "%{part} › %{field} › %{option}: the label of the spell slots must be filled in, on one line, in %{count} characters at most"
           invalid_class_slots_recovery: "%{part} › %{field} › %{option}: the slots come back in one of these ways: %{recoveries}"
           invalid_step_key: "The step “%{step}”: the key “%{key}” must start with a lower case letter, then hold only lower case letters without accents, digits and _"
+          invalid_bounds_by: "%{part} › %{field}: “bounds_by” must give, for options of lists of the sheet, a whole minimum and maximum"
           labels_not_matching_options: "%{part} › %{field}: “labels” must give a name to each option (%{count})"
           invalid_step_label: "The step “%{step}”: the label must be filled in, on one line, in %{count} characters at most"
           invalid_step_intro: "The step “%{step}”: the introduction must be a text on one line, of %{count} characters at most"
@@ -574,6 +576,7 @@ en:
       range: "Range %{normal}/%{long}"
       reach: "Reach %{distance}"
     compact_summary:
+      labelled_choice: "%{label}: %{value}"
       level: "level %{level}"
       save: "Save"
       spells: "Spells"
@@ -1483,6 +1486,9 @@ en:
       section:
         hint: "The group of the sheet where the field shows."
         label: "Section"
+      bounds_by:
+        hint: "Other bounds for some values of lists of the sheet (the height of each species)."
+        label: "Bounds by lists"
       shown_with:
         hint: "The field only shows for some values of a list (the damage of an item, for a weapon only)."
         label: "Shown depending on a list"
@@ -1565,6 +1571,7 @@ en:
         npc_fields: "NPC sheet"
         spell_fields: "Spell sheet"
       places:
+        roll_difficulty: "the difficulties offered in “Ask for a roll”"
         defense: "the gold box beside the name"
         fighter_stat: "the quick sheet of the game master"
         story_card: "the card of the character in the story"
@@ -1687,9 +1694,9 @@ en:
         creature_attack_missed_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}: %{total} against %{armor_class}, <strong>missed</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, damage %{notation}: <strong>%{total}</strong> %{damage_kind}"
         creature_damage_dealt_html: "%{creature} · %{attack} on %{target}, damage %{notation}: %{total} %{damage_kind}. %{target} loses <strong>%{damage}</strong> HP%{defense_text}"
-        weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, hit. <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
+        weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, hit. <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
-        weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}, <strong>missed</strong>"
+        weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, <strong>missed</strong>"
         general_action_taken: "%{fighter}: %{action}"
         improvised_action_taken: "%{fighter} tries: “%{text}”"
         item_used: "%{fighter} uses %{item}"
@@ -1846,11 +1853,11 @@ en:
       party: "The party"
     roll_request_dialog:
       bonus: "Extra bonus"
-      cancel: "Cancel"
       close: "Close the window"
       count: "Number of dice"
       die: "Die"
       difficulty: "Difficulty (DC)"
+      difficulty_help: "The number to reach, seen by you alone. No DC: an opposed roll, or a result to read."
       everyone: "Whole table"
       free_dice: "Free dice"
       less: "Lower: %{name}"
@@ -1858,15 +1865,8 @@ en:
       more: "Raise: %{name}"
       no_difficulty: "No DC"
       normal: "Normal"
-      seen_by: "Who sees the result"
-      seen_by_choices:
-        game_master: "Me only"
-        roller: "The player and me"
-        table: "Whole table"
-      seen_by_help:
-        game_master: "The player rolls without seeing the result: a trap they must not guess."
-        roller: "The result stays between the player and you, in the chat."
-        table: "The result is written in the chat for everyone."
+      secret: "Secret roll"
+      secret_help: "The server rolls at once and only you see the results: the players never see the roll."
       send: "Ask for the roll"
       title: "Ask for a roll"
       what: "Which roll"
@@ -2403,6 +2403,13 @@ en:
             normal: "In reach"
             long: "Long range: disadvantage"
             out: "Out of reach"
+    roll_creatures:
+      index:
+        hint: "Creatures of the board: the server rolls their dice at once, only you see their results."
+    roll_difficulties:
+      index:
+        title: "Against the spell or feature of"
+        offer: "%{name} · %{label} %{value}"
     player_initiatives:
       create:
         invalid_die: "type a whole number from 1 to %{sides}"

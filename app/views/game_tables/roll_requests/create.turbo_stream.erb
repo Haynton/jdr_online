@@ -1,0 +1,12 @@
+<%# The dice the server rolled at once (the creatures', everyone's for a secret roll) roll on the page of the game
+    master, each card with its name; the follow-up shows once they stop (game_rooms/_roll_request_tracker) %>
+<% if @rolled_answers.any? %>
+  <%= turbo_stream.update DiceRollCardsHelper::STAGE_ID do %>
+    <div class="flex max-w-4xl flex-wrap items-start justify-center gap-4">
+      <% @rolled_answers.each do |answer| %>
+        <%= render "shared/dice_roll_card", roll: roll_prompt_animation(answer), title: answer.roller_name,
+                                            small: @rolled_answers.many? %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

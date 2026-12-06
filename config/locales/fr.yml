@@ -433,6 +433,7 @@ fr:
           invalid_initiative_sides: "L'initiative : le dé doit être un dé parmi %{sides}"
           invalid_checks_roll: "Les tests : il faut un dé (sides)"
           unknown_checks_parameter: "Les tests : le réglage « %{parameter} » est inconnu"
+          invalid_difficulty_mark: "Les tests : le mot avant une difficulté doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_checks_sides: "Les tests : le dé doit être un dé parmi %{sides}"
           invalid_initiative_field: "L'initiative : %{part} n'a pas de champ « %{key} » qui donne un nombre (nombre, valeur calculée ou caractéristique)"
           duplicate_step: "L'étape « %{step} » est déclarée deux fois"
@@ -465,6 +466,7 @@ fr:
           invalid_class_slots_label: "%{part} › %{field} › %{option} : le libellé des emplacements de sorts doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_class_slots_recovery: "%{part} › %{field} › %{option} : les emplacements reviennent d'une de ces façons : %{recoveries}"
           invalid_step_key: "L'étape « %{step} » : la clé « %{key} » doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
+          invalid_bounds_by: "%{part} › %{field} : « bounds_by » doit donner, pour des options de listes de la fiche, un minimum et un maximum entiers"
           labels_not_matching_options: "%{part} › %{field} : « labels » doit donner un nom à chaque option (%{count})"
           invalid_step_label: "L'étape « %{step} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_step_intro: "L'étape « %{step} » : la phrase d'introduction doit être un texte sur une ligne, de %{count} caractères au plus"
@@ -545,6 +547,7 @@ fr:
       range: "Portée %{normal}/%{long}"
       reach: "Allonge %{distance}"
     compact_summary:
+      labelled_choice: "%{label} : %{value}"
       level: "niveau %{level}"
       save: "Sauv."
       spells: "Sorts"
@@ -1454,6 +1457,9 @@ fr:
       section:
         hint: "Le groupe de la fiche où le champ s'affiche."
         label: "Section"
+      bounds_by:
+        hint: "D'autres bornes pour certaines valeurs de listes de la fiche (la taille de chaque espèce)."
+        label: "Bornes selon des listes"
       shown_with:
         hint: "Le champ n'apparaît que pour certaines valeurs d'une liste (les dégâts d'un objet, seulement pour une arme)."
         label: "Montré selon une liste"
@@ -1536,6 +1542,7 @@ fr:
         npc_fields: "Fiche de PNJ"
         spell_fields: "Fiche de sort"
       places:
+        roll_difficulty: "les difficultés proposées dans « Demander un jet »"
         defense: "la case dorée à côté du nom"
         fighter_stat: "la fiche rapide du MJ"
         story_card: "la carte du personnage dans le récit"
@@ -1658,9 +1665,9 @@ fr:
         creature_attack_missed_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation} : %{total} contre %{armor_class}, <strong>raté</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
         creature_damage_dealt_html: "%{creature} · %{attack} sur %{target}, dégâts %{notation} : %{total} %{damage_kind}. %{target} perd <strong>%{damage}</strong> PV%{defense_text}"
-        weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
+        weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
-        weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, <strong>raté</strong>"
+        weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, <strong>raté</strong>"
         general_action_taken: "%{fighter} : %{action}"
         improvised_action_taken: "%{fighter} tente : « %{text} »"
         item_used: "%{fighter} utilise %{item}"
@@ -1817,11 +1824,11 @@ fr:
       party: "Le groupe"
     roll_request_dialog:
       bonus: "Bonus en plus"
-      cancel: "Annuler"
       close: "Fermer la fenêtre"
       count: "Nombre de dés"
       die: "Dé"
       difficulty: "Difficulté (DD)"
+      difficulty_help: "Le nombre à atteindre, vu par vous seul. Sans DD : un jet en opposition, ou un résultat à lire."
       everyone: "Toute la table"
       free_dice: "Dés libres"
       less: "Baisser : %{name}"
@@ -1829,15 +1836,8 @@ fr:
       more: "Monter : %{name}"
       no_difficulty: "Sans DD"
       normal: "Normal"
-      seen_by: "Qui voit le résultat"
-      seen_by_choices:
-        game_master: "Moi seul"
-        roller: "Le joueur et moi"
-        table: "Toute la table"
-      seen_by_help:
-        game_master: "Le joueur lance sans voir son résultat : un piège qu'il ne doit pas deviner."
-        roller: "Le résultat reste entre le joueur et vous, dans le chat."
-        table: "Le résultat s'écrit dans le chat pour tout le monde."
+      secret: "Jet secret"
+      secret_help: "Le serveur lance tout de suite, vous seul voyez les résultats : les joueurs ne voient pas le jet."
       send: "Demander le jet"
       title: "Demander un jet"
       what: "Quel jet"
@@ -2374,6 +2374,13 @@ fr:
             normal: "À portée"
             long: "Longue portée : désavantage"
             out: "Hors de portée"
+    roll_creatures:
+      index:
+        hint: "Créatures du plateau : le serveur lance leurs dés tout de suite, vous seul voyez leurs résultats."
+    roll_difficulties:
+      index:
+        title: "Contre le sort ou la capacité de"
+        offer: "%{name} · %{label} %{value}"
     player_initiatives:
       create:
         invalid_die: "tapez un nombre entier de 1 à %{sides}"

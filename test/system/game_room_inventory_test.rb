@@ -17,6 +17,23 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
                                                 description: "Rend des points de vie.")
   end
 
+  test "the square « Inventaire » of the card opens « Ma fiche » on its inventory, even after another tab" do
+    open_room_as("joueur")
+    wait_for_controller("[data-controller~=game-room-panels]", "game-room-panels")
+
+    find("#game-room-story-card a[aria-label=Inventaire]").click
+
+    assert_selector "#game-room-panel-character[data-open] #game-room-panel-inventory:not([hidden])", text: "Potion"
+    within("#game-room-panel-character[data-open]") { find("[role=tab]", text: "En jeu").click }
+    page.send_keys(:escape)
+    assert_no_selector "#game-room-panel-character[data-open]"
+
+    find("#game-room-story-card a[aria-label=Inventaire]").click
+
+    assert_selector "#game-room-panel-inventory-tab[aria-selected=true]"
+    assert_selector "#game-room-panel-inventory:not([hidden])", text: "Potion"
+  end
+
   test "a player takes a potion away, then the last one after the question" do
     open_room_as("joueur")
     open_inventory

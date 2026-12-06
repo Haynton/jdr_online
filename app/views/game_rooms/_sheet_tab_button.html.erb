@@ -1,0 +1,11 @@
+<%# A square of the card at the bottom of a player's room (game_rooms/_story_card) that opens the window « Ma fiche » on
+    one of its tabs, the inventory (game_room_panels_controller.js#openSheetTab); the same look as the squares of the
+    panels (game_rooms/_card_panel_button) %>
+<% name = sheet_tab_name(panel) %>
+<% window_id = game_room_panel_id("character") %>
+<%= link_to "##{sheet_tab_id(panel)}", class: button_classes(:secondary, size: :compact_icon),
+            title: name, aria: { label: name, controls: window_id },
+            data: { action: "game-room-panels#openSheetTab keydown.space->game-room-panels#openSheetTab",
+                    game_room_panels_window_param: window_id, game_room_panels_tab_param: sheet_tab_id(panel) } do %>
+  <%= render game_room_panel_icon(panel), css_class: "size-5" %>
+<% end %>

@@ -3,14 +3,16 @@ module SheetTemplates
   # disadvantage: `dice` dice rolled for one, keeping the highest or the lowest, on any die: decision of 26 November)
   # and its roll of initiative (a die, plus the value of a field of the sheet of a character and of an NPC). The die
   # of the initiative is one the roller knows (DiceRolls::Roller::SIDES). Its checks (a die, plus the modifier of a
-  # field the game master names, RollRequests) roll one the roller knows too
+  # field the game master names, RollRequests) roll one the roller knows too; difficulty_mark, the word before a
+  # difficulty in the texts of the creatures (RollRequests::Difficulties)
   class DiceRollsCheck < Check
     PARAMETERS = %w[modes initiative checks].freeze
-    CHECK_PARAMETERS = %w[sides].freeze
+    CHECK_PARAMETERS = %w[sides difficulty_mark].freeze
     MODE_PARAMETERS = %w[key label help dice keep].freeze
     INITIATIVE_PARAMETERS = %w[label sides modifier_from npc_modifier_from].freeze
     MODE_DICE = (2..5)
     HELP_MAX_LENGTH = 200
+    DIFFICULTY_MARK_MAX_LENGTH = 10
     # A field gives a number to add when it is a number, a calculated value or an ability (its modifier)
     NUMBER_TYPES = %w[number computed ability].freeze
 
@@ -90,7 +92,15 @@ module SheetTemplates
       return [[:invalid_checks_roll, {}]] unless checks.is_a?(Hash)
 
       unknown_errors(checks.keys - CHECK_PARAMETERS, :unknown_checks_parameter) +
-        sides_errors(checks["sides"], :invalid_checks_sides)
+        sides_errors(checks["sides"], :invalid_checks_sides) + difficulty_mark_errors(checks)
+    end
+
+    # The word before a difficulty in the texts of the creatures (« DD 13 »), short
+    def difficulty_mark_errors(checks)
+      mark = checks["difficulty_mark"]
+      return [] if mark.nil? || (valid_label?(mark) && mark.length <= DIFFICULTY_MARK_MAX_LENGTH)
+
+      [[:invalid_difficulty_mark, { count: DIFFICULTY_MARK_MAX_LENGTH }]]
     end
 
     # Each one is optional: without it, nothing is added to the die

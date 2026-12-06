@@ -106,7 +106,8 @@ module CharacterSheets
 
     # The bounds of the field (min and max of the template; an experience or a resource starts at 0)
     def sheet_number_options(character, field)
-      bounds = { min: FieldTypes.of(field).minimum(field), max: field["max"], step: field["step"] }.compact
+      minimum, maximum = FieldTypes.of(field).bounds(field, character&.sheet.to_h)
+      bounds = { min: minimum, max: maximum, step: field["step"] }.compact
       sheet_control_options(character, field).merge(class: SimpleFormFieldClasses::INPUT, **bounds)
     end
 

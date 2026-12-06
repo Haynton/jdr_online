@@ -28,14 +28,6 @@ module CharacterSheets
                         "focus-visible:outline-2 focus-visible:outline-offset-2 " \
                         "focus-visible:outline-focus-ring".freeze
 
-    # Under the name: the options that shape the character and its level, then the other lists that describe it (its
-    # size, its alignment, its languages)
-    def compact_identity_lines(character)
-      level = t("#{SCOPE}.level", level: character.current_level) if character.levels_up?
-      [[character_card_choices(character).presence, level].compact.join(" · "),
-       compact_describing_choices(character).join(" · ")].compact_blank
-    end
-
     # The abilities with the bonus of the section that has one per ability (the saving throws), nil without one
     def compact_abilities(character)
       _section, saves = own_tile_bonus_section(own_bonus_sections(character), character.game_table.ability_fields)
@@ -126,22 +118,6 @@ module CharacterSheets
       return false if FieldTypes.of(field).describes_character?(field)
 
       %i[facts boxes].include?(summary_group(field)) && FieldTypes.of(field).asked_on?(field, character.sheet)
-    end
-
-    def compact_describing_choices(character)
-      character.sheet_fields.filter_map do |field|
-        type = FieldTypes.of(field)
-        value = character.sheet[field["key"]]
-        next unless value.present? && type.describes_character?(field) && compact_list?(type, field)
-
-        type.summary_text(value, field)
-      end
-    end
-
-    # A list to pick in (the size, the alignment) or several options (the languages): read without its label. A text
-    # typed (the age, the history) would need its own
-    def compact_list?(type, field)
-      type.list_choices(field).present? || type.wide_in_summary?
     end
 
     def compact_item_name(item)

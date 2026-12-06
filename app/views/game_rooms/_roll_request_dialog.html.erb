@@ -2,15 +2,21 @@
     table chosen) or by « Jet » under a player (that player alone), never modal for the board behind: a <dialog> shown
     with showModal, closed after sending. Who (the players with a character made), what (a section of the sheet the
     template offers, RollRequestChoices, and its fields, a gold diamond on the one chosen, like the summary; or free
-    dice), then the difficulty (kept by the game master, or none), a bonus, the mode the template declares and who reads
-    the results. roll_request_form_controller.js shows the fields of the section chosen and sets the players asked %>
+    dice), then the difficulty (kept by the game master, or none), the mode the template declares and a bonus; sent
+    to the table or secret. roll_request_form_controller.js shows the fields of the section chosen and sets the players asked %>
 <% choices = RollRequestChoices.new(game_room.game_table) %>
 <% groups = choices.groups %>
 <dialog id="<%= RollRequestDialogHelper::DIALOG_ID %>" aria-labelledby="roll-request-dialog-title" tabindex="-1"
-        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/40 open:flex"
+        class="<%= roll_request_dialog_classes %>"
         data-controller="roll-request-form"
-        data-action="click@window->roll-request-form#openFrom click->roll-request-form#closeOnBackdrop turbo:submit-end->roll-request-form#closeAfterSending">
-  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
+        data-action="click@window->roll-request-form#openFrom click->roll-request-form#closeOnBackdrop turbo:submit-end->roll-request-form#closeAfterSending pointerdown->roll-request-form#notePointer keydown->roll-request-form#noteKeyboard change->roll-request-form#leaveChoiceFromPointer">
+  <%# Framed like the card of a roll of the players (Anthony, 6 December: « une belle fenêtre avec une bordure
+      intérieure, les coins escalier art déco »): a gold line inside its edge and the stepped corners, over everything %>
+  <div class="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
+    <span class="absolute inset-[7px] rounded-[13px] border border-(--line-art)"></span>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+  </div>
+  <header class="relative flex h-15 shrink-0 items-center border-b border-line pt-1.5 pr-7 pl-9">
     <h2 id="roll-request-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="roll-request-form#close">
@@ -20,45 +26,52 @@
   </header>
   <%= form_with url: game_table_roll_requests_path(game_room.game_table), scope: :roll_request,
                 class: "flex min-h-0 flex-1 flex-col" do |form| %>
-    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
-      <fieldset class="flex min-w-0 flex-col gap-2.5">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".who") %></legend>
+    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <fieldset class="mt-5 flex min-w-0 flex-col px-8">
+        <legend class="<%= roll_request_legend_classes %> float-left w-full">
+          <%= t(".who") %>
+        </legend>
         <div class="flex flex-wrap gap-2">
           <label class="<%= roll_request_chip_classes(with_round: true) %>">
             <input type="checkbox" class="sr-only" data-roll-request-form-target="everyone" data-action="roll-request-form#chooseEveryone">
-            <span class="<%= roll_request_chip_round_classes %>"><%= render "shared/icons/users_round", css_class: "size-3.5" %></span>
+            <span class="<%= roll_request_chip_round_classes %>"><%= render "shared/icons/users_round", css_class: "size-3" %></span>
             <%= t(".everyone") %>
           </label>
           <% roll_request_players(game_room).each do |player| %>
             <label class="<%= roll_request_chip_classes(with_round: true) %>">
               <%= check_box_tag "roll_request[participation_ids][]", player.id, false, id: "roll-request-player-#{player.id}",
                                 class: "sr-only", data: { roll_request_form_target: "player", action: "roll-request-form#choosePlayer" } %>
-              <%= render "characters/avatar", character: player.character, css_class: "size-6", round: true, initials: true,
-                                              initials_class: "text-[10px]" %>
+              <%= render "characters/avatar", character: player.character, css_class: "size-5", round: true, initials: true,
+                                              initials_class: "text-[9px]" %>
               <%= player.played_name %>
             </label>
           <% end %>
         </div>
+        <%= turbo_frame_tag RollRequestDialogHelper::CREATURES_FRAME,
+                            data: { roll_request_form_target: "reloaded",
+                                    src: game_table_roll_creatures_path(game_room.game_table) } %>
       </fieldset>
 
-      <fieldset class="flex min-w-0 flex-col gap-2.5">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".what") %></legend>
-        <div class="<%= roll_request_segments_grid_classes(groups.size + 1) %>" role="radiogroup" aria-label="<%= t(".what") %>">
+      <%# The kinds of roll as tabs across the whole card, the one chosen opening a page down to the foot of the window
+          (Anthony, 6 December: « le fond continue jusque tout en bas comme une page complète »): its fields, then the
+          difficulty, the mode and the other options on it %>
+      <div class="mt-4 flex min-w-0 flex-1 flex-col">
+        <p class="<%= roll_request_legend_classes %> px-8" aria-hidden="true"><%= t(".what") %></p>
+        <div class="<%= roll_request_kind_tab_list_classes %>" role="radiogroup" aria-label="<%= t(".what") %>">
           <% groups.each_with_index do |group, index| %>
-            <label class="<%= roll_request_segment_classes %>">
-              <%= radio_button_tag :roll_request_kind, "group-#{index}", index.zero?, class: "peer sr-only",
+            <label class="<%= roll_request_kind_tab_classes %>">
+              <%= radio_button_tag :roll_request_kind, "group-#{index}", index.zero?, class: "sr-only",
                                    data: { action: "roll-request-form#chooseKind" } %>
-              <%= render "game_tables/deco_choice_marks" %>
               <%= group.section %>
             </label>
           <% end %>
-          <label class="<%= roll_request_segment_classes %>">
-            <%= radio_button_tag :roll_request_kind, "free", groups.empty?, class: "peer sr-only",
+          <label class="<%= roll_request_kind_tab_classes %>">
+            <%= radio_button_tag :roll_request_kind, "free", groups.empty?, class: "sr-only",
                                  data: { action: "roll-request-form#chooseKind" } %>
-            <%= render "game_tables/deco_choice_marks" %>
             <%= t(".free_dice") %>
           </label>
         </div>
+        <div class="flex flex-1 flex-col gap-4 bg-page px-8 pt-3 pb-5">
         <% groups.each_with_index do |group, index| %>
           <div class="<%= roll_request_field_choices_grid_classes %> <%= "hidden" unless index.zero? %>" role="radiogroup" aria-label="<%= group.section %>"
                data-roll-request-form-target="panel" data-kind="group-<%= index %>">
@@ -86,77 +99,50 @@
                                                        min: DiceRolls::Roller::COUNTS.min, max: DiceRolls::Roller::COUNTS.max,
                                                        disabled: groups.any?, action: "input->roll-request-form#changeCount change->roll-request-form#changeCount" %>
         </div>
-      </fieldset>
 
-      <div class="grid gap-6 sm:grid-cols-2">
-        <fieldset class="flex min-w-0 flex-col gap-2.5">
+      <%# The difficulty (none until the game master sets one or takes one of the table) and the mode side by side %>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <fieldset class="flex min-w-0 flex-col gap-1.5 sm:w-48 sm:shrink-0">
           <legend class="<%= roll_request_legend_classes %>"><%= t(".difficulty") %></legend>
           <div class="flex flex-wrap items-center gap-2">
-            <%= render "game_rooms/roll_request_number", name: "roll_request[difficulty]", value: 12, label: t(".difficulty"),
+            <%= render "game_rooms/roll_request_number", name: "roll_request[difficulty]", value: 15, label: t(".difficulty"), disabled: true,
                                                          min: RollRequest::DIFFICULTIES.min, max: RollRequest::DIFFICULTIES.max,
-                                                         target: "difficulty" %>
+                                                         target: "difficulty", action: "input->roll-request-form#markOffers" %>
             <label class="<%= roll_request_chip_classes %>">
-              <input type="checkbox" class="sr-only" data-action="roll-request-form#toggleDifficulty">
+              <input type="checkbox" class="sr-only" checked data-roll-request-form-target="noDifficulty"
+                     data-action="roll-request-form#toggleDifficulty">
               <%= t(".no_difficulty") %>
             </label>
           </div>
         </fieldset>
-        <fieldset class="flex min-w-0 flex-col gap-2.5">
-          <legend class="<%= roll_request_legend_classes %>"><%= t(".bonus") %></legend>
-          <%= render "game_rooms/roll_request_number", name: "roll_request[bonus]", value: 0, label: t(".bonus"),
-                                                       min: DiceRolls::Roller::BONUSES.min, max: DiceRolls::Roller::BONUSES.max %>
-        </fieldset>
+        <%= render "game_rooms/roll_mode_choice", game_table: game_room.game_table, name: "roll_request[mode_key]",
+                                                   id_prefix: "roll-request-mode", css_class: "sm:flex-1",
+                                                   input_data: { roll_request_form_target: "mode" } %>
       </div>
 
-      <% modes = roll_request_modes(game_room.game_table) %>
-      <% if modes.any? %>
-        <fieldset class="flex min-w-0 flex-col gap-2.5">
-          <legend class="<%= roll_request_legend_classes %>"><%= t(".mode") %></legend>
-          <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= t(".mode") %>">
-            <label class="<%= roll_request_segment_classes %>">
-              <%= radio_button_tag "roll_request[mode_key]", "", true, id: "roll-request-mode-none", class: "peer sr-only",
-                                   data: { roll_request_form_target: "mode" } %>
-              <%= render "game_tables/deco_choice_marks" %>
-              <%= t(".normal") %>
-            </label>
-            <% modes.each do |mode| %>
-              <label class="<%= roll_request_segment_classes %>" title="<%= mode["help"] %>">
-                <%= radio_button_tag "roll_request[mode_key]", mode["key"], false, id: "roll-request-mode-#{mode['key']}",
-                                     class: "peer sr-only", data: { roll_request_form_target: "mode" } %>
-                <%= render "game_tables/deco_choice_marks" %>
-                <%= mode["label"] %>
-              </label>
-            <% end %>
-          </div>
-        </fieldset>
-      <% end %>
+      <p class="-mt-2 text-xs text-muted"><%= t(".difficulty_help") %></p>
+      <%= turbo_frame_tag RollRequestDialogHelper::DIFFICULTIES_FRAME,
+                          data: { roll_request_form_target: "reloaded", action: "turbo:frame-load->roll-request-form#markOffers",
+                                  src: game_table_roll_difficulties_path(game_room.game_table) } %>
 
-      <fieldset class="flex min-w-0 flex-col gap-2.5">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".seen_by") %></legend>
-        <div class="<%= roll_request_segments_grid_classes(roll_request_audiences.size) %>" role="radiogroup" aria-label="<%= t(".seen_by") %>">
-          <% roll_request_audiences.each do |audience, label| %>
-            <label class="<%= roll_request_segment_classes %>">
-              <%= radio_button_tag "roll_request[result_seen_by]", audience, audience == "table", id: "roll-request-seen-by-#{audience}",
-                                   class: "peer sr-only", data: { action: "roll-request-form#chooseAudience" } %>
-              <%= render "game_tables/deco_choice_marks" %>
-              <%= label %>
-            </label>
-          <% end %>
+      <div class="flex items-center gap-3">
+        <span class="<%= roll_request_legend_classes(spaced: false) %>"><%= t(".bonus") %></span>
+        <%= render "game_rooms/roll_request_number", name: "roll_request[bonus]", value: 0, label: t(".bonus"),
+                                                     min: DiceRolls::Roller::BONUSES.min, max: DiceRolls::Roller::BONUSES.max %>
+      </div>
         </div>
-        <p class="text-xs text-muted" data-roll-request-form-target="audienceHelp"><%= t(".seen_by_help.table") %></p>
-        <template data-roll-request-form-target="audienceHelps">
-          <% roll_request_audiences.each_key do |audience| %>
-            <span data-audience="<%= audience %>"><%= roll_request_audience_help(audience) %></span>
-          <% end %>
-        </template>
-      </fieldset>
+      </div>
     </div>
     <%# The two buttons share the width, like the window of confirmation; the action on top on a phone %>
-    <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
+    <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line bg-page px-8 pt-3 pb-7 sm:grid sm:grid-cols-2">
       <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="roll-request-form#close"><%= t(".cancel") %></button>
-      <button type="submit" class="<%= button_classes(:primary, full_width: true) %> gap-2" data-roll-request-form-target="submit">
-        <%= render "shared/icons/dices", css_class: "size-4" %><%= t(".send") %>
+      <button type="submit" name="roll_request[result_seen_by]" value="game_master" title="<%= t(".secret_help") %>"
+              class="<%= button_classes(:secondary, full_width: true) %> gap-2" data-roll-request-form-target="submit">
+        <%= render "shared/icons/eye_off", css_class: "size-4" %><%= t(".secret") %>
+      </button>
+      <button type="submit" name="roll_request[result_seen_by]" value="table"
+              class="<%= button_classes(:primary, full_width: true) %> gap-2" data-roll-request-form-target="submit">
+        <%= render "shared/icons/d20", css_class: "size-4" %><%= t(".send") %>
       </button>
     </footer>
   <% end %>

@@ -1,0 +1,24 @@
+<%# The modes of the dice the template declares (advantage, disadvantage), after « Normal », in segments: the window
+    « Demander un jet » and the window « Attaquer ». name and id_prefix of the radio buttons; input_data and css_class
+    (its place in the line around it): optional %>
+<% modes = roll_request_modes(game_table) %>
+<% if modes.any? %>
+  <fieldset class="flex min-w-0 flex-col gap-1.5 <%= local_assigns[:css_class] %>">
+    <legend class="<%= roll_request_legend_classes %>"><%= t("game_rooms.roll_request_dialog.mode") %></legend>
+    <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= t("game_rooms.roll_request_dialog.mode") %>">
+      <label class="<%= roll_request_segment_classes %>">
+        <%= radio_button_tag name, "", true, id: "#{id_prefix}-none", class: "peer sr-only", data: local_assigns[:input_data] %>
+        <%= render "game_tables/deco_choice_marks" %>
+        <%= t("game_rooms.roll_request_dialog.normal") %>
+      </label>
+      <% modes.each do |mode| %>
+        <label class="<%= roll_request_segment_classes %>" title="<%= mode["help"] %>">
+          <%= radio_button_tag name, mode["key"], false, id: "#{id_prefix}-#{mode['key']}", class: "peer sr-only",
+                               data: local_assigns[:input_data] %>
+          <%= render "game_tables/deco_choice_marks" %>
+          <%= mode["label"] %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+<% end %>
