@@ -2143,3 +2143,10 @@ Fait dans `fix/p3-story-card-inventory` (rapport d'Anthony du 6 décembre : « i
 
 - **Le carré « Inventaire » revient sur la carte de narration**, après « Ma fiche » (retiré le 5 décembre quand l'inventaire est devenu un onglet de « Ma fiche ») : il ouvre la fenêtre « Ma fiche » **sur son onglet Inventaire** (`game_rooms/_sheet_tab_button`, `game_room_panels_controller.js#openSheetTab`, qui ouvre la fenêtre puis choisit l'onglet ; un clic sur ce carré ne compte pas comme un clic à côté du panneau). Seulement quand la fiche a cet onglet (la table a des objets, `GameRoom#sheet_tabs`) : `StoryCardsHelper#story_card_squares`. Pendant les tours, la carte garde « Objets ».
 - Tests : `story_card_test.rb`, test système `game_room_inventory_test.rb` (ouvert sur l'inventaire, même après être revenu sur « En jeu »).
+
+Fait dans `fix/p3-turn-order-defeated` (rapport d'Anthony du 6 décembre : les vaincus et les joueurs morts restaient dans l'ordre des tours) :
+
+- **Un combattant hors de combat quitte l'ordre**, d'où que viennent ses PV (fiche rapide, attaque, « Annuler ») : une créature à 0 PV, un personnage de joueur mort (`CharacterDeathSaves#dead?`, échecs au nombre demandé). Un joueur mourant garde son tour : il y lance ses jets contre la mort. Si c'était son tour, la main passe au suivant (`TurnByTurns::Visibility.leave_all`). Le jeton reste sur le plateau, à terre
+- **Remis sur pied, il revient en renfort** (`Visibility#rejoin`, après celui qui joue, avec un jet s'il y a l'initiative), sauf s'il est caché aux joueurs. Choix confirmé par Anthony le 6 décembre
+- `CharacterFighter#note_a_fall` note aussi un changement « hors de combat » (`out_of_the_fight_by?`), `send_the_fall` suit l'ordre (`follow_the_order`) avant d'envoyer la barre
+- Test : `test/services/turn_by_turns/out_of_the_fight_test.rb`
