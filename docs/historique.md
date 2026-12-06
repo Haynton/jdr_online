@@ -2105,3 +2105,9 @@ Fait dans `fix/p3-room-face-updates` (point 2 du chantier des rechargements, dem
 - **Catalogue de la table changé** : les panneaux « Objets » et « Référence » du MJ se rechargent seuls (`TableBroadcasts#reload_room_panels`, qui sert aussi à « Rencontre »)
 - **Pseudo ou avatar changé** : `PartySender` (places de la visio, joueurs des réglages, fenêtres de don, barre des combattants) au lieu de recharger chaque salle ; un MJ renommé l'est aussi sur la page d'attente
 - Tests : `live_updates_test.rb` (renommage, catalogue, pseudo, MJ renommé sur la page d'attente, jamais de `refresh`), test système `game_room_panels_test.rb` (table renommée : la question de « Quitter » suit, la salle ne se recharge pas)
+
+Fait dans `fix/p3-dice-sound` (rapport d'Anthony du 6 décembre : « parfois le son des dés ne se déclenche pas ») :
+
+- **Causes trouvées dans `dice_sound.js`** : le son ne s'ouvrait qu'au **premier** clic ou à la première touche de la page (`once: true`) ; un navigateur qui le rendormait ensuite (Safari, quand la visio prend le son ou que l'onglet est quitté : état `interrupted`, que le code ne relançait pas, seul `suspended` l'était) laissait les dés muets jusqu'au rechargement. Et un enregistrement qui n'avait pas pu se charger une fois (réseau, page quittée pendant le chargement) restait retenu comme raté pour toute la vie de la page.
+- **Corrigé** : chaque clic ou touche réveille le son s'il dort (`openedContext`, tout état autre que `running` et `closed`) ; un chargement raté est oublié et redemandé au jet suivant (`loadedRecording`, une réponse en erreur comptée comme ratée). Fichier passé aux fonctions fléchées.
+- Test système : `dice_sound_test.rb` (un son par dé après un clic ; un enregistrement manquant redemandé au jet suivant, vérifié en échec avec l'ancien fichier). **Pas vérifiable d'ici dans Safari** (son réel) : à essayer à la main pendant un appel.
