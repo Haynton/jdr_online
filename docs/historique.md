@@ -2109,3 +2109,9 @@ Fait dans `fix/p3-room-face-updates` (point 2 du chantier des rechargements, dem
 Fait dans `fix/p3-language-picks-limit` (rapport d'Anthony du 6 décembre : « les sélecteurs de langues ne se grisent pas une fois le maximum de deux choisi ») :
 
 - **Les langues se grisent au maximum**, comme les autres choix limités : un champ `picks` qui a un `count` branche `pick_limit_controller.js` sur son `<fieldset>` (`CharacterSheets::DetailsHelper#picks_limit_data`, `#picks_box_data`) ; une fois `count` cases cochées, les autres sont désactivées et pâlissent (`has-disabled:` sur les pastilles, `PICK_PILL_CLASSES`, et sur les lignes des cases), jusqu'à ce qu'on en décoche une. Le serveur vérifie toujours le nombre (`FieldTypes::Picks#error_for`). Test système : `language_picks_limit_test.rb`.
+
+Fait dans `fix/p3-unique-email` (rapport d'Anthony du 6 décembre : « on peut créer plusieurs comptes avec la même adresse e-mail ») :
+
+- **Ce qui protégeait déjà** : Devise (`:validatable`) refuse une adresse prise, après l'avoir mise en minuscules et sans espaces autour (`case_insensitive_keys`, `strip_whitespace_keys`), et l'index unique `index_users_on_email` existe depuis la création de la table : deux adresses identiques à la lettre près sont impossibles, à l'inscription comme dans Paramètres › Compte. **Aucune migration.**
+- **Ce qui passait** : une adresse qui se lit pareil mais ne s'écrit pas pareil, avec un caractère invisible collé (espace sans largeur) ou des lettres pleine chasse (`ａnna@…`). `User` normalise l'adresse (`normalizes :email` : NFKC, caractères invisibles retirés, `User::INVISIBLE_CHARACTERS`), aussi à la connexion. Test : `unique_email_test.rb` (inscription refusée de cinq façons, connexion avec l'adresse normalisée, adresse d'un autre compte refusée dans les Paramètres).
+- **À vérifier avec Anthony** : comment le second compte a été créé (adresse exacte), si ce n'était pas l'un de ces cas.
