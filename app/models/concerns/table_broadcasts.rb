@@ -17,6 +17,7 @@ module TableBroadcasts
     after_destroy_commit :send_people_away
     after_update_commit :refresh_game_rooms, if: -> { saved_changes.keys.intersect?(ROOM_COLUMNS) }
     after_update_commit :show_the_rules_in_play, if: -> { saved_changes.keys.intersect?(PLAYED_RULE_COLUMNS) }
+    after_update_commit :reload_the_encounter_panel, if: :saved_change_to_encounter_from_board?
     after_update_commit :tell_people_of_the_change, if: -> { saved_changes.keys.intersect?(FACE_COLUMNS) }
     after_update_commit :show_invitations, if: -> { saved_change_to_status? && !draft? }
   end
@@ -42,6 +43,15 @@ module TableBroadcasts
       CharacterValuesSender.new(character).to_the_table
       InventorySender.new(character).to_its_player
       LevelGrantSender.new(character).to_game_master
+    end
+  end
+
+  # « Rencontre », loaded once opened, lists the enemies of the board or not: the game master's panel loads again
+  def reload_the_encounter_panel
+    in_its_language do
+      streams = ApplicationController.render(partial: "game_rooms/panel_reloaded", formats: [:turbo_stream],
+                                             locals: { game_table: self, panel: "encounter" })
+      Turbo::StreamsChannel.broadcast_stream_to(self, GameTableChannel::GAME_MASTER_AUDIENCE, content: streams)
     end
   end
 
