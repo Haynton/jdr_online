@@ -23,6 +23,7 @@ import { pointerMarks } from "map_editor/pointer_marks"
 import { showPlacedCharacters } from "map_editor/placed_characters"
 import CarriedObject from "map_editor/carried_object"
 import { gridSizeFor } from "map_editor/grid_size"
+import { fitsKeepalive } from "map_editor/save_body"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
 // floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each stroke
@@ -976,16 +977,17 @@ export default class extends Controller {
     this.saveStateTarget.textContent = text
   }
 
-  // keepalive: the last stroke is still saved when the page is left right after it
+  // keepalive: the last stroke is still saved when the page is left right after it, when the map is small enough
   request() {
+    const layout = JSON.stringify(this.layout.toJSON())
     const body = new FormData()
-    body.append("layout", JSON.stringify(this.layout.toJSON()))
+    body.append("layout", layout)
     body.append("columns", this.grid.columns)
     body.append("rows", this.grid.rows)
     return fetch(this.urlValue, {
       method: "PATCH",
       body,
-      keepalive: true,
+      keepalive: fitsKeepalive(layout),
       headers: jsonHeaders()
     })
   }

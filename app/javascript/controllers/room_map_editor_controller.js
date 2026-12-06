@@ -16,6 +16,7 @@ import { confirmWithDialog } from "confirm_dialog"
 import { tokensForEditing, charactersOfTokens, tokenChanges, withoutTokens } from "map_editor/play_tokens"
 import { rememberCellsInPlay, followMoves, withCellsInPlay } from "map_editor/followed_moves"
 import { gridSizeFor } from "map_editor/grid_size"
+import { fitsKeepalive } from "map_editor/save_body"
 import { defaultPicture, fittedPicture, isFitted, sliders } from "map_editor/picture_settings"
 import { tableLanguageHeaders } from "table_language"
 
@@ -300,12 +301,22 @@ export default class extends Controller {
     if (this.editing && this.hasChanges()) this.save()
   }
 
-  // A picture waiting cannot leave with the page (keepalive holds 64 KB at most): the browser asks first
+  // Changes that cannot leave with the page (keepalive holds 64 KB at most: a picture, a large map): the browser asks
   warnBeforeLeaving(event) {
-    if (!this.editing || !this.pictureFile) return
+    if (!this.hasChanges() || this.leavesWithThePage()) return
 
     event.preventDefault()
     event.returnValue = ""
+  }
+
+  leavesWithThePage() {
+    const { layout, tokens } = this.drawingToSave()
+    return !this.pictureFile && fitsKeepalive(layout, tokens)
+  }
+
+  drawingToSave() {
+    return { layout: JSON.stringify(withoutTokens(this.layout.toJSON())),
+             tokens: JSON.stringify(tokenChanges(this.boardTokensAtOpening, this.layout.tokens)) }
   }
 
   // Compared with the drawing as it was opened, written the same way (MapLayout#toJSON)
@@ -317,15 +328,15 @@ export default class extends Controller {
   }
 
   save() {
+    const { layout, tokens } = this.drawingToSave()
     const body = new FormData()
-    body.append("layout", JSON.stringify(withoutTokens(this.layout.toJSON())))
-    body.append("tokens", JSON.stringify(tokenChanges(this.boardTokensAtOpening, this.layout.tokens)))
+    body.append("layout", layout)
+    body.append("tokens", tokens)
     body.append("columns", this.grid.columns)
     body.append("rows", this.grid.rows)
     if (this.pictureFile) body.append("picture", this.pictureFile)
-    // keepalive (the page may be left) holds 64 KB at most: not with a picture
     return fetch(this.layoutUrlValue, {
-      method: "PATCH", body, keepalive: !this.pictureFile,
+      method: "PATCH", body, keepalive: this.leavesWithThePage(),
       headers: { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
     })
   }
