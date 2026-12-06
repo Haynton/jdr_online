@@ -1,0 +1,3 @@
+<%= turbo_stream.update CreatureAttacksHelper::ROLL_WINDOW_ID do %>
+  <%= render "game_tables/board_tokens/weapon_attacks/roll_window", chat_message:, game_master: %>
+<% end %>

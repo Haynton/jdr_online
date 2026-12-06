@@ -1,0 +1,35 @@
+<%# The window of dice of a player's weapon attack (decision of Anthony, 6 December: « la fenêtre de dés quand un joueur
+    attaque »), to the player and to the game master: the window of an attack of a creature (attack_rolls/_roll_window,
+    creature_attack_roll_controller.js), its d20 rolling, then what it gives once it stops: hit or missed, the bonus
+    added, the damage; the armour class to the game master only. It goes away by itself, its cross and Escape close it %>
+<% params = chat_message.event_params %>
+<% damage = weapon_attack_damage_text(params) %>
+<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> group/attack-roll pointer-events-auto w-[min(340px,calc(100vw-2rem))] motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
+         role="dialog" aria-labelledby="weapon-attack-roll-title"
+         data-controller="creature-attack-roll" data-creature-attack-roll-leaves-value="true"
+         data-action="dice-roll-animation:settled->creature-attack-roll#settled keydown.esc@window->creature-attack-roll#close">
+  <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+  <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+  <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-4 right-4" aria-label="<%= t(".close") %>"
+          title="<%= t(".close") %>" data-action="creature-attack-roll#close">
+    <%= render "shared/icons/x", css_class: "size-4" %>
+  </button>
+  <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
+  <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= params["attacker"] %></p>
+  <h2 id="weapon-attack-roll-title" class="mt-1 text-lg leading-tight font-extrabold text-balance text-ink">
+    <%= params["weapon"] %>
+    <span class="block text-sm font-medium text-muted"><%= t(".against", target: params["target"]) %></span>
+  </h2>
+  <div class="my-3 flex min-h-28 w-full items-center justify-center" aria-hidden="true">
+    <%= render "shared/dice_roll_card", roll: weapon_attack_card_roll(params), bare: true, stays: true %>
+  </div>
+  <div class="<%= CreatureAttacksHelper::AFTER_THE_DIE_CLASSES %> flex w-full flex-col items-center gap-1" role="status">
+    <p class="text-sm font-semibold text-ink"><%= weapon_attack_result_text(chat_message) %></p>
+    <% weapon_attack_roll_details(params, game_master:).each do |detail| %>
+      <p class="text-xs text-muted"><%= detail %></p>
+    <% end %>
+    <% if damage %>
+      <p class="mt-2 text-sm font-semibold text-ink"><%= damage %></p>
+    <% end %>
+  </div>
+</section>

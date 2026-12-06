@@ -66,16 +66,16 @@
     </div>
 
     <% if @game_room.game_master? %>
-      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card), then the window of its roll
-          (game_tables/board_tokens/attack_rolls/_roll_window) %>
+      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card) %>
       <%= render "game_rooms/turn_attack_dialog", anchor: "#game-room-turn-card" %>
-      <div id="<%= CreatureAttacksHelper::ROLL_WINDOW_ID %>" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 empty:hidden"></div>
     <% else %>
       <%= render "game_rooms/turn_attack_dialog" %>
       <%= render "game_rooms/turn_reaction_dialog" %>
       <%= render "game_rooms/turn_general_actions_dialog" %>
       <%= render "game_rooms/turn_item_uses_dialog" %>
     <% end %>
+    <%# The window of the roll of an attack: a creature's (attack_rolls/_roll_window), a player's (weapon_attacks/_roll_window) %>
+    <div id="<%= CreatureAttacksHelper::ROLL_WINDOW_ID %>" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 empty:hidden"></div>
     <%# The windows of the steps « PNJ et ennemis », « Sorts et objets » and « Cartes », opened from the panels of the
         game master: adding an NPC, an enemy, an item or a map never leaves the game (decision) %>
     <% if @game_room.game_master? %>

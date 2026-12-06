@@ -40,6 +40,8 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     assert_select "label", text: /Arc court/, count: 0
     assert_select "[data-line='0'] label", text: /Gobelin\s.*1,5 m · À portée/m
     assert_select "#turn-reaction-0-target-#{@far_goblin.id}[disabled]"
+    assert_select "input[type=radio][name=bonus_die][value='-1d4']"
+    assert_select "input[name=situational_bonus]"
     assert_select "button", text: "Lancer Bouclier"
     assert_select "button", text: "Lancer Projectile magique", count: 0
   end
@@ -53,11 +55,17 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     post path, params: { line: 0, target: @far_goblin.id }, as: :turbo_stream
     assert_response :unprocessable_content
 
-    post path, params: { line: 0, target: @goblin.id }, as: :turbo_stream
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post path, params: { line: 0, target: @goblin.id, bonus_die: "+1d4", situational_bonus: "2" }, as: :turbo_stream
+    end
     assert_response :ok
     assert_equal ["reaction"], @grom_token.reload.turn_actions_spent
-    assert_equal "reaction", @game_table.chat_messages.last.event_params["turn_action"]
+    line = @game_table.chat_messages.last
+    assert_equal ["reaction", 2, "+1d4"], [*line.event_params.values_at("turn_action", "situational_bonus"),
+                                           line.event_params.dig("bonus_die", "notation")]
     assert_select "turbo-stream[target=turn-reaction-#{@grom_token.id}] template button[disabled]"
+    assert_select "turbo-stream[target=#{CreatureAttacksHelper::ROLL_WINDOW_ID}]", text: /Hache.*contre Gobelin/m
+    assert(game_master_streams.any? { |stream| stream["target"] == CreatureAttacksHelper::ROLL_WINDOW_ID })
 
     post path, params: { line: 0, target: @goblin.id }, as: :turbo_stream
     assert_response :unprocessable_content
