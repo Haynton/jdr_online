@@ -19,7 +19,7 @@
     <% level_feats.each_with_index do |level_feat, index| %>
       <button type="button" role="tab" id="level-feat-tab-<%= level_feat.level %>" aria-controls="level-feat-panel-<%= level_feat.level %>"
               aria-selected="<%= index == selected %>" tabindex="<%= index == selected ? 0 : -1 %>"
-              class="group/tab -mb-px shrink-0 cursor-pointer border-b-2 border-transparent pt-1 pr-4 pb-2 pl-0 text-left w-40 aria-selected:border-brass focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
+              class="group/tab -mb-px shrink-0 cursor-pointer border-b-2 border-transparent pt-1 pr-4 pb-2 pl-0 text-left w-40 aria-selected:border-chosen-line focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring"
               data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys">
         <%# The diamond above the level (Anthony's idea): the level and its summary start from one edge, and the tab is
             narrower %>

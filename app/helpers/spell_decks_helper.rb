@@ -23,7 +23,7 @@ module SpellDecksHelper
     rounded-[11px] border border-line bg-surface px-2 pt-2.5 pb-4 text-center text-ink shadow-md
     [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] motion-safe:transition motion-safe:duration-150
     hover:z-10 hover:-translate-y-3 hover:border-field-line aria-pressed:z-10 aria-pressed:-translate-y-5
-    aria-pressed:border-brass aria-pressed:[--line-art:var(--color-brass)] data-refused:*:opacity-45
+    aria-pressed:border-chosen-line aria-pressed:[--line-art:var(--color-brass)] data-refused:*:opacity-45
     focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The big card, in the middle of the screen (decision of Anthony, 4 December; spell_deck_controller.js#place sets its

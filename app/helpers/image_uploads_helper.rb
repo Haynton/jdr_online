@@ -10,8 +10,8 @@ module ImageUploadsHelper
   # fall under 4.5 there)
   EMPTY_FRAME_CLASSES = %w[
     relative flex size-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[inherit] border-2
-    border-dashed border-field-line bg-surface px-3 text-center text-muted transition-colors hover:border-brass
-    hover:bg-surface-raised hover:text-ink group-data-dragging/upload:border-brass
+    border-dashed border-field-line bg-surface px-3 text-center text-muted transition-colors hover:border-chosen-line
+    hover:bg-surface-raised hover:text-ink group-data-dragging/upload:border-chosen-line
     group-data-dragging/upload:bg-primary-soft group-data-dragging/upload:text-ink has-[:focus-visible]:outline-2
     has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus-ring
   ].join(" ").freeze

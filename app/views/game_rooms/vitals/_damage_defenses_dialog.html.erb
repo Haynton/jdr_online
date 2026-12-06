@@ -31,7 +31,7 @@
           <%= hidden_field_tag "damage_defenses[#{field["key"]}][]", "", id: nil %>
           <div class="mt-2 flex flex-wrap gap-2">
             <% FieldTypes.of(field).labelled_options(field).each do |label, option| %>
-              <label class="flex h-8 cursor-pointer items-center rounded-full border border-line px-3 text-sm text-ink transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring">
+              <label class="flex h-8 cursor-pointer items-center rounded-full border border-line px-3 text-sm text-ink transition-colors hover:bg-surface-raised has-checked:border-chosen-line has-checked:bg-primary-soft has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring">
                 <%= check_box_tag "damage_defenses[#{field["key"]}][]", option, Array(character.sheet.to_h[field["key"]]).include?(option),
                                   id: "#{dialog_id}-#{field["key"]}-#{option}", class: "sr-only" %>
                 <%= label %>
