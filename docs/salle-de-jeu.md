@@ -295,9 +295,10 @@ Aucun élément de la salle ne lit un champ par sa clé (`armor_class`, `class`.
 |---|---|---|---|
 | `defense` (un champ au plus) | La case dorée, nommée par l'abréviation du champ (« CA »), pour un joueur et pour une créature | Classe d'armure | Protection |
 | `subtitle` | La ligne sous le nom, avant le niveau | Classe, Espèce | Profession |
-| `quick_stat` | « Ma fiche », à côté de la case dorée | Initiative, Vitesse, Dés de vie, Bonus de maîtrise | — |
+| `quick_stat` | « Ma fiche », à côté de la case dorée | Initiative, Vitesse, Dés de vie, Bonus de maîtrise, DD des capacités, DD des sorts | — |
 | `spell_stat` | Le haut de « Sorts » | DD des sorts, Attaque des sorts | — |
-| `fighter_stat` | La fiche rapide du MJ, à côté de la case dorée ; un bonus avec `passive_base` y montre sa valeur passive | Vitesse, Perception (passive, base 10) | — |
+| `fighter_stat` | La fiche rapide du MJ, à côté de la case dorée ; un bonus avec `passive_base` y montre sa valeur passive | Vitesse, Perception (passive, base 10), DD des capacités, DD des sorts | — |
+| `story_card` | La carte du personnage dans le récit, entre la case dorée et les PV | DD des capacités, DD des sorts, perception passive (avec `passive_base`) | — |
 
 « Détails » laisse de côté les champs déjà montrés (`defense`, `quick_stat`, `spell_stat`). Les tables d'avant ont reçu ces places par la migration `MarkGameRoomFieldsInTemplates`.
 
