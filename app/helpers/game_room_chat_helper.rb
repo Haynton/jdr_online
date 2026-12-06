@@ -111,6 +111,7 @@ module GameRoomChatHelper
     # count stays a number, for the plural; count_text is written in the numbers of the reader (« 23 000 »)
     values["count_text"] = number_with_delimiter(values["count"]) if values["count"].is_a?(Integer)
     values["defense_text"] = chat_damage_defense_text(line.event_params)
+    values["mode_text"] = line.event_params["mode"] ? " (#{line.event_params['mode']})" : ""
     t(CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
   end
 

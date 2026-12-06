@@ -2105,3 +2105,11 @@ Fait dans `fix/p3-room-face-updates` (point 2 du chantier des rechargements, dem
 - **Catalogue de la table changé** : les panneaux « Objets » et « Référence » du MJ se rechargent seuls (`TableBroadcasts#reload_room_panels`, qui sert aussi à « Rencontre »)
 - **Pseudo ou avatar changé** : `PartySender` (places de la visio, joueurs des réglages, fenêtres de don, barre des combattants) au lieu de recharger chaque salle ; un MJ renommé l'est aussi sur la page d'attente
 - Tests : `live_updates_test.rb` (renommage, catalogue, pseudo, MJ renommé sur la page d'attente, jamais de `refresh`), test système `game_room_panels_test.rb` (table renommée : la question de « Quitter » suit, la salle ne se recharge pas)
+
+Fait dans `fix/p3-attack-roll-mode` (rapport d'Anthony du 6 décembre : le joueur ne pouvait pas choisir l'avantage ou le désavantage de son jet pour toucher) :
+
+- **« Mode » dans la fenêtre « Attaquer »** : Normal, puis les modes des dés du modèle (Avantage, Désavantage), les segments de « Demander un jet » (partiel partagé `game_rooms/_roll_mode_choice`). Le serveur lance le d20 dans ce mode (`TurnAttacks::ToHitMode`, `WeaponAttack#with_mode`) ; un mode que le modèle ne déclare pas refuse l'attaque
+- **Deux modes contraires s'annulent** (règle du SRD : avantage et désavantage donnent un seul dé) : l'avantage choisi contre une cible à longue portée (désavantage du modèle, `long_range_mode`) lance un seul dé. Deux modes « contraires » : ceux qui ne gardent pas le même dé (`keep`), sans nom de règle écrit dans le code
+- **Le fil dit le mode** : « Grom attaque Gobelin avec Hache : 18 (Avantage), touché. » (`mode`, `mode_text` de `GameRoomChatHelper`)
+- **Pas fait, à préciser par Anthony** : « ses bonus ne s'appliquent pas toujours » (aucun cas retrouvé : le bonus de maîtrise, le modificateur, l'Archerie et le bonus magique sont comptés ; voir la question remontée), et l'attaque d'opportunité garde un jet sans choix
+- Tests : `turn_weapon_attacks_test.rb` (mode choisi, annulation avec la longue portée, le plus haut des deux dés, mode inconnu refusé)
