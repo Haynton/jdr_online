@@ -20,7 +20,7 @@
 <% items = character.inventory_items.sort_by { |item| I18n.transliterate(item.name).downcase } %>
 <% play_fields = own_inventory_play_fields(character) - character.currency_fields %>
 <% if character.currency_fields.any? %>
-  <%= render "game_rooms/panels/purse", character: character, game_table: game_room.game_table,
+  <%= render "game_rooms/panels/purse", character: character, game_room: game_room, game_table: game_room.game_table,
                                         error: local_assigns[:purse_error], coin: local_assigns[:purse_coin] %>
 <% end %>
 <% if character.counts_encumbrance? %>

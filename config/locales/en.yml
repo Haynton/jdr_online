@@ -1363,6 +1363,15 @@ en:
       count:
         hint: "How many options the player may tick at most."
         label: "Number of choices"
+      coin_metal:
+        hint: "The metal of the coin: its colour in the purse."
+        label: "Metal of the coin"
+        values:
+          copper: "Copper"
+          electrum: "Electrum"
+          gold: "Gold"
+          platinum: "Platinum"
+          silver: "Silver"
       currency:
         hint: "A coin of the money of the character: shown in its inventory, added or taken out by its player, given by the game master."
         label: "Coin"
@@ -1695,6 +1704,7 @@ en:
           one: "The GM moves “%{item}” from %{giver} to %{receiver}."
           other: "The GM moves %{count} × “%{item}” from %{giver} to %{receiver}."
         money_given: "The GM gave %{count} %{coin} to %{character}."
+        money_handed_over: "%{giver} gives %{count} %{coin} to %{receiver}."
         spell_copied: "%{character} copies “%{spell}” into their spellbook (%{count} %{coin})."
         spells_changed: "%{character} changes their spells: %{changes}."
         dice_rolled_html: "%{roller} rolls %{notation}: <strong>%{total}</strong>"
@@ -2032,9 +2042,14 @@ en:
         equipped: "Equipped"
       purse:
         amount: "Amount"
-        coin: "Coin"
-        remove: "Take out"
-        title: "Money"
+        cancel: "Cancel"
+        close: "Close"
+        give: "Give"
+        give_hint: "Each one receives the coin and the amount chosen in the purse."
+        give_title: "Give coins"
+        remove: "Spend"
+        spend: "Coin to spend or give"
+        title: "Purse"
       carried_weight:
         carried: "Weight carried"
         carried_value: "%{carried} of %{capacity} %{unit}"
@@ -2622,6 +2637,12 @@ en:
         save: "Save"
         subtitle: "The spells of %{name}, within the numbers of their class and level. The change is written in the chat."
         title: "Change my spells"
+    purse_gifts:
+      create:
+        invalid_amount: "Enter an amount of at least 1."
+        no_receiver: "Choose at least one player."
+        not_enough: "There are only %{count} %{coin} in the purse."
+        too_much: "%{character} cannot have more than %{max} %{coin}."
     purses:
       update:
         invalid_amount: "Enter an amount of at least 1."

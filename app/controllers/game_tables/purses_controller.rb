@@ -3,9 +3,12 @@
 # added: money comes from the game master (« Donner de l'argent », GameTables::MoneyGiftsController; decision of
 # Anthony, 6 December: « le joueur ne doit pas pouvoir s'ajouter de l'or »; adding was allowed since 26 November).
 # Saved: only a player accepted at the table, for their own complete character; anyone else gets a 404. The answer
-# redraws the panel in place, the error under the form when the amount is refused
+# redraws the panel in place, the error under the form when the amount is refused; the purse goes to the table too
+# (the window of the game master, SharesCharacterChanges)
 module GameTables
   class PursesController < ApplicationController
+    include SharesCharacterChanges
+
     def update
       participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
       character = participation.character
@@ -29,7 +32,10 @@ module GameTables
       error = character.change_money(field, -amount)
       return money_error(error, character, field) if error
 
-      t(".not_saved") unless character.save
+      return t(".not_saved") unless character.save
+
+      share_the_new_values(character)
+      nil
     end
 
     def money_error(error, character, field)

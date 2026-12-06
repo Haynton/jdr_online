@@ -310,13 +310,18 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     @character.update!(sheet: @character.sheet.merge("silver" => 8))
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "#game-room-inventory form[action=?] select[name=coin] option[value=silver]",
+    assert_select "#game-room-inventory form[action=?] input[type=radio][name=coin][value=silver]",
                   game_table_purse_path(@game_table)
+    assert_select "#character-#{@character.id}-purse dd", text: "8"
     assert_select "#game-room-inventory button[value=add]", count: 0
 
-    patch game_table_purse_path(@game_table), params: { coin: "silver", amount: 3 }, as: :turbo_stream
+    # The purse goes to the table too: the window of the game master shows it
+    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      patch game_table_purse_path(@game_table), params: { coin: "silver", amount: 3 }, as: :turbo_stream
+    end
     assert_equal 5, @character.reload.sheet["silver"]
     assert_select "turbo-stream[action=replace][target=game-room-inventory]"
+    assert(broadcasts.any? { |element| element["targets"] == "#character-#{@character.id}-purse" })
 
     patch game_table_purse_path(@game_table), params: { coin: "silver", amount: 9 }, as: :turbo_stream
     assert_response :unprocessable_content
@@ -324,6 +329,15 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     patch game_table_purse_path(@game_table), params: { coin: "silver", amount: 2, direction: "add" }, as: :turbo_stream
     assert_equal 3, @character.reload.sheet["silver"]
+  end
+
+  test "the game master sees the purse of a player in the window of their character" do
+    @character.update!(sheet: @character.sheet.merge("silver" => 15))
+    sign_in @game_master
+    get game_table_character_sheet_path(@game_table, @character), headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+
+    assert_select "#character-#{@character.id}-purse div[title=?] dd", "Pièces d'argent", text: "15"
+    assert_select "#character-#{@character.id}-purse ~ form", count: 0
   end
 
   test "nobody fills the purse of a coin the template does not declare, nor the game master their own" do
