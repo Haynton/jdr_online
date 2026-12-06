@@ -1,8 +1,12 @@
 <%# The title bar of the window of an NPC (game_tables/npcs/_dialog): its name, what it is, the close cross; the same
     for its form (game_tables/npcs/_window) and for what it carries (game_tables/npc_inventory_items/index). banded: above the tabs of the window, on the band of
-    the page with them, one dark block (decision of Anthony, 5 December), without a line between them %>
+    the page with them, one dark block (decision of Anthony, 5 December), without a line between them, in the frame of
+    a window with tabs (shared/_window_frame) %>
 <% banded = local_assigns.fetch(:banded, false) %>
-<header class="flex shrink-0 items-start justify-between gap-4 py-3 pr-3 pl-6 <%= banded ? "bg-page" : "border-b border-line" %>">
+<% if banded %>
+  <%= render "shared/window_frame" %>
+<% end %>
+<header class="<%= banded ? "#{WindowTabsHelper::WINDOW_HEADER_CLASSES} bg-page" : "flex shrink-0 items-start justify-between gap-4 border-b border-line py-3 pr-3 pl-6" %>">
   <div class="min-w-0">
     <h2 id="npc-dialog-title" class="truncate text-lg font-semibold text-ink"><%= title %></h2>
     <% if subtitle %>
