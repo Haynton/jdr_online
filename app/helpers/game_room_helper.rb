@@ -22,6 +22,7 @@ module GameRoomHelper
     "character" => "game_rooms/panels/character", "npcs" => "game_rooms/panels/npcs",
     "maps" => "game_rooms/panels/maps", "items" => "game_rooms/panels/items",
     "inventory" => "game_rooms/panels/inventory", "spells" => "game_rooms/panels/spells",
+    "spell_cards" => "game_rooms/panels/spell_cards",
     "skills" => "game_rooms/panels/skills", "features" => "game_rooms/panels/features",
     "details" => "game_rooms/panels/details",
     "encounter" => "game_rooms/panels/encounter", "rules" => "game_rooms/panels/rules",

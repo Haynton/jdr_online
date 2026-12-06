@@ -10,8 +10,8 @@ module GameTables
     # master reads it, with what it does to an item (its curse, its persona); the rest as the player reads it
     TAB_PARTIALS = {
       IN_PLAY => "game_tables/character_sheets/in_play", "inventory" => "game_tables/character_sheets/inventory",
-      "skills" => "game_rooms/panels/skills", "features" => "game_rooms/panels/features",
-      "details" => "game_rooms/panels/details"
+      "spell_cards" => "game_rooms/panels/spell_cards", "skills" => "game_rooms/panels/skills",
+      "features" => "game_rooms/panels/features", "details" => "game_rooms/panels/details"
     }.freeze
 
     def character_window_panel_id(part)

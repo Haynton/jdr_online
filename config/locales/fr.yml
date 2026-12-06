@@ -2112,6 +2112,8 @@ fr:
         title: "Règles"
       skills:
         title: "Compétences"
+      spell_cards:
+        title: "Sorts"
       spells:
         change: "Changer mes sorts"
         class_stats: "%{dc_label} %{dc} · %{attack_label} %{attack}"

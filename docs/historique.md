@@ -2240,6 +2240,11 @@ Fait dans `feature/p3-purse-design` (demandes d'Anthony du 6 décembre : « rewo
 - **En direct** : la bourse part avec les autres valeurs du personnage (`game_tables/character_vitals/_streams`, `#character-<id>-purse`) ; `GameTables::PursesController` les envoie maintenant (`SharesCharacterChanges`)
 - Tests : `game_room_test.rb` (choix de la pièce, envoi à la table, bourse dans la fenêtre du MJ), `purse_gifts_test.rb` (don à plusieurs, refus, personne hors de la table), `sheet_template_validator_test.rb` (métal inconnu refusé)
 
+Fait dans `feature/p3-spells-tab` (demande d'Anthony du 6 décembre : « il faudrait que ce soit dans un onglet Sorts, avec des petites cartes qui se chevauchent et s'ouvrent en grande carte de sort, MJ et joueur ») :
+
+- **Onglet « Sorts »** dans « Ma fiche » du joueur et dans la fenêtre d'un joueur du MJ (`GameRoomTools::SHEET_TABS`, `spell_cards`, partiel `game_rooms/panels/_spell_cards`, absent pour un personnage sans sort) : les sorts rangés par niveau, sorts mineurs d'abord, chaque niveau avec ses emplacements en losanges (`_spell_level_slots`, remplacés en direct par `character_vitals/_streams`), puis ses petites cartes qui se chevauchent, celles de la main du combat (`SpellDecksHelper`)
+- Un clic sur une petite carte l'ouvre en grande carte (`spell_card_dialog_controller.js`, `spells/_card_dialog`) ; la face d'une carte est écrite une fois, `game_rooms/_spell_deck_card_face`, partagée avec la main du combat
+
 Fait dans `feature/p3-hand-over-reach` (demande d'Anthony du 6 décembre : « un joueur ne doit pouvoir donner de l'argent et des objets qu'à des joueurs, PNJ, compagnons ou ennemis présents sur la carte et visibles, et suffisamment proches de lui » ; distance validée : « une case autour ») :
 
 - **À portée de main** (`HandOverReach`) : un personnage dont un jeton est sur le plateau, sur une des huit cases autour du jeton du donneur, montré aux joueurs (`hidden: false`) et sans un état qui le cache (`unseen` du modèle : Invisible, voir `fix/p3-attack-conditions`) ; ni brouillon ni vaincu. Personne tant que le donneur n'a pas de jeton sur le plateau. Le SRD 5.2.1 ne donne pas de distance pour tendre un objet : c'est une interaction avec un objet, à portée de main

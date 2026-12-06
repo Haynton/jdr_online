@@ -2141,6 +2141,8 @@ en:
         title: "Rules"
       skills:
         title: "Skills"
+      spell_cards:
+        title: "Spells"
       spells:
         change: "Change my spells"
         class_stats: "%{dc_label} %{dc} · %{attack_label} %{attack}"
