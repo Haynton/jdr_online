@@ -38,5 +38,9 @@ module JdrOnline
 
     # The sender of every email (Devise and the mailers of the app): written once, read by both
     config.x.mail_sender = "Fumble Quest <noreply@fumblequest.com>"
+
+    # The pages leave compressed (the room of the game master: 3 MB, 184 KB once compressed). After the static files,
+    # which Sprockets compresses beforehand
+    config.middleware.insert_after ActionDispatch::Static, Rack::Deflater
   end
 end
