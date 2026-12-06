@@ -16,6 +16,16 @@ module Users
       redirect_to settings_account_path
     end
 
+    # A game master keeps their account while they run a table: deleted, they left it without one, their players
+    # stuck in it and their invitations broken
+    def destroy
+      tables = resource.game_tables.merge(Participation.game_master).pluck(:name)
+      return super if tables.empty?
+
+      redirect_to settings_account_path, alert: t(".game_master_of_tables", count: tables.size,
+                                                                            tables: tables.to_sentence)
+    end
+
     protected
 
     # Devise only accepts the email and the password at sign up

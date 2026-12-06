@@ -575,6 +575,11 @@ en:
     passwords:
       create:
         email_not_sent: "The email could not be sent. Please try again in a few minutes."
+    registrations:
+      destroy:
+        game_master_of_tables:
+          one: "You are the GM of “%{tables}”: hand it over to a player or delete the table before deleting your account."
+          other: "You are the GM of %{tables}: hand them over to a player or delete these tables before deleting your account."
   magic_items:
     attunement: "attunement"
   character_sheets:

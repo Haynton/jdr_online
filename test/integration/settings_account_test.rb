@@ -115,6 +115,32 @@ class SettingsAccountTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "a game master keeps their account while they run a table, told what to do" do
+    table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS)
+    table.participations.create!(user: @user, role: :game_master)
+
+    delete user_registration_path
+
+    assert User.exists?(@user.id)
+    assert_redirected_to settings_account_path
+    assert_equal "Vous êtes MJ de « La Crypte » : passez la main à un joueur ou supprimez la table avant de supprimer " \
+                 "votre compte.", flash[:alert]
+  end
+
+  test "an invitation to a table left without a game master is no longer a notification" do
+    table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS)
+    game_master = User.create!(email: "gm@example.com", username: "Julien", password: TEST_PASSWORD)
+    table.participations.create!(user: game_master, role: :game_master)
+    table.participations.create!(user: @user, role: :player, status: :pending)
+    assert_equal 1, Notification.count_for(@user)
+
+    table.participations.game_master.destroy_all
+    get notifications_path
+
+    assert_response :success
+    assert_equal 0, Notification.count_for(@user)
+  end
+
   test "a visitor is sent to the sign in page" do
     sign_out :user
     get settings_account_path

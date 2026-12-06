@@ -24,8 +24,10 @@ class Participation < ApplicationRecord
 
   # The invitations a player can answer: an invitation to a draft waits until the game master
   # has finished setting up the table (decision, same rule as the invitation link)
+  # Never to a table left without a game master (its account deleted before the guard of Users::RegistrationsController)
   scope :invitations_to_ready_tables, lambda {
     joins(:game_table).pending.where.not(game_tables: { status: GameTable::DRAFT_STATUS })
+                      .where(game_table_id: Participation.game_master.select(:game_table_id))
   }
   # "My tables": the tables of the user, and the invitations they have not answered yet
   scope :shown_in_my_tables, -> { joins(:game_table).accepted.or(invitations_to_ready_tables) }

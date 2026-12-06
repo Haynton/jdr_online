@@ -55,6 +55,8 @@ class ParticipationTest < ActiveSupport::TestCase
   test "my tables shows the accepted tables and the invitations to a ready table" do
     accepted = @game_table.participations.create!(user: @player)
     ready_table = GameTable.create!(name: "L'Ombre du Dragon", status: GameTable::READY_STATUS)
+    ready_table.participations.create!(user: User.create!(email: "mj@example.com", username: "Julien",
+                                                          password: TEST_PASSWORD), role: :game_master)
     invitation = ready_table.participations.create!(user: @player, status: :pending)
 
     assert_equal [accepted, invitation].sort_by(&:id), @player.participations.shown_in_my_tables.sort_by(&:id)

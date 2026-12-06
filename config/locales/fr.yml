@@ -546,6 +546,11 @@ fr:
     passwords:
       create:
         email_not_sent: "L'e-mail n'a pas pu être envoyé. Réessayez dans quelques minutes."
+    registrations:
+      destroy:
+        game_master_of_tables:
+          one: "Vous êtes MJ de « %{tables} » : passez la main à un joueur ou supprimez la table avant de supprimer votre compte."
+          other: "Vous êtes MJ de %{tables} : passez la main à un joueur ou supprimez ces tables avant de supprimer votre compte."
   magic_items:
     attunement: "lien"
   character_sheets:

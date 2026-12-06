@@ -35,7 +35,11 @@ class NotificationsTest < ActionDispatch::IntegrationTest
   end
 
   test "past nine notifications, the dot shows 9+" do
-    10.times { |table_number| invite_player(GameTable.create!(name: "Table #{table_number}", status: "ready")) }
+    10.times do |table_number|
+      table = GameTable.create!(name: "Table #{table_number}", status: "ready")
+      table.participations.create!(user: @game_master, role: :game_master)
+      invite_player(table)
+    end
     sign_in @player
     get settings_display_path
 
