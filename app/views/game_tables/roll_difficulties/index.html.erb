@@ -8,7 +8,7 @@
       <div class="flex flex-wrap gap-1.5">
       <% @offers.each do |offer| %>
         <% full_text = t(".offer", name: offer.name, label: offer.label, value: offer.value) %>
-        <button type="button" class="<%= roll_request_difficulty_offer_classes %>" data-difficulty="<%= offer.value %>"
+        <button type="button" class="<%= roll_request_difficulty_offer_classes %>" data-difficulty="<%= offer.value %>" data-offer-name="<%= offer.name %>"
                 data-roll-request-form-target="offer" data-action="roll-request-form#takeDifficulty"
                 aria-pressed="false" aria-label="<%= full_text %>">
           <strong class="tabular-nums"><%= offer.value %></strong><%= offer.name %>
