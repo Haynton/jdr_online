@@ -1652,6 +1652,7 @@ en:
         game_master_entered_room: "The GM comes into the room."
         level_granted: "The GM gives level %{level} to %{character}."
         map_event_triggered: "%{character} walks onto “%{event}”. %{rule}"
+        hidden_creature_bumped: "%{character} bumps into %{creature}, hidden in the way: their token stops just before."
         experience_given:
           one: "The GM gives 1 experience point to %{character}."
           other: "The GM gives %{count_text} experience points to %{character}."

@@ -104,6 +104,9 @@ class BoardTokenMovesTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal [2, 1], @aria_token.reload.values_at(:column, :row)
+    bump = @game_table.chat_messages.find_by!(event_key: "hidden_creature_bumped")
+    assert bump.game_master_only
+    assert_equal({ "character" => "Aria", "creature" => "Gobelin" }, bump.event_params)
   end
 
   test "a player's token goes around an NPC it sees" do
