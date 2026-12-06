@@ -15,7 +15,10 @@ module GameTables
 
       quantity = params[:quantity].to_i.clamp(QUANTITIES.min, QUANTITIES.max)
       enchantment = enchantment_for(item)
-      given = characters.map { |character| give(item, enchantment, character, quantity) }.first
+      given = Character.transaction do
+        characters.map { |character| give(item, enchantment, character, quantity) }.first
+      end
+      characters.each { |character| show_the_gift(character) }
       answer_in_the_room(notice: given_message(given, quantity, characters))
     end
 
@@ -33,9 +36,9 @@ module GameTables
     def give(item, enchantment, character, quantity)
       given = InventoryItem.from_entry(item, quantity: quantity, enchantment: enchantment)
       character.inventory_items << given
+      given.save!
       ChatMessage.record_event(@game_table, :item_given, game_master_only: !character.pc?,
                                                          item: given.name, character: character.name, count: quantity)
-      show_the_gift(character)
       given
     end
 
