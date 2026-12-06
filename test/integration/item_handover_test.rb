@@ -55,7 +55,7 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
     transfer = ItemTransfer.new(arrows, receiver: @pip, quantity: 20)
     InventoryItem.where(id: arrows.id).update_all(character_id: @pip.id) # the same gift sent twice, the first done
 
-    assert_raises(ActiveRecord::RecordNotFound) { transfer.call }
+    assert_raises(ItemTransfer::HandedOverMeanwhile) { transfer.call }
     assert_equal [20], @pip.inventory_items.where(key: "arrows").pluck(:quantity)
   end
 

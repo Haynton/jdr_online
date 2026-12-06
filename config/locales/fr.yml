@@ -2603,6 +2603,7 @@ fr:
         not_enough: "Pas assez d'or pour copier ce sort."
     own_item_gifts:
       create:
+        handed_over_meanwhile: "Cet objet vient d'être donné : il n'est plus dans votre inventaire."
         out_of_reach: "Ce personnage n'est plus à portée : il doit se tenir sur une case à côté de vous, visible."
     inventory_items:
       held_by_curse: "Une force vous empêche de vous séparer de « %{name} »."

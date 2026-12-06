@@ -2632,6 +2632,7 @@ en:
         not_enough: "Not enough gold to copy this spell."
     own_item_gifts:
       create:
+        handed_over_meanwhile: "This item has just been given: it is no longer in your inventory."
         out_of_reach: "This character is no longer within reach: they must stand on a cell next to yours, visible."
     inventory_items:
       held_by_curse: "A force keeps you from parting with “%{name}”."
