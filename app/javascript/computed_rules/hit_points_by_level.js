@@ -1,11 +1,5 @@
-// ComputedRules::HitPointsByLevel: at level 1 the highest roll of the hit die of the class plus the modifier of
-// basedOn, then at each level the average of the die (half plus one) plus that modifier, or, when the hit dice were
-// rolled (reader.hitPointRolls, null otherwise), each roll plus that modifier, at least 1 a level (a level gained with
-// the average in a list of rolls is null: the average). Each level after the first with the die of the class it was
-// taken in (multiclassing, reader.levelClassEffects; the class chosen when the page has none). A plain number, as a
-// text. Plus, at each level, the points the options of that class add (hit_points_per_level: the draconic resilience),
-// and the number typed in bonusFrom (the adjustment of the game master in play), never under 1. Nothing while a roll
-// the table imposes is still to make (HitPointMethods::Roll::NOT_ROLLED)
+// Twin of ComputedRules::HitPointsByLevel: the highest die at level 1, then the rolls or the average, at least 1 a level.
+// Nothing while a roll the table imposes is still to make (HitPointMethods::Roll::NOT_ROLLED)
 const NOT_ROLLED = "not_rolled"
 
 const hitPointsByLevel = ({ basedOn, levelFrom, classFrom, bonusFrom }, reader) => {

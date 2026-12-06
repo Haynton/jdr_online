@@ -1,9 +1,6 @@
 module ComputedRules
-  # The save DC of the features of the class chosen in class_from (decision of Anthony, 6 December: « la DD des
-  # capacités »): 8 + the proficiency + the modifier of the ability its effect feature_save_dc names
-  # (ChoiceEffects::FeatureSaveDc), from the level in that class it says (multiclassed: the first class, in the order
-  # taken, that reaches it). A plain number kept as a text, like the spell save DC ("13"). Nothing for a class
-  # without one, below that level, or until the ability has a score
+  # 8 + proficiency + the ability modifier the class names (ChoiceEffects::FeatureSaveDc), once the levels taken in that
+  # class reach its level; nothing otherwise
   class FeatureSaveDc < Base
     KEY = "feature_save_dc".freeze
     REQUIRED_PARAMETERS = %w[class_from proficiency level_from].freeze
