@@ -1,0 +1,20 @@
+<%# The creatures of the board in « À qui » of the window « Demander un jet », none chosen: the server rolls theirs as
+    soon as the roll is asked, their results for the game master alone. Loaded in its frame each time the window opens %>
+<%= turbo_frame_tag RollRequestDialogHelper::CREATURES_FRAME do %>
+  <% if @creatures.any? %>
+    <div class="mt-2 flex flex-col gap-1.5">
+      <p class="text-[11px] text-muted"><%= t(".hint") %></p>
+      <div class="flex flex-wrap gap-2">
+        <% @creatures.each do |creature| %>
+          <label class="<%= roll_request_chip_classes(with_round: true) %>">
+            <%= check_box_tag "roll_request[character_ids][]", creature.id, false, id: "roll-request-creature-#{creature.id}",
+                              class: "sr-only", data: { roll_request_form_target: "creature", action: "roll-request-form#choosePlayer" } %>
+            <%= render "characters/avatar", character: creature, css_class: "size-5", round: true, initials: true,
+                                            initials_class: "text-[9px]" %>
+            <%= creature.name %>
+          </label>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>

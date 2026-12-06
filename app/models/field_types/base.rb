@@ -179,6 +179,11 @@ module FieldTypes
       0
     end
 
+    # The lowest and the highest value it takes on this sheet (FieldTypes::Number#bounds)
+    def bounds(field, _sheet)
+      [minimum(field), field["max"]]
+    end
+
     # A help of its own, said whatever the template (a translation key), nil for the help of the template
     def fixed_hint
       nil

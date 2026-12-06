@@ -1,8 +1,9 @@
 <%# The modes of the dice the template declares (advantage, disadvantage), after « Normal », in segments: the window
-    « Demander un jet » and the window « Attaquer ». name and id_prefix of the radio buttons, input_data: optional %>
+    « Demander un jet » and the window « Attaquer ». name and id_prefix of the radio buttons; input_data and css_class
+    (its place in the line around it): optional %>
 <% modes = roll_request_modes(game_table) %>
 <% if modes.any? %>
-  <fieldset class="flex min-w-0 flex-col gap-2.5">
+  <fieldset class="flex min-w-0 flex-col gap-1.5 <%= local_assigns[:css_class] %>">
     <legend class="<%= roll_request_legend_classes %>"><%= t("game_rooms.roll_request_dialog.mode") %></legend>
     <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= t("game_rooms.roll_request_dialog.mode") %>">
       <label class="<%= roll_request_segment_classes %>">

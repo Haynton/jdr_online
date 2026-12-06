@@ -11,8 +11,10 @@ module StoryCardsHelper
   # « Ma fiche » has its square too, beside its portrait (decision of Anthony, 4 December: taken away while the card
   # was 424 px wide, as it pushed « Fin de tour » onto a line of its own; back once the card was 512 px, « il manque
   # l'icône Ma fiche »)
-  # (decision of Anthony, 5 December: the inventory is a tab of the window « Ma fiche », opened by its square)
+  # (decision of Anthony, 5 December: the inventory is a tab of the window « Ma fiche »; its square is back on 6
+  # December, « il manque une icône d'inventaire », and opens the window on that tab)
   STORY_CARD_PANELS = %w[character spells rules dice].freeze
+  INVENTORY_TAB = "inventory".freeze
   TURN_GIVEN_PANELS = %w[spells].freeze
 
   # The place of the player's own character in the strip, out of the turns; nil for the game master
@@ -27,9 +29,21 @@ module StoryCardsHelper
     on_turn ? panels - TURN_GIVEN_PANELS : panels
   end
 
-  # Out of a fight, « Sorts » opens the deck of the spells above the card (game_rooms/_spell_deck), not the panel
+  # Out of a fight, the squares of the panels with « Inventaire » after « Ma fiche », when the sheet has that tab
+  def story_card_squares(game_room)
+    panels = story_card_panels(game_room)
+    return panels unless panels.include?("character") && game_room.sheet_tabs.include?(INVENTORY_TAB)
+
+    panels.dup.insert(panels.index("character") + 1, INVENTORY_TAB)
+  end
+
+  # Out of a fight, « Sorts » opens the deck of the spells above the card (game_rooms/_spell_deck), not the panel;
+  # « Inventaire » the window « Ma fiche » on its tab
   def story_card_square_partial(panel)
-    panel == SpellDecksHelper::DECK_PANEL ? "game_rooms/spell_deck_button" : "game_rooms/card_panel_button"
+    return "game_rooms/spell_deck_button" if panel == SpellDecksHelper::DECK_PANEL
+    return "game_rooms/sheet_tab_button" if panel == INVENTORY_TAB
+
+    "game_rooms/card_panel_button"
   end
 
   def story_card_deck?(game_room)
