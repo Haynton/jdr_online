@@ -109,7 +109,7 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     start_the_turns
 
     TurnAttacks::WeaponAttack.new(@grom_token, 1, @far_goblin.id, random: FixedDice.new(18, 3))
-                             .with_mode("advantage").call
+                             .with_choices(choices(mode_key: "advantage")).call
 
     line = @game_table.chat_messages.last
     assert_equal [18 + 2, nil], line.event_params.values_at("to_hit", "mode")
@@ -120,7 +120,7 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     start_the_turns
 
     TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(4, 15, 5))
-                             .with_mode("advantage").call
+                             .with_choices(choices(mode_key: "advantage")).call
 
     line = @game_table.chat_messages.last
     assert_equal ["weapon_attack_hit", 15 + 3], [line.event_key, line.event_params["to_hit"]]
@@ -130,7 +130,7 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     start_the_turns
 
     assert_raises(TurnAttacks::WeaponAttack::Refused) do
-      TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id).with_mode("triple").call
+      TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id).with_choices(choices(mode_key: "triple")).call
     end
   end
 
@@ -152,6 +152,59 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     attack(FixedDice.new(9, 6))
     assert_equal ["weapon_attack_hit", 0], last_outcome
     assert_equal 6, @goblin.reload.hit_points["current"]
+  end
+
+  test "a bonus of the situation is added to the d20 and said in the feed; a bonus out of its range is refused" do
+    start_the_turns
+
+    TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(7, 4))
+                             .with_choices(choices(situational_bonus: "2")).call # 7 + 3 + 2 = 12, the goblin's AC
+
+    line = @game_table.chat_messages.last
+    assert_equal ["weapon_attack_hit", 12, 2],
+                 [line.event_key, *line.event_params.values_at("to_hit", "situational_bonus")]
+    I18n.with_locale(:fr) do
+      assert_includes ApplicationController.helpers.chat_event_text(line), "12 (bonus +2), touché"
+    end
+    [{ situational_bonus: "11" }, { situational_bonus: "deux" }, { bonus_die: "+1d20" }].each do |chosen|
+      assert_raises(TurnAttacks::WeaponAttack::Refused) { choices(**chosen) }
+    end
+  end
+
+  test "the die of a blessing is added to the d20, the die of a bane taken away, rolled by the server" do
+    start_the_turns
+
+    attack(FixedDice.new(6, 3, 4), bonus_die: "+1d4") # 6 + 3 + 3 = 12: hit, then 4 + 3 damage
+    assert_equal ["weapon_attack_hit", 7], last_outcome
+    line = @game_table.chat_messages.last
+    assert_equal [12, { "notation" => "+1d4", "total" => 3 }], line.event_params.values_at("to_hit", "bonus_die")
+    I18n.with_locale(:fr) do
+      assert_includes ApplicationController.helpers.chat_event_text(line), "12 (+1d4 : 3), touché"
+    end
+
+    attack(FixedDice.new(10, 2), bonus_die: "-1d4") # 10 + 3 - 2 = 11
+    assert_equal ["weapon_attack_missed", 0], last_outcome
+    assert_equal 11, @game_table.chat_messages.last.event_params["to_hit"]
+  end
+
+  test "the window of dice shows to the player and to the game master, the armour class to the game master only" do
+    start_the_turns
+    sign_in @player
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_select "input[name=situational_bonus][value='0'][min='-10'][max='10']"
+    assert_select "input[type=radio][name=bonus_die][value='+1d4']"
+
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_board_token_weapon_attack_path(@game_table, @grom_token),
+           params: { line: 0, target: @goblin.id, situational_bonus: "1", bonus_die: "+1d4" }, as: :turbo_stream
+    end
+
+    assert_select "turbo-stream[target=#{CreatureAttacksHelper::ROLL_WINDOW_ID}]" do
+      assert_select "[data-controller=creature-attack-roll]", text: /Hache.*contre Gobelin.*de bonus.*\+1d4 : \d/m
+      assert_select "p", text: /contre une CA/, count: 0
+    end
+    window = game_master_streams.find { |stream| stream["target"] == CreatureAttacksHelper::ROLL_WINDOW_ID }
+    assert_match(/contre une CA de 12/, window.to_html)
   end
 
   private
@@ -177,9 +230,13 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     ))
   end
 
-  def attack(dice)
+  def attack(dice, **chosen)
     @grom_token.update!(turn_actions_spent: [])
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).call
+    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).with_choices(choices(**chosen)).call
+  end
+
+  def choices(**chosen)
+    TurnAttacks::RollChoices.from(chosen)
   end
 
   def last_outcome

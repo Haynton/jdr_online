@@ -34,6 +34,27 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
     assert_no_selector "[data-aim-marks]"
   end
 
+  test "the attack rolls in its window of dice, the bonus stepped in « Attaquer » said under it, then it goes away" do
+    find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
+    assert_selector "dialog[open] [data-controller~=turn-attack-form]"
+    find("[data-board-token-id='#{@goblin.id}']").click
+    find("dialog[open] [data-action='number-stepper#increase']").click
+    assert_field "situational_bonus", with: "1"
+    find("label", text: "+1d4").click
+    page.save_screenshot(ENV["SHOT_FORM"]) if ENV["SHOT_FORM"]
+    find("dialog[open] [data-turn-attack-form-target=submit]").click
+
+    within("##{CreatureAttacksHelper::ROLL_WINDOW_ID}") do
+      assert_selector "[data-settled]", wait: 10
+      assert_text(/Touché !|Coup critique !|Raté\./)
+      assert_text "+3 à l'attaque, +1 de bonus"
+      assert_text(/\+1d4 : [1-4]/)
+      assert_no_text "contre une CA"
+    end
+    page.save_screenshot(ENV["SHOT_WINDOW"]) if ENV["SHOT_WINDOW"]
+    assert_no_selector "##{CreatureAttacksHelper::ROLL_WINDOW_ID} [data-controller=creature-attack-roll]", wait: 10
+  end
+
   private
 
   # The window covers the top left of the board in the small window of the tests: Grom and the goblin in the bottom

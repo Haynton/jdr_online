@@ -4,11 +4,13 @@
 # it is: anyone else is a 404 (BoardToken#movable_by?, the game master included: they roll their creatures from the
 # quick sheet). A refused attack (out of its turn, its action used, a target out of reach) shows the window again with
 # why, a 422. A done one goes in the feed of the table, takes the hit points at once (to the game master's page) and
-# spends the action of the turn (to the card of the player and the quick sheet of the game master)
+# spends the action of the turn (to the card of the player and the quick sheet of the game master). Its dice show in a
+# window, to the player and to the game master (weapon_attacks/_roll_window)
 module GameTables
   module BoardTokens
     class WeaponAttacksController < ApplicationController
       include TokenOfPlayer
+      include ShowsAttackDice
 
       def new
         @lines = CharacterSheets::WeaponAttacks.new(@token.character).call
@@ -16,7 +18,7 @@ module GameTables
 
       def create
         @result = TurnAttacks::WeaponAttack.new(@token, params.require(:line), params.require(:target))
-                                           .with_mode(params[:mode_key]).call
+                                           .with_choices(TurnAttacks::RollChoices.from(params)).call
         send_the_changes
         render formats: :turbo_stream
       rescue TurnAttacks::WeaponAttack::Refused, ActionController::ParameterMissing
@@ -28,10 +30,7 @@ module GameTables
       private
 
       def send_the_changes
-        target = @result.target
-        streams = render_to_string(partial: "game_tables/board_tokens/hit_points/streams", formats: [:turbo_stream],
-                                   locals: { token: target })
-        Turbo::StreamsChannel.broadcast_stream_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE, content: streams)
+        send_the_attack_to_the_game_master(@result)
         TurnByTurns::TurnActionsSender.new(@game_table).after_click(@token, by_game_master: false)
       end
     end
