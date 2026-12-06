@@ -223,6 +223,7 @@ end
 | `surface-raised` | Élément actif d'un menu, survol des boutons secondaires et discrets | `#2e2e2e` | `#ebe3d3` |
 | `logo-bg` | Carré du logo d20 (texte blanc) | `#1f1b18` | `#1f1b18` |
 | `brass` | Accent doré de « Mes tables » : petits libellés (rôle, « Mes tables »), contour de la carte choisie, pastille « + » (texte `page`) | `#e2c07c` | `#6b4d10` |
+| `chosen-line` | Contour doré d'un choix ou d'un état : pilule, tuile ou mode choisis, bouton `:attention` (décision d'Anthony du 6 décembre : `brass` brillait trop en sombre). Les losanges et les marqueurs pleins restent en `brass`. 3,93 sur `page` et 3,55 sur `surface` en sombre | `#877550` | `#6b4d10` |
 | `card-veil` | Voile derrière le texte d'une carte de table : parchemin plus chaud et plus foncé que `page` en clair (rendu moins blanc), `page-deep` en sombre. Textes : `ink`, `brass`, `ink/75` (pas `muted`, 3,81 en clair) | `#030605` | `#ebe0cc` |
 | `danger` | Bouton de suppression (texte blanc) | `#b91c1c` | `#b91c1c` |
 | `danger-hover` | Bouton de suppression au survol (texte blanc) | `#9d1818` | `#9d1818` |
