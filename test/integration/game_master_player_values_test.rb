@@ -100,6 +100,13 @@ class GameMasterPlayerValuesTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to game_table_character_sheet_path(@game_table, @character, tab: "details")
     assert_equal "Maudite.", @character.reload.gm_notes
+
+    # From the window: the form alone comes back, morphed in place (the window keeps its scroll)
+    patch game_table_character_note_path(@game_table, @character), params: { character_notes: { gm_notes: "Guérie." } },
+                                                                   as: :turbo_stream
+    assert_select "turbo-stream[action=replace][target=character-notes-form][method=morph] template textarea",
+                  text: "Guérie."
+    assert_equal "Guérie.", @character.reload.gm_notes
   end
 
   test "a player never writes nor reads the notes of the game master" do

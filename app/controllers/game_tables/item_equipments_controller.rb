@@ -12,7 +12,7 @@ module GameTables
       raise ActiveRecord::RecordNotFound unless @inventory_item.equippable?
 
       @inventory_item.equip(params[:equipped] == "1")
-      share_and_go_back
+      share_and_answer
     end
   end
 end

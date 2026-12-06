@@ -3,15 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 // « Donner » on a line of an inventory (the player's panel « Inventaire », the sheet a game master opened): opens the
 // window that hands the item to another player (game_rooms/_item_handover_dialog) for that item: its name in the
 // title, the address of its line in the form, how many from 1 up to all it has (hidden when it has one). The window
-// takes the focus itself and gives it back to the button. The buttons are rendered hidden and shown here: without
-// JavaScript, no window opens
+// takes the focus itself and gives it back to the button
 export default class extends Controller {
-  static targets = ["opener", "dialog", "title", "form", "quantity", "count"]
+  static targets = ["dialog", "title", "form", "quantity", "count"]
   static values = { title: String }
-
-  connect() {
-    this.openerTargets.forEach((opener) => { opener.hidden = false })
-  }
 
   // Escape closes the window natively, and the browser gives the focus back with its ring: taken again without it
   dialogTargetConnected(dialog) {

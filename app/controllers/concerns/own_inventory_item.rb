@@ -32,10 +32,9 @@ module OwnInventoryItem
   def redraw_inventory(attunement_error: nil, item_error: nil)
     game_room = GameRoom.new(@participation)
     shared = share_the_new_values(@participation.character.reload)
-    inventory = turbo_stream.replace("game-room-inventory", partial: "game_rooms/panels/inventory",
-                                                            locals: { game_room: game_room,
-                                                                      attunement_error: attunement_error,
-                                                                      item_error: item_error })
+    inventory = turbo_stream.replace(InventorySender::INVENTORY_ID,
+                                     method: :morph, partial: "game_rooms/panels/inventory",
+                                     locals: { game_room:, attunement_error:, item_error: })
     render turbo_stream: [inventory, shared].join
   end
 end

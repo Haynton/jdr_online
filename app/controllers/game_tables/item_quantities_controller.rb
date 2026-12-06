@@ -9,7 +9,7 @@ module GameTables
 
     def update
       @inventory_item.change_quantity(params[:delta].to_i.clamp(-1, 1))
-      share_and_go_back
+      share_and_answer
     end
   end
 end

@@ -50,6 +50,18 @@ class GameMasterPlayerItemsTest < ActionDispatch::IntegrationTest
     assert_equal 1, bolts.reload.quantity
   end
 
+  test "from the window, only the tab « Inventaire » comes back, morphed in place: the window keeps its scroll" do
+    bolts = give("bolts", quantity: 2)
+    sign_in @game_master
+
+    patch game_table_inventory_item_quantity_path(@game_table, bolts), params: { delta: 1 }, as: :turbo_stream
+
+    assert_response :ok
+    assert_select "turbo-stream[action=update][target=character-window-panel-inventory][method=morph]" \
+                  " template form[action=?]", game_table_inventory_item_quantity_path(@game_table, bolts)
+    assert_equal 3, bolts.reload.quantity
+  end
+
   test "the game master takes away any item, a cursed one attuned and worn included" do
     axe = give("berserker-axe")
     axe.update!(equipped: true, attuned: true)

@@ -43,7 +43,7 @@ class TurnChoiceUndosTest < ActionDispatch::IntegrationTest
     assert_equal 6, @grom_token.allowance_cells
   end
 
-  test "the last potion drunk goes back into the bag, the bonus action with it, and the room of its player again" do
+  test "the last potion drunk goes back into the bag, the bonus action with it, and the bag of its player again" do
     @grom.inventory_items.create!(name: "Potion de soins", description: "Rend des PV.",
                                   properties: { "category" => "Potion" })
     line = use("Potion de soins")
@@ -55,7 +55,8 @@ class TurnChoiceUndosTest < ActionDispatch::IntegrationTest
     potion = @grom.inventory_items.find_by!(name: "Potion de soins")
     assert_equal [1, "Potion", "Rend des PV."], [potion.quantity, potion.properties["category"], potion.description]
     assert_empty @grom_token.reload.turn_actions_spent
-    assert_includes player_streams.pluck("action"), "refresh"
+    assert_not_includes player_streams.pluck("action"), "refresh"
+    assert_includes player_streams.pluck("target"), InventorySender::INVENTORY_ID
   end
 
   test "a potion that was not the last one: one more in the bag; a rope kept stays as it is" do

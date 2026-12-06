@@ -9,7 +9,7 @@ module GameTables
 
     def create
       @inventory_item.destroy
-      share_and_go_back
+      share_and_answer
     end
   end
 end

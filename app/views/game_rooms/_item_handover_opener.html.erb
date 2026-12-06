@@ -1,9 +1,9 @@
 <%# The button that opens the window handing an item to another player (game_rooms/_item_handover_dialog,
     item_handover_controller.js), on a line of an inventory: a hand, square like the bin beside it, named for screen
-    readers and in its tooltip (label). Rendered hidden, shown by the controller: without JavaScript, no window %>
-<button type="button" hidden class="<%= button_classes(:quiet, size: :close) %> shrink-0" aria-haspopup="dialog"
+    readers and in its tooltip (label). Hidden without JavaScript (not-scripted:), where no window opens %>
+<button type="button" class="<%= button_classes(:quiet, size: :close) %> shrink-0 not-scripted:hidden" aria-haspopup="dialog"
         aria-label="<%= label %>" title="<%= label %>"
-        data-item-handover-target="opener" data-action="item-handover#open"
+        data-action="item-handover#open"
         data-item-handover-url-param="<%= url %>" data-item-handover-name-param="<%= item.name %>"
         data-item-handover-count-param="<%= item.quantity %>">
   <%= render "shared/icons/hand", css_class: "size-4" %>

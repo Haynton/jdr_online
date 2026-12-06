@@ -36,7 +36,7 @@
     </div>
     <%# In the order of the tabs: the tabs controller shows the panel of the same rank %>
     <% parts.each_with_index do |part, index| %>
-      <section id="character-window-panel-<%= part %>" role="tabpanel" aria-labelledby="character-window-tab-<%= part %>"
+      <section id="<%= character_window_panel_id(part) %>" role="tabpanel" aria-labelledby="character-window-tab-<%= part %>"
                class="<%= window_panel_classes(selected_index, index) %> overflow-y-auto px-6 py-5" data-tabs-target="panel">
         <%= render GameTables::CharacterWindowTabsHelper::TAB_PARTIALS.fetch(part),
                    character: @character, fighter: fighter, group: @fighter_group, game_room: @game_room %>
