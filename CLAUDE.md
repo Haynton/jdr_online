@@ -69,6 +69,7 @@ Projet réalisé en deux semaines, en équipe de deux ou trois personnes. Les me
 
 - Le code doit se lire comme une phrase. S'il faut un commentaire pour comprendre ce que fait une ligne, renommer ou découper plutôt que commenter
 - Les commentaires expliquent le **pourquoi**, jamais le **quoi**
+- **Beaucoup moins de commentaires** (décision d'Anthony du 6 décembre : il y en avait beaucoup trop) : un commentaire seulement quand le code ne suffit pas à dire pourquoi, **une ou deux lignes au plus**. Pas de récit de la décision, des demandes citées, de l'historique ni de la liste des fichiers qui s'en servent : tout cela va dans `docs/historique.md`. Pas de commentaire sur une méthode dont le nom dit déjà ce qu'elle fait. Les commentaires déjà écrits se raccourcissent quand on touche leur fichier
 
 ### Nommage
 
@@ -157,6 +158,7 @@ end
 
 - Toujours `const` par défaut, `let` seulement si la valeur change. **Jamais `var`**
 - Syntaxe moderne : fonctions fléchées, déstructuration, gabarits de chaînes, `async` et `await`
+- **Jamais le mot-clé `function`** (décision d'Anthony du 6 décembre) : une fonction est fléchée (`const formatBonus = (value) => …`), y compris dans un module de registre, qui déclare la sienne puis l'exporte (`const featureSaveDc = (…) => { … }` puis `export default featureSaveDc`). Les méthodes d'une classe (contrôleurs Stimulus) restent des méthodes. Le code existant passe aux fonctions fléchées quand on touche son fichier
 - Le JavaScript vit dans des contrôleurs Stimulus (`app/javascript/controllers/`), pas dans des balises `<script>` dans les vues
 - Un contrôleur Stimulus par comportement, avec des `targets` et des `values` nommés clairement
 - Pas de `console.log` laissé dans le code commité
