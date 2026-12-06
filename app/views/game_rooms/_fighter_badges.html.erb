@@ -4,12 +4,14 @@
     shows the initiative bonus of the sheet instead), then, in the panel « Ma fiche », the values a player looks at in a fight (stats:
     PlayerSheetPanelsHelper#own_quick_stats, game_rooms/_stat_box), which go to the line. In
     the quick sheet of the strip of the fighters and in the panel « Ma fiche »; start: from the left, beside the hit
-    points (the tab « En jeu » of the window of a creature, game_tables/npcs/_in_play) %>
+    points (the tab « En jeu » of the windows of a creature and of a character, « Ma fiche »). Each number at the top
+    of its column, its name under it (justify-end, the column being reversed): a name on two lines (« Perception
+    passive ») no longer lifts its number above the others (decision of Anthony, 6 December) %>
 <% stats = local_assigns.fetch(:stats, []) %>
 <% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
 <dl class="flex flex-wrap <%= local_assigns.fetch(:start, false) ? "justify-start" : "justify-center" %> gap-x-4 gap-y-3 text-center">
   <% if fighter.armor_class %>
-    <div class="flex flex-col-reverse items-center">
+    <div class="flex flex-col-reverse items-center justify-end">
       <dt class="<%= label_classes %>" title="<%= fighter.character.defense_field["label"] %>"><%= combat_defense_label(fighter) %></dt>
       <% if fighter.side == :player %>
         <%= render "game_rooms/vitals/armor_class", character: fighter.character %>
@@ -19,7 +21,7 @@
     </div>
   <% end %>
   <% if combat_initiative_shown?(fighter.character.game_table, group) && local_assigns.fetch(:initiative_roll, true) %>
-    <div class="flex flex-col-reverse items-center">
+    <div class="flex flex-col-reverse items-center justify-end">
       <dt class="<%= label_classes %>"><%= t("game_rooms.combat_strip.initiative_label") %></dt>
       <dd class="<%= CharacterSheets::CompactSummaryHelper::NUMBER_VALUE_CLASSES %> text-ink"><%= group.initiative %></dd>
     </div>

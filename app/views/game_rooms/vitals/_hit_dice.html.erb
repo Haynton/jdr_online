@@ -1,19 +1,33 @@
 <%# The hit dice of a player's character (CharacterHitDice; decision of 26 November): how many are left, the die of its
     class, and « Dépenser » (whenever the player wants, the game master judges; GameTables::CharacterVitalsController
     #hit_die: the server rolls the die plus the modifier, gives back the hit points, writes it in the chat). A long rest
-    gives them all back. Always in the page, so that the stream finds it %>
+    gives them all back. In the view of the game master (game_master_view), the number left between − and +, one more
+    or one fewer (decision of Anthony, 6 December: « ajouter, enlever les dés de vie »), never below 0 nor above one a
+    level, and no « Dépenser »: spending one is the player's. Always in the page, so that the stream finds it; the stream replaces the number and the button only
+    (_hit_dice_left, _hit_dice_spend), the pill of the game master stays %>
 <div id="character-<%= character.id %>-hit-dice">
   <% if character.hit_dice_total.positive? %>
-    <div class="mt-3 flex items-center gap-2">
-      <span class="flex-1 <%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.vitals.hit_dice.title") %></span>
-      <span class="text-sm font-medium text-ink tabular-nums"><%= t("game_rooms.vitals.hit_dice.left", left: character.hit_dice_left, total: character.hit_dice_total, sides: character.hit_die_sides) %></span>
-      <%= button_to hit_die_game_table_character_vital_path(character.game_table, character), method: :post,
-                    class: "#{button_classes(:secondary, size: :compact)} gap-1.5", form_class: "inline-flex",
-                    disabled: character.hit_dice_left.zero?,
-                    aria: { label: t("game_rooms.vitals.hit_dice.spend_for", name: character.name) } do %>
-        <%= render "shared/icons/dices", css_class: "size-4" %>
-        <%= t("game_rooms.vitals.hit_dice.spend") %>
-      <% end %>
-    </div>
+    <% if local_assigns.fetch(:game_master_view, false) %>
+      <%# The pill on the right, as the hit points above it, without « Dépenser » (decision of Anthony, 6 December:
+          beside the pill or under it, it broke the column of the pills; spending one is the player's move) %>
+      <% path = game_table_character_vital_path(character.game_table, character) %>
+      <% label = t("game_rooms.vitals.hit_dice.title") %>
+      <div class="mt-3 flex items-center justify-between gap-2">
+        <span class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= label %></span>
+        <%= render layout: "game_rooms/vitals/stepper_pill",
+                   locals: { minus: { path:, params: { hit_dice_delta: -1 },
+                                      label: t("game_rooms.vitals.decrease", label:, name: character.name) },
+                             plus: { path:, params: { hit_dice_delta: 1 },
+                                     label: t("game_rooms.vitals.increase", label:, name: character.name) } } do %>
+          <span class="px-1"><%= render "game_rooms/vitals/hit_dice_left", character: %></span>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="mt-3 flex items-center gap-2">
+        <span class="flex-1 <%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.vitals.hit_dice.title") %></span>
+        <%= render "game_rooms/vitals/hit_dice_left", character: %>
+        <%= render "game_rooms/vitals/hit_dice_spend", character: %>
+      </div>
+    <% end %>
   <% end %>
 </div>

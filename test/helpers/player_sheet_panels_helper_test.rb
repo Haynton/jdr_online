@@ -4,6 +4,7 @@ require "test_helper"
 # ability), the values of a fight beside the armour class, those of a caster apart for the panel « Sorts »
 class PlayerSheetPanelsHelperTest < ActionView::TestCase
   include CharacterSheets::ValuesHelper
+  include CombatQuickSheetHelper
 
   # A character that carries nothing too heavy (CharacterEncumbrance#encumbered_value_of: nil)
   SheetOwner = Struct.new(:sheet_fields, :sheet) do

@@ -1,8 +1,10 @@
-# The game master gives experience points to a player's character, from its quick sheet in the game room (decision of
-# 29 November, when the table counts them: TableProgression). The players never see their points (decision of 29
-# November): the line of the chat is for the game master only, and only the page of the game master is refreshed, to
-# show the points and the level they reach. Only the game master of the table, for a complete character of a player,
-# at a table that counts experience (a 404 otherwise)
+# The game master gives experience points to a player's character, or takes some away (a mistake undone), from its
+# sheet in the game room (decision of 29 November, when the table counts them: TableProgression; taken away since
+# 6 December): the amount typed or picked (game_rooms/_experience), given by « Donner » or taken away by « Retirer »,
+# never below 0. The players never see their points (decision of 29 November): the line of the chat is for the game
+# master only, and only the page of the game master is refreshed, or the window of the sheet it was sent from, with
+# the amount kept. Only the game master of the table, for a complete character of a player, at a table that counts
+# experience (a 404 otherwise)
 module GameTables
   class ExperienceGiftsController < ApplicationController
     include TableOfGameMaster
@@ -12,17 +14,40 @@ module GameTables
     def create
       character = @game_table.characters.pc.complete.find(params[:character_id])
       raise ActiveRecord::RecordNotFound unless character.counts_experience?
+      return head(:unprocessable_content) unless AMOUNTS.cover?(step)
 
-      amount = params[:amount].to_i
-      return head(:unprocessable_content) unless AMOUNTS.cover?(amount)
+      changed = change_points(character)
+      return head(:unprocessable_content) if changed.zero?
 
-      # Only the points change, kept within their limit by give_experience: written alone, so that a sheet made with
-      # an older template never stops them
-      character.give_experience(amount)
+      record(character, changed)
+      answer(character)
+    end
+
+    private
+
+    def step
+      params[:amount].to_i
+    end
+
+    # Only the points change, kept within their limits by give_experience: written alone, so that a sheet made with
+    # an older template never stops them. The points really changed (fewer than the step when they reach 0)
+    def change_points(character)
+      before = character.experience_points
+      character.give_experience(params[:direction] == "take" ? -step : step)
       character.update_columns(experience_points: character.experience_points)
-      ChatMessage.record_event(@game_table, :experience_given, game_master_only: true, character: character.name,
-                                                               count: amount)
-      render turbo_stream: turbo_stream.refresh(request_id: nil)
+      character.experience_points - before
+    end
+
+    def record(character, changed)
+      key = changed.positive? ? :experience_given : :experience_taken
+      ChatMessage.record_event(@game_table, key, game_master_only: true, character: character.name,
+                                                 count: changed.abs)
+    end
+
+    def answer(character)
+      return render(turbo_stream: turbo_stream.refresh(request_id: nil)) unless turbo_frame_request?
+
+      redirect_to game_table_character_sheet_path(@game_table, character, experience_step: step), status: :see_other
     end
   end
 end

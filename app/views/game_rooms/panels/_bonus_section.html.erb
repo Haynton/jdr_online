@@ -1,0 +1,9 @@
+<%# A section of bonus rows in « Compétences » (game_rooms/panels/_skills): its title in gold, a row each %>
+<section class="flex flex-col gap-1.5" aria-label="<%= section %>">
+  <h3 class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>" aria-hidden="true"><%= section %></h3>
+  <ul class="flex flex-col">
+    <% fields.each do |field| %>
+      <%= render "character_sheets/summary/compact_bonus_row", character: character, field: field, computed: computed %>
+    <% end %>
+  </ul>
+</section>

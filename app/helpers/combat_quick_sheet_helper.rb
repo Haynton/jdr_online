@@ -66,6 +66,12 @@ module CombatQuickSheetHelper
     own_table_stats(character, computed) + combat_player_stats(character, computed)
   end
 
+  # A value placed by the template (PlayerSheetPanelsHelper#own_quick_stats): a bonus with a passive base (the
+  # perception) as its passive score, any other as it is
+  def quick_or_passive_stat(character, field, computed)
+    field["passive_base"] ? combat_passive_stat(field, computed) : own_quick_stat(character, field, computed)
+  end
+
   # The passive score of a bonus the game master compares in secret: its base (10) plus the bonus
   def combat_passive_stat(field, computed)
     bonus = computed[:values][field["key"]]

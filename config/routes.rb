@@ -116,8 +116,8 @@ Rails.application.routes.draw do
       # The sheet of a character from the game room, in its window: any player's for the game master, their own for a
       # player
       resources :character_sheets, only: :show
-      # The tab « Fiche » of that window, for the game master: the scores of the abilities and their notes
-      resources :character_values, only: :update
+      # The notes of the game master on that character, at the end of « Détails » of its window
+      resources :character_notes, only: :update
       # The game master gives an item of the catalog of the table to a player, from the game room
       resource :item_gift, only: :create
       resource :money_gift, only: :create
@@ -129,6 +129,11 @@ Rails.application.routes.draw do
         # The game master changes how many a player carries, or takes the whole item away (starting equipment too)
         resource :quantity, only: :update, controller: "item_quantities"
         resource :removal, only: :create, controller: "item_removals"
+        # The game master equips it or takes it off
+        resource :equipment, only: :update, controller: "item_equipments"
+        # Handed to the character of another player: by its player, or moved by the game master
+        resource :gift, only: :create, controller: "own_item_gifts"
+        resource :transfer, only: :create, controller: "item_transfers"
       end
       # A player takes an amount out of a value kept with their inventory (gold pieces spent), from the game room
       resources :inventory_values, only: :update, param: :key

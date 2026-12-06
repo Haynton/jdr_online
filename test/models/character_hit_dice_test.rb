@@ -39,4 +39,12 @@ class CharacterHitDiceTest < ActiveSupport::TestCase
     @character.take_long_rest
     assert_equal 2, @character.hit_dice_left
   end
+
+  test "the game master takes dice away or gives them back, never below 0 nor above one a level" do
+    3.times { @character.change_hit_dice_left(-1) }
+    assert_equal 0, @character.hit_dice_left
+
+    3.times { @character.change_hit_dice_left(1) }
+    assert_equal 2, @character.hit_dice_left
+  end
 end

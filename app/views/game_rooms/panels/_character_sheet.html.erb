@@ -3,23 +3,18 @@
     and the values of a fight (initiative, speed, proficiency, hit dice: PlayerSheetPanelsHelper#own_play_stats; the
     initiative rolled is the strip's). Then two columns once the window is wide enough (decision of Anthony,
     5 December: « fais des doubles colonnes si besoin »; one on a phone): on the left what changes in a fight (hit
-    points, conditions, attacks: game_rooms/_fighter_status, the card of the quick sheets); on the right their
-    abilities (modifier, the score raised by the bonus of the background, and the saving throw beside it when
-    proficient: the section of the template with one bonus per ability) and what opens the window of the room to change
-    a choice (« Modifier ma fiche »). In the art direction of the summary of the creation (decision of 1 December): key
-    numbers, gold titles, the diamond between two lines between the blocks, the abilities as the cards of the step
-    (game_rooms/_ability_card) %>
+    points, conditions, attacks: game_rooms/_fighter_status, the card of the quick sheets); on the right what opens the
+    window of the room to change a choice (« Modifier ma fiche »). The abilities are in « Compétences » (decision of
+    Anthony, 6 December: game_rooms/panels/_skills). In the art direction of the summary of the creation (decision of
+    1 December): key numbers, gold titles, the diamond between two lines between the blocks %>
 <% character = game_room.own_character %>
 <% group = combat_own_group(game_room) %>
 <% fighter = group&.fighters&.first %>
-<% ability_fields = character.sheet_fields.select { |field| field["type"] == "ability" } %>
 <% computed = character.computed_sheet_values %>
-<% bonus_sections = own_bonus_sections(character) %>
-<% _tile_section, tile_bonuses = own_tile_bonus_section(bonus_sections, ability_fields) %>
 <div class="@container flex flex-col gap-5">
   <%= render "game_rooms/level_up_call", character: character, game_table: game_room.game_table %>
   <% if fighter %>
-    <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, initiative_roll: false,
+    <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, initiative_roll: false, start: true,
                                             stats: own_play_stats(character, computed) %>
     <%= render "shared/diamond_rule" %>
   <% end %>
@@ -32,18 +27,6 @@
     <% end %>
 
     <div class="flex flex-col gap-5">
-      <% if ability_fields.any? %>
-        <section aria-labelledby="game-room-own-abilities">
-          <h3 id="game-room-own-abilities" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.panels.character.abilities") %></h3>
-          <ul class="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
-            <% ability_fields.each do |field| %>
-              <%= render "game_rooms/ability_card", character: character, field: field, computed: computed,
-                                                    save: tile_bonuses&.dig(field["key"]) %>
-            <% end %>
-          </ul>
-        </section>
-      <% end %>
-
       <%# The class it keeps its unarmored defense from, when two of its classes give one (multiclassing) %>
       <% if character.chooses_unarmored_defense? %>
         <%= render "game_rooms/vitals/unarmored_defense", character: character, game_table: game_room.game_table %>

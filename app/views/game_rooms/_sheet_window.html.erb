@@ -11,7 +11,7 @@
          class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 p-4 outline-none target:flex data-open:flex"
          data-game-room-panels-target="panel" data-window data-action="click->game-room-panels#closeOnBackdrop">
   <div class="flex h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-2xl">
-    <header class="flex shrink-0 items-center justify-between gap-4 bg-page py-3 pr-3 pl-6">
+    <header class="flex shrink-0 items-start justify-between gap-4 bg-page py-3 pr-3 pl-6">
       <div class="flex min-w-0 items-center gap-3">
         <%= render "characters/avatar", character: character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
         <div class="min-w-0">

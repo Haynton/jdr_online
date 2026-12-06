@@ -52,7 +52,7 @@ class GameRoomTools
   def sheet_tabs_of(character)
     missing = missing_character_panels(character)
     missing << "inventory" unless table_offers_catalog?
-    missing << "skills" unless bonus_rows?(character)
+    missing << "skills" unless skills_rows?(character)
     SHEET_TABS - missing
   end
 
@@ -83,12 +83,12 @@ class GameRoomTools
     missing
   end
 
-  # « Sorts » for a character without spells, « Compétences » for a template without bonus rows, « Capacités » for
-  # options that name no features, « Inventaire » for a table without items
+  # « Sorts » for a character without spells, « Compétences » for a template without abilities nor bonus rows,
+  # « Capacités » for options that name no features, « Inventaire » for a table without items
   def player_missing
     missing = []
     missing << "inventory" unless table_offers_catalog?
-    missing << "skills" unless bonus_rows?(@game_room.own_character)
+    missing << "skills" unless skills_rows?(@game_room.own_character)
     missing << "rules" if @game_room.rule_sheets.empty?
     missing + missing_character_panels(@game_room.own_character)
   end
@@ -102,8 +102,9 @@ class GameRoomTools
     missing
   end
 
-  def bonus_rows?(character)
-    character&.sheet_fields.to_a.any? { |field| field["type"] == "bonus" }
+  # « Compétences » shows the abilities, then the bonus rows (decision of Anthony, 6 December)
+  def skills_rows?(character)
+    character&.sheet_fields.to_a.any? { |field| %w[ability bonus].include?(field["type"]) }
   end
 
   def table_offers_catalog?

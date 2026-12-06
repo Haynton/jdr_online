@@ -441,6 +441,7 @@ fr:
           invalid_key: "%{part} : la clé « %{key} » doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           invalid_label: "%{part} › %{field} : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_level_entries: "%{part} › %{field} › %{option} : l'effet « %{effect} » doit donner une liste pour chaque niveau, de 1 à 20"
+          invalid_feature_save_dc_level: "%{part} › %{field} › %{option} : le niveau de la DD des capacités doit être un nombre entier de 1 à 20"
           invalid_level_table: "%{part} › %{field} › %{option} : la table « %{table} » des sorts doit donner un nombre pour chacun des 20 niveaux"
           invalid_spellbook: "%{part} › %{field} › %{option} : le grimoire doit avoir un libellé, un nombre de sorts au départ et par niveau, et le groupe de sorts qui y prépare"
           invalid_attunement: "le nombre d'objets liés à la fois (attunement) doit être un nombre entier d'au moins 1"
@@ -852,6 +853,9 @@ fr:
       update:
         updated: "Pseudo modifié."
   shared:
+    quantity_stepper:
+      decrease: "Diminuer %{label}"
+      increase: "Augmenter %{label}"
     avatar_picker:
       cancel: "Annuler"
       confirm: "Utiliser ce cadrage"
@@ -1193,6 +1197,7 @@ fr:
         proficiency_by_level: "D'après le niveau (%{level}), selon les paliers du modèle."
         spell_attack_bonus: "Le %{proficiency} plus le modificateur de la caractéristique des sorts de la classe (%{class})."
         spell_save_dc: "8, plus le %{proficiency}, plus le modificateur de la caractéristique des sorts de la classe (%{class})."
+        feature_save_dc: "8, plus le %{proficiency}, plus le modificateur de la caractéristique que la classe donne à ses capacités (%{class}), à partir du niveau qu'elle dit."
         starting_gold: "L'or de l'équipement de départ choisi par le joueur."
         unarmored_armor_class: "10 plus le modificateur de %{ability}, plus la défense sans armure de la classe (%{class}) si elle en a une."
         worn_armor_class: "La classe d'armure de l'armure équipée plus le modificateur de %{ability}, au plus ce que l'armure permet ; sans armure, 10 plus ce modificateur et la défense sans armure de la classe (%{class}). Puis le bonus du bouclier équipé et %{bonus}."
@@ -1246,6 +1251,7 @@ fr:
         proficient: "des maîtrises"
         set: "des valeurs écrites"
         skill_choices: "des compétences à choisir"
+        feature_save_dc: "une DD des capacités"
         spellcasting: "des sorts"
         starting_equipment: "un équipement de départ"
         tools: "des outils"
@@ -1441,6 +1447,7 @@ fr:
           proficiency_by_level: "Bonus de maîtrise selon le niveau"
           spell_attack_bonus: "Attaque des sorts"
           spell_save_dc: "DD des sorts"
+          feature_save_dc: "DD des capacités"
           starting_gold: "Or de l'équipement de départ"
           unarmored_armor_class: "Classe d'armure sans armure"
           worn_armor_class: "Classe d'armure de l'équipement"
@@ -1531,6 +1538,7 @@ fr:
       places:
         defense: "la case dorée à côté du nom"
         fighter_stat: "la fiche rapide du MJ"
+        story_card: "la carte du personnage dans le récit"
         quick_stat: "« Ma fiche »"
         spell_stat: "le haut de « Sorts »"
         subtitle: "la ligne sous le nom"
@@ -1549,15 +1557,18 @@ fr:
     stat_box:
       slowed: "ralentie par le poids porté"
     experience:
-      amount: "Points à donner à %{name}"
-      give: "Donner"
-      placeholder: "Points"
+      amount: "Points à donner ou à retirer à %{name}"
+      give: "Donner ces points à %{name}"
+      give_short: "Donner"
       reached: "Niveau %{level} atteint."
+      take: "Retirer ces points à %{name}"
+      take_short: "Retirer"
       towards: "%{points} sur %{threshold}"
     level_grant:
       call: "Le MJ vous donne le niveau %{level}."
       confirm: "Donner le niveau %{level} à %{name} ? Le joueur fera ensuite les choix de ce niveau."
       give: "Donner le niveau %{level}"
+      give_short: "Niveau %{level}"
       reach: "Passer au niveau %{level}"
       waiting: "Niveau %{level} en attente des choix du joueur."
     board:
@@ -1608,6 +1619,9 @@ fr:
         experience_given:
           one: "Le MJ donne 1 point d'expérience à %{character}."
           other: "Le MJ donne %{count_text} points d'expérience à %{character}."
+        experience_taken:
+          one: "Le MJ retire 1 point d'expérience à %{character}."
+          other: "Le MJ retire %{count_text} points d'expérience à %{character}."
         level_reached: "%{character} passe au niveau %{level} : +%{hit_points} PV."
         level_reached_rolled: "%{character} passe au niveau %{level} : dé de vie %{roll}, +%{hit_points} PV."
         class_choices_changed: "%{character} change ses choix de classe : %{changes}."
@@ -1626,10 +1640,15 @@ fr:
         item_given:
           one: "Le MJ a donné « %{item} » à %{character}."
           other: "Le MJ a donné %{count} × « %{item} » à %{character}."
+        item_handed_over:
+          one: "%{giver} donne « %{item} » à %{receiver}."
+          other: "%{giver} donne %{count} × « %{item} » à %{receiver}."
+        item_transferred:
+          one: "Le MJ passe « %{item} » de %{giver} à %{receiver}."
+          other: "Le MJ passe %{count} × « %{item} » de %{giver} à %{receiver}."
         money_given: "Le MJ a donné %{count} %{coin} à %{character}."
         spell_copied: "%{character} copie « %{spell} » dans son grimoire (%{count} %{coin})."
         spells_changed: "%{character} change ses sorts : %{changes}."
-        sheet_values_changed: "Le MJ change la fiche de %{character} : %{changes}."
         dice_rolled_html: "%{roller} lance %{notation} : <strong>%{total}</strong>"
         dice_rolled_by_game_master_html: "Le MJ lance %{notation} : <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
@@ -1880,6 +1899,11 @@ fr:
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"
       start_turns: "Lancer le tour par tour"
+    item_handover_dialog:
+      arrives_taken_off: "L'objet arrive déséquipé et non lié."
+      close: "Fermer"
+      quantity: "Quantité"
+      receiver: "À qui ?"
     item_gift_dialog:
       close: "Fermer"
       magic: "Magie"
@@ -1964,7 +1988,6 @@ fr:
         equip: "Équiper « %{name} »"
         equipped: "Équipé"
       purse:
-        add: "Ajouter"
         amount: "Somme"
         coin: "Pièce"
         remove: "Retirer"
@@ -1979,7 +2002,13 @@ fr:
         bag: "Dans le sac"
         gear: "Équipement"
         remove: "Retirer"
+        give: "Donner"
+        give_item: "Donner %{name} à un autre joueur"
+        give_submit: "Donner"
+        give_title: "Donner « %{name} »"
         remove_confirm: "Retirer « %{name} » de l'inventaire ? C'est le dernier exemplaire."
+        remove_whole: "Retirer tout %{name}"
+        remove_whole_confirm: "Retirer « %{name} » de l'inventaire ? Les %{count} exemplaires partent."
         take_one: "Retirer 1 %{name}"
         take_one_short: "−1"
         title: "Inventaire"
@@ -2529,17 +2558,18 @@ fr:
         remove: "Retirer %{name}"
         remove_button: "Retirer"
         remove_confirm: "Retirer « %{name} » de l'inventaire de %{character} ?"
+        transfer: "Transférer"
+        transfer_item: "Transférer %{name} à un autre joueur"
+        transfer_submit: "Transférer"
+        transfer_title: "Transférer « %{name} »"
       show:
         back: "Retour à la partie"
         close: "Fermer la fiche"
         played_by: "Joué par %{username}"
         title: "Fiche du personnage"
-      values:
-        tab: "Fiche"
-        abilities: "Caractéristiques"
-        abilities_hint: "Les scores de base : les bonus de l'historique et des objets s'y ajoutent."
-        gm_notes: "Notes du MJ"
-        gm_notes_hint: "Vues par vous seul."
+      notes:
+        hint: "Vues par vous seul."
+        label: "Notes du MJ"
         submit: "Enregistrer"
     character_steps:
       identity:
@@ -2751,6 +2781,7 @@ fr:
         proficient: "Maîtrises"
         resources: "Ressources"
         skill_choices: "Compétences"
+        feature_save_dc: "DD des capacités"
         spellcasting: "Caractéristique des sorts"
         weapon_mastery: "Maîtrises d'armes"
       weapon_mastery_value:

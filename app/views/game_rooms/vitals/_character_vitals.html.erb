@@ -47,12 +47,15 @@
     </div>
   <% end %>
 <% end %>
-<%= render "game_rooms/vitals/hit_dice", character: %>
+<%= render "game_rooms/vitals/hit_dice", character:, game_master_view: local_assigns.fetch(:game_master_view, false) %>
 <%= render "game_rooms/vitals/resources", character: %>
+<%# The switches, unless the window of the game master shows them in its row at the top (play_row_apart,
+    game_tables/character_sheets/_play_row) %>
+<% play_row_apart = local_assigns.fetch(:play_row_apart, false) %>
 <%# The switches (the inspiration), and on their line what the card puts beside them (beside_switches: « Ajouter un
     état », game_rooms/_fighter_status) %>
 <% beside_switches = local_assigns[:beside_switches] %>
-<% if character.play_switch_fields.any? || beside_switches.present? %>
+<% if !play_row_apart && (character.play_switch_fields.any? || beside_switches.present?) %>
   <div class="mt-3 flex flex-wrap items-center gap-2">
     <% character.play_switch_fields.each do |field| %>
       <%= render "game_rooms/vitals/switch", character:, field: %>

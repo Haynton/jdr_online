@@ -44,6 +44,14 @@ class GameRoom
     TurnByTurns::AwaitedInitiative.new(game_table).characters.select { |character| character == participation.character }
   end
 
+  # Who an item of a player's character may be handed to (game_rooms/_item_handover_dialog; decision of Anthony,
+  # 6 December), by group: the finished characters of the other players, then for the game master the creatures still
+  # standing (gift_creatures); an empty group left out
+  def item_receiver_groups(giver)
+    players = party.reject { |character| character.draft? || character == giver }
+    { players: players, creatures: gift_creatures }.select { |_group, characters| characters.any? }
+  end
+
   # The characters the game master may give an item to (the panel « Objets »): the finished characters of the
   # players; none for a player
   def gift_receivers

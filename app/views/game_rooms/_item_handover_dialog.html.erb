@@ -1,0 +1,50 @@
+<%# The window that hands an item of a player's character to the character of another player (decision of Anthony,
+    6 December): opened by « Donner » on a line of the inventory, by the player (game_rooms/panels/_inventory_item,
+    GameTables::OwnItemGiftsController) or by the game master in the sheet of that character
+    (game_tables/character_sheets/_inventory, GameTables::ItemTransfersController); item_handover_controller.js puts
+    the name of the item in the title and the address of its line in the form. Who receives it (the finished
+    characters of the other players, then for the game master the creatures still standing, game_rooms/_gift_receiver,
+    the first chosen), how many (1 up to all of them,
+    between − and +, hidden for a single one), and the button. The item arrives taken off and not attuned (ItemTransfer).
+    560 px high at most, the list scrolling (decision of Anthony, 6 December: « moins haut »). Escape, the cross or a
+    click beside it close it. groups: GameRoom#item_receiver_groups; submit: the text of the button %>
+<dialog aria-labelledby="item-handover-title" tabindex="-1"
+        class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        data-item-handover-target="dialog" data-action="click->item-handover#closeOnBackdrop">
+  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+    <h2 id="item-handover-title" class="truncate text-base font-semibold text-ink" data-item-handover-target="title"></h2>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
+            title="<%= t(".close") %>" data-action="item-handover#close">
+      <%= render "shared/icons/x", css_class: "size-5" %>
+    </button>
+  </header>
+  <%= form_with url: "", method: :post, class: "flex min-h-0 flex-1 flex-col",
+                data: { item_handover_target: "form" } do |form| %>
+    <div class="min-h-0 flex-1 overflow-y-auto p-6">
+      <fieldset>
+        <legend class="text-sm font-semibold text-ink"><%= t(".receiver") %></legend>
+        <% first = groups.values.first.first %>
+        <% groups.each do |group, characters| %>
+          <% if groups.size > 1 %>
+            <p class="mt-4 text-xs font-semibold tracking-wide text-brass uppercase"><%= t("game_rooms.item_gift_dialog.groups.#{group}") %></p>
+          <% end %>
+          <div class="mt-2 flex flex-col gap-2">
+            <% characters.each do |character| %>
+              <%= render "game_rooms/gift_receiver", form: form, character: character, checked: character == first %>
+            <% end %>
+          </div>
+        <% end %>
+      </fieldset>
+      <p class="mt-4 text-xs text-muted"><%= t(".arrives_taken_off") %></p>
+    </div>
+    <div class="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-6 py-4">
+      <%# How many, between − and + inside the field, a box beside the button (QuantitySteppersHelper) %>
+      <% input = form.number_field(:quantity, value: 1, min: 1, id: "item-handover-quantity", aria: { label: t(".quantity") },
+                                              class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                              data: { number_stepper_target: "input", item_handover_target: "count" }) %>
+      <%= render "shared/quantity_stepper", input: input, label: t(".quantity"), shape: :box,
+                                            data: { item_handover_target: "quantity" } %>
+      <%= form.button submit, class: "#{button_classes(:primary)} min-w-24 flex-1" %>
+    </div>
+  <% end %>
+</dialog>

@@ -62,6 +62,27 @@ class GameMasterPlayerItemsTest < ActionDispatch::IntegrationTest
     assert_not InventoryItem.exists?(axe.id)
   end
 
+  test "the game master equips an armour or takes it off, another armour taken off" do
+    leather = @character.inventory_items.create!(key: "leather-armor", name: "Armure de cuir", equipped: true,
+                                                 properties: { "armor_base" => 11 })
+    chain_mail = @character.inventory_items.create!(key: "chain-mail", name: "Cotte de mailles",
+                                                    properties: { "armor_base" => 16, "armor_dexterity_cap" => 0 })
+    sign_in @game_master
+    get game_table_character_sheet_path(@game_table, @character, tab: "inventory"),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+    assert_select "form[action=?] input[type=checkbox][name=equipped]",
+                  game_table_inventory_item_equipment_path(@game_table, chain_mail)
+
+    assert_turbo_stream_broadcasts @game_table do
+      patch game_table_inventory_item_equipment_path(@game_table, chain_mail), params: { equipped: "1" }
+    end
+    assert_redirected_to game_table_character_sheet_path(@game_table, @character, tab: "inventory")
+    assert [chain_mail.reload.equipped, !leather.reload.equipped].all?
+
+    patch game_table_inventory_item_equipment_path(@game_table, chain_mail), params: { equipped: "0" }
+    assert_not chain_mail.reload.equipped
+  end
+
   test "a player changes neither how many nor what their character carries this way" do
     bolts = give("bolts", quantity: 2)
     sign_in @player
@@ -70,6 +91,9 @@ class GameMasterPlayerItemsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     sign_in @player
     post game_table_inventory_item_removal_path(@game_table, bolts)
+    assert_response :not_found
+    sign_in @player
+    patch game_table_inventory_item_equipment_path(@game_table, bolts), params: { equipped: "1" }
     assert_response :not_found
     assert_equal 2, bolts.reload.quantity
   end

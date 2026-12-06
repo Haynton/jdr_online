@@ -2,28 +2,85 @@
     (game_tables/character_sheets/_window): what its quick sheet held (decision of 26 November: what the game master
     needs, and changes only what running the game needs), laid out as « Ma fiche » of the player
     (game_rooms/panels/_character_sheet). At the top, its armour class, its level and the values the game master
-    compares (CombatQuickSheetHelper#game_master_play_stats, its passive perception among them). Then two columns once
+    compares (CombatQuickSheetHelper#game_master_play_stats, its passive perception among them), and in one row what
+    the game master does with this player: its token placed on the map, a roll asked of them alone, a message to them,
+    the rests. Then two columns once
     the window is wide enough: on the left what changes in a fight (hit points, temporary hit points, inspiration,
-    conditions, attacks: game_rooms/_fighter_status, saved and shared; its concentration, its stance, its damage
-    defenses); on the right its abilities and saving throws, the level given, its token placed on the map, a roll asked of this player alone, a
-    message to them, and the rests. fighter: its place in the strip of the fighters, nil for a character out of it %>
+    hit dice, resources, attacks: game_rooms/_fighter_status, saved and shared); on the right its damage defenses, its
+    concentration, its experience and the level given, its spell slots (its abilities are in « Compétences », decision of
+    Anthony, 6 December). fighter: its place in the strip of the fighters, nil for a character out of it %>
 <% computed = character.computed_sheet_values %>
-<% ability_fields = character.sheet_fields.select { |field| field["type"] == "ability" } %>
-<% _tile_section, tile_bonuses = own_tile_bonus_section(own_bonus_sections(character), ability_fields) %>
 <% name = character.name %>
 <div class="@container flex flex-col gap-5">
   <% if fighter %>
-    <%= render "game_rooms/fighter_badges", fighter: fighter, group: group,
-                                            stats: game_master_play_stats(character, computed) %>
+    <%# Its stance (the rage) beside its numbers, drawn as one of them (decision of Anthony, 6 December) %>
+    <div class="flex flex-wrap items-start gap-x-4 gap-y-3">
+      <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, start: true,
+                                              stats: game_master_play_stats(character, computed) %>
+      <div class="has-[>:empty]:hidden"><%= render "game_rooms/vitals/stance", character: character %></div>
+    </div>
     <%= render "shared/diamond_rule" %>
+  <% end %>
+  <%# What the game master does with this player, in one row at the top (decision of Anthony, 6 December: the rests
+      « en haut aussi avec demander un jet »), across the whole width (« doit prendre l'espace »: *:flex-auto), a line
+      under it %>
+  <div class="flex flex-wrap gap-2 border-b border-line pb-5 *:flex-auto *:whitespace-nowrap">
+    <%# Its token taken in hand to be placed on the map (room_board_controller.js#takeCreature), as from the panel
+        « Personnages »: rendered hidden, shown by the board, which says when there is no map or it is on it already %>
+    <button type="button" hidden aria-pressed="false" class="<%= button_classes(:secondary, size: :compact) %> gap-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            data-place-label="<%= t("game_rooms.board.place_creature", name: name) %>"
+            data-needs-map-label="<%= t("game_rooms.board.needs_map") %>"
+            data-already-placed-label="<%= t("game_rooms.board.already_placed", name: name) %>"
+            data-room-board-target="creaturePlacer" data-action="room-board#takeCreature"
+            data-room-board-id-param="<%= character.id %>" data-room-board-name-param="<%= name %>"
+            data-room-board-kind-param="pc">
+      <%= render "shared/icons/map", css_class: "size-4" %>
+      <%= t("game_rooms.board.place_player") %>
+    </button>
+    <%# A roll asked of this player alone: the window « Demander un jet » with them chosen (game_rooms/_roll_request_dialog) %>
+    <% if fighter && (asked_player = roll_request_sheet_player(game_room, fighter)) %>
+      <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2" aria-haspopup="dialog"
+              data-roll-request-opener data-participation-id="<%= asked_player.id %>">
+        <%= render "shared/icons/dices", css_class: "size-4" %>
+        <%= t("game_rooms.combat_strip.ask_roll") %>
+      </button>
+    <% end %>
+    <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
+    <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2"
+            data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
+            data-action="private-message-button#start frame-dialog#close">
+      <%= render "shared/icons/lock", css_class: "size-4" %>
+      <%= t("game_rooms.chat.private_message") %>
+    </button>
+    <% if character.game_table.takes_rests? %>
+      <%# What a rest does to each field and resource, as the template declares it: saved, for the whole table %>
+      <%= button_to t("game_rooms.combat_strip.short_rest"),
+                    short_rest_game_table_character_vital_path(character.game_table, character),
+                    class: button_classes(:secondary, size: :compact, full_width: true), form_class: "flex",
+                    form: { data: { turbo_confirm: t("game_rooms.combat_strip.short_rest_confirm", name: name),
+                                    confirm_button: t("game_rooms.combat_strip.short_rest") } } %>
+      <%= button_to t("game_rooms.combat_strip.long_rest"),
+                    long_rest_game_table_character_vital_path(character.game_table, character),
+                    class: button_classes(:secondary, size: :compact, full_width: true), form_class: "flex",
+                    form: { data: { turbo_confirm: t("game_rooms.combat_strip.long_rest_confirm", name: name),
+                                    confirm_button: t("game_rooms.combat_strip.long_rest") } } %>
+    <% end %>
+  </div>
+  <% if fighter %>
+    <div class="border-b border-line pb-5"><%= render "game_tables/character_sheets/play_row", character: character %></div>
   <% end %>
   <div class="grid gap-x-10 gap-y-5 @2xl:grid-cols-2">
     <section class="flex flex-col gap-3" aria-label="<%= t("game_rooms.panels.character.fight") %>">
       <% if fighter %>
-        <%= render "game_rooms/fighter_status", fighter: fighter, game_master_view: true %>
+        <%= render "game_rooms/fighter_status", fighter: fighter, game_master_view: true, play_row_apart: true,
+                                                spell_slots: false %>
       <% end %>
-      <div class="has-[>:empty]:hidden"><%= render "game_rooms/vitals/concentration", character: character %></div>
-      <div class="has-[>:empty]:hidden"><%= render "game_rooms/vitals/stance", character: character %></div>
+    </section>
+
+    <%# On the right (decision of Anthony, 6 December: « mieux organiser les colonnes », « Défenses » easier to reach):
+        its damage defenses and their button at the top, its concentration, its experience and the level, then its
+        spell slots under them %>
+    <div class="flex flex-col gap-5">
       <div class="flex items-center gap-3">
         <div class="min-w-0 flex-1">
           <%= render "game_rooms/vitals/damage_defenses", character: character %>
@@ -31,68 +88,13 @@
         </div>
         <%= render "game_rooms/vitals/damage_defenses_dialog", character: character %>
       </div>
-    </section>
-
-    <div class="flex flex-col gap-5">
-      <% if ability_fields.any? %>
-        <section aria-labelledby="character-window-abilities">
-          <h3 id="character-window-abilities" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= t("game_rooms.panels.character.abilities") %></h3>
-          <ul class="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
-            <% ability_fields.each do |field| %>
-              <%= render "game_rooms/ability_card", character: character, field: field, computed: computed,
-                                                    save: tile_bonuses&.dig(field["key"]) %>
-            <% end %>
-          </ul>
-        </section>
-      <% end %>
-
-      <div>
-        <%= render "game_rooms/level_grant", character: character, game_table: character.game_table %>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        <%# Its token taken in hand to be placed on the map (room_board_controller.js#takeCreature), as from the panel
-            « Personnages »: rendered hidden, shown by the board, which says when there is no map or it is on it already %>
-        <button type="button" hidden aria-pressed="false" class="<%= button_classes(:secondary, size: :compact) %> gap-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-                data-place-label="<%= t("game_rooms.board.place_creature", name: name) %>"
-                data-needs-map-label="<%= t("game_rooms.board.needs_map") %>"
-                data-already-placed-label="<%= t("game_rooms.board.already_placed", name: name) %>"
-                data-room-board-target="creaturePlacer" data-action="room-board#takeCreature"
-                data-room-board-id-param="<%= character.id %>" data-room-board-name-param="<%= name %>"
-                data-room-board-kind-param="pc">
-          <%= render "shared/icons/map", css_class: "size-4" %>
-          <%= t("game_rooms.board.place_player") %>
-        </button>
-        <%# A roll asked of this player alone: the window « Demander un jet » with them chosen (game_rooms/_roll_request_dialog) %>
-        <% if fighter && (asked_player = roll_request_sheet_player(game_room, fighter)) %>
-          <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2" aria-haspopup="dialog"
-                  data-roll-request-opener data-participation-id="<%= asked_player.id %>">
-            <%= render "shared/icons/dices", css_class: "size-4" %>
-            <%= t("game_rooms.combat_strip.ask_roll") %>
-          </button>
-        <% end %>
-        <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
-        <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2"
-                data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
-                data-action="private-message-button#start frame-dialog#close">
-          <%= render "shared/icons/lock", css_class: "size-4" %>
-          <%= t("game_rooms.chat.private_message") %>
-        </button>
-      </div>
-
-      <% if character.game_table.takes_rests? %>
-        <%# What a rest does to each field and resource, as the template declares it: saved, for the whole table %>
-        <div class="flex flex-wrap gap-2 border-t border-line pt-4">
-          <%= button_to t("game_rooms.combat_strip.short_rest"),
-                        short_rest_game_table_character_vital_path(character.game_table, character),
-                        class: button_classes(:secondary, size: :compact), form_class: "shrink-0",
-                        form: { data: { turbo_confirm: t("game_rooms.combat_strip.short_rest_confirm", name: name),
-                                        confirm_button: t("game_rooms.combat_strip.short_rest") } } %>
-          <%= button_to t("game_rooms.combat_strip.long_rest"),
-                        long_rest_game_table_character_vital_path(character.game_table, character),
-                        class: button_classes(:secondary, size: :compact), form_class: "shrink-0",
-                        form: { data: { turbo_confirm: t("game_rooms.combat_strip.long_rest_confirm", name: name),
-                                        confirm_button: t("game_rooms.combat_strip.long_rest") } } %>
+      <div class="has-[>:empty]:hidden"><%= render "game_rooms/vitals/concentration", character: character %></div>
+      <div class="has-[>:empty]:hidden"><%= render "game_rooms/level_grant", character: character, game_table: character.game_table %></div>
+      <% if fighter&.spell_slots.present? %>
+        <div class="flex flex-col gap-4 border-t border-line pt-4">
+          <% fighter.spell_slots.each do |slots| %>
+            <%= render "game_rooms/spell_slots", slots: slots, character: character %>
+          <% end %>
         </div>
       <% end %>
     </div>
