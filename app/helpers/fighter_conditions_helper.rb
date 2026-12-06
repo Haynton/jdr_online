@@ -3,6 +3,28 @@
 # (GameTables::BoardTokens::ConditionsController, TokenHitPoints#conditions_holder) or by itself in the tab « En jeu »
 # of its window, placed on the board or not (GameTables::NpcConditionsController)
 module FighterConditionsHelper
+  CHIP_CLASSES = "inline-flex h-7 items-center rounded-full bg-primary-soft text-xs font-medium " \
+                 "text-primary-soft-ink ring-1 ring-primary-soft-ink/50 ring-inset".freeze
+  # The − and + of a condition with levels, round inside its chip
+  LEVEL_BUTTON_CLASSES = "flex size-6 cursor-pointer items-center justify-center rounded-full text-sm font-bold " \
+                         "hover:bg-surface disabled:cursor-default disabled:opacity-40 " \
+                         "disabled:hover:bg-transparent".freeze
+
+  # A fighter offered as the source of a condition in the window of the conditions (game_rooms/_conditions_dialog)
+  SOURCE_CLASSES = "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3 " \
+                   "text-left text-sm font-semibold text-ink transition-colors hover:border-chosen-line " \
+                   "hover:bg-surface-raised " \
+                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring".freeze
+
+  # « Effrayé · Loup » with its source, « Épuisement 2 » with its level
+  def fighter_condition_chip_label(condition)
+    level, source = condition.values_at("level", "source_name")
+    return "#{condition['label']} #{level}" if level
+    return condition["label"] unless source
+
+    t("game_rooms.combat_strip.condition_with_source", label: condition["label"], source:)
+  end
+
   # The list of the conditions of a fighter, its chips removing each (game_rooms/_fighter_conditions)
   def fighter_conditions_list(fighter_owner)
     render "game_rooms/fighter_conditions", owner_key: fighter_conditions_owner_key(fighter_owner),

@@ -12,8 +12,8 @@
     existed has none: the panel says so %>
 <% character = game_room.own_character %>
 <% value_errors = local_assigns.fetch(:value_errors, {}) %>
-<%# « Donner » on each line hands the item to another player (game_rooms/_item_handover_dialog), when there is one %>
-<% receiver_groups = game_room.item_receiver_groups(character) %>
+<%# « Donner » on each line hands the item to whoever is within reach (game_rooms/_item_handover_dialog, its list asked
+    again at each opening: game_rooms/_hand_over_receivers) %>
 <div id="game-room-inventory" data-controller="item-handover"
      data-item-handover-title-value="<%= t(".give_title", name: "__ITEM__") %>">
 <%# By name, without the accents: « Épée » with the E %>
@@ -90,9 +90,7 @@
           <span aria-hidden="true" class="<%= PlayerSheetPanelsHelper::EQUIP_COLUMN_CLASSES %> text-center text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t("game_rooms.panels.equip_switch.equipped") %></span>
         <% end %>
         <% if attune_column || group == "gear" %>
-          <% if receiver_groups.any? %>
-            <span aria-hidden="true" class="w-8 shrink-0"></span>
-          <% end %>
+          <span aria-hidden="true" class="w-8 shrink-0"></span>
           <span aria-hidden="true" class="w-10 shrink-0"></span>
           <span aria-hidden="true" class="w-8 shrink-0"></span>
         <% end %>
@@ -100,13 +98,11 @@
       <ul class="flex flex-col">
         <% group_items.each do |item| %>
           <%= render "game_rooms/panels/inventory_item", game_table: game_room.game_table, item: item,
-                                                         attune_column: attune_column, give: receiver_groups.any? %>
+                                                         attune_column: attune_column, give: true %>
         <% end %>
       </ul>
     </section>
   <% end %>
 <% end %>
-<% if receiver_groups.any? %>
-  <%= render "game_rooms/item_handover_dialog", groups: receiver_groups, submit: t(".give_submit") %>
-<% end %>
+<%= render "game_rooms/item_handover_dialog", reach_of: game_room, submit: t(".give_submit") %>
 </div>

@@ -7,7 +7,8 @@
     the first chosen), how many (1 up to all of them,
     between − and +, hidden for a single one), and the button. The item arrives taken off and not attuned (ItemTransfer).
     560 px high at most, the list scrolling (decision of Anthony, 6 December: « moins haut »). Escape, the cross or a
-    click beside it close it. groups: GameRoom#item_receiver_groups; submit: the text of the button %>
+    click beside it close it. groups: GameRoom#item_receiver_groups; reach_of: the game room of a player, whose list
+    is asked again at each opening (game_rooms/_hand_over_receivers) instead; submit: the text of the button %>
 <dialog aria-labelledby="item-handover-title" tabindex="-1"
         class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-item-handover-target="dialog" data-action="click->item-handover#closeOnBackdrop">
@@ -21,21 +22,11 @@
   <%= form_with url: "", method: :post, class: "flex min-h-0 flex-1 flex-col",
                 data: { item_handover_target: "form" } do |form| %>
     <div class="min-h-0 flex-1 overflow-y-auto p-6">
-      <fieldset>
-        <legend class="text-sm font-semibold text-ink"><%= t(".receiver") %></legend>
-        <% first = groups.values.first.first %>
-        <% groups.each do |group, characters| %>
-          <% if groups.size > 1 %>
-            <p class="mt-4 text-xs font-semibold tracking-wide text-brass uppercase"><%= t("game_rooms.item_gift_dialog.groups.#{group}") %></p>
-          <% end %>
-          <div class="mt-2 flex flex-col gap-2">
-            <% characters.each do |character| %>
-              <%= render "game_rooms/gift_receiver", character: character,
-                         control: form.radio_button(:character_id, character.id, checked: character == first, class: "sr-only") %>
-            <% end %>
-          </div>
-        <% end %>
-      </fieldset>
+      <% if local_assigns[:reach_of] %>
+        <%= render "game_rooms/hand_over_receivers", game_room: reach_of, giver: reach_of.own_character, kind: "item" %>
+      <% else %>
+        <%= render "game_rooms/receiver_groups", groups: groups %>
+      <% end %>
       <p class="mt-4 text-xs text-muted"><%= t(".arrives_taken_off") %></p>
     </div>
     <div class="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-6 py-4">

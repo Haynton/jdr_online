@@ -123,14 +123,16 @@ class PredefinedSheetTemplatesTest < ActiveSupport::TestCase
     end
   end
 
-  test "the heroic fantasy declares the 15 conditions of the SRD 5.2.1, the same in both languages" do
+  test "the heroic fantasy declares the 15 conditions of the SRD 5.2.1 and Reckless, the same in both languages" do
     conditions = %w[fr en].map do |locale|
       read_template(TEMPLATES_DIRECTORY.join("heroic_fantasy.#{locale}.json"))["character_fields"]["conditions"]
     end
 
-    assert_equal SRD_CONDITION_KEYS, conditions.first.pluck("key")
+    assert_equal SRD_CONDITION_KEYS + ["reckless"], conditions.first.pluck("key")
     conditions.each do |declared|
-      assert_equal conditions.first.pluck("key", "levels"), declared.pluck("key", "levels")
+      rules = %w[key levels attack_modes taken_with_feature ends_at_turn_start]
+      assert_equal(conditions.first.map { |condition| condition.slice(*rules) },
+                   declared.map { |condition| condition.slice(*rules) })
       assert(declared.all? { |condition| condition["description"].present? })
     end
     assert_equal 6, conditions.first.find { |condition| condition["key"] == "exhaustion" }["levels"]

@@ -49,7 +49,7 @@ Rails.application.routes.draw do
         # What play changes on it, from the tab « En jeu » of its window, placed on the board or not: its hit points
         # and its temporary hit points, its conditions
         resource :hit_points, only: :update, controller: "npc_hit_points"
-        resources :conditions, only: %i[create destroy], param: :key, controller: "npc_conditions"
+        resources :conditions, only: %i[create update destroy], param: :key, controller: "npc_conditions"
       end
       # The creatures at 0 hit points, deleted at once (« Supprimer les vaincus »)
       resource :defeated_npcs, only: :destroy
@@ -71,7 +71,7 @@ Rails.application.routes.draw do
         # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
         resource :attack_roll, only: %i[new create], module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
-        resources :conditions, only: %i[create destroy], param: :key, module: :board_tokens
+        resources :conditions, only: %i[create update destroy], param: :key, module: :board_tokens
         # What is left of a turn besides the moves: marked used by the player, given back by the game master
         resources :turn_actions, only: %i[create destroy], param: :key, module: :board_tokens
         # A weapon attack of a player on their turn, from the window « Attaquer » (TurnAttacks::WeaponAttack)
@@ -148,6 +148,8 @@ Rails.application.routes.draw do
       resource :purse, only: :update do
         patch :gift, to: "purse_gifts#create"
       end
+      # Who is within reach of a player's character, asked again each time « Donner » opens (items or coins)
+      resource :hand_over_receivers, only: :show
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
       # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
@@ -169,7 +171,7 @@ Rails.application.routes.draw do
         resources :resources, only: :update, param: :key, controller: "character_resources"
         resources :spell_slots, only: :update, param: :level, controller: "character_spell_slots"
         resource :unarmored_defense, only: :update
-        resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
+        resources :conditions, only: %i[create update destroy], param: :key, controller: "character_conditions"
         resource :concentration, only: :destroy, controller: "character_concentrations"
         # The rage of a barbarian taken or ended from its card (CharacterStances)
         resource :stance, only: %i[create destroy], controller: "character_stances"

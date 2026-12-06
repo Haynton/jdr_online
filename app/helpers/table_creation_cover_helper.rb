@@ -7,7 +7,7 @@ module TableCreationCoverHelper
   # keyboard
   COVER_THUMBNAIL_CLASSES = %w[
     block cursor-pointer overflow-hidden rounded-md ring-1 ring-ink/10 transition-shadow hover:ring-ink/30
-    peer-checked:ring-1 peer-checked:ring-brass
+    peer-checked:ring-1 peer-checked:ring-chosen-line
     peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus-ring
   ].join(" ").freeze
 

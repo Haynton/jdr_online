@@ -38,7 +38,7 @@ module CharacterSheets
     # 208 px on a phone: at 288 px, with its name beside it, the line went past the edge of the screen
     FOLLOWING_SELECT_CLASSES = %w[
       h-9 w-52 max-w-full cursor-pointer appearance-none truncate rounded-full border border-brass/40 bg-surface py-1
-      pr-9 pl-4 text-sm font-semibold text-ink hover:border-brass/80 focus:outline-none focus-visible:outline-2
+      pr-9 pl-4 text-sm font-semibold text-ink hover:border-chosen-line focus:outline-none focus-visible:outline-2
       focus-visible:outline-offset-2 focus-visible:outline-focus-ring aria-invalid:border-error-ink
       aria-invalid:bg-error-bg sm:w-72
     ].join(" ").freeze

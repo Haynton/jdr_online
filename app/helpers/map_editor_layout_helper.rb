@@ -34,7 +34,7 @@ module MapEditorLayoutHelper
   # character
   PANEL_TAB_CLASSES = %w[
     -mb-px flex h-14 min-w-0 flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-2 text-[13px]
-    font-medium text-muted transition-colors hover:bg-surface-raised hover:text-ink aria-selected:border-brass
+    font-medium text-muted transition-colors hover:bg-surface-raised hover:text-ink aria-selected:border-chosen-line
     aria-selected:font-semibold aria-selected:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2
     focus-visible:outline-focus-ring
   ].join(" ").freeze

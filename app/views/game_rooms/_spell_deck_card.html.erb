@@ -12,13 +12,6 @@
           <%= "data-refused" if !local_assigns[:read_only] && spell_deck_refusal(character, spell, token) %>
           data-spell-deck-target="card" data-key="<%= spell["key"] %>" data-level="<%= spell["level"].to_i %>"
           data-action="spell-deck#choose">
-    <span class="pointer-events-none absolute inset-1 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
-    <%= render "game_tables/character_steps/spells/card_corners", size: "size-2", inset: :small %>
-    <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-6" %>
-    <span class="mt-1 max-w-full truncate text-[8px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= entry.properties["school"] %></span>
-    <span class="mt-1 line-clamp-3 w-full text-[11px] leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(entry) %></span>
-    <% if cost.present? %>
-      <span class="mt-auto w-full truncate text-[9.5px] font-semibold <%= token ? "text-brass" : "text-muted" %>"><%= cost %></span>
-    <% end %>
+    <%= render "game_rooms/spell_deck_card_face", entry: entry, cost: cost, cost_class: token ? "text-brass" : "text-muted" %>
   </button>
 </li>

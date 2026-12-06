@@ -1,16 +1,17 @@
 module DiceRolls
   # An attack of an NPC or an enemy rolled from its quick sheet by the game master (decision of Anthony, 2 December:
   # « Toucher » and « Dégâts », two buttons, the damage only when the attack hits): rolled by the server (Roller),
-  # written in the feed for the game master alone (game_master_only: they say what hits and how much). To hit, a d20
-  # and the bonus of the attack; the damage, the dice of its text (CreatureDamage) and its kind as it is written.
-  # With a target chosen before (TurnAttacks::CreatureTargets, decision of 4 December), the d20 is compared to its
-  # armour class like a player's attack (TurnAttacks::WeaponAttack: always a hit on critical_hit, never on
-  # critical_miss): « touche » or « rate ». A target without armour class: the roll alone, as before. A target at
-  # long range (TurnAttacks::CreatureReach, decision of Anthony, 5 December): the d20 in the mode the template gives a
-  # long range (weapon_attacks.long_range_mode: disadvantage), as for a player. The damage against a target that has
-  # hit points is taken from them at once (TurnAttacks::DamageTaken, decision of Anthony, 5 December), its own line
-  # (creature_damage_dealt) keeping what it took, for the game master to give it back from the feed.
-  # Raises Roller::InvalidRoll for a damage without dice to roll
+  # written in the feed for the game master alone (game_master_only: they say what hits and how much). To hit, a d20 and
+  # the bonus of the attack; the damage, the dice of its text (CreatureDamage) and its kind as it is written. With a
+  # target chosen before (TurnAttacks::CreatureTargets, decision of 4 December), the d20 is compared to its armour class
+  # like a player's attack (TurnAttacks::WeaponAttack: always a hit on critical_hit, never on critical_miss): « touche »
+  # or « rate ». A target without armour class: the roll alone, as before. The d20 takes the mode the template gives a
+  # long range (TurnAttacks::CreatureReach, decision of Anthony, 5 December: disadvantage) and those of the conditions
+  # of the creature and of its target (TurnAttacks::ConditionModes, Anthony's bug 11 of 6 December), as for a player,
+  # less what the levels of its conditions take (exhaustion). The damage against a target that has hit points is taken
+  # from them at once (TurnAttacks::DamageTaken, decision of Anthony, 5 December), its own line (creature_damage_dealt)
+  # keeping what it took, for the game master to give it back from the feed. Raises Roller::InvalidRoll for a damage
+  # without dice to roll
   class CreatureAttackRecorder
     PARTS = %w[hit damage].freeze
     # The line of the feed of each outcome against a target, written once
@@ -36,20 +37,35 @@ module DiceRolls
     private
 
     def record_hit
-      result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i, mode: to_hit_mode, random: @random).call
+      status = @target&.status(@attack)
+      mode = to_hit_mode.for(status)
+      result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i - penalty.value, mode:,
+                          random: @random).call
       armor_class = @target&.armor_class
-      return record(:creature_attack_rolled, result) unless armor_class
+      return record(:creature_attack_rolled, result, **mode_params(mode, status)) unless armor_class
 
       token = @target.token
-      record(EVENT_KEYS.fetch(outcome_of(result, armor_class)), result,
+      record(EVENT_KEYS.fetch(outcome_of(result, armor_class)), result, **mode_params(mode, status),
              target: token.numbered_name, target_token_id: token.id, armor_class:, creature_token_id: @token.id)
     end
 
-    def to_hit_mode
-      return unless @target&.status(@attack) == :long
+    # The mode of its d20 and the conditions that gave it and that took from it, kept on the line
+    def mode_params(mode, status)
+      { mode: mode&.dig("label"), mode_conditions: to_hit_mode.conditions_for(status).presence,
+        **penalty.params }.compact
+    end
 
-      long_range_mode = @game_table.weapon_attack_rules["long_range_mode"]
-      Array(@game_table.dice_rolls["modes"]).find { |mode| mode["key"] == long_range_mode }
+    # What the levels of its conditions take from its d20 (exhaustion)
+    def penalty
+      @penalty ||= TurnAttacks::ToHitPenalty.of(@token.conditions_holder)
+    end
+
+    # The mode of the long range (status :long) and of the conditions of the creature and of its target
+    def to_hit_mode
+      @to_hit_mode ||= TurnAttacks::ToHitMode.new(
+        @game_table, nil, TurnAttacks::ConditionModes.new(@game_table).for(@token, @target&.token,
+                                                                           distance: @target&.distance)
+      )
     end
 
     def outcome_of(result, armor_class)

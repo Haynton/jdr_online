@@ -8,7 +8,7 @@
 <section id="<%= panel_id %>" aria-labelledby="<%= panel_id %>-title" tabindex="-1"
          class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 p-4 outline-none target:flex data-open:flex"
          data-game-room-panels-target="panel" data-window data-action="click->game-room-panels#closeOnBackdrop">
-  <div id="<%= panel_id %>-box" class="flex h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-2xl">
+  <div id="<%= panel_id %>-box" class="relative flex h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-2xl">
     <%= render "game_rooms/sheet_window_content", game_room: game_room %>
   </div>
 </section>

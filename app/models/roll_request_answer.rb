@@ -36,13 +36,10 @@ class RollRequestAnswer < ApplicationRecord
   end
 
   # What the server adds to the die: the modifier of the field on the sheet of the character (FieldTypes#roll_modifier),
-  # or what a creature has for it (RollRequests::CreatureModifier), plus the bonus the game master gave
+  # or what a creature has for it (RollRequests::CreatureModifier), plus the bonus the game master gave; a d20 less
+  # what the levels of its conditions take (exhaustion, Anthony's bug 11 of 6 December)
   def modifier
-    field = roll_request.field
-    return roll_request.bonus unless field
-    return roll_request.bonus + RollRequests::CreatureModifier.new(character, field).value if creature?
-
-    roll_request.bonus + FieldTypes.of(field).roll_modifier(field, participation.character.computed_sheet_values)
+    modifier_of_the_sheet - d20_penalty
   end
 
   # Against the difficulty the game master set: :success or :failure, nil when there is none, or before the roll
@@ -50,5 +47,19 @@ class RollRequestAnswer < ApplicationRecord
     return if roll_request.difficulty.nil? || !rolled?
 
     total >= roll_request.difficulty ? :success : :failure
+  end
+
+  private
+
+  def d20_penalty
+    roll_request.sides == 20 ? roller&.d20_penalty_of_conditions.to_i : 0
+  end
+
+  def modifier_of_the_sheet
+    field = roll_request.field
+    return roll_request.bonus unless field
+    return roll_request.bonus + RollRequests::CreatureModifier.new(character, field).value if creature?
+
+    roll_request.bonus + FieldTypes.of(field).roll_modifier(field, participation.character.computed_sheet_values)
   end
 end

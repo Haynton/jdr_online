@@ -4,7 +4,9 @@
     it on that fighter (FighterConditions), whose list comes back from the server (game_rooms/_fighter_conditions).
     Escape, the cross or a click beside it close it (combat_strip_controller.js). pointer-events-auto: in the strip of
     the turns, it sits in a part that lets the pointer through to the board, which it would inherit (Anthony's report,
-    5 December: nothing in it could be clicked, not even its cross) %>
+    5 December: nothing in it could be clicked, not even its cross). A condition that has a source (frightened,
+    grappled: has_source) asks next who gives it, among the fighters of the strip (sources: CombatStrip#
+    condition_sources), or none %>
 <dialog aria-labelledby="combat-conditions-title" tabindex="-1"
         class="pointer-events-auto m-auto max-h-[calc(100dvh-4rem)] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-combat-strip-target="conditionsDialog"
@@ -17,11 +19,13 @@
       <%= render "shared/icons/x", css_class: "size-5" %>
     </button>
   </header>
-  <ul class="grid min-h-0 grid-cols-1 gap-2 overflow-y-auto p-4 sm:grid-cols-2">
+  <ul class="grid min-h-0 grid-cols-1 gap-2 overflow-y-auto p-4 sm:grid-cols-2" data-combat-strip-target="conditionList">
     <% conditions.each do |condition| %>
       <li>
-        <button type="button" class="flex h-full w-full cursor-pointer flex-col items-start gap-1 rounded-lg border border-line px-3 py-2.5 text-left transition-colors hover:border-brass hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                data-action="combat-strip#pickCondition" data-combat-strip-key-param="<%= condition["key"] %>">
+        <button type="button" class="flex h-full w-full cursor-pointer flex-col items-start gap-1 rounded-lg border border-line px-3 py-2.5 text-left transition-colors hover:border-chosen-line hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                data-action="combat-strip#pickCondition" data-combat-strip-key-param="<%= condition["key"] %>"
+                data-combat-strip-has-source-param="<%= condition["has_source"] == true %>"
+                data-combat-strip-label-param="<%= condition["label"] %>">
           <span class="text-sm font-semibold text-ink"><%= condition["label"] %></span>
           <% if condition["description"].present? %>
             <span class="text-xs leading-snug text-muted"><%= condition["description"] %></span>
@@ -30,4 +34,28 @@
       </li>
     <% end %>
   </ul>
+  <div class="flex min-h-0 flex-col gap-3 overflow-y-auto p-4" hidden data-combat-strip-target="sourceStep">
+    <button type="button" class="self-start text-sm font-medium text-link hover:underline"
+            data-action="combat-strip#showConditionList"><%= t("game_rooms.combat_strip.back_to_conditions") %></button>
+    <h3 class="text-sm font-semibold text-ink" data-combat-strip-target="sourceTitle"
+        data-template="<%= t("game_rooms.combat_strip.condition_source_title", label: "__LABEL__") %>"></h3>
+    <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <% sources.each do |source| %>
+        <li>
+          <button type="button" class="<%= FighterConditionsHelper::SOURCE_CLASSES %>" data-combat-strip-target="source"
+                  data-character-id="<%= source.id %>"
+                  data-action="combat-strip#pickSource" data-combat-strip-character-id-param="<%= source.id %>">
+            <%= render "characters/avatar", character: source, css_class: "size-7", round: true, initials: true,
+                                           initials_class: "text-[10px]" %>
+            <span class="truncate"><%= source.name %></span>
+          </button>
+        </li>
+      <% end %>
+      <li>
+        <button type="button" class="<%= FighterConditionsHelper::SOURCE_CLASSES %> text-muted" data-action="combat-strip#pickSource">
+          <%= t("game_rooms.combat_strip.no_condition_source") %>
+        </button>
+      </li>
+    </ul>
+  </div>
 </dialog>

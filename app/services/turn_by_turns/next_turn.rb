@@ -2,13 +2,15 @@ module TurnByTurns
   class NextTurn
     class NotRunning < StandardError; end
 
-    # The characters of the players rolled for before the turn moved on
-    attr_reader :rolled_characters
+    # The characters of the players rolled for before the turn moved on; the characters whose conditions ended as
+    # their turn started (ends_at_turn_start: Reckless Attack)
+    attr_reader :rolled_characters, :characters_with_ended_conditions
 
     def initialize(game_table, random: Random.new)
       @game_table = game_table
       @random = random
       @rolled_characters = []
+      @characters_with_ended_conditions = []
     end
 
     # from: the fighter whose turn it was on the page of the game master; a second click (the turn already moved on)
@@ -57,10 +59,20 @@ module TurnByTurns
       index = fighters.index(turn_by_turn.current_board_token)
       ready = fighters - [leaving] - AwaitedInitiative.new(@game_table).tokens
       following = index && fighters.drop(index + 1).find { |fighter| ready.include?(fighter) }
-      return turn_by_turn.update!(current_board_token: following) if following
+      next_round = !following && index && ready.any? ? 1 : 0
+      turn_by_turn.update!(current_board_token: following || ready.first, round: turn_by_turn.round + next_round)
+      end_the_conditions_of(turn_by_turn.current_board_token)
+    end
 
-      next_round = index && ready.any? ? 1 : 0
-      turn_by_turn.update!(current_board_token: ready.first, round: turn_by_turn.round + next_round)
+    # The conditions that last until the next turn of their fighter end as it starts
+    def end_the_conditions_of(token)
+      character = token&.conditions_holder
+      ending = @game_table.conditions.select { |condition| condition["ends_at_turn_start"] }.pluck("key")
+      return if character.nil? || !ending.intersect?(character.conditions)
+
+      ending.each { |key| character.remove_condition(key) }
+      character.save!
+      @characters_with_ended_conditions << character
     end
   end
 end

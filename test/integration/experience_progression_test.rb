@@ -115,7 +115,7 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
         headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
 
     assert_select "p", text: "Niveau 2 atteint."
-    assert_select "form[action=?] button.border-brass",
+    assert_select "form[action=?] button.border-chosen-line",
                   game_table_level_grant_path(@game_table, character_id: @character.id)
     assert_nil @character.reload.level_up_to
   end

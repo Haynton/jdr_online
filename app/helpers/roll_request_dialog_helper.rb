@@ -17,7 +17,8 @@ module RollRequestDialogHelper
   CHIP_CLASSES = %w[
     inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line text-xs font-medium
     whitespace-nowrap text-ink transition-colors not-has-checked:hover:bg-surface-raised
-    has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
+    has-checked:border-chosen-line has-checked:bg-primary-soft has-checked:font-semibold
+    has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
   # Even sides for a pill of words alone (« Sans DD »); 3 px on the left for one with a round, so it sits 4 px from
@@ -30,7 +31,7 @@ module RollRequestDialogHelper
   SEGMENT_CLASSES = %w[
     relative flex min-h-8 cursor-pointer items-center justify-center rounded-lg border border-line px-3 py-1.5
     text-center text-xs leading-tight font-medium text-balance text-ink transition-colors
-    not-has-checked:hover:border-field-line has-checked:border-brass has-checked:bg-primary-soft
+    not-has-checked:hover:border-field-line has-checked:border-chosen-line has-checked:bg-primary-soft
     has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
@@ -48,7 +49,8 @@ module RollRequestDialogHelper
     relative flex min-h-8 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface
     px-2 py-1
     text-xs leading-tight text-ink transition-colors not-has-checked:hover:border-field-line
-    has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
+    has-checked:border-chosen-line has-checked:bg-primary-soft has-checked:font-semibold
+    has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The name on a field tile, on two lines rather than cut

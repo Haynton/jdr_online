@@ -3,7 +3,7 @@
     with its distance and how the weapon reaches it (TurnAttacks::Targets); out of reach, greyed and never chosen.
     turn_attack_form_controller.js shows the creatures of the weapon chosen and lets « Attaquer » go once one is; the
     board lights them, and a creature clicked there is chosen here. Then what the player chooses for the d20
-    (game_rooms/_attack_roll_choices) %>
+    (game_rooms/_attack_roll_choices), and the conditions they may take with it (_condition_offers) %>
 <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
     <h2 id="turn-attack-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
@@ -17,6 +17,10 @@
     <p class="px-6 py-6 text-sm text-ink"><%= t(".no_weapon") %></p>
   <% else %>
     <% targets = TurnAttacks::Targets.new(@token) %>
+    <%# A line whose action is spent (the action, or the bonus action of the Martial Arts) is greyed; the first one left
+        is chosen %>
+    <% spent = @lines.map { |line| turn_attack_line_spent?(@token, line) } %>
+    <% first = spent.index(false) || 0 %>
     <%= form_with url: game_table_board_token_weapon_attack_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
                   data: { controller: "turn-attack-form", turn_attack_form_attacker_value: @token.id,
                           action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" } do %>
@@ -30,13 +34,13 @@
           <legend class="<%= roll_request_legend_classes %>"><%= t(".weapon") %></legend>
           <div class="flex flex-col gap-1.5">
             <% @lines.each_with_index do |line, index| %>
-              <label class="<%= roll_request_field_choice_classes %> py-2">
-                <%= radio_button_tag :line, index, index.zero?, id: "turn-attack-line-#{index}", class: "peer sr-only",
-                                     data: { action: "turn-attack-form#chooseWeapon" } %>
+              <label class="<%= roll_request_field_choice_classes %> py-2 <%= TurnAttacksHelper::TARGET_OUT_CLASSES if spent[index] %>">
+                <%= radio_button_tag :line, index, index == first, id: "turn-attack-line-#{index}", class: "peer sr-only",
+                                     disabled: spent[index], data: { action: "turn-attack-form#chooseWeapon" } %>
                 <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
                 <span class="flex min-w-0 flex-1 flex-col">
                   <span class="font-semibold"><%= line["name"] %></span>
-                  <span class="text-xs font-normal text-muted"><%= turn_attack_line_text(line) %> · <%= turn_attack_reach_text(@game_table, line) %></span>
+                  <span class="text-xs font-normal text-muted"><%= turn_attack_line_text(line) %> · <%= turn_attack_reach_text(@game_table, line) %><%= " · #{t(".spent_line")}" if spent[index] %></span>
                 </span>
               </label>
             <% end %>
@@ -44,7 +48,7 @@
         </fieldset>
         <% @lines.each_with_index do |line, index| %>
           <% line_targets = targets.call(line) %>
-          <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless index.zero? %>" data-turn-attack-form-target="panel" data-line="<%= index %>">
+          <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless index == first %>" data-turn-attack-form-target="panel" data-line="<%= index %>">
             <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
             <% if line_targets.empty? %>
               <p class="text-sm text-muted"><%= t(".no_target") %></p>
@@ -57,7 +61,7 @@
               <% line_targets.each do |target| %>
                 <label class="<%= turn_attack_target_classes(target) %> py-2">
                   <%= radio_button_tag :target, target.token.id, false, id: "turn-attack-#{index}-target-#{target.token.id}",
-                                       class: "peer sr-only", disabled: !index.zero? || !target.reachable?,
+                                       class: "peer sr-only", disabled: index != first || !target.reachable?,
                                        data: { reachable: target.reachable?, action: "turn-attack-form#chooseTarget" } %>
                   <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
                   <span class="min-w-0 flex-1 font-semibold"><%= target.token.numbered_name %></span>
@@ -70,6 +74,7 @@
           </fieldset>
         <% end %>
         <%= render "game_rooms/attack_roll_choices", game_table: @game_table, id_prefix: "turn-attack" %>
+        <%= render "game_tables/board_tokens/weapon_attacks/condition_offers", offers: @condition_offers %>
       </div>
       <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
         <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
