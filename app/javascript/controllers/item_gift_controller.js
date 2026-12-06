@@ -43,11 +43,11 @@ export default class extends Controller {
     this.opener?.focus({ focusVisible: false })
   }
 
-  // A click on the backdrop reaches the <dialog> itself; a click inside lands on its content
   closeAfterGift(event) {
     if (event.detail.success) this.close()
   }
 
+  // A click on the backdrop reaches the <dialog> itself; a click inside lands on its content
   closeOnBackdrop(event) {
     if (event.target === this.dialogTarget) this.close()
   }
