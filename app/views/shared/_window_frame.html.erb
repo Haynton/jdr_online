@@ -1,0 +1,7 @@
+<%# The frame of a window with tabs (decision of Anthony, 6 December: « une bordure intérieure et les escaliers
+    art-déco »), as the big card of a spell: a line inside its edge and the four stepped corners, in a faded brass, over
+    its content without catching the pointer. Its window is positioned (a <dialog>, or relative) %>
+<span class="pointer-events-none absolute inset-0 z-20 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]" aria-hidden="true">
+  <span class="absolute inset-1.5 rounded-[12px] border border-(--line-art)"></span>
+  <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+</span>

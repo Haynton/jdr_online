@@ -3,7 +3,8 @@
 <% character = game_room.own_character %>
 <% fighter = combat_own_group(game_room)&.fighters&.first %>
 <% panel_id = game_room_panel_id(SheetTabsHelper::SHEET_PART) %>
-<header class="flex shrink-0 items-start justify-between gap-4 bg-page py-3 pr-3 pl-6">
+<%= render "shared/window_frame" %>
+<header class="<%= WindowTabsHelper::WINDOW_HEADER_CLASSES %> bg-page">
   <div class="flex min-w-0 items-center gap-3">
     <%= render "characters/avatar", character: character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
     <div class="min-w-0">
