@@ -35,6 +35,31 @@ class BoardTokenMovesTest < ActionDispatch::IntegrationTest
     assert_equal 1, game_master_broadcasts.size
   end
 
+  test "a player's walk is kept until the next move, its way for the table, its cost for the game master alone" do
+    sign_in @player
+
+    game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      players_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+        patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 4, row: 1 }
+      end
+      assert_includes players_broadcasts.first.to_html, "&quot;walk&quot;:[[1,1],[2,1],[3,1],[4,1]]"
+      assert_includes players_broadcasts.first.to_html, "&quot;walk_cost&quot;:null"
+    end
+
+    assert_equal({ "cells" => [[1, 1], [2, 1], [3, 1], [4, 1]], "cost" => 3 }, @aria_token.reload.last_walk)
+    assert_includes game_master_broadcasts.first.to_html, "&quot;walk_cost&quot;:3"
+  end
+
+  test "a token the game master moves leaves no walk behind" do
+    @aria_token.update!(last_walk: { "cells" => [[0, 1], [1, 1]], "cost" => 1 })
+    sign_in @game_master
+
+    patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 4, row: 1 }
+
+    assert_response :ok
+    assert_nil @aria_token.reload.last_walk
+  end
+
   test "a player never reaches a cell walled off, a blocked cell nor a cell outside the grid" do
     sign_in @player
 

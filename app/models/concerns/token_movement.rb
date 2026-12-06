@@ -9,6 +9,8 @@ module TokenMovement
 
   included do
     validates :movement_spent, :movement_dashes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    # A token put on another cell any other way than a player's walk (the game master, the map editor) leaves no trail
+    before_save :forget_the_last_walk, if: -> { (column_changed? || row_changed?) && !last_walk_changed? }
   end
 
   # The cells it walks on its turn, nil when nothing limits it: its speed, once more for each dash of this turn
@@ -105,7 +107,15 @@ module TokenMovement
 
   def walk_and_stop(column, row, on_its_turn:)
     walk = walk_for_a_player(column, row, on_its_turn:)
-    walk.map(&:cell) if walk && stop_on(walk.last, spending: on_its_turn)
+    return unless walk
+
+    # Shown to the game master until the next move of the token (game_rooms/_board_tokens), the cost in cells
+    self.last_walk = ({ "cells" => walk.map(&:cell), "cost" => walk.last.cost } if walk.size > 1)
+    walk.map(&:cell) if stop_on(walk.last, spending: on_its_turn)
+  end
+
+  def forget_the_last_walk
+    self.last_walk = nil
   end
 
   def within_what_is_left(way)
