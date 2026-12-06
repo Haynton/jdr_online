@@ -14,6 +14,14 @@ module PassesTheTurn
     @strips_sent = TurnByTurns::StripSender.new(@game_table)
     @strips_sent.to_game_master(rolled: rolled.presence)
     @strips_sent.to_players
+    send_the_ended_conditions(next_turn)
     rolled
+  end
+
+  # A player's character whose condition ended as its turn started (Reckless Attack): its values, to the whole table
+  def send_the_ended_conditions(next_turn)
+    next_turn.characters_with_ended_conditions.select(&:pc?).each do |character|
+      CharacterValuesSender.new(character).to_the_table
+    end
   end
 end

@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { reloadReceivers } from "hand_over_receivers"
 
 // « Donner » on a line of an inventory (the player's panel « Inventaire », the sheet a game master opened): opens the
 // window that hands the item to another player (game_rooms/_item_handover_dialog) for that item: its name in the
 // title, the address of its line in the form, how many from 1 up to all it has (hidden when it has one). The window
-// takes the focus itself and gives it back to the button
+// takes the focus itself and gives it back to the button. For a player, who is within reach is asked again first
 export default class extends Controller {
   static targets = ["dialog", "title", "form", "quantity", "count"]
   static values = { title: String }
@@ -25,6 +26,7 @@ export default class extends Controller {
     this.countTarget.max = count
     this.countTarget.value = 1
     this.quantityTarget.hidden = count <= 1
+    reloadReceivers(this.dialogTarget)
     this.dialogTarget.showModal()
     this.dialogTarget.focus()
   }

@@ -1,0 +1,15 @@
+<%# Who a player's character may hand something to (HandOverReach: one cell around, seen), in the window « Donner » of
+    an item (kind item: one, a radio, by group, game_rooms/_item_handover_dialog) or of coins (kind coins: several,
+    boxes, game_rooms/panels/_purse). Fetched again each time the window opens (item_handover_controller.js,
+    dialog_opener_controller.js: frame.reload), the tokens moving in between; with nobody, says how to get closer %>
+<% receivers = kind == "item" ? game_room.item_receiver_groups(giver) : game_room.coin_receivers(giver) %>
+<%= turbo_frame_tag "hand-over-receivers-#{kind}", src: game_table_hand_over_receivers_path(game_room.game_table, kind:),
+                                                   loading: :lazy do %>
+  <% if receivers.empty? %>
+    <p class="rounded-lg bg-field px-4 py-3 text-sm text-ink"><%= t("game_rooms.hand_over_receivers.nobody") %></p>
+  <% elsif kind == "coins" %>
+    <%= render "game_rooms/money_receivers", receivers: receivers, id_prefix: "game-room-purse-gift" %>
+  <% else %>
+    <%= render "game_rooms/receiver_groups", groups: receivers %>
+  <% end %>
+<% end %>

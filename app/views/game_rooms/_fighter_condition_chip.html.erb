@@ -1,0 +1,21 @@
+<%# A condition of a fighter (game_rooms/_fighter_conditions), its rule as a tip: a button that removes it, with the name
+    of its source (« Effrayé · Loup »). A condition with levels (exhaustion, decision of Anthony, 6 December) shows its
+    level between − and +: − at level 1 removes it, + stops at the levels of the template %>
+<% label = fighter_condition_chip_label(condition) %>
+<% if condition["level"] %>
+  <span class="<%= FighterConditionsHelper::CHIP_CLASSES %> gap-0.5 px-0.5" title="<%= condition["description"] %>">
+    <%= button_to "−", path, method: :patch, params: { step: -1 }, form_class: "contents",
+                             class: FighterConditionsHelper::LEVEL_BUTTON_CLASSES, data: { turbo_stream: true },
+                             aria: { label: t("game_rooms.combat_strip.lower_condition_level", label:) } %>
+    <span class="px-1 tabular-nums"><%= label %></span>
+    <%= button_to "+", path, method: :patch, params: { step: 1 }, form_class: "contents",
+                             class: FighterConditionsHelper::LEVEL_BUTTON_CLASSES, data: { turbo_stream: true },
+                             disabled: condition["level"] >= condition["levels"],
+                             aria: { label: t("game_rooms.combat_strip.raise_condition_level", label:) } %>
+  </span>
+<% else %>
+  <%= button_to label, path, method: :delete, form_class: "contents", title: condition["description"],
+                             class: "#{FighterConditionsHelper::CHIP_CLASSES} cursor-pointer px-2.5 hover:line-through",
+                             data: { turbo_stream: true },
+                             aria: { label: t("game_rooms.combat_strip.remove_condition", label:) } %>
+<% end %>

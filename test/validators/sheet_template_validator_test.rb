@@ -89,6 +89,11 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
                  :unknown_option
   end
 
+  test "a coin is struck in one of the metals the purse knows" do
+    assert_predicate build_template { |fields| field(fields, "level")["coin_metal"] = "gold" }, :valid?
+    assert_error build_template { |fields| field(fields, "level")["coin_metal"] = "bronze" }, :unknown_parameter_value
+  end
+
   test "each setting holds a value of its kind, of its list, and a minimum under its maximum" do
     template = build_template do |fields|
       field(fields, "level")["max"] = "vingt"
@@ -567,6 +572,67 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :invalid_condition_levels,
                  "L'état « Fatigué » : le nombre de niveaux doit être un nombre entier de 2 à 20"
     assert_error template, :invalid_condition_description
+  end
+
+  test "the attack modes of a condition name modes of the dice of the template and an ability of the sheet" do
+    modes = { "attacking" => "disadvantage", "attacking_ability" => "strength", "attacked_from_afar" => "disadvantage" }
+    template = with_conditions([{ "key" => "prone", "label" => "À terre", "attack_modes" => modes }])
+    template.character_fields["dice_rolls"] = { "modes" => [{ "key" => "disadvantage", "label" => "Désavantage",
+                                                              "dice" => 2, "keep" => "lowest" }] }
+    assert_predicate template, :valid?
+
+    [{ "attacked" => "advantage" }, modes.merge("attacking_ability" => "level"), { "flying" => "disadvantage" }, {},
+     "disadvantage"].each do |refused|
+      template.character_fields["conditions"].first["attack_modes"] = refused
+      assert_error template, :invalid_condition_attack_modes
+    end
+  end
+
+  test "a condition taken with a feature names it by its key, and ends at the start of the turn or never" do
+    reckless = { "key" => "reckless", "label" => "Téméraire", "taken_with_feature" => "barbarian-reckless-attack",
+                 "ends_at_turn_start" => true }
+    assert_predicate with_conditions([reckless]), :valid?
+
+    [{ "taken_with_feature" => "" }, { "taken_with_feature" => 3 }, { "ends_at_turn_start" => "oui" },
+     { "ends_at_turn_start" => false }].each do |refused|
+      assert_error with_conditions([reckless.merge(refused)]), :invalid_condition_turn_rules
+    end
+  end
+
+  test "a condition with a source says when its attack mode counts, and its levels what they take" do
+    frightened = { "key" => "frightened", "label" => "Effrayé", "has_source" => true,
+                   "attack_modes" => { "attacking" => "disadvantage", "attacking_when" => "source_in_sight" } }
+    exhaustion = { "key" => "exhaustion", "label" => "Épuisement", "levels" => 6,
+                   "per_level" => { "d20_penalty" => 2, "speed_penalty" => 1.5 } }
+    invisible = { "key" => "invisible", "label" => "Invisible", "unseen" => true }
+    template = with_conditions([frightened, exhaustion, invisible])
+    template.character_fields["dice_rolls"] = { "modes" => [{ "key" => "disadvantage", "label" => "Désavantage",
+                                                              "dice" => 2, "keep" => "lowest" }] }
+    assert_predicate template, :valid?
+
+    refusals = [[frightened.merge("has_source" => "oui"), :invalid_condition_flags],
+                [frightened.except("has_source"), :invalid_condition_attacking_when],
+                [frightened.deep_merge("attack_modes" => { "attacking_when" => "always" }),
+                 :invalid_condition_attacking_when],
+                [exhaustion.except("levels"), :invalid_condition_per_level],
+                [exhaustion.merge("per_level" => { "d20_penalty" => -2 }), :invalid_condition_per_level],
+                [exhaustion.merge("per_level" => { "hit_points" => 1 }), :invalid_condition_per_level]]
+    refusals.each do |condition, error|
+      template.character_fields["conditions"] = [condition]
+      assert_error template, error
+    end
+  end
+
+  test "the unarmed strike has a name, a damage from 0 and a type of damage" do
+    strike = { "name" => "Frappe à mains nues", "damage" => 1, "damage_type" => "bludgeoning" }
+    attacks = { "melee_ability" => "strength", "ranged_ability" => "strength", "unarmed_strike" => strike }
+    assert_predicate template_with_weapon_attacks(attacks), :valid?
+
+    [strike.merge("damage" => -1), strike.merge("damage" => "1"), strike.except("name"), strike.merge("reach" => 1),
+     "Frappe"].each do |refused|
+      assert_error template_with_weapon_attacks(attacks.merge("unarmed_strike" => refused)),
+                   :invalid_weapon_attacks_unarmed_strike
+    end
   end
 
   test "the length of a cell is a positive number with a short unit, nothing else; a template may say none" do

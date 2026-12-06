@@ -26,9 +26,17 @@ module TurnAttacksHelper
     token.character.pc? && token.character.game_table.weapon_attacks.present?
   end
 
-  # Its action already used: the button stays, greyed, saying why
+  # Its action already used, and the bonus action of a strike of the Martial Arts too: the button stays, greyed,
+  # saying why
   def turn_attack_spent?(token)
-    key = token.character.game_table.weapon_attack_rules["turn_action"]
+    lines = CharacterSheets::WeaponAttacks.new(token.character).call
+    return turn_attack_line_spent?(token, {}) if lines.empty?
+
+    lines.all? { |line| turn_attack_line_spent?(token, line) }
+  end
+
+  def turn_attack_line_spent?(token, line)
+    key = line["turn_action"] || token.character.game_table.weapon_attack_rules["turn_action"]
     key.present? && token.turn_action_spent?(key)
   end
 
@@ -116,17 +124,16 @@ module TurnAttacksHelper
   # « 9 dégâts tranchants (1d8+3 : 6) », after a hit
   def weapon_attack_damage_text(params)
     roll = params["damage_roll"]
-    return unless roll
+    return weapon_attack_flat_damage_text(params) unless roll
 
     t("#{ROLL_WINDOW_SCOPE}.damage", damage: params["damage"], kind: params["damage_kind"],
                                      notation: roll["notation"], dice: roll["dice"].join(", "))
   end
 
-  # « (Avantage, bonus +2, +1d4 : 3) » in the feed: the mode of the d20, the bonus and the die the player added
-  def weapon_attack_conditions_text(params)
-    bonus = params["situational_bonus"]
-    conditions = [params["mode"], (t("game_rooms.chat.situational_bonus", bonus: format("%+d", bonus)) if bonus),
-                  weapon_attack_bonus_die_text(params, "game_rooms.chat.bonus_die")].compact
-    conditions.empty? ? "" : " (#{conditions.join(', ')})"
+  # « 4 dégâts contondants », a damage without dice (an unarmed strike)
+  def weapon_attack_flat_damage_text(params)
+    return unless params["flat_damage"]
+
+    t("#{ROLL_WINDOW_SCOPE}.flat_damage", damage: params["damage"], kind: params["damage_kind"])
   end
 end

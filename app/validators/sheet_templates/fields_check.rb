@@ -66,7 +66,7 @@ module SheetTemplates
 
     # The closed lists without a message of their own (the rules have theirs: unknown_rule, unknown_modifier)
     def closed_list_errors(part, field)
-      %w[column from_table on_rest cards].filter_map do |parameter|
+      %w[column from_table on_rest cards coin_metal].filter_map do |parameter|
         next if field[parameter].nil? || FieldParameters.choices(parameter).include?(field[parameter])
 
         [:unknown_parameter_value, context(part, field).merge(parameter: parameter, value: field[parameter].to_s)]

@@ -1,0 +1,13 @@
+<%# The conditions the player may take with this attack (TurnAttacks::TakenConditions: « Attaque téméraire »), each a
+    segment to tick, named and explained by its feature %>
+<% offers.each do |offer| %>
+  <div class="flex flex-col gap-1.5">
+    <label class="<%= roll_request_segment_classes %>">
+      <%= check_box_tag :taken_condition, offer.key, false, id: "turn-attack-condition-#{offer.key}", class: "peer sr-only",
+                                                            aria: { describedby: "turn-attack-condition-#{offer.key}-help" } %>
+      <%= render "game_tables/deco_choice_marks" %>
+      <%= offer.name %>
+    </label>
+    <p id="turn-attack-condition-<%= offer.key %>-help" class="text-xs text-muted"><%= offer.description %></p>
+  </div>
+<% end %>

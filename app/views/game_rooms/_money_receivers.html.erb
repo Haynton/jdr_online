@@ -1,0 +1,16 @@
+<%# Who receives money, one or several, each a box with its avatar, its name and who plays it (game_rooms/_gift_receiver),
+    « Tous les joueurs » beside « À qui ? » when there are several: the window « Donner de l'argent » of the game master
+    (game_rooms/_money_gift_dialog) and « Donner » of the purse of a player (game_rooms/_hand_over_receivers). id_prefix: the
+    ids of the boxes %>
+<fieldset data-controller="check-all">
+  <legend class="float-left text-sm font-semibold text-ink"><%= t("game_rooms.money_gift_dialog.receiver") %></legend>
+  <%= render "game_rooms/all_players_button" if receivers.many? %>
+  <div class="clear-both"></div>
+  <div class="mt-2 flex flex-col gap-2">
+    <% receivers.each do |character| %>
+      <%= render "game_rooms/gift_receiver", character: character,
+                 control: check_box_tag("character_ids[]", character.id, false, id: "#{id_prefix}-receiver-#{character.id}",
+                                        class: "sr-only", data: { check_all_target: "box", action: "check-all#showState" }) %>
+    <% end %>
+  </div>
+</fieldset>

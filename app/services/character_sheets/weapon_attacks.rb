@@ -10,7 +10,8 @@
 # the bonus of its stance for the ability of the attack (the rage, CharacterStances#stance_damage_bonus), and a melee
 # weapon held with two hands carries the lowest a die of its damage counts (damage_die_minimum, Great Weapon Fighting:
 # the fighting style effect two_handed_damage_die_minimum), read by TurnAttacks::WeaponAttack. A weapon of the
-# Martial Arts of the monk attacks with Dexterity and rolls its die when bigger (CharacterSheets::MartialArts)
+# Martial Arts of the monk attacks with Dexterity and rolls its die when bigger (CharacterSheets::MartialArts). Then
+# the unarmed strike of the template, trained for everyone (UnarmedStrikes)
 module CharacterSheets
   class WeaponAttacks
     # How far the weapon strikes, in the unit of the grid of the template (TurnAttacks::Reach): its reach in melee when
@@ -19,6 +20,7 @@ module CharacterSheets
     def initialize(character)
       @character = character
       @settings = character.game_table.weapon_attacks
+      @damage_type_names = DamageTypeNames.new(character.game_table)
     end
 
     def call
@@ -27,7 +29,7 @@ module CharacterSheets
       items = @character.equipped_items
       @martial_arts = MartialArts.new(@character, items, class_effects:)
       holds_shield = items.any?(&:shield?)
-      items.select(&:weapon?).flat_map { |weapon| lines_of(weapon, holds_shield) }
+      items.select(&:weapon?).flat_map { |weapon| lines_of(weapon, holds_shield) } + unarmed_strikes
     end
 
     private
@@ -36,7 +38,7 @@ module CharacterSheets
       properties = weapon.properties
       ability, modifier = ability_for(properties)
       modifier += weapon.magic_bonus
-      attack = { to_hit: modifier + proficiency_for(properties) + style_bonus(properties), properties:,
+      attack = { to_hit: modifier + proficiency_for(properties) + style_bonus(properties), properties:, ability:,
                  damage_bonus: modifier + @character.stance_damage_bonus(ability) }
       one_hand_dice = dice_of(properties, "damage_dice")
       lines = [attack_line(weapon.name, one_hand_dice, attack, two_hands: properties["two_handed"])]
@@ -51,29 +53,26 @@ module CharacterSheets
       properties = attack[:properties]
       damage_type = properties["damage_type"].presence
       bonus = attack[:damage_bonus]
-      damage = ["#{dice}#{signed(bonus) unless bonus.zero?}", damage_type_name(damage_type)].compact_blank.join(" ")
+      damage = ["#{dice}#{signed(bonus) unless bonus.zero?}", @damage_type_names.name_of(damage_type)]
+               .compact_blank.join(" ")
       { "name" => name, "to_hit" => attack[:to_hit], "damage" => damage, "damage_type" => damage_type,
-        "mastery" => mastery_of(properties), "damage_die_minimum" => (die_minimum(properties) if two_hands) }
+        "mastery" => mastery_of(properties), "damage_die_minimum" => (die_minimum(properties) if two_hands),
+        "ability" => attack[:ability] }
         .merge(properties.slice(*REACH_PROPERTIES)).compact
+    end
+
+    # After the weapons, so that their places stay (the line chosen in « Attaquer » is read by its place)
+    def unarmed_strikes
+      strike = @settings["unarmed_strike"]
+      return [] unless strike
+
+      UnarmedStrikes.new(@character, @settings, @martial_arts, computed)
+                    .call(damage_type_name: @damage_type_names.name_of(strike["damage_type"]))
     end
 
     # Great Weapon Fighting: the dice of a melee weapon held with two hands never count under this
     def die_minimum(properties)
       @character.fighting_style_effects["two_handed_damage_die_minimum"] unless properties["ranged"]
-    end
-
-    # The name the field of the items gives a type (« perforant » for "piercing"), the type as written for an item
-    # whose field is a text (a table made before the types)
-    def damage_type_name(damage_type)
-      return unless damage_type
-
-      field = damage_type_field
-      field ? FieldTypes.of(field).summary_text(damage_type, field) : damage_type
-    end
-
-    def damage_type_field
-      @damage_type_field ||= @character.game_table.current_template_fields("item_fields")
-                                       .find { |field| field["key"] == "damage_type" }
     end
 
     # The bonus of the fighting style to a ranged weapon (Archery)

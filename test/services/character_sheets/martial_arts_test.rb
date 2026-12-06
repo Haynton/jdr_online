@@ -52,7 +52,36 @@ class MartialArtsTest < ActiveSupport::TestCase
     assert_equal "1d6", attacks.first["damage"]
   end
 
+  test "without a weapon, a monk strikes with the die of the Martial Arts, and again for a bonus action" do
+    give_the_unarmed_strike
+
+    # Without a name for its type of damage in the template, its key
+    strike = { "name" => "Frappe à mains nues", "to_hit" => 5, "damage_kind" => "bludgeoning",
+               "damage" => "1d6+3 bludgeoning" }
+    assert_equal [strike, strike.merge("name" => "Frappe à mains nues, action bonus", "turn_action" => "bonus_action")],
+                 attacks_without_types
+  end
+
+  test "anyone else strikes unarmed for 1 plus the modifier of Strength, without dice nor a second strike" do
+    give_the_unarmed_strike
+    @character.update!(sheet: @character.sheet.merge("class" => "Guerrier", "strength" => 16))
+
+    assert_equal [{ "name" => "Frappe à mains nues", "to_hit" => 5, "damage_kind" => "bludgeoning",
+                    "damage" => "4 bludgeoning", "damage_flat" => 4 }], attacks_without_types
+  end
+
   private
+
+  def give_the_unarmed_strike
+    snapshot = @game_table.template_snapshot.deep_dup
+    fields = snapshot["character_fields"]
+    fields["weapon_attacks"] = fields["weapon_attacks"].merge(
+      "unarmed_strike" => { "name" => "Frappe à mains nues", "damage" => 1, "damage_type" => "bludgeoning" }
+    )
+    fields["turn_actions"] = [{ "key" => "bonus_action", "label" => "Action bonus" }]
+    fields["fields"].first["effects"]["Moine"]["martial_arts"]["bonus_strike_action"] = "bonus_action"
+    @game_table.update!(template_snapshot: snapshot)
+  end
 
   # A monk of Strength 10 and Dexterity 16, with the Martial Arts of the template (a d6, then a d8 from level 5)
   def become_a_monk
@@ -81,6 +110,6 @@ class MartialArtsTest < ActiveSupport::TestCase
   end
 
   def attacks_without_types
-    attacks.map { |line| line.except("damage_type") }
+    attacks.map { |line| line.except("damage_type", "ability") }
   end
 end

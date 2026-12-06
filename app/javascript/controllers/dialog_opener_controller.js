@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reloadReceivers } from "hand_over_receivers"
 
 // Opens a native window from a button (« Donner de l'argent » in the panel « Objets »): the window takes the focus
 // itself, Escape (native), a close button or a click beside it close it, and the focus goes back to the button. The
@@ -25,6 +26,7 @@ export default class extends Controller {
   open(event) {
     this.opener = event.currentTarget
     this.closedWithKeyboard = false
+    reloadReceivers(this.dialogTarget)
     this.dialogTarget.showModal()
     this.dialogTarget.focus()
   }

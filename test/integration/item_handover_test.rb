@@ -1,9 +1,12 @@
 require "test_helper"
 
-# An item handed from a player's character to another player's (ItemTransfer; decision of Anthony, 6 December): by
-# its player (GameTables::OwnItemGiftsController), never one a curse holds; by the game master
-# (GameTables::ItemTransfersController), even then. As many as chosen, arriving taken off and not attuned, in the feed
+# An item handed from a player's character to another character (ItemTransfer; decision of Anthony, 6 December): by
+# its player (GameTables::OwnItemGiftsController) within reach (HandOverReach), never one a curse holds; by the game
+# master (GameTables::ItemTransfersController), even then. As many as chosen, arriving taken off and not attuned, in
+# the feed
 class ItemHandoverTest < ActionDispatch::IntegrationTest
+  include HandOverBoard
+
   setup do
     template_file = Rails.root.join("db/seeds/sheet_templates/heroic_fantasy.fr.json")
     template = SheetTemplate.find_or_create_by!(JSON.parse(template_file.read(encoding: "UTF-8")))
@@ -17,6 +20,7 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
     @game_table.participations.create!(user: @game_master, role: :game_master)
     @player, @brune = player_with_character("joueur", "Brune")
     @other_player, @pip = player_with_character("autre", "Pip")
+    @tokens = place_on_a_board(@brune => [1, 1], @pip => [2, 2])
   end
 
   test "a player gives some of a stack, the rest stays, and the feed says it" do
@@ -66,7 +70,7 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
 
     dagger = give("dagger")
     post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: @brune.id }, as: :turbo_stream
-    assert_response :not_found
+    assert_equal @brune, dagger.reload.character
 
     sign_in @other_player
     post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: @pip.id }, as: :turbo_stream
@@ -90,13 +94,44 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
     assert_equal "item_transferred", @game_table.chat_messages.last.event_key
   end
 
-  test "the game master moves an item to a creature, written for the game master alone; a player may not" do
-    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+  test "a player gives within reach only: one cell around, shown, never unseen; the panel says when it is too far" do
     dagger = give("dagger")
     sign_in @player
-    post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: goblin.id }, as: :turbo_stream
-    assert_response :not_found
+    @tokens[@pip].update!(column: 3, row: 1)
+    post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: @pip.id }, as: :turbo_stream
+    assert_select "#game-room-inventory [role=alert]", text: /n'est plus à portée/
+    assert_equal @brune, dagger.reload.character
 
+    @tokens[@pip].update!(column: 2, row: 0, hidden: true)
+    post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: @pip.id }, as: :turbo_stream
+    assert_equal @brune, dagger.reload.character
+
+    @tokens[@pip].update!(hidden: false)
+    @pip.update!(conditions: ["invisible"])
+    unseen = @game_table.template_snapshot.deep_dup
+    unseen["character_fields"]["conditions"].find { |condition| condition["key"] == "invisible" }["unseen"] = true
+    @game_table.update!(template_snapshot: unseen)
+    post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: @pip.id }, as: :turbo_stream
+    assert_equal @brune, dagger.reload.character
+  end
+
+  test "a player gives an item to a creature beside them, written for the game master alone" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    @game_table.board_game_map.board_tokens.create!(character: goblin, column: 0, row: 0, hidden: false)
+    dagger = give("dagger")
+    sign_in @player
+
+    get game_table_hand_over_receivers_path(@game_table, kind: "item")
+    assert_select "turbo-frame#hand-over-receivers-item input[name=character_id][value=?]", goblin.id.to_s
+    post game_table_inventory_item_gift_path(@game_table, dagger), params: { character_id: goblin.id }, as: :turbo_stream
+
+    assert_equal goblin, dagger.reload.character
+    assert @game_table.chat_messages.last.game_master_only
+  end
+
+  test "the game master moves an item to a creature anywhere, written for the game master alone" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    dagger = give("dagger")
     sign_in @game_master
     post game_table_inventory_item_transfer_path(@game_table, dagger), params: { character_id: goblin.id }
     assert_equal goblin, dagger.reload.character

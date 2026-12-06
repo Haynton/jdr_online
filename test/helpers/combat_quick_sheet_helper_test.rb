@@ -15,6 +15,8 @@ class CombatQuickSheetHelperTest < ActionView::TestCase
     def kind = "pc"
     def class_levels = OneClass.new(false)
     def encumbered_value_of(_field) = nil
+    def value_slowed_by_conditions(_field, value) = value
+    def slowed_by_conditions?(_field) = false
   end
   Fighter = Struct.new(:character, :side)
 
