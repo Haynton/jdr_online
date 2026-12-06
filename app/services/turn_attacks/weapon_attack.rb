@@ -99,13 +99,15 @@ module TurnAttacks
       armor_class.nil? || to_hit.total >= armor_class.to_i ? :hit : :missed
     end
 
-    # Its dice twice on a critical hit; nil for a damage without dice to roll
+    # Its dice twice on a critical hit, none under the minimum of its line (Great Weapon Fighting); nil for a damage
+    # without dice to roll
     def roll_damage(outcome)
       dice = CreatureDamage.parse(line["damage"])
       return unless dice
 
       count = outcome == :critical ? dice.count * 2 : dice.count
-      DiceRolls::Roller.new(count:, sides: dice.sides, bonus: dice.bonus, random: @random).call
+      rolled = DiceRolls::Roller.new(count:, sides: dice.sides, bonus: dice.bonus, random: @random).call
+      TurnAttacks.with_die_minimum(rolled, line["damage_die_minimum"])
     end
 
     # The damage once the defenses of the target applied to the type of the weapon (DamageDefenses: halved by a

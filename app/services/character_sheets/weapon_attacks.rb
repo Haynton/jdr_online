@@ -6,7 +6,10 @@
 # bonus of its fighting style to a ranged weapon (Archery); a kind of weapon it has the mastery of names its mastery
 # property# (its category, or its kind: the shortswords of a rogue); the damage is its dice plus the same modifier. Both
 # add the magic bonus of the weapon (+1, once attuned: Attunable). A versatile weapon gives a second line, with two
-# hands, while no shield is equipped (decision: the player takes the line that fits how they hold it)
+# hands, while no shield is equipped (decision: the player takes the line that fits how they hold it). The damage adds
+# the bonus of its stance for the ability of the attack (the rage, CharacterStances#stance_damage_bonus), and a melee
+# weapon held with two hands carries the lowest a die of its damage counts (damage_die_minimum, Great Weapon Fighting:
+# the fighting style effect two_handed_damage_die_minimum), read by TurnAttacks::WeaponAttack
 module CharacterSheets
   class WeaponAttacks
     # How far the weapon strikes, in the unit of the grid of the template (TurnAttacks::Reach): its reach in melee when
@@ -28,22 +31,32 @@ module CharacterSheets
     private
 
     def lines_of(weapon, holds_shield)
-      modifier = modifier_for(weapon.properties) + weapon.magic_bonus
-      to_hit = modifier + proficiency_for(weapon.properties) + style_bonus(weapon.properties)
-      lines = [attack_line(weapon.name, to_hit, weapon.properties["damage_dice"], modifier, weapon.properties)]
-      two_handed_dice = weapon.properties["versatile_dice"]
+      properties = weapon.properties
+      ability, modifier = ability_for(properties)
+      modifier += weapon.magic_bonus
+      attack = { to_hit: modifier + proficiency_for(properties) + style_bonus(properties), properties:,
+                 damage_bonus: modifier + @character.stance_damage_bonus(ability) }
+      lines = [attack_line(weapon.name, properties["damage_dice"], attack, two_hands: properties["two_handed"])]
+      two_handed_dice = properties["versatile_dice"]
       return lines if two_handed_dice.blank? || holds_shield
 
-      lines << attack_line(two_handed_name(weapon.name), to_hit, two_handed_dice, modifier, weapon.properties)
+      lines << attack_line(two_handed_name(weapon.name), two_handed_dice, attack, two_hands: true)
     end
 
     # Its type of damage as a key the server reads (DamageDefenses), and by its name in the damage the page shows
-    def attack_line(name, to_hit, dice, modifier, properties)
+    def attack_line(name, dice, attack, two_hands:)
+      properties = attack[:properties]
       damage_type = properties["damage_type"].presence
-      dice_and_bonus = "#{dice}#{signed(modifier) unless modifier.zero?}"
-      damage = [dice_and_bonus, damage_type_name(damage_type)].compact_blank.join(" ")
-      { "name" => name, "to_hit" => to_hit, "damage" => damage, "damage_type" => damage_type,
-        "mastery" => mastery_of(properties) }.merge(properties.slice(*REACH_PROPERTIES)).compact
+      bonus = attack[:damage_bonus]
+      damage = ["#{dice}#{signed(bonus) unless bonus.zero?}", damage_type_name(damage_type)].compact_blank.join(" ")
+      { "name" => name, "to_hit" => attack[:to_hit], "damage" => damage, "damage_type" => damage_type,
+        "mastery" => mastery_of(properties), "damage_die_minimum" => (die_minimum(properties) if two_hands) }
+        .merge(properties.slice(*REACH_PROPERTIES)).compact
+    end
+
+    # Great Weapon Fighting: the dice of a melee weapon held with two hands never count under this
+    def die_minimum(properties)
+      @character.fighting_style_effects["two_handed_damage_die_minimum"] unless properties["ranged"]
     end
 
     # The name the field of the items gives a type (« perforant » for "piercing"), the type as written for an item
@@ -78,11 +91,14 @@ module CharacterSheets
       label.present? ? "#{name}, #{label}" : name
     end
 
-    def modifier_for(properties)
-      melee, ranged = modifiers.values_at(@settings["melee_ability"], @settings["ranged_ability"]).map(&:to_i)
-      return [melee, ranged].max if properties["finesse"]
+    # The ability of the attack and its modifier: the melee one, the ranged one, the better of the two for a finesse
+    # weapon (the melee one when even: a raging barbarian keeps their bonus)
+    def ability_for(properties)
+      melee_key, ranged_key = @settings.values_at("melee_ability", "ranged_ability")
+      melee, ranged = modifiers.values_at(melee_key, ranged_key).map(&:to_i)
+      return (ranged > melee ? [ranged_key, ranged] : [melee_key, melee]) if properties["finesse"]
 
-      properties["ranged"] ? ranged : melee
+      properties["ranged"] ? [ranged_key, ranged] : [melee_key, melee]
     end
 
     def proficiency_for(properties)
