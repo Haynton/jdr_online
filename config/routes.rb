@@ -184,6 +184,8 @@ Rails.application.routes.draw do
       resource :dice_roll, only: :create
       # A roll the game master asks from the game room, and the answer of each player (RollRequests)
       resources :roll_requests, only: %i[create update destroy]
+      resources :roll_difficulties, only: :index
+      resources :roll_creatures, only: :index
       resources :roll_request_answers, only: :update
       resource :turn_by_turn, only: %i[create update destroy]
       resource :player_initiative, only: :create

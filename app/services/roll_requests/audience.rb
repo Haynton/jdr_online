@@ -16,6 +16,11 @@ module RollRequests
       end
     end
 
+    # The line of an answer: a creature's rolls are the game master's, never shown to the players
+    def line_of(answer)
+      answer.creature? ? { game_master_only: true } : line
+    end
+
     # Whether the player sees their own result in their window: not when the game master keeps it for themselves
     def shown_to_player?
       @request.result_seen_by != "game_master"

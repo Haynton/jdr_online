@@ -38,6 +38,12 @@
     outline-offset: 2px;
   }
 
+  /* Tailwind v4 leaves the arrow on buttons: the hand says they act */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   /* The browser paints with the background of <html> whatever lies beyond <body>: the bounce of a scroll,
      a pixel left by rounding, the toolbar tint of Safari. Without it, those stayed white, even in the dark theme.
      overflow-x: clip: a one pixel overflow (rounding, negative margins of the card row) cannot add a sideways

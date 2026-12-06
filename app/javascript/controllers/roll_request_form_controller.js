@@ -2,26 +2,78 @@ import { Controller } from "@hotwired/stimulus"
 
 // The window where the game master asks a roll (game_rooms/_roll_request_dialog). Opened by any button marked
 // data-roll-request-opener: « Demander un jet » asks the whole table, « Jet » under a player that player alone
-// (data-participation-id). Shows the fields of the section chosen (the others are disabled, never sent), keeps
+// (data-participation-id), the creatures of the board below them. Offers the difficulties of the table (RollRequests::Difficulties), shows the fields of the section chosen (the others are disabled, never sent), keeps
 // « Toute la table » in step with the players, steps the numbers, and closes once the request is sent
 export default class extends Controller {
-  static targets = ["everyone", "player", "panel", "difficulty", "mode", "audienceHelp", "audienceHelps", "submit"]
+  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit"]
 
   openFrom(event) {
     const opener = event.target.closest("[data-roll-request-opener]")
     if (!opener) return
 
-    const { participationId } = opener.dataset
+    const { participationId, creatureDifficulty } = opener.dataset
     this.playerTargets.forEach((player) => {
       player.checked = !participationId || player.value === participationId
     })
     this.choosePlayer()
+    this.startWithoutDifficulty()
+    if (creatureDifficulty) this.setDifficulty(creatureDifficulty)
+    this.loadFrames()
     this.element.showModal()
     this.element.focus()
   }
 
+  // The creatures of the board and the difficulties of the table, as they are now
+  loadFrames() {
+    this.reloadedTargets.forEach((frame) => {
+      if (frame.src) frame.reload()
+      else frame.src = frame.dataset.src
+    })
+  }
+
+  // No difficulty until the game master sets one: a result is never judged against a number they did not choose
+  startWithoutDifficulty() {
+    this.noDifficultyTarget.checked = true
+    this.difficultyTarget.disabled = true
+    this.markOffers()
+  }
+
+  takeDifficulty(event) {
+    this.setDifficulty(event.currentTarget.dataset.difficulty)
+  }
+
+  setDifficulty(value) {
+    this.useDifficulty()
+    this.difficultyTarget.value = value
+    this.markOffers()
+  }
+
+  // The offer whose number is the difficulty chosen
+  markOffers() {
+    const chosen = this.difficultyTarget.disabled ? null : this.difficultyTarget.value
+    this.offerTargets.forEach((offer) => {
+      offer.setAttribute("aria-pressed", String(offer.dataset.difficulty === chosen))
+    })
+  }
+
   close() {
     this.element.close()
+  }
+
+  notePointer() {
+    this.choosingWithPointer = true
+  }
+
+  noteKeyboard() {
+    this.choosingWithPointer = false
+  }
+
+  // A choice clicked gives the focus back to the window: Safari marked the hidden radio clicked as focused by the
+  // keyboard, and its ring stayed on the tab. The keyboard keeps it, to move with the arrows
+  leaveChoiceFromPointer(event) {
+    if (this.choosingWithPointer && event.target.matches("input[type=radio], input[type=checkbox]")) {
+      this.element.focus({ preventScroll: true })
+    }
   }
 
   // A click on the backdrop lands on the window itself
@@ -42,8 +94,11 @@ export default class extends Controller {
 
   choosePlayer() {
     const chosen = this.playerTargets.filter((player) => player.checked)
-    this.everyoneTarget.checked = chosen.length === this.playerTargets.length
-    this.submitTarget.disabled = chosen.length === 0
+    const chosenCreatures = this.creatureTargets.filter((creature) => creature.checked)
+    this.everyoneTarget.checked = chosen.length > 0 && chosen.length === this.playerTargets.length
+    this.submitTargets.forEach((submit) => {
+      submit.disabled = chosen.length + chosenCreatures.length === 0
+    })
   }
 
   chooseKind(event) {
@@ -71,21 +126,24 @@ export default class extends Controller {
     })
   }
 
+  useDifficulty() {
+    this.noDifficultyTarget.checked = false
+    this.difficultyTarget.disabled = false
+  }
+
   toggleDifficulty(event) {
     this.difficultyTarget.disabled = event.target.checked
+    this.markOffers()
   }
 
   step(event) {
     const input = event.currentTarget.parentElement.querySelector("input")
+    if (input === this.difficultyTarget) this.useDifficulty()
     if (input.disabled) return
 
     if (Number(event.currentTarget.dataset.step) > 0) input.stepUp()
     else input.stepDown()
     input.dispatchEvent(new Event("change", { bubbles: true }))
-  }
-
-  chooseAudience(event) {
-    const help = this.audienceHelpsTarget.content.querySelector(`[data-audience="${event.target.value}"]`)
-    this.audienceHelpTarget.textContent = help.textContent
+    if (input === this.difficultyTarget) this.markOffers()
   }
 }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_250000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -281,15 +281,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_250000) do
 
   create_table "roll_request_answers", force: :cascade do |t|
     t.bigint "roll_request_id", null: false
-    t.bigint "participation_id", null: false
+    t.bigint "participation_id"
     t.integer "total"
     t.string "notation"
     t.jsonb "dice", default: [], null: false
     t.datetime "rolled_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "character_id"
+    t.index ["character_id"], name: "index_roll_request_answers_on_character_id"
     t.index ["participation_id"], name: "index_roll_request_answers_on_participation_id"
+    t.index ["roll_request_id", "character_id"], name: "index_roll_request_answers_on_roll_request_id_and_character_id", unique: true
     t.index ["roll_request_id", "participation_id"], name: "idx_on_roll_request_id_participation_id_4c664bfae4", unique: true
+    t.check_constraint "num_nonnulls(participation_id, character_id) = 1", name: "roll_request_answers_one_roller"
   end
 
   create_table "roll_requests", force: :cascade do |t|
@@ -551,6 +555,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_250000) do
   add_foreign_key "map_templates", "users", column: "owner_id"
   add_foreign_key "participations", "game_tables"
   add_foreign_key "participations", "users"
+  add_foreign_key "roll_request_answers", "characters", on_delete: :cascade
   add_foreign_key "roll_request_answers", "participations"
   add_foreign_key "roll_request_answers", "roll_requests"
   add_foreign_key "roll_requests", "game_tables"

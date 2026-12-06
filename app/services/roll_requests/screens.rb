@@ -19,7 +19,7 @@ module RollRequests
 
     def rolled(answer)
       @game_table.in_its_language do
-        to_player(answer.participation, answer)
+        to_player(answer.participation, answer) unless answer.creature?
         to_game_master(answer.roll_request)
       end
     end

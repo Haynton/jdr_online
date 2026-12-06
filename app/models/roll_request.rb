@@ -26,6 +26,11 @@ class RollRequest < ApplicationRecord
 
   scope :open, -> { where(closed_at: nil) }
 
+  # « Jet secret »: the server rolls for everyone at once, the results for the game master alone
+  def secret?
+    result_seen_by == "game_master"
+  end
+
   # The field of the sheet asked, nil for free dice
   def field
     RollRequestChoices.new(game_table).field(field_key) if field_key

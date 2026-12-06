@@ -1,5 +1,6 @@
 module RollRequests
-  # A roll the game master asks from the game room, to the whole table or to some players: what the template offers
+  # A roll the game master asks from the game room, to the whole table, to some players or to creatures of the board
+  # (rolled at once by the server, their results for the game master alone): what the template offers
   # (RollRequestChoices: a field of the sheet on the die of its checks) or free dice. The request before it, still
   # open, is closed: one request at a time, the windows of the players follow the last one. Written in the feed for the
   # table (who is asked, never the difficulty), the window opens on the screen of each player asked
@@ -8,8 +9,8 @@ module RollRequests
 
     class InvalidRequest < StandardError; end
 
-    # asked: participation_ids, field_key (or sides and count for free dice), bonus, mode_key, difficulty,
-    # result_seen_by; purpose, only when the server asks it itself (RollRequest::PURPOSES)
+    # asked: participation_ids, character_ids (creatures of the board), field_key (or sides and count for free dice),
+    # bonus, mode_key, difficulty, result_seen_by; purpose, only when the server asks it itself (RollRequest::PURPOSES)
     def initialize(game_master, asked)
       @game_master = game_master
       @game_table = game_master.game_table
@@ -19,11 +20,13 @@ module RollRequests
     def call
       raise InvalidRequest, "only the game master asks a roll" unless @game_master.game_master?
 
+      check_somebody_asked
       request = build_request
       raise InvalidRequest, request.errors.full_messages.to_sentence unless request.valid?
 
       save(request)
-      record(request)
+      record(request) if players.any? && !request.secret?
+      roll_the_game_master_dice(request)
       Screens.new(@game_table).show(request)
       request
     end
@@ -53,18 +56,33 @@ module RollRequests
         @game_table.roll_requests.open.update_all(closed_at: Time.current)
         request.save!
         players.each { |player| request.answers.create!(participation: player) }
+        creatures.each { |creature| request.answers.create!(character: creature) }
       end
     end
 
     # The players asked, with a character made: a draft has no sheet to roll from
     def players
-      @players ||= begin
-        chosen = @game_table.participations.player.accepted.where(id: Array(@asked[:participation_ids]))
-                            .includes(:character).order(:id).select { |player| player.character&.complete? }
-        raise InvalidRequest, "nobody to ask" if chosen.empty?
+      @players ||= @game_table.participations.player.accepted.where(id: Array(@asked[:participation_ids]))
+                              .includes(:character).order(:id).select { |player| player.character&.complete? }
+    end
 
-        chosen
-      end
+    # The creatures of the board asked (BoardCreatures), rolled by the server at once: their dice are the game master's
+    def creatures
+      @creatures ||= BoardCreatures.new(@game_table).all.select { |creature| asked_creature_ids.include?(creature.id) }
+    end
+
+    def asked_creature_ids
+      Array(@asked[:character_ids]).map(&:to_i)
+    end
+
+    def check_somebody_asked
+      raise InvalidRequest, "nobody to ask" if players.empty? && creatures.empty?
+    end
+
+    # The creatures' dice, and everyone's for a secret roll: the players never see it asked
+    def roll_the_game_master_dice(request)
+      answers = request.secret? ? request.answers : request.answers.select(&:creature?)
+      answers.each { |answer| AnswerRoller.new(@game_master, answer).call }
     end
 
     def record(request)
