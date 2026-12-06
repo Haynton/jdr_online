@@ -23,7 +23,7 @@
       <div class="clear-both"></div>
       <div class="mt-2 flex flex-col gap-2">
         <% receivers.each do |character| %>
-          <label class="group/receiver relative flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
+          <label class="group/receiver relative flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-chosen-line has-checked:bg-primary-soft">
             <%= check_box_tag "character_ids[]", character.id, false, id: "money-gift-receiver-#{character.id}", class: "sr-only",
                                                    data: { check_all_target: "box", action: "check-all#showState" } %>
             <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4", initials: true %>

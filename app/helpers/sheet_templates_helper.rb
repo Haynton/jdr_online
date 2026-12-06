@@ -7,7 +7,7 @@ module SheetTemplatesHelper
   TEMPLATE_TILE_CLASSES = "relative flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-line".freeze
   TEMPLATE_LINK_TILE_CLASSES = %w[
     flex h-full flex-col overflow-hidden rounded-xl bg-surface ring-1 ring-line transition-shadow hover:ring-2
-    hover:ring-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+    hover:ring-chosen-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The partial of each icon a template may show (SheetTemplate::ICONS), written in full: a search for a partial finds
   # who draws it
@@ -34,7 +34,7 @@ module SheetTemplatesHelper
   ICON_CHOICE_CLASSES = %w[
     flex size-9 cursor-pointer items-center justify-center rounded-full bg-field text-ink transition-colors
     hover:bg-surface-raised peer-checked:bg-primary-soft peer-checked:text-primary-soft-ink peer-checked:ring-2
-    peer-checked:ring-brass peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
+    peer-checked:ring-chosen-line peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
     peer-focus-visible:outline-focus-ring
   ].join(" ").freeze
   # A pill of the choice of the color of the banner: filled with the accent of the color (BANNER_CLASSES :swatch), the

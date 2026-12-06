@@ -1,7 +1,7 @@
 <%# « Tous les joueurs » of the windows « Donner » and « Donner de l'argent » (decision of Anthony, 6 December), beside
     « À qui ? »: ticks every player, or unticks them all (check_all_controller.js); only with JavaScript %>
 <button type="button" aria-pressed="false"
-        class="<%= button_classes(:secondary, size: :row) %> float-right -mt-1.5 not-scripted:hidden aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink"
+        class="<%= button_classes(:secondary, size: :row) %> float-right -mt-1.5 not-scripted:hidden aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink"
         data-check-all-target="button" data-action="check-all#toggle">
   <%= t("game_rooms.all_players_button.label") %>
 </button>

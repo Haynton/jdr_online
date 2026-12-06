@@ -2223,3 +2223,10 @@ Fait dans `fix/p3-monk-martial-arts` (bug 11 du 6 décembre : les Arts martiaux 
 - **Migration `GiveTheMonkMartialArts`** (même principe que celle de la rage, validée par Anthony) : les modèles et les copies des tables reçoivent l'effet sur la classe Moine (Monk), reconnue à son effet `unarmored_defense_without_shield`. Ce qui le déclare déjà reste tel quel ; elle s'annule
 - **Pas fait** (suite du bug 11) : les états qui donnent l'avantage ou le désavantage (empoisonné, à terre, aveuglé, invisible, entravé), l'Attaque téméraire, les coups à mains nues et l'action bonus des Arts martiaux
 - Tests : `martial_arts_test.rb` (Dextérité et dé du moine, dé qui grandit avec le niveau de moine en multiclassage, rien en armure, avec un bouclier, avec une épée longue ou un arc), `choice_effects_test.rb` (ordre du registre), `sheet_template_validator_test.rb` (Arts martiaux mal formés refusés)
+
+Fait dans `style/p3-gold-borders` (demande d'Anthony du 6 décembre : en sombre, les contours dorés des pilules et des sélecteurs choisis brillaient trop) :
+
+- **Une couleur pour tous les contours d'un choix** : `chosen-line` (`application.css`), `#877550` en sombre (rgb(135, 117, 80), la valeur d'Anthony ; 3,93 sur `page`, 3,55 sur `surface`, au-dessus de 3 pour la forme), `#6b4d10` en clair (comme `brass`, rien ne change en clair)
+- **Remplace `border-brass` et `ring-brass`** dans les contours d'un état : pilules « À qui » et tuiles de « Demander un jet », modes (Normal, Avantage), « Sans DD », dés choisis, cartes et onglets de la création d'un personnage, montée de niveau, éditeur de cartes, couvertures, bouton `:attention` (`button_classes`)
+- **Restent en `brass`** : les losanges et les marqueurs pleins (repères dorés, pas des contours), les petits libellés, les anneaux de la visio (`data-speaking`, `data-aside`), le jet réussi (`data-settled`), les étapes de la création (`creation_frame_helper`) et les cases des compétences
+- Tests : `buttons_helper_test.rb` et `experience_progression_test.rb` lisent `border-chosen-line`

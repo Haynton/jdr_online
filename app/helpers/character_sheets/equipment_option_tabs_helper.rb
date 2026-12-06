@@ -8,7 +8,7 @@ module CharacterSheets
     TABS_CLASSES = "flex gap-6 border-b border-line".freeze
     TAB_CLASSES = %w[
       -mb-px inline-flex h-9 cursor-pointer items-center border-b-2 border-transparent text-sm text-muted
-      transition-colors hover:text-ink has-checked:border-brass has-checked:font-semibold has-checked:text-ink
+      transition-colors hover:text-ink has-checked:border-chosen-line has-checked:font-semibold has-checked:text-ink
       has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
     ].join(" ").freeze
 

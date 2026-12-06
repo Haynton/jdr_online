@@ -23,8 +23,8 @@ module RollRequestDialogFrameHelper
   # A difficulty offered under the number (game_tables/roll_difficulties/index): a small pill, its number in bold
   DIFFICULTY_OFFER_CLASSES = %w[
     inline-flex h-6 cursor-pointer items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-ink
-    whitespace-nowrap transition-colors hover:border-brass hover:bg-primary-soft
-    aria-pressed:border-brass aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
+    whitespace-nowrap transition-colors hover:border-chosen-line hover:bg-primary-soft
+    aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
   ].join(" ").freeze
 
   # The difficulty a creature's texts write (« DD 13 »), put in the window opened from its turn card: only when it

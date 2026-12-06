@@ -23,7 +23,7 @@ module TurnCardsHelper
     pointer-events-auto absolute right-0 bottom-full mb-3 max-w-full max-md:static max-md:mb-0
   ].join(" ").freeze
   TURN_STATUS_PILL_CLASSES = %w[
-    flex h-9 max-w-full items-center gap-2 rounded-xl border border-brass/70 bg-primary-soft px-3.5 @max-[8rem]:gap-1
+    flex h-9 max-w-full items-center gap-2 rounded-xl border border-chosen-line bg-primary-soft px-3.5 @max-[8rem]:gap-1
     @max-[8rem]:px-2.5 text-sm
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
@@ -31,7 +31,8 @@ module TurnCardsHelper
   # when hovered (its background stays: a see-through one let the light board under the gold text in dark), « Quitter
   # le tour par tour » above it (ink on page, like the tooltips of the room), after 150 ms
   END_TURNS_PILL_CLASSES = %w[
-    group/end-turns relative cursor-pointer transition-colors hover:border-brass hover:ring-1 hover:ring-brass
+    group/end-turns relative cursor-pointer transition-colors hover:border-chosen-line hover:ring-1
+    hover:ring-chosen-line
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   END_TURNS_TOOLTIP_CLASSES = %w[

@@ -6,9 +6,9 @@ module GameRoomDiceHelper
   # chosen in gold tonal, framed in brass, like a chosen card
   DIE_CLASSES = %w[
     flex h-10 cursor-pointer items-center justify-center rounded-lg border border-line text-sm font-semibold
-    text-ink tabular-nums transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft
-    has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2
-    has-focus-visible:outline-focus-ring
+    text-ink tabular-nums transition-colors hover:bg-surface-raised has-checked:border-chosen-line
+    has-checked:bg-primary-soft has-checked:text-primary-soft-ink has-focus-visible:outline-2
+    has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The modes drawn like the theme selector (an option always chosen), their labels a little smaller (13 px,
   # Anthony's request), greyed out where they do not apply (a mode rolls a single die, of any kind,

@@ -11,7 +11,7 @@
   <%# The card of the abilities step, its stepped corners in gold, full gold once raised %>
   <div class="relative flex h-[clamp(6rem,13vh,7.5rem)] w-full flex-col items-center justify-center rounded-[10px] border border-line pb-3 transition-colors [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)] group-data-locked/card:opacity-35 group-data-gained/card:border-chosen-line group-data-gained/card:bg-primary-soft group-data-gained/card:[--line-art:var(--color-brass)]">
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-3", inset: :small %>
-    <button type="button" disabled class="absolute inset-0 rounded-[10px] enabled:cursor-pointer enabled:hover:border enabled:hover:border-brass"
+    <button type="button" disabled class="absolute inset-0 rounded-[10px] enabled:cursor-pointer enabled:hover:border enabled:hover:border-chosen-line"
             data-action="ability-tokens#place"
             data-place-label="<%= t("character_sheets.ability_cards.place_on", label: field["label"]) %>"
             data-take-back-label="<%= t("character_sheets.ability_cards.take_back_from", label: field["label"]) %>"

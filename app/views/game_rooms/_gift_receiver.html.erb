@@ -1,7 +1,7 @@
 <%# One who may receive an item: its control hidden behind its avatar and its name (a box in « Donner »,
     game_rooms/_item_gift_dialog, several ticked at once, decision of Anthony, 6 December; a radio in « Transférer »,
     game_rooms/_item_handover_dialog), then who plays it, or what a creature is (« Ennemi », « PNJ ») %>
-<label class="group/receiver relative flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
+<label class="group/receiver relative flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-chosen-line has-checked:bg-primary-soft">
   <%= control %>
   <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4", initials: true %>
   <span class="min-w-0 flex-1">
