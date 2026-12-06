@@ -60,7 +60,8 @@ module BoardTokensHelper
       hidden: board_token_hidden?(token, game_master:), down: character.down?,
       picture: board_token_picture(character), character_id: board_token_character_id(character, game_master:),
       character_name: (character.name if game_master),
-      video_identity: board_token_video_identity(character) }
+      video_identity: board_token_video_identity(character), walk: token.last_walk&.dig("cells"),
+      walk_cost: (token.last_walk&.dig("cost") if game_master) }
   end
 
   # A token the game master showed during the preparation stays hidden from the players until « Prêt »: his board

@@ -35,7 +35,10 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     using_session(:game_master) do
       assert_selector "#game-room-board-game-master [data-board-token-id='#{@aria_token.id}']", visible: :all
       assert_token_shown_at([3, 1], "#game-room-board-tokens-game-master")
+      assert_selector "#game-room-board-game-master [data-walk-trails] polyline", visible: :all, count: 1
+      assert_selector "#game-room-board-game-master [data-walk-trails] text", text: "3 m", visible: :all
     end
+    assert_no_selector "[data-walk-trails]", visible: :all
   end
 
   test "far away then back near the start, the distance is the one from the start, not the whole way of the pointer" do

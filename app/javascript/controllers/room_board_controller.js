@@ -4,6 +4,7 @@ import { createSvgElement } from "map_editor/svg"
 import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
 import { renderAimMarks } from "map_editor/aim_marks"
+import { renderWalkTrails } from "map_editor/walk_trails"
 import { passageOf, walkTowards, pathCost, reachableCells, sameCell } from "map_editor/board_moves"
 import { renderReachVeil } from "map_editor/reach_renderer"
 import { currentCall } from "video_call_room"
@@ -82,6 +83,7 @@ export default class extends Controller {
 
     const tokens = this.tokensOfTheMap()
     renderBoardTokens(this.tokensLayer(), tokens)
+    if (this.gameMasterValue) renderWalkTrails(this.tokensLayer(), tokens, (cells) => this.distanceText(cells))
     renderAimMarks(this.tokensLayer(), tokens, this.attackAim)
   }
 

@@ -8,6 +8,7 @@ import { enemyToken, npcToken, playerToken, ink, tokenLetters, allowedMark, refu
 const tokenRadius = cellSize * 0.4
 const hiddenTokenOpacity = 0.5
 const downVeilOpacity = 0.6
+const walkStepDuration = 90
 const skullJaw = "m12.5 17-.5-1-.5 1h1z"
 const skullHead = "M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"
 let picturesDrawn = 0
@@ -49,8 +50,27 @@ export const renderBoardTokens = (layer, tokens) => {
 
     const group = drawBoardToken(token)
     drawn ? drawn.replaceWith(group) : layer.appendChild(group)
+    if (drawn) walkTheWay(group, token, drawn)
   })
   drawnById.forEach((group) => group.remove())
+}
+
+// A token someone else moved walks its way cell by cell instead of jumping (the walk the server counted). Never the
+// token this page slid itself (data-settling), nor one drawn elsewhere than where the walk starts
+const walkTheWay = (group, token, drawn) => {
+  const way = token.walk
+  if (!way || drawn.hasAttribute("data-settling") || !drawnOn(drawn, way[0])) return
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const keyframes = way.map(([column, row]) => {
+    return { transform: `translate(${(column - token.column) * cellSize}px, ${(row - token.row) * cellSize}px)` }
+  })
+  group.animate(keyframes, { duration: walkStepDuration * (way.length - 1) })
+}
+
+const drawnOn = (drawn, [column, row]) => {
+  const [drawnColumn, drawnRow] = JSON.parse(drawn.dataset.drawnAs)
+  return drawnColumn === column && drawnRow === row
 }
 
 // The slide or the drag of its group ends: a drag still under way is shown again by its controller just after
