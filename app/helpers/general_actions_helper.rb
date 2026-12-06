@@ -7,7 +7,8 @@ module GeneralActionsHelper
   # How a tile of a choice of the windows of the turn shows it is chosen, unavailable or focused (an item of
   # « Inventaire » too, laid out in a line)
   TILE_STATE_CLASSES = %w[
-    min-w-0 cursor-pointer rounded-lg border border-line bg-surface px-3 py-2 text-left text-[13px] leading-tight
+    relative min-w-0 cursor-pointer rounded-lg border border-line bg-surface px-3 py-2 text-left text-[13px]
+    leading-tight
     text-ink transition-colors not-has-checked:hover:border-field-line
     has-checked:border-brass has-checked:bg-primary-soft has-checked:text-primary-soft-ink
     has-disabled:cursor-not-allowed has-disabled:opacity-50 has-disabled:hover:border-line

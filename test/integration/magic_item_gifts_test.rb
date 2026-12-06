@@ -26,11 +26,11 @@ class MagicItemGiftsTest < ActionDispatch::IntegrationTest
     assert_select "select[name=enchantment] option[value=weapon-plus-1]"
 
     post game_table_item_gift_path(@game_table),
-         params: { key: "longsword", character_id: @character.id, quantity: 1, enchantment: "weapon-plus-1" }
+         params: { key: "longsword", character_ids: [@character.id], quantity: 1, enchantment: "weapon-plus-1" }
     assert_equal "Épée longue +1", @character.inventory_items.last.name
 
     post game_table_item_gift_path(@game_table),
-         params: { key: "dagger", character_id: @character.id, quantity: 1, enchantment: "vorpal-sword" }
+         params: { key: "dagger", character_ids: [@character.id], quantity: 1, enchantment: "vorpal-sword" }
     assert_response :not_found
   end
 

@@ -1,10 +1,12 @@
-<%# One who may receive an item in the window « Donner » (game_rooms/_item_gift_dialog): a radio hidden behind its
-    avatar and its name, then who plays it, or what a creature is (« Ennemi », « PNJ ») %>
-<label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
-  <%= form.radio_button :character_id, character.id, checked: checked, class: "sr-only" %>
+<%# One who may receive an item: its control hidden behind its avatar and its name (a box in « Donner »,
+    game_rooms/_item_gift_dialog, several ticked at once, decision of Anthony, 6 December; a radio in « Transférer »,
+    game_rooms/_item_handover_dialog), then who plays it, or what a creature is (« Ennemi », « PNJ ») %>
+<label class="group/receiver relative flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
+  <%= control %>
   <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4", initials: true %>
   <span class="min-w-0 flex-1">
     <span class="block truncate text-sm font-medium text-ink"><%= character.name %></span>
     <span class="block truncate text-xs text-muted"><%= character.pc? ? character.participation.user.username : t("game_tables.npcs.kinds.#{character.kind}") %></span>
   </span>
+  <%= render "shared/icons/check", css_class: "invisible size-4 shrink-0 text-primary-soft-ink group-has-checked/receiver:visible" %>
 </label>

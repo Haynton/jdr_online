@@ -341,18 +341,42 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     open_room_panel(@game_table, "items")
     assert_select "dialog form[action=?] select[name=coin]", game_table_money_gift_path(@game_table)
 
-    post game_table_money_gift_path(@game_table), params: { character_id: @character.id, coin: "silver", amount: 12 }
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, @character.participation]) do
+      post game_table_money_gift_path(@game_table),
+           params: { character_ids: [@character.id], coin: "silver", amount: 12 }, as: :turbo_stream
+    end
 
-    assert_redirected_to game_table_path(@game_table)
+    # Said in a bubble, the room of the game master left as it is; the purse of the player sent again, no reload
+    assert_response :ok
+    assert_select "turbo-stream[action=append][targets=body] template [role=status]"
     assert_equal 12, @character.reload.sheet["silver"]
     assert_equal({ "count" => 12, "coin" => "pa", "character" => "Aria" }, ChatMessage.last.event_params)
-    broadcasts = capture_turbo_stream_broadcasts([@game_table, @character.participation])
-    assert_equal(["refresh"], broadcasts.map { |element| element["action"] })
+    assert_equal([["replace", InventorySender::INVENTORY_ID]],
+                 broadcasts.map { |element| [element["action"], element["target"]] })
+
+    post game_table_money_gift_path(@game_table), params: { character_ids: [@character.id], coin: "silver", amount: 1 }
+    assert_redirected_to game_table_path(@game_table)
 
     sign_in @player
-    post game_table_money_gift_path(@game_table), params: { character_id: @character.id, coin: "silver", amount: 12 }
+    post game_table_money_gift_path(@game_table), params: { character_ids: [@character.id], coin: "silver", amount: 12 }
     assert_response :not_found
-    assert_equal 12, @character.reload.sheet["silver"]
+    assert_equal 13, @character.reload.sheet["silver"]
+  end
+
+  test "the game master gives money to several players at once, or to none when one purse would overflow" do
+    @other_character.update_columns(sheet: @other_character.sheet.merge("silver" => CharacterMoney::MONEY_LIMIT))
+    sign_in @game_master
+
+    post game_table_money_gift_path(@game_table),
+         params: { character_ids: [@character.id, @other_character.id], coin: "silver", amount: 5 }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_equal 0, @character.reload.sheet["silver"].to_i
+
+    @other_character.update_columns(sheet: @other_character.sheet.merge("silver" => 0))
+    post game_table_money_gift_path(@game_table),
+         params: { character_ids: [@character.id, @other_character.id], coin: "silver", amount: 5 }, as: :turbo_stream
+    assert_select "template [role=status]", text: /5 pa donnés à chacun : Aria et Borin./
+    assert_equal [5, 5], [@character, @other_character].map { |character| character.reload.sheet["silver"] }
   end
 
   test "a player spends gold pieces, never more than they have" do
@@ -849,7 +873,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_character_path(@other_character), count: 0
   end
 
-  test "a player changes their character in the window of the room, which is refreshed once saved" do
+  test "a player changes their character in the window of the room, « Ma fiche » sent again once saved" do
     sign_in @player
     frame = { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
     get edit_character_path(@character), headers: frame
@@ -860,10 +884,11 @@ class GameRoomTest < ActionDispatch::IntegrationTest
       assert_select "button[data-action='frame-dialog#close']", text: "Annuler"
     end
 
-    patch character_path(@character), params: { character: { name: "Aria la Brave" } }, headers: frame
+    patch character_path(@character), params: { character: { name: "Aria la Brave" } }, headers: frame,
+                                      as: :turbo_stream
 
     assert_response :success
-    assert_match(/<turbo-stream action="refresh"/, response.body)
+    assert_select "turbo-stream[action=update][target=game-room-panel-character-box][method=morph]", text: /Aria la Brave/
     assert_equal "Aria la Brave", @character.reload.name
   end
 

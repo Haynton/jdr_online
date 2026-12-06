@@ -42,7 +42,8 @@ module RollRequestDialogHelper
   # read as chosen). Its label on two lines rather than cut (Anthony's request: « Sauvegarde de Co… »), in the words
   # of the template
   FIELD_CHOICE_CLASSES = %w[
-    flex min-h-10 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-surface px-2.5 py-1
+    relative flex min-h-10 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-surface
+    px-2.5 py-1
     text-[13px] leading-tight text-ink transition-colors not-has-checked:hover:border-field-line
     has-checked:border-brass has-checked:bg-primary-soft has-checked:font-semibold has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring

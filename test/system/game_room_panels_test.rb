@@ -35,6 +35,47 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_selector "#game-room-panel-items button[data-action='item-gift#open']", minimum: 1
   end
 
+  test "the window « Donner » gives to several at once, then closes, the panel « Objets » and the room left as they are" do
+    @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    page.execute_script("document.body.dataset.beforeGift = 'yes'")
+    find("a[aria-label='Objets']").click
+    first("#game-room-panel-items button[data-action='item-gift#open']").click
+
+    within("#game-room-panel-items dialog[open]") do
+      find("label", text: "Aria").click
+      find("label", text: "Gobelin").click
+      click_on "Donner"
+    end
+    assert_selector "[role=status]", text: "à chacun : Aria et Gobelin", count: 1
+
+    assert_no_selector "#game-room-panel-items dialog[open]"
+    assert_selector "body[data-before-gift] #game-room-panel-items[data-open]"
+    assert_equal [1, 1], %w[Aria Gobelin].map { |name| Character.find_by!(name:).inventory_items.count }
+  end
+
+  test "« Tous les joueurs » ticks every player of the window « Donner », then unticks them, never a creature" do
+    User.create!(email: "bran@example.com", username: "bran", password: TEST_PASSWORD, locale: "fr")
+        .then { |user| @game_table.participations.create!(user:, role: :player) }
+        .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Bran")
+    @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    find("a[aria-label='Objets']").click
+    first("#game-room-panel-items button[data-action='item-gift#open']").click
+
+    within("#game-room-panel-items dialog[open]") do
+      click_on "Tous les joueurs"
+      assert_selector "button[aria-pressed=true]", text: "Tous les joueurs"
+      assert_selector "label:has(input:checked)", count: 2
+      %w[Aria Bran].each { |name| assert_selector "label:has(input:checked)", text: name }
+      assert_selector "label:has(input:not(:checked))", text: "Gobelin"
+      click_on "Tous les joueurs"
+      assert_no_selector "label:has(input:checked)"
+    end
+  end
+
   test "the window of a player's character stays open, on its tab, when the room is refreshed" do
     find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
     within("#character-sheet-dialog[open]") { click_on "Détails" }
@@ -45,6 +86,46 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_selector "#character-sheet-dialog[open] h2", text: "Aria"
     assert_selector "#character-sheet-dialog [role=tab][aria-selected=true]", text: "Détails"
     assert page.evaluate_script("document.getElementById('character-sheet-dialog').matches(':modal')")
+  end
+
+  test "the inventory of a player's window stays where it was scrolled after the game master acts on an item" do
+    aria = Character.find_by!(name: "Aria")
+    30.times { |index| aria.inventory_items.create!(key: "torch-#{index}", name: "Torche #{index + 10}", quantity: 1) }
+    find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
+    within("#character-sheet-dialog[open]") { find("[role=tab]", text: "Inventaire").click }
+    page.execute_script("document.getElementById('character-window-panel-inventory').scrollTop = 600")
+
+    last_line = find("#character-window-panel-inventory li", text: "Torche 39")
+    last_line.find("button[aria-label='Ajouter un exemplaire de Torche 39']").click
+
+    assert_selector "#character-window-panel-inventory li", text: /Torche 39\s*2/
+    assert_operator page.evaluate_script("document.getElementById('character-window-panel-inventory').scrollTop"), :>, 500
+    assert_selector "#character-sheet-dialog[open]"
+  end
+
+  test "a receiver picked at the bottom of a long list leaves the window « Donner » where it was" do
+    12.times { |index| @game_table.characters.create!(kind: :monster, name: "Gobelin #{index + 1}") }
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    find("a[aria-label='Objets']").click
+    first("#game-room-panel-items button[data-action='item-gift#open']").click
+
+    within("#game-room-panel-items dialog[open]") { find("label", text: "Gobelin 12").click }
+
+    assert_selector "#game-room-panel-items dialog[open] label:has(input:checked)", text: "Gobelin 12"
+    assert_equal 0, page.evaluate_script("document.querySelector('#game-room-panel-items dialog[open]').scrollTop")
+  end
+
+  test "a player who joins and brings a character shows in the room of the game master, which never reloads" do
+    page.execute_script("document.body.dataset.beforeArrival = 'yes'")
+    newcomer = User.create!(email: "bran@example.com", username: "bran", password: TEST_PASSWORD, locale: "fr")
+    participation = @game_table.participations.create!(user: newcomer, role: :player)
+    assert_selector "#game-room-video-places [data-video-identity='participation-#{participation.id}']"
+
+    character = participation.create_character!(game_table: @game_table, kind: :pc, status: :draft, name: "Bran")
+    character.update!(status: :complete)
+    assert_selector "button[data-combat-strip-target=portrait][data-fighter-name='Bran']"
+    assert_selector "body[data-before-arrival]"
   end
 
   test "Escape closes the open panel first, then asks to leave the game" do

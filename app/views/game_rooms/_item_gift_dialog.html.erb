@@ -1,13 +1,13 @@
 <%# The window « Donner » of the panel « Objets » (game master): opened by « Donner » on an item, its name in the title
-    (item_gift_controller.js), then who may receive it: the players (GameRoom#gift_receivers: their finished
+    (item_gift_controller.js), then who receives it, one or several: the players (GameRoom#gift_receivers: their finished
     characters), then the NPCs and enemies (GameRoom#gift_creatures, by GameRoom#gift_groups; decision of Anthony, 5 December), each a radio
     with its avatar and its name (game_rooms/_gift_receiver), the magic put on a weapon, an armour, a shield or ammunition
     (« Magie », MagicItemsHelper: only those that fit the item are left, the list hidden for another item), how many
     (1 to 99, between − and + inside its field, shared/_quantity_stepper), and « Donner », the three on one line under the list. Sent to
-    GameTables::ItemGiftsController, which puts a copy of the item in the inventory of that character. Escape, the
-    cross or a click beside it close it %>
+    GameTables::ItemGiftsController, which puts a copy of the item in the inventory of that character. A gift made
+    closes it, the panel left open (decision of Anthony, 6 December); Escape, the cross or a click beside it too %>
 <dialog aria-labelledby="item-gift-title" tabindex="-1"
-        class="m-auto max-h-[calc(100dvh-4rem)] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-item-gift-target="dialog" data-action="click->item-gift#closeOnBackdrop">
   <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
     <h2 id="item-gift-title" class="truncate text-base font-semibold text-ink" data-item-gift-target="title"></h2>
@@ -17,19 +17,24 @@
     </button>
   </header>
   <%= form_with url: game_table_item_gift_path(game_room.game_table), method: :post,
-                class: "flex min-h-0 flex-1 flex-col" do |form| %>
+                class: "flex min-h-0 flex-1 flex-col", data: { action: "turbo:submit-end->item-gift#closeAfterGift" } do |form| %>
     <%= form.hidden_field :key, value: "", data: { item_gift_target: "key" } %>
     <div class="min-h-0 flex-1 overflow-y-auto p-6">
-      <fieldset>
-        <legend class="text-sm font-semibold text-ink"><%= t(".receiver") %></legend>
-        <% first = groups.values.first.first %>
+      <fieldset data-controller="check-all">
+        <legend class="float-left text-sm font-semibold text-ink"><%= t(".receiver") %></legend>
+        <%= render "game_rooms/all_players_button" if groups[:players].to_a.many? %>
+        <div class="clear-both"></div>
         <% groups.each do |group, characters| %>
           <% if groups.size > 1 %>
             <p class="mt-4 text-xs font-semibold tracking-wide text-brass uppercase"><%= t(".groups.#{group}") %></p>
           <% end %>
           <div class="mt-2 flex flex-col gap-2">
             <% characters.each do |character| %>
-              <%= render "game_rooms/gift_receiver", form: form, character: character, checked: character == first %>
+              <%= render "game_rooms/gift_receiver", character: character,
+                         control: check_box_tag("character_ids[]", character.id, false, id: "item-gift-receiver-#{character.id}",
+                                                                                         class: "sr-only",
+                                                                                         data: { check_all_target: ("box" if group == :players),
+                                                                                                 action: "check-all#showState" }) %>
             <% end %>
           </div>
         <% end %>
