@@ -12,7 +12,7 @@ module FighterConditionsHelper
 
   # A fighter offered as the source of a condition in the window of the conditions (game_rooms/_conditions_dialog)
   SOURCE_CLASSES = "flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3 " \
-                   "text-left text-sm font-semibold text-ink transition-colors hover:border-brass " \
+                   "text-left text-sm font-semibold text-ink transition-colors hover:border-chosen-line " \
                    "hover:bg-surface-raised " \
                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring".freeze
 
