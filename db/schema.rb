@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_210001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,7 +128,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_210000) do
     t.string "stance"
     t.jsonb "condition_details", default: {}, null: false
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
-    t.index ["game_table_id"], name: "index_characters_on_game_table_id"
     t.index ["owner_character_id"], name: "index_characters_on_owner_character_id"
     t.index ["participation_id"], name: "index_characters_one_pc_per_participation", unique: true, where: "((kind)::text = 'pc'::text)"
     t.check_constraint "kind::text = ANY (ARRAY['pc'::character varying, 'npc'::character varying, 'monster'::character varying, 'companion'::character varying]::text[])", name: "characters_kind_check"
@@ -201,10 +200,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_210000) do
     t.string "status", default: "draft", null: false
     t.integer "creation_step", default: 1
     t.string "invite_token"
-    t.string "mode"
     t.jsonb "template_snapshot", default: {}
     t.jsonb "ai_settings", default: {}
-    t.datetime "track_started_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "cover_image", default: "sentinelle", null: false
@@ -276,7 +273,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_210000) do
     t.index ["game_table_id"], name: "index_participations_on_game_table_id"
     t.index ["game_table_id"], name: "index_participations_one_game_master_per_table", unique: true, where: "((role)::text = 'game_master'::text)"
     t.index ["user_id", "game_table_id"], name: "index_participations_on_user_and_game_table", unique: true
-    t.index ["user_id"], name: "index_participations_on_user_id"
     t.check_constraint "role::text = ANY (ARRAY['game_master'::character varying, 'player'::character varying]::text[])", name: "participations_role_check"
     t.check_constraint "status::text = ANY (ARRAY['accepted'::character varying, 'pending'::character varying]::text[])", name: "participations_status_check"
   end

@@ -2314,3 +2314,10 @@ Fait dans `fix/p3-launch-polish` (petits correctifs d'Anthony du 6 décembre, ch
 - **Open Graph** : description, `og:*` (titre, description, adresse, langue, image) et `twitter:card`, écrits par `PageMetaHelper#open_graph_tags` dans `layouts/_head`. Image de partage `public/fumble-quest-share-v1.jpg` (1200 × 630, le paysage de nuit de l'accueil en JPG : le WebP est mal lu par certains réseaux), sa version dans son nom
 - Pages 404 et 500 : déjà personnalisées (`ErrorsController`, le d20 qui fait 1), rien à changer
 - Tests : `page_meta_test.rb`
+
+Fait dans `chore/p3-drop-dead-columns` (relecture du schéma de la base, 6 décembre : colonnes et index qui ne servaient à rien) :
+
+- **Colonnes retirées de `game_tables`** : `mode` et `track_started_at`, restées du premier plan (un mode de jeu, la musique d'ambiance), jamais lues ni écrites. Gardée : `ai_settings`, où iront les réglages des « Fonctions IA » annoncées « Bientôt » (`GameTableCreationHelper#ai_settings`)
+- **Index en double retirés** : `characters(game_table_id)` (déjà couvert par `(game_table_id, kind)`) et `participations(user_id)` (couvert par l'index unique `(user_id, game_table_id)`) : un index dont les colonnes commencent un autre ne sert à rien de plus
+- Repéré, laissé pour après la présentation (des chantiers, pas des bugs) : les règles d'une table rangées à deux endroits (`rules` et une dizaine de colonnes propres à D&D : `origin_feats`, `multiclassing`, `encumbrance`...) ; `characters` qui mêle la fiche, le brouillon de création et l'état en jeu, avec des colonnes propres à D&D (`fighting_style`, `weapon_masteries`, `spellbook`...)
+- Migration réversible (annulée puis rejouée), suite des tests au vert
