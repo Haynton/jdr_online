@@ -52,11 +52,6 @@ module GameTableCreationHelper
     WIDE_SETTING_LINE_CLASSES
   end
 
-  # The title of a group of settings (gold small capitals, like the sections of the template editor), then its lines
-  def settings_group_title_classes
-    "text-xs font-semibold tracking-wider text-brass uppercase"
-  end
-
   def settings_group_lines_classes
     "@container mt-3 divide-y divide-line border-y border-line"
   end

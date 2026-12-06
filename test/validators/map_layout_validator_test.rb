@@ -22,6 +22,16 @@ class MapLayoutValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test "a grid size left empty is refused for itself, without checking the drawing against no grid" do
+    layout = MapTemplate::BLANK_LAYOUT.merge("floors" => { "0,0" => "room" }, "blocked" => ["0,0"],
+                                             "tokens" => [{ "character_id" => 1, "column" => 1, "row" => 1 }],
+                                             "events" => [{ "key" => "hidden_pit", "column" => 2, "row" => 2, "hidden" => true }])
+    map = MapTemplate.new(name: "Carte", owner: @owner, columns: "", rows: 10, layout:)
+
+    assert map.tap(&:validate).errors.include?(:columns)
+    assert_not map.errors.include?(:layout)
+  end
+
   test "a cell outside the grid is refused" do
     ["10,0", "0,10", "-1,0", "a,b", "1,2,3"].each do |cell|
       map = map_with(floors: { cell => "room" })

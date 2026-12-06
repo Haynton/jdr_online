@@ -17,7 +17,9 @@ class FeedUndosTest < ActionDispatch::IntegrationTest
     assert_equal 3, @goblin.reload.hit_points["current"]
     sign_in @game_master
 
-    table_stream = capture_turbo_stream_broadcasts(@game_table) { undo(line) }
+    table_stream = assert_queries_match(/FROM "characters" .*FOR UPDATE/) do
+      capture_turbo_stream_broadcasts(@game_table) { undo(line) }
+    end
 
     assert_response :ok
     assert line.reload.undone?

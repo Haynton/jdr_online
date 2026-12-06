@@ -9,6 +9,7 @@ module GameTables
       include BoardMapOfTable
       include SharesCreatureVitals
 
+      around_action :hold_the_creature
       before_action :set_game_master_and_token
 
       def create
@@ -37,6 +38,13 @@ module GameTables
         set_board_map
         @token = @board_map.board_tokens.find(params[:board_token_id])
         raise ActiveRecord::RecordNotFound if @token.character.pc?
+
+        @token.conditions_holder.lock!
+      end
+
+      # Under a lock, like its hit points: two quick changes each start from the list the other left
+      def hold_the_creature(&)
+        Character.transaction(&)
       end
 
       def save_and_share

@@ -13,8 +13,8 @@ module GameTables
         return redraw_inventory(item_error: t(".out_of_reach"))
       end
 
-      hand_over(@inventory_item, :item_handed_over)
-      redraw_inventory
+      given = hand_over(@inventory_item, :item_handed_over)
+      redraw_inventory(item_error: (t(".handed_over_meanwhile") unless given))
     end
 
     private

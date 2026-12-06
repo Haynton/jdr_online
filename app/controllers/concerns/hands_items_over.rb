@@ -13,16 +13,23 @@ module HandsItemsOver
 
   private
 
+  # False when the item was handed over meanwhile: the page drawn again shows where it is now
   def hand_over(item, event_key)
     giver = item.character
     receiver = receiver_of(item)
     name = item.name
     transfer = ItemTransfer.new(item, receiver: receiver, quantity: params[:quantity])
     transfer.call
-    ChatMessage.record_event(giver.game_table, event_key, game_master_only: !receiver.pc?, item: name,
-                                                          giver: giver.name, receiver: receiver.name,
-                                                          count: transfer.quantity)
+    record_the_gift(event_key, giver:, receiver:, item: name, count: transfer.quantity)
     show_the_gift(receiver)
+    true
+  rescue ItemTransfer::HandedOverMeanwhile
+    false
+  end
+
+  def record_the_gift(event_key, giver:, receiver:, item:, count:)
+    ChatMessage.record_event(giver.game_table, event_key, game_master_only: !receiver.pc?, item:,
+                                                          giver: giver.name, receiver: receiver.name, count:)
   end
 
   def receiver_of(item)

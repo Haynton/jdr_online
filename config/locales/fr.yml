@@ -1912,7 +1912,6 @@ fr:
       end_turns: "Fin du tour par tour"
       leave_turns: "Quitter le tour par tour"
       end_turns_confirm: "Mettre fin au tour par tour ? L'ordre et les tours seront effacés, les PV et les états restent."
-      full_sheet: "Voir la fiche complète"
       hit_points: "Points de vie"
       increase: "Rendre 1 PV à %{name}"
       initiative_label: "Init."
@@ -2604,6 +2603,7 @@ fr:
         not_enough: "Pas assez d'or pour copier ce sort."
     own_item_gifts:
       create:
+        handed_over_meanwhile: "Cet objet vient d'être donné : il n'est plus dans votre inventaire."
         out_of_reach: "Ce personnage n'est plus à portée : il doit se tenir sur une case à côté de vous, visible."
     inventory_items:
       held_by_curse: "Une force vous empêche de vous séparer de « %{name} »."
@@ -3103,6 +3103,8 @@ fr:
       sheet_template: "Modèle de fiche"
       sheet_template_deleted: "Ce modèle a été supprimé depuis : la table garde sa copie."
       sheet_template_frozen_hint: "Il ne change plus une fois la table prête : les personnages sont faits avec lui."
+      template_change_confirm: "Changer de modèle"
+      template_change_question: "Changer de modèle ? Les PNJ, les ennemis et le catalogue préparés pour cette table seront retirés."
       sheet_template_hint: "Il décide des fiches de personnage, des PNJ, des objets, des règles et de la langue de toute la table. Vous pourrez en changer tant que la table est en préparation."
       table: "Votre table"
       template_origins:

@@ -40,7 +40,13 @@ module CharacterSheets
         character_sheet_sheet_value: character.sheet.to_json,
         character_sheet_effects_value: choice_effects(character.sheet_fields).to_json,
         character_sheet_refinements_value: choice_refinements(character.sheet_fields).to_json,
-        character_sheet_calculated_value: computed.merge(hit_point_rolls: character.kept_hit_point_rolls).to_json }
+        character_sheet_calculated_value: computed.merge(calculated_on_the_page(character)).to_json }
+    end
+
+    # What the twins of the rules read besides the values: the rolls of the hit dice, the points of the level feats
+    def calculated_on_the_page(character)
+      { hit_point_rolls: character.hit_point_rolls_for_rules,
+        ability_increases: character.feat_play_values[:ability_increases].to_h }
     end
 
     # The fields drawn by the sections of a step page: not those marked summary_only (the save DC and the attack of the

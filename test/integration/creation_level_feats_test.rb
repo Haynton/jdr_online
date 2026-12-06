@@ -86,6 +86,15 @@ class CreationLevelFeatsTest < ActionDispatch::IntegrationTest
     assert_equal [4], @character.feats.pluck("level")
   end
 
+  test "back on the abilities, the page counts the points of the feats of the levels in its modifiers" do
+    @character.update!(feats: [{ "key" => "ability-score-improvement", "level" => 4, "abilities" => { "strength" => 2 } }])
+    sign_in @player
+    get game_table_character_step_path(@game_table, "abilities")
+
+    calculated = JSON.parse(css_select("[data-character-sheet-calculated-value]").first["data-character-sheet-calculated-value"])
+    assert_equal({ "strength" => 2 }, calculated["ability_increases"])
+  end
+
   test "a character of level 3 has no feat of a level to take" do
     @character.update!(sheet: @character.sheet.merge("level" => 3))
 

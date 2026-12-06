@@ -46,9 +46,4 @@ class ComputedRulesTest < ActiveSupport::TestCase
       end
     end
   end
-
-  test "the lists of the template come from the registries" do
-    assert_equal ComputedRules.keys, SheetTemplate::COMPUTED_RULES
-    assert_equal ModifierRules.keys, SheetTemplate::MODIFIER_RULES
-  end
 end

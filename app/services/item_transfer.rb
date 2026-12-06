@@ -11,8 +11,12 @@ class ItemTransfer
   # What tells two lines of the same item apart: one cursed and not the other, one sentient...
   SAME_ITEM_VALUES = %w[key name description properties curse_revealed curse_lifted sentience].freeze
 
+  # The item changed hands between the check of the controller and the lock (the same gift twice, the GM at once)
+  class HandedOverMeanwhile < StandardError; end
+
   def initialize(item, receiver:, quantity:)
     @item = item
+    @giver_id = item.character_id
     @receiver = receiver
     @quantity = quantity.to_i.clamp(1, item.quantity)
   end
@@ -22,6 +26,8 @@ class ItemTransfer
   def call
     InventoryItem.transaction do
       @item.lock!
+      raise HandedOverMeanwhile unless @item.character_id == @giver_id
+
       @quantity = @quantity.clamp(1, @item.quantity)
       same_item = same_item_carried
       next add_to(same_item) if same_item

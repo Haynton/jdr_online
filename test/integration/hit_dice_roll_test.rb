@@ -4,8 +4,8 @@ require "test_helper"
 # once on the step of the abilities (back to it), and a roll the table imposes required to go on and to finish
 class HitDiceRollTest < ActionDispatch::IntegrationTest
   FIELDS = [
-    { "key" => "class", "label" => "Classe", "type" => "choice", "section" => "Personnage", "options" => ["Guerrier"],
-      "effects" => { "Guerrier" => { "hit_die" => 10 } } },
+    { "key" => "class", "label" => "Classe", "type" => "choice", "section" => "Personnage",
+      "options" => %w[Guerrier Magicien], "effects" => { "Guerrier" => { "hit_die" => 10 }, "Magicien" => { "hit_die" => 6 } } },
     { "key" => "constitution", "label" => "Constitution", "type" => "ability", "modifier" => "half_above_ten",
       "section" => "Caractéristiques" },
     { "key" => "level", "label" => "Niveau", "type" => "number", "min" => 1, "max" => 20, "section" => "Combat" },
@@ -59,6 +59,10 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
   test "imposed by the table, the hit points wait for the roll, and the character cannot be finished without it" do
     @game_table.update!(hit_point_method_choice: "roll")
     assert_nil max_hit_points
+    get sheet_path
+    # The page's twin of the rule shows nothing either (computed_rules/hit_points_by_level.js)
+    calculated = JSON.parse(css_select("[data-character-sheet-calculated-value]").first["data-character-sheet-calculated-value"])
+    assert_equal "not_rolled", calculated["hit_point_rolls"]
 
     patch sheet_path, params: { character: { name: "Aldric", sheet: { class: "Guerrier", constitution: "14", level: "3" } } }
     assert_response :unprocessable_content
@@ -92,12 +96,39 @@ class HitDiceRollTest < ActionDispatch::IntegrationTest
     assert_nil @character.kept_hit_point_rolls
   end
 
+  test "a roll is never made again: back to a class rolled already, its rolls come back; a higher level rolls the rest" do
+    @game_table.update!(hit_point_method_choice: "roll")
+    roll_from_the_step
+    fighter_rolls = @character.reload.hit_point_rolls["results"]
+
+    roll_from_the_step(class_name: "Magicien")
+    assert_response :redirect
+    assert_equal 6, @character.reload.hit_point_rolls["sides"]
+
+    roll_from_the_step
+    assert_response :not_found
+    assert_equal fighter_rolls, @character.reload.kept_hit_point_rolls
+
+    roll_from_the_step(level: 4)
+    assert_equal fighter_rolls, @character.reload.kept_hit_point_rolls.first(2)
+    assert_equal 3, @character.kept_hit_point_rolls.size
+  end
+
+  test "a character done keeps its hit points when the table imposes the roll later" do
+    @character.update!(status: "complete")
+    assert_equal "28", max_hit_points
+
+    @game_table.update!(hit_point_method_choice: "roll")
+    assert_equal "28", max_hit_points
+  end
+
   private
 
   # The button of the step: what the page holds is saved, then the server rolls
-  def roll_from_the_step
-    patch sheet_path, params: { roll_hit_dice: "1",
-                                character: { name: "Aldric", sheet: { class: "Guerrier", constitution: "14", level: "3" } } }
+  def roll_from_the_step(class_name: "Guerrier", level: 3)
+    patch sheet_path, params: { roll_hit_dice: "1", character: { name: "Aldric", sheet: { class: class_name,
+                                                                                         constitution: "14",
+                                                                                         level: level.to_s } } }
   end
 
   def sheet_path

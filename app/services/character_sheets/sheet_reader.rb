@@ -70,6 +70,12 @@ module CharacterSheets
       end
     end
 
+    # The class taken at a level of the character: another class for a level gained in it (multiclassing), its first
+    # class otherwise
+    def class_taken_at(list_key, level)
+      @play_state.multiclass_levels.to_h[level.to_s].presence || @sheet[list_key].to_s
+    end
+
     # The effects of the class taken at a level of the character (multiclassing): another class its own effects with
     # those of the subclass picked for it, its first class those of class_effects
     def level_class_effects(list_key, level)

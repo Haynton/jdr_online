@@ -50,6 +50,15 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
     assert_equal [30], @pip.inventory_items.where(key: "arrows").pluck(:quantity)
   end
 
+  test "an item handed over meanwhile is refused once locked: never moved again, nor lost by the same gift twice" do
+    arrows = give("arrows", quantity: 20)
+    transfer = ItemTransfer.new(arrows, receiver: @pip, quantity: 20)
+    InventoryItem.where(id: arrows.id).update_all(character_id: @pip.id) # the same gift sent twice, the first done
+
+    assert_raises(ItemTransfer::HandedOverMeanwhile) { transfer.call }
+    assert_equal [20], @pip.inventory_items.where(key: "arrows").pluck(:quantity)
+  end
+
   test "the whole line moves, taken off and not attuned" do
     armor = give("leather-armor")
     armor.equip(true)

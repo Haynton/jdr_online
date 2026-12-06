@@ -18,11 +18,29 @@ module GameTables
     def destroy
       participation = @game_table.participations.player.find(params[:id])
       participation.destroy
-      redirect_to invitation_return_path,
-                  flash: { screen_reader_notice: t(".removed", username: participation.user.username) }
+      notice = t(".removed", username: participation.user.username)
+      return answer_in_the_game_room(notice) if params[:back_to] == "game_room"
+
+      redirect_to invitation_return_path, flash: { screen_reader_notice: notice }
     end
 
     private
+
+    # The room is never reloaded for an action: its list of participants is drawn again in place, in its language
+    def answer_in_the_game_room(notice)
+      respond_to do |format|
+        format.turbo_stream { @game_table.in_its_language { render turbo_stream: game_room_removal_streams(notice) } }
+        format.html { redirect_to invitation_return_path, flash: { screen_reader_notice: notice } }
+      end
+    end
+
+    def game_room_removal_streams(notice)
+      flash.now[:screen_reader_notice] = notice
+      game_room = GameRoom.new(current_user.participations.find_by!(game_table: @game_table))
+      [turbo_stream.replace("game-room-settings-participants", partial: "game_rooms/settings/participant_list",
+                                                               locals: { game_room: }),
+       turbo_stream.append_all("body", partial: "shared/flashes", formats: :html)]
+    end
 
     # The field typed in is named recipient (Safari offered its saved logins in a field named username); the buttons
     # of the list of players send username

@@ -67,6 +67,23 @@ class CharacterSheetCalculatorTest < ActiveSupport::TestCase
     assert_nil save_dc.call("class" => "Guerrier", "dexterity" => 16, "level" => 5)
   end
 
+  test "multiclassed, the save DC of the features reads the levels of the class that gives it, not the character's" do
+    class_effects = { "Moine" => { "feature_save_dc" => { "ability" => "dexterity", "level" => 2 } },
+                      "Guerrier" => { "hit_die" => 10 } }
+    fields = FIELDS + [{ "key" => "class", "type" => "choice", "effects" => class_effects },
+                       { "key" => "feature_save_dc", "type" => "computed", "rule" => "feature_save_dc",
+                         "class_from" => "class", "proficiency" => "proficiency_bonus", "level_from" => "level" }]
+    save_dc = lambda do |first_class, other_class, other_levels|
+      play_state = CharacterSheets::PlayState.new(multiclass_levels: other_levels.to_h { |level| [level.to_s, other_class] })
+      sheet = { "class" => first_class, "dexterity" => 16, "level" => 5 }
+      CharacterSheets::Calculator.new(fields:, sheet:, level_thresholds: LEVEL_THRESHOLDS, play_state:)
+                                 .call[:values]["feature_save_dc"]
+    end
+
+    assert_nil save_dc.call("Moine", "Guerrier", 2..5), "a monk of level 1 only"
+    assert_equal "14", save_dc.call("Guerrier", "Moine", 3..5), "a fighter 2 / monk 3"
+  end
+
   test "the spells of a class use its spellcasting ability and the proficiency" do
     class_effects = { "Magicien" => { "hit_die" => 6, "spellcasting" => { "ability" => "strength" } },
                       "Guerrier" => { "hit_die" => 10 } }

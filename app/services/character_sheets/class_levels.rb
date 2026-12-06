@@ -72,11 +72,6 @@ module CharacterSheets
       option == first_option ? @sheet[field["key"]] : @multiclass_subclasses[option]
     end
 
-    # The effects of the class taken at a level (the hit die of that level)
-    def effects_at(level)
-      effects_of(class_at(level))
-    end
-
     # [effects, level] for every option the character picked that has effects: the class list and the lists that depend
     # on it at the level of the first class, the other lists at the level of the character, then the other classes at
     # their own level

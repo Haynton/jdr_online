@@ -7,7 +7,8 @@ module GameTables
     include TableOfGameMaster
     include SharesCreatureVitals
 
-    before_action { @npc = @game_table.npcs.find(params[:npc_id]) }
+    around_action :hold_the_creature
+    before_action { @npc = @game_table.npcs.lock.find(params[:npc_id]) }
 
     def create
       @npc.add_condition(params[:key].to_s, source_id: params[:source_id])
@@ -26,6 +27,11 @@ module GameTables
     end
 
     private
+
+    # Under a lock, like its hit points: two quick changes each start from the list the other left
+    def hold_the_creature(&)
+      Character.transaction(&)
+    end
 
     def save_and_share
       return head(:unprocessable_content) unless @npc.save

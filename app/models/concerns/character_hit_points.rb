@@ -1,7 +1,7 @@
 # How a character gets the hit points of the levels after the first (HitPointMethods): the way of its table, or, when
 # the table leaves it to the player, the one they took (the first way of the template, the average, until they roll).
-# Rolled once on the summary (decision), with the die of its class: the roll holds while the class and the level stay,
-# and a roll the table imposes is required to finish the character. Its maximum follows what it reads
+# Rolled once (decision), with the die of its class, and never again: each die keeps its rolls (rolls_by_die). A roll
+# the table imposes is required to finish the character. Its maximum follows what it reads
 module CharacterHitPoints
   extend ActiveSupport::Concern
 
@@ -30,13 +30,13 @@ module CharacterHitPoints
     { sides: sides, count: count } if sides && count.positive?
   end
 
-  # The hit dice rolled, while they still hold (the same die, the same number of levels), nil otherwise: the average
+  # The hit dice rolled with the die of the class, as many as its levels, nil otherwise: the average
   def kept_hit_point_rolls
     dice = hit_dice_to_roll
-    results = hit_point_rolls.to_h["results"]
-    return unless dice && rolling_hit_dice? && hit_point_rolls["sides"] == dice[:sides] && results&.size == dice[:count]
+    return unless dice && rolling_hit_dice?
 
-    results
+    rolled = rolls_by_die.fetch(dice[:sides].to_s, [])
+    rolled.first(dice[:count]) if rolled.size >= dice[:count]
   end
 
   # What the rule of the hit points reads (CharacterSheets::Calculator): the rolls kept, the average (nil), or nothing
@@ -58,8 +58,10 @@ module CharacterHitPoints
   def roll_hit_dice(random: Random.new)
     dice = hit_dice_to_roll
     self.hit_point_method = HitPointMethods::Roll::KEY if game_table.players_choose?(RULE)
-    results = Array.new(dice[:count]) { random.rand(1..dice[:sides]) }
-    self.hit_point_rolls = { "sides" => dice[:sides], "results" => results }
+    rolled = rolls_by_die.fetch(dice[:sides].to_s, [])
+    results = rolled + Array.new(dice[:count] - rolled.size) { random.rand(1..dice[:sides]) }
+    self.hit_point_rolls = { "sides" => dice[:sides], "results" => results,
+                             "by_die" => rolls_by_die.merge(dice[:sides].to_s => results) }
   end
 
   # The number the rule of the maximum adds (its bonus_from: max_hp_bonus in the fantasy template)
@@ -86,14 +88,22 @@ module CharacterHitPoints
 
   private
 
+  # Every roll made, by die ({ "6" => [1, 2], "10" => [7, 4] }); a level-up writes its die and results alone
+  def rolls_by_die
+    rolls = hit_point_rolls.to_h
+    { rolls["sides"].to_s => rolls["results"] }.compact_blank.merge(rolls["by_die"].to_h)
+  end
+
   def rolling_hit_dice?
     method = hit_point_method_in_use
     method.present? && HitPointMethods.find(method["type"])&.rolls_dice?
   end
 
-  # A roll the table imposes, not made yet
+  # A roll the table imposes, not made yet, on a character being made: one done keeps the average it was made with, when
+  # the table changes its rule later
   def hit_dice_roll_due?
-    !game_table.players_choose?(RULE) && rolling_hit_dice? && hit_dice_to_roll.present? && kept_hit_point_rolls.nil?
+    status_in_database != "complete" && !game_table.players_choose?(RULE) && rolling_hit_dice? &&
+      hit_dice_to_roll.present? && kept_hit_point_rolls.nil?
   end
 
   # A roll the table imposes is made before the player goes on from the abilities step, and before the character is done

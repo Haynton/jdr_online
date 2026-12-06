@@ -94,16 +94,4 @@ module CombatStripHelper
     ["#{attack['name']} #{to_hit.negative? ? to_hit : "+#{to_hit}"}", attack["damage"], attack["range"],
      attack["mastery"]].compact_blank
   end
-
-  def combat_full_sheet_link(game_room, fighter)
-    character = fighter.character
-    if fighter.side == :player
-      link_to t("game_rooms.combat_strip.full_sheet"), game_table_character_sheet_path(game_room.game_table, character),
-              class: "font-medium text-link hover:underline", data: character_sheet_dialog_link_data
-    else
-      link_to t("game_rooms.combat_strip.full_sheet"),
-              edit_game_table_npc_path(game_room.game_table, character, in_room: true),
-              class: "font-medium text-link hover:underline", data: npc_dialog_link_data
-    end
-  end
 end
