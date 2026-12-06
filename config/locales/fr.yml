@@ -1629,6 +1629,7 @@ fr:
         money_given: "Le MJ a donné %{count} %{coin} à %{character}."
         spell_copied: "%{character} copie « %{spell} » dans son grimoire (%{count} %{coin})."
         spells_changed: "%{character} change ses sorts : %{changes}."
+        sheet_values_changed: "Le MJ change la fiche de %{character} : %{changes}."
         dice_rolled_html: "%{roller} lance %{notation} : <strong>%{total}</strong>"
         dice_rolled_by_game_master_html: "Le MJ lance %{notation} : <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
@@ -2522,11 +2523,24 @@ fr:
         invalid_amount: "Indiquez une somme de 1 à %{count}."
         not_saved: "La somme n'a pas pu être retirée."
     character_sheets:
+      inventory:
+        decrease: "Retirer un exemplaire de %{name}"
+        increase: "Ajouter un exemplaire de %{name}"
+        remove: "Retirer %{name}"
+        remove_button: "Retirer"
+        remove_confirm: "Retirer « %{name} » de l'inventaire de %{character} ?"
       show:
         back: "Retour à la partie"
         close: "Fermer la fiche"
         played_by: "Joué par %{username}"
         title: "Fiche du personnage"
+      values:
+        tab: "Fiche"
+        abilities: "Caractéristiques"
+        abilities_hint: "Les scores de base : les bonus de l'historique et des objets s'y ajoutent."
+        gm_notes: "Notes du MJ"
+        gm_notes_hint: "Vues par vous seul."
+        submit: "Enregistrer"
     character_steps:
       identity:
         name_hint: "Vous pourrez le changer plus tard."

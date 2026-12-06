@@ -1658,6 +1658,7 @@ en:
         money_given: "The GM gave %{count} %{coin} to %{character}."
         spell_copied: "%{character} copies “%{spell}” into their spellbook (%{count} %{coin})."
         spells_changed: "%{character} changes their spells: %{changes}."
+        sheet_values_changed: "The GM changes the sheet of %{character}: %{changes}."
         dice_rolled_html: "%{roller} rolls %{notation}: <strong>%{total}</strong>"
         dice_rolled_by_game_master_html: "The GM rolls %{notation}: <strong>%{total}</strong>"
         initiative_rolled_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
@@ -2551,11 +2552,24 @@ en:
         invalid_amount: "Enter an amount from 1 to %{count}."
         not_saved: "The amount could not be taken out."
     character_sheets:
+      inventory:
+        decrease: "One %{name} fewer"
+        increase: "One %{name} more"
+        remove: "Remove %{name}"
+        remove_button: "Remove"
+        remove_confirm: "Remove “%{name}” from the inventory of %{character}?"
       show:
         back: "Back to the game"
         close: "Close the sheet"
         played_by: "Played by %{username}"
         title: "Character sheet"
+      values:
+        tab: "Sheet"
+        abilities: "Abilities"
+        abilities_hint: "The base scores: the bonuses of the background and of the items add to them."
+        gm_notes: "GM notes"
+        gm_notes_hint: "Seen by you alone."
+        submit: "Save"
     character_steps:
       identity:
         name_hint: "You can change it later."

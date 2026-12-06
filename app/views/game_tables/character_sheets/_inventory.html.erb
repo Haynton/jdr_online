@@ -1,8 +1,10 @@
 <%# « Inventaire » of the window of a player's character opened by the game master
     (game_tables/character_sheets/_window): the values of the game kept with it (the gold), then one line per item, by
-    name, with how many and its damage or armour class, its details at hand (summary/_entry_details), and what the game
-    master does to it (its curse, its persona: summary/_item_tools). Read only: the player takes their items out
-    themselves (« Ma fiche ») %>
+    name, its damage or armour class, its details at hand (summary/_entry_details), how many between − and + (the pill of
+    the inventory of a creature, game_rooms/vitals/_stepper_pill: never under one; GameTables::ItemQuantitiesController)
+    and a bin that takes it away, asked first (GameTables::ItemRemovalsController), any item, its starting equipment
+    too (decision of Anthony, 6 December), then what the game master does to it (its curse, its persona:
+    summary/_item_tools) %>
 <% items = character.inventory_items.sort_by(&:name) %>
 <% play_fields = own_inventory_play_fields(character) %>
 <% if items.empty? && play_fields.empty? %>
@@ -18,17 +20,38 @@
       <% end %>
     </ul>
   <% end %>
-  <ul class="grid items-start gap-x-8 gap-y-1 sm:grid-cols-2">
+  <ul class="flex flex-col">
     <% items.each do |item| %>
-      <li>
-        <%= render layout: "character_sheets/summary/entry_details",
-                   locals: { title: item.name, subtitle: inventory_item_detail(item), description: item.description,
-                             details: inventory_item_details(item, game_master: true) } do %>
-          <span class="text-ink"><%= inventory_item_text(item) %></span>
-          <% if (detail = inventory_item_detail(item)) %>
-            <span class="text-xs text-muted"><%= detail %></span>
+      <li class="border-b border-line py-2 last:border-b-0">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <%= render layout: "character_sheets/summary/entry_details",
+                       locals: { title: item.name, subtitle: inventory_item_detail(item), description: item.description,
+                                 details: inventory_item_details(item, game_master: true) } do %>
+              <span class="min-w-0">
+                <span class="block text-ink"><%= item.name %></span>
+                <% if (detail = inventory_item_detail(item)) %>
+                  <span class="block text-xs text-muted"><%= detail %></span>
+                <% end %>
+              </span>
+            <% end %>
+          </div>
+          <% path = game_table_inventory_item_quantity_path(character.game_table, item) %>
+          <%= render layout: "game_rooms/vitals/stepper_pill",
+                     locals: { minus: { path:, params: { delta: -1 }, label: t(".decrease", name: item.name),
+                                        disabled: item.quantity <= InventoryItem::QUANTITIES.min },
+                               plus: { path:, params: { delta: 1 }, label: t(".increase", name: item.name),
+                                       disabled: item.quantity >= InventoryItem::QUANTITIES.max } } do %>
+            <span class="w-8 text-center text-sm font-bold text-ink tabular-nums"><%= item.quantity %></span>
           <% end %>
-        <% end %>
+          <%= button_to game_table_inventory_item_removal_path(character.game_table, item),
+                        class: button_classes(:quiet, size: :close), form_class: "shrink-0",
+                        title: t(".remove", name: item.name), aria: { label: t(".remove", name: item.name) },
+                        form: { data: { turbo_confirm: t(".remove_confirm", name: item.name, character: character.name),
+                                        confirm_button: t(".remove_button"), confirm_variant: "danger" } } do %>
+            <%= render "shared/icons/trash_2", css_class: "size-4" %>
+          <% end %>
+        </div>
         <%= render "character_sheets/summary/item_tools", item: item %>
       </li>
     <% end %>
