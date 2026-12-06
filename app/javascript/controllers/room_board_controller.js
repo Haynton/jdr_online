@@ -12,6 +12,8 @@ import { tableLanguageHeaders } from "table_language"
 
 const CELL_SIZE = 24
 const ghostOpacity = 0.4
+// The tokens a player's token walks around: anything but its allies (CreaturesInTheWay)
+const creatureKinds = ["monster", "npc"]
 // The token in hand under the pointer: plain enough to be seen, a little transparent to show the cell under it
 const handOpacity = 0.8
 const refusedHandOpacity = 0.45
@@ -321,7 +323,7 @@ export default class extends Controller {
     const [pointerX, pointerY] = this.mapPointAt(event)
     this.tokenDrag = { token, pointerId: event.pointerId, pressedAt: [event.clientX, event.clientY], started: false,
                        start: [token.column, token.row], cell: [token.column, token.row],
-                       passage: this.passageForMoves(), movesLeft: this.movesLeftOf(token), costs: new Map(),
+                       passage: this.passageForMoves(token), movesLeft: this.movesLeftOf(token), costs: new Map(),
                        grab: [pointerX - token.column * CELL_SIZE, pointerY - token.row * CELL_SIZE] }
   }
 
@@ -344,13 +346,30 @@ export default class extends Controller {
   }
 
   // On its turn, a player's token sees where it can still go (decision of 4 December): the rest of the map darkened.
-  // Worked out once a drag: the walk stops at its edge, the bubble reads its costs
+  // Worked out once a drag: the walk stops at its edge, the bubble reads its costs. Out of the turns, and for the game
+  // master (his creatures too), lighter, for information only: it may go further (Anthony's requests of 6 December)
   showReach(drag) {
-    if (!drag.movesLeft) return
-
     const size = this.gridSize()
-    drag.reach = reachableCells(drag.start, drag.passage, size, drag.movesLeft.cells, drag.movesLeft.nextDiagonalDoubled)
-    fadeIn(renderReachVeil(this.mapTarget, drag.reach, size))
+    if (drag.movesLeft) {
+      drag.reach = reachableCells(drag.start, drag.passage, size, drag.movesLeft.cells, drag.movesLeft.nextDiagonalDoubled)
+      return fadeIn(renderReachVeil(this.mapTarget, drag.reach, size))
+    }
+    const indication = this.indicativeMovesOf(drag.token)
+    if (!indication) return
+
+    const speedReach = reachableCells(drag.start, this.playersPassage(drag.token), size, indication.cells,
+                                      indication.nextDiagonalDoubled)
+    fadeIn(renderReachVeil(this.mapTarget, speedReach, size, { indicative: true }))
+  }
+
+  // On its turn, what is left of its moves (the card of the turn); out of it, one turn of its speed
+  indicativeMovesOf(token) {
+    const movement = document.getElementById(`turn-movement-${token.id}`)
+    if (movement) {
+      return { cells: Number(movement.dataset.remainingCells),
+               nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
+    }
+    return token.speed ? { cells: token.speed, nextDiagonalDoubled: false } : null
   }
 
   withinMovesLeft(drag, cell) {
@@ -374,7 +393,8 @@ export default class extends Controller {
     this.endTokenDrag()
     if (!drag.started) return
 
-    if (sameCell(drag.cell, drag.start) || this.cellHoldsAnotherToken(drag.cell, drag.token.id)) return this.sendTokenBack(drag)
+    if (sameCell(drag.cell, drag.start)) return this.sendTokenBack(drag)
+    if (this.cellHoldsAnotherToken(drag.cell, drag.token.id)) return this.walkUpTo(drag)
 
     const [column, row] = drag.cell
     const [response] = await Promise.all([
@@ -384,6 +404,19 @@ export default class extends Controller {
     if (!response?.ok) return this.sendTokenBack(drag)
 
     Turbo.renderStreamMessage(await response.text())
+  }
+
+  // Dropped on an ally: back to its start, then it walks the way the server gives it, stopped on the last free cell
+  // before (Anthony's decision of 6 December). The game master never puts a token on another: sent back
+  async walkUpTo(drag) {
+    if (this.gameMasterValue) return this.sendTokenBack(drag)
+
+    await this.slideTokenTo(drag.token, drag.start)
+    const tokenGroup = this.tokenGroupOf(drag.token)
+    tokenGroup?.removeAttribute("data-settling")
+    const [column, row] = drag.cell
+    const response = await this.requestTokenChange(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row })
+    response?.ok ? Turbo.renderStreamMessage(await response.text()) : this.drawTokens()
   }
 
   // Refused: the token slides back to its start, then is drawn again as the others see it
@@ -456,12 +489,18 @@ export default class extends Controller {
              nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
   }
 
-  // The game master passes everywhere; a player stops at a wall and before a blocked cell (MapPassage)
-  passageForMoves() {
-    if (this.gameMasterValue) return null
+  // The game master passes everywhere; a player stops at a wall, before a blocked cell and goes around the enemies
+  // and the NPCs they see (MapPassage, CreaturesInTheWay)
+  passageForMoves(token) {
+    return this.gameMasterValue ? null : this.playersPassage(token)
+  }
 
+  playersPassage(token) {
     const { blockedCells, blockedSides } = this.mapTarget.dataset
-    return passageOf(JSON.parse(blockedCells ?? "[]"), JSON.parse(blockedSides ?? "[]"))
+    const creatures = this.tokensOfTheMap()
+      .filter((other) => other.id !== token.id && creatureKinds.includes(other.kind) && !other.down && !other.hidden)
+      .map((creature) => [creature.column, creature.row])
+    return passageOf([...JSON.parse(blockedCells ?? "[]"), ...creatures], JSON.parse(blockedSides ?? "[]"))
   }
 
   movedFrom([pressedX, pressedY], event) {

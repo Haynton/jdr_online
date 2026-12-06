@@ -103,16 +103,42 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     wait_for_token_at(3, 1)
   end
 
-  test "dropped on the cell of a visible token, the token slides back to its start and is drawn there again" do
-    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
-    @aria_token.game_map.board_tokens.create!(character: goblin, column: 3, row: 1, hidden: false)
+  test "the game master moves a player's token: the player sees it on its new cell" do
+    using_session(:game_master) { open_room_as("maitre") }
+    open_room_as("joueur")
+
+    using_session(:game_master) do
+      press_and_move(from: [1, 1], to: [3, 3])
+      release_pointer
+    end
+
+    wait_for_token_at(3, 3)
+    assert_token_shown_at([3, 3], "#game-room-board-tokens-player")
+    assert_selector "[data-board-token-id='#{@aria_token.id}'][data-drawn-as^='[3,3,']", visible: :all
+  end
+
+  test "dropped on the cell of an ally, the token walks there and stops on the last free cell before it" do
+    wolf = @game_table.characters.create!(kind: :companion, name: "Loup", owner_character: @aria_token.character)
+    @aria_token.game_map.board_tokens.create!(character: wolf, column: 3, row: 1, hidden: false)
     open_room_as("joueur")
 
     press_and_move(from: [1, 1], to: [3, 1])
     release_pointer
 
+    wait_for_token_at(2, 1)
+    assert_token_shown_at([2, 1], "#game-room-board-tokens-player")
+  end
+
+  test "dragged towards an NPC it sees, a player's token stops beside it" do
+    innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste")
+    @aria_token.game_map.board_tokens.create!(character: innkeeper, column: 3, row: 1, hidden: false)
+    open_room_as("joueur")
+
+    press_and_move(from: [1, 1], to: [3, 1])
+    release_pointer
+
+    wait_for_token_at(2, 1)
     assert_token_drawn_without_shift
-    assert_equal [1, 1], @aria_token.reload.values_at(:column, :row)
   end
 
   test "dropped on the cell of a hidden token, the token is drawn on the last free cell of its way" do
