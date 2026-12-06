@@ -65,7 +65,8 @@ module PlayerSheetPanelsHelper
     return if value.blank? || value == "—"
 
     { short_label: field["abbreviation"] || field["label"], label: field["label"], value: value,
-      id: "character-#{character.id}-stat-#{field['key']}", slowed: character.encumbered_value_of(field).present? }
+      id: "character-#{character.id}-stat-#{field['key']}",
+      slowed: character.encumbered_value_of(field).present? || character.slowed_by_conditions?(field) }
   end
 
   # A weight carried in the numbers of the page: « 42,5 », « 105 » (game_rooms/panels/_carried_weight)
@@ -139,6 +140,7 @@ module PlayerSheetPanelsHelper
     return format_computed_value(computed[:values][field["key"]]) unless FieldTypes.of(field).stored?
 
     value = character.encumbered_value_of(field) || character.sheet.to_h[field["key"]]
+    value = character.value_slowed_by_conditions(field, value)
     FieldTypes.of(field).summary_text(value, field) unless value.nil?
   end
 

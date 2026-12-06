@@ -90,8 +90,8 @@ class WeaponAttacksTest < ActiveSupport::TestCase
     CharacterSheets::WeaponAttacks.new(@character.reload).call
   end
 
-  # Its type is said apart (the test above): here, what the page shows
+  # Its type and its ability are said apart (the test above): here, what the page shows
   def attacks_without_types
-    attacks.map { |line| line.except("damage_type") }
+    attacks.map { |line| line.except("damage_type", "ability") }
   end
 end

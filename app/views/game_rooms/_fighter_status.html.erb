@@ -28,6 +28,7 @@
   <% end %>
 <% end %>
 <div data-controller="fighter-card" data-fighter-card-name-value="<%= name %>"
+     data-fighter-card-character-id-value="<%= fighter.character.id %>"
      data-fighter-card-conditions-url-value="<%= fighter_conditions_path(conditions_owner) if conditions_offered %>">
   <% if fighter.side == :player %>
     <%= render "game_rooms/vitals/character_vitals", character: fighter.character, beside_switches: add_condition,

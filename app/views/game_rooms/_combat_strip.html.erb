@@ -90,7 +90,8 @@
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
     <% end %>
     <% if room_combat_strip.conditions.any? %>
-      <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
+      <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions,
+                                                    sources: room_combat_strip.condition_sources %>
     <% end %>
     <%= render "game_rooms/fighters_window", game_room: @game_room %>
   </div>

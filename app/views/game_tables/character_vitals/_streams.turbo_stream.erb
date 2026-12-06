@@ -32,9 +32,10 @@
 <%= turbo_stream.replace_all "#character-#{id}-damage-defenses", partial: "game_rooms/vitals/damage_defenses", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-armor-class", partial: "game_rooms/vitals/armor_class", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-attacks", partial: "game_rooms/vitals/attacks", locals: { character: } %>
-<%# The speed, slowed or not by the weight carried, when the table counts it (CharacterEncumbrance): its value only,
-    a number; the box around it says « slowed » in the language of each reader %>
-<% if (speed_key = character.encumbrance_speed_key) %>
+<%# The speed, slowed or not by the weight carried when the table counts it (CharacterEncumbrance), and by the levels
+    of its conditions (exhaustion): its value only, a number; the box around it says « slowed » in the language of
+    each reader %>
+<% if (speed_key = character.encumbrance_speed_key || character.game_table.grid["speed_from"]) %>
   <% own_quick_stats(character, character.computed_sheet_values, keys: [speed_key]).each do |stat| %>
     <%= turbo_stream.replace_all "##{stat[:id]}-value", partial: "game_rooms/stat_value", locals: { stat: } %>
   <% end %>

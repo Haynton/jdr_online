@@ -38,7 +38,7 @@ let lastStripDrawn = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "conditionsDialog", "conditionsTitle"
+    "portrait", "conditionsDialog", "conditionsTitle", "conditionList", "sourceStep", "sourceTitle", "source"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
@@ -445,19 +445,46 @@ export default class extends Controller {
   }
 
   // « Ajouter un état » on the card of a fighter: the window of the conditions, for that fighter; it takes the focus
-  openConditions({ detail: { name, url, opener } }) {
+  openConditions({ detail: { name, characterId, url, opener } }) {
     this.conditionsUrl = url
     this.conditionsOpener = opener
+    this.conditionsCharacterId = String(characterId)
     this.conditionsTitleTarget.textContent = this.conditionsTitleValue.replace("__NAME__", name)
+    this.showConditionList()
     this.conditionsDialogTarget.showModal()
     this.conditionsDialogTarget.focus()
   }
 
+  // A condition that has a source (frightened, grappled) asks first who gives it, never the fighter itself
+  pickCondition(event) {
+    const { key, hasSource, label } = event.params
+    if (!hasSource) return this.saveCondition(key)
+
+    this.pickedConditionKey = key
+    this.sourceTitleTarget.textContent = this.sourceTitleTarget.dataset.template.replace("__LABEL__", label)
+    this.sourceTargets.forEach((source) => {
+      source.closest("li").hidden = source.dataset.characterId === this.conditionsCharacterId
+    })
+    this.conditionListTarget.hidden = true
+    this.sourceStepTarget.hidden = false
+    this.sourceStepTarget.querySelector("button")?.focus()
+  }
+
+  pickSource(event) {
+    this.saveCondition(this.pickedConditionKey, event.params.characterId)
+  }
+
+  showConditionList() {
+    this.conditionListTarget.hidden = false
+    this.sourceStepTarget.hidden = true
+  }
+
   // Saved by the server, which answers with the list of the conditions of that fighter, in the order they were added
-  async pickCondition(event) {
+  async saveCondition(key, sourceId) {
     this.closeConditions()
     const body = new FormData()
-    body.append("key", event.params.key)
+    body.append("key", key)
+    if (sourceId) body.append("source_id", sourceId)
     const headers = { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
     const response = await fetch(this.conditionsUrl, { method: "POST", body, headers }).catch(() => null)
     if (response?.ok) Turbo.renderStreamMessage(await response.text())

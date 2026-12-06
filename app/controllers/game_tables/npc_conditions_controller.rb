@@ -10,7 +10,13 @@ module GameTables
     before_action { @npc = @game_table.npcs.find(params[:npc_id]) }
 
     def create
-      @npc.add_condition(params[:key].to_s)
+      @npc.add_condition(params[:key].to_s, source_id: params[:source_id])
+      save_and_share
+    end
+
+    # One level up or down (exhaustion)
+    def update
+      @npc.change_condition_level(params[:key].to_s, params[:step].to_i.clamp(-1, 1))
       save_and_share
     end
 
