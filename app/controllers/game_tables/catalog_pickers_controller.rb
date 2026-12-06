@@ -9,7 +9,7 @@ module GameTables
 
     def show
       @catalog_kind = Catalogs::TableCustomizations.kind_from(params[:kind])
-      @catalog_entries = CatalogEntry.where(sheet_template_id: @game_table.sheet_template_id, kind: @catalog_kind)
+      @catalog_entries = CatalogEntry.of_the_template_of(@game_table).where(kind: @catalog_kind)
                                      .sort_by { |entry| I18n.transliterate(entry.name).downcase }
       @listed_keys = Catalogs::TableCustomizations.new(@game_table).listed_keys(@catalog_kind)
       set_filters(@catalog_kind, @catalog_entries)

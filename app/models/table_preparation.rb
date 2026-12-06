@@ -77,7 +77,7 @@ class TablePreparation
   end
 
   def template_keys_of(own_entries)
-    CatalogEntry.where(sheet_template_id: @game_table.sheet_template_id, key: own_entries.map(&:last))
+    CatalogEntry.of_the_template_of(@game_table).where(key: own_entries.map(&:last))
                 .pluck(:kind, :key).to_set
   end
 end

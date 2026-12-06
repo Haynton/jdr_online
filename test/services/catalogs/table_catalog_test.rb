@@ -41,6 +41,16 @@ class TableCatalogTest < ActiveSupport::TestCase
     assert_not_includes Catalogs::TableCatalog.new(other_table).entries("spell").pluck(:key), added.key
   end
 
+  test "a table whose template was deleted offers its own entries only, never those of the other tables" do
+    @game_table.catalog_entries.create!(kind: "spell", key: "home-spell", name: "Sort maison",
+                                        properties: @template_spells.first.properties)
+    orphan = GameTable.create!(name: "Les Marches du Nord", template_snapshot: @sheet_template.snapshot)
+    orphan.catalog_entries.create!(kind: "spell", key: "own-spell", name: "Sort de la table",
+                                   properties: @template_spells.first.properties)
+
+    assert_equal ["own-spell"], Catalogs::TableCatalog.new(orphan).entries("spell").pluck(:key)
+  end
+
   test "the spells offered to a character come from the catalog of its table" do
     @game_table.update!(disabled_catalog_keys: { "spell" => ["shield"] })
     character = @game_table.characters.build(kind: :pc, sheet: { "class" => "Mage", "level" => 1 })
