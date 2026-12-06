@@ -27,10 +27,10 @@ class NavbarTranslationTest < ActionDispatch::IntegrationTest
     get root_path, headers: { "Accept-Language" => "fr" }
 
     assert_select "nav [role=group][aria-label=?]", "Thème" do
-      assert_select "button[aria-pressed=false]", count: 3
+      assert_select "button[aria-pressed=false]", count: 2
       assert_select "button[data-theme-choice-param=light]", text: "Clair"
       assert_select "button[data-theme-choice-param=dark]", text: "Sombre"
-      assert_select "button[data-theme-choice-param=system]", text: "Système"
+      assert_select "button[data-theme-choice-param=system]", count: 0
     end
   end
 end

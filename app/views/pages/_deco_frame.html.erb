@@ -1,0 +1,19 @@
+<%# The Art Deco frame of the tall cards of a deck (character_sheets/sections/_deck_card_frame) for a wide card of any
+    size: its corners cut, a bracket in each, a hollow diamond at its top and a gold one at its foot. The corners keep
+    their size whatever the width, so they are drawn apart from the lines between them. Inside a relative card %>
+<span class="pointer-events-none absolute inset-0 text-brass" aria-hidden="true">
+  <span class="absolute inset-0 bg-surface [clip-path:polygon(10px_0,calc(100%-10px)_0,100%_10px,100%_calc(100%-10px),calc(100%-10px)_100%,10px_100%,0_calc(100%-10px),0_10px)]"></span>
+  <span class="absolute inset-0 opacity-60">
+    <span class="absolute top-0 right-2.5 left-2.5 h-px bg-current"></span>
+    <span class="absolute right-2.5 bottom-0 left-2.5 h-px bg-current"></span>
+    <span class="absolute top-2.5 bottom-2.5 left-0 w-px bg-current"></span>
+    <span class="absolute top-2.5 right-0 bottom-2.5 w-px bg-current"></span>
+    <% AutomationRailHelper::DECO_FRAME_CORNERS.each do |corner_classes| %>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" class="absolute size-7 <%= corner_classes %>">
+        <path d="M0.5 10.5L10.5 0.5M0.5 20H6.5V6.5H20V0.5" />
+      </svg>
+    <% end %>
+  </span>
+  <span class="absolute top-0 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[2px] border-[1.5px] border-current bg-surface"></span>
+  <span class="absolute bottom-0 left-1/2 size-2.5 -translate-x-1/2 translate-y-1/2 rotate-45 rounded-[2px] bg-current"></span>
+</span>

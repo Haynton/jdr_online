@@ -15,7 +15,7 @@
 <% small = local_assigns.fetch(:small, false) %>
 <% critical = roll_critical(roll) %>
 <% shape = die_shape(roll["sides"]) %>
-<div class="<%= bare ? DiceRollCardsHelper::BARE_CARD_CLASSES : "#{DiceRollCardsHelper::CARD_CLASSES} #{roll_card_critical_classes(critical)} min-w-56 px-8 py-6" %> group/roll flex flex-col items-center gap-4 transition-[opacity,border-color] duration-300 data-leaving:opacity-0 motion-safe:animate-fade-in"
+<div class="<%= bare ? DiceRollCardsHelper::BARE_CARD_CLASSES : "#{DiceRollCardsHelper::CARD_CLASSES} min-w-56 px-8 py-6" %> group/roll flex flex-col items-center gap-4 transition-opacity duration-300 data-leaving:opacity-0 motion-safe:animate-fade-in"
      <%= tag.attributes(data: roll_animation_data(roll, stays:, sound:)) %>>
   <% unless bare %>
     <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>

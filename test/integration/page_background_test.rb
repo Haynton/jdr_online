@@ -2,10 +2,11 @@ require "test_helper"
 
 # The pages under a large cover sit on the deeper night (page-deep), the others on the plain page color
 class PageBackgroundTest < ActionDispatch::IntegrationTest
-  test "the home page asks for the deep background" do
+  test "the home page keeps the page color" do
     get root_path
 
-    assert_select "body.bg-page-deep"
+    assert_select "body.bg-page"
+    assert_select "body.bg-page-deep", count: 0
   end
 
   test "my tables ask for the deep background" do

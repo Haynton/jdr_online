@@ -1,0 +1,22 @@
+<%# The map editor of « Mes cartes » (map_templates/_editor) on the whole width of the home page: the same board,
+    bar of tools and tools of « Construire », without the help, the grid and the figures, on a map ready to use
+    (HomePageHelper::HOME_EDITOR_MAP), nothing saved (no url). The wheel scrolls the page, a pinch or Ctrl zooms the map
+    (page-scrolls) %>
+<div class="relative md:h-[44rem] md:overflow-hidden" <%= tag.attributes(data: home_map_editor_data) %>>
+  <div class="relative h-[28rem] overflow-hidden md:absolute md:inset-0 md:h-auto">
+    <%= render "map_templates/board", label: t(".board_label"), css_class: "edge-fade-y" %>
+    <%# What the editor writes there (the grid, the figures), kept out of sight: simpler, more room for the map %>
+    <div class="hidden">
+      <%= render "map_templates/grid_size", columns: home_editor_map.columns, rows: home_editor_map.rows %>
+      <%= render "map_templates/state_island", blocking: false, help: false %>
+    </div>
+    <%= render "map_templates/toolbar", blocking: false, help: false, classes: HomePageHelper::HOME_EDITOR_TOOLBAR_CLASSES %>
+  </div>
+  <%# The tools of « Construire » only: no tab, no search, no picture %>
+  <aside class="<%= HomePageHelper::HOME_EDITOR_PANEL_CLASSES %>" aria-label="<%= t("map_templates.editor.panel_label") %>" data-floating-side="right">
+    <div class="min-h-0 flex-1 overflow-y-auto pt-2" data-map-editor-target="drawingPanel">
+      <%= render "map_templates/build_tools", searchable: false %>
+    </div>
+    <div hidden data-map-editor-target="picturePanel"></div>
+  </aside>
+</div>

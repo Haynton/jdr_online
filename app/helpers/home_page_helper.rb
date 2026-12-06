@@ -1,0 +1,128 @@
+# The board of the home page (home_board_controller.js): the map « L'étage » of MapPresets, two heroes in the hall,
+# the goblins by the stairs, hidden from the players, and blocked zones on the column and the statues
+module HomePageHelper
+  HOME_BOARD_MAP = "upper_floor".freeze
+  HOME_BOARD_TOKENS = [
+    { id: "witch", kind: "pc", picture: "home/tokens/witch.webp", column: 17, row: 8 },
+    { id: "druid", kind: "pc", picture: "home/tokens/druid.webp", column: 18, row: 9 },
+    { id: "goblin_chief", kind: "monster", picture: "home/tokens/goblin-chief.webp", column: 4, row: 6 },
+    { id: "goblin_shouting", kind: "monster", picture: "home/tokens/goblin-shouting.webp", column: 6, row: 8 },
+    { id: "goblin_right", kind: "monster", picture: "home/tokens/goblin-right.webp", column: 6, row: 11 },
+    { id: "goblin_sly", kind: "monster", picture: "home/tokens/goblin-sly.webp", column: 8, row: 14 }
+  ].freeze
+  HOME_BOARD_BLOCKED_CELLS = %w[11,6 15,14 22,6 7,13].freeze
+  # A turn of a hero of « Fantasy héroïque »: 9 m, in cells of 1,5 m
+  HOME_BOARD_SPEED = 6
+  HOME_BOARD_CELL_LENGTH = 1.5
+  CHAT_MESSAGES = %i[game_master moved goblins].freeze
+  # The illustration of a provided template, by its icon: a cover of the tables, or a map ready to play for the board
+  # without rules
+  TEMPLATE_ILLUSTRATIONS = { "swords" => "covers/dragon.webp", "skull" => "covers/lovecraft.webp" }.freeze
+  TEMPLATE_ILLUSTRATION_MAPS = { "scroll_text" => "camp" }.freeze
+  # A few spell cards of « Fantasy héroïque », fanned on each side of the die (pages/_spell_fan), cut by the edge of
+  # the page, laid a little unevenly, as if dropped on the table; the outer card of each fan drawn last, on top
+  FANNED_SPELLS_TEMPLATE_ICON = "swords".freeze
+  # The map the editor of the home page opens on (pages/_map_editor_demo): barely drawn, to go on drawing
+  HOME_EDITOR_MAP = "sketch".freeze
+  # Big enough for a finger: on a phone, the map opens zoomed in to cells of this size
+  HOME_EDITOR_OPENING_CELL_PIXELS = 24
+  # The bar of tools and the panel of the editor of the home page, centered, at the height of the bar's tools
+  HOME_EDITOR_ISLAND_HEIGHT = "md:h-[32.375rem]".freeze
+  # On a phone, the panel lies under the map instead of over it, and the bar of tools at the foot of the map; from
+  # 768 px, both float over the map as in « Mes cartes » (MapEditorLayoutHelper)
+  HOME_EDITOR_PANEL_CLASSES = [
+    MapEditorLayoutHelper::ISLAND_CLASSES, "relative z-20 mx-3 mt-3 flex max-h-96 flex-col overflow-hidden",
+    "md:absolute md:top-1/2 md:right-3 md:mx-0 md:mt-0 md:max-h-none md:w-80 md:-translate-y-1/2",
+    HOME_EDITOR_ISLAND_HEIGHT
+  ].join(" ").freeze
+  HOME_EDITOR_TOOLBAR_CLASSES = [
+    MapEditorLayoutHelper::TOOLBAR_CLASSES.sub("bottom-[calc(45dvh+1.5rem)]", "bottom-3")
+                                          .sub("md:max-h-[calc(100dvh-17rem)]", "md:max-h-[calc(100%-7rem)]"),
+    HOME_EDITOR_ISLAND_HEIGHT
+  ].join(" ").freeze
+  SPELL_FANS = {
+    left: { keys: %w[shield magic-missile], frame: "w-60", position: "-left-20",
+            places: ["top-3 right-0 rotate-[13deg]", "top-12 right-[5.75rem] rotate-[-5deg]"] },
+    right: { keys: %w[cure-wounds invisibility fireball], frame: "w-80", position: "-right-24",
+             places: ["top-10 left-0 rotate-[-15deg]", "top-0 left-[5.25rem] rotate-[-2deg]",
+                      "top-9 left-[11.5rem] rotate-[11deg]"] }
+  }.freeze
+  FANNED_SPELL_KEYS = SPELL_FANS.values.flat_map { |fan| fan[:keys] }.freeze
+
+  def home_board_data
+    map = home_board_map
+    { controller: "home-board", home_board_tokens_value: home_board_tokens.to_json,
+      home_board_blocked_cells_value: HOME_BOARD_BLOCKED_CELLS.to_json, home_board_layout_value: map.layout.to_json,
+      home_board_columns_value: map.columns, home_board_rows_value: map.rows,
+      home_board_cell_length_value: HOME_BOARD_CELL_LENGTH, home_board_messages_value: home_board_messages.to_json }
+  end
+
+  # The game master sees the blocked zones, the players do not
+  def home_board_map_data(game_master_side: false)
+    map = home_board_map
+    layout = game_master_side ? map.layout.merge("blocked" => HOME_BOARD_BLOCKED_CELLS) : map.layout
+    { controller: "map-preview", map_preview_layout_value: layout.to_json, map_preview_columns_value: map.columns,
+      map_preview_rows_value: map.rows, map_preview_ground_dots_value: false,
+      home_board_target: game_master_side ? "gameMasterMap" : "playersMap",
+      action: "pointerdown->home-board#press pointermove->home-board#drag pointerup->home-board#release " \
+              "pointercancel->home-board#release wheel->home-board#zoomWithWheel " \
+              "gesturestart->home-board#startGesture gesturechange->home-board#zoomWithGesture" }
+  end
+
+  def home_board_view_box
+    home_map_view_box(home_board_map)
+  end
+
+  def home_map_view_box(map)
+    "0 0 #{map.columns * MapEditorHelper::MAP_CELL_SIZE} #{map.rows * MapEditorHelper::MAP_CELL_SIZE}"
+  end
+
+  # The middle of the map, in the proportions of the picture of a card (16:9), two thirds of its width
+  def template_map_view_box(map)
+    width = map.columns * MapEditorHelper::MAP_CELL_SIZE * 2 / 3.0
+    height = width * 9 / 16
+    left = ((map.columns * MapEditorHelper::MAP_CELL_SIZE) - width) / 2
+    top = ((map.rows * MapEditorHelper::MAP_CELL_SIZE) - height) / 2
+    [left, top, width, height].map { |number| number.round(1) }.join(" ")
+  end
+
+  def template_illustration(sheet_template)
+    TEMPLATE_ILLUSTRATIONS.fetch(sheet_template.icon, "covers/#{GameTable::DEFAULT_COVER_IMAGE}.webp")
+  end
+
+  def template_illustration_map(sheet_template)
+    preset = TEMPLATE_ILLUSTRATION_MAPS[sheet_template.icon]
+    preset && MapPresets.find(preset)
+  end
+
+  # What the map editor needs (MapEditorHelper#map_editor_data), without a map to save to
+  def home_map_editor_data
+    map = home_editor_map
+    { controller: "map-editor", map_editor_layout_value: map.layout.to_json, map_editor_columns_value: map.columns,
+      map_editor_rows_value: map.rows, map_editor_figure_labels_value: map_editor_figure_labels.to_json,
+      map_editor_token_characters_value: {}.to_json, map_editor_event_labels_value: {}.to_json,
+      map_editor_page_scrolls_value: true, map_editor_opening_cell_pixels_value: HOME_EDITOR_OPENING_CELL_PIXELS,
+      **map_editor_texts }
+  end
+
+  def home_editor_map
+    @home_editor_map ||= MapPresets.find(HOME_EDITOR_MAP)
+  end
+
+  private
+
+  def home_board_map
+    @home_board_map ||= MapPresets.find(HOME_BOARD_MAP)
+  end
+
+  def home_board_tokens
+    HOME_BOARD_TOKENS.map do |token|
+      token.merge(name: t("pages.home.board.tokens.#{token[:id]}"), picture: image_path(token[:picture]),
+                  hidden: token[:kind] == "monster", speed: HOME_BOARD_SPEED)
+    end
+  end
+
+  def home_board_messages
+    CHAT_MESSAGES.index_with { |key| t("pages.home.board.chat.#{key}") }.merge(distance: t("pages.home.board.distance"))
+  end
+end

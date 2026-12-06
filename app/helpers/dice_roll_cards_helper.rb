@@ -39,11 +39,6 @@ module DiceRollCardsHelper
   ROLL_DURATION = 1100
   # A real die thrown on a table, recorded by Anthony (dice_sound.js)
   SOUND = "die_thrown_on_table.m4a"
-  # The border of the card follows
-  CRITICAL_CARD_CLASSES = {
-    success: "data-settled:border-brass",
-    failure: "data-settled:border-error-ink"
-  }.freeze
   CRITICAL_LABEL_CLASSES = { success: "text-brass", failure: "text-error-ink" }.freeze
   CRITICAL_LABEL_KEYS = {
     success: "game_rooms.panels.dice.critical_success", failure: "game_rooms.panels.dice.critical_failure"
@@ -58,10 +53,6 @@ module DiceRollCardsHelper
   # card of a roll reads it: its dice, the best ones kept, their sum
   def ability_roll_params(result, sides)
     { "dice" => result["dice"], "kept" => result["kept"], "total" => result["total"], "sides" => sides, "bonus" => 0 }
-  end
-
-  def roll_card_critical_classes(critical)
-    CRITICAL_CARD_CLASSES[critical]
   end
 
   # Each die shown, with whether it counts; the first ones only, when many dice are rolled

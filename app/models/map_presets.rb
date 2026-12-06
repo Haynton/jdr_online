@@ -6,7 +6,7 @@
 module MapPresets
   MapPreset = Data.define(:key, :columns, :rows, :layout)
   # In the order of the tab: from the simplest (a clearing) to the largest buildings
-  KEYS = %w[camp river_cabin inn throne_room manor].freeze
+  KEYS = %w[sketch camp river_cabin inn throne_room manor upper_floor].freeze
   # Those offered in « Mes cartes » to start a map from (decision of 29 November: three at most, out of the editor,
   # a tab less); the others stay for the seed
   OFFERED_KEYS = %w[inn manor throne_room].freeze
