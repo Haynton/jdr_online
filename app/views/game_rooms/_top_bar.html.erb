@@ -5,7 +5,7 @@
     (game_rooms/_video): « Paramètres » (the window of the settings of the game; rendered hidden, shown by the
     controller: without JavaScript a window cannot open) and « Quitter la partie » (asked first in the confirmation
     window, and by Escape in a quiet room, game_room_panels_controller.js#askToLeave), each named in its tooltip %>
-<h1 class="sr-only"><%= game_room.game_table.name %></h1>
+<h1 id="game-room-name" class="sr-only"><%= game_room.game_table.name %></h1>
 
 <%# Gone on a phone while the map is edited: « Annuler » and « Terminer » lead out of the editor (Anthony, 5 December) %>
 <div id="game-room-exits" class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-3 right-3 z-20 flex gap-0.5 p-1 max-md:group-data-editing-map/room:hidden md:top-4 md:right-4">
@@ -14,10 +14,5 @@
           aria-haspopup="dialog" data-game-room-panels-target="settingsOpener" data-action="game-room-panels#openSettings">
     <%= render "shared/icons/settings", css_class: "size-4.5" %>
   </button>
-  <%= button_to game_tables_path, method: :get, params: { table: game_room.game_table.id },
-                class: GameRoomHelper::EXIT_TOOL_CLASSES,
-                title: t(".leave"), aria: { label: t(".leave") },
-                form: { data: leave_game_form_data(game_room) } do %>
-    <%= render "shared/icons/log_out", css_class: "size-4.5" %>
-  <% end %>
+  <%= render "game_rooms/leave_button", game_table: game_room.game_table %>
 </div>
