@@ -60,7 +60,14 @@ module BoardTokensHelper
       hidden: board_token_hidden?(token, game_master:), down: character.down?,
       picture: board_token_picture(character), character_id: board_token_character_id(character, game_master:),
       character_name: (character.name if game_master),
-      video_identity: board_token_video_identity(character) }
+      video_identity: board_token_video_identity(character), walk: token.last_walk&.dig("cells"),
+      walk_cost: (token.last_walk&.dig("cost") if game_master), speed: board_token_speed(token, game_master:) }
+  end
+
+  # One turn of its speed, shown for information while it is dragged (room_board_controller.js#showReach): a player's
+  # character or a companion for the players, every token for the game master (his creatures too)
+  def board_token_speed(token, game_master:)
+    token.speed_cells if game_master || token.character.pc? || token.character.companion?
   end
 
   # A token the game master showed during the preparation stays hidden from the players until « Prêt »: his board

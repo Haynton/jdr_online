@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_180000) do
     t.string "turn_actions_spent", default: [], null: false, array: true
     t.integer "movement_dashes", default: 0, null: false
     t.integer "attacks_made", default: 0, null: false
+    t.jsonb "last_walk"
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"

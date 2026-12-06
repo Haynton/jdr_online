@@ -54,10 +54,10 @@ class GameMap < ApplicationRecord
     drawn? && layout["mode"] == "picture"
   end
 
-  # For the board: the cells no token stands on, the sides no token crosses (MapPassage). Nothing on a map sent as an
-  # image before the editor
-  def passage
-    MapPassage.new(self) if drawn?
+  # For the board: the cells no token stands on, the sides no token crosses (MapPassage), and the cells of the creatures
+  # a token walks around (CreaturesInTheWay). Nothing on a map sent as an image before the editor
+  def passage(creature_cells: [])
+    MapPassage.new(self, creature_cells:) if drawn?
   end
 
   # For the board: the tokens put in the editor, where the game begins (Anthony's decision: the board starts from

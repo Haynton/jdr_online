@@ -9,6 +9,8 @@ module TokenMovement
 
   included do
     validates :movement_spent, :movement_dashes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+    # A token put on another cell any other way than a player's walk (the game master, the map editor) leaves no trail
+    before_save :forget_the_last_walk, if: -> { (column_changed? || row_changed?) && !last_walk_changed? }
   end
 
   # The cells it walks on its turn, nil when nothing limits it: its speed, once more for each dash of this turn
@@ -74,13 +76,13 @@ module TokenMovement
     end
   end
 
-  # The way of a player's token towards a cell: the cheapest, without crossing a wall nor a blocked cell, each cell with
-  # what it cost (MapPassage::Steps#way); cut to the last cell it stops on: on its turn, within what is left of its
-  # moves, and never on another token (a hidden enemy they cannot see: on the last free cell of the way instead,
-  # decision of 27 November, a refusal would let them probe for hidden creatures). nil when no way leads there
+  # The way of a player's token towards a cell: the cheapest, without crossing a wall, a blocked cell, an enemy nor an
+  # NPC (CreaturesInTheWay#way_around_creatures), each cell with what it cost (MapPassage::Steps#way); cut to the last
+  # cell it stops on: on its turn, within what is left of its moves, and never on another token (a hidden enemy they
+  # cannot see: on the last free cell of the way instead, decision of 27 November, a refusal would let them probe for
+  # hidden creatures). nil when no way leads there
   def walk_for_a_player(column, row, on_its_turn:)
-    way = game_map.passage.way([self.column, self.row], [column, row],
-                               next_diagonal_doubled: on_its_turn && next_diagonal_doubled)
+    way = way_around_creatures([column, row], next_diagonal_doubled: on_its_turn && next_diagonal_doubled)
     return unless way
 
     way = within_what_is_left(way) if on_its_turn
@@ -88,14 +90,15 @@ module TokenMovement
     way.first(way.rindex { |point| point.cost.zero? || taken.exclude?(point.cell) } + 1)
   end
 
-  private
-
-  # Worked out once (the weight carried reads the whole sheet), again once reloaded
+  # Its speed in whole cells, nil without one. Worked out once (the weight carried reads the whole sheet), again once
+  # reloaded
   def speed_cells
     return @speed_cells if defined?(@speed_cells)
 
     @speed_cells = cells_of_its_speed
   end
+
+  private
 
   def cells_of_its_speed
     speed = speed_on_the_sheet
@@ -105,7 +108,15 @@ module TokenMovement
 
   def walk_and_stop(column, row, on_its_turn:)
     walk = walk_for_a_player(column, row, on_its_turn:)
-    walk.map(&:cell) if walk && stop_on(walk.last, spending: on_its_turn)
+    return unless walk
+
+    # Shown to the game master until the next move of the token (game_rooms/_board_tokens), the cost in cells
+    self.last_walk = ({ "cells" => walk.map(&:cell), "cost" => walk.last.cost } if walk.size > 1)
+    walk.map(&:cell) if stop_on(walk.last, spending: on_its_turn)
+  end
+
+  def forget_the_last_walk
+    self.last_walk = nil
   end
 
   def within_what_is_left(way)

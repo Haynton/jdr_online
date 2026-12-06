@@ -85,7 +85,18 @@ class MoveWithinSpeedTest < ApplicationSystemTestCase
     press_and_move(from: [1, 1], to: [8, 1])
     assert_selector "[data-room-board-target=moveBubble]", text: "10,5 m"
     assert_no_selector "[data-room-board-target=moveBubble]", text: "reste"
-    assert_no_selector "[data-reach-veil]"
+    # One turn of its speed for information only (data-indicative), never a limit
+    assert_selector "[data-reach-veil][data-indicative]", visible: :all
+    release_pointer
+
+    wait_for_token_at(8, 1)
+  end
+
+  test "out of the turns, the game master dragging a token sees one turn of its speed, for information only" do
+    open_room_as("maitre@example.com")
+
+    press_and_move(from: [1, 1], to: [8, 1])
+    assert_selector "[data-reach-veil][data-indicative]", visible: :all
     release_pointer
 
     wait_for_token_at(8, 1)
@@ -120,8 +131,12 @@ class MoveWithinSpeedTest < ApplicationSystemTestCase
   end
 
   def open_room_as_player
+    open_room_as("joueur@example.com")
+  end
+
+  def open_room_as(email)
     visit new_user_session_path
-    fill_in "user_email", with: "joueur@example.com"
+    fill_in "user_email", with: email
     fill_in "user_password", with: TEST_PASSWORD
     find("input[type=submit]").click
     assert_selector "#side-nav"

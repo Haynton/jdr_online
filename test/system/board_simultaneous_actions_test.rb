@@ -147,7 +147,7 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
         const token = controller.tokenData(String(tokenId))
         if (!token) return
         controller.tokenDrag = { token, pointerId: 999, started: true, start: [token.column, token.row],
-                                 cell: [column, row], passage: controller.passageForMoves() }
+                                 cell: [column, row], passage: controller.passageForMoves(token) }
         controller.dropToken({ pointerId: 999 })
       JS
     end
