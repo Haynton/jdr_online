@@ -42,13 +42,13 @@ module GameRoomChatHelper
     "weapon_masteries_changed" => "game_rooms.chat.events.weapon_masteries_changed",
     "level_granted" => "game_rooms.chat.events.level_granted",
     "map_event_triggered" => "game_rooms.chat.events.map_event_triggered",
+    "hidden_creature_bumped" => "game_rooms.chat.events.hidden_creature_bumped",
     "level_reached" => "game_rooms.chat.events.level_reached",
-    "hit_die_spent" => "game_rooms.chat.events.hit_die_spent",
+    "hit_die_spent" => "game_rooms.chat.events.hit_die_spent", "entered_room" => "game_rooms.chat.events.entered_room",
     "level_reached_rolled" => "game_rooms.chat.events.level_reached_rolled",
     "class_choices_changed" => "game_rooms.chat.events.class_choices_changed",
     "experience_given" => "game_rooms.chat.events.experience_given",
     "experience_taken" => "game_rooms.chat.events.experience_taken",
-    "entered_room" => "game_rooms.chat.events.entered_room",
     "game_master_entered_room" => "game_rooms.chat.events.game_master_entered_room"
   }.freeze
 

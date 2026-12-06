@@ -1634,6 +1634,7 @@ fr:
         game_master_entered_room: "Le MJ arrive dans la salle."
         level_granted: "Le MJ donne le niveau %{level} à %{character}."
         map_event_triggered: "%{character} marche sur « %{event} ». %{rule}"
+        hidden_creature_bumped: "%{character} se heurte à %{creature}, caché sur son chemin : son pion s'arrête juste avant."
         experience_given:
           one: "Le MJ donne 1 point d'expérience à %{character}."
           other: "Le MJ donne %{count_text} points d'expérience à %{character}."

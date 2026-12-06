@@ -21,7 +21,7 @@ module GameTables
         walk = move_to(column, row)
         return head :unprocessable_content unless walk
 
-        MapEvents::Trigger.new(@token, walk).call unless @participation.game_master?
+        tell_the_game_master_what_it_met(walk) unless @participation.game_master?
         send_the_new_place
         render(@participation.game_master? ? "game_tables/board_tokens/show" : "update", formats: :turbo_stream)
       end
@@ -51,6 +51,17 @@ module GameTables
         return @token.walk_as_a_player(column, row) unless @participation.game_master?
 
         @token.move_as_the_game_master(column, row)
+      end
+
+      # A trap walked on (MapEvents::Trigger), a hidden creature bumped into (CreaturesInTheWay): in his chat alone
+      def tell_the_game_master_what_it_met(walk)
+        MapEvents::Trigger.new(@token, walk).call
+        creature = @token.creature_bumped_into
+        return unless creature
+
+        ChatMessage.record_event(@game_table, :hidden_creature_bumped, game_master_only: true,
+                                                                       character: @token.character.name,
+                                                                       creature: creature.numbered_name)
       end
 
       # What is left of the moves goes to the game master, his own drop too (the card of his creature's turn)
