@@ -2223,3 +2223,9 @@ Fait dans `fix/p3-monk-martial-arts` (bug 11 du 6 décembre : les Arts martiaux 
 - **Migration `GiveTheMonkMartialArts`** (même principe que celle de la rage, validée par Anthony) : les modèles et les copies des tables reçoivent l'effet sur la classe Moine (Monk), reconnue à son effet `unarmored_defense_without_shield`. Ce qui le déclare déjà reste tel quel ; elle s'annule
 - **Pas fait** (suite du bug 11) : les états qui donnent l'avantage ou le désavantage (empoisonné, à terre, aveuglé, invisible, entravé), l'Attaque téméraire, les coups à mains nues et l'action bonus des Arts martiaux
 - Tests : `martial_arts_test.rb` (Dextérité et dé du moine, dé qui grandit avec le niveau de moine en multiclassage, rien en armure, avec un bouclier, avec une épée longue ou un arc), `choice_effects_test.rb` (ordre du registre), `sheet_template_validator_test.rb` (Arts martiaux mal formés refusés)
+
+Fait dans `fix/p3-portrait-token-colors` (demande d'Anthony du 6 décembre : « la vignette des joueurs n'a pas le même fond de couleur que les jetons ») :
+
+- Les vignettes de la salle (barre des combattants, carte du tour, fenêtre des combattants, « Hors combat », initiales d'un personnage) prennent la couleur de leur jeton sur le plateau : doré pour un joueur, vert pour un PNJ, rouge pour un ennemi, lettres blanches. Avant, le joueur était en vert tonal et le PNJ en doré tonal : l'inverse du plateau
+- Quatre couleurs nommées, les mêmes dans les deux thèmes comme le dessin de la carte : `player-token`, `npc-token`, `enemy-token`, `token-letters` (`application.css`), jumelles de `map_editor/palette.js` ; `CombatStripHelper::PORTRAIT_SIDE_CLASSES` les emploie. Contraste des lettres : 7,79, 7,11 et 7,49
+- Test : `combat_strip_helper_test.rb` compare les couleurs des vignettes à celles des jetons
