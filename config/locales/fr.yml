@@ -433,6 +433,7 @@ fr:
           invalid_initiative_sides: "L'initiative : le dé doit être un dé parmi %{sides}"
           invalid_checks_roll: "Les tests : il faut un dé (sides)"
           unknown_checks_parameter: "Les tests : le réglage « %{parameter} » est inconnu"
+          invalid_difficulty_mark: "Les tests : le mot avant une difficulté doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_checks_sides: "Les tests : le dé doit être un dé parmi %{sides}"
           invalid_initiative_field: "L'initiative : %{part} n'a pas de champ « %{key} » qui donne un nombre (nombre, valeur calculée ou caractéristique)"
           duplicate_step: "L'étape « %{step} » est déclarée deux fois"
@@ -1536,6 +1537,7 @@ fr:
         npc_fields: "Fiche de PNJ"
         spell_fields: "Fiche de sort"
       places:
+        roll_difficulty: "les difficultés proposées dans « Demander un jet »"
         defense: "la case dorée à côté du nom"
         fighter_stat: "la fiche rapide du MJ"
         story_card: "la carte du personnage dans le récit"
@@ -1817,11 +1819,11 @@ fr:
       party: "Le groupe"
     roll_request_dialog:
       bonus: "Bonus en plus"
-      cancel: "Annuler"
       close: "Fermer la fenêtre"
       count: "Nombre de dés"
       die: "Dé"
       difficulty: "Difficulté (DD)"
+      difficulty_help: "Le nombre à atteindre, vu par vous seul. Sans DD : un jet en opposition, ou un résultat à lire."
       everyone: "Toute la table"
       free_dice: "Dés libres"
       less: "Baisser : %{name}"
@@ -1829,15 +1831,8 @@ fr:
       more: "Monter : %{name}"
       no_difficulty: "Sans DD"
       normal: "Normal"
-      seen_by: "Qui voit le résultat"
-      seen_by_choices:
-        game_master: "Moi seul"
-        roller: "Le joueur et moi"
-        table: "Toute la table"
-      seen_by_help:
-        game_master: "Le joueur lance sans voir son résultat : un piège qu'il ne doit pas deviner."
-        roller: "Le résultat reste entre le joueur et vous, dans le chat."
-        table: "Le résultat s'écrit dans le chat pour tout le monde."
+      secret: "Jet secret"
+      secret_help: "Le serveur lance tout de suite, vous seul voyez les résultats : les joueurs ne voient pas le jet."
       send: "Demander le jet"
       title: "Demander un jet"
       what: "Quel jet"
@@ -2374,6 +2369,13 @@ fr:
             normal: "À portée"
             long: "Longue portée : désavantage"
             out: "Hors de portée"
+    roll_creatures:
+      index:
+        hint: "Créatures du plateau : le serveur lance leurs dés tout de suite, vous seul voyez leurs résultats."
+    roll_difficulties:
+      index:
+        title: "Contre le sort ou la capacité de"
+        offer: "%{name} · %{label} %{value}"
     player_initiatives:
       create:
         invalid_die: "tapez un nombre entier de 1 à %{sides}"

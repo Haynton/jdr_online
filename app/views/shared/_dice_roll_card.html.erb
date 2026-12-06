@@ -6,7 +6,8 @@
     the die says it all (a single d20 on the error pages); sound: false for no knock of the dice (the error pages,
     where nobody rolled); bare: without its frame, in the flow of a window that holds it (the death saving throws,
     game_rooms/vitals/_death_saves_window: the die rolls in the window, not in a card over it); small: smaller dice and
-    total, for a window that holds several rolls (the abilities rolled, game_tables/ability_rolls/_roll_window) %>
+    total, for a window that holds several rolls (the abilities rolled, game_tables/ability_rolls/_roll_window); title:
+    who rolled, over the dice (the creatures asked a roll, game_tables/roll_requests/create) %>
 <% stays = local_assigns.fetch(:stays, false) %>
 <% bare = local_assigns.fetch(:bare, false) %>
 <% shows_total = local_assigns.fetch(:shows_total, true) %>
@@ -19,6 +20,9 @@
   <% unless bare %>
     <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+  <% end %>
+  <% if local_assigns[:title] %>
+    <p class="text-sm font-semibold text-ink"><%= title %></p>
   <% end %>
   <div class="flex max-w-md flex-wrap items-center justify-center gap-3">
     <% rolled_dice_shown(roll).each_with_index do |die, index| %>

@@ -167,19 +167,27 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert_equal 15, request.answers.first.reload.total
   end
 
-  test "a result for the game master alone: hidden from the player, in the feed and in their window" do
-    request = send_request(field_key: "arcana", result_seen_by: "game_master")
-    sign_in @player
-
+  test "a secret roll: the server rolls at once, never asked of the player, the result for the game master alone" do
     own_stream = capture_turbo_stream_broadcasts([@game_table, @participation]) do
-      patch game_table_roll_request_answer_path(@game_table, request.answers.first), as: :turbo_stream
+      @request = send_request(field_key: "arcana", result_seen_by: "game_master")
     end
 
+    assert @request.answers.first.reload.rolled?
     assert @game_table.chat_messages.last.game_master_only?
+    assert_not @game_table.chat_messages.exists?(event_key: "roll_asked")
     prompt = own_stream.find { |stream| stream["target"] == RollRequestsHelper::PROMPT_ID }
-    assert_includes prompt.text, "garde le résultat"
     assert_not_includes prompt.text, "Total"
     assert_not_includes prompt.to_html, "dice-roll-animation"
+  end
+
+  test "a secret roll asked from the window: its dice roll on the page of the game master" do
+    sign_in @game_master
+    post game_table_roll_requests_path(@game_table), as: :turbo_stream,
+                                                     params: { roll_request: { participation_ids: [@participation.id],
+                                                                               field_key: "arcana",
+                                                                               result_seen_by: "game_master" } }
+
+    assert_select "turbo-stream[target=#{DiceRollCardsHelper::STAGE_ID}] [data-controller='dice-roll-animation']"
   end
 
   test "a result shown to the player: the dice of the project roll in their window, on the faces of the server" do

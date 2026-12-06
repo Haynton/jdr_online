@@ -45,7 +45,7 @@ module RollRequestsHelper
   def followed_roll_request(game_room)
     return unless game_room.game_master?
 
-    game_room.game_table.roll_requests.open.includes(answers: { participation: %i[user character] }).last
+    game_room.game_table.roll_requests.open.includes(answers: [:character, { participation: %i[user character] }]).last
   end
 
   # « Demander un jet » of the dock of the game master (game_rooms/_action_dock): in the narration and while the turns
@@ -124,10 +124,11 @@ module RollRequestsHelper
     t("game_rooms.roll_request_prompt.written_in_chat")
   end
 
-  # « Redemander »: the same roll, to the same players
+  # « Redemander »: the same roll, to the same players and creatures
   def roll_request_again_params(request)
     asked = request.slice(:field_key, :sides, :count, :bonus, :mode_key, :difficulty, :result_seen_by).compact
-    { roll_request: asked.merge(participation_ids: request.answers.map(&:participation_id)) }
+    { roll_request: asked.merge(participation_ids: request.answers.filter_map(&:participation_id),
+                                character_ids: request.answers.filter_map(&:character_id)) }
   end
 
   OUTCOME_KEYS = { success: "game_rooms.roll_request_tracker.success",

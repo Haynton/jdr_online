@@ -1,5 +1,6 @@
-# The rolls the game master asks from the game room (RollRequest): asked to the table or to some players (create,
-# RollRequests::Sender), rolled for the players who still wait (update, « Lancer pour eux »), closed (destroy). Only
+# The rolls the game master asks from the game room (RollRequest): asked to the table, to some players or to creatures
+# of the board (create, RollRequests::Sender), rolled for the players who still wait (update, « Lancer pour eux »),
+# closed (destroy). Only
 # the game master of the table; anyone else gets a 404. What changes is sent live (RollRequests::Screens): the answer
 # says nothing more. A request the window does not offer is refused
 module GameTables
@@ -8,8 +9,12 @@ module GameTables
     before_action :set_roll_request, only: %i[update destroy]
 
     def create
-      RollRequests::Sender.new(@game_master, request_params).call
-      answer_the_room
+      request = RollRequests::Sender.new(@game_master, request_params).call
+      @rolled_answers = request.answers.reload.select(&:rolled?)
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to game_table_path(@game_master.game_table) }
+      end
     rescue RollRequests::Sender::InvalidRequest
       head :unprocessable_content
     end
@@ -40,7 +45,7 @@ module GameTables
 
     def request_params
       asked = params.require(:roll_request).permit(:field_key, :sides, :count, :bonus, :mode_key, :difficulty,
-                                                   :result_seen_by, participation_ids: [])
+                                                   :result_seen_by, participation_ids: [], character_ids: [])
       asked.to_h.symbolize_keys
     end
 
