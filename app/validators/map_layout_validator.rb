@@ -22,6 +22,9 @@ class MapLayoutValidator < ActiveModel::Validator
   CELL_FORMAT = /\A(\d+),(\d+)\z/
 
   def validate(map)
+    # No grid to check the drawing against: the size is refused by its own validation
+    return unless [map.columns, map.rows].all?(Integer)
+
     layout = map.layout
     return map.errors.add(:layout, :invalid_format) unless well_formed?(layout)
 
