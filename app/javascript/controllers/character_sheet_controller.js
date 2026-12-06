@@ -173,11 +173,13 @@ export default class extends Controller {
     return Number(pickedChoice?.value ?? 0)
   }
 
-  // The score typed plus the bonus of the background picked for it (+0, +1 or +2), as
-  // CharacterSheets::Calculator#ability_scores: what the tile shows (showBonusInScore). Nothing typed: no score
+  // The score shown on the tile (typed plus its background bonus, showBonusInScore) and the points of the feats of
+  // the levels, as CharacterSheets::Calculator#ability_scores. Nothing typed: no score
   finalScore(abilityKey) {
     const input = this.scoreTargets.find((score) => score.dataset.ability === abilityKey)
-    return parseInteger(input?.value)
+    const shownScore = parseInteger(input?.value)
+    if (shownScore === null) return null
+    return shownScore + (this.calculatedValue.ability_increases?.[abilityKey] ?? 0)
   }
 
   // The numbers of the band of the hero, outside the form (hidden outputs data-hero-number): written there by
@@ -270,20 +272,20 @@ export default class extends Controller {
   }
 }
 
-function parseInteger(text) {
+const parseInteger = (text) => {
   const trimmedText = (text ?? "").trim()
   return /^-?\d+$/.test(trimmedText) ? Number.parseInt(trimmedText, 10) : null
 }
 
 // Same as format_bonus (CharacterSheets::ValuesHelper): +2, -1, or a dash while it cannot be worked out
-function formatBonus(value) {
+const formatBonus = (value) => {
   if (value === null || value === undefined) return "—"
 
   return value < 0 ? `${value}` : `+${value}`
 }
 
 // Same as format_computed_value: a text as it is (hit dice: 3d8), a number as a bonus
-function formatComputed(value) {
+const formatComputed = (value) => {
   return typeof value === "string" ? value : formatBonus(value)
 }
 
