@@ -12,26 +12,35 @@ module GameTables
       include TokenOfPlayer
       include ShowsAttackDice
 
-      def new
-        @lines = CharacterSheets::WeaponAttacks.new(@token.character).call
-      end
+      before_action :set_lines_and_condition_offers, only: :new
+
+      def new; end
 
       def create
         @result = TurnAttacks::WeaponAttack.new(@token, params.require(:line), params.require(:target))
-                                           .with_choices(TurnAttacks::RollChoices.from(params)).call
+                                           .with_choices(TurnAttacks::RollChoices.from(params))
+                                           .taking_condition(params[:taken_condition]).call
         send_the_changes
         render formats: :turbo_stream
       rescue TurnAttacks::WeaponAttack::Refused, ActionController::ParameterMissing
-        @lines = CharacterSheets::WeaponAttacks.new(@token.character).call
+        set_lines_and_condition_offers
         @refused = true
         render :new, status: :unprocessable_content
       end
 
       private
 
+      # The conditions the character may take with the attack (TurnAttacks::TakenConditions: Reckless Attack)
+      def set_lines_and_condition_offers
+        @lines = CharacterSheets::WeaponAttacks.new(@token.character).call
+        @condition_offers = TurnAttacks::TakenConditions.new(@token.character).offers
+      end
+
+      # A condition taken goes to the whole table with the other values of the character
       def send_the_changes
         send_the_attack_to_the_game_master(@result)
         TurnByTurns::TurnActionsSender.new(@game_table).after_click(@token, by_game_master: false)
+        CharacterValuesSender.new(@token.character.reload).to_the_table if params[:taken_condition].present?
       end
     end
   end

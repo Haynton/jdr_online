@@ -47,6 +47,12 @@ class CombatStrip
     @game_table.conditions
   end
 
+  # Who may frighten or grapple a fighter (a condition that has_source): the fighters of the strip, those the reader
+  # sees
+  def condition_sources
+    groups.flat_map(&:fighters).map(&:character).uniq
+  end
+
   # The place of an NPC or an enemy for its window (decision of Anthony, 5 December: « toujours les trois onglets »):
   # its place on the board, the one asked first (placed since the window opened, it is found all the same); off the
   # board, a place of its own, without token nor initiative

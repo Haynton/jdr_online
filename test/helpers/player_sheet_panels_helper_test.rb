@@ -11,6 +11,8 @@ class PlayerSheetPanelsHelperTest < ActionView::TestCase
     def id = 7
 
     def encumbered_value_of(_field) = nil
+    def value_slowed_by_conditions(_field, value) = value
+    def slowed_by_conditions?(_field) = false
   end
 
   ABILITIES = [{ "key" => "strength", "label" => "Force", "type" => "ability" },
