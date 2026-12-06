@@ -1,12 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { tableLanguageHeaders } from "table_language"
+import { noteTheTurnStrip, moveTheTurnStrip, showingAtItsPlace } from "turn_strip_moves"
+import { laidCopy } from "laid_copy"
 
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
 // table rolls its initiative, then opens the preparation; « Prêt » begins the turns (in the order of initiative, or
 // the one of the strip without a roll), which the game master may reorder (saved at once); « Fin du tour par tour »
-// brings everyone back without an order. A portrait opens its quick sheet above the strip (one at a time; Escape or a
-// click elsewhere closes it), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
+// brings everyone back without an order. A portrait opens the window of its fighter (decision of Anthony, 6 December:
+// no more quick sheet in between), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
 // points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait, and a
 // condition is added to a card from the window of the conditions. The turn by turn is saved by the server, which
 // sends the strip again (TurnByTurns::StripSender); the conditions and the hit points of a creature stay in this page
@@ -17,6 +19,10 @@ const SHOWN_BEFORE_FADING = 3000
 const FADE_DURATION = 600
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
+// The places of the fighters in the order, in the strip (a list of places, or the card in the middle of the turns)
+const FIGHTER_PLACES = "li[data-token-id], section[data-token-id]"
+// The list of those out of the fight during the turns (game_rooms/_out_of_fight, OutOfFightHelper::LIST_ID)
+const OUT_OF_FIGHT_LIST_ID = "game-room-out-of-fight"
 
 // Where each portrait stood before the server sent the strip again: the new strip slides them from there
 let positionsBeforeSwap = null
@@ -25,10 +31,14 @@ let focusedKeyBeforeSwap = null
 // The fresh rolls last played, and when: the tab of the game master hears its answer and the stream of its other
 // tabs, the same strip twice; the second one does not play them again
 let lastRollsPlayed = null
+// The strip last drawn from the server: the tab that passed the turn gets the same strip twice, the answer to its
+// click and its stream (TurnByTurns::StripSender, the same HTML); the second one is left out. Drawn again, it closed
+// the menu of the round pill opened in between, and started the moves of the places over
+let lastStripDrawn = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "order", "startDialog", "conditionsDialog", "conditionsTitle"
+    "portrait", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
@@ -38,10 +48,14 @@ export default class extends Controller {
   // strip sent again shows at once as it is (data-reordering: the game master may change the order)
   connect() {
     this.reordering = this.element.hasAttribute("data-reordering")
-    this.reopenRememberedSheet()
-    this.showTheTurnSheet()
     if (this.freshRollsValue) this.showTheRolls()
-    this.slideFromNotedPositions()
+    // Once every side has put away behind « +N » what does not fit (party_fit_controller.js, connected after this
+    // one): measured before, the places all stood in the page, then most went away under the moves (« ça glitch
+    // encore, vraiment beaucoup », Anthony, 5 December, thirteen fighters). Still before the page is drawn
+    queueMicrotask(() => {
+      const turnPassed = moveTheTurnStrip(this.element, this.portraitTargets)
+      this.slideFromNotedPositions(turnPassed)
+    })
     this.bringTheCurrentIntoView()
     this.giveFocusBack()
   }
@@ -49,9 +63,14 @@ export default class extends Controller {
   notePositions(event) {
     if (event.target.getAttribute("target") !== this.element.id) return
 
-    positionsBeforeSwap = new Map(this.portraitTargets.map((portrait) => {
-      return [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]
-    }))
+    const html = event.target.templateElement?.innerHTML
+    if (html === lastStripDrawn) return (event.detail.render = () => {})
+    lastStripDrawn = html
+
+    // Those put away behind « +N » have no place to slide from
+    positionsBeforeSwap = new Map(this.portraitTargets.filter((portrait) => portrait.getClientRects().length > 0)
+      .map((portrait) => [portrait.dataset.groupKey, portrait.getBoundingClientRect().left]))
+    noteTheTurnStrip(this.element, this.portraitTargets)
     const focused = this.element.contains(document.activeElement) ? document.activeElement : null
     focusedKeyBeforeSwap = focused?.closest("[data-combat-strip-target=portrait]")?.dataset.groupKey ?? null
   }
@@ -62,17 +81,23 @@ export default class extends Controller {
     if (key) this.portraitTargets.find((portrait) => portrait.dataset.groupKey === key)?.focus()
   }
 
-  // Each portrait set back where it stood, then slid to its new place (the order of the rolls)
-  slideFromNotedPositions() {
+  // Each portrait set back where it stood, then slid to its new place (the order of the rolls); one gone to the other
+  // side of the card shows at its new place, instead of crossing the card. When the turn has passed,
+  // turn_strip_moves.js moves them
+  slideFromNotedPositions(turnPassed) {
     const positions = positionsBeforeSwap
     positionsBeforeSwap = null
-    if (!positions || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!positions || turnPassed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
+    const card = this.element.querySelector("section[data-group-key]")?.getBoundingClientRect()
+    const middle = card ? card.left + card.width / 2 : null
     this.portraitTargets.forEach((portrait) => {
       const before = positions.get(portrait.dataset.groupKey)
-      if (before === undefined) return
+      if (before === undefined || portrait.getClientRects().length === 0) return
 
-      this.slidePlace(portrait.closest("li"), before - portrait.getBoundingClientRect().left, SLIDE_DURATION)
+      const now = portrait.getBoundingClientRect().left
+      if (middle !== null && (before < middle) !== (now < middle)) return showAtItsPlace(portrait.closest("li"))
+      this.slidePlace(portrait.closest("li"), before - now, SLIDE_DURATION)
     })
   }
 
@@ -93,6 +118,8 @@ export default class extends Controller {
   // from, now out of date, is never saved; the game master drags again on the new strip
   stopFollowingThePointer() {
     this.stopListeningToThePointer()
+    this.lifted?.remove()
+    this.lifted = null
     this.dragged = null
   }
 
@@ -109,7 +136,8 @@ export default class extends Controller {
   showTheRolls() {
     const sides = { players: ["li[data-side=player]"], creatures: ["li:not([data-side=player])"] }
     const places = sides[this.freshRollsValue] ?? this.freshRollsValue.split(" ").map((key) => `li:has([data-group-key="${key}"])`)
-    const marks = [...this.orderTarget.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
+    // The order of the strip, or the two sides of the card of the turn of the game master (game_rooms/_turn_strip)
+    const marks = [...this.element.querySelectorAll(places.map((place) => `${place} [data-initiative-mark]`).join(", "))]
     const alreadyShownFor = this.timeSinceTheSameRollsPlayed()
     if (alreadyShownFor === null) {
       this.shuffleInitiatives(marks)
@@ -170,74 +198,6 @@ export default class extends Controller {
     this.shuffleTimers.push(setTimeout(() => this.shuffle(mark, stopTime, delay * SHUFFLE_DELAY_GROWTH), delay))
   }
 
-  // The quick sheet open stays open when the room is refreshed by the server (a player who levels up: Anthony's report
-  // of 30 November), remembered for this tab (sessionStorage, one key per table); only a click elsewhere or Escape
-  // close it
-  reopenRememberedSheet() {
-    const key = readStored(this.sheetStorageKey)
-    const portrait = key && this.portraitTargets.find((candidate) => candidate.dataset.groupKey === key)
-    const sheet = key && this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
-    if (!portrait || !sheet) return
-
-    sheet.hidden = false
-    portrait.setAttribute("aria-expanded", "true")
-  }
-
-  get sheetStorageKey() {
-    return `game_room_sheet:${window.location.pathname}`
-  }
-
-  // The quick sheet of the fighter whose turn it is: the panel of the turn of the game master (decision of 3 December),
-  // open unless another sheet is, or unless he collapsed it on this very turn (remembered for the tab)
-  showTheTurnSheet() {
-    const sheet = this.turnSheet
-    if (!sheet || this.sheetTargets.some((other) => !other.hidden)) return
-    if (readStored(this.turnStorageKey) === this.turnValue) return
-
-    sheet.hidden = false
-    this.portraitOf(sheet)?.setAttribute("aria-expanded", "true")
-  }
-
-  collapseTurnSheet() {
-    writeStored(this.turnStorageKey, this.turnValue)
-    this.hideSheets()
-  }
-
-  // Its portrait collapses it when it shows, opens it again when it does not
-  toggleTurnSheet(sheet) {
-    if (!sheet.hidden) return this.collapseTurnSheet()
-
-    writeStored(this.turnStorageKey, null)
-    this.hideSheets()
-    this.showTheTurnSheet()
-  }
-
-  get turnSheet() {
-    return this.sheetTargets.find((sheet) => sheet.hasAttribute("data-turn-sheet"))
-  }
-
-  get turnStorageKey() {
-    return `game_room_turn_sheet:${window.location.pathname}`
-  }
-
-  portraitOf(sheet) {
-    return this.portraitTargets.find((portrait) => portrait.dataset.groupKey === sheet.dataset.groupKey)
-  }
-
-  // « Lancer le tour par tour » first asks whether the whole table rolls its initiative; the window takes the focus
-  askInitiative() {
-    this.startDialogTarget.showModal()
-    this.startDialogTarget.focus()
-  }
-
-  closeStartDialog() {
-    this.startDialogTarget.close()
-  }
-
-  closeStartDialogOnBackdrop(event) {
-    if (event.target === this.startDialogTarget) this.closeStartDialog()
-  }
-
   // During a turn by turn, the game master drags a place of the strip with the mouse or a finger, or moves it with Alt
   // and an arrow. A drag made by hand rather than the native drag and drop: a portrait is a button, from which a
   // browser starts no native drag. One place dragged at a time: a second finger, or a press during a drag, is left alone
@@ -248,7 +208,7 @@ export default class extends Controller {
     if (!place) return
 
     this.stopListeningToThePointer()
-    this.pressed = { place, startX: event.clientX }
+    this.pressed = { place, list: place.parentElement, startX: event.clientX }
     this.followPointer = (moveEvent) => this.pointerMove(moveEvent)
     this.releasePointer = () => this.pointerUp()
     window.addEventListener("pointermove", this.followPointer)
@@ -257,44 +217,75 @@ export default class extends Controller {
     window.addEventListener("pointercancel", this.releasePointer, { once: true })
   }
 
-  // Past 6 px, the press becomes a drag: the place follows the pointer among the others, by their middle. The middles
-  // are read in the layout (offsetLeft), never where a sliding place is drawn: it would flee from under the pointer
+  // Past 6 px, the press becomes a drag: a copy of the place follows the pointer above the page, and the place
+  // itself, emptied, moves among the others to where it would land, by their middles. During the turns, on either
+  // side of the card (« je devrais pouvoir prendre une thumbnail de la barre de droite pour la drag and drop dans la
+  // barre de gauche », Anthony, 5 December): the side under the pointer, else the nearest. The place moved inside its
+  // list made the list scroll (it went past its end); its copy, laid on the page, moves nothing. The middles are read
+  // in the layout (offsetLeft), never where a sliding place is drawn: it would flee from under the pointer
   pointerMove(event) {
     const { place, startX } = this.pressed
     if (!this.dragged) {
       if (Math.abs(event.clientX - startX) < 6) return
 
-      this.dragged = place
-      this.orderBefore = [...this.orderTarget.children]
-      this.grabOffset = this.pointerX(startX) - this.middleOf(place)
-      place.setAttribute("data-dragged", "")
+      this.liftPlace(place)
     }
-    const pointerX = this.pointerX(event.clientX)
-    const others = [...this.orderTarget.querySelectorAll("li[data-token-id]")].filter((other) => other !== place)
-    const next = others.find((other) => pointerX < this.middleOf(other)) ?? this.outOfFightStart()
-    if (place.nextElementSibling !== next) {
-      this.slideWhile(() => this.orderTarget.insertBefore(place, next), DRAG_SLIDE_DURATION)
+    this.lifted.style.transform = `translateX(${event.clientX - startX}px)`
+    const list = this.listUnder(event.clientX)
+    const pointerX = this.pointerX(list, event.clientX)
+    const others = [...list.querySelectorAll(":scope > li[data-token-id]")]
+      .filter((other) => other !== place && other.getClientRects().length > 0)
+    const next = others.find((other) => pointerX < this.middleOf(other)) ?? this.afterTheFighters(list, others, place)
+    if (place.parentElement !== list || place.nextElementSibling !== next) {
+      this.slideWhile(this.dropLists, () => list.insertBefore(place, next), DRAG_SLIDE_DURATION)
     }
-    place.style.transform = `translateX(${pointerX - this.grabOffset - this.middleOf(place)}px)`
+  }
+
+  // The place emptied where it stands, its copy above it; where it came from, to set it back if the order is refused
+  liftPlace(place) {
+    this.dragged = place
+    this.cameFrom = { list: place.parentElement, next: place.nextElementSibling }
+    this.dropLists = this.listsToDropIn(place)
+    this.liftedFrom = place.getBoundingClientRect()
+    this.lifted = laidCopy(place, this.liftedFrom, place.closest("dialog") ?? document.body)
+    place.setAttribute("data-dragged", "")
+  }
+
+  // The row of the window of the fighters alone; else every side of the strip that takes a drop
+  listsToDropIn(place) {
+    if (place.parentElement.hasAttribute("data-whole-order")) return [place.parentElement]
+
+    return [...this.element.querySelectorAll("ol[data-drop-list]")].filter((list) => !list.closest("[data-whole-order]"))
+  }
+
+  listUnder(clientX) {
+    const distance = (list) => {
+      const { left, right } = list.getBoundingClientRect()
+      return Math.max(left - clientX, clientX - right, 0)
+    }
+    return this.dropLists.reduce((nearest, list) => (distance(list) < distance(nearest) ? list : nearest))
   }
 
   // In the list (relative: its places are measured from it), scroll included
-  pointerX(clientX) {
-    return clientX - this.orderTarget.getBoundingClientRect().left + this.orderTarget.scrollLeft
+  pointerX(list, clientX) {
+    return clientX - list.getBoundingClientRect().left + list.scrollLeft
   }
 
-  // The first place after the fighters (the part out of the fight), where a dragged fighter stops; none: the end
-  outOfFightStart() {
-    return this.orderTarget.querySelector(":scope > li:not([data-token-id])")
+  // Right after the last fighter of the list, before what follows them (« Hors combat », « +N »), where a dragged
+  // fighter stops; in a list with no other fighter, next to the card
+  afterTheFighters(list, others, place) {
+    if (others.length === 0) return list.hasAttribute("data-ends-at-card") ? null : list.firstElementChild
+    const following = others.at(-1).nextElementSibling
+    return following === place ? place.nextElementSibling : following
   }
 
   middleOf(place) {
     return place.offsetLeft + place.offsetWidth / 2
   }
 
-  // A change of the order, each place sliding from where it stood to its new place
-  slideWhile(change, duration) {
-    const places = [...this.orderTarget.children]
+  // A change of the order, each place of the lists sliding from where it stood to its new place
+  slideWhile(lists, change, duration) {
+    const places = lists.flatMap((list) => [...list.children])
     const before = new Map(places.map((place) => [place, place.getBoundingClientRect().left]))
     change()
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
@@ -303,94 +294,139 @@ export default class extends Controller {
           .forEach((place) => this.slidePlace(place, before.get(place) - place.getBoundingClientRect().left, duration))
   }
 
+  // The copy lands on the place, which shows again under it
   pointerUp() {
     this.stopListeningToThePointer()
     if (!this.dragged) return
 
     const place = this.dragged
-    const shift = new DOMMatrix(getComputedStyle(place).transform).m41
-    place.style.transform = ""
-    place.removeAttribute("data-dragged")
+    const lifted = this.lifted
+    this.balanceAroundTheCard(this.dropLists)
+    const to = place.getBoundingClientRect()
+    const landing = `translate(${to.left - this.liftedFrom.left}px, ${to.top - this.liftedFrom.top}px)`
     this.dragged = null
-    this.slidePlace(place, shift, DRAG_SLIDE_DURATION)
-    // The release ends the drag: it must not open the quick sheet of the portrait
+    this.lifted = null
+    lifted.animate([{ transform: lifted.style.transform }, { transform: landing }],
+      { duration: DRAG_SLIDE_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" })
+      .finished.finally(() => {
+        lifted.remove()
+        place.removeAttribute("data-dragged")
+      })
+    // The release ends the drag: it must not open the window of the portrait
     this.draggedJustNow = true
     setTimeout(() => { this.draggedJustNow = false }, 0)
-    this.saveNewOrder()
+    this.saveNewOrder(place)
   }
 
+  // Alt and an arrow: one place to the side; at the end of a side of the card, to the other side
   moveWithKeys(event) {
     if (!this.reordering || !event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return
 
     event.preventDefault()
     const place = event.currentTarget.closest("li[data-token-id]")
-    const neighbour = event.key === "ArrowLeft" ? place?.previousElementSibling : place?.nextElementSibling
-    if (!neighbour?.hasAttribute("data-token-id")) return
+    if (!place) return
 
-    this.orderBefore = [...this.orderTarget.children]
+    const lists = this.listsToDropIn(place)
+    const move = this.keyMove(place, lists, event.key === "ArrowLeft")
+    if (!move) return
 
-    this.slideWhile(() => {
-      if (event.key === "ArrowLeft") neighbour.before(place)
-      else neighbour.after(place)
-    }, DRAG_SLIDE_DURATION)
+    this.cameFrom = { list: place.parentElement, next: place.nextElementSibling }
+    this.slideWhile(lists, move, DRAG_SLIDE_DURATION)
+    this.balanceAroundTheCard(lists)
     event.currentTarget.focus()
-    this.saveNewOrder(event.currentTarget)
+    this.saveNewOrder(place, event.currentTarget)
   }
 
-  // The new order saved at once; refused by the server, the order before slides back
-  async saveNewOrder(focused = null) {
-    const changed = this.orderBefore.some((place, index) => this.orderTarget.children[index] !== place)
-    if (!changed) return
+  // During the turns, the sides of the card keep the share the server gives them (TurnCardsHelper#room_turn_strip: half
+  // of those in the fight on the left, the rest on the right): a place dropped on one side pushes the one at its far
+  // end round to the other side, here at once (« la vignette la plus à gauche ne se décale dans la barre à droite
+  // qu'après », Anthony, 5 December: it waited for the strip sent again). The order read in a circle is the same
+  balanceAroundTheCard(lists) {
+    const left = lists.find((list) => list.hasAttribute("data-ends-at-card"))
+    const right = lists.find((list) => list !== left)
+    if (!left || !right) return
 
-    if (!(await this.saveOrder())) this.slideWhile(() => this.orderTarget.append(...this.orderBefore), SLIDE_DURATION)
+    const crossed = []
+    this.slideWhile(lists, () => {
+      crossed.push(...movedRound(left, right))
+      lists.forEach((list) => this.fitSide(list))
+    }, DRAG_SLIDE_DURATION)
+    crossed.forEach((place) => showAtItsPlace(place))
+  }
+
+  // The side worked out again for « +N » (party_fit_controller.js), once its places have changed
+  fitSide(list) {
+    const side = list.closest("[data-controller~=party-fit]")
+    if (side) this.application.getControllerForElementAndIdentifier(side, "party-fit")?.fit()
+  }
+
+  // How a place moves one step, nil when it cannot: past its neighbour, or to the near end of the other side
+  keyMove(place, lists, towardsLeft) {
+    const neighbour = towardsLeft ? place.previousElementSibling : place.nextElementSibling
+    if (neighbour?.matches("li[data-token-id]")) return () => (towardsLeft ? neighbour.before(place) : neighbour.after(place))
+
+    const otherList = lists[lists.indexOf(place.parentElement) + (towardsLeft ? -1 : 1)]
+    if (!otherList) return null
+
+    const fighters = [...otherList.querySelectorAll(":scope > li[data-token-id]")]
+    if (towardsLeft) return () => otherList.insertBefore(place, fighters.at(-1)?.nextElementSibling ?? null)
+    return () => otherList.insertBefore(place, fighters[0] ?? otherList.firstElementChild)
+  }
+
+  // The new order saved at once; refused by the server, the place slides back to where it came from
+  async saveNewOrder(place, focused = null) {
+    const { list, next } = this.cameFrom
+    if (place.parentElement === list && place.nextElementSibling === next) return
+
+    const lists = this.listsToDropIn(place)
+    if (!(await this.saveOrder(place.parentElement))) {
+      this.slideWhile(lists, () => list.insertBefore(place, next), SLIDE_DURATION)
+    }
     focused?.focus()
   }
 
-  // The order of the fighters saved by the server; true once saved
-  async saveOrder() {
+  // The order of the fighters saved by the server, read from left to right; true once saved
+  async saveOrder(list) {
     const body = new FormData()
-    this.orderTarget.querySelectorAll("li[data-token-id]").forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
+    this.placesInOrder(list).forEach((place) => body.append("token_ids[]", place.dataset.tokenId))
     const response = await fetch(this.orderUrlValue, { method: "PATCH", body, headers: requestHeaders() }).catch(() => null)
     return response?.ok === true
   }
 
-  toggleSheet(event) {
+  // The row of the window of the fighters holds the whole order (data-whole-order, game_rooms/_fighters_window); else
+  // the places of the strip: its list, or during the turns those on the left of the card, the card, then those on
+  // its right, never the copies of the window. During the turns the strip is a circle around the card
+  // (TurnCardsHelper): read again from the first of the order (data-first-group-key), those out of the fight after
+  placesInOrder(list) {
+    if (list.hasAttribute("data-whole-order")) return [...list.querySelectorAll(":scope > li[data-token-id]")]
+
+    const places = [...this.element.querySelectorAll(FIGHTER_PLACES)]
+      .filter((place) => !place.closest("[data-whole-order]"))
+    const firstKey = this.element.dataset.firstGroupKey
+    if (!firstKey) return places
+
+    const inFight = places.filter((place) => !place.closest(`#${OUT_OF_FIGHT_LIST_ID}`))
+    const first = Math.max(inFight.findIndex((place) => groupKeyOf(place) === firstKey), 0)
+    const outOfFight = places.filter((place) => !inFight.includes(place))
+    return [...inFight.slice(first), ...inFight.slice(0, first), ...outOfFight]
+  }
+
+  // A picture of the window of the fighters: that window closes, the window of the fighter opens (decision of
+  // Anthony, 5 December); a drag released on it opens nothing
+  openFromFightersWindow(event) {
     if (this.draggedJustNow) return
 
-    const key = event.currentTarget.dataset.groupKey
-    const sheet = this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
-    if (sheet === this.turnSheet) return this.toggleTurnSheet(sheet)
-
-    const opening = sheet.hidden
-    this.hideSheets()
-    if (!opening) return this.closeSheets()
-
-    sheet.hidden = false
-    event.currentTarget.setAttribute("aria-expanded", "true")
-    writeStored(this.sheetStorageKey, key)
+    event.currentTarget.closest("dialog")?.close()
+    this.openWindow(event)
   }
 
-  // Escape, a click elsewhere, a creature taken: the sheet opened goes, the one of the turn stays or comes back
-  closeSheets() {
-    if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
+  // The window of a fighter (the sheet of a player's character, the tabs of a creature) loads into its frame and opens
+  // once arrived (frame_dialog_controller.js); the release of a drag opens nothing
+  openWindow(event) {
+    if (this.draggedJustNow) return
 
-    this.hideSheets()
-    this.showTheTurnSheet()
-  }
-
-  hideSheets() {
-    this.sheetTargets.forEach((sheet) => { sheet.hidden = true })
-    writeStored(this.sheetStorageKey, null)
-    this.portraitTargets.forEach((portrait) => {
-      if (portrait.hasAttribute("aria-expanded")) portrait.setAttribute("aria-expanded", "false")
-    })
-  }
-
-  closeOnOutsideClick(event) {
-    if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
-    // A condition just removed by this click is no longer in the page: not a click elsewhere
-    if (!event.target.isConnected) return
-    if (!this.element.contains(event.target)) this.closeSheets()
+    const { windowUrl, windowFrame } = event.currentTarget.dataset
+    Turbo.visit(windowUrl, { frame: windowFrame })
   }
 
   // On a narrow screen the portraits scroll: the one whose turn it is (data-current, from the server) is brought into
@@ -438,25 +474,37 @@ export default class extends Controller {
   }
 }
 
-// Storage can be blocked (private window): the sheet still opens, only the room forgets it (an open sheet, a sheet of
-// the turn collapsed)
-function readStored(storageKey) {
-  try {
-    return sessionStorage.getItem(storageKey)
-  } catch {
-    return null
+// The places gone round from one side of the card to the other: the far left one to the end of the right side, or
+// the far right one to the start of the left side, until the left side holds half of those in the fight
+const movedRound = (left, right) => {
+  const fightersOf = (list) => [...list.querySelectorAll(":scope > li[data-token-id]")]
+  const leftShare = Math.floor((fightersOf(left).length + fightersOf(right).length + 1) / 2)
+  const moved = []
+  while (fightersOf(left).length > leftShare) {
+    const place = fightersOf(left)[0]
+    const lastOnTheRight = fightersOf(right).at(-1)
+    lastOnTheRight ? lastOnTheRight.after(place) : right.prepend(place)
+    moved.push(place)
   }
+  while (fightersOf(left).length < leftShare) {
+    const place = fightersOf(right).at(-1)
+    const firstOnTheLeft = fightersOf(left)[0]
+    firstOnTheLeft ? firstOnTheLeft.before(place) : left.append(place)
+    moved.push(place)
+  }
+  return moved
 }
 
-function writeStored(storageKey, value) {
-  try {
-    if (value) sessionStorage.setItem(storageKey, value)
-    else sessionStorage.removeItem(storageKey)
-  } catch {
-    // Nothing to do: the room opens with no quick sheet next time
-  }
+const showAtItsPlace = (place) => {
+  place.animate(showingAtItsPlace(place),
+    { duration: SLIDE_DURATION, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" })
 }
 
-function requestHeaders() {
+const requestHeaders = () => {
   return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
+}
+
+// The fighter of a place: the card carries its key, a place of the strip its portrait
+const groupKeyOf = (place) => {
+  return place.dataset.groupKey ?? place.querySelector("[data-group-key]")?.dataset.groupKey
 }

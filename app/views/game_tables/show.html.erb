@@ -4,45 +4,47 @@
 <p hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-none absolute z-40 px-2.5 py-1 text-xs font-semibold text-ink tabular-nums"
    role="status" data-room-board-target="moveBubble"></p>
 <% if @game_room.game_master? %>
-  <%# The creature in hand (decision of 29 November: « Placer » alone did not show that something was held): its token
-      drawn in the bubble, beside what to do with it; on the map, the same token follows the pointer
-      (room_board_controller.js#followHand). At the bottom, right above the strip of the fighters, from 768 px
-      (decision of 30 November: at the top, it covered the cameras); at the top on a phone, which has no cameras and
-      keeps its bar of tools at the bottom %>
-  <p hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-22 left-1/2 z-40 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2.5 py-2 pr-4 pl-2 text-sm text-ink md:top-auto md:bottom-22"
+  <%# The creature in hand (decision of 29 November: « Placer » alone did not show that something was held). On the
+      map, its token follows the pointer (room_board_controller.js#followHand). From 768 px, a small label under the
+      pointer says the keys, « Maj + clic : plusieurs · Échap : arrêter », and only while it is over the map (decision
+      of Anthony, 5 December: the bubble right above the strip hid the card of the turn of the game master); the whole
+      sentence kept for screen readers. On a phone, without a pointer, the bubble at the top, its token drawn in it,
+      beside the whole sentence %>
+  <p hidden class="<%= GameRoomHelper::ISLAND_CLASSES %> <%= BoardHelper::PLACING_HINT_CLASSES %>"
      role="status" data-room-board-target="hint">
-    <svg viewBox="0 0 24 24" class="size-8 shrink-0" aria-hidden="true" data-room-board-target="handToken"></svg>
-    <span data-room-board-target="hintName"></span>
+    <svg viewBox="0 0 24 24" class="size-8 shrink-0 md:hidden" aria-hidden="true" data-room-board-target="handToken"></svg>
+    <span class="md:sr-only" data-room-board-target="hintName"></span>
+    <span class="hidden whitespace-nowrap md:inline" aria-hidden="true" data-room-board-target="hintKeys"></span>
   </p>
   <%= render "game_rooms/map_editor", game_table: @game_table %>
+  <%# The menu of a token, opened by a right click on it (decision of Anthony, 6 December): its name, then its actions
+      as icons, their names in tooltips and for screen readers. No « Renommer » (decision of 5 December) %>
   <div hidden role="menu" aria-label="<%= t("game_rooms.board.token_menu") %>"
-       class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute z-40 flex w-56 flex-col p-1.5" data-room-board-target="tokenMenu">
-    <p class="truncate px-2.5 pt-1 pb-1.5 text-xs font-semibold text-muted" data-room-board-target="tokenMenuTitle"></p>
-    <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-ink"
-            data-room-board-target="tokenVisibilityButton" data-action="room-board#toggleTokenVisibility"></button>
-    <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-ink"
-            data-room-board-target="tokenRenameButton" data-action="room-board#openTokenRename"><%= t("game_rooms.board.rename_token") %></button>
-    <%# A player's token, while in the video call: talk to them in an aside, or end it (Anthony's request of
-        1 December; the call does it, video_call_controller.js) %>
-    <button type="button" role="menuitem" hidden aria-pressed="false"
-            class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> group/aside text-ink"
-            data-room-board-target="tokenAsideButton" data-action="room-board#toggleTokenAside">
-      <span class="group-aria-pressed/aside:hidden"><%= t("game_rooms.board.aside") %></span>
-      <span class="hidden group-aria-pressed/aside:inline"><%= t("game_rooms.board.end_aside") %></span>
-    </button>
-    <%# A player's token: write to them alone in the chat (« /mp » and the name of their character) %>
-    <button type="button" role="menuitem" hidden class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-ink"
-            data-room-board-target="tokenPrivateMessageButton" data-action="room-board#writePrivately"><%= t("game_rooms.chat.private_message") %></button>
-    <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ITEM_CLASSES %> text-error-ink"
-            data-action="room-board#removeToken"><%= t("game_rooms.board.remove_token") %></button>
-    <form hidden class="flex flex-col gap-2 px-2.5 pt-1 pb-1.5" data-room-board-target="tokenRenameForm"
-          data-action="submit->room-board#renameToken">
-      <label for="board-token-name" class="<%= SimpleFormFieldClasses::LABEL %>"><%= t("game_rooms.board.token_name") %></label>
-      <input id="board-token-name" type="text" maxlength="<%= BoardToken::NAME_MAX_LENGTH %>" autocomplete="off"
-             class="<%= SimpleFormFieldClasses::INPUT %>" aria-describedby="board-token-name-hint"
-             data-room-board-target="tokenNameInput">
-      <p id="board-token-name-hint" class="text-xs text-muted"><%= t("game_rooms.board.token_name_hint") %></p>
-      <button type="submit" class="<%= button_classes(:secondary, size: :compact, full_width: true) %>"><%= t("game_rooms.board.save_token_name") %></button>
-    </form>
+       class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute z-40 flex max-w-56 flex-col p-1.5" data-room-board-target="tokenMenu">
+    <p class="truncate px-1.5 pt-0.5 pb-1 text-xs font-semibold text-muted" data-room-board-target="tokenMenuTitle"></p>
+    <div class="flex items-center gap-1">
+      <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ICON_CLASSES %> group/visibility"
+              data-room-board-target="tokenVisibilityButton" data-action="room-board#toggleTokenVisibility">
+        <%= render "shared/icons/eye_off", css_class: "size-5 group-data-[token-hidden=true]/visibility:hidden" %>
+        <%= render "shared/icons/eye", css_class: "hidden size-5 group-data-[token-hidden=true]/visibility:block" %>
+      </button>
+      <%# A player's token, while in the video call: talk to them in an aside, or end it (the call does it) %>
+      <button type="button" role="menuitem" hidden aria-pressed="false" class="<%= BoardHelper::TOKEN_MENU_ICON_CLASSES %>"
+              data-start-label="<%= t("game_rooms.board.aside") %>" data-end-label="<%= t("game_rooms.board.end_aside") %>"
+              data-room-board-target="tokenAsideButton" data-action="room-board#toggleTokenAside">
+        <%= render "shared/icons/mic", css_class: "size-5" %>
+      </button>
+      <%# A player's token: write to them alone in the chat (« /mp » and the name of their character) %>
+      <button type="button" role="menuitem" hidden class="<%= BoardHelper::TOKEN_MENU_ICON_CLASSES %>"
+              aria-label="<%= t("game_rooms.chat.private_message") %>" title="<%= t("game_rooms.chat.private_message") %>"
+              data-room-board-target="tokenPrivateMessageButton" data-action="room-board#writePrivately">
+        <%= render "shared/icons/message_square_text", css_class: "size-5" %>
+      </button>
+      <button type="button" role="menuitem" class="<%= BoardHelper::TOKEN_MENU_ICON_CLASSES %>"
+              aria-label="<%= t("game_rooms.board.remove_token") %>" title="<%= t("game_rooms.board.remove_token") %>"
+              data-action="room-board#removeToken">
+        <%= render "shared/icons/trash_2", css_class: "size-5 text-error-ink" %>
+      </button>
+    </div>
   </div>
 <% end %>

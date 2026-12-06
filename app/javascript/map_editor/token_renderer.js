@@ -3,14 +3,17 @@
 // name, and its number when the same character has several tokens on the map (a band: « Gobelin 2 »)
 import { cellSize } from "map_editor/square_grid"
 import { createSvgElement } from "map_editor/svg"
-import { enemyToken, npcToken, playerToken, ink, tokenLetters, allowedMark } from "map_editor/palette"
+import { enemyToken, npcToken, playerToken, ink, tokenLetters, allowedMark, refusedMark } from "map_editor/palette"
 
 const tokenRadius = cellSize * 0.4
 const hiddenTokenOpacity = 0.5
+const downVeilOpacity = 0.6
+const skullJaw = "m12.5 17-.5-1-.5 1h1z"
+const skullHead = "M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"
 let picturesDrawn = 0
 
 // characters: { id: { name, kind } }, from the page
-export function renderTokens(group, tokens, characters) {
+export const renderTokens = (group, tokens, characters) => {
   if (tokens.length === 0) return
 
   const layer = createSvgElement("g", { "pointer-events": "none" }, group)
@@ -32,24 +35,50 @@ export function renderTokens(group, tokens, characters) {
   })
 }
 
-export function renderBoardTokens(layer, tokens) {
-  layer.replaceChildren()
+// Each token redrawn only when what it shows changed, by its id: the others stay the same element, so a click, a hover
+// or the menu of a token survive a list that arrives (a player who moves). The marks of aim and the ghost of a drag,
+// without an id, are left as they are
+export const renderBoardTokens = (layer, tokens) => {
+  const drawnById = new Map([...layer.querySelectorAll(":scope > [data-board-token-id]")]
+    .map((group) => [group.dataset.boardTokenId, group]))
   tokens.forEach((token) => {
-    const tokenGroup = createSvgElement("g", { "data-board-token-id": token.id, "data-hidden": token.hidden,
-                                               "data-name": token.name, "data-kind": token.kind,
-                                               "data-custom-name": token.custom_name ?? "",
-                                               "data-character-name": token.character_name ?? "",
-                                               "data-video-identity": token.video_identity ?? "" }, layer)
-    const centerX = (token.column + 0.5) * cellSize
-    const centerY = (token.row + 0.5) * cellSize
-    const drawing = createSvgElement("g", { opacity: token.hidden ? hiddenTokenOpacity : 1 }, tokenGroup)
-    drawToken(drawing, centerX, centerY, token, token.number)
-    if (token.hidden) drawHiddenMark(tokenGroup, centerX - tokenRadius * 0.75, centerY + tokenRadius * 0.75)
-    if (token.letter) drawLetter(tokenGroup, centerX - tokenRadius * 0.75, centerY - tokenRadius * 0.75, token.letter)
+    const id = String(token.id)
+    const drawn = drawnById.get(id)
+    drawnById.delete(id)
+    if (drawn?.dataset.drawnAs === drawnAs(token)) return showWhereItsDataSays(drawn)
+
+    const group = drawBoardToken(token)
+    drawn ? drawn.replaceWith(group) : layer.appendChild(group)
   })
+  drawnById.forEach((group) => group.remove())
 }
 
-function drawLetter(group, centerX, centerY, letter) {
+// The slide or the drag of its group ends: a drag still under way is shown again by its controller just after
+const showWhereItsDataSays = (group) => {
+  group.removeAttribute("style")
+  group.removeAttribute("data-settling")
+}
+
+const drawnAs = (token) => JSON.stringify([token.column, token.row, token.hidden, token.name, token.kind, token.picture,
+                                           token.down, token.number, token.letter, token.character_name,
+                                           token.video_identity])
+
+const drawBoardToken = (token) => {
+  const tokenGroup = createSvgElement("g", { "data-board-token-id": token.id, "data-hidden": token.hidden,
+                                             "data-name": token.name, "data-kind": token.kind,
+                                             "data-character-name": token.character_name ?? "",
+                                             "data-video-identity": token.video_identity ?? "",
+                                             "data-drawn-as": drawnAs(token) })
+  const centerX = (token.column + 0.5) * cellSize
+  const centerY = (token.row + 0.5) * cellSize
+  const drawing = createSvgElement("g", { opacity: token.hidden ? hiddenTokenOpacity : 1 }, tokenGroup)
+  drawToken(drawing, centerX, centerY, token, token.number)
+  if (token.hidden) drawHiddenMark(tokenGroup, centerX - tokenRadius * 0.75, centerY + tokenRadius * 0.75)
+  if (token.letter) drawLetter(tokenGroup, centerX - tokenRadius * 0.75, centerY - tokenRadius * 0.75, token.letter)
+  return tokenGroup
+}
+
+const drawLetter = (group, centerX, centerY, letter) => {
   createSvgElement("circle", { cx: centerX, cy: centerY, r: 4.2, fill: allowedMark, stroke: tokenLetters,
                                "stroke-width": 0.8 }, group)
   const label = createSvgElement("text", { x: centerX, y: centerY, "text-anchor": "middle", "dominant-baseline": "central",
@@ -58,7 +87,7 @@ function drawLetter(group, centerX, centerY, letter) {
   label.textContent = letter
 }
 
-export function drawHiddenMark(group, centerX, centerY) {
+export const drawHiddenMark = (group, centerX, centerY) => {
   createSvgElement("circle", { cx: centerX, cy: centerY, r: 4.2, fill: ink, stroke: tokenLetters, "stroke-width": 0.8 },
                    group)
   createSvgElement("ellipse", { cx: centerX, cy: centerY, rx: 2.4, ry: 1.4, fill: "none", stroke: tokenLetters,
@@ -67,7 +96,8 @@ export function drawHiddenMark(group, centerX, centerY) {
                              stroke: tokenLetters, "stroke-width": 0.8, "stroke-linecap": "round" }, group)
 }
 
-export function drawToken(group, centerX, centerY, { name, kind, picture }, number = null) {
+// down: a fighter at 0 hit points (BoardTokensHelper), dying or defeated
+export const drawToken = (group, centerX, centerY, { name, kind, picture, down = false }, number = null) => {
   createSvgElement("circle", { cx: centerX, cy: centerY + 1, r: tokenRadius, fill: ink, opacity: 0.25 }, group)
   createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: tokenColorOf(kind) }, group)
   if (picture) {
@@ -81,15 +111,31 @@ export function drawToken(group, centerX, centerY, { name, kind, picture }, numb
   }
   createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: "none", stroke: tokenLetters,
                                "stroke-width": 1.4 }, group)
+  if (down) drawDownMark(group, centerX, centerY)
   if (number) drawNumber(group, centerX + tokenRadius * 0.75, centerY - tokenRadius * 0.75, number)
 }
 
-function tokenColorOf(kind) {
+// At 0 hit points (« à terre », Anthony's request of 5 December): the token darkened, a red ring, a skull (Lucide
+// skull, see app/views/shared/icons/LUCIDE-LICENSE.txt) in white over it, seen from far on the board
+const drawDownMark = (group, centerX, centerY) => {
+  createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: ink, opacity: downVeilOpacity }, group)
+  createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius, fill: "none", stroke: refusedMark,
+                               "stroke-width": 1.6 }, group)
+  const skull = createSvgElement("g", { transform: `translate(${centerX - 6} ${centerY - 6.2}) scale(0.5)`, fill: "none",
+                                        stroke: tokenLetters, "stroke-width": 2, "stroke-linecap": "round",
+                                        "stroke-linejoin": "round" }, group)
+  createSvgElement("path", { d: skullJaw }, skull)
+  createSvgElement("path", { d: skullHead }, skull)
+  createSvgElement("circle", { cx: 15, cy: 12, r: 1 }, skull)
+  createSvgElement("circle", { cx: 9, cy: 12, r: 1 }, skull)
+}
+
+const tokenColorOf = (kind) => {
   if (kind === "monster") return enemyToken
   return kind === "pc" ? playerToken : npcToken
 }
 
-function drawPicture(group, centerX, centerY, url, clipId) {
+const drawPicture = (group, centerX, centerY, url, clipId) => {
   const clip = createSvgElement("clipPath", { id: clipId }, group)
   createSvgElement("circle", { cx: centerX, cy: centerY, r: tokenRadius }, clip)
   createSvgElement("image", { href: url, x: centerX - tokenRadius, y: centerY - tokenRadius, width: tokenRadius * 2,
@@ -97,7 +143,7 @@ function drawPicture(group, centerX, centerY, url, clipId) {
                               "clip-path": `url(#${clipId})` }, group)
 }
 
-function drawNumber(group, centerX, centerY, number) {
+const drawNumber = (group, centerX, centerY, number) => {
   createSvgElement("circle", { cx: centerX, cy: centerY, r: 4.2, fill: tokenLetters, stroke: ink, "stroke-width": 0.8 },
                    group)
   const label = createSvgElement("text", { x: centerX, y: centerY, "text-anchor": "middle", "dominant-baseline": "central",
@@ -107,7 +153,7 @@ function drawNumber(group, centerX, centerY, number) {
 }
 
 // « Guerrier gobelin » gives « GG », « Aubergiste » « AU »
-function initialsOf(name) {
+const initialsOf = (name) => {
   const words = name.trim().split(/\s+/).filter(Boolean)
   if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase()
 

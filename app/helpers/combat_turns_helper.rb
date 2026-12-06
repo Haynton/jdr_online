@@ -114,7 +114,8 @@ module CombatTurnsHelper
 
   # The name of a portrait, with its initiative when the strip shows one (« Elowen, initiative 13 »)
   def combat_portrait_label(group, initiative)
-    initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative:) : group.name
+    label = initiative ? t("game_rooms.combat_strip.portrait", name: group.name, initiative:) : group.name
+    combat_down?(group) ? t("game_rooms.combat_strip.down", label:) : label
   end
 
   def combat_turn_position(group)

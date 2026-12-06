@@ -1,0 +1,4 @@
+<%# The maximum of a resource in a plain form (the window of an NPC; FieldTypes::Resource#form_partial_for): a number
+    field named as a maximum (« Points de vie max »), never what is left of it, which changes in play %>
+<%= render "character_sheets/fields/number_field", character: character,
+           field: field.merge("label" => t("character_sheets.fields.resource_maximum_field.label", label: field["label"])) %>

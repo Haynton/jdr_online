@@ -27,7 +27,7 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
     @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10, layout: room_layout)
     BoardMapChanger.new(@game_table, @tavern).call
     @first_goblin = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    @second_goblin = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
+    @second_goblin = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1)
   end
 
   test "a player adds a condition to their character, the whole table gets its list" do
@@ -40,8 +40,10 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal ["prone"], @character.reload.conditions
-    assert_includes broadcasts.map { |stream| stream["target"] }, "character-#{@character.id}-conditions"
-    assert_select "turbo-stream[target=character-#{@character.id}-conditions] button[title=?]", "Vous rampez.",
+    assert_includes broadcasts.map { |stream| stream["targets"] }, "#character-#{@character.id}-conditions"
+    assert_includes broadcasts.map { |stream| stream["target"] }, "character-#{@character.id}-story-stats"
+    assert_includes broadcasts.map { |stream| stream["target"] }, "character-#{@character.id}-story-badges"
+    assert_select "turbo-stream[targets='#character-#{@character.id}-conditions'] button[title=?]", "Vous rampez.",
                   text: "À terre"
   end
 
@@ -86,34 +88,53 @@ class FighterConditionsTest < ActionDispatch::IntegrationTest
         post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "blinded" },
                                                                                  as: :turbo_stream
       end
-      assert_equal(["token-#{@first_goblin.id}-conditions"], game_master_broadcasts.map { |stream| stream["target"] })
+      targets = game_master_broadcasts.map { |stream| stream["target"] }
+      assert_includes targets, "token-#{@first_goblin.id}-conditions"
+      assert_includes targets, "npc-#{@goblin.id}-conditions"
+      assert_not_includes targets, "token-#{@second_goblin.id}-conditions"
     end
 
     assert_response :ok
     assert_empty players_broadcasts
-    assert_equal ["blinded"], @first_goblin.reload.conditions
-    assert_empty @second_goblin.reload.conditions
+    assert_equal ["blinded"], @goblin.reload.conditions
+    assert_empty @second_goblin.character.reload.conditions
   end
 
-  test "a character one of a kind keeps its conditions on itself" do
-    innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste", one_of_a_kind: true)
-    token = @tavern.board_tokens.create!(character: innkeeper, column: 3, row: 1)
+  test "the conditions live on the creature, never on its token" do
     sign_in @game_master
 
-    post game_table_board_token_conditions_path(@game_table, token), params: { key: "prone" }, as: :turbo_stream
-    delete game_table_board_token_condition_path(@game_table, token, "blinded"), as: :turbo_stream
+    post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" },
+                                                                             as: :turbo_stream
+    delete game_table_board_token_condition_path(@game_table, @first_goblin, "blinded"), as: :turbo_stream
 
-    assert_equal ["prone"], innkeeper.reload.conditions
-    assert_empty token.reload.conditions
+    assert_equal ["prone"], @goblin.reload.conditions
+    assert_not @first_goblin.reload.has_attribute?(:conditions)
+  end
+
+  test "its window changes them on its character, placed on the board or not" do
+    sign_in @game_master
+    bandit = @game_table.characters.create!(kind: :monster, name: "Bandit")
+
+    post game_table_npc_conditions_path(@game_table, bandit), params: { key: "prone" }, as: :turbo_stream
+    assert_select "turbo-stream[target=npc-#{bandit.id}-conditions] button[title=?]", "Vous rampez."
+    post game_table_npc_conditions_path(@game_table, @goblin), params: { key: "blinded" }, as: :turbo_stream
+    assert_select "turbo-stream[target=token-#{@first_goblin.id}-conditions]"
+    delete game_table_npc_condition_path(@game_table, bandit, "prone"), as: :turbo_stream
+
+    assert_empty bandit.reload.conditions
+    assert_equal ["blinded"], @goblin.reload.conditions
   end
 
   test "a player cannot change the conditions of a creature" do
     sign_in @player
 
     post game_table_board_token_conditions_path(@game_table, @first_goblin), params: { key: "prone" }, as: :turbo_stream
+    assert_response :not_found
+    sign_in @player
+    post game_table_npc_conditions_path(@game_table, @goblin), params: { key: "prone" }, as: :turbo_stream
 
     assert_response :not_found
-    assert_empty @first_goblin.reload.conditions
+    assert_empty @goblin.reload.conditions
   end
 
   private

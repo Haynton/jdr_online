@@ -1,0 +1,32 @@
+# « Lancer » on the big card of the deck of spells of a player, on their turn (game_rooms/_spell_deck, decisions of
+# Anthony, 4 December): TurnSpells::Cast spends the action of the turn its casting time spends, the slot chosen in the
+# band, the concentration, and writes a line in the feed. Only the player of the token whose turn it is: anyone else
+# is a 404 (TokenOfPlayer). A cast one draws again what is left of the turn and the deck, closed; its slots and its
+# concentration go to the whole table. A refused one (out of its turn, its action or its slot used, a casting time
+# that is no action of a turn) draws the deck again open on that card, saying why, a 422
+module GameTables
+  module BoardTokens
+    class SpellCastsController < ApplicationController
+      include TokenOfPlayer
+      include SharesCharacterChanges
+
+      def create
+        TurnSpells::Cast.new(@token, params.require(:spell), params[:slot]).call
+        @token.reload
+        TurnByTurns::TurnActionsSender.new(@game_table).after_click(@token, by_game_master: false)
+        shared = share_the_new_values(@token.character.reload)
+        render turbo_stream: [render_to_string(:create, formats: :turbo_stream), render_the_deck, shared].join
+      rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing
+        render turbo_stream: render_the_deck(refused_spell: params[:spell].to_s), status: :unprocessable_content
+      end
+
+      private
+
+      def render_the_deck(refused_spell: nil)
+        turbo_stream.replace(SpellDecksHelper::DECK_ID, partial: "game_rooms/spell_deck",
+                                                        locals: { character: @token.character, token: @token,
+                                                                  refused_spell: })
+      end
+    end
+  end
+end

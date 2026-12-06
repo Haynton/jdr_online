@@ -4,6 +4,8 @@ import SquareGrid from "map_editor/square_grid"
 import MapLayout from "map_editor/map_layout"
 import DrawingHistory from "map_editor/drawing_history"
 import { pointerMarks } from "map_editor/pointer_marks"
+import { showPlacedCharacters } from "map_editor/placed_characters"
+import CarriedObject from "map_editor/carried_object"
 import { createSvgElement } from "map_editor/svg"
 import { drawToolSwatch } from "map_editor/tool_swatches"
 import { isTyping } from "map_editor/typing"
@@ -43,7 +45,8 @@ export default class extends Controller {
                     "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage",
                     "copyFailedMessage", "scene", "tableTokens", "tableTokensEmpty", "tokenTemplate", "makingChoice",
                     "columnsInput", "rowsCount", "pictureInput", "picturePending", "cellPixels", "pictureSlider",
-                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage", "boardTokens"]
+                    "cellMenu", "cellChoice", "pictureTypeMessage", "pictureSizeMessage", "boardTokens",
+                    "panelToggle"]
   static values = { layoutUrl: String, boardMapUrl: String, eventLabels: Object }
 
   // Before connect: Stimulus calls the callbacks of the targets already in the page first (toolTargetConnected)
@@ -107,8 +110,10 @@ export default class extends Controller {
     return this.hasSceneTarget ? JSON.parse(this.sceneTarget.dataset.tokenCharacters) : {}
   }
 
-  toolTargetConnected() {
+  // A line of the panel arrives after the opening when the panel of another map is loaded again: marked at once
+  toolTargetConnected(button) {
     this.pressCurrentTool()
+    if (this.editing) showPlacedCharacters([button], this.layout.tokens)
   }
 
   // Opening and closing ---------------------------------------------------------------------------------------------
@@ -186,7 +191,7 @@ export default class extends Controller {
                                   tokens: tokensForEditing(this.boardTokensAtOpening) }, this.grid)
     this.drawingAtOpening = JSON.stringify(this.layout.toJSON())
     const sceneCharacters = this.sceneCharacters()
-    this.tokenCharacters = { ...sceneCharacters, ...charactersOfTokens(this.boardTokensAtOpening, sceneCharacters) }
+    this.tokenCharacters = { ...sceneCharacters, ...charactersOfTokens(this.boardTokensAtOpening) }
     this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
     this.showBoardTokens(false)
   }
@@ -205,6 +210,7 @@ export default class extends Controller {
 
   // A map still hidden from the players is saved even unchanged: « Terminer » is what shows it to them
   async finish() {
+    this.putCarriedObjectBack()
     if (!this.hasChanges() && !this.hiddenFromPlayers()) return this.leave()
 
     this.finishButtonTarget.disabled = true
@@ -241,12 +247,15 @@ export default class extends Controller {
   // saved
   leave({ keepDrawing = false } = {}) {
     this.editing = false
+    this.carried = null
+    this.drawingBeforePicture = null
     // A finger still down on the map would otherwise write its drag on the board, the editor closed
     this.press = null
     this.stroke = null
     this.refreshIfHeld()
     this.clearMarks()
     this.closeCellMenu()
+    this.closePanel()
     this.element.removeAttribute("data-editing-map")
     this.element.removeAttribute("data-map-tool")
     if (this.hasEditorTarget) this.editorTarget.hidden = true
@@ -354,7 +363,25 @@ export default class extends Controller {
     this.useTool(isSame && toolsLeftByClickingAgain.includes(chosen.kind) ? noTool : chosen)
   }
 
+  // On a phone, the panel is a drawer over the bottom of the map (RoomMapToolsHelper::BUILD_PANEL_CLASSES)
+  togglePanel() {
+    this.showPanel(!this.editorTarget.hasAttribute("data-panel-open"))
+  }
+
+  closePanel() {
+    this.showPanel(false)
+  }
+
+  showPanel(open) {
+    if (!this.hasEditorTarget) return
+
+    this.editorTarget.toggleAttribute("data-panel-open", open)
+    this.panelToggleTargets.forEach((button) => button.setAttribute("aria-expanded", open))
+  }
+
   useTool(tool) {
+    this.closePanel()
+    this.putCarriedObjectBack()
     this.tool = tool
     this.clearMarks()
     this.closeCellMenu()
@@ -425,12 +452,14 @@ export default class extends Controller {
   undo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 
@@ -469,11 +498,24 @@ export default class extends Controller {
   // laid over it in the same step
   async chooseMaking(event) {
     const before = this.layout.snapshot()
+    const leavesTheDrawing = event.target.value === "picture" && !this.layout.isPicture()
+    if (leavesTheDrawing) this.drawingBeforePicture = this.layout.keptDrawing()
     this.layout.mode = event.target.value
     this.layout.removeTokens()
+    if (!this.layout.isPicture() && this.drawingBeforePicture) return this.takeDrawingBack(before)
     if (this.layout.isPicture() && !this.layout.picture) this.layout.picture = defaultPicture(this.grid)
     if (this.pictureFollowsGrid() && (await this.changeGridSize(this.grid.columns, before))) return
 
+    this.keepChange(before)
+  }
+
+  // Back to Draw (Anthony's report of 5 December: the grid stayed the one of the picture): the grid and the drawing as
+  // they were before the picture, what was laid on the picture kept where it holds, in the same step. Remembered while
+  // the editor stays open (Anthony's decision), kept after an undo: the map may go on the picture and back again
+  takeDrawingBack(before) {
+    const { columns, rows } = this.drawingBeforePicture
+    this.layout.takeDrawingBack(this.drawingBeforePicture, new SquareGrid(columns, rows))
+    this.useGridSize({ columns, rows })
     this.keepChange(before)
   }
 
@@ -657,6 +699,7 @@ export default class extends Controller {
     event.preventDefault()
     this.stroke = { changed: false, removing: null, hasApplied: false, before: this.layout.snapshot() }
     this.applyTool(event)
+    if (this.carried && this.stroke.changed) this.putCarriedObjectDown()
   }
 
   continueStroke(event) {
@@ -706,6 +749,7 @@ export default class extends Controller {
 
   drawLayout() {
     this.mapTarget.dataset.mapPreviewLayoutValue = JSON.stringify(this.layout.toJSON())
+    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     this.showDraggableCursor()
   }
 
@@ -748,8 +792,44 @@ export default class extends Controller {
     if (!content) return this.closeCellMenu()
 
     event.preventDefault()
+    if (content.kind === "object") return this.takeObjectInHand(side, event)
     this.press = { ...content, cell: [side.column, side.row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
+  }
+
+  // One click on an object put takes it back in hand, as the tool of its kind (map_editor/carried_object.js)
+  takeObjectInHand(side, event) {
+    const carried = CarriedObject.takeAt(this.layout, side.column, side.row)
+    this.useTool(carried.tool)
+    this.carried = carried
+    this.rotationBeforeCarrying = this.placementRotation
+    this.placementRotation = carried.rotation
+    this.showRotation()
+    this.drawLayout()
+    this.markPointer(event)
+  }
+
+  // Put where the click was: one step of the history with its taking, then the tool is put down
+  putCarriedObjectDown() {
+    this.stroke.before = this.carried.before
+    this.endTheStroke()
+    this.forgetCarriedObject()
+    this.useTool(noTool)
+  }
+
+  // Put down anywhere else, it goes back where it was
+  putCarriedObjectBack() {
+    if (!this.carried) return
+
+    this.carried.putBack(this.layout)
+    this.forgetCarriedObject()
+    this.drawLayout()
+  }
+
+  forgetCarriedObject() {
+    this.carried = null
+    this.placementRotation = this.rotationBeforeCarrying
+    this.showRotation()
   }
 
   // From the cell it was taken by: a large object keeps its grip
@@ -862,8 +942,9 @@ export default class extends Controller {
     if (this.hasCellMenuTarget) this.cellMenuTarget.hidden = true
   }
 
-  // A creature of the bestiary, copied into the table by the server at its first token (like in the map editor): its
-  // copy joins the enemies of the panel and becomes the tool, its token is put. One copy at a time
+  // A creature of the bestiary, copied into the table by the server at each token put (like in the map editor): its
+  // copy joins the enemies of the panel, its token is put, the creature of the bestiary stays the tool. One copy at a
+  // time
   async copyCreature(creatureKey, column, row) {
     if (this.isCopying || !this.hasSceneTarget) return
 
@@ -880,7 +961,6 @@ export default class extends Controller {
     this.tokenCharacters = { ...this.tokenCharacters, [character.id]: { name: character.name, kind: character.kind } }
     this.mapTarget.dataset.mapPreviewTokenCharactersValue = JSON.stringify(this.tokenCharacters)
     this.addTableToken(character)
-    this.useTool({ kind: "token", key: String(character.id) })
     const before = this.layout.snapshot()
     if (this.layout.placeToken(character.id, column, row)) this.keepChange(before)
   }

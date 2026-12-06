@@ -153,6 +153,7 @@ fr:
       messages:
         attack_bonus_not_integer: "le toucher d'une attaque doit être un nombre entier, de -20 à +100"
         attack_without_name: "chaque attaque doit avoir un nom"
+        attack_distance_invalid: "l'allonge et la portée d'une attaque doivent être des nombres positifs, jusqu'à %{count}"
         too_many_attacks: "%{count} attaques au plus"
         ability_bonus_too_high: "dépasse %{count} avec le bonus"
         not_a_rolled_result: "à choisir parmi vos résultats : %{values}"
@@ -228,7 +229,7 @@ fr:
               unknown_token_character: "contient le jeton d'un personnage qui n'est ni un PNJ, ni un ennemi, ni un personnage terminé de la table"
               token_outside_grid: "contient un jeton hors de la grille"
               tokens_overlap: "contient deux jetons sur la même case"
-              one_of_a_kind_twice: "contient deux jetons d'un personnage qui ne se pose qu'une fois par carte"
+              character_twice: "contient deux jetons d'un même personnage : il ne se pose qu'une fois par carte"
               token_on_blocked_cell: "contient un jeton sur une zone bloquante"
               events_without_table: "contient des événements, alors qu'elle n'appartient à aucune table"
               invalid_event: "contient un événement qui n'a pas la forme attendue"
@@ -358,6 +359,11 @@ fr:
           invalid_encounters_rating: "Le budget des rencontres : « rating_from » doit désigner une liste de la fiche des PNJ"
           invalid_encounters_xp: "Le budget des rencontres : les points d'expérience doivent être des nombres entiers, pour des options de la liste"
           unknown_encounters_parameter: "Le budget des rencontres : le réglage « %{parameter} » est inconnu"
+          invalid_creature_weapon_attacks: "L'attaque d'une arme donnée à une créature : il faut ses réglages"
+          invalid_creature_weapon_attacks_ability: "L'attaque d'une arme donnée à une créature : « %{parameter} » doit désigner une caractéristique de la fiche des PNJ"
+          invalid_creature_weapon_attacks_proficiency: "L'attaque d'une arme donnée à une créature : les bonus de maîtrise doivent être des nombres entiers de 0 à %{count}, pour des options de la liste"
+          invalid_creature_weapon_attacks_rating: "L'attaque d'une arme donnée à une créature : « proficiency_from » doit désigner une liste de la fiche des PNJ"
+          unknown_creature_weapon_attacks_parameter: "L'attaque d'une arme donnée à une créature : le réglage « %{parameter} » est inconnu"
           duplicate_rule_sheet: "Deux fiches de règles ont la même clé : %{key}"
           invalid_rule_sheet_entries: "La fiche de règles « %{sheet} » : il faut des entrées, chacune avec un titre et un texte de %{count} caractères au plus"
           invalid_rule_sheet_players: "La fiche de règles « %{sheet} » : « players » vaut true ou false"
@@ -378,6 +384,42 @@ fr:
           unknown_condition_parameter: "L'état « %{condition} » : le réglage « %{parameter} » est inconnu"
           invalid_dice_rolls: "Les dés : le réglage doit déclarer ses modes et son initiative"
           unknown_dice_rolls_parameter: "Les dés : le réglage « %{parameter} » est inconnu"
+          invalid_turn_actions: "Les actions d'un tour : une liste de 1 à %{count} actions, chacune avec sa clé et son libellé"
+          unknown_turn_action_parameter: "L'action d'un tour « %{key} » : le réglage « %{parameter} » est inconnu"
+          invalid_turn_action_key: "L'action d'un tour « %{key} » : la clé doit être en minuscules, une lettre d'abord (snake_case)"
+          invalid_turn_action_label: "L'action d'un tour « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
+          duplicate_turn_action: "Les actions d'un tour : la clé « %{key} » est employée deux fois"
+          invalid_general_actions: "Les actions générales doivent être une liste de 1 à %{count} actions"
+          unknown_general_action_parameter: "L'action générale « %{key} » : réglage inconnu « %{parameter} »"
+          invalid_general_action_key: "L'action générale « %{key} » : la clé doit être en minuscules, chiffres et tirets bas, une lettre d'abord"
+          invalid_general_action_label: "L'action générale « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
+          invalid_general_action_help: "L'action générale « %{key} » : l'aide doit être un texte de %{count} caractères au plus"
+          invalid_general_action_turn_action: "L'action générale « %{key} » doit dépenser une action d'un tour du modèle"
+          invalid_general_action_effect: "L'action générale « %{key} » : effet inconnu"
+          duplicate_general_action: "Les actions générales : la clé « %{key} » est employée deux fois"
+          invalid_improvised_action: "L'action improvisée doit dire seulement l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
+          invalid_item_uses: "L'utilisation des objets doit être un ensemble de réglages"
+          unknown_item_use_parameter: "L'utilisation des objets : réglage inconnu « %{parameter} »"
+          invalid_item_use_turn_action: "L'utilisation des objets doit dire l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
+          invalid_item_use_weapon_swap: "Changer d'arme doit dépenser une action d'un tour du modèle"
+          invalid_item_use_categories: "Les catégories d'objets utilisables doivent être une liste de 1 à %{count} catégories"
+          unknown_item_use_category_parameter: "La catégorie d'objets « %{category} » : réglage inconnu « %{parameter} »"
+          invalid_item_use_category: "Une catégorie d'objets doit être nommée, en %{count} caractères au plus, sur une ligne"
+          invalid_item_use_category_rule: "La catégorie d'objets « %{category} » : l'action dépensée doit être une action d'un tour du modèle, et « consommé » oui ou non"
+          duplicate_item_use_category: "Les catégories d'objets : « %{category} » est écrite deux fois"
+          invalid_spell_casting: "Le lancer des sorts doit être un ensemble de réglages"
+          unknown_spell_casting_parameter: "Le lancer des sorts : réglage inconnu « %{parameter} »"
+          invalid_spell_casting_time_from: "Le lancer des sorts doit nommer le champ texte des sorts qui dit leur temps d'incantation"
+          invalid_spell_concentration_from: "Le lancer des sorts : la concentration doit être lue dans un champ oui ou non des sorts"
+          invalid_spell_concentration_save: "Le lancer des sorts : la sauvegarde de concentration demande un champ de la fiche qui se lance (field) et des nombres entiers positifs (minimum, damage_divisor, maximum)"
+          invalid_stances: "Les états : une liste de %{count} états au plus, chacun décrit par ses réglages"
+          invalid_stance: "L'état « %{key} » : il lui faut une clé, un libellé, la ressource d'une classe qu'il dépense (resource) et, s'il en a, une action du tour connue et des défenses par genre (résistance, immunité, vulnérabilité)"
+          unknown_stance_parameter: "L'état « %{key} » : réglage inconnu « %{parameter} »"
+          duplicate_stance: "L'état « %{key} » est déclaré deux fois"
+          invalid_spell_casting_times: "Les temps d'incantation d'un tour doivent être une liste de 1 à %{count} temps"
+          invalid_spell_casting_time: "Le temps d'incantation « %{casting_time} » doit être nommé sur une ligne, et l'action qu'il dépense, s'il en dépense une, être une action d'un tour du modèle"
+          invalid_spell_other_casting_times_label: "Le lancer des sorts : le nom des autres temps d'incantation doit tenir sur une ligne, en %{count} caractères au plus"
+          duplicate_spell_casting_time: "Les temps d'incantation : « %{casting_time} » est écrit deux fois"
           invalid_dice_roll_modes: "Les dés : les modes doivent être une liste de modes, chacun avec sa clé et son libellé"
           invalid_dice_roll_mode: "Le mode de dés « %{mode} » : il lance de %{min} à %{max} dés et garde le meilleur (highest) ou le pire (lowest)"
           invalid_dice_roll_mode_key: "Le mode de dés « %{key} » : la clé doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
@@ -389,6 +431,9 @@ fr:
           unknown_initiative_parameter: "L'initiative : le réglage « %{parameter} » est inconnu"
           invalid_initiative_label: "L'initiative : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_initiative_sides: "L'initiative : le dé doit être un dé parmi %{sides}"
+          invalid_checks_roll: "Les tests : il faut un dé (sides)"
+          unknown_checks_parameter: "Les tests : le réglage « %{parameter} » est inconnu"
+          invalid_checks_sides: "Les tests : le dé doit être un dé parmi %{sides}"
           invalid_initiative_field: "L'initiative : %{part} n'a pas de champ « %{key} » qui donne un nombre (nombre, valeur calculée ou caractéristique)"
           duplicate_step: "L'étape « %{step} » est déclarée deux fois"
           field_without_step: "« %{field} » est demandé à la création, mais n'est rangé dans aucune étape"
@@ -396,6 +441,7 @@ fr:
           invalid_key: "%{part} : la clé « %{key} » doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           invalid_label: "%{part} › %{field} : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_level_entries: "%{part} › %{field} › %{option} : l'effet « %{effect} » doit donner une liste pour chaque niveau, de 1 à 20"
+          invalid_feature_save_dc_level: "%{part} › %{field} › %{option} : le niveau de la DD des capacités doit être un nombre entier de 1 à 20"
           invalid_level_table: "%{part} › %{field} › %{option} : la table « %{table} » des sorts doit donner un nombre pour chacun des 20 niveaux"
           invalid_spellbook: "%{part} › %{field} › %{option} : le grimoire doit avoir un libellé, un nombre de sorts au départ et par niveau, et le groupe de sorts qui y prépare"
           invalid_attunement: "le nombre d'objets liés à la fois (attunement) doit être un nombre entier d'au moins 1"
@@ -452,6 +498,9 @@ fr:
           invalid_weapon_attacks: "Les attaques d'arme : le réglage doit déclarer ses caractéristiques"
           invalid_weapon_attacks_field: "Les attaques d'arme : « %{parameter} » doit désigner un champ %{type} de la fiche du personnage"
           invalid_weapon_attacks_label: "Les attaques d'arme : le libellé à deux mains doit être rempli, sur une ligne, en %{count} caractères au plus"
+          invalid_weapon_attacks_turn_action: "Les attaques d'arme : « %{parameter} » doit désigner une action d'un tour du modèle"
+          invalid_weapon_attacks_mode: "Les attaques d'arme : « long_range_mode » doit désigner un mode des dés du modèle"
+          invalid_weapon_attacks_critical: "Les attaques d'arme : « %{parameter} » doit être une face du d20, de 1 à 20"
           missing_weapon_attacks_parameter: "Les attaques d'arme : le réglage « %{parameter} » est obligatoire"
           unknown_weapon_attacks_parameter: "Les attaques d'arme : le réglage « %{parameter} » est inconnu"
           invalid_class_choices: "Les choix de classe : le réglage doit être une liste de groupes"
@@ -492,6 +541,9 @@ fr:
   magic_items:
     attunement: "lien"
   character_sheets:
+    creature_weapon_attack:
+      range: "Portée %{normal}/%{long}"
+      reach: "Allonge %{distance}"
     compact_summary:
       level: "niveau %{level}"
       save: "Sauv."
@@ -567,11 +619,22 @@ fr:
     fields:
       attacks:
         add: "Ajouter une attaque"
+        add_weapon: "Ajouter"
+        add_weapon_hint: "Ajoute son attaque, calculée d'après sa fiche, et l'arme à son inventaire."
+        weapon: "Arme du jeu"
+        weapon_prompt: "Choisir une arme…"
         damage: "Dégâts"
+        damage_type: "Type de dégâts"
+        no_damage_type: "Aucun"
         name: "Nom"
         range: "Allonge ou portée"
+        range_long: "Portée longue"
+        range_normal: "Portée"
+        reach: "Allonge"
         remove: "Retirer l'attaque"
         to_hit: "Toucher"
+      resource_maximum_field:
+        label: "%{label} max"
   devise:
     passwords:
       edit:
@@ -790,6 +853,9 @@ fr:
       update:
         updated: "Pseudo modifié."
   shared:
+    quantity_stepper:
+      decrease: "Diminuer %{label}"
+      increase: "Augmenter %{label}"
     avatar_picker:
       cancel: "Annuler"
       confirm: "Utiliser ce cadrage"
@@ -919,7 +985,7 @@ fr:
           one: "%{count} mur"
           other: "%{count} murs"
       hand: "Main (H)"
-      help_html: "<b>Sols</b> : glissez pour peindre. <b>Pinceau</b>, dans la barre d'outils : la taille du carré que peignent les sols, les zones bloquantes, la gomme et le retrait d'objets ; un clic pour la changer. <b>Murs et portes</b> : visez le bord entre deux cases, repassez dessus pour l'enlever ; une salle, la pierre et un enclos se murent seuls du côté du vide. <b>Gomme</b> : près d'un bord, enlève son mur ; sinon, ce qui est sur la case et son sol.<br><b>Zoom</b> : molette ou pincement, autour du pointeur. <b>Déplacer</b> : la main (<kbd>H</kbd>) puis glisser, deux doigts sur le pavé tactile ou l'écran, <kbd>Espace</kbd> enfoncée et glisser, ou clic du milieu. <kbd>Ctrl</kbd> <kbd>Z</kbd> pour annuler.<br><b>Objets</b> : <kbd>R</kbd> choisit le sens, un clic sur un objet posé le tourne ; un objet se pose sur un sol, jamais sur un autre. <b>Retirer</b> : <kbd>Suppr</kbd> sur un objet ou un mur. <b>Clic droit</b> ou <kbd>Échap</kbd> : lâche l'outil en main ; sans outil, glissez un objet posé pour le déplacer."
+      help_html: "<b>Sols</b> : glissez pour peindre. <b>Pinceau</b>, dans la barre d'outils : la taille du carré que peignent les sols, les zones bloquantes, la gomme et le retrait d'objets ; un clic pour la changer. <b>Murs et portes</b> : visez le bord entre deux cases, repassez dessus pour l'enlever ; une salle, la pierre et un enclos se murent seuls du côté du vide. <b>Gomme</b> : près d'un bord, enlève son mur ; sinon, ce qui est sur la case et son sol.<br><b>Zoom</b> : molette ou pincement, autour du pointeur. <b>Déplacer</b> : la main (<kbd>H</kbd>) puis glisser, deux doigts sur le pavé tactile ou l'écran, <kbd>Espace</kbd> enfoncée et glisser, ou clic du milieu. <kbd>Ctrl</kbd> <kbd>Z</kbd> pour annuler.<br><b>Objets</b> : <kbd>R</kbd> choisit le sens, un clic sur un objet posé le tourne ; un objet se pose sur un sol, jamais sur un autre. <b>Retirer</b> : <kbd>Suppr</kbd> sur un objet ou un mur. <b>Clic droit</b> ou <kbd>Échap</kbd> : lâche l'outil en main ; sans outil, un clic sur un objet posé le reprend en main, le clic suivant le pose ailleurs."
       more_columns: "Une colonne de plus"
       remove_object: "Retirer objet"
       rotate: "Pivoter (R) · %{degrees}°"
@@ -1093,15 +1159,15 @@ fr:
       starts_hidden: "Caché aux joueurs au départ"
       starts_shown: "Montré aux joueurs au départ"
     token_tools:
-      bestiary_hint: "Une créature est copiée dans votre table quand vous posez son premier jeton."
+      bestiary_hint: "Chaque jeton posé crée une nouvelle créature dans votre table."
       bestiary_title: "Bestiaire"
       empty: "Aucun pour l'instant."
-      copies_title: "Exemplaires"
       events_hint: "Posez un piège sur une case : vous êtes prévenu, seul, quand le pion d'un joueur y entre. Caché aux joueurs au départ ; un clic dessus, sans outil en main, le montre ou le cache."
       events_title: "Événements et pièges"
       no_match: "Aucun personnage, créature ni piège ne correspond à cette recherche."
-      one_of_a_kind_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Caché aux joueurs au départ."
-      one_of_a_kind_title: "Personnages uniques"
+      npcs_hint: "Un seul jeton par créature sur une carte : la poser ailleurs la déplace. Cachée aux joueurs au départ."
+      npcs_title: "PNJ et ennemis"
+      placed: "Sur la carte"
       player_detail: "Joué par %{username}"
       players_hint: "Un seul jeton par personnage : le poser ailleurs le déplace. Montré aux joueurs au départ."
       players_title: "Personnages des joueurs"
@@ -1131,6 +1197,7 @@ fr:
         proficiency_by_level: "D'après le niveau (%{level}), selon les paliers du modèle."
         spell_attack_bonus: "Le %{proficiency} plus le modificateur de la caractéristique des sorts de la classe (%{class})."
         spell_save_dc: "8, plus le %{proficiency}, plus le modificateur de la caractéristique des sorts de la classe (%{class})."
+        feature_save_dc: "8, plus le %{proficiency}, plus le modificateur de la caractéristique que la classe donne à ses capacités (%{class}), à partir du niveau qu'elle dit."
         starting_gold: "L'or de l'équipement de départ choisi par le joueur."
         unarmored_armor_class: "10 plus le modificateur de %{ability}, plus la défense sans armure de la classe (%{class}) si elle en a une."
         worn_armor_class: "La classe d'armure de l'armure équipée plus le modificateur de %{ability}, au plus ce que l'armure permet ; sans armure, 10 plus ce modificateur et la défense sans armure de la classe (%{class}). Puis le bonus du bouclier équipé et %{bonus}."
@@ -1184,6 +1251,7 @@ fr:
         proficient: "des maîtrises"
         set: "des valeurs écrites"
         skill_choices: "des compétences à choisir"
+        feature_save_dc: "une DD des capacités"
         spellcasting: "des sorts"
         starting_equipment: "un équipement de départ"
         tools: "des outils"
@@ -1266,6 +1334,19 @@ fr:
       currency:
         hint: "Une pièce de l'argent du personnage : montrée dans son inventaire, ajoutée ou retirée par son joueur, donnée par le MJ."
         label: "Pièce de monnaie"
+      damage_defense:
+        hint: "Ce que la liste dit de la créature : les types de dégâts qu'elle ignore, divise par deux ou double. Lu par le serveur quand elle perd des points de vie."
+        label: "Défense contre les dégâts"
+        values:
+          immunity: "Immunités"
+          resistance: "Résistances"
+          vulnerability: "Vulnérabilités"
+      damage_type_labels:
+        hint: "Le nom de chaque type de dégâts, dans les mots du jeu."
+        label: "Noms des types de dégâts"
+      damage_types:
+        hint: "Les types de dégâts qu'une attaque peut faire, lus par le serveur pour les résistances."
+        label: "Types de dégâts"
       browse:
         hint: "Les options de cette liste servent à parcourir les sorts à la création d'un personnage : « Que voulez-vous faire ? »."
         label: "Parcourir les sorts"
@@ -1343,6 +1424,9 @@ fr:
       passive_base:
         hint: "La fiche rapide du MJ montre la valeur passive : ce nombre plus le bonus (10 pour la Perception passive)."
         label: "Base de la valeur passive"
+      per_action_from:
+        hint: "Le nombre qui dit combien d'attaques fait son action Attaquer : la salle de jeu n'en permet pas plus à son tour."
+        label: "Attaques par action"
       proficiency:
         hint: "Le champ calculé qui donne le bonus de maîtrise."
         label: "Bonus de maîtrise"
@@ -1363,6 +1447,7 @@ fr:
           proficiency_by_level: "Bonus de maîtrise selon le niveau"
           spell_attack_bonus: "Attaque des sorts"
           spell_save_dc: "DD des sorts"
+          feature_save_dc: "DD des capacités"
           starting_gold: "Or de l'équipement de départ"
           unarmored_armor_class: "Classe d'armure sans armure"
           worn_armor_class: "Classe d'armure de l'équipement"
@@ -1453,6 +1538,7 @@ fr:
       places:
         defense: "la case dorée à côté du nom"
         fighter_stat: "la fiche rapide du MJ"
+        story_card: "la carte du personnage dans le récit"
         quick_stat: "« Ma fiche »"
         spell_stat: "le haut de « Sorts »"
         subtitle: "la ligne sous le nom"
@@ -1468,23 +1554,21 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
-    attack_list:
-      damage: "Dégâts"
-      damage_label: "Lancer les dégâts de %{attack}"
-      hit: "Toucher"
-      hit_label: "Lancer pour toucher avec %{attack}"
     stat_box:
       slowed: "ralentie par le poids porté"
     experience:
-      amount: "Points à donner à %{name}"
-      give: "Donner"
-      placeholder: "Points"
+      amount: "Points à donner ou à retirer à %{name}"
+      give: "Donner ces points à %{name}"
+      give_short: "Donner"
       reached: "Niveau %{level} atteint."
+      take: "Retirer ces points à %{name}"
+      take_short: "Retirer"
       towards: "%{points} sur %{threshold}"
     level_grant:
       call: "Le MJ vous donne le niveau %{level}."
       confirm: "Donner le niveau %{level} à %{name} ? Le joueur fera ensuite les choix de ce niveau."
       give: "Donner le niveau %{level}"
+      give_short: "Niveau %{level}"
       reach: "Passer au niveau %{level}"
       waiting: "Niveau %{level} en attente des choix du joueur."
     board:
@@ -1495,17 +1579,14 @@ fr:
       clear_tokens_question: "Retirer tous les jetons de « %{name} » ? Ils ne reviendront pas sur cette carte."
       hide_token: "Cacher aux joueurs"
       remove_token: "Retirer du plateau"
-      rename_token: "Renommer"
-      save_token_name: "Enregistrer le nom"
       show_token: "Montrer aux joueurs"
       token_menu: "Jeton"
-      token_name: "Nom du jeton"
-      token_name_hint: "Vide : le nom du personnage."
       empty_for_game_master: "Placez une carte sur le plateau depuis le panneau Cartes : toute la table la verra."
       empty_for_players: "Le MJ n'a pas encore posé de carte sur le plateau."
       hand: "Déplacer la carte"
       hand_tip: "Déplacer la carte (H). Aussi : Espace + glisser, clic de la molette + glisser, deux doigts sur le pavé tactile ou l'écran."
-      hint: "Cliquez sur une case pour placer « %{name} ». Maj + clic pour en placer plusieurs. Échap pour arrêter."
+      hint: "Cliquez sur une case pour placer « %{name} ». Échap pour arrêter."
+      hint_keys: "Échap : arrêter"
       move_cells:
         one: "%{count} case"
         other: "%{count} cases"
@@ -1516,7 +1597,6 @@ fr:
       place_creature: "Placer %{name} sur la carte"
       place_player: "Placer sur la carte"
       already_placed: "%{name} est déjà sur la carte."
-      one_of_a_kind_hint: "Cliquez sur une case pour placer « %{name} ». Échap pour arrêter."
       place_map: "Placer %{name} sur le plateau"
       remove: "Retirer"
       remove_map: "Retirer %{name} du plateau"
@@ -1526,6 +1606,11 @@ fr:
     presence:
       in_room: "Dans la salle"
     chat:
+      damage_defense: " (%{defenses}, %{rolled} lancés)"
+      damage_defenses:
+        immunity: "immunité"
+        resistance: "résistance"
+        vulnerability: "vulnérabilité"
       events:
         entered_room: "%{person} arrive dans la salle."
         game_master_entered_room: "Le MJ arrive dans la salle."
@@ -1534,6 +1619,9 @@ fr:
         experience_given:
           one: "Le MJ donne 1 point d'expérience à %{character}."
           other: "Le MJ donne %{count_text} points d'expérience à %{character}."
+        experience_taken:
+          one: "Le MJ retire 1 point d'expérience à %{character}."
+          other: "Le MJ retire %{count_text} points d'expérience à %{character}."
         level_reached: "%{character} passe au niveau %{level} : +%{hit_points} PV."
         level_reached_rolled: "%{character} passe au niveau %{level} : dé de vie %{roll}, +%{hit_points} PV."
         class_choices_changed: "%{character} change ses choix de classe : %{changes}."
@@ -1552,6 +1640,12 @@ fr:
         item_given:
           one: "Le MJ a donné « %{item} » à %{character}."
           other: "Le MJ a donné %{count} × « %{item} » à %{character}."
+        item_handed_over:
+          one: "%{giver} donne « %{item} » à %{receiver}."
+          other: "%{giver} donne %{count} × « %{item} » à %{receiver}."
+        item_transferred:
+          one: "Le MJ passe « %{item} » de %{giver} à %{receiver}."
+          other: "Le MJ passe %{count} × « %{item} » de %{giver} à %{receiver}."
         money_given: "Le MJ a donné %{count} %{coin} à %{character}."
         spell_copied: "%{character} copie « %{spell} » dans son grimoire (%{count} %{coin})."
         spells_changed: "%{character} change ses sorts : %{changes}."
@@ -1560,26 +1654,194 @@ fr:
         initiative_rolled_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         initiative_typed_html: "%{character} · %{label} %{notation} (dé réel) : <strong>%{total}</strong>"
         creature_attack_rolled_html: "%{creature} · %{attack}, pour toucher %{notation} : <strong>%{total}</strong>"
+        creature_attack_hit_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation} : <strong>%{total}</strong> contre %{armor_class}, touché"
+        creature_attack_missed_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation} : %{total} contre %{armor_class}, <strong>raté</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
+        creature_damage_dealt_html: "%{creature} · %{attack} sur %{target}, dégâts %{notation} : %{total} %{damage_kind}. %{target} perd <strong>%{damage}</strong> PV%{defense_text}"
+        weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
+        weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
+        weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}, <strong>raté</strong>"
+        general_action_taken: "%{fighter} : %{action}"
+        improvised_action_taken: "%{fighter} tente : « %{text} »"
+        item_used: "%{fighter} utilise %{item}"
+        weapon_drawn: "%{fighter} prend en main %{item}"
+        weapon_stowed: "%{fighter} range %{item}"
+        spell_cast: "%{fighter} lance %{spell}"
+        spell_cast_with_slot: "%{fighter} lance %{spell} (niveau %{level})"
+        concentration_ended: "%{fighter} cesse de se concentrer sur %{spell}"
+        stance_taken: "%{fighter} entre en %{stance}"
+        stance_ended: "%{fighter} n'est plus en %{stance}"
+        reaction_ignored: "%{fighter} ne réagit pas au coup de %{creature}"
+        roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
+        roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
+        free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
       empty: "Aucun message pour l'instant. Écrivez à la table : chacun le voit en direct."
       field: "Message à la table"
-      fold: "Replier le chat"
       former_player: "Ancien joueur"
       private_command: "/mp"
       private_message: "Message privé"
       private_to: "en privé à %{name}"
       game_master_only: "Vu par vous seul"
+      between_player_and_game_master: "Entre le joueur et le MJ"
+      undo:
+        button: "Annuler"
+        done: "Annulée par le MJ"
+        weapon_attack:
+          confirm: "Annuler l'attaque"
+          keep: "Garder l'attaque"
+          hit: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{attacker} son action."
+          missed: "Annuler l'attaque de %{attacker} ? %{attacker} retrouve son action."
+          temporary: "Annuler l'attaque de %{attacker} ? %{target} retrouve %{hit_points_taken} PV et %{temporary_hit_points_taken} PV temporaires, et %{attacker} son action."
+        creature_damage:
+          confirm: "Annuler les dégâts"
+          keep: "Garder les dégâts"
+          question: "Annuler les dégâts de %{creature} ? %{target} retrouve %{hit_points_taken} PV."
+          temporary: "Annuler les dégâts de %{creature} ? %{target} retrouve %{hit_points_taken} PV et %{temporary_hit_points_taken} PV temporaires."
+        general_action:
+          confirm: "Annuler l'action"
+          keep: "Garder l'action"
+          question: "Annuler « %{action} » de %{fighter} ? « %{turn_action} » lui revient."
+          improvised: "Annuler l'action improvisée de %{fighter} ? « %{turn_action} » lui revient."
+        item_use:
+          confirm: "Annuler l'utilisation"
+          keep: "Garder l'utilisation"
+          question: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient."
+          consumed: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient, et « %{item} » retourne dans son sac."
+        weapon_swap:
+          confirm: "Annuler le changement"
+          keep: "Garder le changement"
+          drawn: "Annuler la prise en main de « %{item} » par %{fighter} ? L'arme retourne dans le sac et « %{turn_action} » lui revient."
+          stowed: "Annuler le rangement de « %{item} » par %{fighter} ? L'arme revient en main et « %{turn_action} » lui revient."
+        spell_cast:
+          confirm: "Annuler le sort"
+          keep: "Garder le sort"
+          question: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » lui revient."
+          slot: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » et l'emplacement de niveau %{level} lui reviennent."
+          concentration: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » lui revient, et sa concentration repasse sur « %{ended} »."
+          slot_concentration: "Annuler « %{spell} » de %{fighter} ? « %{turn_action} » et l'emplacement de niveau %{level} lui reviennent, et sa concentration repasse sur « %{ended} »."
+          narration: "Annuler « %{spell} » de %{fighter} ?"
+          narration_slot: "Annuler « %{spell} » de %{fighter} ? L'emplacement de niveau %{level} lui revient."
+          narration_concentration: "Annuler « %{spell} » de %{fighter} ? Sa concentration repasse sur « %{ended} »."
+          narration_slot_concentration: "Annuler « %{spell} » de %{fighter} ? L'emplacement de niveau %{level} lui revient, et sa concentration repasse sur « %{ended} »."
       hint: "Entrée pour envoyer, Maj + Entrée pour aller à la ligne. Message privé : /mp suivi du nom"
       new_messages: "Nouveaux messages"
       placeholder: "Écrire à la table…"
       resize: "Changer la hauteur du chat"
       send: "Envoyer"
       title: "Chat"
-      unfold: "Déplier le chat"
-      unread:
-        one: "%{count} nouveau message"
-        other: "%{count} nouveaux messages"
     coming_soon: "Bientôt"
+    reaction_prompt:
+      cast: "Lancer %{spell}"
+      cost: "Utilise votre %{action}."
+      cost_with_slot: "Utilise votre %{action} et un emplacement de niveau %{level}."
+      hit: "%{creature} vous touche"
+      ignore: "Ignorer"
+      roll: "%{attack} : %{total} contre votre %{defense} de %{armor_class}."
+    reaction_wait:
+      awaited: "En attente de la réaction de %{name}"
+    roll_request_prompt:
+      asked: "Le MJ vous demande un jet"
+      close: "Fermer"
+      concentration: "Garder votre concentration"
+      concentration_kept: "Vous gardez votre concentration."
+      concentration_lost: "Votre concentration prend fin."
+      difficulty: "DD %{value}"
+      difficulty_kept: "DD gardé par le MJ"
+      kept_by_game_master: "Jet envoyé au MJ, qui garde le résultat pour lui."
+      modifier: "Votre bonus : %{value}"
+      or: "ou"
+      roll: "Lancer %{dice}"
+      sent_to_game_master: "Envoyé au MJ, entre vous deux."
+      total: "Total : %{total}."
+      typed_die: "Dé %{number} (1 à %{sides})"
+      validate: "Valider"
+      written_in_chat: "Écrit dans le chat pour toute la table."
+    roll_request_tracker:
+      all_rolled: "Tout le monde a lancé"
+      ask_again: "Redemander"
+      awaited:
+        one: "1 en attente"
+        other: "%{count} en attente"
+      bonus: "bonus %{value}"
+      close: "Clore la demande"
+      difficulty: "DD %{value}"
+      failure: "Échec"
+      no_difficulty: "Sans DD"
+      roll_for_them: "Lancer pour eux"
+      success: "Réussite"
+      waiting: "En attente"
+    spell_deck:
+      title: "Mes sorts"
+      cards: "Mes cartes de sort"
+      empty: "Aucun sort à utiliser pour l'instant."
+      change: "Changer mes sorts"
+      levels: "Niveaux de sort et emplacements"
+      slot: "Emplacement"
+      level: "Niv. %{level}"
+      cantrips: "Mineurs"
+      cantrips_name: "Sorts mineurs"
+      level_name: "Niveau %{level}"
+      no_spell_at_level: "Aucun sort de ce niveau."
+      slot_option:
+        one: "Niveau %{level} : %{left} sur %{count}"
+        other: "Niveau %{level} : %{left} sur %{count}"
+      use: "Utiliser"
+      cast: "Lancer"
+      close: "Fermer la carte"
+      no_slot: "Plus d'emplacement assez haut pour ce sort."
+      not_on_a_turn: "Ce sort ne se lance pas avec une action du tour : demandez au MJ."
+      spent: "Cette action du tour est déjà utilisée."
+      refused: "Ce sort ne peut pas être utilisé maintenant."
+      ends_concentration: "Met fin à votre concentration sur « %{spell} »."
+    out_of_fight:
+      add: "Ajouter"
+      add_named: "Ajouter %{name} au combat"
+      hint: "Ajouté, il rejoint l'ordre du tour et les joueurs le voient."
+      not_on_board: "Pas sur la carte"
+      open:
+        one: "Hors combat : 1 combattant"
+        other: "Hors combat : %{count} combattants"
+      open_sheet: "Ouvrir la fiche rapide de %{name}"
+      title: "Hors combat"
+    fighters_window:
+      close: "Fermer la fenêtre des combattants"
+      hint: "Touchez une vignette pour ouvrir sa fiche rapide."
+      next: "Combattants suivants"
+      open_sheet: "Ouvrir la fiche rapide de %{name}"
+      previous: "Combattants précédents"
+      reorder_hint: "Glissez une vignette pour changer l'ordre, touchez-la pour ouvrir sa fiche rapide."
+      title: "Combattants"
+      title_turns: "Ordre des combattants"
+    story_card:
+      more: "Voir les autres combattants (%{count})"
+      party: "Le groupe"
+    roll_request_dialog:
+      bonus: "Bonus en plus"
+      cancel: "Annuler"
+      close: "Fermer la fenêtre"
+      count: "Nombre de dés"
+      die: "Dé"
+      difficulty: "Difficulté (DD)"
+      everyone: "Toute la table"
+      free_dice: "Dés libres"
+      less: "Baisser : %{name}"
+      mode: "Mode"
+      more: "Monter : %{name}"
+      no_difficulty: "Sans DD"
+      normal: "Normal"
+      seen_by: "Qui voit le résultat"
+      seen_by_choices:
+        game_master: "Moi seul"
+        roller: "Le joueur et moi"
+        table: "Toute la table"
+      seen_by_help:
+        game_master: "Le joueur lance sans voir son résultat : un piège qu'il ne doit pas deviner."
+        roller: "Le résultat reste entre le joueur et vous, dans le chat."
+        table: "Le résultat s'écrit dans le chat pour tout le monde."
+      send: "Demander le jet"
+      title: "Demander un jet"
+      what: "Quel jet"
+      who: "À qui"
     initiative_prompt:
       intro: "Le MJ lance le tour par tour. Lancez votre dé ici, ou lancez un vrai dé et tapez son résultat."
       intro_roll_here: "Le MJ lance le tour par tour. Lancez votre dé ici."
@@ -1588,20 +1850,32 @@ fr:
       title: "%{label} : à vous de lancer"
       typed_die: "Résultat de votre dé (1 à %{sides})"
       validate: "Valider"
-    combat_sheet:
-      collapse: "Réduire"
+    initiative_tracker:
+      all_rolled: "Tout le monde a lancé"
+      awaited:
+        one: "1 en attente"
+        other: "%{count} en attente"
+      roll_for_them: "Lancer pour eux"
+      title: "%{label} des joueurs"
+      waiting: "En attente"
+    action_dock:
+      label: "Actions du MJ"
     combat_strip:
+      ask_roll: "Demander un jet"
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
       short_rest: "Repos court"
       short_rest_confirm: "Repos court pour %{name} ? Ses ressources reviennent comme le modèle le dit."
       passive: "%{name} passive"
+      passive_short: "Passive"
       add_condition: "Ajouter un état"
       cancel_preparation: "Annuler"
       close_conditions: "Fermer les états"
       conditions_title: "Ajouter un état à %{name}"
       decrease: "Retirer 1 PV à %{name}"
+      down: "%{label}, à terre"
       end_turns: "Fin du tour par tour"
+      leave_turns: "Quitter le tour par tour"
       end_turns_confirm: "Mettre fin au tour par tour ? L'ordre et les tours seront effacés, les PV et les états restent."
       full_sheet: "Voir la fiche complète"
       hit_points: "Points de vie"
@@ -1609,7 +1883,6 @@ fr:
       initiative_label: "Init."
       label: "Combattants"
       next_turn: "Tour suivant"
-      out_of_fight: "Hors combat"
       open_own_panel: "Ouvrir ma fiche (%{name})"
       portrait: "%{name}, initiative %{initiative}"
       preparing: "Préparation"
@@ -1619,22 +1892,27 @@ fr:
         other: "Préparation · %{count} joueurs en attente"
       ready: "Prêt"
       remove_condition: "Retirer l'état %{label}"
-      reorder_hint: "Dans les deux cas, vous pourrez changer l'ordre : faites glisser un portrait de la barre à sa nouvelle place (ou Alt + ← / → au clavier)."
-      roll_question: "Demander un jet d'initiative à toute la table ?"
-      roll_question_hint: "Avec le jet, l'ordre se range d'après les résultats. Sans, l'ordre reste celui de la barre."
       round: "Tour %{count}"
+      round_playing: "Tour %{count} · %{name} joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"
       start_turns: "Lancer le tour par tour"
-      with_rolls: "Jet d'initiative"
-      without_rolls: "Sans jet"
+    item_handover_dialog:
+      arrives_taken_off: "L'objet arrive déséquipé et non lié."
+      close: "Fermer"
+      quantity: "Quantité"
+      receiver: "À qui ?"
+    all_players_button:
+      label: "Tous les joueurs"
     item_gift_dialog:
-      cancel: "Annuler"
       close: "Fermer"
       magic: "Magie"
-      no_magic: "Aucune"
+      no_magic: "Sans magie"
       give: "Donner"
+      groups:
+        creatures: "PNJ et ennemis"
+        players: "Joueurs"
       quantity: "Quantité"
       receiver: "À qui ?"
     money_gift_dialog:
@@ -1647,8 +1925,13 @@ fr:
       title: "Donner de l'argent"
     panel:
       close: "Fermer %{name}"
+      loading: "Chargement…"
+    sheet_window:
+      close: "Fermer ma fiche"
     panels:
       character:
+        in_play: "En jeu"
+        tabs: "Parties de ma fiche"
         change_class_choices: "Changer mes choix de classe"
         change_masteries: "Changer mes maîtrises"
         abilities: "Caractéristiques"
@@ -1707,7 +1990,6 @@ fr:
         equip: "Équiper « %{name} »"
         equipped: "Équipé"
       purse:
-        add: "Ajouter"
         amount: "Somme"
         coin: "Pièce"
         remove: "Retirer"
@@ -1722,10 +2004,18 @@ fr:
         bag: "Dans le sac"
         gear: "Équipement"
         remove: "Retirer"
+        give: "Donner"
+        give_item: "Donner %{name} à un autre joueur"
+        give_submit: "Donner"
+        give_title: "Donner « %{name} »"
         remove_confirm: "Retirer « %{name} » de l'inventaire ? C'est le dernier exemplaire."
+        remove_whole: "Retirer tout %{name}"
+        remove_whole_confirm: "Retirer « %{name} » de l'inventaire ? Les %{count} exemplaires partent."
         take_one: "Retirer 1 %{name}"
         take_one_short: "−1"
         title: "Inventaire"
+      grimoire:
+        title: "Grimoire"
       items:
         give: "Donner"
         give_item: "Donner %{item}"
@@ -1746,6 +2036,8 @@ fr:
         finish: "Terminer"
         hint: "Les joueurs verront vos changements quand vous terminerez."
         label: "Éditeur de carte"
+        panel_handle: "Agrandir ou abaisser le panneau"
+        panel_toggle: "Sols, objets et jetons"
         picture_size: "L'image dépasse %{count} Mo : choisissez-en une plus légère."
         picture_type: "Choisissez une image PNG, JPEG ou WebP."
         picture_hint: "La grille suit l'image : choisissez son nombre de cases en largeur avec « Grille », en bas."
@@ -1759,13 +2051,18 @@ fr:
         title: "Cartes"
       npcs:
         empty: "Cette table n'a encore ni PNJ ni ennemi."
-        title: "Jetons"
+        title: "Personnages"
       player_tokens:
         title: "Joueurs"
       features:
         title: "Capacités"
       prices:
         title: "Prix"
+      reference:
+        prices: "Prix"
+        rules: "Règles"
+        tabs: "Parties de la référence"
+        title: "Référence"
       rules:
         no_match: "Aucune règle ne correspond à cette recherche."
         search: "Rechercher une règle"
@@ -1841,6 +2138,16 @@ fr:
         sheet: "Fiche"
         view: "Vue"
       label: "Outils de la partie"
+    game_master_turn_card:
+      inventory: "Inventaire de %{name}"
+      open_sheet: "Fiche de %{name}"
+      sheet: "Fiche"
+      spells: "Sorts de %{name}"
+    turn_card:
+      their_turn: "C'est son tour."
+    turn_card_attack:
+      attack: "Attaquer"
+      no_attack_left: "Plus d'attaque à ce tour"
     turn_panel:
       your_turn: "Votre tour"
       companion_turn: "Tour de %{name}"
@@ -1850,12 +2157,57 @@ fr:
       movement:
         title: "Déplacement"
         left: "%{left} sur %{total}"
+      actions:
+        counter: "%{left}/%{total}"
+        title: "Actions du tour"
+        mark_used: "Jouée ? Un clic la marque utilisée"
+        give_back: "Utilisée : un clic la rend"
+        used: ", utilisée"
+      attack:
+        attack: "Attaquer"
+        spent: "Votre action est déjà utilisée ce tour-ci."
+      general_actions:
+        actions: "Actions"
+        spent: "Les actions de ce tour sont déjà utilisées."
+      item_uses:
+        items: "Objets"
+        spent: "Les actions de ce tour sont déjà utilisées."
+      reaction:
+        reaction: "Réaction"
+        spent: "Votre réaction est déjà utilisée. Elle revient au début de votre tour."
+      spells:
+        spells: "Sorts"
+        spent: "Les actions de ce tour sont déjà utilisées."
     top_bar:
       leave: "Quitter la partie"
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."
       settings: "Paramètres"
-      signed_in_as: "Connecté(e) : %{username}"
     vitals:
+      concentration:
+        label: "Concentration"
+        end: "Cesser de se concentrer"
+        end_confirm: "Cesser de se concentrer sur « %{spell} » ? Son effet prend fin."
+        end_button: "Cesser"
+        end_on: "Cesser de se concentrer sur « %{spell} »"
+        held: "Concentration : %{spell}"
+        short: "Conc."
+      damage_defenses:
+        line: "%{label} : %{types}"
+        open: "Défenses"
+        none: "Aucune défense contre les dégâts"
+        title: "Défenses de %{name}"
+        close: "Fermer les défenses"
+        granted: "Déjà données par l'espèce, un objet ou un état : %{types}."
+        cancel: "Annuler"
+        save: "Enregistrer"
+      stance:
+        take: "%{stance}, %{left} usages sur %{total}"
+        end: "Finir : %{stance}"
+        end_confirm: "Finir « %{stance} » ? Ses défenses prennent fin."
+        end_button: "Finir"
+        refusals:
+          no_use_left: "Plus d'usage de %{stance} : un repos les rend."
+          turn_action_spent: "%{stance} demande « %{action} », déjà utilisée ce tour-ci."
       unarmored_defense:
         help: "Deux de vos classes donnent une Défense sans armure : vous n'en utilisez qu'une à la fois. Votre CA suit."
         save: "Enregistrer"
@@ -1919,6 +2271,109 @@ fr:
       silence: "Ne plus l'entendre"
       volume: "Volume"
   game_tables:
+    ability_rolls:
+      roll_window:
+        title: "Vos jets de caractéristiques"
+        close: "Fermer les dés"
+        place: "Placer mes résultats"
+        results: "Résultats des dés : %{results}."
+    board_tokens:
+      general_actions:
+        new:
+          title: "Actions"
+          each_costs: "Chacune utilise :"
+          close: "Fermer les actions"
+          actions: "Actions générales"
+          spent: "Cette action du tour est déjà utilisée."
+          improvised: "Autre chose"
+          improvised_tile: "Action improvisée"
+          improvised_help: "Décrivez au MJ ce que vous tentez : il décide de la suite."
+          improvised_label: "Ce que vous tentez"
+          improvised_placeholder: "Grimper sur la table pour atteindre le lustre…"
+          refused: "Cette action n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'action improvisée n'est pas décrite."
+          cancel: "Annuler"
+          take: "Faire"
+      item_uses:
+        new:
+          title: "Objets"
+          close: "Fermer les objets"
+          use: "Utiliser un objet"
+          nothing_to_use: "Rien à utiliser dans le sac."
+          quantity:
+            one: "×%{count}"
+            other: "×%{count}"
+          consumed: "un exemplaire en moins"
+          spent: "Cette action du tour est déjà utilisée."
+          weapons: "Changer d'arme"
+          in_hand: "En main"
+          in_the_bag: "Dans le sac"
+          draw: "Prendre en main"
+          stow: "Ranger"
+          draw_label: "Prendre en main « %{name} »"
+          stow_label: "Ranger « %{name} »"
+          refused: "Ce n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'objet n'est plus dans le sac."
+          cancel: "Annuler"
+          submit: "Utiliser"
+      reactions:
+        new:
+          title: "Réaction"
+          close: "Fermer"
+          refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, ou la cible n'est plus à portée."
+          nothing: "Rien à jouer en réaction pour l'instant : aucun sort de réaction ne vous reste."
+          cancel: "Annuler"
+        opportunity_attack:
+          title: "Attaque d'opportunité"
+          hint: "Quand une créature à votre portée s'éloigne de vous."
+          weapon: "Avec"
+          target: "Qui"
+          no_weapon: "Aucune arme de corps à corps en main."
+          no_target: "Aucune créature sur le plateau."
+          attack: "Attaquer"
+        spells:
+          title: "Sorts"
+          cast: "Lancer %{spell}"
+      attack_rolls:
+        header:
+          title: "Attaquer · %{name}"
+          close: "Fermer"
+        choose:
+          attack: "Attaque"
+          attack_count: "Attaque %{number} sur %{count}"
+          target: "Cible"
+          no_target: "Aucun personnage des joueurs sur le plateau : le jet se fait sans cible."
+          none_in_reach: "Aucun personnage à portée de cette attaque."
+          on_the_board: "Ou cliquez sur un personnage allumé du plateau."
+          hit: "Toucher"
+        roll_window:
+          against: "contre %{target}"
+          close: "Fermer"
+          damage_rolled: "%{total} dégâts %{kind}"
+          damage_dealt: "%{total} dégâts %{kind}. %{target} perd %{damage} PV."
+          damage_title: "Dégâts · %{attack}"
+          hit: "Touché : %{total} contre une CA de %{armor_class}."
+          hit_title: "%{attack}"
+          missed: "Raté : %{total} contre une CA de %{armor_class}."
+          damage: "Dégâts : %{damage}"
+          roll_damage: "Lancer les dégâts"
+          rolled: "Jet pour toucher : %{total}."
+      weapon_attacks:
+        new:
+          title: "Attaquer"
+          close: "Fermer"
+          weapon: "Avec"
+          target: "Qui"
+          no_weapon: "Aucune arme en main. Équipez-en une depuis l'inventaire."
+          no_target: "Aucune créature sur le plateau."
+          on_the_board: "Ou cliquez sur une créature allumée du plateau."
+          refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
+          cancel: "Annuler"
+          attack: "Attaquer"
+          melee: "Corps à corps %{distance} %{unit}"
+          range: "%{normal}/%{long} %{unit}"
+          status:
+            normal: "À portée"
+            long: "Longue portée : désavantage"
+            out: "Hors de portée"
     player_initiatives:
       create:
         invalid_die: "tapez un nombre entier de 1 à %{sides}"
@@ -1944,10 +2399,16 @@ fr:
         given:
           one: "« %{item} » donné à %{character}."
           other: "%{count} × « %{item} » donnés à %{character}."
+        given_to_each:
+          one: "« %{item} » donné à chacun : %{characters}."
+          other: "%{count} × « %{item} » donnés à chacun : %{characters}."
+        no_receiver: "Choisissez au moins un personnage."
     money_gifts:
       create:
         given: "%{count} %{coin} donnés à %{character}."
         too_much: "%{character} ne peut pas avoir plus de %{max} %{coin}."
+        given_to_each: "%{count} %{coin} donnés à chacun : %{characters}."
+        no_receiver: "Choisissez au moins un joueur."
     map_lists:
       edit:
         change: "Modifier %{name}"
@@ -2078,6 +2539,13 @@ fr:
         too_many_attuned:
           one: "Déjà %{count} objet lié : retirez-en un d'abord."
           other: "Déjà %{count} objets liés : retirez-en un d'abord."
+    grimoires:
+      show:
+        back: "Retour à la partie"
+        cantrips: "Sorts mineurs"
+        close: "Fermer"
+        subtitle: "Tous les sorts de la table, par niveau. « Lire la carte » donne tout le sort."
+        title: "Grimoire"
     spell_choices:
       spellbook_copy:
         cost: "%{count} %{coin}"
@@ -2105,11 +2573,25 @@ fr:
         invalid_amount: "Indiquez une somme de 1 à %{count}."
         not_saved: "La somme n'a pas pu être retirée."
     character_sheets:
+      inventory:
+        decrease: "Retirer un exemplaire de %{name}"
+        increase: "Ajouter un exemplaire de %{name}"
+        remove: "Retirer %{name}"
+        remove_button: "Retirer"
+        remove_confirm: "Retirer « %{name} » de l'inventaire de %{character} ?"
+        transfer: "Transférer"
+        transfer_item: "Transférer %{name} à un autre joueur"
+        transfer_submit: "Transférer"
+        transfer_title: "Transférer « %{name} »"
       show:
         back: "Retour à la partie"
         close: "Fermer la fiche"
         played_by: "Joué par %{username}"
         title: "Fiche du personnage"
+      notes:
+        hint: "Vues par vous seul."
+        label: "Notes du MJ"
+        submit: "Enregistrer"
     character_steps:
       identity:
         name_hint: "Vous pourrez le changer plus tard."
@@ -2320,6 +2802,7 @@ fr:
         proficient: "Maîtrises"
         resources: "Ressources"
         skill_choices: "Compétences"
+        feature_save_dc: "DD des capacités"
         spellcasting: "Caractéristique des sorts"
         weapon_mastery: "Maîtrises d'armes"
       weapon_mastery_value:
@@ -2363,7 +2846,10 @@ fr:
           one: "%{count} créature"
           other: "%{count} créatures"
         empty: "Le modèle de cette table n'a pas de bestiaire. Créez vos PNJ vous-même."
+        fewer: "Diminuer le nombre de %{name}"
+        more: "Augmenter le nombre de %{name}"
         no_match: "Aucune créature ne correspond à cette recherche."
+        quantity: "Nombre de %{name} à ajouter"
         search: "Rechercher une créature"
         title: "Bestiaire"
     casts:
@@ -2563,34 +3049,56 @@ fr:
     invite_tokens:
       update:
         regenerated: "Nouveau lien généré : l'ancien ne fonctionne plus."
+    npc_inventory_items:
+      list:
+        decrease: "Retirer un exemplaire de %{name}"
+        increase: "Ajouter un exemplaire de %{name}"
+        in_hand: "En main"
+        remove: "Retirer %{name}"
+        remove_button: "Retirer"
+        remove_confirm: "Retirer « %{name} » de son inventaire ?"
+        transfer_item: "Donner %{name} à un autre personnage"
+        transfer_submit: "Donner"
+        transfer_title: "Donner « %{name} »"
+      index:
+        empty: "Il ne porte rien. Donnez-lui un objet depuis le panneau « Objets »."
+        subtitle: "%{kind} · Inventaire"
     npcs:
       create:
-        added: "Ajouté à la table : %{name}."
+        added:
+          one: "Ajouté à la table : %{name}."
+          other: "Ajoutés à la table : %{count} × %{name}."
+      defeated:
+        confirm:
+          one: "Supprimer la créature vaincue ? Sa fiche et ses jetons seront supprimés."
+          other: "Supprimer les %{count} créatures vaincues ? Leurs fiches et leurs jetons seront supprimés."
+        confirm_button: "Supprimer"
+        confirm_one: "Supprimer « %{name} » ? Sa fiche et ses jetons seront supprimés."
+        delete: "Supprimer les vaincus"
+        delete_one: "Supprimer %{name}"
+        title: "Vaincus (%{count})"
       form:
         confirm_delete: "Supprimer « %{name} » ?"
         delete: "Supprimer"
         fill_field: "Remplir « %{label} »"
         gm_notes: "Notes du MJ"
         gm_notes_hint: "Ce que vous seul voyez : son rôle dans l'histoire, ses secrets."
-        copies: "Des exemplaires"
-        copies_hint: "Chaque jeton posé est un nouvel exemplaire, avec ses propres PV. Pour une bande de gobelins."
-        on_the_board: "Sur le plateau"
-        one_character: "Un personnage"
-        one_character_hint: "Un seul jeton par carte, qui garde ses PV d'une carte à l'autre. Pour un chef, un boss, un PNJ important."
         kind: "Rôle"
         name: "Nom"
       groups:
-        copies: "Exemplaires"
-        one_of_a_kind: "Personnages uniques"
+        creatures: "PNJ et ennemis"
       kinds:
         companion: "Compagnon"
         monster: "Ennemi"
         npc: "PNJ"
-      make_one_of_a_kind: "Faire de « %{name} » un personnage unique"
       window:
         close: "Fermer la fiche"
         new: "Nouveau PNJ ou ennemi"
-        new_one_of_a_kind: "Nouveau personnage unique"
+      window_tabs:
+        label: "Fiche de %{name}"
+        in_play: "En jeu"
+        inventory: "Inventaire"
+        sheet: "Fiche"
     player_invitations:
       create:
         invited: "Invitation envoyée à %{username}, en attente de sa réponse."

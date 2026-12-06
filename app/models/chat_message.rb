@@ -1,21 +1,20 @@
-# A line of the feed of a game room (decision of 26 November: one table for what the table reads, in its order). A
-# message is typed by someone at the table; an event is written by the server when something happens (an item given),
-# kept as a key and its values and translated when it is shown, so that each reader sees it in their language. The
-# feed is only read and written through feed_of and record_event: if the AI calls get their own table one day
-# (ai_requests), nothing else changes. Each new line is sent live to the table (GameTableChannel); a line for the
-# game master only (a hidden roll of dice) goes to the stream of the game master, and is never read by a player. Sent
-# live, a line is rendered once for everyone: an event then carries its text in every language (GameRoomChatHelper)
+# A line of the feed of a game room: a message typed by someone at the table, or an event written by the server, kept
+# as a key and its values and translated when shown. Read and written through feed_of and record_event; sent live once
+# for everyone (GameTableChannel), a line for the game master only to their stream
 class ChatMessage < ApplicationRecord
   KINDS = %w[message event].freeze
   BODY_MAX_LENGTH = 1000
   FEED_SIZE = 50
   EVENT_KEYS = %w[
-    item_given money_given spells_changed dice_rolled dice_rolled_by_game_master initiative_rolled initiative_typed
-    death_save_success death_save_failure death_save_critical_failure death_save_revived death_save_stable
-    death_save_dead death_save_hit resource_used resource_pool_used spell_slot_spent hit_die_spent
-    weapon_masteries_changed level_granted level_reached level_reached_rolled class_choices_changed spell_copied
-    experience_given map_event_triggered entered_room game_master_entered_room creature_attack_rolled
-    creature_damage_rolled
+    item_given item_handed_over item_transferred money_given spells_changed dice_rolled dice_rolled_by_game_master
+    initiative_rolled initiative_typed death_save_success death_save_failure death_save_critical_failure
+    death_save_revived death_save_stable death_save_dead death_save_hit resource_used resource_pool_used
+    spell_slot_spent hit_die_spent weapon_masteries_changed level_granted level_reached level_reached_rolled
+    class_choices_changed spell_copied experience_given experience_taken map_event_triggered entered_room
+    game_master_entered_room creature_attack_rolled creature_attack_hit creature_attack_missed creature_damage_rolled
+    creature_damage_dealt roll_asked roll_answered free_dice_answered weapon_attack_hit weapon_attack_critical
+    weapon_attack_missed general_action_taken improvised_action_taken item_used weapon_drawn weapon_stowed spell_cast
+    spell_cast_with_slot concentration_ended reaction_ignored stance_taken stance_ended
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 
@@ -68,10 +67,21 @@ class ChatMessage < ApplicationRecord
   end
   private_class_method :recipient_attributes
 
-  def self.record_event(game_table, event_key, game_master_only: false, **event_params)
+  # between: [author, reader], two participations: a line only they read, like a private message (the result of a roll
+  # the game master asked, kept between the player and them: RollRequests::Audience)
+  def self.record_event(game_table, event_key, game_master_only: false, between: nil, **event_params)
     game_table.chat_messages.create!(kind: "event", event_key: event_key.to_s, event_params: event_params,
-                                     game_master_only: game_master_only)
+                                     game_master_only: game_master_only, **private_event_attributes(between))
   end
+
+  def self.private_event_attributes(between)
+    return {} unless between
+
+    author, reader = between
+    { user: author.user, author_name: author.played_name, author_game_master: author.game_master?,
+      recipient: reader.user, recipient_name: reader.played_name, recipient_game_master: reader.game_master? }
+  end
+  private_class_method :private_event_attributes
 
   def message?
     kind == "message"
@@ -85,6 +95,21 @@ class ChatMessage < ApplicationRecord
     recipient_name.present?
   end
 
+  # Undone by the game master (FeedUndos): struck through in the feed
+  def undone?
+    undone_at.present?
+  end
+
+  # A line changed (undone): drawn again in the feed of those who read it
+  def send_again_to_table
+    game_table.in_its_language do
+      audiences.each do |audience|
+        Turbo::StreamsChannel.broadcast_replace_to(*audience, target: self, attributes: { method: :morph },
+                                                              partial: "game_rooms/chat_line", locals: { line: self })
+      end
+    end
+  end
+
   private
 
   def send_to_table
@@ -96,8 +121,7 @@ class ChatMessage < ApplicationRecord
     end
   end
 
-  # A private message goes to the stream of its author and to the one of who it is for: their own participation for a
-  # player, the stream of the game master for the game master (GameTableChannel)
+  # A private message goes to the streams of its author and of who it is for (GameTableChannel)
   def audiences
     return [[game_table, GameTableChannel::GAME_MASTER_AUDIENCE]] if game_master_only?
     return [[game_table]] unless private?

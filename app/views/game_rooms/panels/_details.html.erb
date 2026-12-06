@@ -1,17 +1,33 @@
 <%# Everything else a player's character sheet shows (PlayerSheetPanelsHelper#own_detail_sections: whatever no other
-    panel shows, so that nothing of the sheet is missing from the panels, whatever the template): by section, in the
-    groups of the summary sheet, read only (summary/_facts, _boxes: the level, the size, the alignment, the languages,
-    the age, the eyes...). The long texts (appearance, story) are not here (decision: too long for the panel), they
-    are read and changed in « Modifier ma fiche » (panel « Ma fiche »), like everything that may change %>
-<% character = game_room.own_character %>
+    panel shows, so that nothing of the sheet is missing from the panels, whatever the template): by section, read only,
+    written as text (decision of Anthony, 6 December: the boxes of the summary sheet looked like fields nobody could
+    change): the label in small muted letters over its value (summary_value: « — » when empty), the sections in one
+    grid, each as wide as its fields, the small ones side by side (SheetDetailsHelper). The other long texts (appearance, story) are not here
+    (decision: too long for the panel), they are read and changed in
+    « Modifier ma fiche » (panel « Ma fiche »), like everything that may change. In the window of the game master
+    (game_room.game_master?), its notes last, which nobody else reads (game_tables/character_sheets/_notes) %>
+<%# character: the one the game master opened in its window (game_tables/character_sheets/_window), else their own %>
+<% character = local_assigns[:character] || game_room.own_character %>
 <% computed = character.computed_sheet_values %>
-<div class="flex flex-col gap-6">
-  <% own_detail_sections(character).each do |section, groups| %>
-    <section aria-label="<%= section %>">
-      <h3 class="text-xs font-semibold tracking-wider text-muted uppercase"><%= section %></h3>
-      <% groups.each do |group, fields| %>
-        <%= render summary_group_partial(group), character: character, fields: fields, computed: computed, wide: false %>
-      <% end %>
-    </section>
+<div class="@container flex flex-col gap-6">
+  <div class="grid grid-flow-row-dense grid-cols-2 gap-x-6 gap-y-6 @2xl:grid-cols-4">
+    <% own_detail_sections(character).each do |section, groups| %>
+      <section class="min-w-0 <%= detail_section_classes(groups) %>" aria-label="<%= section %>">
+        <h3 class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= section %></h3>
+        <dl class="mt-3 grid gap-x-6 gap-y-3 <%= detail_section_grid_classes(groups) %>">
+          <% groups.each do |group, fields| %>
+            <% fields.each do |field| %>
+              <div class="min-w-0 <%= detail_field_classes(group, field) %>">
+                <dt class="text-xs font-medium text-muted"><%= field["label"] %></dt>
+                <dd class="mt-0.5 text-sm break-words whitespace-pre-line text-ink"><%= summary_value(character, field, computed) %></dd>
+              </div>
+            <% end %>
+          <% end %>
+        </dl>
+      </section>
+    <% end %>
+  </div>
+  <% if game_room.game_master? %>
+    <%= render "game_tables/character_sheets/notes", character: character %>
   <% end %>
 </div>

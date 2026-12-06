@@ -1,11 +1,12 @@
 <%# The face of the big card of a spell (spells/_card_dialog), in the <template data-spell-card-big> of its card that
     spell_card_dialog_controller.js copies into the window: its fan, its school and level, its name, its marks, its
     intents and tags, then its details that scroll. A card of the Spells step, a small card of the panel « Sorts » of
-    the game room (game_rooms/_spell_small_card). browse_field: the field of the intents, nil for none %>
+    the game room (game_rooms/_spell_small_card), a card of the deck of spells (game_rooms/_spell_deck_big_card).
+    browse_field: the field of the intents, nil for none; title_id: the id of its title, when several are in the page %>
 <div class="flex flex-col items-center px-6.5 pt-7 pb-5 text-center">
   <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-16" %>
   <span class="mt-2.5 text-[11px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= spell_card_kind(spell) %></span>
-  <h3 id="spell-card-title" class="mt-2.5 w-full text-2xl leading-tight font-extrabold text-balance wrap-anywhere"><%= spell_card_name(spell) %></h3>
+  <h3 id="<%= local_assigns.fetch(:title_id, "spell-card-title") %>" class="mt-2.5 w-full text-2xl leading-tight font-extrabold text-balance wrap-anywhere"><%= spell_card_name(spell) %></h3>
   <span class="mt-5 flex justify-center gap-5">
     <% spell_card_marks(spell).each do |label, value, icon| %>
       <span class="flex max-w-24 flex-col items-center gap-1 text-xs text-muted" title="<%= "#{label} : #{value}" %>">

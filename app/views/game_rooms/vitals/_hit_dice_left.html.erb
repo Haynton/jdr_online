@@ -1,0 +1,2 @@
+<%# How many hit dice are left, of how many, and the die (game_rooms/vitals/_hit_dice), replaced by the stream %>
+<span id="character-<%= character.id %>-hit-dice-left" class="text-sm font-medium text-ink tabular-nums"><%= t("game_rooms.vitals.hit_dice.left", left: character.hit_dice_left, total: character.hit_dice_total, sides: character.hit_die_sides) %></span>

@@ -102,7 +102,7 @@ class EncumbranceTest < ActionDispatch::IntegrationTest
 
     delete game_table_inventory_item_path(@game_table, @anvil), as: :turbo_stream
 
-    assert_select "turbo-stream[action=replace][target=character-#{@character.id}-stat-speed-value]" do
+    assert_select "turbo-stream[action=replace][targets='#character-#{@character.id}-stat-speed-value']" do
       assert_select "dd.text-ink:not([data-slowed])", text: "9"
     end
     assert_select "turbo-stream[action=replace][target=game-room-inventory]", text: /60 sur 75 kg/

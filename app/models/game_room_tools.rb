@@ -5,20 +5,30 @@
 class GameRoomTools
   # The bar of the room (maquette C, decision of 26 November). The initiative roll will join the panel of the dice
   # (decision); the budget of an encounter and the prices of what is paid without being carried (the inn, a hireling)
+  # (decision of 5 December: the rules and the prices in one panel « Référence », its tabs, so that the bar is shorter)
   # only when the template declares them (TemplateCopy#encounters, #rule_sheets, #price_lists)
   GAME_MASTER_GROUPS = {
-    "map" => %w[maps map_editor], "library" => %w[npcs items encounter rules prices], "dice" => %w[dice]
+    "map" => %w[maps map_editor], "library" => %w[npcs items grimoire encounter reference], "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
-  # their character in a fight, their skills, their inventory, their spells, their features, the rest of their sheet
-  # and the rules they read too (decision of 28 November: playing the game, combat, the glossary)
+  # their character, in its window (with their inventory, skills, features and the rest of their sheet in its tabs,
+  # SHEET_TABS), their spells, and the rules they read too (decision of 28 November: playing the game, combat, the
+  # glossary)
   PLAYER_GROUPS = {
-    "sheet" => %w[character skills inventory spells features details], "library" => %w[rules], "dice" => %w[dice]
+    "sheet" => %w[character spells], "library" => %w[rules], "dice" => %w[dice]
   }.freeze
+  # The parts of a player's sheet read as tabs of « Ma fiche » after « En jeu » (decision of Anthony, 4 December: one
+  # panel for the sheet, the card at the bottom of the room opening it; 5 December: a window on the model of that of a
+  # creature, the inventory in it, the spells kept apart, their deck already shows and changes them)
+  SHEET_TABS = %w[inventory skills features details].freeze
   COMING_SOON_PANELS = %w[].freeze
   # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
   # the bar of tools and the tools that build the map of the map editor, over the board)
   MODE_TOOLS = %w[map_editor].freeze
+  # The tools that open a page in the window of the room instead of a panel: every spell of the table, read as cards
+  # (decision of Anthony, 6 December: « le grimoire entier », in the window of « Changer mes sorts »,
+  # GameTables::GrimoiresController)
+  WINDOW_TOOLS = %w[grimoire].freeze
 
   def initialize(game_room)
     @game_room = game_room
@@ -31,11 +41,31 @@ class GameRoomTools
   end
 
   def panels
-    groups.values.flatten - MODE_TOOLS
+    groups.values.flatten - MODE_TOOLS - WINDOW_TOOLS
+  end
+
+  # Those of SHEET_TABS this player's sheet has, in their order; none for the game master
+  def sheet_tabs
+    return [] if @game_room.game_master?
+
+    SHEET_TABS - missing_panels
+  end
+
+  # Those of SHEET_TABS the sheet of this character has: the window of a player's character the game master opens
+  # (game_tables/character_sheets/_window)
+  def sheet_tabs_of(character)
+    missing = missing_character_panels(character)
+    missing << "inventory" unless table_offers_catalog?
+    missing << "skills" unless skills_rows?(character)
+    SHEET_TABS - missing
   end
 
   def opens_a_mode?(tool)
     MODE_TOOLS.include?(tool)
+  end
+
+  def opens_a_window?(tool)
+    WINDOW_TOOLS.include?(tool)
   end
 
   def coming_soon?(panel)
@@ -56,24 +86,23 @@ class GameRoomTools
   def game_master_missing
     missing = []
     missing << "items" unless table_offers_catalog?
+    missing << "grimoire" unless Catalogs::TableCatalog.new(@game_table).entries("spell").exists?
     missing << "encounter" if @game_table.encounters.blank?
-    missing << "rules" if @game_table.rule_sheets.empty?
-    missing << "prices" if @game_table.price_lists.empty?
+    missing << "reference" if @game_table.rule_sheets.empty? && @game_table.price_lists.empty?
     missing
   end
 
-  # « Sorts » for a character without spells, « Compétences » for a template without bonus rows, « Capacités » for
-  # options that name no features, « Inventaire » for a table without items
+  # « Sorts » for a character without spells, « Compétences » for a template without abilities nor bonus rows,
+  # « Capacités » for options that name no features, « Inventaire » for a table without items
   def player_missing
     missing = []
     missing << "inventory" unless table_offers_catalog?
-    missing << "skills" unless own_sheet_fields.any? { |field| field["type"] == "bonus" }
+    missing << "skills" unless skills_rows?(@game_room.own_character)
     missing << "rules" if @game_room.rule_sheets.empty?
-    missing + missing_character_panels
+    missing + missing_character_panels(@game_room.own_character)
   end
 
-  def missing_character_panels
-    character = @game_room.own_character
+  def missing_character_panels(character)
     return %w[spells features] if character.nil?
 
     missing = []
@@ -82,8 +111,9 @@ class GameRoomTools
     missing
   end
 
-  def own_sheet_fields
-    @game_room.own_character&.sheet_fields.to_a
+  # « Compétences » shows the abilities, then the bonus rows (decision of Anthony, 6 December)
+  def skills_rows?(character)
+    character&.sheet_fields.to_a.any? { |field| %w[ability bonus].include?(field["type"]) }
   end
 
   def table_offers_catalog?

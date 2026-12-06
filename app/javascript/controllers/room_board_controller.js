@@ -3,6 +3,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 import { createSvgElement } from "map_editor/svg"
 import { renderBoardTokens, drawToken } from "map_editor/token_renderer"
 import { refusedMark } from "map_editor/palette"
+import { renderAimMarks } from "map_editor/aim_marks"
 import { passageOf, walkTowards, pathCost, reachableCells, sameCell } from "map_editor/board_moves"
 import { renderReachVeil } from "map_editor/reach_renderer"
 import { currentCall } from "video_call_room"
@@ -19,11 +20,15 @@ const menuGap = 8
 const snapDuration = 100
 const veilFadeDuration = 150
 
+// The label of the creature in hand follows the pointer from this width, this far under and right of it
+const POINTER_HINT_MEDIA = "(min-width: 768px)"
+const POINTER_HINT_OFFSET = 18
+
 export default class extends Controller {
   static targets = ["map", "tokens", "creaturePlacer", "hint", "hintName", "tokenMenu", "tokenMenuTitle", "tokenAsideButton",
-                    "tokenVisibilityButton", "tokenRenameButton", "tokenPrivateMessageButton", "tokenRenameForm", "tokenNameInput", "moveBubble",
-                    "handToken"]
-  static values = { hint: String, oneOfAKindHint: String, tokensUrl: String, showLabel: String, hideLabel: String,
+                    "tokenVisibilityButton", "tokenPrivateMessageButton", "moveBubble",
+                    "handToken", "hintKeys"]
+  static values = { hint: String, hintKeys: String, tokensUrl: String, showLabel: String, hideLabel: String,
                     gameMaster: Boolean, cellLength: Number, distanceLabel: String, cellsLabels: Object,
                     movesLeftLabel: String }
 
@@ -39,8 +44,8 @@ export default class extends Controller {
   }
 
   tokensTargetConnected() {
-    this.closeTokenMenu()
     this.drawTokens()
+    this.followTheTokenMenu()
     this.creaturePlacerTargets.forEach((button) => this.showCreaturePlacer(button))
     this.followTheDragAfterDrawing()
   }
@@ -75,7 +80,16 @@ export default class extends Controller {
   drawTokens() {
     if (!this.hasMapTarget || !this.hasTokensTarget) return
 
-    renderBoardTokens(this.tokensLayer(), this.tokensOfTheMap())
+    const tokens = this.tokensOfTheMap()
+    renderBoardTokens(this.tokensLayer(), tokens)
+    renderAimMarks(this.tokensLayer(), tokens, this.attackAim)
+  }
+
+  // Told by the window « Attaquer » (turn_attack_form_controller.js): the creatures the weapon chosen reaches, lit on
+  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone
+  aim({ detail: { attacker, reachable, chosen } }) {
+    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen } : null
+    if (this.hasMapTarget) renderAimMarks(this.tokensLayer(), this.tokensOfTheMap(), this.attackAim)
   }
 
   // Between the message to all the players and the one to a player alone, a token may be in both: drawn once, as the
@@ -104,13 +118,14 @@ export default class extends Controller {
 
   placerTitle(button) {
     if (!this.hasMapTarget) return button.dataset.needsMapLabel
-    if (this.oneOfAKindAlreadyPlaced(button)) return button.dataset.alreadyPlacedLabel
+    if (this.alreadyPlaced(button)) return button.dataset.alreadyPlacedLabel
 
     return button.dataset.placeLabel
   }
 
-  oneOfAKindAlreadyPlaced(button) {
-    if (button.dataset.roomBoardOneOfAKindParam !== "true" || !this.hasTokensTarget) return false
+  // One creature, one sheet: a character has one token a map (BoardToken#keep_one_token_of_a_character)
+  alreadyPlaced(button) {
+    if (!this.hasTokensTarget) return false
 
     const characterId = Number(button.dataset.roomBoardIdParam)
     return this.tokensOfTheMap().some((token) => token.character_id === characterId)
@@ -121,11 +136,10 @@ export default class extends Controller {
     if (this.creature?.id === event.params.id) return this.dropCreature()
 
     this.closeTokenMenu()
-    this.creature = { id: event.params.id, name: event.params.name, kind: event.params.kind,
-                      oneOfAKind: event.params.oneOfAKind === true }
+    this.creature = { id: event.params.id, name: event.params.name, kind: event.params.kind }
     this.pressCreaturePlacer(event.currentTarget)
-    const hint = this.creature.oneOfAKind ? this.oneOfAKindHintValue : this.hintValue
-    this.hintNameTarget.textContent = hint.replace("__NAME__", this.creature.name)
+    this.hintNameTarget.textContent = this.hintValue.replace("__NAME__", this.creature.name)
+    this.hintKeysTarget.textContent = this.hintKeysValue
     this.hintTarget.hidden = false
     this.drawHandTokenInHint()
     this.element.setAttribute("data-placing", "")
@@ -162,6 +176,7 @@ export default class extends Controller {
                                           opacity: refused ? refusedHandOpacity : handOpacity }, this.mapTarget)
     const [centerX, centerY] = [(column + 0.5) * CELL_SIZE, (row + 0.5) * CELL_SIZE]
     drawToken(hand, centerX, centerY, this.creature)
+    this.placeHintAtPointer(event)
     if (!refused) return
 
     createSvgElement("circle", { cx: centerX, cy: centerY, r: CELL_SIZE * 0.46, fill: "none", stroke: refusedMark,
@@ -170,6 +185,18 @@ export default class extends Controller {
 
   hideHand() {
     if (this.hasMapTarget) this.mapTarget.querySelector("[data-hand-token]")?.remove()
+    if (this.hasHintTarget) this.hintTarget.removeAttribute("data-at-pointer")
+  }
+
+  // From 768 px, the keys of the creature in hand under the pointer, a little to its right (decision of Anthony,
+  // 5 December: the bubble above the strip hid the card of the turn); on a phone, the bubble stays at the top
+  placeHintAtPointer({ clientX, clientY }) {
+    if (!this.hasHintTarget || !window.matchMedia(POINTER_HINT_MEDIA).matches) return
+
+    const room = this.hintTarget.offsetParent.getBoundingClientRect()
+    this.hintTarget.style.left = `${clientX - room.left + POINTER_HINT_OFFSET}px`
+    this.hintTarget.style.top = `${clientY - room.top + POINTER_HINT_OFFSET}px`
+    this.hintTarget.setAttribute("data-at-pointer", "")
   }
 
   // Read on the grid of the map, not on the part shown (zoomed out, it shows more than the map)
@@ -209,8 +236,20 @@ export default class extends Controller {
     // A plain click on the map closes the open panels (decision of 29 November); never with a creature in hand, nor
     // after a drag, while moving the map or with a tool of the map in hand (room_map_tools_controller.js, returned above)
     this.dispatch("plain-click")
+    this.closeTokenMenu()
+  }
+
+  // The menu of a token opens on a right click (decision of Anthony, 6 December); a creature or a tool of the map in
+  // hand keeps its own right click, which drops it
+  openTokenMenuWithRightClick(event) {
+    if (event.defaultPrevented || this.creature || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
+
     const token = this.tokenUnder(event)
-    token ? this.openTokenMenu(token) : this.closeTokenMenu()
+    if (!token) return
+
+    event.preventDefault()
+    this.dispatch("plain-click")
+    this.openTokenMenu(token)
   }
 
   // A player has no menu of tokens nor creature to place: a plain click only closes the open panels. On the token of
@@ -219,14 +258,26 @@ export default class extends Controller {
   clickBoardAsPlayer(event) {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map]")) return
 
-    this.dispatch("plain-click")
     const token = this.tokenUnder(event)
+    if (this.aimAt(token)) return
+
+    this.dispatch("plain-click")
     const identity = this.otherPersonInCall(token)
     if (!identity) return
 
     window.dispatchEvent(new CustomEvent("video-call:person-menu", {
       detail: { identity, name: token.dataset.name, box: token.getBoundingClientRect() }
     }))
+  }
+
+  // A creature lit by the window « Attaquer » clicked: chosen there (room-board:aim-token, read by
+  // turn_attack_form_controller.js), the panels left open
+  aimAt(token) {
+    const tokenId = Number(token?.dataset.boardTokenId)
+    if (!this.attackAim?.reachable.includes(tokenId)) return false
+
+    window.dispatchEvent(new CustomEvent("room-board:aim-token", { detail: { tokenId } }))
+    return true
   }
 
   // The player of a token, when one is in the video call and it is someone else, there too
@@ -496,7 +547,7 @@ export default class extends Controller {
     if (column < 0 || row < 0 || this.cellTaken(column, row) || this.cellBlocked(column, row)) return
 
     this.sendTokenRequest(this.tokensUrlValue, "POST", { character_id: this.creature.id, column, row })
-    if (!event.shiftKey || this.creature.oneOfAKind) this.dropCreature()
+    this.dropCreature()
   }
 
   // Read on the map, which follows the blocked zones painted during the game (room_map_tools_controller.js)
@@ -519,28 +570,50 @@ export default class extends Controller {
     return [Math.floor(mapX / CELL_SIZE), Math.floor(mapY / CELL_SIZE)]
   }
 
-  openTokenMenu(token) {
+  // A list of tokens that arrives (a player who moves) leaves the menu open on its token, told what changed (shown or
+  // hidden, renamed); it closes only once its token is gone from the map
+  followTheTokenMenu() {
+    if (!this.menuToken) return
+
+    const token = this.hasMapTarget && this.mapTarget.querySelector(`[data-board-token-id="${this.menuToken.id}"]`)
+    token ? this.openTokenMenu(token, { keepFocus: true }) : this.closeTokenMenu()
+  }
+
+  openTokenMenu(token, { keepFocus = false } = {}) {
     this.menuToken = { id: token.dataset.boardTokenId, hidden: token.dataset.hidden === "true",
-                       customName: token.dataset.customName, characterName: token.dataset.characterName,
-                       player: token.dataset.kind === "pc",
+                       characterName: token.dataset.characterName, player: token.dataset.kind === "pc",
                        videoIdentity: this.otherPersonInCall(token) }
-    this.tokenAsideButtonTarget.hidden = !this.menuToken.videoIdentity
-    this.tokenAsideButtonTarget.setAttribute("aria-pressed", String(Boolean(this.menuToken.videoIdentity) &&
-                                                                    currentCall()?.asideWith === this.menuToken.videoIdentity))
+    this.showAsideButton()
     this.tokenMenuTitleTarget.textContent = token.dataset.name
-    this.tokenRenameFormTarget.hidden = true
-    this.tokenRenameButtonTarget.hidden = token.dataset.kind === "pc"
     this.tokenPrivateMessageButtonTarget.hidden = !this.menuToken.player
-    this.tokenVisibilityButtonTarget.textContent = this.menuToken.hidden ? this.showLabelValue : this.hideLabelValue
-    this.placeTokenMenuBeside(token)
+    this.showVisibilityButton()
     this.tokenMenuTarget.hidden = false
-    this.tokenVisibilityButtonTarget.focus({ focusVisible: false })
+    this.placeTokenMenuBeside(token)
+    if (!keepFocus) this.tokenVisibilityButtonTarget.focus({ focusVisible: false })
+  }
+
+  showVisibilityButton() {
+    const button = this.tokenVisibilityButtonTarget
+    const label = this.menuToken.hidden ? this.showLabelValue : this.hideLabelValue
+    button.dataset.tokenHidden = String(this.menuToken.hidden)
+    button.setAttribute("aria-label", label)
+    button.title = label
+  }
+
+  showAsideButton() {
+    const button = this.tokenAsideButtonTarget
+    const inAside = Boolean(this.menuToken.videoIdentity) && currentCall()?.asideWith === this.menuToken.videoIdentity
+    const label = inAside ? button.dataset.endLabel : button.dataset.startLabel
+    button.hidden = !this.menuToken.videoIdentity
+    button.setAttribute("aria-pressed", String(inAside))
+    button.setAttribute("aria-label", label)
+    button.title = label
   }
 
   placeTokenMenuBeside(token) {
     const room = this.element.getBoundingClientRect()
     const tokenBox = token.getBoundingClientRect()
-    const menuWidth = this.tokenMenuTarget.offsetWidth || 224
+    const menuWidth = this.tokenMenuTarget.offsetWidth
     const fitsOnTheRight = tokenBox.right + menuGap + menuWidth < room.right
     const left = fitsOnTheRight ? tokenBox.right + menuGap : tokenBox.left - menuGap - menuWidth
     this.tokenMenuTarget.style.left = `${left - room.left}px`
@@ -564,23 +637,6 @@ export default class extends Controller {
     this.sendTokenRequest(this.tokenUrl(), "DELETE")
   }
 
-  openTokenRename() {
-    if (!this.menuToken) return
-
-    this.tokenNameInputTarget.value = this.menuToken.customName
-    this.tokenNameInputTarget.placeholder = this.menuToken.characterName
-    this.tokenRenameFormTarget.hidden = false
-    this.tokenNameInputTarget.focus()
-    this.tokenNameInputTarget.select()
-  }
-
-  renameToken(event) {
-    event.preventDefault()
-    if (!this.menuToken) return
-
-    this.sendTokenRequest(this.tokenUrl(), "PATCH", { name: this.tokenNameInputTarget.value })
-  }
-
   tokenUrl() {
     return `${this.tokensUrlValue}/${this.menuToken.id}`
   }
@@ -600,7 +656,7 @@ export default class extends Controller {
 }
 
 // The incoming list replacing a shown one: older for the same map, it is left aside
-function olderTokensList(stream) {
+const olderTokensList = (stream) => {
   const shown = document.getElementById(stream.target)
   const incoming = stream.templateElement.content.firstElementChild
   if (!shown || !incoming) return false
@@ -612,7 +668,7 @@ function olderTokensList(stream) {
 
 // A whole board (the game master changed the map): drawn, but a list of the tokens inside it older than the one shown
 // gives way to the shown one
-function keepNewerTokensInside(incoming) {
+const keepNewerTokensInside = (incoming) => {
   incoming.querySelectorAll("[data-tokens-version]").forEach((incomingList) => {
     const shownList = document.getElementById(incomingList.id)
     if (!shownList || !olderTokens(incomingList.dataset, shownList.dataset)) return
@@ -621,38 +677,38 @@ function keepNewerTokensInside(incoming) {
   })
 }
 
-function olderTokens(incoming, shown) {
+const olderTokens = (incoming, shown) => {
   if (!incoming.tokensVersion || !shown.tokensVersion) return false
 
   return incoming.tokensMapId === shown.tokensMapId && Number(incoming.tokensVersion) < Number(shown.tokensVersion)
 }
 
-function cellUnderCentre([left, top]) {
+const cellUnderCentre = ([left, top]) => {
   return [Math.floor((left + CELL_SIZE / 2) / CELL_SIZE), Math.floor((top + CELL_SIZE / 2) / CELL_SIZE)]
 }
 
 // The token follows the pointer, its centre kept inside the cell it can reach: a wall or the edge of the map holds it back
-function heldCorner({ corner: [left, top], cell: [column, row] }) {
+const heldCorner = ({ corner: [left, top], cell: [column, row] }) => {
   const half = CELL_SIZE / 2
   return [clamp(left, column * CELL_SIZE - half, column * CELL_SIZE + half),
           clamp(top, row * CELL_SIZE - half, row * CELL_SIZE + half)]
 }
 
 // A style rather than the transform attribute: only a style slides with a transition
-function placeTokenAt(tokenGroup, token, [left, top]) {
+const placeTokenAt = (tokenGroup, token, [left, top]) => {
   tokenGroup.style.transform = `translate(${left - token.column * CELL_SIZE}px, ${top - token.row * CELL_SIZE}px)`
 }
 
-function clamp(value, lowest, highest) {
+const clamp = (value, lowest, highest) => {
   return Math.min(Math.max(value, lowest), highest)
 }
 
-function motionReduced() {
+const motionReduced = () => {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
 // From transparent to seen, at once when the device asks for less motion
-function fadeIn(element) {
+const fadeIn = (element) => {
   if (motionReduced()) return
 
   element.style.opacity = "0"
@@ -662,7 +718,7 @@ function fadeIn(element) {
 }
 
 // A copy of a token keeps the clip of its picture: its own id, an id being unique in the page
-function giveOwnClipIds(copy) {
+const giveOwnClipIds = (copy) => {
   copy.querySelectorAll("clipPath").forEach((clip) => {
     const ownId = `${clip.id}-ghost`
     copy.querySelectorAll(`[clip-path="url(#${clip.id})"]`).forEach((clipped) => {
@@ -672,7 +728,7 @@ function giveOwnClipIds(copy) {
   })
 }
 
-function turboStreamHeaders() {
+const turboStreamHeaders = () => {
   return { Accept: "text/vnd.turbo-stream.html",
            "X-CSRF-Token": document.querySelector("meta[name='csrf-token']")?.content ?? "",
            ...tableLanguageHeaders() }

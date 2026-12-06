@@ -14,9 +14,9 @@
         class="m-auto h-[min(720px,calc(100dvh-4rem))] w-[min(960px,calc(100vw-4rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-controller="settings-dialog"
         data-action="turbo:frame-load->settings-dialog#open click->settings-dialog#closeOnBackdrop close->settings-dialog#closed turbo:before-cache@document->settings-dialog#close">
-  <header class="flex h-14 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
     <h2 id="settings-dialog-title" class="text-base font-semibold text-ink"><%= t(".title") %></h2>
-    <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>"
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="settings-dialog#close">
       <%= render "shared/icons/x", css_class: "size-5" %>
     </button>

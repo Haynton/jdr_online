@@ -1,24 +1,13 @@
-<%# The attacks of a fighter (its name and bonus to hit, then its damage), on its card (game_rooms/_fighter_status).
-    token: a creature's, whose attacks the game master rolls from its quick sheet (decision of Anthony, 2 December):
-    « Toucher » and « Dégâts » under each, two buttons (the damage only when the attack hits), rolled by the server and
-    written in their feed alone (GameTables::BoardTokens::AttackRollsController). No « Dégâts » for a damage without
-    dice to roll (CreatureDamage: « 1 tranchant ») %>
-<% token = local_assigns[:token] %>
-<ul class="mt-4 flex flex-col gap-3 border-t border-line pt-4 text-xs">
-  <% attacks.each_with_index do |attack, index| %>
+<%# The attacks of a fighter, to read: its name and bonus to hit, then its damage and its reach (game_rooms/
+    _fighter_status, game_rooms/vitals/_attacks). Nothing to roll here (decision of Anthony, 5 December, on the quick
+    sheet of an enemy: « pas utile, juste besoin de connaître son équipement »): a creature attacks from the card of its
+    turn, « Attaquer » (game_rooms/_turn_card_attack) %>
+<ul class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-xs">
+  <% attacks.each do |attack| %>
     <% name_and_bonus, *details = combat_attack_text(attack) %>
-    <li class="flex flex-col gap-1.5">
-      <div class="flex justify-between gap-3"><span class="font-medium text-ink"><%= name_and_bonus %></span><span class="text-right text-muted"><%= details.join(" · ") %></span></div>
-      <% if token %>
-        <div class="flex justify-end gap-2">
-          <% creature_attack_buttons(attack).each do |button| %>
-            <%= button_to button[:text], game_table_board_token_attack_roll_path(token.character.game_table, token),
-                          params: { attack: index, part: button[:part] }, form_class: "inline-flex",
-                          class: "#{button_classes(:secondary, size: :compact)} h-7 text-xs",
-                          aria: { label: button[:label] } %>
-          <% end %>
-        </div>
-      <% end %>
+    <li class="flex justify-between gap-3">
+      <span class="font-medium text-ink"><%= name_and_bonus %></span>
+      <span class="text-right text-muted"><%= details.join(" · ") %></span>
     </li>
   <% end %>
 </ul>

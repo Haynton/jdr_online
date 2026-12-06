@@ -20,6 +20,8 @@ import { drawToolSwatch } from "map_editor/tool_swatches"
 import { confirmWithDialog } from "confirm_dialog"
 import { mapToolOf, worksOnPicture } from "map_tools"
 import { pointerMarks } from "map_editor/pointer_marks"
+import { showPlacedCharacters } from "map_editor/placed_characters"
+import CarriedObject from "map_editor/carried_object"
 import { gridSizeFor } from "map_editor/grid_size"
 
 // The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
@@ -35,9 +37,9 @@ import { gridSizeFor } from "map_editor/grid_size"
 // right and at the bottom, asked first when something drawn would go, undone like a stroke. The bar says when the
 // drawing was saved. On a map of a table, the brush « Zones bloquantes » paints the cells no token stands on, drawn or
 // on a picture (the first cell of the stroke says whether it paints or takes the paint away), and the tab Jetons puts
-// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, the same
-// character as many times as wanted; a token clicked again goes), or of any creature of the bestiary, copied into the
-// table when its first token is put (the server copies it; its band then shares the copy). The board and the tools are
+// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, each
+// creature once a map; a token clicked again goes), or of any creature of the bestiary, copied into the table at each
+// token put (the server copies it: one creature, one sheet, docs/fiches-creatures.md). The board and the tools are
 // rendered hidden and shown here: without JavaScript there is nothing to draw with
 // The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
@@ -288,6 +290,7 @@ export default class extends Controller {
 
   useTool(tool) {
     this.closeTokenMenu()
+    this.putCarriedObjectBack()
     this.tool = tool
     this.pressCurrentTool()
     // Only the marks of the tool put down go: the pointer may still be over the map (Delete after Escape), unless the
@@ -408,6 +411,7 @@ export default class extends Controller {
 
     this.stroke = { changed: false, removing: null, hasApplied: false, before: this.layout.snapshot() }
     this.applyTool(event)
+    if (this.carried && this.stroke.changed) this.putCarriedObjectDown()
   }
 
   continueStroke(event) {
@@ -434,6 +438,7 @@ export default class extends Controller {
     if (!content) return false
 
     event.preventDefault()
+    if (content.kind === "object") return this.takeObjectInHand(column, row, event)
     this.press = { ...content, cell: [column, row], start: [content.dragged.column, content.dragged.row],
                    at: [event.clientX, event.clientY], before: this.layout.snapshot(), moved: false }
     return true
@@ -452,6 +457,52 @@ export default class extends Controller {
     Object.assign(dragged, { column, row })
     this.press.moved = true
     this.render()
+  }
+
+  // One click on an object put takes it back in hand, as the tool of its kind (map_editor/carried_object.js)
+  takeObjectInHand(column, row, event) {
+    const carried = CarriedObject.takeAt(this.layout, column, row)
+    this.useTool(carried.tool)
+    this.carried = carried
+    this.rotationBeforeCarrying = this.placementRotation
+    this.placementRotation = carried.rotation
+    this.showRotation()
+    this.render()
+    this.markPointer(event)
+    return true
+  }
+
+  // Put where the click was: one step of the history with its taking, then the tool is put down
+  putCarriedObjectDown() {
+    this.stroke.before = this.carried.before
+    this.finishStroke()
+    this.forgetCarriedObject()
+    this.useTool(noTool)
+  }
+
+  // Put down anywhere else, it goes back where it was
+  putCarriedObjectBack() {
+    if (!this.carried) return
+
+    this.carried.putBack(this.layout)
+    this.forgetCarriedObject()
+    this.render()
+  }
+
+  // Delete with an object in hand: it goes, as if taken away where it stood
+  throwCarriedObjectAway(event) {
+    event.preventDefault()
+    const { before } = this.carried
+    this.forgetCarriedObject()
+    this.useTool(noTool)
+    this.render()
+    this.keepChange(before)
+  }
+
+  forgetCarriedObject() {
+    this.carried = null
+    this.placementRotation = this.rotationBeforeCarrying
+    this.showRotation()
   }
 
   // The menu belongs to the tokens and the traps only
@@ -530,12 +581,14 @@ export default class extends Controller {
   undo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.undo(this.layout.snapshot()))
   }
 
   redo() {
     if (this.press) return
 
+    if (this.carried) this.useTool(noTool)
     this.goBackTo(this.history.redo(this.layout.snapshot()))
   }
 
@@ -553,11 +606,25 @@ export default class extends Controller {
   // change is undone like a stroke, tokens included. On a picture, the grid is laid over it, in the same step
   async chooseMaking(event) {
     const before = this.layout.snapshot()
+    const leavesTheDrawing = event.target.value === "picture" && !this.layout.isPicture()
+    if (leavesTheDrawing) this.drawingBeforePicture = this.layout.keptDrawing()
     this.layout.mode = event.target.value
     this.layout.removeTokens()
+    if (!this.layout.isPicture() && this.drawingBeforePicture) return this.takeDrawingBack(before)
     if (this.layout.isPicture() && !this.layout.picture) this.layout.picture = defaultPicture(this.grid)
     if (this.pictureFollowsGrid() && (await this.changeGridSize(this.grid.columns, before))) return
 
+    this.render()
+    this.keepChange(before)
+  }
+
+  // Back to Draw (Anthony's report of 5 December: the grid stayed the one of the picture): the grid and the drawing as
+  // they were before the picture, what was laid on the picture kept where it holds, in the same step. Remembered while
+  // the editor stays open (Anthony's decision), kept after an undo: the map may go on the picture and back again
+  takeDrawingBack(before) {
+    const { columns, rows } = this.drawingBeforePicture
+    this.layout.takeDrawingBack(this.drawingBeforePicture, new SquareGrid(columns, rows))
+    this.useGridSize({ columns, rows })
     this.render()
     this.keepChange(before)
   }
@@ -745,6 +812,7 @@ export default class extends Controller {
     renderBlockedCells(this.drawingTarget, this.layout.blocked)
     renderEvents(this.drawingTarget, this.layout.events)
     renderTokens(this.drawingTarget, this.layout.tokens, this.tokenCharactersValue)
+    showPlacedCharacters(this.toolTargets, this.layout.tokens)
     this.showMaking()
     this.showFigures()
     this.showBoardCursor()
@@ -770,6 +838,7 @@ export default class extends Controller {
   // (Stimulus knows neither as a key filter of an action: checked here)
   deleteWithKey(event) {
     if (!deletingKeys.includes(event.key)) return
+    if (this.carried && !isTyping(event)) return this.throwCarriedObjectAway(event)
     if (!this.isPointerOverBoard || !this.lastPoint || isTyping(event) || this.press) return
 
     event.preventDefault()
@@ -827,7 +896,8 @@ export default class extends Controller {
              copyCreature: (creatureKey, column, row) => this.copyCreature(creatureKey, column, row) }
   }
 
-  // One copy at a time. The copy joins the list of the table, and becomes the tool: the next tokens of its band share it
+  // One copy at a time. The copy joins the list of the table; the creature of the bestiary stays the tool, each token
+  // put being a creature of its own (decision of Anthony, 5 December)
   async copyCreature(creatureKey, column, row) {
     if (this.isCopying) return
 
@@ -844,8 +914,6 @@ export default class extends Controller {
     const character = await response.json()
     this.tokenCharactersValue = { ...this.tokenCharactersValue, [character.id]: { name: character.name, kind: character.kind } }
     this.addTableToken(character)
-    this.tool = { kind: "token", key: String(character.id) }
-    this.pressCurrentTool()
     const before = this.layout.snapshot()
     if (!this.layout.placeToken(character.id, column, row)) return
 

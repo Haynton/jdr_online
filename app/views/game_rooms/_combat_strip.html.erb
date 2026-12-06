@@ -1,105 +1,98 @@
 <%# The strip of the fighters: an island at the bottom, left of the chat (decision: it holds the players, no more in the bar of
     tools), from 768 px (on the right edge until the chat shows, from 1024 px), always there, 60 px high like the
-    islands at the top; its quick sheets open above it, for the game master (game_rooms/_combat_sheet); a player's own
+    islands at the top; its portraits open the window of each fighter, for the game master (CombatQuickSheetHelper#
+    combat_sheet_opener_attributes); a player's own
     portrait opens the panel « Ma fiche » instead, with more of their sheet (decision of 26 November), the others
     open nothing. Its portraits (40 px, their gold ring 4 px around, inside the 6 px margin of the list) scroll when
     they do not fit.
     - Out of the turns: the players alone for them, every creature of the board for the game master, and his
       « Lancer le tour par tour » (decision: turns are not only for a fight).
-    - It first asks whether the whole table rolls its initiative (game_rooms/_turn_start_dialog). The turn by turn is
+    - It starts at once with a roll of initiative for the whole table (decision of Anthony, 5 December: the window
+      « Jet d'initiative / Sans jet » asked for nothing useful; a template without a rule of initiative, as « Plateau
+      libre », starts without a roll, TurnByTurns::Starter). The turn by turn is
       saved (TurnByTurn, the place and the roll of each token: TurnByTurns::Order) and sent to everyone on their own
       stream (TurnByTurns::StripSender): the strip shown is the one saved (state, round, whose turn it is).
     - The preparation: the shown creatures rolled by the server, each player asked in a window
-      (game_rooms/_initiative_prompt), « Lancer pour les joueurs », the order dragged by the game master, « Prêt »
+      (game_rooms/_initiative_prompt), their rolls followed by the game master in a panel above the strip
+      (game_rooms/_initiative_tracker, « Lancer pour eux »), the order dragged by the game master, « Prêt »
       (the players not rolled are rolled for) and « Annuler ».
     - The turns: the round, the place whose turn it is ringed in gold, « Tour suivant » (fighters only), « Fin du tour
       par tour ». A token out of the fight (hidden, a player without a token on the map) comes after « Hors combat »;
       shown, it joins as a reinforcement (TurnByTurns::Visibility).
     The rolls show to the game master alone, while the order is set; once the turns run, only a reinforcement's, a
-    moment. The hit points and the conditions of the creatures are saved on their tokens (TokenHitPoints,
-    FighterConditions) %>
+    moment. The hit points and the conditions of the creatures are kept by their characters, sent by their
+    tokens (TokenHitPoints, FighterConditions) %>
 <% groups = room_combat_strip.groups %>
-<% if combat_strip_shown?(@game_room, groups) %>
+<% if (story_group = story_card_group(@game_room)) %>
+  <%# A player in the narration: their card in the middle, the party around it (game_rooms/_story_strip) %>
+  <%= render "game_rooms/story_strip", game_room: @game_room, story_group: story_group %>
+<% elsif (turn_strip = room_turn_strip(@game_room)) %>
+  <%# While the turns run: a card in the middle (game_rooms/_turn_strip), the one whose turn it is for the game master %>
+  <%= render "game_rooms/turn_strip", game_room: @game_room, turn_strip: turn_strip, rolled: local_assigns[:rolled] %>
+<% elsif combat_strip_shown?(@game_room, groups) %>
   <div id="game-room-combat-strip" class="absolute right-4 bottom-4 z-30 hidden group-data-editing-map/room:hidden! max-w-[calc(100%-14.25rem)] flex-col-reverse items-end md:flex lg:right-88 lg:max-w-[calc(100%-35.25rem)]"
-       data-controller="combat-strip" <%= "data-reordering" if combat_reordering?(@game_room) %>
+       data-controller="combat-strip fighters-window" <%= "data-reordering" if combat_reordering?(@game_room) %>
        data-combat-strip-conditions-title-value="<%= t(".conditions_title", name: "__NAME__") %>"
        data-combat-strip-order-url-value="<%= game_table_turn_order_path(@game_room.game_table) %>"
        <%= tag.attributes(data: combat_turn_data(@game_room)) %>
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
-       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
-    <div class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-15 max-w-full items-center gap-5 px-2" role="group"
-         aria-label="<%= t(".label") %>">
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions fighter-card:open-conditions@window->combat-strip#openConditions">
+    <%# Square portraits floating on the board, without an island, like those around the card of the turns
+        (game_rooms/_story_party; « il faut aligner notre élément à notre design », Anthony, 5 December, choice
+        « Vignettes carrées flottantes »), « Jet » under each player in the narration of the game master; those out of
+        the fight behind a square at the end, as during the turns (game_rooms/_out_of_fight_button) %>
+    <% in_fight, out_of_fight = combat_order_parts(@game_room) %>
+    <div class="flex max-w-full items-end gap-3" role="group" aria-label="<%= t(".label") %>">
       <%# Digits of one width and room for « Tour 99 »: the strip never moves when the round changes %>
-      <% if (status_text = combat_strip_status_text(@game_room)) %>
-        <span class="min-w-14 shrink-0 pl-2 text-xs font-semibold whitespace-nowrap text-ink tabular-nums" data-strip-part="status"><%= status_text %></span>
+      <% status_text = combat_strip_status_text(@game_room) %>
+      <% if status_text && !@game_room.game_master? %>
+        <span class="flex h-12 shrink-0 items-center">
+          <span class="<%= GameRoomHelper::ISLAND_CLASSES %> flex h-10 min-w-14 items-center px-3 text-xs font-semibold whitespace-nowrap text-ink tabular-nums" data-strip-part="status"><%= status_text %></span>
+        </span>
       <% end %>
-      <ol class="relative flex min-w-0 items-center gap-4 overflow-x-auto p-1.5 no-scrollbar" data-combat-strip-target="order"
-          data-action="pointerdown->combat-strip#pointerDown">
-        <% in_fight, out_of_fight = combat_order_parts(@game_room) %>
-        <% in_fight.each do |group| %>
-          <%= render "game_rooms/combat_place", game_room: @game_room, group: group,
-                                                out_of_fight: false, fresh_rolls: local_assigns[:rolled] %>
-        <% end %>
-        <% if out_of_fight.any? %>
-          <li class="flex shrink-0 items-center gap-2 self-stretch" data-out-of-fight-separator>
-            <span class="h-8 w-px bg-line" aria-hidden="true"></span>
-            <span class="text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t(".out_of_fight") %></span>
-          </li>
-          <% out_of_fight.each do |group| %>
-            <%= render "game_rooms/combat_place", game_room: @game_room, group: group,
-                                                  out_of_fight: true, fresh_rolls: local_assigns[:rolled] %>
+      <div class="relative flex min-w-0"
+           <%= tag.attributes(data: { controller: ("out-of-fight" if out_of_fight.any?),
+                                      action: ("keydown.esc->out-of-fight#closeWithEscape click@window->out-of-fight#closeOutside" if out_of_fight.any?) }) %>>
+        <%# Those who do not fit go behind « +N », which opens the window of all the fighters (party_fit_controller.js,
+            game_rooms/_fighters_window) %>
+        <ol class="relative -m-1.5 flex min-w-0 items-start gap-3 overflow-x-auto p-1.5 no-scrollbar"
+            data-controller="party-fit" data-party-fit-keep-value="start" data-party-fit-target="list"
+            data-party-fit-more-label-value="<%= t("game_rooms.story_card.more", count: "__COUNT__") %>"
+            data-action="pointerdown->combat-strip#pointerDown" data-drop-list>
+          <% in_fight.each do |group| %>
+            <%= render "game_rooms/combat_place", game_room: @game_room, group: group, out_of_fight: false, tile: true,
+                                                  fresh_rolls: local_assigns[:rolled] %>
           <% end %>
+          <%= render "game_rooms/story_party_more" %>
+          <% if out_of_fight.any? %>
+            <%= render "game_rooms/out_of_fight_button", count: out_of_fight.size %>
+          <% end %>
+        </ol>
+        <% if out_of_fight.any? %>
+          <%= render "game_rooms/out_of_fight", game_room: @game_room, groups: out_of_fight %>
         <% end %>
-      </ol>
+      </div>
       <% if @game_room.game_master? %>
-        <% if !combat_turn_by_turn?(@game_room) %>
-          <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
-                  aria-haspopup="dialog" data-action="combat-strip#askInitiative">
-            <%= render "shared/icons/swords", css_class: "size-4" %>
-            <%= t(".start_turns") %>
-          </button>
-        <% elsif !combat_running?(@game_room) %>
-          <span class="relative flex shrink-0 items-center gap-2" data-strip-part="preparation">
-            <%= button_to game_table_turn_by_turn_path(@game_room.game_table), method: :patch,
-                          class: "#{button_classes(:attention, size: :compact)} gap-1.5 whitespace-nowrap" do %>
-              <%= render "shared/icons/check", css_class: "size-4" %>
-              <%= t(".ready") %>
-            <% end %>
-            <%= button_to t(".cancel_preparation"), game_table_turn_by_turn_path(@game_room.game_table), method: :delete,
-                          class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap" %>
-          </span>
-        <% else %>
-          <span class="relative flex shrink-0 items-center gap-2" data-strip-part="fight">
-            <%# A player come as a reinforcement rolls first; « Tour suivant » rolls for them if they have not yet
-                (decision of Anthony, 2 December: no more « Lancer pour les joueurs », TurnByTurns::NextTurn) %>
-            <%= button_to game_table_next_turn_path(@game_room.game_table),
-                          params: { from: combat_current_token_id(@game_room) },
-                          class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap" do %>
-              <%= t(".next_turn") %>
-              <%= render "shared/icons/chevron_right", css_class: "size-4" %>
-            <% end %>
-            <%= button_to t(".end_turns"), game_table_turn_by_turn_path(@game_room.game_table), method: :delete,
-                          class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap",
-                          form: { data: { turbo_confirm: t(".end_turns_confirm"), confirm_button: t(".end_turns") } } %>
-          </span>
+        <%# The actions of the game master after the fighters, against the chat (game_rooms/_action_dock) %>
+        <% if status_text %>
+          <% status = tag.span(status_text, class: "flex h-7 items-center justify-center px-2 text-xs font-semibold text-ink tabular-nums",
+                                            data: { strip_part: "status" }) %>
         <% end %>
+        <%= render "game_rooms/action_dock", game_room: @game_room, status: status,
+                                             actions: render("game_rooms/action_dock_strip_actions", game_room: @game_room) %>
       <% end %>
     </div>
+    <% if (initiative_players = initiative_tracker_players(@game_room)).any? %>
+      <%= render "game_rooms/initiative_tracker", game_table: @game_room.game_table, players: initiative_players %>
+    <% end %>
     <% if (turn_token = player_turn_token(@game_room)) %>
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
-    <% end %>
-    <% groups.each do |group| %>
-      <% if @game_room.game_master? %>
-        <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
-      <% end %>
-    <% end %>
-    <% if @game_room.game_master? %>
-      <%= render "game_rooms/turn_start_dialog" %>
     <% end %>
     <% if room_combat_strip.conditions.any? %>
       <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
     <% end %>
+    <%= render "game_rooms/fighters_window", game_room: @game_room %>
   </div>
 <% else %>
   <%# Nobody to show: the place stays, so that a strip sent later (a token put back) finds where to go %>

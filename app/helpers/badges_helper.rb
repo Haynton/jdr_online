@@ -13,7 +13,12 @@ module BadgesHelper
     # Same gold as the game master badge: the invitation calls for an action, like the gold dot of the navigation
     invitation: "bg-primary-soft text-primary-soft-ink ring-1 ring-inset ring-primary-soft-ink/50",
     # Neutral: an invitation not answered yet is neither good nor bad news
-    pending: "bg-surface-raised text-ink ring-1 ring-inset ring-ink/30"
+    pending: "bg-surface-raised text-ink ring-1 ring-inset ring-ink/30",
+    # What a choice of the windows of the turn spends (« Action », « Action bonus »), at the top right of its tile
+    cost: "bg-primary-soft text-primary-soft-ink ring-1 ring-inset ring-primary-soft-ink/50",
+    # A roll against the difficulty the game master set (RollRequestAnswer#outcome)
+    success: "bg-success-bg text-success-ink ring-1 ring-inset ring-success-ink/50",
+    failure: "bg-error-bg text-error-ink ring-1 ring-inset ring-error-ink/50"
   }.freeze
 
   def badge_classes(variant)

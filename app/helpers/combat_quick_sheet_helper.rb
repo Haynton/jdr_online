@@ -2,6 +2,27 @@
 # panel « Ma fiche » of a player: what shows under its name and beside its gold box, read in the fields its template
 # places there (GameRoomPlaces), never found by their keys
 module CombatQuickSheetHelper
+  # What opens the sheet of a fighter for the game master (its portrait, its picture on the card of the turn, its line
+  # « Hors combat » or in the window of the fighters): its window, loaded into its frame by combat_strip_controller.js
+  # (decisions of Anthony, 5 December: no quick sheet in between). A creature: the window of an NPC, in its tabs
+  # « En jeu », « Inventaire » and « Fiche » (game_tables/npcs/_window_tabs). A player's character: the window of the
+  # character (game_tables/character_sheets/_window), on its turn too (decision of Anthony, 6 December: the old quick
+  # sheet opened on its turn; the blocks of the turn are on the card of the turn, game_rooms/_game_master_turn_card)
+  def combat_sheet_opener_attributes(game_room, group)
+    fighter = group.fighters.first
+    url, frame = combat_window_of(game_room, fighter, group)
+    { aria: { haspopup: "dialog" }, data: { window_url: url, window_frame: frame } }
+  end
+
+  def combat_window_of(game_room, fighter, group)
+    if fighter.side == :player
+      return [game_table_character_sheet_path(game_room.game_table, fighter.character), GameRoomHelper::SHEET_FRAME]
+    end
+
+    [edit_game_table_npc_path(game_room.game_table, fighter.character, place: group.key),
+     GameTables::NpcDialogHelper::NPC_FRAME]
+  end
+
   # Under the name in the quick sheet: the choices of a player's character its template places there (GameRoomPlaces
   # subtitle: the class and the species, Anthony's request), then what the table gives (its level: « Druide · Elfe ·
   # Niveau 3 »), « PNJ » or « Ennemi » for a creature
@@ -30,13 +51,28 @@ module CombatQuickSheetHelper
     end
   end
 
-  # The passive score of a bonus the game master compares in secret: its base (10) plus the bonus
+  # The values of « En jeu » in the window of a player's character opened by the game master
+  # (game_tables/character_sheets/_in_play): its level and the other values the table sets, then those of its quick
+  # sheet
+  def game_master_play_stats(character, computed)
+    own_table_stats(character, computed) + combat_player_stats(character, computed)
+  end
+
+  # A value placed by the template (PlayerSheetPanelsHelper#own_quick_stats): a bonus with a passive base (the
+  # perception) as its passive score, any other as it is
+  def quick_or_passive_stat(character, field, computed)
+    field["passive_base"] ? combat_passive_stat(field, computed) : own_quick_stat(character, field, computed)
+  end
+
+  # The passive score of a bonus the game master compares in secret: its base (10) plus the bonus. Under its number,
+  # « Passive » alone (decision of Anthony, 6 December: « Perception passive trop long sur la carte »), its whole name
+  # in its tooltip and for screen readers
   def combat_passive_stat(field, computed)
     bonus = computed[:values][field["key"]]
     return unless bonus
 
-    label = t("game_rooms.combat_strip.passive", name: field["label"])
-    { short_label: label, label: label, value: field["passive_base"] + bonus }
+    { short_label: t("game_rooms.combat_strip.passive_short"),
+      label: t("game_rooms.combat_strip.passive", name: field["label"]), value: field["passive_base"] + bonus }
   end
 
   # The values the table gives (the level), « Niveau 3 »

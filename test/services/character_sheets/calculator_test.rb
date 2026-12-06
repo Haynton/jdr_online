@@ -50,6 +50,23 @@ class CharacterSheetCalculatorTest < ActiveSupport::TestCase
     assert_nil hit_dice.call({})
   end
 
+  test "the save DC of the features of a class: 8 + proficiency + its ability, from the level it says" do
+    class_effects = { "Moine" => { "feature_save_dc" => { "ability" => "dexterity", "level" => 2 } },
+                      "Guerrier" => { "hit_die" => 10 } }
+    fields = FIELDS + [{ "key" => "class", "type" => "choice", "effects" => class_effects },
+                       { "key" => "feature_save_dc", "type" => "computed", "rule" => "feature_save_dc",
+                         "class_from" => "class", "proficiency" => "proficiency_bonus", "level_from" => "level" }]
+    save_dc = lambda do |sheet|
+      CharacterSheets::Calculator.new(fields: fields, sheet: sheet, level_thresholds: LEVEL_THRESHOLDS)
+                                 .call[:values]["feature_save_dc"]
+    end
+
+    assert_equal "13", save_dc.call("class" => "Moine", "dexterity" => 16, "level" => 2)
+    assert_equal "14", save_dc.call("class" => "Moine", "dexterity" => 16, "level" => 5)
+    assert_nil save_dc.call("class" => "Moine", "dexterity" => 16, "level" => 1)
+    assert_nil save_dc.call("class" => "Guerrier", "dexterity" => 16, "level" => 5)
+  end
+
   test "the spells of a class use its spellcasting ability and the proficiency" do
     class_effects = { "Magicien" => { "hit_die" => 6, "spellcasting" => { "ability" => "strength" } },
                       "Guerrier" => { "hit_die" => 10 } }
@@ -81,6 +98,22 @@ class CharacterSheetCalculatorTest < ActiveSupport::TestCase
     assert_equal "8", hit_points.call("class" => "Magicien", "strength" => 14)
     assert_equal "20", hit_points.call("class" => "Magicien", "strength" => 14, "level" => 3)
     assert_nil hit_points.call("strength" => 14)
+  end
+
+  test "the adjustment of the game master adds to the hit points, which never go under 1" do
+    fields = FIELDS + [{ "key" => "class", "type" => "choice", "effects" => { "Magicien" => { "hit_die" => 6 } } },
+                       { "key" => "max_hp_bonus", "type" => "number", "game_master_adjusts" => true },
+                       { "key" => "max_hp", "type" => "computed", "rule" => "hit_points_by_level",
+                         "class_from" => "class", "level_from" => "level", "based_on" => "strength",
+                         "bonus_from" => "max_hp_bonus" }]
+    hit_points = lambda do |adjustment|
+      sheet = { "class" => "Magicien", "strength" => 14, "max_hp_bonus" => adjustment }.compact
+      CharacterSheets::Calculator.new(fields: fields, sheet: sheet, level_thresholds: []).call[:values]["max_hp"]
+    end
+
+    assert_equal "8", hit_points.call(nil)
+    assert_equal "13", hit_points.call(5)
+    assert_equal "1", hit_points.call(-20)
   end
 
   test "rolled hit dice replace the average, each with Constitution, at least 1 a level; nothing while due" do

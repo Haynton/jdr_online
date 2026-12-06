@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# The hit points and the conditions of a player's character changed by the game master in their quick sheet: saved,
+# The hit points and the conditions of a player's character changed by the game master in the window of the character: saved,
 # and shown at once in the panel « Ma fiche » of the player (GameTableChannel). Two browsers, one per person
 class GameRoomVitalsLiveTest < ApplicationSystemTestCase
   VITAL_FIELDS = [
@@ -25,12 +25,12 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
   test "the game master takes hit points away, the player sees them go at once" do
     using_session(:player) do
       open_room_as("joueur")
-      find("a[data-panel-id=game-room-panel-character]").click
+      find("#game-room-story-card button[data-panel-id=game-room-panel-character]").click
       assert_selector "#character-#{@character.id}-hit-points", text: "10/12"
     end
     open_room_as("maitre")
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    within("#combat-sheet-character-#{@character.id}") do
+    within("#character-sheet-dialog[open]") do
       find("button[aria-label='Ajouter 1 à PV temporaires de Aria']").click
       assert_selector "#character-#{@character.id}-temporary-hit-points", text: "1"
       # Each click waits for its answer: a click while the last one was still sent was lost when the page was slow
@@ -53,12 +53,12 @@ class GameRoomVitalsLiveTest < ApplicationSystemTestCase
   test "the game master knocks a player prone, the player sees it, then stands them up" do
     using_session(:player) do
       open_room_as("joueur")
-      find("a[data-panel-id=game-room-panel-character]").click
+      find("#game-room-story-card button[data-panel-id=game-room-panel-character]").click
       assert_selector "#character-#{@character.id}-hit-points", text: "10/12"
     end
     open_room_as("maitre")
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    within("#combat-sheet-character-#{@character.id}") { click_on "Ajouter un état" }
+    within("#character-sheet-dialog[open]") { click_on "Ajouter un état" }
     within("dialog[aria-labelledby=combat-conditions-title]") { find("button", text: "À terre").click }
     assert_selector "#character-#{@character.id}-conditions button[aria-label=\"Retirer l'état À terre\"]"
 

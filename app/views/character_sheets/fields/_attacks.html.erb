@@ -5,7 +5,11 @@
     position (character[sheet][attacks][0][name]); a blank line is left out by the server (FieldTypes::Attacks).
     repeated_lines_controller.js adds a line from the template and removes one; its buttons are rendered hidden and shown
     by it. Without JavaScript, one blank line at the end adds an attack at each save: the controller removes it (not a
-    noscript: a window loaded by Turbo shows what a noscript holds) %>
+    noscript: a window loaded by Turbo shows what a noscript holds). weapon_choices: in the window of a creature saved,
+    the weapons of the game, [name, key] (AttacksHelper#creature_weapon_choices): beside « Ajouter une attaque », one is
+    chosen and « Ajouter » saves the form and gives it (GameTables::NpcsController#give_weapon), the window staying
+    open; the form back, the list takes the focus (weapon_given), which scrolls the window down to the attacks %>
+<% weapon_choices = local_assigns[:weapon_choices] %>
 <% error = sheet_field_error(character, field) %>
 <% hint = sheet_field_hint(field) %>
 <% attacks = Array(character.sheet[field["key"]]).select { |attack| attack.is_a?(Hash) } %>
@@ -36,11 +40,30 @@
       <%= render "character_sheets/fields/attack_line", field: field, attack: {}, index: attacks.size %>
     </div>
   </div>
-  <button type="button" hidden class="<%= button_classes(:secondary, size: :compact) %> gap-1.5"
-          data-repeated-lines-target="addButton" data-action="repeated-lines#add">
-    <%= render "shared/icons/plus" %>
-    <%= t("character_sheets.fields.attacks.add") %>
-  </button>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" hidden class="<%= button_classes(:secondary, size: :compact) %> gap-1.5"
+            data-repeated-lines-target="addButton" data-action="repeated-lines#add">
+      <%= render "shared/icons/plus" %>
+      <%= t("character_sheets.fields.attacks.add") %>
+    </button>
+    <% if weapon_choices.present? %>
+      <div class="relative w-56">
+        <%= select_tag "weapon_key", options_for_select(weapon_choices),
+                       include_blank: t("character_sheets.fields.attacks.weapon_prompt"),
+                       id: "#{sheet_field_id(field)}_weapon", class: CharacterSheets::FieldsHelper::SELECT_CLASSES,
+                       autofocus: params[:weapon_given].present?,
+                       aria: { label: t("character_sheets.fields.attacks.weapon"),
+                               describedby: "#{sheet_field_id(field)}_weapon_hint" } %>
+        <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
+      </div>
+      <%= button_tag type: "submit", name: "give_weapon", value: "1", class: "#{button_classes(:secondary, size: :compact)} gap-1.5",
+                     data: { keeps_dialog_open: true } do %>
+        <%= render "shared/icons/plus" %>
+        <%= t("character_sheets.fields.attacks.add_weapon") %>
+      <% end %>
+      <p id="<%= sheet_field_id(field) %>_weapon_hint" class="w-full text-xs text-muted"><%= t("character_sheets.fields.attacks.add_weapon_hint") %></p>
+    <% end %>
+  </div>
   <template data-repeated-lines-target="template">
     <%= render "character_sheets/fields/attack_line", field: field, attack: {},
                                                       index: CharacterSheets::AttacksHelper::NEW_LINE_INDEX %>

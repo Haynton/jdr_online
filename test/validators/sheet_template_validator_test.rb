@@ -128,6 +128,166 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template_with_weapon_attacks(attacks.merge("two_handed_label" => "")), :invalid_weapon_attacks_label
   end
 
+  test "in the room, a weapon attack spends an action of the turn and rolls with a mode the template declares" do
+    attacks = { "melee_ability" => "strength", "ranged_ability" => "strength", "turn_action" => "action",
+                "long_range_mode" => "disadvantage", "critical_hit" => 20, "critical_miss" => 1 }
+    template = template_with_weapon_attacks(attacks)
+    template.character_fields["turn_actions"] = [{ "key" => "action", "label" => "Action" }]
+    template.character_fields["dice_rolls"] = { "modes" => [{ "key" => "disadvantage", "label" => "Désavantage",
+                                                              "dice" => 2, "keep" => "lowest" }] }
+    assert_predicate template, :valid?
+
+    assert_error template.tap { attacks["turn_action"] = "bonus_action" }, :invalid_weapon_attacks_turn_action
+    attacks["turn_action"] = "action"
+    assert_error template.tap { attacks["opportunity_turn_action"] = "reaction" }, :invalid_weapon_attacks_turn_action,
+                 "Les attaques d'arme : « opportunity_turn_action » doit désigner une action d'un tour du modèle"
+    attacks.delete("opportunity_turn_action")
+    assert_error template.tap { attacks["long_range_mode"] = "advantage" }, :invalid_weapon_attacks_mode
+    attacks["long_range_mode"] = "disadvantage"
+    assert_error template.tap { attacks["critical_hit"] = 21 }, :invalid_weapon_attacks_critical
+    assert_error template.tap { attacks["critical_hit"] = "20" }, :invalid_weapon_attacks_critical
+  end
+
+  test "the general actions of a turn each spend an action of the turn, with an effect the registry knows" do
+    actions = [{ "key" => "dash", "label" => "Foncer", "help" => "Votre vitesse une fois de plus.",
+                 "turn_action" => "action", "effect" => "dash" }]
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.character_fields.merge!("general_actions" => actions, "improvised_action" => { "turn_action" => "action" })
+    assert_predicate template, :valid?
+
+    assert_error template.tap { actions.first["effect"] = "fly" }, :invalid_general_action_effect
+    actions.first["effect"] = "dash"
+    assert_error template.tap { actions.first["turn_action"] = "reaction" }, :invalid_general_action_turn_action
+    actions.first["turn_action"] = "action"
+    assert_error template.tap { actions << actions.first.dup }, :duplicate_general_action
+    actions.pop
+    assert_error template.tap { actions.first["help"] = "x" * 161 }, :invalid_general_action_help
+    actions.first["help"] = nil
+    assert_error template.tap { template.character_fields["improvised_action"] = { "turn_action" => "bonus" } },
+                 :invalid_improvised_action
+  end
+
+  test "using an item spends an action of the turn, by category of item, and swapping a weapon another" do
+    potion = { "category" => "Potion", "turn_action" => "bonus_action", "consumed" => true }
+    item_uses = { "turn_action" => "action", "categories" => [potion], "weapon_swap" => "interaction" }
+    template = with_turn_actions(%w[action bonus_action interaction].map { |key| { "key" => key, "label" => key } })
+    template.character_fields["item_uses"] = item_uses
+    assert_predicate template, :valid?
+
+    assert_error template.tap { potion["turn_action"] = "reaction" }, :invalid_item_use_category_rule
+    potion["turn_action"] = "bonus_action"
+    assert_error template.tap { potion["consumed"] = "yes" }, :invalid_item_use_category_rule
+    potion["consumed"] = true
+    assert_error template.tap { item_uses["categories"] << potion.dup }, :duplicate_item_use_category
+    item_uses["categories"].pop
+    assert_error template.tap { item_uses["weapon_swap"] = "reaction" }, :invalid_item_use_weapon_swap
+    item_uses["weapon_swap"] = "interaction"
+    assert_error template.tap { item_uses.delete("turn_action") }, :invalid_item_use_turn_action
+  end
+
+  test "casting a spell spends the action of the turn its casting time names, read in the fields of the spells" do
+    bonus = { "casting_time" => "Action bonus", "turn_action" => "bonus_action" }
+    spell_casting = { "casting_time_from" => "casting_time", "concentration_from" => "concentration",
+                      "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" }, bonus] }
+    template = with_turn_actions(%w[action bonus_action].map { |key| { "key" => key, "label" => key } })
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" },
+                                           { "key" => "concentration", "label" => "Concentration", "type" => "boolean" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { bonus["turn_action"] = "reaction" }, :invalid_spell_casting_time
+    bonus["turn_action"] = "bonus_action"
+    assert_error template.tap { spell_casting["casting_times"] << bonus.dup }, :duplicate_spell_casting_time
+    spell_casting["casting_times"].pop
+    assert_error template.tap { spell_casting["casting_time_from"] = "concentration" }, :invalid_spell_casting_time_from
+    spell_casting["casting_time_from"] = "casting_time"
+    assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
+  end
+
+  test "the saving throw of concentration rolls a field of the sheet, its difficulty in positive whole numbers" do
+    save = { "field" => "strength", "minimum" => 10, "damage_divisor" => 2, "maximum" => 30 }
+    spell_casting = { "casting_time_from" => "casting_time", "concentration_save" => save,
+                      "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" }] }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { save["field"] = "level" }, :invalid_spell_concentration_save
+    save["field"] = "strength"
+    assert_error template.tap { save["damage_divisor"] = 0 }, :invalid_spell_concentration_save
+    save["damage_divisor"] = 2
+    assert_error template.tap { save["minimum"] = 40 }, :invalid_spell_concentration_save
+    save["minimum"] = 10
+    assert_error template.tap { save.delete("maximum") }, :invalid_spell_concentration_save
+  end
+
+  test "a stance spends a resource an option gives, and grants defenses by kind" do
+    template = build_template do |fields|
+      fields.first["effects"]["Guerrier"] = fields.first["effects"]["Guerrier"].merge(
+        "resources" => [{ "key" => "second_wind", "label" => "Second souffle", "uses" => [1] * 20,
+                          "recovery" => "short_rest" }]
+      )
+    end
+    stance = { "key" => "fury", "label" => "Furie", "resource" => "second_wind",
+               "damage_defenses" => { "resistance" => ["fire"] } }
+    template.character_fields["stances"] = [stance]
+    assert_predicate template, :valid?
+
+    assert_error template.tap { stance["resource"] = "rage" }, :invalid_stance
+    stance["resource"] = "second_wind"
+    assert_error template.tap { stance["damage_defenses"] = { "armor" => ["fire"] } }, :invalid_stance
+  end
+
+  test "an option may grant damage defenses by kind, never an unknown kind" do
+    template = build_template do |fields|
+      fields.first["effects"]["Guerrier"] = fields.first["effects"]["Guerrier"].merge(
+        "damage_defenses" => { "shield" => ["fire"] }
+      )
+    end
+
+    assert_error template, :unknown_effect_value
+  end
+
+  test "an option of a class may give a mode of the dice to the saving throw of concentration, a mode declared" do
+    option = { "key" => "eldritch-mind", "label" => "Esprit occulte", "description" => "Avantage.",
+               "effects" => { "concentration_save_mode" => "advantage" } }
+    template = build_template
+    template.character_fields["dice_rolls"] = { "modes" => [{ "key" => "advantage", "label" => "Avantage", "dice" => 2,
+                                                              "keep" => "highest" }] }
+    template.character_fields["class_choices"] = [{ "key" => "invocations", "label" => "Invocations",
+                                                    "changes" => "level_up_one", "options" => [option] }]
+    assert_predicate template, :valid?
+
+    assert_error template.tap { option["effects"]["concentration_save_mode"] = "luck" }, :invalid_class_choice_option
+  end
+
+  test "a casting time may be listed without an action of the turn, for its pill; the others are named once" do
+    spell_casting = { "casting_time_from" => "casting_time", "other_casting_times_label" => "Plus long",
+                      "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" },
+                                          { "casting_time" => "Réaction" }] }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { spell_casting["other_casting_times_label"] = "Plus\nlong" },
+                 :invalid_spell_other_casting_times_label
+  end
+
+  test "a casting time spent out of its turn names the action it spends" do
+    reaction = { "casting_time" => "Réaction", "turn_action" => "reaction", "out_of_turn" => true }
+    spell_casting = { "casting_time_from" => "casting_time", "casting_times" => [reaction] }
+    template = with_turn_actions([{ "key" => "reaction", "label" => "Réaction" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" }] }
+    template.character_fields["spell_casting"] = spell_casting
+    assert_predicate template, :valid?
+
+    assert_error template.tap { reaction.delete("turn_action") }, :invalid_spell_casting_time
+    reaction["turn_action"] = "reaction"
+    assert_error template.tap { reaction["out_of_turn"] = "oui" }, :invalid_spell_casting_time
+  end
+
   test "a list with labels gives a name to each of its options" do
     named_list = { "key" => "rank", "label" => "Rang", "type" => "choice", "options" => %w[low high],
                    "labels" => %w[Bas Haut], "section" => "Identité" }
@@ -458,6 +618,24 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_encounters(encounters.merge("color" => "red")), :unknown_encounters_parameter
   end
 
+  test "the attack of a weapon given to a creature reads two abilities of the NPCs and a bonus by challenge rating" do
+    attacks = { "melee_ability" => "strength", "ranged_ability" => "dexterity", "proficiency_from" => "challenge",
+                "proficiency_by_rating" => { "0" => 2, "1" => 2, "2" => 2 } }
+    assert_predicate with_creature_weapon_attacks(attacks), :valid?
+
+    assert_error with_creature_weapon_attacks(attacks.merge("melee_ability" => "challenge")),
+                 :invalid_creature_weapon_attacks_ability
+    assert_error with_creature_weapon_attacks(attacks.merge("proficiency_from" => "strength")),
+                 :invalid_creature_weapon_attacks_rating
+    assert_error with_creature_weapon_attacks(attacks.merge("proficiency_by_rating" => { "99" => 2 })),
+                 :invalid_creature_weapon_attacks_proficiency
+    assert_error with_creature_weapon_attacks(attacks.merge("proficiency_by_rating" => { "1" => 21 })),
+                 :invalid_creature_weapon_attacks_proficiency
+    assert_error with_creature_weapon_attacks(attacks.merge("color" => "red")),
+                 :unknown_creature_weapon_attacks_parameter
+    assert_error with_creature_weapon_attacks("strength"), :invalid_creature_weapon_attacks
+  end
+
   test "the rule sheets have a unique key, a label and entries with a title and a short text" do
     travel = { "key" => "travel", "label" => "Voyage", "entries" => [{ "title" => "Rythme", "text" => "Rapide…" }] }
     assert_predicate with_rule_sheets([travel]), :valid?
@@ -606,11 +784,34 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :unknown_initiative_parameter
   end
 
+  test "the checks roll a die the roller knows, and nothing else" do
+    assert_predicate with_dice_rolls(DICE_ROLLS.merge("checks" => { "sides" => 20 })), :valid?
+
+    template = with_dice_rolls(DICE_ROLLS.merge("checks" => { "sides" => 7, "critical" => 20 }))
+
+    assert_error template, :invalid_checks_sides
+    assert_error template, :unknown_checks_parameter, "Les tests : le réglage « critical » est inconnu"
+    assert_error with_dice_rolls(DICE_ROLLS.merge("checks" => 20)), :invalid_checks_roll
+  end
+
   test "the dice refuse an unknown setting and a value of the wrong shape" do
     assert_error with_dice_rolls(DICE_ROLLS.merge("critical" => 20)), :unknown_dice_rolls_parameter
     assert_error with_dice_rolls([]), :invalid_dice_rolls
     assert_error with_dice_rolls(DICE_ROLLS.merge("modes" => "advantage")), :invalid_dice_roll_modes
     assert_error with_dice_rolls(DICE_ROLLS.merge("initiative" => "d20")), :invalid_initiative_roll
+  end
+
+  test "the actions of a turn: a key and a label each, once each" do
+    action = { "key" => "action", "label" => "Action" }
+    assert_predicate with_turn_actions([action, { "key" => "reaction", "label" => "Réaction" }]), :valid?
+
+    assert_error with_turn_actions([]), :invalid_turn_actions
+    assert_error with_turn_actions("action"), :invalid_turn_actions
+    assert_error with_turn_actions([action, action]), :duplicate_turn_action,
+                 "Les actions d'un tour : la clé « action » est employée deux fois"
+    assert_error with_turn_actions([action.merge("cost" => 1)]), :unknown_turn_action_parameter
+    assert_error with_turn_actions([{ "key" => "Action", "label" => "Action" }]), :invalid_turn_action_key
+    assert_error with_turn_actions([{ "key" => "action", "label" => "" }]), :invalid_turn_action_label
   end
 
   test "the starting equipment has one letter per option, each line an item or a known group" do
@@ -699,8 +900,23 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  def with_creature_weapon_attacks(attacks)
+    build_template.tap do |template|
+      template.npc_fields = { "fields" => [
+        { "key" => "challenge", "label" => "FP", "type" => "choice", "options" => %w[0 1 2] },
+        { "key" => "strength", "label" => "Force", "type" => "ability", "modifier" => "half_above_ten" },
+        { "key" => "dexterity", "label" => "Dextérité", "type" => "ability", "modifier" => "half_above_ten" }
+      ] }
+      template.character_fields["creature_weapon_attacks"] = attacks
+    end
+  end
+
   def with_rule_sheets(sheets)
     build_template.tap { |template| template.character_fields["rule_sheets"] = sheets }
+  end
+
+  def with_turn_actions(turn_actions)
+    build_template.tap { |template| template.character_fields["turn_actions"] = turn_actions }
   end
 
   def with_grid(grid)

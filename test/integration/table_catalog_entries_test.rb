@@ -154,6 +154,17 @@ class TableCatalogEntriesTest < ActionDispatch::IntegrationTest
     assert_match "refresh", response.body
   end
 
+  test "an item saved in the window of the game room loads its panel « Objets » again, never the whole room" do
+    post game_table_catalog_entries_path(@game_table, kind: "item"),
+         params: { catalog_entry: { name: "Corde", properties: { category: "Arme" } } },
+         headers: FRAME_HEADERS.merge("X-Table-Language" => "1")
+
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_select "turbo-stream[action=replace][target=game-room-panel-items-content] turbo-frame[loading=lazy][src=?]",
+                  game_table_room_panel_path(@game_table, "items")
+    assert_no_match "refresh", response.body
+  end
+
   test "only the game master of the table sees and changes its catalog" do
     sign_in User.create!(email: "other@example.com", username: "other", password: TEST_PASSWORD)
     get edit_game_table_catalog_entry_path(@game_table, "magic-missile", kind: "spell")

@@ -9,13 +9,13 @@ module GameRoomHelper
   end
 
   PANEL_ICONS = {
-    "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/skull", "maps" => "shared/icons/map",
-    "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/dices",
-    "items" => "shared/icons/backpack", "inventory" => "shared/icons/backpack",
-    "spells" => "shared/icons/wand_sparkles", "skills" => "shared/icons/list_checks",
-    "features" => "shared/icons/sparkles", "details" => "shared/icons/scroll_text",
-    "prices" => "shared/icons/coins", "encounter" => "shared/icons/swords",
-    "rules" => "shared/icons/book_open"
+    "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/users_round", "maps" => "shared/icons/map",
+    "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/d20",
+    "items" => "shared/icons/breastplate", "inventory" => "shared/icons/adventurer_pack",
+    "spells" => "shared/icons/grimoire", "grimoire" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
+    "features" => "shared/icons/aura", "details" => "shared/icons/scroll_text",
+    "encounter" => "shared/icons/swords",
+    "rules" => "shared/icons/book_open", "reference" => "shared/icons/book_open"
   }.freeze
   # Written in full, so that a search for the file name finds them (rule of the project)
   PANEL_PARTIALS = {
@@ -23,10 +23,12 @@ module GameRoomHelper
     "maps" => "game_rooms/panels/maps", "items" => "game_rooms/panels/items",
     "inventory" => "game_rooms/panels/inventory", "spells" => "game_rooms/panels/spells",
     "skills" => "game_rooms/panels/skills", "features" => "game_rooms/panels/features",
-    "details" => "game_rooms/panels/details", "prices" => "game_rooms/panels/prices",
+    "details" => "game_rooms/panels/details",
     "encounter" => "game_rooms/panels/encounter", "rules" => "game_rooms/panels/rules",
-    "dice" => "game_rooms/panels/dice"
+    "reference" => "game_rooms/panels/reference", "dice" => "game_rooms/panels/dice"
   }.freeze
+  # The parts of « Référence » of the game master (game_rooms/panels/_reference), written in full too
+  REFERENCE_PARTIALS = { "rules" => "game_rooms/panels/rules", "prices" => "game_rooms/panels/prices" }.freeze
   # The sections of the window of the settings, written in full too (GameRoom#settings_sections)
   SETTINGS_PARTIALS = {
     "participants" => "game_rooms/settings/participants", "rules" => "game_rooms/settings/rules",
@@ -44,16 +46,16 @@ module GameRoomHelper
   # (data-size="stage"), the room between the bar of tools, the islands at the top and the strip of the fighters, the
   # places straight on the board (decision: not in a card), under the panels and the chat and never over them
   # (Anthony's request of 1 December: they stay usable): its left edge after an open panel, its right edge before the
-  # chat while it is unfolded; the places sized to fit in it (video_island_controller.js#fitStagePlaces). While the
+  # chat while it is shown; the places sized to fit in it (video_island_controller.js#fitStagePlaces). While the
   # map editor is open, in the room between the
   # island at the top left and its panel on the right (they shrink together rather than run over the panel)
   VIDEO_CLASSES = %w[
-    group/video absolute top-4 left-1/2 z-20 hidden max-w-[calc(100%-40rem)] -translate-x-1/2 flex-col items-center
-    md:flex data-video-covers-title:max-w-[calc(100%-25rem)]
-    data-[size=stage]:top-22 data-[size=stage]:right-4 data-[size=stage]:bottom-22 data-[size=stage]:left-22
-    data-[size=stage]:z-10
+    group/video absolute top-4 left-1/2 z-20 hidden max-w-[calc(100%-25rem)] -translate-x-1/2 flex-col items-center
+    md:flex
+    data-[size=stage]:top-22 data-[size=stage]:right-4 data-[size=stage]:bottom-[var(--stage-bottom,5.5rem)]
+    data-[size=stage]:left-22 data-[size=stage]:z-10
     md:group-has-[[data-game-room-panels-target=panel][data-open]]/room:data-[size=stage]:left-[460px]
-    lg:group-has-[[data-game-room-chat]:not([hidden]):not([data-folded])]/room:data-[size=stage]:right-[21rem]
+    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:data-[size=stage]:right-[21rem]
     data-[size=stage]:max-w-none data-[size=stage]:translate-x-0 data-[size=stage]:justify-center
     group-data-editing-map/room:left-[calc(50%-0.75rem)] group-data-editing-map/room:max-w-[calc(100%-43rem)]
   ].join(" ").freeze
@@ -83,19 +85,12 @@ module GameRoomHelper
 
   # An island over the board: a card of surface with its thin border and a shadow, which detaches it from the map
   ISLAND_CLASSES = "rounded-xl border border-line bg-surface shadow-lg".freeze
-  # A button of the islands (settings, the way out), an icon alone in a square of 44 px, its name in its tooltip and
-  # for screen readers; the open panel in surface-raised, like the current page in the navigation of the app
-  TOOL_CLASSES = %w[
-    group relative flex size-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors
-    hover:bg-surface-raised hover:text-ink aria-expanded:bg-surface-raised aria-expanded:text-ink
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
-  ].join(" ").freeze
-  # The name of the island buttons at the top right, shown when they are hovered or reached with the keyboard, under
-  # them, after 150 ms. Hidden from screen readers: the button is named by its aria-label. Ink on page: 14 and more
-  TOOLTIP_CLASSES = %w[
-    pointer-events-none absolute top-full right-0 z-40 mt-2 rounded-md bg-ink px-2 py-1 text-xs font-medium
-    whitespace-nowrap text-page opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-hover:delay-150
-    group-focus-visible:opacity-100
+  # « Paramètres » and « Quitter la partie » in their island at the top right (game_rooms/_top_bar, decision of Anthony,
+  # 4 December: « pas trop gros »), like the zoom at the top left: squares of 32 px, the icon 18 px, named in their
+  # tooltip and for screen readers
+  EXIT_TOOL_CLASSES = %w[
+    flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink transition-colors
+    hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
 
   def game_room_panel_id(panel)
@@ -107,6 +102,14 @@ module GameRoomHelper
   end
 
   # The name of a tool, « (bientôt) » after it for a tool to come
+  # The parts of « Référence » the table has: its rule sheets, its price lists
+  def reference_parts(game_room)
+    parts = []
+    parts << "rules" if game_room.rule_sheets.any?
+    parts << "prices" if game_room.game_table.price_lists.any?
+    parts
+  end
+
   def game_room_tool_name(game_room, panel)
     name = t("game_rooms.panels.#{panel}.title")
     game_room.coming_soon?(panel) ? t("game_rooms.toolbar.coming_soon_label", name: name) : name
@@ -128,10 +131,10 @@ module GameRoomHelper
 
   # Leaving the game is asked first in the confirmation window, from a form that sends a GET to « Mes tables »
   # (button_to): Turbo asks only for a form, and the window reads its button text on the form (a link made into a
-  # form by Turbo loses it)
-  def leave_game_form_data(game_room)
-    { turbo_confirm: t("game_rooms.top_bar.leave_confirm", name: game_room.game_table.name),
-      confirm_button: t("game_rooms.top_bar.leave") }
+  # form by Turbo loses it). Escape in a quiet room sends it too (game_room_panels_controller.js#askToLeave)
+  def leave_game_form_data(game_table)
+    { turbo_confirm: t("game_rooms.top_bar.leave_confirm", name: game_table.name),
+      confirm_button: t("game_rooms.top_bar.leave"), game_room_panels_target: "leaveForm" }
   end
 
   # Into the window of the room, never prefetched (an answer laid out for the window must not serve the whole page)

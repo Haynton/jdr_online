@@ -1,21 +1,35 @@
 <%# One panel of the game room, opened by its tool (game_rooms/_toolbar): a floating card beside the bar from 768 px,
-    360 px wide, 12 px beside the bar and centred on the height of the screen like it (Anthony's request: a short
-    panel opens level with the bar, a tall one grows both ways), never closer than 88 px to the top and the foot (12 px
-    under the islands at the top), scrolling beyond, laid over the board (it never moves it); on a phone, the screen above the bar. Its
-    title, a cross that closes it, then its content, which scrolls. Hidden until opened: by :target without
-    JavaScript, by data-open with it (game_room_panels_controller.js) %>
+    360 px wide, 12 px beside the bar, between the cameras and the card at the bottom (decision of Anthony, 5 December:
+    game_room_panels_controller.js#fitPanel places it under what stands at the top of its column and above what stands
+    at its foot, centred between them; without them, 88 px from the top and the foot), scrolling beyond, laid over the
+    board (it never moves it); on a phone, the screen above the bar. Its
+    title on a header of 44 px, in 14 px, and the cross of 32 px of the windows (size :close; decision of Anthony,
+    4 December: the title took too much room), then its content, which scrolls. Hidden until opened: by :target without
+    JavaScript, by data-open with it (game_room_panels_controller.js). « Ma fiche » of a player is a window instead
+    (game_rooms/_sheet_window) %>
+<% if panel == SheetTabsHelper::SHEET_PART %>
+  <%= render SheetTabsHelper::SHEET_WINDOW_PARTIAL, game_room: game_room %>
+<% else %>
 <% title = t("game_rooms.panels.#{panel}.title") %>
 <section id="<%= game_room_panel_id(panel) %>" aria-labelledby="<%= game_room_panel_id(panel) %>-title" tabindex="-1"
          class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute inset-x-3 top-3 bottom-20 z-30 hidden flex-col overflow-hidden shadow-xl outline-none target:flex data-open:flex md:top-1/2 md:right-auto md:bottom-auto md:left-22 md:max-h-[calc(100dvh-11rem)] md:w-[360px] md:-translate-y-1/2"
          data-game-room-panels-target="panel">
-  <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5">
-    <h2 id="<%= game_room_panel_id(panel) %>-title" class="truncate text-base font-semibold text-ink"><%= title %></h2>
-    <%= link_to "#", class: button_classes(:quiet, size: :compact_icon), title: t(".close", name: title),
+  <header class="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-line pr-2 pl-5">
+    <h2 id="<%= game_room_panel_id(panel) %>-title" class="truncate text-sm font-semibold text-ink"><%= title %></h2>
+    <%= link_to "#", class: button_classes(:quiet, size: :close), title: t(".close", name: title),
                 aria: { label: t(".close", name: title) }, data: { action: "game-room-panels#close" } do %>
-      <%= render "shared/icons/x", css_class: "size-5" %>
+      <%= render "shared/icons/x", css_class: "size-4" %>
     <% end %>
   </header>
-  <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4" data-panel-scroll>
-    <%= render game_room_panel_partial(game_room, panel), game_room: game_room, panel: panel %>
+  <div id="<%= game_room_panel_id(panel) %>-body" class="min-h-0 flex-1 overflow-y-auto px-5 py-4" data-panel-scroll>
+    <% if room_panel_loaded_on_opening?(panel) %>
+      <%= turbo_frame_tag game_room_panel_frame_id(panel), src: game_table_room_panel_path(game_room.game_table, panel),
+                                                          loading: :lazy do %>
+        <p class="text-sm text-muted"><%= t(".loading") %></p>
+      <% end %>
+    <% else %>
+      <%= render game_room_panel_partial(game_room, panel), game_room: game_room, panel: panel %>
+    <% end %>
   </div>
 </section>
+<% end %>

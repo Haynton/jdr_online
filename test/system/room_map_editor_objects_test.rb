@@ -1,6 +1,7 @@
 require "application_system_test_case"
 
-# The map editor of the game room: with no tool in hand, an object put is dragged elsewhere (Julien's request)
+# The map editor of the game room: with no tool in hand, one click takes an object put back in hand, the next puts it
+# (Julien's request, made one click by Anthony's of 5 December)
 class RoomMapEditorObjectsTest < ApplicationSystemTestCase
   include MapEditorBoardActions
 
@@ -19,15 +20,27 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
     sign_in_as_game_master
   end
 
-  test "with no tool in hand, an object put is dragged elsewhere, kept at « Terminer »" do
+  test "with no tool in hand, an object put is taken in hand and put elsewhere, kept at « Terminer »" do
     open_map_editor
 
-    drag_on_board(from: [2, 1], to: [5, 6])
+    click_board_cell(2, 1)
+    click_board_cell(5, 6)
 
-    assert_edited_object_at([4, 6])
+    assert_edited_object_at([5, 6])
     click_on "Terminer"
     assert_no_selector "[data-editing-map]"
-    assert_equal [4, 6], @tavern.reload.layout["objects"].first.values_at("column", "row")
+    assert_equal [5, 6], @tavern.reload.layout["objects"].first.values_at("column", "row")
+  end
+
+  test "an object still in hand at « Terminer » stays where it was" do
+    open_map_editor
+
+    click_board_cell(2, 1)
+    click_on "Terminer"
+
+    assert_no_selector "[data-editing-map]"
+    objects = @tavern.reload.layout["objects"]
+    assert_equal [[1, 1]], objects.map { |placed_object| placed_object.values_at("column", "row") }
   end
 
   test "with no tool in hand, an open hand over an object put shows it can be dragged" do
@@ -41,8 +54,10 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
 
   test "an undo gives the object back to its place, and the open hand follows it under a still pointer" do
     open_map_editor
-    drag_on_board(from: [2, 1], to: [5, 6])
-    assert_edited_object_at([4, 6])
+    click_board_cell(2, 1)
+    click_board_cell(5, 6)
+    assert_edited_object_at([5, 6])
+    hover_board_cell(6, 6)
     assert_board_cursor "grab"
 
     # Sent as the page reads it: a key sent by Selenium follows the keyboard of the machine (« w » in AZERTY)

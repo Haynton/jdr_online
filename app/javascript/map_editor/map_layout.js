@@ -104,6 +104,21 @@ export default class MapLayout {
     }
   }
 
+  // The drawing alone (floors, walls and doors, objects) with the size of its grid: kept by an editor when the map goes
+  // on a picture, whose grid may cut it, and given back when it comes back to Draw (takeDrawingBack)
+  keptDrawing() {
+    return { columns: this.grid.columns, rows: this.grid.rows, floors: new Map(this.floors), edges: new Map(this.edges),
+             objects: this.objects.map((placedObject) => ({ ...placedObject })) }
+  }
+
+  // The drawing kept, on its own grid: what was laid on the picture (blocked cells, events) stays where it still holds
+  takeDrawingBack({ floors, edges, objects }, grid) {
+    this.cropTo(grid)
+    this.floors = new Map(floors)
+    this.edges = new Map(edges)
+    this.objects = objects.map((placedObject) => ({ ...placedObject }))
+  }
+
   // What goes out of the new grid is taken out: floors, walls and doors, objects that do not hold in it whole
   cropTo(grid) {
     const isOutside = ([column, row]) => !grid.inside(column, row)
@@ -345,7 +360,8 @@ export default class MapLayout {
     return false
   }
 
-  // What is on top is taken first (Julien's request: an object is moved rather than put again)
+  // What is on top is taken first (Julien's request: an object is moved rather than put again; taken back in hand by one
+  // click since Anthony's request of 5 December)
   draggableAt(column, row) {
     const token = this.tokenAt(column, row)
     if (token) return { dragged: token, kind: "token" }
@@ -355,11 +371,10 @@ export default class MapLayout {
     return placedObject ? { dragged: placedObject, kind: "object" } : null
   }
 
-  // An object follows the rule of an object put, ignoring itself
-  mayMove({ dragged, kind }, column, row) {
+  // A token or an event dragged. An object is not dragged: one click takes it back in hand (map_editor/carried_object.js)
+  mayMove({ kind }, column, row) {
     if (kind === "token") return this.mayHoldToken(column, row)
-    if (kind === "event") return this.grid.inside(column, row) && !this.eventAt(column, row)
-    return kind === "object" && this.mayPlace({ ...dragged, column, row }, dragged)
+    return kind === "event" && this.grid.inside(column, row) && !this.eventAt(column, row)
   }
 }
 

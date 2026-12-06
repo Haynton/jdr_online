@@ -40,7 +40,19 @@ Rails.application.routes.draw do
       # from the bestiary of the catalog (copied) or from nothing
       resources :npcs, only: %i[new create edit update destroy] do
         resource :avatar, only: %i[update destroy], controller: "npc_avatars"
+        # What it carries, from the card of its turn in the game room: the items given to it, one more or one fewer,
+        # or taken away
+        resources :inventory_items, only: %i[index update destroy], controller: "npc_inventory_items" do
+          # Handed to another creature or to a player's character by the game master
+          resource :transfer, only: :create, controller: "npc_item_transfers"
+        end
+        # What play changes on it, from the tab « En jeu » of its window, placed on the board or not: its hit points
+        # and its temporary hit points, its conditions
+        resource :hit_points, only: :update, controller: "npc_hit_points"
+        resources :conditions, only: %i[create destroy], param: :key, controller: "npc_conditions"
       end
+      # The creatures at 0 hit points, deleted at once (« Supprimer les vaincus »)
+      resource :defeated_npcs, only: :destroy
       resource :bestiary, only: :show
       # The maps of the table, listed on « Préparer ma campagne »: each one copied from « Mes cartes » (maps), changed in
       # the map editor (its drawing and its picture saved like those of a map of « Mes cartes »), or, sent as an image
@@ -57,9 +69,23 @@ Rails.application.routes.draw do
         # The hit points of a creature in play, changed by the game master from its quick sheet
         resource :hit_points, only: :update, module: :board_tokens
         # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
-        resource :attack_roll, only: :create, module: :board_tokens
+        resource :attack_roll, only: %i[new create], module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
         resources :conditions, only: %i[create destroy], param: :key, module: :board_tokens
+        # What is left of a turn besides the moves: marked used by the player, given back by the game master
+        resources :turn_actions, only: %i[create destroy], param: :key, module: :board_tokens
+        # A weapon attack of a player on their turn, from the window « Attaquer » (TurnAttacks::WeaponAttack)
+        resource :weapon_attack, only: %i[new create], module: :board_tokens
+        # A general action of a player on their turn (« Foncer », an improvised one), from the window « Actions »
+        resource :general_action, only: %i[new create], module: :board_tokens
+        resource :item_use, only: %i[new create], module: :board_tokens
+        resource :weapon_swap, only: :create, module: :board_tokens
+        resource :spell_cast, only: :create, module: :board_tokens
+        # The reaction of a player out of their turn, from the window « Réaction » of their card: an attack of
+        # opportunity or a spell cast out of the turn
+        resource :reaction, only: :new, module: :board_tokens
+        resource :opportunity_attack, only: :create, module: :board_tokens
+        resource :reaction_cast, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
@@ -93,6 +119,12 @@ Rails.application.routes.draw do
       # The sheet of a character from the game room, in its window: any player's for the game master, their own for a
       # player
       resources :character_sheets, only: :show
+      # The notes of the game master on that character, at the end of « Détails » of its window
+      resources :character_notes, only: :update
+      # Every spell of the table, read by the game master from the bar of the room: the cards of « Changer mes sorts »
+      resource :grimoire, only: :show
+      # A heavy panel of the game room, loaded when it is opened (RoomPanelsHelper::LOADED_ON_OPENING)
+      resources :room_panels, only: :show
       # The game master gives an item of the catalog of the table to a player, from the game room
       resource :item_gift, only: :create
       resource :money_gift, only: :create
@@ -101,12 +133,22 @@ Rails.application.routes.draw do
         # The game master reveals the curse of an item a player carries, or lifts it; makes it sentient (its persona)
         resource :curse, only: %i[update destroy], controller: "item_curses"
         resource :sentience, only: %i[edit update destroy], controller: "item_sentiences"
+        # The game master changes how many a player carries, or takes the whole item away (starting equipment too)
+        resource :quantity, only: :update, controller: "item_quantities"
+        resource :removal, only: :create, controller: "item_removals"
+        # The game master equips it or takes it off
+        resource :equipment, only: :update, controller: "item_equipments"
+        # Handed to the character of another player: by its player, or moved by the game master
+        resource :gift, only: :create, controller: "own_item_gifts"
+        resource :transfer, only: :create, controller: "item_transfers"
       end
       # A player takes an amount out of a value kept with their inventory (gold pieces spent), from the game room
       resources :inventory_values, only: :update, param: :key
       resource :purse, only: :update
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
+      # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
+      resource :spell_use, only: :create
       resource :spellbook_copy, only: :create
       resource :weapon_mastery_choice, only: %i[edit update]
       resource :class_choice, only: %i[edit update]
@@ -125,13 +167,28 @@ Rails.application.routes.draw do
         resources :spell_slots, only: :update, param: :level, controller: "character_spell_slots"
         resource :unarmored_defense, only: :update
         resources :conditions, only: %i[create destroy], param: :key, controller: "character_conditions"
+        resource :concentration, only: :destroy, controller: "character_concentrations"
+        # The rage of a barbarian taken or ended from its card (CharacterStances)
+        resource :stance, only: %i[create destroy], controller: "character_stances"
+        # The damage defenses ticked by hand by the game master (CharacterDamageDefenses)
+        resource :damage_defenses, only: :update, controller: "character_damage_defenses"
       end
       # The feed of the game room: a message typed at the table (GameRoom, ChatMessage)
-      resources :chat_messages, only: :create
+      resources :chat_messages, only: :create do
+        # « Annuler » of the game master on a line of the feed (FeedUndos)
+        resource :undoing, only: :create, module: :chat_messages
+        # The answer of a player to a creature that hit their character, out of its turn (ReactionOffers)
+        resource :reaction, only: %i[create destroy], module: :chat_messages
+      end
       # A roll of dice from the panel « Dés », rolled by the server and written in the feed (DiceRollRecorder)
       resource :dice_roll, only: :create
+      # A roll the game master asks from the game room, and the answer of each player (RollRequests)
+      resources :roll_requests, only: %i[create update destroy]
+      resources :roll_request_answers, only: :update
       resource :turn_by_turn, only: %i[create update destroy]
       resource :player_initiative, only: :create
+      # « Lancer pour eux » of the panel of the initiatives, during the preparation (TurnByTurns::PlayersInitiatives)
+      resource :players_initiatives, only: :create
       resource :turn_order, only: :update
       resource :next_turn, only: :create
       # « Fin de tour » of a player, on the turn of their character or of one of its companions

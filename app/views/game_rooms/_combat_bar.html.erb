@@ -1,0 +1,9 @@
+<%# The hit points of a square picture (game_rooms/_fighter_tile): a band of 6 px under the picture, inside its frame,
+    as long as what is left of them, green above half, red at half or under, on a track in the colour of the fields
+    (« bas de la vignette », Anthony, 5 December; the mock-up of Anthony of the same day: in the frame, cut by it).
+    Replaced at once when they change (game_tables/character_vitals/_streams, board_tokens/hit_points/_streams), by
+    its id: with_id: false for a copy (the window of the fighters, game_rooms/_fighters_window), which keeps the one of
+    the strip unique %>
+<span <%= tag.attributes(id: ("combat-bar-#{group_key}" if local_assigns.fetch(:with_id, true))) %> class="flex h-1.5 w-full shrink-0 bg-field" aria-hidden="true">
+  <span class="h-full <%= hit_points_bar_color(percent) %>" style="width: <%= percent.to_i %>%"></span>
+</span>

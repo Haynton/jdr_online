@@ -2,13 +2,16 @@ require "test_helper"
 require "turbo/broadcastable/test_helper"
 
 # The hit points of an NPC or an enemy on the board (GameTables::BoardTokens::HitPointsController, TokenHitPoints):
-# saved by the game master alone, on its token for a copy, on its character for one of a kind, sent to the game master
+# saved by the game master alone, on its character, from its token or its window (GameTables::NpcHitPointsController),
+# sent to the game master
 class TokenHitPointsTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
 
   NPC_FIELDS = { "fields" => [
     { "key" => "hp", "label" => "Points de vie", "type" => "resource", "receives_damage" => true,
-      "section" => "Combat" }
+      "section" => "Combat" },
+    { "key" => "temp_hp", "label" => "Points de vie temporaires", "type" => "resource", "absorbs_damage_for" => "hp",
+      "internal" => true, "section" => "Combat" }
   ] }.freeze
 
   setup do
@@ -24,7 +27,7 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10, layout: room_layout)
     BoardMapChanger.new(@game_table, @tavern).call
     @first_goblin = @tavern.board_tokens.create!(character: @goblin, column: 1, row: 1)
-    @second_goblin = @tavern.board_tokens.create!(character: @goblin, column: 2, row: 1)
+    @second_goblin = @tavern.board_tokens.create!(character: creature_like(@goblin), column: 2, row: 1)
   end
 
   test "the game master hurts one goblin, the other keeps its hit points, the game master alone is told" do
@@ -35,8 +38,8 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
         patch game_table_board_token_hit_points_path(@game_table, @first_goblin), params: { delta: -3 }
       end
       targets = game_master_broadcasts.map { |stream| stream["target"] }
-      assert_equal ["token-#{@first_goblin.id}-hit-points", "token-#{@first_goblin.id}-hit-points-bar",
-                    "combat-ring-token-#{@first_goblin.id}"], targets
+      assert_equal vitals_targets("npc-#{@goblin.id}") + vitals_targets("token-#{@first_goblin.id}", token: true),
+                   targets
     end
 
     assert_response :ok
@@ -57,16 +60,48 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     assert_equal 7, @first_goblin.reload.hit_points["current"]
   end
 
-  test "a character one of a kind keeps its hit points in its own sheet" do
-    innkeeper = @game_table.characters.create!(kind: :npc, name: "Aubergiste", one_of_a_kind: true,
-                                               sheet: { "hp" => hit_points(5) })
-    token = @tavern.board_tokens.create!(character: innkeeper, column: 3, row: 1)
+  test "its temporary hit points, set by the game master, take a loss first, as the rules say" do
+    sign_in @game_master
+    path = game_table_board_token_hit_points_path(@game_table, @first_goblin)
+
+    patch path, params: { temporary_hit_points_delta: 5 }
+    assert_equal 5, @first_goblin.reload.temporary_hit_points
+
+    patch path, params: { delta: -3 }
+    assert_equal [7, 2], [@first_goblin.reload.hit_points["current"], @first_goblin.temporary_hit_points]
+
+    patch path, params: { delta: -4 }
+    assert_equal [5, 0], [@first_goblin.reload.hit_points["current"], @first_goblin.temporary_hit_points]
+    assert_not @goblin.reload.sheet.key?("temp_hp")
+
+    patch path, params: { delta: 2 }
+    assert_equal [7, 0], [@first_goblin.reload.hit_points["current"], @first_goblin.temporary_hit_points]
+  end
+
+  test "the hit points live in the sheet of the creature, its token reads them there" do
     sign_in @game_master
 
-    patch game_table_board_token_hit_points_path(@game_table, token), params: { delta: -2 }
+    patch game_table_board_token_hit_points_path(@game_table, @first_goblin), params: { delta: -2 }
 
-    assert_equal 3, innkeeper.reload.sheet["hp"]["current"]
-    assert_equal 3, token.reload.hit_points["current"]
+    assert_equal 5, @goblin.reload.sheet["hp"]["current"]
+    assert_not @first_goblin.reload.has_attribute?(:sheet)
+  end
+
+  test "its window changes them on its character, placed on the board or not; its tokens are told too" do
+    sign_in @game_master
+    bandit = @game_table.characters.create!(kind: :monster, name: "Bandit", sheet: { "hp" => hit_points(9) })
+
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_npc_hit_points_path(@game_table, @goblin), params: { delta: -2 }
+    end
+    assert_equal(vitals_targets("npc-#{@goblin.id}") + vitals_targets("token-#{@first_goblin.id}", token: true),
+                 broadcasts.map { |stream| stream["target"] })
+    assert_equal 5, @first_goblin.reload.hit_points["current"]
+
+    patch game_table_npc_hit_points_path(@game_table, bandit), params: { temporary_hit_points_delta: 4 }
+    patch game_table_npc_hit_points_path(@game_table, bandit), params: { delta: -6 }
+    assert_equal [7, 0], [bandit.reload.hit_points["current"], bandit.temporary_hit_points]
+    assert_select "turbo-stream[action=replace][target=npc-#{bandit.id}-hit-points]", text: %r{7/9}
   end
 
   test "a player cannot change the hit points of a creature" do
@@ -74,6 +109,9 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
 
     patch game_table_board_token_hit_points_path(@game_table, @first_goblin), params: { delta: -3 }
 
+    assert_response :not_found
+    sign_in @player
+    patch game_table_npc_hit_points_path(@game_table, @goblin), params: { delta: -3 }
     assert_response :not_found
     assert_equal 7, @first_goblin.reload.hit_points["current"]
   end
@@ -83,6 +121,13 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
   def room_layout
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
     MapTemplate::BLANK_LAYOUT.merge("floors" => floors)
+  end
+
+  # What a change of its hit points replaces: in its window (npc-<id>), on each of its tokens (token-<id>)
+  def vitals_targets(owner_key, token: false)
+    targets = ["#{owner_key}-hit-points", "#{owner_key}-hit-points-bar", "#{owner_key}-temporary-hit-points"]
+    targets += ["combat-ring-#{owner_key}", "combat-bar-#{owner_key}"] if token
+    targets + ["#{owner_key}-conditions"]
   end
 
   def hit_points(max, current: max)

@@ -9,10 +9,10 @@
     <span class="absolute size-8 rotate-45 rounded-[5px] bg-brass/30 motion-safe:animate-ping"></span>
     <span class="size-8 rotate-45 rounded-[5px] bg-brass motion-safe:animate-pulse"></span>
   </span>
-  <p class="mb-2 text-xs font-semibold tracking-widest uppercase"><%= invitation_eyebrow(@game_table) %></p>
+  <p id="waiting-room-eyebrow" class="mb-2 text-xs font-semibold tracking-widest uppercase"><%= invitation_eyebrow(@game_table) %></p>
   <h1 id="waiting-room-title" class="text-[28px] leading-tight font-extrabold tracking-tight text-balance text-ink">
     <%= @game_table.name %>
   </h1>
-  <p class="mt-4 text-ink" role="status"><%= t(".waiting", username: @game_table.game_master&.username) %></p>
+  <p id="waiting-room-game-master" class="mt-4 text-ink" role="status"><%= waiting_for_game_master(@game_table) %></p>
   <p class="mt-2 text-sm text-balance text-muted"><%= t(".opens_by_itself") %></p>
 </section>

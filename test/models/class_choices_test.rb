@@ -27,6 +27,14 @@ class ClassChoicesTest < ActiveSupport::TestCase
     assert_not_includes warlock(level: 5).class_choice_groups.groups.first.offered_keys, "thirsting-blade"
   end
 
+  test "Eldritch Mind gives the advantage to the saving throw of concentration" do
+    assert_nil warlock(level: 2).concentration_save_mode_key
+
+    character = warlock(level: 2, class_choices: { "eldritch_invocations" => ["eldritch-mind"] })
+
+    assert_equal "advantage", character.concentration_save_mode_key
+  end
+
   test "the server refuses too many options, an option not offered, and the same option twice" do
     character = warlock(level: 1, class_choices: { "eldritch_invocations" => %w[eldritch-mind armor-of-shadows] })
     assert character.tap(&:validate).errors.of_kind?(:class_choices, :too_many)

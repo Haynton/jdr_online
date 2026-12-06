@@ -43,22 +43,23 @@ module BoardTokensHelper
   private
 
   def board_tokens_seen(game_map, game_master:)
-    tokens = game_map.board_tokens.includes(character: [:participation, { avatar_attachment: :blob }])
+    tokens = game_map.board_tokens.includes(character: [:game_table, :participation, { avatar_attachment: :blob }])
     game_master ? tokens : tokens.where(hidden: false)
   end
 
   def numbered_own_hidden_tokens(board_map, character)
     board_map.numbered_tokens(board_map.board_tokens.where(character:, hidden: true)
-                                       .includes(character: [:participation, { avatar_attachment: :blob }]))
+                                       .includes(character: [:game_table, :participation,
+                                                             { avatar_attachment: :blob }]))
   end
 
   def board_token_data(token, game_master:)
     character = token.character
     { id: token.id, name: token.displayed_name, kind: character.kind, column: token.column, row: token.row,
       number: token.shown_number, letter: (token.letter if game_master),
-      hidden: board_token_hidden?(token, game_master:),
+      hidden: board_token_hidden?(token, game_master:), down: character.down?,
       picture: board_token_picture(character), character_id: board_token_character_id(character, game_master:),
-      custom_name: (token.name if game_master), character_name: (character.name if game_master),
+      character_name: (character.name if game_master),
       video_identity: board_token_video_identity(character) }
   end
 

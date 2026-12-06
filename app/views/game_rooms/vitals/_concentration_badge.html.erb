@@ -1,0 +1,20 @@
+<%# The concentration of a player's character on the card of the player and on the card of the turn of the game master
+    (decision of Anthony, 6 December: « concentration ne se place pas bien dans la carte », the same as the rage:
+    a line under the name took the height of the card, each pixel of it hides the board). Shaped as the numbers of the
+    card, beside them, before the stance, as small as the rage (« c'est trop gros », Anthony): the wand alone,
+    « Conc. » in small capitals under it, in gold tonal, the spell held in its tooltip; a click ends it, asked first (GameTables::CharacterConcentrationsController). The line
+    (game_rooms/vitals/_concentration) stays in the windows. Always in the page, empty without one, so that it comes
+    back (game_tables/character_vitals/_streams) %>
+<div id="character-<%= character.id %>-concentration-badge" class="flex shrink-0 empty:hidden"><% if (spell = character.concentration_spell) %>
+  <%= button_to game_table_character_vital_concentration_path(character.game_table, character), method: :delete,
+                class: "#{DamageDefensesHelper::STANCE_CLASSES} bg-primary-soft text-primary-soft-ink ring-1 ring-primary-soft-ink/50 ring-inset",
+                title: t("game_rooms.vitals.concentration.held", spell:),
+                aria: { label: t("game_rooms.vitals.concentration.end_on", spell:) },
+                form: { data: { turbo_confirm: t("game_rooms.vitals.concentration.end_confirm", spell:),
+                                confirm_button: t("game_rooms.vitals.concentration.end_button") } } do %>
+    <span class="<%= StoryCardsHelper::STAT_VALUE_CLASSES %> flex h-[1.5625rem] items-center">
+      <%= render "shared/icons/wand_sparkles", css_class: "size-5 shrink-0" %>
+    </span>
+    <span class="text-[9px] font-bold tracking-[0.1em] uppercase"><%= t("game_rooms.vitals.concentration.short") %></span>
+  <% end %>
+<% end %></div>

@@ -8,12 +8,12 @@ module GameTables
 
     def update
       @inventory_item.reveal_curse
-      back_to_the_sheet
+      answer_on_the_sheet
     end
 
     def destroy
       @inventory_item.lift_curse
-      back_to_the_sheet
+      answer_on_the_sheet
     end
 
     private

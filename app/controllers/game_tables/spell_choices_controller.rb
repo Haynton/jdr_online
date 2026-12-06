@@ -2,19 +2,22 @@
 # (decision of 26 November: whenever they like, within the numbers of their class and their level, which
 # CharacterSpellsValidator checks; each change is written in the chat, so that the game master sees it). The list is
 # the one of the Spells step of the creation (game_tables/character_steps/spells/_choices), in the window of the room.
-# Only a player accepted at the table, with a complete character who has spells to choose; anyone else gets a 404.
+# Only a player accepted at the table, with a complete character who has spells to choose, out of a turn by turn
+# (decision of Anthony, 6 December: « le joueur ne doit pas pouvoir modifier ses sorts pendant le tour par tour »);
+# anyone else, or during one, gets a 404.
 # With multiclassing, one class at a time (class_option, a tab per class that casts spells): its spells only
 module GameTables
   class SpellChoicesController < ApplicationController
     include VariesOnTurboFrame
+    include SharesANewSheet
 
     before_action :set_own_character
 
     def edit
     end
 
-    # Saved: the room is refreshed (its panel « Sorts », the window closed), the change written in the chat. Refused
-    # (too many spells in a group), the list comes back with its errors
+    # Saved: « Sorts » and « Ma fiche » come back (SharesANewSheet), the window closed, the change in the chat.
+    # Refused (too many spells in a group), the list comes back with its errors
     def update
       spells_before = chosen_spell_names
       class_option = @spell_choices.class_option if @spell_choices.other_class?
@@ -22,10 +25,7 @@ module GameTables
       return render(:edit, status: :unprocessable_content) unless @character.save
 
       record_change(spells_before)
-      # The other rooms of the table follow (the quick sheet and the strip of the game master); this page ignores the
-      # refresh it caused (same request id) and refreshes itself below
-      Turbo::StreamsChannel.broadcast_refresh_to(@game_table)
-      render turbo_stream: turbo_stream.refresh(request_id: nil)
+      answer_with_the_new_sheet
     end
 
     private
@@ -35,6 +35,7 @@ module GameTables
       @game_table = participation.game_table
       @character = participation.character
       raise ActiveRecord::RecordNotFound unless @character&.complete?
+      raise ActiveRecord::RecordNotFound if @game_table.turns_running?
 
       @spell_classes = @character.spell_choices_by_class.select { |choices| choices.groups.any? }
       @spell_choices = @spell_classes.find { |choices| choices.class_option == params[:class_option] } ||

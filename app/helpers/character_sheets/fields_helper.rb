@@ -40,13 +40,6 @@ module CharacterSheets
       character.errors[:"sheet.#{field['key']}"].first
     end
 
-    # A help of its type when it has one (a resource is typed by its maximum: FieldTypes::Resource), otherwise the help
-    # of the template
-    def sheet_field_hint(field)
-      fixed_hint = FieldTypes.of(field).fixed_hint
-      fixed_hint ? t(fixed_hint) : field["help"]
-    end
-
     # The abbreviation of the ability a bonus is based on (DEX), from the ability field itself
     def sheet_ability_abbreviation(fields, ability_key)
       ability = fields.find { |field| field["key"] == ability_key }

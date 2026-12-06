@@ -1,0 +1,63 @@
+<%# Every fighter in a window in the middle of the screen, opened by « +N » of the strip (game_rooms/_story_party_more,
+    fighters_window_controller.js; idea of Anthony, 5 December, instead of the small list above « +N »): their
+    square pictures in a row that scrolls sideways, with arrows, faded at its edges, like the covers of a table
+    (card_row_controller.js). While a turn by turn goes on, the game master drags a picture to change the order
+    (combat_strip_controller.js, the whole order saved from this row, data-whole-order); a click on a picture opens its
+    quick sheet and closes the window. A player sees the pictures alone. Part of the strip, sent again with it: the
+    window opens again by itself while it was open (fighters_window_controller.js) %>
+<% game_master = game_room.game_master? %>
+<% window_id = FightersWindowHelper::WINDOW_ID %>
+<dialog id="<%= window_id %>" aria-labelledby="<%= window_id %>-title" tabindex="-1"
+        class="pointer-events-auto m-auto w-[min(720px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        data-fighters-window-target="dialog" data-action="click->fighters-window#closeOnBackdrop close->fighters-window#forget">
+  <header class="flex h-13 shrink-0 items-center gap-3 border-b border-line pr-3 pl-6">
+    <h2 id="<%= window_id %>-title" class="min-w-0 flex-1 truncate text-base font-semibold text-ink"><%= fighters_window_title(game_room) %></h2>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
+            aria-label="<%= t("game_rooms.fighters_window.close") %>" title="<%= t("game_rooms.fighters_window.close") %>"
+            data-action="fighters-window#close">
+      <%= render "shared/icons/x", css_class: "size-4" %>
+    </button>
+  </header>
+  <div class="px-6 pt-4 pb-5" data-controller="card-row">
+    <div class="flex items-center gap-3">
+      <p class="min-w-0 flex-1 text-sm text-muted">
+        <% if game_master %>
+          <%= t(combat_reordering?(game_room) ? "game_rooms.fighters_window.reorder_hint" : "game_rooms.fighters_window.hint") %>
+        <% end %>
+      </p>
+      <div class="flex shrink-0 gap-2">
+        <button type="button" hidden class="<%= button_classes(:secondary, size: :arrow) %>"
+                aria-label="<%= t("game_rooms.fighters_window.previous") %>"
+                data-card-row-target="previousButton" data-action="card-row#scrollPrevious">
+          <%= render "shared/icons/chevron_left" %>
+        </button>
+        <button type="button" hidden class="<%= button_classes(:secondary, size: :arrow) %>"
+                aria-label="<%= t("game_rooms.fighters_window.next") %>"
+                data-card-row-target="nextButton" data-action="card-row#scrollNext">
+          <%= render "shared/icons/chevron_right" %>
+        </button>
+      </div>
+    </div>
+    <ol class="no-scrollbar row-edge-fade relative -mx-6 mt-4 flex items-start gap-4 overflow-x-auto px-6 pt-2 pb-2 [--row-edge:1.5rem]"
+        aria-label="<%= fighters_window_title(game_room) %>" data-whole-order
+        data-card-row-target="row" data-fighters-window-target="row"
+        data-action="scroll->card-row#toggleButtons resize@window->card-row#toggleButtons <%= "pointerdown->combat-strip#pointerDown" if game_master %>">
+      <% fighters_window_groups(game_room).each do |group| %>
+        <% picture = render "game_rooms/combat_portrait_picture", game_room: game_room, group: group, tile: true,
+                                                                 with_ids: false %>
+        <li class="flex w-16 shrink-0 flex-col items-center gap-1.5 data-dragged:opacity-0"
+            <%= tag.attributes(data: { token_id: combat_place_token_id(group) }) %>>
+          <% if game_master %>
+            <button type="button" class="<%= FightersWindowHelper::TILE_CLASSES %>"
+                    aria-label="<%= t("game_rooms.fighters_window.open_sheet", name: group.name) %>"
+                    <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
+                    data-action="combat-strip#openFromFightersWindow"><%= picture %></button>
+          <% else %>
+            <span class="flex rounded-xl"><%= picture %></span>
+          <% end %>
+          <span class="w-full truncate text-center text-xs font-medium text-ink" title="<%= group.name %>"><%= group.name %></span>
+        </li>
+      <% end %>
+    </ol>
+  </div>
+</dialog>

@@ -58,6 +58,7 @@ export default class extends Controller {
     clearTimeout(this.faceTimer)
     this.faceTargets.forEach((face) => this.showOnFace(face, face.dataset.final))
     this.element.dataset.settled = ""
+    this.dispatch("settled")
     if (this.staysValue) return
 
     this.leaveTimer = setTimeout(() => this.leave(), SHOWN_AFTER_SETTLING)

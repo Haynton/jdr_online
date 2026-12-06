@@ -36,6 +36,7 @@ module CharacterResources
   # Each resource as its template declares: all back, one back, or nothing until a long rest (unless it also comes
   # back after a short rest from a level: the bardic inspiration)
   def take_short_rest
+    self.stance = nil
     give_back_spell_slots(short_rest: true)
     resources.each do |resource|
       recovery = short_rest_recovery(resource)

@@ -45,6 +45,7 @@ module CharacterVitals
 
     value = (adjusted_value(field) + delta).clamp(field["min"] || -ADJUSTED_LIMIT, field["max"] || ADJUSTED_LIMIT)
     write_sheet_value(field, value.zero? ? nil : value)
+    follow_hit_point_maximum if field["key"] == hit_point_bonus_key
   end
 
   def hit_points
@@ -79,6 +80,15 @@ module CharacterVitals
     follow_death_saves(previous, delta)
   end
 
+  # Fallen to 0 hit points, a character can no longer hold its concentration, where the template asks a saving throw to
+  # keep it (spell_casting.concentration_save, decision of Anthony, 5 December): the spell it ends, nil when nothing
+  # ends
+  def concentration_ended_by_fall
+    return unless concentration_spell && at_zero_hit_points? && game_table.spell_casting.concentration_save_field
+
+    concentration_spell.tap { self.concentration_spell = nil }
+  end
+
   def change_temporary_hit_points(delta)
     give_temporary_hit_points(temporary_hit_points + delta)
   end
@@ -105,6 +115,7 @@ module CharacterVitals
     give_back_resources
     give_back_spell_slots
     give_back_hit_dice
+    self.stance = nil
   end
 
   private

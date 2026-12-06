@@ -7,6 +7,8 @@ class Participation < ApplicationRecord
   belongs_to :game_table
   # The character a player plays at this table (none for the game master)
   has_one :character, -> { pc }, dependent: :destroy, inverse_of: :participation
+  # The rolls the game master asked from this player
+  has_many :roll_request_answers, dependent: :delete_all
 
   enum :role, {
     game_master: "game_master",

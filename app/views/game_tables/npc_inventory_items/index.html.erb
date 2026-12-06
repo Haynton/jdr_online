@@ -1,0 +1,12 @@
+<%# What an NPC, an enemy or a companion carries (GameTables::NpcInventoryItemsController), in its window over the game
+    room (game_tables/npcs/_dialog), opened by « Inventaire » on the card of its turn: the items given to it (panel
+    « Objets », « Donner »), each with its details at hand and its « −1 », the last one asked first. The window stays
+    open after a « −1 » (data-keeps-dialog-open), redrawn in place. Opened directly, the same list on a page. The list
+    is also the tab « Inventaire » of the window of a creature (game_tables/npcs/_window_tabs) %>
+<% subtitle = t(".subtitle", kind: t("game_tables.npcs.kinds.#{@npc.kind}")) %>
+<%= turbo_frame_tag GameTables::NpcDialogHelper::NPC_FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
+  <%= render "game_tables/npcs/window_header", title: @npc.name, subtitle: subtitle %>
+  <div class="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+    <%= render "game_tables/npc_inventory_items/list", npc: @npc %>
+  </div>
+<% end %>

@@ -1,0 +1,25 @@
+<%# « Référence » of the game master (decision of 5 December: the rules and the prices in one panel, so that the bar of
+    tools is shorter): the rule sheets (game_rooms/panels/_rules) and the price lists (game_rooms/panels/_prices) the
+    template declares, as tabs drawn like those of « Ma fiche » (SheetTabsHelper, tabs_controller.js); only one of them
+    when the template has only one. The tab list is rendered hidden and shown by the controller: without JavaScript,
+    the parts follow each other under their names %>
+<% parts = reference_parts(game_room) %>
+<% if parts.one? %>
+  <%= render GameRoomHelper::REFERENCE_PARTIALS.fetch(parts.first), game_room: game_room %>
+<% else %>
+  <div class="flex flex-col gap-4" data-controller="tabs">
+    <div hidden role="tablist" aria-label="<%= t(".tabs") %>" class="<%= SheetTabsHelper::SHEET_TAB_LIST_CLASSES %>" data-tabs-target="list">
+      <% parts.each do |part| %>
+        <button type="button" role="tab" id="reference-<%= part %>-tab" aria-controls="reference-<%= part %>"
+                aria-selected="false" class="<%= SheetTabsHelper::SHEET_TAB_CLASSES %>"
+                data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys"><%= t(".#{part}") %></button>
+      <% end %>
+    </div>
+    <% parts.each do |part| %>
+      <section id="reference-<%= part %>" role="tabpanel" aria-labelledby="reference-<%= part %>-tab" data-tabs-target="panel">
+        <h3 class="mb-3 text-sm font-semibold text-ink scripted:hidden"><%= t(".#{part}") %></h3>
+        <%= render GameRoomHelper::REFERENCE_PARTIALS.fetch(part), game_room: game_room %>
+      </section>
+    <% end %>
+  </div>
+<% end %>

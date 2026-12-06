@@ -1,0 +1,16 @@
+<%# An ability of a creature, read only, as a small card of « Ma fiche » (game_rooms/_ability_card): its stepped corners
+    in gold, its abbreviation, its modifier large, its score in a diamond astride its foot. ability: a hash of
+    CreatureQuickSheetsHelper#creature_abilities %>
+<li class="flex min-w-0 flex-col items-center pb-6" title="<%= ability[:label] %>">
+  <div class="relative flex h-[68px] w-full flex-col items-center justify-center rounded-[10px] border border-line pb-2.5 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]">
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-2.5", inset: :small %>
+    <span class="w-full truncate px-4 text-center text-[10px] font-bold tracking-widest text-muted uppercase" aria-hidden="true"><%= ability[:short_label] %></span>
+    <span class="text-xl leading-tight font-extrabold text-ink tabular-nums" aria-hidden="true"><%= format_bonus(ability[:modifier]) %></span>
+    <span class="absolute -bottom-[22px] left-1/2 z-10 -translate-x-1/2" aria-hidden="true">
+      <span class="<%= CharacterSheets::AbilityCardsHelper::SCORE_DIAMOND_CLASSES %>">
+        <span class="relative text-[13px] font-extrabold text-ink tabular-nums"><%= ability[:score] %></span>
+      </span>
+    </span>
+    <span class="sr-only"><%= ability[:label] %> <%= ability[:score] %> (<%= format_bonus(ability[:modifier]) %>)</span>
+  </div>
+</li>

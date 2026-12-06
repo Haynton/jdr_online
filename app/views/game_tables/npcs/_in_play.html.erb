@@ -1,0 +1,40 @@
+<%# The tab « En jeu » of the window of a creature (game_tables/npcs/_window_tabs): what play changes, laid out to keep
+    the window short (Anthony, 5 December: « beaucoup d'espace blanc »). On one line, its picture (« remettre un
+    avatar », its initials on the color of its side without one), its armour class and its numbers
+    (game_rooms/_fighter_badges), then its hit points between − and + with their bar and its temporary hit points (game_rooms/_creature_hit_points);
+    its conditions (« Ajouter un état » opens the window of the conditions, combat_strip_controller.js); its attacks, to
+    read (« Attaquer » of the card of its turn rolls them); its abilities and its short texts, two by line
+    (game_rooms/_creature_sheet_details). Each change is saved at once on its character, placed on the board or not
+    (GameTables::NpcHitPointsController, NpcConditionsController; decision of Anthony, 5 December: the token only says
+    where it is), the window staying open %>
+<% fighter = group.fighters.first %>
+<% character = fighter.character %>
+<% owner_key = "npc-#{character.id}" %>
+<% conditions_offered = room_combat_strip.conditions.any? %>
+<div class="@container" data-controller="fighter-card" data-fighter-card-name-value="<%= character.name %>"
+     data-fighter-card-conditions-url-value="<%= fighter_conditions_path(character) if conditions_offered %>">
+  <div class="flex flex-col gap-4 @md:flex-row @md:items-center @md:gap-6">
+    <div class="flex shrink-0 items-center gap-4">
+      <%= render "characters/avatar", character:, css_class: "size-16", icon_class: "size-7",
+                                      initials: true, initials_class: "text-lg" %>
+      <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, stats: creature_stats(character, owner_key), start: true %>
+    </div>
+    <% if fighter.gauge %>
+      <div class="min-w-0 flex-1"><%= render "game_rooms/creature_hit_points", fighter: fighter, temporary: true, in_window: true %></div>
+    <% end %>
+  </div>
+  <% if conditions_offered %>
+    <div class="mt-4 flex flex-col items-start">
+      <button type="button" class="<%= PlayerSheetPanelsHelper::PLAY_SWITCH_CLASSES %> gap-1 pl-2.5"
+              aria-haspopup="dialog" data-action="fighter-card#openConditions">
+        <%= render "shared/icons/plus", css_class: "size-3.5" %>
+        <%= t("game_rooms.combat_strip.add_condition") %>
+      </button>
+      <%= fighter_conditions_list(character) %>
+    </div>
+  <% end %>
+  <% if fighter.attacks.present? %>
+    <%= render "game_rooms/attack_list", attacks: fighter.attacks %>
+  <% end %>
+  <%= render "game_rooms/creature_sheet_details", character:, owner_key:, two_columns: true %>
+</div>

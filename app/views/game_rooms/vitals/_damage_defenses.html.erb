@@ -1,0 +1,6 @@
+<%# The damage defenses of a player's character (decision of Anthony, 5 December), on the quick sheet of the game
+    master and in « Ma fiche »: those ticked by hand and those its species, its magic items and its stance grant
+    (CharacterDamageDefenses#all_damage_defenses), by the names of its sheet, without an icon (decision of Anthony, 6 December: the button « Défenses » has the shield). Always in the page, empty without one, so
+    that it comes back (game_tables/character_vitals/_streams); peer: what follows it may show while it is empty %>
+<% text = damage_defenses_text(character, character.all_damage_defenses) %>
+<div id="character-<%= character.id %>-damage-defenses" class="peer empty:hidden"><% if text.present? %><p class="text-sm text-ink"><%= text %></p><% end %></div>

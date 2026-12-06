@@ -1,0 +1,27 @@
+<%# The card of the fighter whose turn it is, in the middle of the bottom of the room of a player, when it is not
+    their own character (game_rooms/_turn_strip): its picture or its initials, its name, what shows under it (a
+    player's class, « Ennemi » or « PNJ » for a creature), never the hit points of a creature; « C'est son tour. »,
+    or, for a companion the player plays, what it has for its turn (game_rooms/_turn_panel). As wide as the card of
+    the player, at the same place %>
+<% fighter = group.fighters.first %>
+<section id="game-room-turn-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto flex w-128 max-w-full min-w-0 flex-col gap-3 p-3"
+         aria-labelledby="game-room-turn-card-name"
+         <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>
+  <div class="flex items-center gap-3">
+    <% if combat_picture?(group) %>
+      <%= render "characters/avatar", character: fighter.character, round: true, css_class: "size-14", icon_class: "size-6" %>
+    <% else %>
+      <span class="flex size-14 shrink-0 items-center justify-center rounded-full text-lg font-semibold <%= combat_portrait_classes(group) %>"
+            aria-hidden="true"><%= combat_initials(group.name) %></span>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <h2 id="game-room-turn-card-name" class="truncate text-base font-semibold text-ink"><%= group.name %></h2>
+      <p class="truncate text-xs text-muted"><%= combat_fighter_subtitle(fighter) %></p>
+    </div>
+  </div>
+  <% if turn_token %>
+    <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
+  <% else %>
+    <p class="border-t border-line pt-3 text-sm text-muted"><%= t("game_rooms.turn_card.their_turn") %></p>
+  <% end %>
+</section>

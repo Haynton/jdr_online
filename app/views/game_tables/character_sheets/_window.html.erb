@@ -1,0 +1,46 @@
+<%# The window of a player's character opened by the game master from the game room (decision of Anthony, 5 December:
+    the same window as « Ma fiche » of the player, game_rooms/_sheet_window): its title band on the band of the page,
+    one dark block with the tabs (their picture, their name, what their template places under it, who plays them, the
+    cross), then its tabs drawn as the tabs of a binder (WindowTabsHelper, CharacterWindowTabsHelper): « En jeu », what
+    the game master manages, then the parts of its sheet. The details of a feature or an item open in the window of the
+    details, kept in this one (shared/_details_dialog) %>
+<% fighter = @fighter_group&.fighters&.first %>
+<% parts = character_window_tabs(@game_room, @character) %>
+<% selected_index = character_window_selected_tab(params[:tab], parts) %>
+<header class="flex shrink-0 items-start justify-between gap-4 bg-page py-3 pr-3 pl-6">
+  <div class="flex min-w-0 items-center gap-3">
+    <%= render "characters/avatar", character: @character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
+    <div class="min-w-0">
+      <h2 id="character-sheet-dialog-title" class="truncate text-lg font-semibold text-ink"><%= character_display_name(@character) %></h2>
+      <p class="truncate text-sm text-muted"><%= fighter ? combat_fighter_subtitle(fighter) : character_card_choices(@character) %></p>
+      <p class="truncate text-xs text-muted"><%= t("game_tables.character_sheets.show.played_by", username: @character.participation.user.username) %></p>
+    </div>
+  </div>
+  <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t("game_tables.character_sheets.show.close") %>"
+          title="<%= t("game_tables.character_sheets.show.close") %>" data-action="frame-dialog#close">
+    <%= render "shared/icons/x", css_class: "size-5" %>
+  </button>
+</header>
+<div class="flex min-h-0 flex-1 flex-col" data-controller="details-dialog">
+  <%= render "shared/details_dialog" %>
+  <div class="flex min-h-0 flex-1 flex-col" data-window-tabs data-controller="tabs" data-tabs-selected-index-value="<%= selected_index %>">
+    <%# Shown from the first paint, the tab chosen by the server: the window does not jump when its controller connects %>
+    <div role="tablist" aria-label="<%= t("game_rooms.panels.character.tabs") %>"
+         class="hidden scripted:flex <%= WindowTabsHelper::WINDOW_TAB_LIST_CLASSES %>" data-tabs-target="list">
+      <% parts.each_with_index do |part, index| %>
+        <button type="button" role="tab" id="character-window-tab-<%= part %>" aria-controls="character-window-panel-<%= part %>"
+                aria-selected="<%= index == selected_index %>" tabindex="<%= index == selected_index ? 0 : -1 %>"
+                class="<%= WindowTabsHelper::WINDOW_TAB_CLASSES %>"
+                data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys"><%= character_window_tab_name(part) %></button>
+      <% end %>
+    </div>
+    <%# In the order of the tabs: the tabs controller shows the panel of the same rank %>
+    <% parts.each_with_index do |part, index| %>
+      <section id="<%= character_window_panel_id(part) %>" role="tabpanel" aria-labelledby="character-window-tab-<%= part %>"
+               class="<%= window_panel_classes(selected_index, index) %> overflow-y-auto px-6 py-5" data-tabs-target="panel">
+        <%= render GameTables::CharacterWindowTabsHelper::TAB_PARTIALS.fetch(part),
+                   character: @character, fighter: fighter, group: @fighter_group, game_room: @game_room %>
+      </section>
+    <% end %>
+  </div>
+</div>

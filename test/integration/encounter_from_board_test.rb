@@ -20,15 +20,15 @@ class EncounterFromBoardTest < ActionDispatch::IntegrationTest
   test "on by default: the page gets the experience points of each enemy, not of the NPCs, and the list of the board" do
     assert @game_table.encounter_from_board
 
-    get game_table_path(@game_table)
+    open_room_panel(@game_table, "encounter")
 
-    assert_select "#game-room-panel-encounter [data-controller=encounter]" do |panel|
+    assert_select "#game-room-panel-encounter-content [data-controller=encounter]" do |panel|
       enemies = JSON.parse(panel.first["data-encounter-board-enemies-value"])
       assert_equal({ @wolf.id.to_s => { "key" => "npc-#{@wolf.id}", "name" => "Loup", "rating" => "1/4", "xp" => 50 } },
                    enemies)
       assert_equal BoardTokensSender::GAME_MASTER_TOKENS_ID, panel.first["data-encounter-tokens-id-value"]
     end
-    assert_select "#game-room-panel-encounter p", text: "Les ennemis posés sur le plateau sont comptés, cachés compris."
+    assert_select "#game-room-panel-encounter-content p", text: "Les ennemis posés sur le plateau sont comptés, cachés compris."
   end
 
   test "the game master turns it off in the window of the settings, named after the panel: by hand only" do
@@ -39,8 +39,8 @@ class EncounterFromBoardTest < ActionDispatch::IntegrationTest
     patch game_table_table_setting_path(@game_table, "game"), params: { game_table: { encounter_from_board: "0" } }
     assert_not @game_table.reload.encounter_from_board
 
-    get game_table_path(@game_table)
-    assert_select "#game-room-panel-encounter [data-encounter-board-enemies-value]", count: 0
-    assert_select "#game-room-panel-encounter", text: /posés sur le plateau/, count: 0
+    open_room_panel(@game_table, "encounter")
+    assert_select "#game-room-panel-encounter-content [data-encounter-board-enemies-value]", count: 0
+    assert_select "#game-room-panel-encounter-content", text: /posés sur le plateau/, count: 0
   end
 end

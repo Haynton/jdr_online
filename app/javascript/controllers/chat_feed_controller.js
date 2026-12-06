@@ -4,8 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // from the page or live from the channel, the same for everyone: here each reader sees their own lines marked
 // (data-own), a message that follows one of the same author by less than five minutes without its header again
 // (data-continued), and the time in their own time zone.
-// Unread lines (the others' messages and the events, never one's own): while the chat is folded, a gold round in its
-// header says how many; unfolded, a « Nouveaux messages » line comes before the first one and the feed goes to it.
+// Unread lines (the others' messages and the events, never one's own): a « Nouveaux messages » line comes before the
+// first one and the feed goes to it.
 // While the reader is further up, the feed stays where it is and a pill takes them down. The last line seen is kept
 // in this browser for each table (localStorage): back in the room, what came meanwhile is still unread.
 // An event sent live carries its text in every language (the server renders it once for the whole table): each reader
@@ -17,24 +17,21 @@ import { Controller } from "@hotwired/stimulus"
 // twice quickly, Enter sent the message twice)
 const BOTTOM_MARGIN = 48
 const CONTINUED_WITHIN_MS = 5 * 60 * 1000
-const MAX_SHOWN_COUNT = 9
 
 export default class extends Controller {
   static targets = [
-    "scroller", "line", "time", "form", "field", "badge", "unreadText", "newMessagesButton", "dividerTemplate"
+    "scroller", "line", "time", "form", "field", "newMessagesButton", "dividerTemplate"
   ]
 
   static values = {
-    currentUserId: String, tableId: String, unreadOne: String, unreadOther: String, privateCommand: String
+    currentUserId: String, tableId: String, privateCommand: String
   }
 
   connect() {
     this.newestLineId = this.lastLineId()
     this.seenLineId = this.readSeenLineId()
     if (this.seenLineId === null) this.markAllSeen()
-    // Only once chat_island_controller.js, on the same element, has folded the chat as it was left: loaded on its
-    // own, it may connect after this one, and then tells it by chat-island:folded
-    if (this.element.hasAttribute("data-chat-island-ready")) this.showUnread()
+    this.showUnread()
   }
 
   lineTargetConnected(line) {
@@ -44,7 +41,7 @@ export default class extends Controller {
     if (this.newestLineId === undefined || this.lineId(line) <= this.newestLineId) return
 
     this.newestLineId = this.lineId(line)
-    this.lineArrived(own)
+    this.lineArrived(line, own)
   }
 
   timeTargetConnected(time) {
@@ -52,14 +49,8 @@ export default class extends Controller {
     time.textContent = shownTime.toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" })
   }
 
-  // Told by chat_island_controller.js: folded, the count; unfolded, the unread lines are shown and read
-  foldChanged() {
-    this.showUnread()
-  }
-
-  // A folded chat has no scroll: its lines are read once it is unfolded
   scrolled() {
-    if (!this.folded && this.nearBottom) this.markAllSeen()
+    if (this.nearBottom) this.markAllSeen()
   }
 
   readNewMessages() {
@@ -115,22 +106,18 @@ export default class extends Controller {
     field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`
   }
 
-  lineArrived(own) {
+  lineArrived(line, own) {
     if (own) {
       this.readNewMessages()
-    } else if (this.folded) {
-      this.showCount()
-    } else if (this.nearBottom) {
+    } else if (this.wasNearBottom(line)) {
       this.readNewMessages()
     } else {
       this.newMessagesButtonTarget.hidden = false
     }
   }
 
-  // Folded: the count in the header. Unfolded: the line before the first unread one, the feed taken to it
+  // The line before the first unread one, the feed taken to it
   showUnread() {
-    if (this.folded) return this.showCount()
-
     const firstUnread = this.unreadLines()[0]
     this.placeDivider(firstUnread)
     if (firstUnread) {
@@ -139,14 +126,6 @@ export default class extends Controller {
       this.scrollToBottom()
     }
     this.markAllSeen()
-  }
-
-  showCount() {
-    const count = this.unreadLines().length
-    this.badgeTarget.hidden = count === 0
-    this.badgeTarget.textContent = count > MAX_SHOWN_COUNT ? `${MAX_SHOWN_COUNT}+` : String(count)
-    const text = count === 1 ? this.unreadOneValue : this.unreadOtherValue
-    this.unreadTextTarget.textContent = count === 0 ? "" : text.replace("%{count}", count)
   }
 
   placeDivider(firstUnread) {
@@ -161,7 +140,6 @@ export default class extends Controller {
   markAllSeen() {
     this.seenLineId = this.newestLineId
     this.newMessagesButtonTarget.hidden = true
-    this.showCount()
     this.writeSeenLineId()
   }
 
@@ -191,14 +169,18 @@ export default class extends Controller {
     return lastLine ? this.lineId(lastLine) : 0
   }
 
-  // The body of the chat is hidden while it is folded (chat_island_controller.js)
-  get folded() {
-    return this.scrollerTarget.closest("#game-room-chat-body").hidden
+  get nearBottom() {
+    return this.distanceToBottom() < BOTTOM_MARGIN
   }
 
-  get nearBottom() {
+  // Asked once the line is in: a roll or an event taller than the margin made the reader seem scrolled up
+  wasNearBottom(line) {
+    return this.distanceToBottom() - line.offsetHeight < BOTTOM_MARGIN
+  }
+
+  distanceToBottom() {
     const { scrollHeight, scrollTop, clientHeight } = this.scrollerTarget
-    return scrollHeight - scrollTop - clientHeight < BOTTOM_MARGIN
+    return scrollHeight - scrollTop - clientHeight
   }
 
   scrollToBottom() {

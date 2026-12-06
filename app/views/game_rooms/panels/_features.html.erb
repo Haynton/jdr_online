@@ -1,17 +1,27 @@
 <%# The features, traits and feats of a player's character (decision of 26 November), by the option that gives them,
     up to its level, as on its summary sheet (character_sheets/summary/_features): one line each, in the art direction
-    of the summary of the creation (decision of 1 December: gold titles, thin lines, no info icon), the whole line
-    opening its short summary in the window of the room (shared/_details_dialog of layouts/game_room). Only when its
-    options name some (GameRoom#tool_groups) %>
-<div class="flex flex-col gap-6">
-  <% character_feature_groups(game_room.own_character).each do |group| %>
-    <section class="flex flex-col gap-1.5" aria-label="<%= feature_group_title(group) %>">
-      <h3 class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>" aria-hidden="true"><%= feature_group_title(group) %></h3>
-      <ul class="flex flex-col">
-        <% group.features.each do |feature| %>
-          <li><%= render "character_sheets/features/line", feature: feature, look: :row %></li>
+    of the summary of the creation (decision of 1 December: gold titles, thin lines, no info icon). Each line folds out
+    its short summary under it, one at a time (game_rooms/panels/_feature_fold; decision of Anthony, 6 December: rather
+    than the window of the details). Once the window is wide enough, its sections on two columns (BalancedColumnsHelper),
+    one line under the other in each. Only when its options name some (GameRoom#tool_groups) %>
+<% character = local_assigns[:character] || game_room.own_character %>
+<% group_name = "features-#{character.id}" %>
+<% columns = balanced_columns(character_feature_groups(character)) { |group| group.features.size + 1 } %>
+<div class="@container">
+  <div class="grid items-start gap-x-8 gap-y-6 @2xl:grid-cols-2">
+    <% columns.each do |groups| %>
+      <div class="flex min-w-0 flex-col gap-6">
+        <% groups.each do |group| %>
+          <section class="flex flex-col gap-1.5" aria-label="<%= feature_group_title(group) %>">
+            <h3 class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>" aria-hidden="true"><%= feature_group_title(group) %></h3>
+            <ul>
+              <% group.features.each do |feature| %>
+                <li><%= render "game_rooms/panels/feature_fold", feature: feature, group: group_name %></li>
+              <% end %>
+            </ul>
+          </section>
         <% end %>
-      </ul>
-    </section>
-  <% end %>
+      </div>
+    <% end %>
+  </div>
 </div>

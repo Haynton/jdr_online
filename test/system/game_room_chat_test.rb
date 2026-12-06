@@ -37,7 +37,8 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     find("#game-room-chat-form textarea[name='chat_message[body]']").send_keys("Une seule fois.", :enter, :enter)
 
     assert_selector "#game-room-chat-feed li[data-own]", text: "Une seule fois."
-    assert_equal "", find("#game-room-chat-form textarea[name='chat_message[body]']").value
+    # Waits for the field to empty: read once, it was read before the form had cleared it
+    within("#game-room-chat-form") { assert_field "chat_message[body]", with: "" }
     assert_selector "#game-room-chat-feed li", text: "Une seule fois.", count: 1
     assert_equal 1, @game_table.chat_messages.where(body: "Une seule fois.").count
   end
@@ -55,12 +56,12 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     end
   end
 
-  test "« Message privé » on the quick sheet of a player starts the field with « /mp », the message reaches them" do
+  test "« Message privé » in the window of a player starts the field with « /mp », the message reaches them" do
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    within("#combat-sheet-character-#{@game_table.characters.find_by!(name: 'Aria').id}") { click_on "Message privé" }
+    within("#character-sheet-dialog[open]") { click_on "Message privé" }
     field = find("#game-room-chat-form textarea[name='chat_message[body]']")
     assert_equal "/mp Aria ", field.value
     field.send_keys("Le coffre est piégé.", :enter)
@@ -81,7 +82,6 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
 
     assert_selector "#game-room-chat-feed li[data-kind=event]", text: "Aria arrive dans la salle."
     assert_selector "#video-presence-#{player.id} + span[title='Dans la salle']", visible: true
-    assert_selector "#combat-presence-#{player.id} + span[title='Dans la salle']", visible: true
   end
 
   test "a message that follows one of the same author shortly after shows without its header again" do
@@ -96,32 +96,30 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     assert lines.last.matches_css?("[data-own]")
   end
 
-  test "a message that comes while the chat is folded is counted, then shown after a line once unfolded" do
+  test "what came while the reader was away is shown after a line back in the room" do
     open_room_as("maitre")
-    find("[data-chat-island-target=toggle]").click
-    assert_selector "#game-room-chat-body", visible: :hidden
-
-    ChatMessage.post(@game_table, @player, "Je fouille le coffre.")
-    ChatMessage.post(@game_table, @player, "Il y a une clé !")
-
-    assert_selector "[data-chat-feed-target=badge]", text: "2"
-    assert_selector "#game-room-chat-unread", text: "2 nouveaux messages", visible: :all
-
-    find("[data-chat-island-target=toggle]").click
-
-    assert_no_selector "[data-chat-feed-target=badge]"
-    assert_selector "#game-room-chat-feed li[data-chat-divider] + li", text: "Je fouille le coffre."
-  end
-
-  test "what came while the reader was away is still unread back in the room" do
-    open_room_as("maitre")
-    find("[data-chat-island-target=toggle]").click
     visit game_tables_path
 
     ChatMessage.post(@game_table, @player, "Tu reviens bientôt ?")
     visit game_table_path(@game_table)
 
-    assert_selector "[data-chat-feed-target=badge]", text: "1"
+    assert_selector "#game-room-chat-feed li[data-chat-divider] + li", text: "Tu reviens bientôt ?"
+  end
+
+  test "a tall line that arrives while the reader is at the bottom takes the feed down with it" do
+    30.times { |number| ChatMessage.post(@game_table, @player, "Ligne #{number}") }
+    open_room_as("maitre")
+
+    ChatMessage.post(@game_table, @player, (1..6).map { |number| "Vers #{number}" }.join("\n"))
+
+    assert_selector "#game-room-chat-feed li", text: "Vers 6"
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const scroller = document.querySelector("[data-chat-feed-target=scroller]")
+        return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 2
+      })()
+    JS
+    assert_selector "[data-chat-feed-target=newMessagesButton]", visible: :hidden
   end
 
   private

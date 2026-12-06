@@ -1,0 +1,5 @@
+<%# The waiting page of a table (game_tables/waiting_rooms/show) when the table is renamed or its game master renames
+    themselves (TableFaceSender): its name and the name of the game master %>
+<%= turbo_stream.update "waiting-room-eyebrow", invitation_eyebrow(game_table) %>
+<%= turbo_stream.update "waiting-room-title", game_table.name %>
+<%= turbo_stream.update "waiting-room-game-master", waiting_for_game_master(game_table) %>

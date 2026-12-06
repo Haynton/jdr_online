@@ -1,6 +1,6 @@
-// A creature of the bestiary, a map of a table only: copied into the table by the server on the first cell of the
-// stroke (copyCreature, given by the editor), then its token is put; a stroke that starts on a token takes it away,
-// like any token. Nothing changes until the copy comes back
+// A creature of the bestiary, a map of a table only: copied into the table by the server on the first cell of each
+// stroke (copyCreature, given by the editor), then its token is put, each token a creature of its own; a stroke that
+// starts on a token takes it away, like any token. Nothing changes until the copy comes back
 import { markToken } from "map_tools/token_marks"
 
 export default {

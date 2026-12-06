@@ -6,7 +6,7 @@
 module ComputedRules
   ALL = [
     ComputedRules::ProficiencyByLevel, ComputedRules::AbilityModifier, ComputedRules::InitiativeBonus, ComputedRules::HitDiceByClass,
-    ComputedRules::SpellSaveDc, ComputedRules::SpellAttackBonus, ComputedRules::HitPointsByLevel,
+    ComputedRules::SpellSaveDc, ComputedRules::SpellAttackBonus, ComputedRules::FeatureSaveDc, ComputedRules::HitPointsByLevel,
     ComputedRules::UnarmoredArmorClass, ComputedRules::WornArmorClass, ComputedRules::StartingGold
   ].freeze
 

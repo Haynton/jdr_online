@@ -1,0 +1,24 @@
+<%# One card of the deck of spells (game_rooms/_spell_deck): the art of a card of the Spells step, smaller (its frame
+    and stepped corners in the tone of its school, its fan, its school, its name, centred), what it costs at its foot
+    (on the turn, the action of the turn it spends; else its casting time), laid over the one before it (style:, a
+    margin computed by spell_deck_card_style). A button: chosen (aria-pressed), it rises and its big card opens; one
+    that cannot be cast now, faded (data-refused), its big card says why; never for the game master, who reads it
+    (read_only). Its level tells the band which slots pay it %>
+<% entry = summary_spell_entry(spell) %>
+<% cost = spell_deck_cost(character, spell, token) %>
+<li class="<%= spell_card_tone(entry, character.game_table) %> relative shrink-0" style="<%= style %>">
+  <button type="button" class="<%= SpellDecksHelper::DECK_CARD_CLASSES %>" aria-pressed="false"
+          aria-controls="<%= spell_deck_card_id(spell) %>" title="<%= entry.name %>"
+          <%= "data-refused" if !local_assigns[:read_only] && spell_deck_refusal(character, spell, token) %>
+          data-spell-deck-target="card" data-key="<%= spell["key"] %>" data-level="<%= spell["level"].to_i %>"
+          data-action="spell-deck#choose">
+    <span class="pointer-events-none absolute inset-1 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-2", inset: :small %>
+    <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-6" %>
+    <span class="mt-1 max-w-full truncate text-[8px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= entry.properties["school"] %></span>
+    <span class="mt-1 line-clamp-3 w-full text-[11px] leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(entry) %></span>
+    <% if cost.present? %>
+      <span class="mt-auto w-full truncate text-[9.5px] font-semibold <%= token ? "text-brass" : "text-muted" %>"><%= cost %></span>
+    <% end %>
+  </button>
+</li>

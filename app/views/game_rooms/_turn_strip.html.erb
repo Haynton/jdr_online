@@ -1,0 +1,89 @@
+<%# The bottom of a player's room while the turns run (TurnCardsHelper): the round and who plays above, the fighters
+    before the card in the middle, the card (their own, on every turn, with what they have for their turn on theirs,
+    game_rooms/_story_card; a companion's on its turn, or the one whose turn it is without a place of their own,
+    game_rooms/_turn_card), the fighters after it, then those out of the fight. The one whose turn it is ringed in
+    gold, those who have played this round faded. Like the story strip, it keeps the id of the strip of the fighters,
+    which the server sends again at each turn (TurnByTurns::StripSender), and its controller, which slides the
+    portraits to their new places; its empty width lets the pointer through to the board.
+    The game master has the same bottom (game_rooms/_game_master_turn_card in the middle), the round pill ending in a
+    cross which ends the turns, the portraits opening the window of each fighter %>
+<% game_master = game_room.game_master? %>
+<%# From the left edge: the bar of tools, short since the zoom went to the top left and the actions of the game
+    master to his dock (decision of 5 December), ends above it %>
+<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden has-[#game-room-out-of-fight:not([hidden])]:z-50 grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid <%= TurnCardsHelper::TURN_STRIP_ON_PHONE_CLASSES %> lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
+     data-controller="combat-strip fighters-window" <%= tag.attributes(data: combat_turn_data(game_room)) %>
+     data-first-group-key="<%= turn_strip.first_key %>"
+     <% if game_master %>
+       data-reordering data-combat-strip-order-url-value="<%= game_table_turn_order_path(game_room.game_table) %>"
+       data-combat-strip-conditions-title-value="<%= t("game_rooms.combat_strip.conditions_title", name: "__NAME__") %>"
+       data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(game_room.game_table) %>"
+       data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions fighter-card:open-conditions@window->combat-strip#openConditions"
+     <% else %>
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions"
+     <% end %>>
+  <div class="@container relative z-10 flex min-w-0 items-end justify-end gap-3 max-md:order-last max-md:items-center max-md:justify-start max-md:gap-2">
+    <%# Above the portraits on the left, against the card (« plutôt collé à la gauche de la carte », 5 December), as in the mock-up turn-actions.html: in the line, it took their room. Never
+        wider than its side of the strip: above the whole strip, it ran into the tabs of the deck of spells. Where the
+        side is narrow, « Tour 1 » alone, the whole sentence for screen readers (the one who plays is lifted in the
+        strip). In gold, glowing when a turn starts (« pas assez visible », Anthony, 4 December;
+        TurnCardsHelper::TURN_STATUS_CLASSES) %>
+    <% status = capture do %>
+      <%# Without the swords where the side is narrower still (beside the bar of tools, the chat open): « Tour 22 » and its
+          arrow stay whole %>
+      <%= render "shared/icons/swords", css_class: "size-4 shrink-0 @max-[8rem]:hidden" %>
+      <span class="truncate @max-[12rem]:sr-only"><%= turn_strip_status_text(game_room, turn_strip) %></span>
+      <span class="@min-[12rem]:hidden" aria-hidden="true"><%= turn_strip_round_text(game_room) %></span>
+    <% end %>
+    <% if game_master %>
+      <%# The game master's is a button which ends the turns, asked first, a cross at its end, « Quitter le tour par
+          tour » above it when hovered (decisions of Anthony, 5 December: « bloc fin visible à gauche avec le tour, qui
+          joue et une croix », then « cliquer sur toute la pastille propose la fin du tour par tour » ; before, a dock
+          on the right, its end folded in a menu, took room and did not say what it was for) %>
+      <%= button_to game_table_turn_by_turn_path(game_room.game_table), method: :delete,
+                    class: "#{TurnCardsHelper::TURN_STATUS_PILL_CLASSES} #{TurnCardsHelper::END_TURNS_PILL_CLASSES}",
+                    form_class: TurnCardsHelper::TURN_STATUS_PLACE_CLASSES, data: { strip_part: "status" },
+                    form: { data: { turbo_confirm: t("game_rooms.combat_strip.end_turns_confirm"),
+                                    confirm_button: t("game_rooms.combat_strip.end_turns") } } do %>
+        <%= status %>
+        <span class="sr-only"><%= t("game_rooms.combat_strip.leave_turns") %></span>
+        <%= render "shared/icons/x", css_class: "size-4 shrink-0" %>
+        <span class="<%= TurnCardsHelper::END_TURNS_TOOLTIP_CLASSES %>" aria-hidden="true"><%= t("game_rooms.combat_strip.leave_turns") %></span>
+      <% end %>
+    <% else %>
+      <p class="<%= TurnCardsHelper::TURN_STATUS_CLASSES %>" data-strip-part="status"><%= status %></p>
+    <% end %>
+    <%# On a phone, the others behind one « +N » beside the pill, which opens the window of all the fighters (decision of
+        Anthony, 5 December); the sides of the card stay for wider screens %>
+    <% others = turn_strip.before.size + turn_strip.after.size + turn_strip.out_of_fight.size %>
+    <% if others.positive? %>
+      <button type="button" class="<%= TurnCardsHelper::PHONE_OTHERS_BUTTON_CLASSES %>" aria-haspopup="dialog"
+              aria-controls="<%= FightersWindowHelper::WINDOW_ID %>" data-action="fighters-window#open"
+              aria-label="<%= t("game_rooms.story_card.more", count: others) %>">+<%= others %></button>
+    <% end %>
+    <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.before, side_classes: "min-w-0 max-md:hidden",
+                                       ends_at_card: true, played_keys: turn_strip.played_keys,
+                                       fresh_rolls: local_assigns[:rolled] %>
+  </div>
+  <% middle = turn_strip.middle %>
+  <% turn_token = player_turn_token(game_room) %>
+  <% if game_master %>
+    <%= render "game_rooms/game_master_turn_card", game_room: game_room, group: middle,
+                                                   place_data: turn_card_place_data(game_room, middle) %>
+  <% elsif combat_own_place?(game_room, middle) %>
+    <%= render "game_rooms/story_card", game_room: game_room, group: middle, turn_token: turn_token,
+                                        place_data: turn_card_place_data(game_room, middle) %>
+  <% else %>
+    <%= render "game_rooms/turn_card", group: middle, turn_token: turn_token,
+                                       place_data: turn_card_place_data(game_room, middle) %>
+  <% end %>
+  <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.after,
+                                       out_of_fight: turn_strip.out_of_fight, side_classes: "justify-start max-md:hidden",
+                                       played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
+  <% if game_master %>
+    <% if room_combat_strip.conditions.any? %>
+      <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
+    <% end %>
+  <% end %>
+  <%= render "game_rooms/fighters_window", game_room: game_room %>
+</div>

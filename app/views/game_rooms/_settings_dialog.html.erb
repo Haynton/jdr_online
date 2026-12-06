@@ -10,9 +10,9 @@
         class="m-auto h-[min(720px,calc(100dvh-2rem))] w-[min(960px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-game-room-panels-target="settingsDialog"
         data-action="click->game-room-panels#closeSettingsOnBackdrop cancel->game-room-panels#settingsCancelled close->game-room-panels#settingsClosed">
-  <header class="flex h-14 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
     <h2 id="game-room-settings-title" class="text-base font-semibold text-ink"><%= t(".title") %></h2>
-    <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>"
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="game-room-panels#closeSettings">
       <%= render "shared/icons/x", css_class: "size-5" %>
     </button>

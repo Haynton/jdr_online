@@ -195,11 +195,11 @@ invite_player(valdoria, yrsa)
 # Changed after Elowen and Mirelle chose it: the step "Spells and items" offers to apply it to their sheets
 customize_spell(valdoria, "guidance", range: "9 mètres")
 
-# NPCs and enemies: a band of three goblins and a wolf from the bestiary (numbered), and an NPC of the table
+# NPCs and enemies: a band of three goblins and a wolf from the bestiary, and an NPC of the table
 creature_copier = Catalogs::CreatureCopier.new(valdoria)
-goblins = Array.new(3) { creature_copier.call("goblin-warrior") }
-wolf = creature_copier.call("wolf")
-innkeeper = valdoria.characters.create!(kind: :npc, name: "Maître Hobb", one_of_a_kind: true,
+goblins = creature_copier.call("goblin-warrior", quantity: 3)
+wolf = creature_copier.call("wolf").sole
+innkeeper = valdoria.characters.create!(kind: :npc, name: "Maître Hobb",
                                         gm_notes: "L'aubergiste. Il sait où se cachent les gobelins.")
 
 # The players may type the faces of their real dice (panel « Dés », and the window of their roll of initiative)

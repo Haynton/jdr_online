@@ -203,6 +203,8 @@ export default class extends Controller {
     return {
       modifier: (abilityKey) => modifiers[abilityKey] ?? null,
       typedLevel: (levelKey) => this.typedLevel(levelKey),
+      // A whole number typed or saved, 0 otherwise (SheetReader#typed_number)
+      typedNumber: (numberKey) => parseInteger(this.fieldValue(numberKey)) ?? 0,
       thresholdOfLevel: (levelKey) => this.thresholdOfLevel(levelKey),
       classEffects: (listKey) => this.classEffects(listKey),
       proficiency: (proficiencyKey) => this.proficiencyOf(proficiencyKey),

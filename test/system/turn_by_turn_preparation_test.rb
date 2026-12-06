@@ -62,7 +62,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     JS
 
     assert_selector "[data-combat-strip-state-value=running]"
-    assert_selector "[data-strip-part=fight] button", text: "Tour suivant"
+    assert_selector "#game-room-turn-card button", text: "Tour suivant"
   end
 
   test "the window of the roll comes back modal after Back, without an error" do
@@ -80,7 +80,45 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     assert_empty page.driver.browser.logs.get(:browser).select { |entry| entry.level == "SEVERE" }.map(&:message)
   end
 
+  test "the panel of the initiatives of the game master follows a player's roll live, then « Lancer pour eux »" do
+    await_the_players_roll
+    @game_table.update!(locale: "fr")
+    open_room_as("maitre")
+    assert_selector "section[data-initiative-tracker] li", text: /Aria\s+En attente/
+
+    aria = @game_table.characters.find_by(name: "Aria").participation
+    TurnByTurns::PlayerInitiative.new(aria, random: Random.new(1)).call
+    TurnByTurns::StripSender.new(@game_table.reload).to_game_master
+    initiative = BoardToken.find_by(character: aria.character).initiative
+    assert_selector "section[data-initiative-tracker] li", text: /Aria\s+#{initiative}/
+    assert_selector "section[data-initiative-tracker] p", text: "Tout le monde a lancé"
+    assert_no_selector "section[data-initiative-tracker] button", text: "Lancer pour eux"
+
+    click_on "Prêt"
+    assert_selector "[data-combat-strip-state-value=running]", visible: :all
+    assert_no_selector "section[data-initiative-tracker]"
+  end
+
   private
+
+  test "during the turns, the game master puts a player without a token from « Hors combat », who is asked to roll" do
+    aria = @game_table.characters.find_by!(name: "Aria")
+    BoardToken.where(character: aria).destroy_all
+    await_the_players_roll
+    TurnByTurns::Ready.new(@game_table.reload).call
+    visit_room_as("maitre")
+    assert_selector "[data-combat-strip-state-value=running]", visible: :all
+
+    find("button[aria-controls=#{OutOfFightHelper::LIST_ID}]").click
+    within("##{OutOfFightHelper::LIST_ID}") { click_on "Placer Aria" }
+    assert_selector "##{OutOfFightHelper::LIST_ID}", visible: :hidden
+    click_board_at_cell(7, 7)
+
+    assert_selector "#game-room-board-game-master [data-board-token-id]", text: "AR"
+    token = BoardToken.find_by!(character: aria)
+    assert_equal [7, 7], token.values_at(:column, :row)
+    assert_equal [token], TurnByTurns::AwaitedInitiative.new(@game_table.reload).tokens, "its player is asked to roll"
+  end
 
   def await_the_players_roll
     @game_table.turn_by_turn.destroy!
@@ -92,6 +130,11 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
   end
 
   def open_room_as(username)
+    visit_room_as(username)
+    assert_selector "[data-combat-strip-state-value=preparing]"
+  end
+
+  def visit_room_as(username)
     visit new_user_session_path
     fill_in "user_email", with: "#{username}@example.com"
     fill_in "user_password", with: TEST_PASSWORD
@@ -100,7 +143,19 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     # The browser is the one of the earlier tests: its console is emptied, only the errors of this room count
     page.driver.browser.logs.get(:browser)
     visit game_table_path(@game_table)
-    assert_selector "[data-combat-strip-state-value=preparing]"
+    # The stream of the table, the one of the game master or of the player, and the personal one
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+  end
+
+  def click_board_at_cell(column, row)
+    board = find("#game-room-board-game-master svg[data-room-board-target=map]")
+    page.execute_script(<<~JS, board.native, column, row)
+      const [board, column, row] = arguments
+      const point = new DOMPoint((column + 0.5) * 24, (row + 0.5) * 24).matrixTransform(board.getScreenCTM())
+      const position = { bubbles: true, clientX: point.x, clientY: point.y }
+      board.dispatchEvent(new PointerEvent("pointerdown", position))
+      board.dispatchEvent(new MouseEvent("click", position))
+    JS
   end
 
   def create_user(username)

@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fumble Quest · Maquette : actions en narration et au tour par tour</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: light;
+    --page: #faf6ee; --well: #efe7d8; --surface: #fffdf9; --field: #ebe2d1; --line: #ebe3d3; --field-line: #8f8270;
+    --ink: #27211a; --muted: #796e60; --primary: #1e231f; --primary-hover: #343b35; --primary-ink: #fbf5e8;
+    --soft: #efe2c0; --soft-ink: #6b4d10; --raised: #ebe3d3; --brass: #6b4d10; --danger: #b91c1c;
+    --error-bg: #fbe9e4; --error-ink: #9b2c1f; --success-bg: #e9f1e5; --success-ink: #2f5d3a; --health: #3d7a4b;
+    --shadow: rgba(39, 33, 26, 0.16); --veil: rgba(39, 33, 26, 0.38);
+    --floor: #d8cbb0; --grid: rgba(39, 33, 26, 0.12); --wall: #6f6250; }
+  .dark { color-scheme: dark;
+    --page: #191919; --well: #111111; --surface: #222222; --field: #333333; --line: #363636; --field-line: #858585;
+    --ink: #ece7db; --muted: #c2c7bf; --primary: #ece7db; --primary-hover: #d6d0c2; --primary-ink: #101513;
+    --soft: #33290f; --soft-ink: #e2c07c; --raised: #2e2e2e; --brass: #e2c07c; --danger: #b91c1c;
+    --error-bg: #3b1d1d; --error-ink: #f87171; --success-bg: #12302a; --success-ink: #a7e3d4; --health: #5cbf6e;
+    --shadow: rgba(0, 0, 0, 0.5); --veil: rgba(0, 0, 0, 0.6);
+    --floor: #34322d; --grid: rgba(255, 255, 255, 0.06); --wall: #5a554b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--page); }
+  body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: var(--ink); font-size: 13px; }
+  svg.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+
+  /* The bar of the mockup itself, never part of the room */
+  #mockbar { height: 52px; white-space: nowrap; overflow-x: auto; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  #mockbar b { font-size: 13px; font-weight: 800; }
+  #mockbar small { color: var(--muted); }
+  .seg { display: inline-flex; background: var(--field); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { white-space: nowrap; border: none; background: transparent; color: var(--ink); height: 30px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 500; }
+  .seg button.on { background: var(--surface); font-weight: 700; box-shadow: 0 1px 2px var(--shadow); }
+  .seg-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  /* A choice of the room: one pill, the chosen one in the gold tone (TemplateLanguagesHelper, decision of 2 December) */
+  .pick { display: inline-flex; align-items: center; gap: 2px; height: 32px; width: fit-content; padding: 2px; border-radius: 999px; border: 1px solid var(--line); }
+  .pick button { height: 100%; border: none; background: transparent; color: var(--ink); padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .pick button:hover:not(.on) { background: var(--raised); }
+  .pick button.on { background: var(--soft); color: var(--soft-ink); font-weight: 600; }
+  .pick button:disabled { opacity: .5; cursor: not-allowed; }
+  #viewport { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; background: var(--well); overflow: hidden; }
+
+  .island { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 24px var(--shadow); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+  .btn.compact { padding: 0 10px; }
+  .btn.primary { background: var(--primary); color: var(--primary-ink); }
+  .btn.primary:hover { background: var(--primary-hover); }
+  .btn.secondary { background: var(--surface); border-color: var(--line); }
+  .btn.secondary:hover, .btn.quiet:hover { background: var(--raised); }
+  .btn.attention { background: var(--soft); color: var(--soft-ink); border-color: var(--brass); }
+  .btn.quiet { background: transparent; border: none; width: 40px; padding: 0; }
+  .btn.danger { background: var(--danger); color: #fff; }
+  .btn.full { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Board */
+  #board { position: absolute; inset: 0; }
+
+  /* Cameras and top right */
+  #cams { left: 50%; transform: translateX(-50%); top: 16px; display: flex; gap: 8px; background: none; border: none; box-shadow: none; }
+  .cam { width: 128px; height: 72px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); position: relative; display: grid; place-items: center; }
+  .cam i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; background: var(--field); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .cam span { position: absolute; left: 6px; bottom: 5px; font-size: 11px; font-weight: 600; background: var(--page); padding: 1px 5px; border-radius: 4px; }
+  #topright { right: 16px; top: 16px; display: flex; align-items: center; gap: 2px; padding: 6px; }
+
+  /* Tools */
+  #tools { left: 16px; top: 50%; transform: translateY(-50%); width: 52px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #tools .group { font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin: 6px 0 2px; }
+  #tools .sep { width: 28px; height: 1px; background: var(--line); margin: 6px 0; }
+
+  /* Chat */
+  #chat { right: 16px; top: 108px; bottom: 16px; width: 288px; display: flex; flex-direction: column; }
+  #chat header { display: flex; align-items: center; gap: 8px; padding: 14px 14px 10px; font-weight: 600; font-size: 14px; border-bottom: 1px solid var(--line); }
+  #feed { flex: 1; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 6px; justify-content: flex-end; }
+  .line { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 12px; line-height: 1.4; display: flex; gap: 7px; }
+  .line svg { color: var(--brass); margin-top: 1px; }
+  .line.gm { border-style: dashed; }
+  .line em { font-style: normal; color: var(--muted); display: block; font-size: 11px; }
+  .line.fresh { animation: fresh .6s ease-out; }
+  @keyframes fresh { from { background: var(--soft); } }
+  #chat footer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  #chat footer div { flex: 1; height: 40px; border-radius: 8px; background: var(--field); color: var(--muted); display: flex; align-items: center; padding: 0 12px; }
+
+  /* Bottom zone, between the tools and the chat */
+  #bottom { position: absolute; left: 84px; right: 320px; bottom: 16px; display: flex; justify-content: center; align-items: flex-end; }
+
+  /* The fighters float on the board, one by one: no island around them (Figma mockup of Anthony) */
+  .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .cards { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+  /* The card of the player stays in the middle, in narration as in turn by turn: the party around it */
+  .cards.around { display: grid; grid-template-columns: 1fr auto 1fr; width: 100%; }
+  .cards.around .side { display: flex; align-items: flex-end; gap: 12px; }
+  .cards.around .side.left { justify-content: flex-end; }
+  .portrait { width: 64px; height: 64px; border-radius: 10px; position: relative; flex: none; display: grid; place-items: center; font-size: 20px; font-weight: 800;
+              background: linear-gradient(160deg, color-mix(in srgb, var(--field) 70%, var(--ink) 30%), var(--field)); color: var(--ink); box-shadow: 0 8px 18px var(--shadow); overflow: hidden; }
+  .portrait.enemy { background: linear-gradient(160deg, #7f1d1d, #3b1d1d); color: #fca5a5; }
+  .portrait.npc { background: linear-gradient(160deg, #6b4d10, #33290f); color: #f3dca6; }
+  .portrait .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #e8e4da; }
+  .portrait .bar i { display: block; height: 100%; background: var(--health); }
+  .portrait .bar.low i { background: #dc2626; }
+  .portrait .letter { position: absolute; right: -6px; top: -6px; width: 20px; height: 20px; border-radius: 6px; background: var(--raised); color: var(--ink); font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--well); }
+  .slot { position: relative; flex: none; transition: transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .slot.done .portrait { opacity: .5; }
+  .slot .letter { position: absolute; right: -6px; top: -6px; z-index: 2; width: 20px; height: 20px; border-radius: 6px; background: var(--raised); font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 1px solid var(--line); }
+  .slot .ask { position: static; margin: 6px auto 0; height: 24px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; gap: 4px; display: inline-flex; align-items: center; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; box-shadow: 0 4px 10px var(--shadow); }
+  .slot .ask svg { width: 12px; height: 12px; }
+  .slot .ask:hover { background: var(--raised); }
+  .slot .name { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; text-shadow: 0 1px 3px var(--well); }
+  .slot:hover .name { opacity: 1; }
+
+  /* The card of the turn: portrait, name, small stats, buttons, a hit points bar along its bottom */
+  .turncard { position: relative; width: 424px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 40px var(--shadow); padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 10px; animation: grow .42s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 100%; }
+  @keyframes grow { from { transform: scale(.35); opacity: 0; } 60% { opacity: 1; } }
+  .turncard::before { content: ""; position: absolute; left: 50%; top: -9px; width: 16px; height: 16px; background: #e2c07c; border-radius: 3px; transform: translateX(-50%) rotate(45deg); box-shadow: 0 2px 6px var(--shadow); }
+  .turncard .top { display: flex; gap: 12px; }
+  .turncard .portrait { width: 68px; height: 68px; font-size: 22px; box-shadow: none; }
+  .turncard .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+  .turncard .who .line1 { display: flex; align-items: flex-start; gap: 8px; }
+  .turncard h3 { margin: 0; font-size: 15px; line-height: 1.2; }
+  .turncard .subtitle { margin: 1px 0 0; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .turncard .line1 > div { min-width: 0; }
+  .turncard .line1 .badge { margin-left: auto; }
+  .ministats { display: flex; justify-content: space-around; align-items: flex-end; padding: 10px 0 2px; border-top: 1px solid var(--line); }
+  .ministats div { text-align: center; }
+  .ministats b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .ministats small { display: block; white-space: nowrap; font-size: 8.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .ministats .gold b, .ministats .gold small { color: var(--brass); }
+  .ministats .hpv b { color: var(--health); }
+  .ministats .hpv.low b { color: var(--error-ink); }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .turncard .hpbar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: #e8e4da; border-radius: 0 0 13px 13px; overflow: hidden; }
+  .turncard .hpbar i { display: block; height: 100%; background: var(--health); }
+  .turncard .hpbar.low i { background: #dc2626; }
+  .squares { display: flex; gap: 6px; align-items: center; }
+  .sq { width: 40px; height: 40px; border-radius: 9px; border: 1.5px solid var(--field-line); background: transparent; display: grid; place-items: center; position: relative; }
+  .sq svg { width: 20px; height: 20px; }
+  .sq:hover { background: var(--raised); }
+  .sq.on { border-color: var(--brass); background: var(--soft); color: var(--soft-ink); }
+  .sq:disabled { opacity: .35; cursor: not-allowed; background: transparent; }
+  .sq .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--primary); color: var(--primary-ink); font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 5px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+  .sq:hover .tip, .sq:focus-visible .tip { opacity: 1; }
+  .squares .btn { flex: 1; height: 40px; border: 1.5px solid var(--field-line); background: transparent; font-weight: 700; }
+  .squares .btn:hover { background: var(--raised); }
+
+  /* The economy of a turn: one pill each, a click marks it spent */
+  .economy { display: flex; gap: 5px; align-items: center; }
+  .pill { height: 22px; border-radius: 999px; padding: 0 8px 0 6px; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; border: 1px solid var(--brass); background: var(--soft); color: var(--soft-ink); white-space: nowrap; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.spent { background: transparent; color: var(--muted); border-color: var(--line); text-decoration: line-through; }
+  .pill.spent::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .pill.small { border-style: dashed; }
+  .pill.off { opacity: .45; cursor: not-allowed; }
+  .move { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .move .track { flex: 1; height: 4px; border-radius: 2px; background: var(--field); overflow: hidden; }
+  .move .track i { display: block; height: 100%; background: var(--brass); }
+
+  /* What is left of the turn: one cell each, a gold diamond while it is there (the diamonds of the steps band) */
+  .budget { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px; border-radius: 10px; background: var(--field); }
+  .cell { height: 28px; border: none; border-radius: 7px; background: var(--surface); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+  .cell .lz { width: 8px; height: 8px; border-radius: 1.5px; background: var(--brass); transform: rotate(45deg); flex: none; }
+  .cell:hover { background: var(--raised); }
+  .cell.spent { background: transparent; color: var(--muted); }
+  .cell.spent .lz { background: transparent; box-shadow: inset 0 0 0 1.5px var(--field-line); }
+  .cell.off { opacity: .45; cursor: not-allowed; }
+  .moverow { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); padding: 0 2px; }
+  .moverow .track { flex: 1; height: 5px; border-radius: 3px; background: var(--field); overflow: hidden; }
+  .moverow .track i { display: block; height: 100%; background: var(--brass); border-radius: 3px; }
+  .moverow b { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+  .who .tags { margin-top: 3px; }
+  .who .tags .badge { height: 18px; font-size: 10px; padding: 0 7px; }
+
+  /* While an action is chosen, the card keeps only who plays and the buttons: the window takes the room above */
+  .turncard .extra { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease, margin .28s ease; }
+  .turncard .extra > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+  .turncard.compact .extra { grid-template-rows: 0fr; opacity: 0; margin-top: -10px; }
+  .turncard .portrait, .turncard .who .tags { transition: all .28s cubic-bezier(.2,.8,.2,1); }
+  .turncard.compact .portrait { width: 44px; height: 44px; font-size: 15px; }
+  .turncard.compact .who .tags { display: none; }
+
+  /* Who is attacked: the fighters in sight, with their distance */
+  .targets { display: flex; flex-direction: column; gap: 5px; }
+  .target { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px 6px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); text-align: left; }
+  .target:hover { background: var(--raised); }
+  .target.on { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .target:disabled { opacity: .45; cursor: not-allowed; background: var(--surface); }
+  .target .portrait { width: 32px; height: 32px; font-size: 11px; border-radius: 7px; box-shadow: none; }
+  .target .txt { flex: 1; min-width: 0; }
+  .target b { font-size: 12.5px; }
+  .target p { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+  .target .lz { width: 9px; height: 9px; border-radius: 1.5px; transform: rotate(45deg); box-shadow: inset 0 0 0 1.5px var(--field-line); flex: none; }
+  .target.on .lz { background: var(--brass); box-shadow: none; }
+  .hint { margin: 0; font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+
+  /* The pill of the round, floating at the left of the cards */
+  .roundpill { position: absolute; left: 0; bottom: 92px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .roundpill .island { position: static; padding: 6px 12px; font-size: 12px; display: flex; gap: 8px; align-items: baseline; }
+  .roundpill b { font-variant-numeric: tabular-nums; }
+  .roundpill small { color: var(--muted); }
+  .roundpill .btn { height: 32px; font-size: 12px; }
+
+  .deathsaves { display: flex; align-items: center; gap: 14px; flex: 1; font-size: 11px; color: var(--muted); }
+  .deathsaves span { display: inline-flex; align-items: center; gap: 4px; }
+  .ds { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--field-line); display: inline-block; }
+  .ds.ok { background: var(--health); border-color: var(--health); }
+  .ds.ko { background: var(--error-ink); border-color: var(--error-ink); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; background: var(--soft); color: var(--soft-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--soft-ink) 50%, transparent); white-space: nowrap; }
+  .badge.red { background: var(--error-bg); color: var(--error-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error-ink) 50%, transparent); }
+  .badge.plain { background: var(--field); color: var(--ink); box-shadow: none; }
+  .badge svg { width: 12px; height: 12px; }
+  .face { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex: none; background: var(--field); color: var(--ink); }
+  .face.enemy { background: var(--error-bg); color: var(--error-ink); }
+  .face.npc { background: var(--soft); color: var(--soft-ink); }
+  .hp { height: 5px; border-radius: 3px; background: var(--field); overflow: hidden; }
+  .hp i { display: block; height: 100%; background: var(--health); }
+  .hp.low i { background: var(--error-ink); }
+  .gmbar { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+  /* The window of an action: apart from the card, floating above it; the board stays clickable */
+  #drawer { position: absolute; width: 480px; display: none; flex-direction: column; border-radius: 14px; background: var(--surface); box-shadow: 0 18px 44px var(--shadow); }
+  #drawer.open { display: flex; animation: pop .26s cubic-bezier(.2,.8,.2,1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+  #drawer .body > * { flex-shrink: 0; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  #drawer header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 14px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+  #drawer header .btn { margin-left: auto; height: 32px; width: 32px; }
+  #drawer .body { overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    background: linear-gradient(var(--surface) 30%, transparent) top / 100% 28px no-repeat local, linear-gradient(transparent, var(--surface) 70%) bottom / 100% 28px no-repeat local,
+                radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) top / 100% 12px no-repeat scroll, radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) bottom / 100% 12px no-repeat scroll, var(--surface); }
+  #drawer .dfoot { border-top: 1px solid var(--line); padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+  .opt { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; display: flex; gap: 10px; align-items: center; background: var(--surface); text-align: left; width: 100%; }
+  .opt:hover { background: var(--raised); }
+  .opt.on { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .opt .txt { flex: 1; min-width: 0; }
+  .opt b { font-size: 13px; }
+  .opt p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
+  .opt .num { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .opt:disabled { opacity: .5; cursor: not-allowed; }
+  .tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+  .tag.gold { color: var(--soft-ink); border-color: var(--brass); }
+  .sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .grid2 .opt { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .chip.on { background: var(--soft); color: var(--soft-ink); border-color: var(--brass); }
+  .chip .face { width: 20px; height: 20px; font-size: 9px; border-radius: 5px; }
+  .slots { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); }
+  .slots i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--brass); margin-left: 3px; vertical-align: -1px; }
+  .slots i.used { background: var(--brass); }
+  .warn { font-size: 12px; border-radius: 8px; padding: 8px 10px; background: var(--soft); color: var(--soft-ink); }
+  .field { height: 40px; border-radius: 8px; background: var(--field); display: flex; align-items: center; padding: 0 12px; color: var(--muted); font-size: 13px; }
+
+  /* Dialogs */
+  #scrim { position: absolute; inset: 0; background: var(--veil); display: none; }
+  #scrim.open { display: block; }
+  .dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; flex-direction: column; }
+  .dialog.open { display: flex; animation: pop .2s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, -48%); } }
+  .dialog > header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 15px; }
+  .dialog > header .btn { margin-left: auto; }
+  .dialog .body { padding: 20px 22px; display: flex; flex-direction: column; gap: 22px; }
+  .dialog .dfoot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 8px; justify-content: flex-end; }
+  .fieldset { display: flex; flex-direction: column; gap: 10px; }
+  .fieldset > span { font-size: 12px; font-weight: 600; }
+  .fieldset > em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+  /* A list to choose from: a diamond before each name, gold and full once chosen (the mastered skills of the summary) */
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 14px; margin-top: 2px; }
+  .choices button { height: 32px; border: none; border-radius: 8px; background: transparent; font-size: 12.5px; text-align: left; padding: 0 10px; display: flex; align-items: center; gap: 10px; }
+  .choices button::before { content: ""; width: 8px; height: 8px; border-radius: 1.5px; transform: rotate(45deg); box-shadow: inset 0 0 0 1.5px var(--field-line); flex: none; }
+  .choices button small { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .choices button:hover { background: var(--raised); }
+  .choices button.on { background: var(--soft); color: var(--soft-ink); font-weight: 600; }
+  .choices button.on::before { background: var(--brass); box-shadow: none; }
+  .choices button.on small { color: var(--soft-ink); }
+  .settings { display: flex; flex-wrap: wrap; gap: 22px 32px; }
+  /* « − number + » in the pill of the selectors */
+  .numbox { display: inline-flex; align-items: center; height: 32px; padding: 2px; border-radius: 999px; border: 1px solid var(--line); width: fit-content; }
+  .numbox b { min-width: 40px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .numbox button { width: 26px; height: 26px; border: none; background: transparent; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .numbox button:hover { background: var(--raised); color: var(--ink); }
+  .numbox.off b { color: var(--muted); font-weight: 500; font-size: 12.5px; min-width: 64px; }
+  .with-toggle { display: flex; gap: 8px; align-items: center; }
+  .chip.small { height: 32px; font-weight: 500; font-size: 13px; }
+
+  /* The request followed by the game master */
+  #tracker { position: absolute; width: 300px; right: 320px; bottom: 170px; display: none; }
+  #tracker.open { display: block; animation: rise .22s ease-out; }
+  #tracker header { padding: 12px 14px 8px; display: flex; align-items: center; gap: 8px; }
+  #tracker header b { font-size: 13px; }
+  #tracker header .btn { margin-left: auto; height: 28px; width: 28px; }
+  #tracker .meta { padding: 0 14px 8px; font-size: 11.5px; color: var(--muted); }
+  #tracker ul { list-style: none; margin: 0; padding: 0 8px 8px; }
+  #tracker li { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 8px; font-size: 12.5px; }
+  #tracker li .face { width: 26px; height: 26px; font-size: 10px; border-radius: 6px; }
+  #tracker li b { flex: 1; font-weight: 600; }
+  #tracker li .res { font-weight: 800; font-variant-numeric: tabular-nums; }
+  #tracker li .wait { color: var(--muted); display: inline-flex; gap: 4px; align-items: center; font-size: 11.5px; }
+  #tracker .tfoot { border-top: 1px solid var(--line); padding: 8px 10px; display: flex; gap: 6px; }
+  #tracker .tfoot .btn { height: 32px; font-size: 12px; }
+
+  /* The roll asked of a player */
+  .bigdice { display: flex; justify-content: center; gap: 12px; padding: 6px 0; }
+  .die { width: 64px; height: 64px; border-radius: 14px; background: var(--field); display: grid; place-items: center; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .die.dropped { opacity: .35; text-decoration: line-through; }
+  .die.rolling { animation: shake .5s ease-in-out; }
+  @keyframes shake { 30% { transform: rotate(-14deg) translateY(-6px); } 60% { transform: rotate(10deg); } }
+  .total { text-align: center; font-size: 14px; color: var(--muted); }
+  .total b { font-size: 30px; color: var(--ink); display: block; }
+
+  /* Reaction offered out of one's turn */
+  #reaction { position: absolute; width: 360px; display: none; }
+  #reaction.open { display: block; animation: rise .25s ease-out; }
+  #reaction .body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  #reaction p { margin: 0; font-size: 12.5px; line-height: 1.45; }
+  #reaction .timer { height: 3px; background: var(--brass); border-radius: 2px; animation: drain 12s linear forwards; }
+  @keyframes drain { to { width: 0; } }
+
+  .note { position: absolute; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="mockbar">
+  <div><b>Maquette</b> <small>· actions de la salle</small></div>
+  <span class="seg-label">Vue</span>
+  <div class="seg" id="segRole"><button data-v="gm">MJ</button><button data-v="player">Joueur (Aria)</button></div>
+  <span class="seg-label">Moment</span>
+  <div class="seg" id="segMoment"><button data-v="story">Narration</button><button data-v="fight">Tour par tour</button></div>
+  <span class="seg-label" id="situationLabel">Situation</span>
+  <div class="seg" id="segSituation"></div>
+  <div style="margin-left:auto" class="seg" id="segTheme"><button data-v="light">Clair</button><button data-v="dark">Sombre</button></div>
+</div>
+<div id="viewport"><div id="stage">
+  <svg id="board" viewBox="0 0 1440 900" preserveAspectRatio="none"></svg>
+
+  <div id="cams" class="island"></div>
+  <div id="topright" class="island"></div>
+  <div id="tools" class="island"></div>
+
+  <section id="chat" class="island">
+    <header><svg class="icon"><use href="#i-message"/></svg>Chat</header>
+    <div id="feed"></div>
+    <footer><div>Écrire à la table…</div><button class="btn secondary compact"><svg class="icon"><use href="#i-send"/></svg></button></footer>
+  </section>
+
+  <div id="bottom"></div>
+  <section id="drawer" class="island"></section>
+  <section id="tracker" class="island"></section>
+  <section id="reaction" class="island"></section>
+
+  <div id="scrim"></div>
+  <section id="askDialog" class="island dialog" style="width:620px"></section>
+  <section id="rollDialog" class="island dialog" style="width:400px"></section>
+  <section id="endDialog" class="island dialog" style="width:400px"></section>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-swords" viewBox="0 0 24 24"><path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 013 5.172V3h2.172a2 2 0 011.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0118.828 3H21v2.172a2 2 0 01-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+    <symbol id="i-backpack" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8"/><path d="M8 18h8"/><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-dices" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+    <symbol id="i-skull" viewBox="0 0 24 24"><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.714 3.048a.498.498 0 0 0-.683.627l2.843 7.627a2 2 0 0 1 0 1.396l-2.842 7.627a.498.498 0 0 0 .682.627l18-8.5a.5.5 0 0 0 0-.904z"/><path d="M6 12h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+  </defs>
+</svg>
+
+<script>
+  const icon = (name, size = 16) => `<svg class="icon" style="width:${size}px;height:${size}px"><use href="#i-${name}"/></svg>`;
+
+  // The people of the mockup: Aria is the player who reads, Grom the barbarian of the Figma mockup
+  const fighters = [
+    { key: "aria", name: "Aria", initials: "AR", kind: "player", subtitle: "Magicienne · Haute-elfe · Niveau 3", hp: 17, maxHp: 20, ac: 12, init: "+3", speed: "9 m" },
+    { key: "gobA", name: "Gobelin A", initials: "GA", kind: "enemy", subtitle: "Ennemi · Gobelin guerrier", hp: 7, maxHp: 10, ac: 15, init: "+2", speed: "9 m" },
+    { key: "grom", name: "Grom", initials: "GR", kind: "player", subtitle: "Barbare · Goliath · Niveau 3", hp: 31, maxHp: 35, ac: 14, init: "+2", speed: "10,5 m" },
+    { key: "gobB", name: "Gobelin B", initials: "GB", kind: "enemy", subtitle: "Ennemi · Gobelin guerrier", hp: 3, maxHp: 10, ac: 15, init: "+2", speed: "9 m" },
+    { key: "freya", name: "Freya", initials: "FR", kind: "player", subtitle: "Clerc · Naine · Niveau 3", hp: 24, maxHp: 24, ac: 18, init: "+0", speed: "9 m" },
+    { key: "brom", name: "Brom", initials: "BR", kind: "npc", subtitle: "PNJ · Aubergiste", hp: 9, maxHp: 11, ac: 10, init: "+0", speed: "9 m" },
+    { key: "thrain", name: "Thrain", initials: "TH", kind: "player", subtitle: "Roublard · Halfelin · Niveau 3", hp: 18, maxHp: 21, ac: 14, init: "+4", speed: "9 m" },
+  ];
+  const players = fighters.filter((fighter) => fighter.kind === "player");
+
+  const state = { role: "gm", moment: "story", situation: "", theme: "dark", active: 0, round: 2, drawer: null, spent: {}, chosen: {}, asked: null };
+
+  const faceOf = (fighter, extra = "") => `<span class="face ${fighter.kind === "player" ? "" : fighter.kind} ${extra}">${fighter.initials}</span>`;
+  const hpBar = (fighter) => {
+    const percent = Math.round((100 * fighter.hp) / fighter.maxHp);
+    return `<div class="hp ${percent <= 50 ? "low" : ""}"><i style="width:${percent}%"></i></div>`;
+  };
+
+  // ---------- The board, cameras, tools: decor only ----------
+  // Where each token stands, in cells; a cell is 1,5 m
+  const SPOTS = { aria: [13, 6], grom: [16, 5], freya: [12, 7], thrain: [15, 8], gobA: [17, 5], gobB: [20, 4], brom: [3, 3] };
+  const distanceBetween = (fromKey, toKey) => {
+    const [fromColumn, fromRow] = SPOTS[fromKey];
+    const [toColumn, toRow] = SPOTS[toKey];
+    return 1.5 * Math.max(Math.abs(fromColumn - toColumn), Math.abs(fromRow - toRow));
+  };
+  const meters = (value) => `${String(value).replace(".", ",")} m`;
+
+  function drawBoard() {
+    const cell = 40, left = 300, top = 200, columns = 21, rows = 12;
+    let grid = "";
+    for (let column = 0; column <= columns; column++) grid += `<line x1="${left + column * cell}" y1="${top}" x2="${left + column * cell}" y2="${top + rows * cell}" stroke="var(--grid)"/>`;
+    for (let row = 0; row <= rows; row++) grid += `<line x1="${left}" y1="${top + row * cell}" x2="${left + columns * cell}" y2="${top + row * cell}" stroke="var(--grid)"/>`;
+    const token = (column, row, fighter) => {
+      const ring = fighter.kind === "enemy" ? "var(--error-ink)" : fighter.kind === "npc" ? "var(--brass)" : "var(--health)";
+      const fill = fighter.kind === "enemy" ? "var(--error-bg)" : fighter.kind === "npc" ? "var(--soft)" : "var(--surface)";
+      const isActive = state.moment === "fight" && fighters[state.active].key === fighter.key;
+      const center = [left + column * cell + 20, top + row * cell + 20];
+      const targetable = state.drawer === "attack" && targetsOf(fighters[state.active]).some((target) => target.fighter.key === fighter.key && target.reachable);
+      const isTarget = state.drawer === "attack" && state.chosen.target === fighter.key;
+      return `<g data-token="${fighter.key}" style="cursor:${targetable ? "crosshair" : "default"}">
+        ${targetable && !isTarget ? `<circle cx="${center[0]}" cy="${center[1]}" r="21" fill="none" stroke="var(--brass)" stroke-width="1.5" opacity=".55"/>` : ""}
+        ${isTarget ? `<circle cx="${center[0]}" cy="${center[1]}" r="23" fill="color-mix(in srgb, var(--brass) 18%, transparent)" stroke="var(--brass)" stroke-width="2.5"/><path d="M${center[0]} ${center[1] - 29}v8M${center[0]} ${center[1] + 21}v8M${center[0] - 29} ${center[1]}h8M${center[0] + 21} ${center[1]}h8" stroke="var(--brass)" stroke-width="2.5" stroke-linecap="round"/>` : ""}
+        <circle cx="${left + column * cell + 20}" cy="${top + row * cell + 20}" r="16" fill="${fill}" stroke="${ring}" stroke-width="2.5"/>
+        ${isActive ? `<circle cx="${left + column * cell + 20}" cy="${top + row * cell + 20}" r="21" fill="none" stroke="var(--brass)" stroke-width="2" stroke-dasharray="4 3"/>` : ""}
+        <text x="${left + column * cell + 20}" y="${top + row * cell + 24}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">${fighter.initials}</text></g>`;
+    };
+    document.getElementById("board").innerHTML = `
+      <rect x="0" y="0" width="1440" height="900" fill="var(--well)"/>
+      <rect x="${left}" y="${top}" width="${columns * cell}" height="${rows * cell}" fill="var(--floor)" rx="2"/>
+      ${grid}
+      <path d="M${left} ${top}h${columns * cell}v${rows * cell}h-${columns * cell}z M${left + 10 * cell} ${top}v${4 * cell} M${left + 10 * cell} ${top + 6 * cell}v${6 * cell}" fill="none" stroke="var(--wall)" stroke-width="6"/>
+      ${aimLine(left, top, cell)}
+      ${fighters.map((fighter) => token(...SPOTS[fighter.key], fighter)).join("")}`;
+  }
+  function aimLine(left, top, cell) {
+    if (state.drawer !== "attack" || !state.chosen.target) return "";
+    const point = (key) => SPOTS[key].map((value, axis) => (axis ? top : left) + value * cell + 20);
+    const [fromX, fromY] = point(fighters[state.active].key);
+    const [toX, toY] = point(state.chosen.target);
+    return `<line x1="${fromX}" y1="${fromY}" x2="${toX}" y2="${toY}" stroke="var(--brass)" stroke-width="2" stroke-dasharray="6 5" opacity=".8"/>`;
+  }
+
+  function drawFrame() {
+    const camNames = ["MJ", "Aria", "Grom", "Freya", "Thrain"];
+    document.getElementById("cams").innerHTML = camNames.map((name) => `<div class="cam"><i>${name.slice(0, 2).toUpperCase()}</i><span>${name === (state.role === "gm" ? "MJ" : "Aria") ? "Vous" : name}</span></div>`).join("");
+    document.getElementById("topright").innerHTML = `<button class="btn quiet">${icon("settings", 18)}</button><button class="btn quiet">${icon("logout", 18)}</button>`;
+    const gmTools = [["SCÈNE"], "map", "users", "skull", "|", ["BIBLIO."], "book", "|", ["DÉS"], "dices"];
+    const playerTools = [["FICHE"], "user", "sparkles", "backpack", "scroll", "|", ["BIBLIO."], "book", "|", ["DÉS"], "dices"];
+    document.getElementById("tools").innerHTML = (state.role === "gm" ? gmTools : playerTools).map((tool) => {
+      if (Array.isArray(tool)) return `<span class="group">${tool[0]}</span>`;
+      if (tool === "|") return `<span class="sep"></span>`;
+      return `<button class="btn quiet">${icon(tool, 18)}</button>`;
+    }).join("");
+  }
+
+  // ---------- Feed ----------
+  function feedLine(text, { gmOnly = false, icon: iconName = "scroll", sub = "" } = {}) {
+    const feed = document.getElementById("feed");
+    const line = document.createElement("div");
+    line.className = `line fresh ${gmOnly ? "gm" : ""}`;
+    line.innerHTML = `${icon(gmOnly ? "eyeoff" : iconName, 14)}<div>${gmOnly ? "<em>Vu par vous seul</em>" : ""}${text}${sub ? `<em>${sub}</em>` : ""}</div>`;
+    feed.append(line);
+    feed.scrollTop = feed.scrollHeight;
+  }
+  function resetFeed() {
+    document.getElementById("feed").innerHTML = "";
+    if (state.moment === "story") {
+      feedLine("Freya arrive dans la salle.");
+      feedLine("<b>Brom</b> : « Des gobelins ? Dans ma cave ? »", { icon: "message" });
+    } else {
+      feedLine("Tour 2 · Grom attaque Gobelin A à la hache : 19 → touche, 9 tranchants.");
+      feedLine("Gobelin B fuit et se désengage.");
+    }
+  }
+
+  function portraitOf(fighter, { bar = true } = {}) {
+    const percent = Math.round((100 * fighter.hp) / fighter.maxHp);
+    const kind = fighter.kind === "player" ? "" : fighter.kind;
+    return `<span class="portrait ${kind}">${fighter.initials}${bar ? `<span class="bar ${percent <= 50 ? "low" : ""}"><i style="width:${percent}%"></i></span>` : ""}</span>`;
+  }
+  function slotOf(fighter, { bar = true, letter = "", extra = "", done = false } = {}) {
+    return `<div class="slot ${done ? "done" : ""}" data-key="${fighter.key}"><span class="name">${fighter.name}</span>${portraitOf(fighter, { bar })}${letter ? `<span class="letter">${letter}</span>` : ""}${extra}</div>`;
+  }
+  const square = (iconName, tip, attributes = "") => `<button class="sq" aria-label="${tip}" ${attributes}>${icon(iconName, 20)}<span class="tip">${tip}</span></button>`;
+
+  // ---------- Narration ----------
+  function renderStory() {
+    const bottom = document.getElementById("bottom");
+    if (state.role === "gm") {
+      bottom.innerHTML = `<div class="cards" style="gap:16px">
+          ${players.map((player) => slotOf(player, { extra: `<button class="ask" data-ask="${player.key}">${icon("dices")}Jet</button>` })).join("")}
+        </div>
+        <div class="island gmbar" style="position:static;margin-left:28px">
+          <button class="btn attention" data-ask="all">${icon("dices")}Demander un jet</button>
+          <button class="btn secondary" id="startTurns">${icon("swords")}Lancer le tour par tour</button>
+        </div>`;
+      return;
+    }
+    const me = fighters[0];
+    const party = players.slice(1);
+    const half = Math.floor(party.length / 2);
+    bottom.innerHTML = `<div class="cards around">
+      <div class="side left">${party.slice(0, half).map((player) => slotOf(player)).join("")}</div>
+      <div class="turncard story" data-key="${me.key}" style="animation:none">${storyCard(me)}</div>
+      <div class="side">${party.slice(half).map((player) => slotOf(player)).join("")}</div>
+    </div>`;
+  }
+  function storyCard(me) {
+    return `<div class="top">${portraitOf(me, { bar: false })}<div class="who">
+        <div class="line1"><h3>${me.name}</h3><span class="badge">${icon("sparkles")}Inspiration héroïque</span></div><p class="subtitle">${me.subtitle}</p>
+      </div></div>
+      ${ministats(me)}
+      <div class="squares">${square("user", "Ma fiche")}${square("wand", "Mes sorts")}${square("backpack", "Inventaire")}<button class="btn">${icon("dices")}Lancer un dé</button></div>
+      ${hpBottom(me)}`;
+  }
+
+  // The window of the game master: who, what, how
+  const SKILLS = [["Acrobaties", "Dex"], ["Arcanes", "Int"], ["Athlétisme", "For"], ["Discrétion", "Dex"], ["Dressage", "Sag"], ["Escamotage", "Dex"], ["Histoire", "Int"], ["Intimidation", "Cha"], ["Intuition", "Sag"], ["Investigation", "Int"], ["Médecine", "Sag"], ["Nature", "Int"], ["Perception", "Sag"], ["Persuasion", "Cha"], ["Religion", "Int"], ["Représentation", "Cha"], ["Survie", "Sag"], ["Tromperie", "Cha"]];
+  const ABILITIES = [["Force", "For"], ["Dextérité", "Dex"], ["Constitution", "Con"], ["Intelligence", "Int"], ["Sagesse", "Sag"], ["Charisme", "Cha"]];
+  const ask = { who: new Set(), kind: "skill", choice: "Perception", dc: 15, useDc: true, mode: "Normal", bonus: 0, seen: "table", dice: "d20" };
+
+  function openAsk(target, preset) {
+    ask.who = new Set(target === "all" ? players.map((player) => player.key) : [target]);
+    if (preset) Object.assign(ask, preset);
+    renderAsk();
+    show("askDialog");
+  }
+  function renderAsk() {
+    const kinds = [["skill", "Compétence"], ["ability", "Caractéristique"], ["save", "Sauvegarde"], ["dice", "Dés libres"]];
+    const list = ask.kind === "skill" ? SKILLS : ask.kind === "dice" ? null : ABILITIES;
+    const allChosen = ask.who.size === players.length;
+    const count = ask.who.size;
+    document.getElementById("askDialog").innerHTML = `
+      <header>${icon("dices", 18)}Demander un jet<button class="btn quiet" data-close>${icon("x", 18)}</button></header>
+      <div class="body">
+        <div class="fieldset"><span>À qui</span>
+          <div class="chips">
+            <button class="chip ${allChosen ? "on" : ""}" data-who="all">${icon("users", 14)}Toute la table</button>
+            ${players.map((player) => `<button class="chip ${ask.who.has(player.key) && !allChosen ? "on" : ""}" data-who="${player.key}">${faceOf(player)}${player.name}</button>`).join("")}
+          </div>
+        </div>
+        <div class="fieldset"><span>Quel jet</span>
+          <div class="pick" style="align-self:flex-start">${kinds.map(([key, label]) => `<button class="${ask.kind === key ? "on" : ""}" data-kind="${key}">${label}</button>`).join("")}</div>
+          ${list ? `<div class="choices">${list.map(([name, ability]) => `<button class="${ask.choice === name ? "on" : ""}" data-choice="${name}">${name}<small>${ability}</small></button>`).join("")}</div>`
+                 : `<div class="chips">${["d4", "d6", "d8", "d10", "d12", "d20", "d100"].map((die) => `<button class="chip ${ask.dice === die ? "on" : ""}" data-die="${die}">${die}</button>`).join("")}</div>`}
+          <em>Les listes viennent du modèle de la table : « Horreur cosmique » propose ses propres compétences.</em>
+        </div>
+        <div class="settings">
+          <div class="fieldset"><span>Difficulté (DD)</span>
+            <div class="with-toggle">
+              <div class="numbox ${ask.useDc ? "" : "off"}"><button data-dc="-1" aria-label="Baisser le DD">${icon("minus", 14)}</button><b>${ask.useDc ? ask.dc : "Sans DD"}</b><button data-dc="1" aria-label="Monter le DD">${icon("plus", 14)}</button></div>
+              <button class="chip small ${ask.useDc ? "" : "on"}" data-nodc aria-pressed="${!ask.useDc}">Sans DD</button>
+            </div>
+          </div>
+          <div class="fieldset"><span>Bonus en plus</span>
+            <div class="numbox"><button data-bonus="-1" aria-label="Baisser le bonus">${icon("minus", 14)}</button><b>${ask.bonus >= 0 ? "+" : ""}${ask.bonus}</b><button data-bonus="1" aria-label="Monter le bonus">${icon("plus", 14)}</button></div>
+          </div>
+          <div class="fieldset"><span>Mode</span>
+            <div class="pick">${["Normal", "Avantage", "Désavantage"].map((mode) => `<button class="${ask.mode === mode ? "on" : ""}" data-mode="${mode}">${mode}</button>`).join("")}</div>
+          </div>
+        </div>
+        <div class="fieldset"><span>Qui voit le résultat</span>
+          <div class="pick" style="align-self:flex-start">
+            <button class="${ask.seen === "table" ? "on" : ""}" data-seen="table">Toute la table</button>
+            <button class="${ask.seen === "roller" ? "on" : ""}" data-seen="roller">Le joueur et moi</button>
+            <button class="${ask.seen === "gm" ? "on" : ""}" data-seen="gm">Moi seul</button>
+          </div>
+          <em>${ask.seen === "gm" ? "Le joueur lance sans voir son résultat (un piège qu'il ne doit pas deviner)." : ask.seen === "roller" ? "Les autres joueurs voient seulement qu'un jet a été fait." : "Le jet s'écrit dans le chat pour tout le monde."}</em>
+        </div>
+      </div>
+      <div class="dfoot"><button class="btn secondary" data-close>Annuler</button><button class="btn primary" id="sendAsk" ${count ? "" : "disabled"}>${icon("send")}Demander à ${count > 1 ? `${count} joueurs` : players.find((player) => ask.who.has(player.key))?.name ?? "…"}</button></div>`;
+  }
+  function askTitle() {
+    if (ask.kind === "dice") return `1${ask.dice}`;
+    if (ask.kind === "save") return `Sauvegarde de ${ask.choice}`;
+    return ask.choice;
+  }
+  function sendAsk() {
+    hide("askDialog");
+    const asked = players.filter((player) => ask.who.has(player.key));
+    state.asked = asked.map((player) => ({ player, result: null }));
+    const detail = [ask.useDc && ask.kind !== "dice" ? `DD ${ask.dc}` : null, ask.mode !== "Normal" ? ask.mode : null, ask.bonus ? `bonus ${ask.bonus > 0 ? "+" : ""}${ask.bonus}` : null].filter(Boolean).join(" · ");
+    feedLine(`Le MJ demande un jet : <b>${askTitle()}</b> à ${asked.length === players.length ? "toute la table" : asked.map((player) => player.name).join(", ")}.`, { icon: "dices", sub: ask.seen === "gm" ? "Résultats vus par le MJ seul" : "" });
+    renderTracker(detail);
+    state.asked.forEach((entry, index) => setTimeout(() => {
+      if (entry.player.key === "thrain") return; // Thrain stays away from his keyboard: « Lancer pour eux »
+      rollFor(entry);
+      renderTracker(detail);
+    }, 900 + index * 1100));
+  }
+  function rollFor(entry) {
+    const die = 1 + Math.floor(Math.random() * 20);
+    const modifier = { aria: 5, grom: 1, freya: 3, thrain: 4 }[entry.player.key] + ask.bonus;
+    entry.result = die + modifier;
+    entry.success = ask.useDc ? entry.result >= ask.dc : null;
+    const verdict = entry.success == null ? "" : entry.success ? " · Réussite" : " · Échec";
+    feedLine(`${entry.player.name} · ${askTitle()} : 1d20${modifier >= 0 ? "+" : ""}${modifier} : ${die} → <b>${entry.result}</b>${verdict}`, { icon: "dices", gmOnly: ask.seen === "gm" });
+  }
+  function renderTracker(detail) {
+    const tracker = document.getElementById("tracker");
+    const waiting = state.asked.filter((entry) => entry.result == null).length;
+    tracker.innerHTML = `
+      <header>${icon("dices")}<b>${askTitle()}</b><button class="btn quiet" id="closeTracker">${icon("x", 14)}</button></header>
+      <div class="meta">${detail || "Sans DD"} · ${waiting ? `${waiting} en attente` : "Tout le monde a lancé"}</div>
+      <ul>${state.asked.map((entry) => `<li>${faceOf(entry.player)}<b>${entry.player.name}</b>${entry.result == null
+        ? `<span class="wait">${icon("hourglass", 12)}En attente</span>`
+        : `<span class="res">${entry.result}</span>${entry.success == null ? "" : entry.success ? `<span class="badge">${icon("check")}Réussite</span>` : `<span class="badge red">${icon("x")}Échec</span>`}`}</li>`).join("")}</ul>
+      <div class="tfoot">${waiting ? `<button class="btn secondary" id="rollForThem">Lancer pour eux</button>` : ""}<button class="btn secondary" data-ask="again">${icon("undo", 14)}Redemander</button></div>`;
+    tracker.classList.add("open");
+    tracker.dataset.detail = detail;
+  }
+
+  // The window of the player: the roll asked by the game master
+  const roll = { done: false, inspired: false };
+  function renderRoll() {
+    const dice = roll.done ? roll.dice : ["?", "?"];
+    const kept = roll.done ? Math.max(...roll.dice) : null;
+    document.getElementById("rollDialog").innerHTML = `
+      <header style="flex-direction:column;align-items:flex-start;gap:2px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--brass);text-transform:uppercase">Le MJ vous demande un jet</span>
+        <span>Perception <span style="color:var(--muted);font-weight:500">(Sagesse)</span></span>
+      </header>
+      <div class="body">
+        <div class="chips"><span class="badge">Avantage</span><span class="badge plain">Votre bonus : +5</span><span class="badge plain">DD gardé par le MJ</span></div>
+        <div class="bigdice">${dice.map((value) => `<span class="die ${roll.done && value !== kept ? "dropped" : ""} ${roll.rolling ? "rolling" : ""}">${value}</span>`).join("")}</div>
+        ${roll.done ? `<div class="total">${kept} + 5 =<b>${kept + 5}</b>Envoyé au MJ, écrit dans le chat</div>` : ""}
+        ${roll.done && !roll.inspired ? `<div class="warn" style="display:flex;align-items:center;gap:8px">${icon("sparkles")}<span style="flex:1">Pas satisfaite ? Votre Inspiration héroïque permet de relancer un dé.</span></div>` : ""}
+      </div>
+      <div class="dfoot">${roll.done
+        ? `${!roll.inspired ? `<button class="btn attention" id="inspire">${icon("sparkles")}Relancer</button>` : ""}<button class="btn primary" id="closeRoll">Fermer</button>`
+        : `<button class="btn secondary">Entrer mon dé</button><button class="btn primary" id="doRoll">${icon("dices")}Lancer 2d20</button>`}</div>`;
+  }
+  function doRoll(inspired) {
+    roll.rolling = true;
+    roll.dice = [1 + Math.floor(Math.random() * 20), 1 + Math.floor(Math.random() * 20)];
+    roll.done = true;
+    if (inspired) roll.inspired = true;
+    renderRoll();
+    roll.rolling = false;
+    const kept = Math.max(...roll.dice);
+    feedLine(`Aria · Perception (Avantage) : 2d20+5 : ${roll.dice.join(", ")} → <b>${kept + 5}</b>${inspired ? " (Inspiration héroïque)" : ""}`, { icon: "dices" });
+  }
+
+  // ---------- Turn by turn ----------
+  const ECONOMY = [["action", "Action"], ["bonus", "Action bonus"], ["reaction", "Réaction"]];
+  const EXTRA = { aria: ["3d6", "+2"], grom: ["3d12", "+2"], freya: ["3d8", "+2"], thrain: ["3d8", "+2"] };
+
+  function ministats(fighter, { unconscious = false } = {}) {
+    const hp = unconscious ? 0 : fighter.hp;
+    const low = hp * 2 <= fighter.maxHp;
+    const extra = EXTRA[fighter.key];
+    return `<div class="ministats">
+      <div class="gold"><b>${fighter.ac}</b><small>CA</small></div>
+      <div><b>${fighter.init}</b><small>Initiative</small></div>
+      <div><b>${fighter.speed.replace(" m", "")}</b><small>Vit. (m)</small></div>
+      ${extra ? `<div><b>${extra[0]}</b><small>Dés de vie</small></div><div><b>${extra[1]}</b><small>Maîtrise</small></div>` : ""}
+      <div class="hpv ${low ? "low" : ""}"><b>${hp}/${fighter.maxHp}</b><small>PV</small></div>
+    </div>`;
+  }
+  function hpBottom(fighter, { unconscious = false } = {}) {
+    const percent = unconscious ? 0 : Math.round((100 * fighter.hp) / fighter.maxHp);
+    return `<div class="hpbar ${percent <= 50 ? "low" : ""}"><i style="width:${percent}%"></i></div>`;
+  }
+  function economyRow(fighter, { gm, unconscious }) {
+    const spent = state.spent[fighter.key] ?? {};
+    const cells = [...ECONOMY, ["free", "Interaction"]].map(([key, label]) => {
+      const tip = unconscious ? "Inconsciente : aucune action" : key === "free" ? "Interaction gratuite : dégainer, ouvrir une porte…" : gm ? "Marquer comme utilisée, ou la rendre" : "Jouée en RP ? Un clic la marque utilisée";
+      return `<button class="cell ${spent[key] ? "spent" : ""} ${unconscious ? "off" : ""}" data-spend="${key}" title="${tip}"><i class="lz"></i>${label}</button>`;
+    }).join("");
+    const moved = unconscious ? 0 : fighter.key === "aria" ? 66 : 100;
+    const distance = unconscious ? "0 / 9 m" : fighter.key === "aria" ? "6 / 9 m" : "9 / 9 m";
+    return `<div class="budget">${cells}</div>
+      <div class="moverow"><span>Déplacement</span><span class="track"><i style="width:${moved}%"></i></span><b>${distance}</b></div>`;
+  }
+  function tagsOf(fighter, unconscious) {
+    if (unconscious) return `<div class="tags"><span class="badge red">Inconsciente</span></div>`;
+    if (fighter.key === "aria") return `<div class="tags"><span class="badge plain">PV temp. 3</span><span class="badge plain">Concentration · Image silencieuse</span></div>`;
+    if (fighter.key === "gobA") return `<div class="tags"><span class="badge plain">À terre</span></div>`;
+    return "";
+  }
+  function cardInner(fighter) {
+    const gm = state.role === "gm";
+    const mine = !gm && fighter.key === "aria";
+    const unconscious = mine && state.situation === "down";
+    if (!gm && !mine) return otherCardForPlayer(fighter);
+    const badge = fighter.kind === "enemy" ? `<span class="badge red">Ennemi</span>` : fighter.kind === "npc" ? `<span class="badge">PNJ</span>` : fighter.key === "aria" ? `<span class="badge">${icon("sparkles")}Inspiration héroïque</span>` : "";
+    const top = `<div class="top">${portraitOf(fighter, { bar: false })}<div class="who">
+        <div class="line1"><h3>${fighter.name}</h3>${badge}</div><p class="subtitle">${fighter.subtitle}</p>
+        ${tagsOf(fighter, unconscious)}
+      </div></div>`;
+    const extra = (rest = "") => `<div class="extra"><div>${ministats(fighter, { unconscious })}${rest}</div></div>`;
+    if (unconscious) {
+      return `${top}${extra()}
+        <div class="squares"><div class="deathsaves"><span>Réussites <i class="ds ok"></i><i class="ds"></i><i class="ds"></i></span><span>Échecs <i class="ds ko"></i><i class="ds"></i><i class="ds"></i></span></div>
+        <button class="btn" style="flex:none;padding:0 12px">${icon("dices")}Jet contre la mort</button></div>${hpBottom(fighter, { unconscious })}`;
+    }
+    const passButton = gm ? `<button class="btn" id="nextTurn">Tour suivant${icon("chevron")}</button>` : `<button class="btn" id="endTurn">Terminer le tour</button>`;
+    if (gm && fighter.kind === "player") {
+      return `${top}${extra(economyRow(fighter, { gm }))}
+        <div class="squares">${square("dices", "Demander un jet", `data-ask="${fighter.key}"`)}${square("shield", "PV")}${square("skull", "États")}${square("sparkles", "Récompense")}${passButton}</div>
+        ${hpBottom(fighter)}`;
+    }
+    const caster = fighter.key === "aria";
+    const on = (kind) => (state.drawer === kind ? "on" : "");
+    return `${top}${extra(economyRow(fighter, { gm }))}
+      <div class="squares">
+        <button class="sq ${on("attack")}" aria-label="Attaquer" data-drawer="attack">${icon("swords", 20)}<span class="tip">Attaquer</span></button>
+        <button class="sq ${on("spell")}" aria-label="Lancer un sort" data-drawer="spell" ${caster ? "" : "disabled"}>${icon("wand", 20)}<span class="tip">${caster ? "Lancer un sort" : `${fighter.name} n'a pas de sorts`}</span></button>
+        <button class="sq ${on("more")}" aria-label="Actions" data-drawer="more">${icon("hand", 20)}<span class="tip">Actions</span></button>
+        <button class="sq ${on("items")}" aria-label="Inventaire" data-drawer="items">${icon("backpack", 20)}<span class="tip">Inventaire</span></button>
+        ${passButton}
+      </div>
+      ${hpBottom(fighter)}`;
+  }
+  // What a player sees of someone else's turn: who plays, never the hit points of a creature
+  function otherCardForPlayer(fighter) {
+    const isCreature = fighter.kind !== "player";
+    return `<div class="top">${portraitOf(fighter, { bar: false })}<div class="who">
+        <div class="line1"><h3>${fighter.name}</h3>${isCreature ? `<span class="badge red">Ennemi</span>` : ""}</div><p class="subtitle">${isCreature ? "Ennemi" : fighter.subtitle}</p>
+        <p class="subtitle" style="margin-top:auto">C'est son tour. Votre réaction reste prête.</p>
+      </div></div>
+      <div class="economy"><span class="pill">Votre réaction</span></div>
+      ${isCreature ? "" : hpBottom(fighter)}`;
+  }
+
+  function shownOrder() {
+    const half = Math.floor(fighters.length / 2);
+    return fighters.map((_, offset) => (state.active - half + offset + fighters.length) % fighters.length);
+  }
+  function renderFight() {
+    const gm = state.role === "gm";
+    document.getElementById("bottom").innerHTML = `
+      <div class="roundpill">
+        <div class="island"><b>Tour ${state.round}</b><small>${fighters[state.active].name} joue</small></div>
+        ${gm ? `<button class="btn secondary compact" id="endFight">Fin du tour par tour</button>` : ""}
+      </div>
+      <div class="cards" id="cards"></div>`;
+    drawCards(false);
+  }
+  function drawCards(animate) {
+    const cards = document.getElementById("cards");
+    const before = new Map([...cards.querySelectorAll(".slot")].map((slot) => [slot.dataset.key, slot.getBoundingClientRect().left]));
+    const gm = state.role === "gm";
+    const letters = { gobA: "A", gobB: "B" };
+    cards.innerHTML = shownOrder().map((index) => {
+      const fighter = fighters[index];
+      if (index === state.active) return `<article class="turncard" data-key="${fighter.key}" ${animate ? "" : `style="animation:none"`}>${cardInner(fighter)}</article>`;
+      const showBar = gm || fighter.kind === "player";
+      return slotOf(fighter, { bar: showBar, letter: gm ? letters[fighter.key] ?? "" : "", done: index < state.active });
+    }).join("");
+    if (!animate) return;
+    cards.querySelectorAll(".slot").forEach((slot) => {
+      const left = before.get(slot.dataset.key);
+      if (left == null) return;
+      const scale = document.getElementById("stage").getBoundingClientRect().width / 1440;
+      slot.style.transition = "none";
+      slot.style.transform = `translateX(${(left - slot.getBoundingClientRect().left) / scale}px)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { slot.style.transition = ""; slot.style.transform = ""; }));
+    });
+  }
+  function activate(index, animate = true) {
+    state.active = index;
+    state.drawer = null;
+    closeDrawer();
+    drawCards(animate);
+    const status = document.querySelector(".roundpill small");
+    if (status) status.textContent = `${fighters[index].name} joue`;
+    drawBoard();
+  }
+  function refreshActiveCard() {
+    const card = document.querySelector(".turncard:not(.story)");
+    if (card) card.innerHTML = cardInner(fighters[state.active]);
+  }
+
+  // The weapons of the attacker: a reach (melee) or a normal and a long range (thrown, shot)
+  function attacksOf(fighter) {
+    if (fighter.kind === "enemy") return [
+      { name: "Cimeterre", bonus: "+4", damage: "1d6+2 tranchants", reach: 1.5, rangeText: "Corps à corps 1,5 m" },
+      { name: "Arc court", bonus: "+4", damage: "1d6+2 perforants", range: [24, 96], rangeText: "24 / 96 m" },
+    ];
+    return [
+      { name: "Dague", bonus: "+5", damage: "1d4+3 perforants", reach: 1.5, range: [6, 18], rangeText: "1,5 m, ou lancée 6 / 18 m" },
+      { name: "Bâton", bonus: "+2", damage: "1d6 contondants", reach: 1.5, rangeText: "Corps à corps 1,5 m" },
+      { name: "Mains nues", bonus: "+2", damage: "1 contondant · ou empoigner, bousculer", reach: 1.5, rangeText: "Corps à corps 1,5 m" },
+    ];
+  }
+  // Every fighter of the other side shown on the board, nearest first, with what the distance does to the roll
+  function targetsOf(attacker) {
+    const attack = attacksOf(attacker)[state.chosen.attack];
+    if (!attack) return [];
+    const gm = state.role === "gm";
+    const others = fighters.filter((fighter) => (attacker.kind === "enemy" ? fighter.kind === "player" : fighter.kind === "enemy"));
+    return others.map((fighter) => {
+      const distance = distanceBetween(attacker.key, fighter.key);
+      const armor = gm ? ` · CA ${fighter.ac}` : "";
+      const prone = fighter.key === "gobA";
+      if (attack.reach && distance <= attack.reach) {
+        return { fighter, distance, reachable: true, status: `${meters(distance)} · au contact${armor}`, mode: prone ? "Avantage" : "Normal", why: prone ? `${fighter.name} est à terre : avantage au corps à corps.` : "" };
+      }
+      if (attack.range && distance <= attack.range[0]) {
+        const thrown = attack.reach ? "lancée, " : "";
+        return { fighter, distance, reachable: true, status: `${meters(distance)} · ${thrown}à portée${armor}`, mode: prone ? "Désavantage" : "Normal", why: prone ? `${fighter.name} est à terre : désavantage à distance.` : "" };
+      }
+      if (attack.range && distance <= attack.range[1]) {
+        return { fighter, distance, reachable: true, status: `${meters(distance)} · portée longue${armor}`, mode: "Désavantage", why: `${fighter.name} est au-delà de ${meters(attack.range[0])} : désavantage.` };
+      }
+      return { fighter, distance, reachable: false, status: `${meters(distance)} · hors de portée` };
+    }).sort((first, second) => first.distance - second.distance);
+  }
+
+  // The drawers above the active card: the content of each of the four actions
+  function drawerContent(kind) {
+    const fighter = fighters[state.active];
+    const isGoblin = fighter.kind === "enemy";
+    if (kind === "attack") {
+      const attacks = attacksOf(fighter);
+      const chosen = attacks[state.chosen.attack];
+      const targets = targetsOf(fighter);
+      const target = targets.find((entry) => entry.fighter.key === state.chosen.target);
+      const mode = target?.mode ?? "Normal";
+      return { title: `${icon("swords", 18)}Attaquer`, body: `
+        <div class="sub">Avec</div>
+        ${chosen
+          ? `<div class="opt on"><span class="num">${chosen.bonus}</span><span class="txt"><b>${chosen.name}</b><p>${chosen.damage} · ${chosen.rangeText}</p></span><button class="btn secondary compact" style="height:30px;font-size:12px" data-unpick="attack">Changer</button></div>`
+          : attacks.map((attack, index) => `<button class="opt" data-pick="attack" data-value="${index}"><span class="num">${attack.bonus}</span><span class="txt"><b>${attack.name}</b><p>${attack.damage} · ${attack.rangeText}</p></span><span class="tag gold">Action</span></button>`).join("")}
+        <div class="sub">Qui</div>
+        ${chosen ? `<div class="targets">${targets.filter((entry) => entry.reachable).map((entry) => `<button class="target ${state.chosen.target === entry.fighter.key ? "on" : ""}" data-target="${entry.fighter.key}" ${entry.reachable ? "" : "disabled"}>
+            ${portraitOf(entry.fighter, { bar: false })}<span class="txt"><b>${entry.fighter.name}</b><p>${entry.status}</p></span><i class="lz"></i></button>`).join("")}</div>
+          ${targets.some((entry) => !entry.reachable) ? `<p class="hint">Hors de portée : ${targets.filter((entry) => !entry.reachable).map((entry) => `${entry.fighter.name} (${meters(entry.distance)})`).join(", ")}</p>` : ""}
+          <p class="hint">${icon("target", 14)}Ou cliquez sur un jeton du plateau.</p>`
+          : `<p class="hint">${icon("target", 14)}Choisissez d'abord une arme : les cibles à sa portée s'allument sur le plateau.</p>`}
+        ${target ? `<div class="sub">Jet</div>
+          <div class="pick" style="align-self:flex-start">${["Normal", "Avantage", "Désavantage"].map((label) => `<button class="${mode === label ? "on" : ""}">${label}</button>`).join("")}</div>
+          ${target.why ? `<div class="warn">${target.why}</div>` : ""}` : ""}`,
+        foot: `<span style="flex:1;font-size:11.5px;color:var(--muted)">${target ? `${chosen.name} contre ${target.fighter.name}. Les dégâts se lancent si l'attaque touche.` : "Un 20 naturel double les dés de dégâts."}</span><button class="btn primary" data-useup="action" ${target ? "" : "disabled"}>${icon("dices")}Lancer l'attaque</button>` };
+    }
+    if (kind === "spell") {
+      const spells = [
+        ["Trait de feu", "Sort mineur", "Action", "36 m · attaque de sort · 1d10 feu", false],
+        ["Projectile magique", "Niveau 1", "Action", "36 m · 3 projectiles de 1d4+1 force, touchent toujours", false],
+        ["Bouclier", "Niveau 1", "Réaction", "Vous · +5 CA jusqu'à votre prochain tour", false],
+        ["Foulée brumeuse", "Niveau 2", "Action bonus", "Vous · téléportation de 9 m", false],
+        ["Toile d'araignée", "Niveau 2", "Action", "18 m · cube de 6 m · sauvegarde de Dextérité", true],
+      ];
+      const filter = state.chosen.spellFilter ?? "Tout";
+      const chosen = spells.find(([name]) => name === state.chosen.spell);
+      return { title: `${icon("wand", 18)}Lancer un sort`, body: `
+        <div class="slots"><span>Niv. 1 <i class="used"></i><i></i><i></i><i></i></span><span>Niv. 2 <i></i><i></i></span></div>
+        <div class="chips">${["Tout", "Action", "Action bonus", "Réaction"].map((label) => `<button class="chip ${filter === label ? "on" : ""}" data-spellfilter="${label}">${label}</button>`).join("")}</div>
+        <div class="grid2">${spells.filter(([, , cost]) => filter === "Tout" || cost === filter).map(([name, level, cost, text, concentration]) => `
+          <button class="opt ${state.chosen.spell === name ? "on" : ""}" data-pick="spell" data-value="${name}"><span style="display:flex;gap:4px;flex-wrap:wrap"><span class="tag">${level}</span><span class="tag gold">${cost}</span>${concentration ? `<span class="tag">Concentration</span>` : ""}</span><b>${name}</b><p>${text}</p></button>`).join("")}</div>
+        ${chosen?.[4] ? `<div class="warn">Toile d'araignée met fin à votre concentration sur Image silencieuse.</div>` : ""}
+        ${chosen && chosen[1] !== "Sort mineur" ? `<div class="sub">Emplacement</div><div class="pick" style="align-self:flex-start"><button class="${chosen[1] === "Niveau 1" ? "on" : ""}" ${chosen[1] === "Niveau 2" ? "disabled" : ""}>Niveau 1 · 3 restants</button><button class="${chosen[1] === "Niveau 2" ? "on" : ""}">Niveau 2 · 2 restants</button></div>` : ""}`,
+        foot: `<span style="flex:1;font-size:11.5px;color:var(--muted)">${chosen ? `Cible ou zone : sur le plateau` : "Choisissez un sort"}</span><button class="btn primary" data-useup="${chosen?.[2] === "Action bonus" ? "bonus" : "action"}" ${chosen && chosen[2] !== "Réaction" ? "" : "disabled"}>${icon("wand")}Lancer</button>` };
+    }
+    if (kind === "more") {
+      const base = isGoblin
+        ? [["Se désengager", "Action bonus (Fuite agile)", "Ses déplacements ne provoquent pas d'attaque d'opportunité."], ["Se cacher", "Action bonus (Fuite agile)", "Discrétion contre la Perception passive."], ["Foncer", "Action", "Double son déplacement ce tour."], ["Esquiver", "Action", "Les attaques contre lui ont le désavantage."]]
+        : [["Foncer", "Action", "Doublez votre déplacement ce tour."], ["Se désengager", "Action", "Pas d'attaque d'opportunité ce tour."], ["Esquiver", "Action", "Attaques contre vous avec désavantage."], ["Aider", "Action", "Un allié a l'avantage à son prochain jet."], ["Se cacher", "Action", "Jet de Discrétion, DD 15."], ["Chercher", "Action", "Perception ou Intuition."], ["Étudier", "Action", "Arcanes, Histoire, Investigation…"], ["Influencer", "Action", "Persuasion, Tromperie, Intimidation…"], ["Se préparer", "Action + réaction", "Choisir un déclencheur et une action."], ["Se relever", "Moitié du déplacement", "Vous êtes à terre."], ["Se libérer", "Action", "Échapper à une empoignade."]];
+      return { title: `${icon("hand", 18)}Actions`, body: `
+        <div class="grid2">${base.map(([name, cost, text]) => `<button class="opt ${state.chosen.more === name ? "on" : ""}" data-pick="more" data-value="${name}" ${name === "Se relever" ? `disabled title="Vous n'êtes pas à terre"` : ""}><span class="tag gold">${cost}</span><b>${name}</b><p>${text}</p></button>`).join("")}</div>
+        ${isGoblin ? "" : `<div class="sub">Action improvisée</div><div class="field">Décrivez au MJ ce que vous tentez…</div>`}`,
+        foot: `<span style="flex:1"></span><button class="btn primary" data-useup="${state.chosen.more?.includes("Fuite") || (isGoblin && ["Se désengager", "Se cacher"].includes(state.chosen.more)) ? "bonus" : "action"}" ${state.chosen.more ? "" : "disabled"}>${icon("check")}Faire</button>` };
+    }
+    return { title: `${icon("backpack", 18)}Inventaire`, body: `
+      <button class="opt ${state.chosen.item === "potion" ? "on" : ""}" data-pick="item" data-value="potion"><span class="num">×2</span><span class="txt"><b>Potion de soins</b><p>Rend 2d4+2 PV · la boire ou la faire boire</p></span><span class="tag gold">Action bonus</span></button>
+      <button class="opt ${state.chosen.item === "wand" ? "on" : ""}" data-pick="item" data-value="wand"><span class="num">5/7</span><span class="txt"><b>Baguette de projectiles magiques</b><p>Objet magique · une charge par niveau du sort</p></span><span class="tag gold">Action (Magie)</span></button>
+      <button class="opt" data-pick="item" data-value="rope"><span class="num">×1</span><span class="txt"><b>Corde de chanvre (15 m)</b><p>Lancer, attacher…</p></span><span class="tag gold">Action (Utiliser)</span></button>
+      <div class="sub">Changer d'équipement</div>
+      <div class="opt" style="cursor:default"><span class="txt"><b>En main : Dague</b><p>Prendre le bâton à la place</p></span><button class="btn secondary compact" data-useup="free" style="height:32px">Changer</button><span class="tag">Interaction</span></div>`,
+      foot: `<span style="flex:1"></span><button class="btn primary" data-useup="${state.chosen.item === "potion" ? "bonus" : "action"}" ${state.chosen.item ? "" : "disabled"}>${icon("check")}Utiliser</button>` };
+  }
+  function openDrawer(kind) {
+    state.drawer = state.drawer === kind ? null : kind;
+    refreshActiveCard();
+    if (!state.drawer) return closeDrawer();
+    const { title, body, foot } = drawerContent(kind);
+    const drawer = document.getElementById("drawer");
+    drawer.innerHTML = `<header>${title}<button class="btn quiet" data-closedrawer>${icon("x", 16)}</button></header><div class="body">${body}</div><div class="dfoot">${foot}</div>`;
+    const card = document.querySelector(".turncard");
+    const wasOpen = drawer.classList.contains("open");
+    if (!wasOpen) {
+      void card.offsetHeight;
+      card.classList.add("compact");
+    }
+    // The window waits for the card to shrink, then takes the room it left; changing action only changes its content
+    clearTimeout(openDrawer.timer);
+    openDrawer.timer = setTimeout(() => placeDrawer(drawer, card, wasOpen), wasOpen ? 0 : 300);
+    drawBoard();
+  }
+  function placeDrawer(drawer, card, wasOpen) {
+    const stage = document.getElementById("stage").getBoundingClientRect();
+    const scale = stage.width / 1440;
+    const cardBox = card.getBoundingClientRect();
+    const width = 480;
+    drawer.style.width = `${width}px`;
+    drawer.style.left = `${(cardBox.left + cardBox.width / 2 - stage.left) / scale - width / 2}px`;
+    // Its bottom stays 22 px above the shrunk card, the room of the gold diamond
+    const cardBottom = (stage.bottom - cardBox.bottom) / scale;
+    const compactHeight = card.querySelector(".top").offsetHeight + card.querySelector(".squares").offsetHeight + 42;
+    drawer.style.bottom = `${cardBottom + compactHeight + 22}px`;
+    drawer.style.maxHeight = `${(cardBox.bottom - stage.top) / scale - compactHeight - 22 - 104}px`;
+    drawer.style.animation = wasOpen ? "none" : "";
+    drawer.classList.add("open");
+  }
+  function closeDrawer() {
+    clearTimeout(openDrawer.timer);
+    document.getElementById("drawer").classList.remove("open");
+    document.querySelector(".turncard.compact")?.classList.remove("compact");
+    if (state.moment === "fight") drawBoard();
+  }
+  function spend(key, { fromAction } = {}) {
+    const fighter = fighters[state.active];
+    const spent = (state.spent[fighter.key] ??= {});
+    spent[key] = fromAction ? true : !spent[key];
+    const names = { action: "son action", bonus: "son action bonus", reaction: "sa réaction", free: "son interaction" };
+    if (!fromAction) feedLine(spent[key] ? `${fighter.name} utilise ${names[key]} (jouée en RP).` : `${fighter.name} récupère ${names[key]}.`, { gmOnly: state.role === "gm" && fighter.kind !== "player" });
+    refreshActiveCard();
+  }
+
+  function showReaction() {
+    const reaction = document.getElementById("reaction");
+    reaction.innerHTML = `<div class="body">
+      <div style="display:flex;align-items:center;gap:8px"><span class="badge">Réaction</span><b style="font-size:13px">Gobelin A vous touche</b></div>
+      <p>Son cimeterre fait <b>18</b> contre votre CA de 12. Avec <b>Bouclier</b>, votre CA passe à 17 jusqu'à votre prochain tour : l'attaque vous rate. Utilise votre réaction et un emplacement de niveau 1.</p>
+      <div style="display:flex;gap:8px"><button class="btn secondary" style="flex:1" id="ignoreReaction">Ignorer</button><button class="btn primary" style="flex:1.4" id="useReaction">${icon("wand")}Lancer Bouclier</button></div>
+      <div class="timer"></div></div>`;
+    const card = document.querySelector(".slot[data-key='aria']");
+    const stage = document.getElementById("stage").getBoundingClientRect();
+    const scale = stage.width / 1440;
+    reaction.style.left = `${Math.max(90, (card.getBoundingClientRect().left - stage.left) / scale - 20)}px`;
+    reaction.style.bottom = `${(stage.bottom - document.querySelector(".turncard").getBoundingClientRect().top) / scale + 12}px`;
+    reaction.classList.add("open");
+  }
+
+  function confirmEnd() {
+    const spent = state.spent.aria ?? {};
+    const left = ECONOMY.filter(([key]) => !spent[key] && key !== "reaction").map(([, label]) => label.toLowerCase());
+    if (!left.length) return passTurn();
+    document.getElementById("endDialog").innerHTML = `<div class="body" style="border-bottom:1px solid var(--line)"><b style="font-size:15px">Terminer votre tour ?</b><span style="color:var(--muted)">Il vous reste : ${left.join(", ")}, 3 m de déplacement.</span></div>
+      <div class="dfoot" style="justify-content:stretch"><button class="btn secondary" style="flex:1" data-close>Annuler</button><button class="btn primary" style="flex:1" id="confirmEnd">Terminer le tour</button></div>`;
+    show("endDialog");
+  }
+  function passTurn() {
+    hide("endDialog");
+    feedLine(`${fighters[state.active].name} termine son tour.`);
+    const next = (state.active + 1) % fighters.length;
+    if (next === 0) state.round += 1;
+    const round = document.querySelector(".roundpill b");
+    if (round) round.textContent = `Tour ${state.round}`;
+    activate(next);
+  }
+
+  // ---------- Dialog helpers ----------
+  function show(id) { document.getElementById("scrim").classList.add("open"); document.getElementById(id).classList.add("open"); }
+  function hide(id) { document.getElementById(id).classList.remove("open"); if (!document.querySelector(".dialog.open")) document.getElementById("scrim").classList.remove("open"); }
+
+  // ---------- Switches of the mockup ----------
+  const SITUATIONS = {
+    "gm-story": [["", "Narration"]],
+    "player-story": [["asked", "Jet demandé"], ["calm", "Sans demande"]],
+    "gm-fight": [["player", "Tour d'un joueur"], ["enemy", "Tour d'un ennemi"]],
+    "player-fight": [["mine", "Mon tour"], ["other", "Tour d'un autre"], ["down", "À 0 PV"]],
+  };
+  function render() {
+    document.documentElement.classList.toggle("dark", state.theme === "dark");
+    const key = `${state.role}-${state.moment}`;
+    if (!SITUATIONS[key].some(([value]) => value === state.situation)) state.situation = SITUATIONS[key][0][0];
+    const segSituation = document.getElementById("segSituation");
+    segSituation.innerHTML = SITUATIONS[key].map(([value, label]) => `<button data-v="${value}">${label}</button>`).join("");
+    segSituation.style.display = document.getElementById("situationLabel").style.display = SITUATIONS[key].length > 1 ? "" : "none";
+    for (const [id, value] of [["segRole", state.role], ["segMoment", state.moment], ["segSituation", state.situation], ["segTheme", state.theme]]) {
+      document.querySelectorAll(`#${id} button`).forEach((button) => button.classList.toggle("on", button.dataset.v === value));
+    }
+    ["askDialog", "rollDialog", "endDialog"].forEach(hide);
+    ["tracker", "reaction", "drawer"].forEach((id) => document.getElementById(id).classList.remove("open"));
+    state.spent = {}; state.chosen = {}; state.drawer = null;
+    drawFrame();
+    resetFeed();
+    if (state.moment === "story") {
+      renderStory();
+      drawBoard();
+      if (key === "player-story" && state.situation === "asked") { Object.assign(roll, { done: false, inspired: false }); renderRoll(); show("rollDialog"); }
+    } else {
+      state.active = { player: 0, enemy: 1, mine: 0, other: 1, down: 0 }[state.situation];
+      renderFight();
+      if (state.situation === "other") setTimeout(showReaction, 500);
+    }
+  }
+  const bindSeg = (id, field) => document.getElementById(id).addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    state[field] = button.dataset.v;
+    render();
+  });
+  bindSeg("segRole", "role"); bindSeg("segMoment", "moment"); bindSeg("segSituation", "situation"); bindSeg("segTheme", "theme");
+
+  // ---------- Clicks in the room ----------
+  document.getElementById("stage").addEventListener("click", (event) => {
+    const target = event.target;
+    const on = (selector) => target.closest(selector);
+    if (on("[data-close]")) return ["askDialog", "endDialog"].forEach(hide);
+    if (on("#scrim") && !document.getElementById("rollDialog").classList.contains("open")) return ["askDialog", "endDialog"].forEach(hide);
+    const askButton = on("[data-ask]");
+    if (askButton) {
+      const value = askButton.dataset.ask;
+      if (value === "again") return openAsk([...ask.who].length === players.length ? "all" : [...ask.who][0]);
+      const preset = state.moment === "fight" ? { kind: "save", choice: "Constitution", dc: 10, useDc: true, mode: "Normal", seen: "table" } : null;
+      return openAsk(value, preset);
+    }
+    const who = on("[data-who]");
+    if (who) {
+      const value = who.dataset.who;
+      if (value === "all") ask.who = new Set(players.map((player) => player.key));
+      else if (ask.who.size === players.length) ask.who = new Set([value]);
+      else ask.who.has(value) ? ask.who.delete(value) : ask.who.add(value);
+      return renderAsk();
+    }
+    for (const [attribute, field] of [["kind", "kind"], ["choice", "choice"], ["mode", "mode"], ["seen", "seen"], ["die", "dice"]]) {
+      const element = on(`[data-${attribute}]`);
+      if (element && on("#askDialog")) {
+        ask[field] = element.dataset[attribute];
+        if (attribute === "kind") ask.choice = field === "kind" && ask.kind === "skill" ? "Perception" : "Dextérité";
+        return renderAsk();
+      }
+    }
+    if (on("[data-dc]")) { ask.useDc = true; ask.dc += Number(on("[data-dc]").dataset.dc); return renderAsk(); }
+    if (on("[data-nodc]")) { ask.useDc = !ask.useDc; return renderAsk(); }
+    if (on("[data-bonus]")) { ask.bonus += Number(on("[data-bonus]").dataset.bonus); return renderAsk(); }
+    if (on("#sendAsk")) return sendAsk();
+    if (on("#closeTracker")) return document.getElementById("tracker").classList.remove("open");
+    if (on("#rollForThem")) { state.asked.filter((entry) => entry.result == null).forEach(rollFor); return renderTracker(document.getElementById("tracker").dataset.detail); }
+    if (on("#doRoll")) return doRoll(false);
+    if (on("#inspire")) return doRoll(true);
+    if (on("#closeRoll")) return hide("rollDialog");
+    if (on("#startTurns")) { state.moment = "fight"; return render(); }
+    if (on("#endFight")) { state.moment = "story"; return render(); }
+    if (on("#nextTurn")) return passTurn();
+    if (on("#endTurn")) return confirmEnd();
+    if (on("#confirmEnd")) return passTurn();
+    if (on("[data-drawer]")) return openDrawer(on("[data-drawer]").dataset.drawer);
+    if (on("[data-closedrawer]")) { state.drawer = null; refreshActiveCard(); return closeDrawer(); }
+    if (on("[data-spellfilter]")) { state.chosen.spellFilter = on("[data-spellfilter]").dataset.spellfilter; return openDrawer((state.drawer = null, "spell")); }
+    const aimed = on("[data-target]") ?? (state.drawer === "attack" ? on("[data-token]") : null);
+    if (aimed) {
+      const key = aimed.dataset.target ?? aimed.dataset.token;
+      const entry = targetsOf(fighters[state.active]).find((target) => target.fighter.key === key);
+      if (!entry?.reachable) return;
+      state.chosen.target = key;
+      return openDrawer((state.drawer = null, "attack"));
+    }
+    if (on("[data-unpick]")) { delete state.chosen.attack; delete state.chosen.target; return openDrawer((state.drawer = null, "attack")); }
+    const pick = on("[data-pick]");
+    if (pick) {
+      if (pick.dataset.pick === "attack") delete state.chosen.target;
+      state.chosen[pick.dataset.pick] = pick.dataset.pick === "attack" ? Number(pick.dataset.value) : pick.dataset.value; const kind = state.drawer; state.drawer = null; return openDrawer(kind); }
+    const useup = on("[data-useup]");
+    if (useup) {
+      const fighter = fighters[state.active];
+      const aimedAt = fighters.find((other) => other.key === state.chosen.target)?.name;
+      const what = { attack: `attaque ${aimedAt} (${attacksOf(fighter)[state.chosen.attack]?.name})`, spell: `lance ${state.chosen.spell}`, more: state.chosen.more, items: "utilise un objet" }[state.drawer] ?? "change d'arme";
+      spend(useup.dataset.useup, { fromAction: true });
+      feedLine(`${fighter.name} · ${what}${state.drawer === "attack" ? " : 1d20+5 : 14 → <b>19</b>, touche. Dégâts 1d4+3 : <b>6</b> perforants." : "."}`, { icon: "dices", gmOnly: state.role === "gm" && fighter.kind === "enemy" });
+      state.chosen = {}; state.drawer = null; refreshActiveCard(); return closeDrawer();
+    }
+    if (on("[data-spend]") && !on(".pill.off")) return spend(on("[data-spend]").dataset.spend);
+    if (on("#ignoreReaction")) return document.getElementById("reaction").classList.remove("open");
+    if (on("#useReaction")) { document.getElementById("reaction").classList.remove("open"); feedLine("Aria lance Bouclier en réaction : CA 17, l'attaque de Gobelin A rate."); return; }
+  });
+  document.getElementById("scrim").addEventListener("click", () => ["askDialog", "endDialog"].forEach(hide));
+
+  // ---------- Fit the stage in the window ----------
+  function fit() {
+    const viewport = document.getElementById("viewport");
+    const scale = Math.min(viewport.clientWidth / 1440, viewport.clientHeight / 900);
+    const stage = document.getElementById("stage");
+    stage.style.transform = `scale(${scale})`;
+    stage.style.left = `${(viewport.clientWidth - 1440 * scale) / 2}px`;
+  }
+  window.addEventListener("resize", fit);
+  fit();
+  render();
+</script>
+</body>
+</html>

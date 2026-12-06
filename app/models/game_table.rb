@@ -54,6 +54,8 @@ class GameTable < ApplicationRecord
   # Its own catalog entries: copies of entries of its template changed for it, entries added (Catalogs::TableCatalog)
   has_many :catalog_entries, dependent: :destroy
   has_many :chat_messages, dependent: :delete_all
+  # The rolls the game master asked from the game room (RollRequests::Sender)
+  has_many :roll_requests, dependent: :destroy
   # Its maps, in the order they were added (step Maps)
   has_many :game_maps, -> { order(:id) }, dependent: :destroy, inverse_of: :game_table
   # The map on the board of the game room, put there by the game master and seen by everyone at the table. Emptied by
@@ -67,6 +69,11 @@ class GameTable < ApplicationRecord
   validate :board_game_map_is_a_drawn_map_of_the_table
   validates :cover_image, inclusion: { in: COVER_IMAGES + [CUSTOM_COVER] }
   validates :starting_level, inclusion: { in: STARTING_LEVELS }
+
+  # A turn by turn under way: the players then keep their spells (decision of Anthony, 6 December)
+  def turns_running?
+    turn_by_turn&.running? || false
+  end
 
   # The template makes its characters start at a level the table sets (a field from_table: "starting_level"): the
   # step Settings then asks it. A template without levels ("Cosmic horror") asks nothing there

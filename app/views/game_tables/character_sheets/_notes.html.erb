@@ -1,0 +1,12 @@
+<%# The notes of the game master on a player's character, which nobody else reads, at the end of « Détails » of its
+    window (game_rooms/panels/_details; decision of Anthony, 6 December: the tab « Fiche » dropped, its notes kept
+    here). « Enregistrer » saves them (GameTables::CharacterNotesController), which draws this form again %>
+<%= simple_form_for character, as: :character_notes,
+                               url: game_table_character_note_path(character.game_table, character), method: :patch,
+                               html: { id: "character-notes-form", class: "flex flex-col gap-3 border-t border-line pt-5" } do |form| %>
+  <%= form.input :gm_notes, as: :text, required: false, label: t(".label"), hint: t(".hint"),
+                            input_html: { class: "min-h-24", rows: 4 } %>
+  <div class="flex justify-end">
+    <%= form.button :submit, t(".submit"), class: button_classes(:secondary) %>
+  </div>
+<% end %>

@@ -7,6 +7,11 @@ module PlayerSheetPanelsHelper
   PLACES_SHOWN_ELSEWHERE = %w[defense quick_stat spell_stat].freeze
   # « −1 » beside an item of the inventory: a small button with its border, the text says what it does (decision: a
   # bare − without a border read as an empty value). line on surface; muted on surface 9.25 and 4.6 or more
+  # A line of a list of items (the panel « Objets », an inventory): its name and its button centred on one line, a thin
+  # line under it but the last (decision of Anthony, 5 December: « compliqué de voir quel bouton est en face de quelle
+  # ligne »). No background on hover: the muted line of its damage would fall under 4.5 on surface-raised
+  ITEM_ROW_CLASSES = "flex items-center justify-between gap-3 border-b border-line py-2 last:border-b-0".freeze
+
   TAKE_ONE_BUTTON_CLASSES = %w[
     inline-flex h-7 min-w-10 cursor-pointer items-center justify-center rounded-md border border-line px-2 text-xs
     font-semibold text-muted tabular-nums transition-colors hover:border-field-line hover:bg-surface-raised
@@ -39,7 +44,20 @@ module PlayerSheetPanelsHelper
   def own_quick_stats(character, computed, place: "quick_stat", keys: nil)
     fields = character.sheet_fields
     fields = keys ? fields.select { |field| keys.include?(field["key"]) } : GameRoomPlaces.fields(fields, place)
-    fields.filter_map { |field| own_quick_stat(character, field, computed) }
+    fields.filter_map { |field| quick_or_passive_stat(character, field, computed) }
+  end
+
+  # The values of « En jeu » beside the armour class: its level and the other values the table sets (from_table,
+  # decision of Anthony, 5 December: « le niveau doit être dans le récap en jeu aussi »), then those of a fight
+  def own_play_stats(character, computed)
+    own_table_stats(character, computed) + own_quick_stats(character, computed)
+  end
+
+  # Its level and the other values the table sets (from_table), also at the top of the window the game master opens
+  # (CombatQuickSheetHelper#game_master_play_stats)
+  def own_table_stats(character, computed)
+    table_fields = character.sheet_fields.select { |field| field["from_table"] }
+    table_fields.filter_map { |field| own_quick_stat(character, field, computed) }
   end
 
   def own_quick_stat(character, field, computed)
@@ -83,11 +101,12 @@ module PlayerSheetPanelsHelper
   end
 
   # The « −1 » of a line of the inventory takes one away without a question; the last one removes the line, asked first
-  # in the confirmation window (in red)
-  def own_inventory_removal_form_data(item)
-    return {} if item.quantity > 1
+  # in the confirmation window (in red). Its bin (whole) takes the whole item away, always asked, counting them
+  def own_inventory_removal_form_data(item, whole: false)
+    return {} if item.quantity > 1 && !whole
 
-    { turbo_confirm: t("game_rooms.panels.inventory.remove_confirm", name: item.name),
+    key = item.quantity > 1 ? :remove_whole_confirm : :remove_confirm
+    { turbo_confirm: t(key, scope: "game_rooms.panels.inventory", name: item.name, count: item.quantity),
       confirm_button: t("game_rooms.panels.inventory.remove"), confirm_variant: "danger" }
   end
 
@@ -95,12 +114,6 @@ module PlayerSheetPanelsHelper
   # character has some (GameTables::InventoryValuesController checks the same)
   def own_removable_value?(character, field)
     field["type"] == "number" && character.sheet.to_h[field["key"]].to_i.positive?
-  end
-
-  # « Changer mes sorts »: a character whose class has spells to choose (GameTables::SpellChoicesController checks
-  # the same)
-  def own_spells_changeable?(character)
-    character.complete? && character.spell_choices_by_class.any? { |choices| choices.groups.any? }
   end
 
   # Everything else the summary sheet shows, by section, in the groups of the summary sheet (the panel « Détails »):

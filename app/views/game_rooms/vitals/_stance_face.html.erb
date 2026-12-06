@@ -1,0 +1,6 @@
+<%# What a stance button shows (game_rooms/vitals/_stance), drawn as a number of the card: the flame and the uses
+    left in large (« 2 », the total in its label for screen readers), its name in small capitals under them; the colours come from the button %>
+<span class="<%= StoryCardsHelper::STAT_VALUE_CLASSES %> flex items-center gap-0.5">
+  <%= render "shared/icons/flame", css_class: "size-4 shrink-0" %><%= resource.left %>
+</span>
+<span class="text-[9px] font-bold tracking-[0.1em] uppercase"><%= label %></span>

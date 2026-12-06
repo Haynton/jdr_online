@@ -11,9 +11,10 @@ class TurnByTurnNextTurnTest < ActiveSupport::TestCase
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
     @first, @second = 2.times.map do |position|
-      tavern.board_tokens.create!(character: wolf, column: position, row: 1, hidden: false, turn_position: position)
+      tavern.board_tokens.create!(character: creature_like(wolf), column: position, row: 1, hidden: false,
+                                  turn_position: position)
     end
-    @hidden = tavern.board_tokens.create!(character: wolf, column: 5, row: 1, hidden: true)
+    @hidden = tavern.board_tokens.create!(character: creature_like(wolf), column: 5, row: 1, hidden: true)
     @turn_by_turn = @game_table.create_turn_by_turn!(status: :running, current_board_token: @first)
   end
 

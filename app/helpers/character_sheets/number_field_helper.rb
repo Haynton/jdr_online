@@ -20,12 +20,18 @@ module CharacterSheets
     UNIT_CLASSES = "min-w-0 flex-1 pl-1 text-left text-muted".freeze
     BUTTON_CLASSES = "flex h-full w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted " \
                      "hover:text-ink".freeze
+    # The small "−" and "+" on each side of the diamond of an ability card (character_sheets/fields/_ability_field):
+    # a round on the surface, over the border of the card
+    DIAMOND_BUTTON_CLASSES = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full " \
+                             "bg-surface text-muted hover:text-ink".freeze
     # A step finer than half a unit (the weight of an item, to the gram) is for typing: "−" and "+" go by one
     FINE_STEP = 0.5
 
-    # Its help and its error are under the field, not in a note of a box: the field is described by them
-    def number_field_input(character, field)
-      classes = "#{INPUT_CLASSES} #{VALUE_ALIGN_CLASSES.fetch(field['unit'].present?)}"
+    # Its help and its error are under the field, not in a note of a box: the field is described by them. classes: its
+    # own look instead of the field's (the score in the diamond of an ability card,
+    # character_sheets/fields/_ability_field)
+    def number_field_input(character, field, classes: nil)
+      classes ||= "#{INPUT_CLASSES} #{VALUE_ALIGN_CLASSES.fetch(field['unit'].present?)}"
       options = sheet_number_options(character, field).merge(class: classes, data: { number_stepper_target: "input" })
       invalid = sheet_field_error(character, field).present?
       described_by = [("#{sheet_field_id(field)}_hint" if sheet_field_hint(field)),

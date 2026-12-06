@@ -37,8 +37,8 @@ class GameRoomEncounterTest < ActionDispatch::IntegrationTest
 
   test "the game master opens the panel « Rencontre », a player never" do
     sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-panel-encounter" do
+    open_room_panel(@game_table, "encounter")
+    assert_select "#game-room-panel-encounter-content" do
       assert_select "p", text: "2 personnages · niveaux 3 et 3"
       assert_select "dd", text: "300 XP"
       assert_select "button[data-key=?][data-xp='450']", "npc-#{@game_table.npcs.first.id}"
@@ -47,12 +47,14 @@ class GameRoomEncounterTest < ActionDispatch::IntegrationTest
     sign_in @players.first
     get game_table_path(@game_table)
     assert_select "#game-room-panel-encounter", count: 0
+    open_room_panel(@game_table, "encounter")
+    assert_response :not_found
   end
 
   test "the game master reads every rule sheet of the template, a player only those shown to the players" do
     sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-panel-rules" do
+    open_room_panel(@game_table, "reference")
+    assert_select "#game-room-panel-reference-content" do
       assert_select "h3", text: "Environnement"
       assert_select "h3", text: "Glossaire"
       assert_select "summary", text: "Froid extrême"

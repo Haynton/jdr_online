@@ -1,0 +1,131 @@
+require "application_system_test_case"
+
+# The deck of spells of a player out of a fight, in the browser (spell_deck_controller.js): « Sorts » of the card opens
+# it on the cantrips, a tab of the band shows the cards of its level, a card chosen opens big and the band offers the
+# levels that pay it, « Utiliser » writes the line in the feed and closes the deck; Escape closes the big card, then
+# the deck, without asking to leave the game
+class SpellDeckTest < ApplicationSystemTestCase
+  include TurnAttackBoard
+
+  TURN_ACTIONS = [{ "key" => "action", "label" => "Action" },
+                  { "key" => "bonus_action", "label" => "Action bonus" }].freeze
+  SPELL_CASTING = { "casting_time_from" => "casting_time", "concentration_from" => "concentration",
+                    "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" },
+                                        { "casting_time" => "Action bonus", "turn_action" => "bonus_action" }] }.freeze
+  # [key, name, level, casting time, concentration]
+  SPELLS = [["fire-bolt", "Trait de feu", 0, "Action", false],
+            ["magic-missile", "Projectile magique", 1, "Action", false],
+            ["bless", "Bénédiction", 1, "Action", true],
+            ["misty-step", "Foulée brumeuse", 2, "Action bonus", false]].freeze
+
+  setup do
+    build_the_table
+    declare_the_spell_casting
+    visit new_user_session_path
+    fill_in "user_email", with: "joueur@example.com"
+    fill_in "user_password", with: TEST_PASSWORD
+    find("input[type=submit]").click
+    assert_selector "#side-nav"
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
+  end
+
+  test "a card chosen opens big, the band offers the levels that pay it, and « Utiliser » spends the one chosen" do
+    find("button[aria-controls=game-room-spell-deck]").click
+    assert_selector "button[data-key=fire-bolt]"
+    assert_no_selector "button[data-key=misty-step]"
+    find("label[title='Niveau 2 : 2 sur 2']").click
+    find("button[data-key=misty-step]").click
+
+    assert_selector "#spell-deck-card-misty-step"
+    assert_selector "div[data-spell-deck-target=fan]", visible: :hidden
+    assert_selector "input[name=slot][data-level='1']:disabled", visible: :all
+    assert_selector "input[name=slot][data-level='2']:checked", visible: :all
+    assert_selector "#spell-deck-card-misty-step label[data-chosen]", text: "Niv. 2"
+
+    within("#spell-deck-card-misty-step") { click_on "Utiliser" }
+
+    assert_selector "aside[aria-labelledby=game-room-chat-title]", text: "Grom lance Foulée brumeuse (niveau 2)"
+    assert_selector "#game-room-spell-deck", visible: :hidden
+    assert_equal({ "2" => 1 }, @grom_token.character.reload.spell_slots_used)
+  end
+
+  test "Escape closes the big card, then the deck, and only then asks to leave" do
+    opener = find("button[aria-controls=game-room-spell-deck]")
+    opener.click
+    find("label[title='Niveau 1 : 4 sur 4']").click
+    find("button[data-key=bless]").click
+    assert_selector "#spell-deck-card-bless"
+
+    find("#spell-deck-card-bless").send_keys(:escape)
+    assert_no_selector "#spell-deck-card-bless"
+    assert_selector "button[data-key=bless]"
+
+    opener.send_keys(:escape)
+    assert_selector "#game-room-spell-deck", visible: :hidden
+    assert_no_selector "#confirm-dialog[open]"
+
+    opener.send_keys(:escape)
+    assert_selector "#confirm-dialog[open]"
+  end
+
+  test "on the turn, « Sorts » opens the deck too, and « Lancer » spends the action of the turn" do
+    start_the_turns
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
+
+    find("#game-room-turn-panel button[aria-controls=game-room-spell-deck]").click
+    find("button[data-key=fire-bolt]").click
+    within("#spell-deck-card-fire-bolt") { click_on "Lancer" }
+
+    assert_selector "aside[aria-labelledby=game-room-chat-title]", text: "Grom lance Trait de feu"
+    assert_equal ["action"], @grom_token.reload.turn_actions_spent
+  end
+
+  test "on the turn of a player, the game master reads their deck from the card of the turn, nothing to cast" do
+    start_the_turns
+    Capybara.reset_session!
+    visit new_user_session_path
+    fill_in "user_email", with: "maitre@example.com"
+    fill_in "user_password", with: TEST_PASSWORD
+    find("input[type=submit]").click
+    assert_selector "#side-nav"
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
+
+    find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("label[title='Niveau 2 : 2 sur 2']").click
+    find("button[data-key=misty-step]").click
+
+    assert_selector "#spell-deck-card-misty-step", text: "Foulée brumeuse"
+    assert_no_selector "#spell-deck-card-misty-step button[name=spell]"
+  end
+
+  private
+
+  # Grom is a mage of level 3 (4 slots of level 1, 2 of level 2) who knows the spells above, always prepared
+  def declare_the_spell_casting
+    character_fields = CHARACTER_FIELDS.merge(EquipmentSpellsTemplateBuilder.character_fields)
+                                       .merge("fields" => CHARACTER_FIELDS["fields"] + spellcaster_fields,
+                                              "turn_actions" => TURN_ACTIONS,
+                                              "spell_casting" => SPELL_CASTING)
+                                       .except("creation_steps")
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("character_fields" => character_fields))
+    @grom_token.character.update!(sheet: @grom_token.character.sheet.merge("class" => "Mage", "level" => 3),
+                                  spells: known_spells)
+  end
+
+  def spellcaster_fields
+    EquipmentSpellsTemplateBuilder.fields.select { |field| %w[class level].include?(field["key"]) }
+  end
+
+  def known_spells
+    SPELLS.map do |key, name, level, casting_time, concentration|
+      { "key" => key, "name" => name, "level" => level, "always_prepared" => true,
+        "properties" => { "level" => level, "casting_time" => casting_time, "concentration" => concentration } }
+    end
+  end
+end

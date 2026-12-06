@@ -54,8 +54,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   test "during a preparation with initiative, the strip follows the rolls: the highest first, the awaited after" do
-    second_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 5, row: 5,
-                                                            hidden: false)
+    another_wolf = creature_like(@wolf_token.character)
+    second_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 5, row: 5, hidden: false)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }
     @wolf_token.update_columns(initiative: 3)
@@ -64,7 +64,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    keys = css_select("ol[data-combat-strip-target=order] [data-group-key]").map { |portrait| portrait["data-group-key"] }
+    keys = css_select("ol[data-action~='pointerdown->combat-strip#pointerDown']:not([data-whole-order]) [data-group-key]").map { |portrait| portrait["data-group-key"] }
     assert_equal ["token-#{second_wolf.id}", "token-#{@wolf_token.id}", "character-#{@aria.id}"], keys
   end
 
@@ -122,7 +122,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_nil @game_table.reload.turn_by_turn
     assert_equal [nil, nil], @wolf_token.reload.values_at(:initiative, :turn_position)
     players_strip = players_strips.find { |stream| stream["target"] == "game-room-combat-strip" }
-    assert players_strip.at_css("[data-combat-strip-state-value='']"), "the players' strips leave the fight too"
+    assert players_strip.at_css("#game-room-story-card"), "the players go back to their card of the narration"
   end
 
   test "the game master saves the order by hand; a wrong list is refused; a player never" do
@@ -162,7 +162,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_predicate @game_table.reload.turn_by_turn, :running?
-    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status]", text: "Tour 1"
+    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status] span.truncate",
+                  text: "Tour 1 · Aria joue"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
   end
 
@@ -174,7 +175,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
 
-    assert_select "#game-room-combat-strip[data-reordering] [data-strip-part=fight] button", text: "Tour suivant"
+    assert_select "#game-room-turn-card button", text: "Tour suivant"
     assert_select "[data-strip-part=preparation]", count: 0
     assert_select "button", text: "Lancer le tour par tour", count: 0
   end
@@ -187,7 +188,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
       patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
     end
 
-    assert_select "[data-combat-strip-fresh-rolls-value='character-#{@aria.id}'] [data-initiative-mark]"
+    assert_select "[data-combat-strip-fresh-rolls-value='character-#{@aria.id}']"
     assert(strips.any? { |stream| stream.at_css("[data-combat-strip-state-value=running]") }, "the other tabs follow")
   end
 
@@ -198,13 +199,14 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "li[data-side=enemy]:not([hidden])", count: 1
-    assert_select "[data-combat-strip-target=portrait][data-current]", count: 1
+    assert_select "#game-room-combat-strip [data-side=enemy]:not([hidden])", count: 1
+    assert_select "#game-room-combat-strip [data-current]", count: 1
     assert_select "[data-initiative-mark]", count: 0
   end
 
   test "next turn: the gold ring moves on, the players get the strip; a hidden token stays out of the fight" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    another_wolf = creature_like(@wolf_token.character)
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 6, row: 6)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "false" }, as: :turbo_stream
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
@@ -218,13 +220,21 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_not_equal first, @game_table.reload.turn_by_turn.current_board_token
-    assert_select "li[data-out-of-fight-separator]", text: "Hors combat"
-    assert_select "li[data-out-of-fight-separator] ~ li [data-group-key='token-#{hidden_wolf.id}']"
+    assert_select "button[aria-controls=game-room-out-of-fight][aria-label='Hors combat : 1 combattant']"
+    assert_select "#game-room-out-of-fight[hidden]" do
+      assert_select "button[data-window-url='#{edit_game_table_npc_path(@game_table, another_wolf, place: "token-#{hidden_wolf.id}")}']" \
+                    "[data-action~='combat-strip#openWindow']", text: /Loup/
+      assert_select "form[action='#{game_table_board_token_path(@game_table, hidden_wolf)}']" do
+        assert_select "input[name=hidden][value=false]"
+        assert_select "button", text: "Ajouter"
+      end
+    end
     assert_select "li[data-token-id='#{hidden_wolf.id}']", count: 0
   end
 
   test "a reinforcement shown by the game master during the turns joins the order, the strips go to everyone" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    another_wolf = creature_like(@wolf_token.character)
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 6, row: 6)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
@@ -242,7 +252,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
   end
 
   test "once the turns run, the game master gets the roll of a reinforcement alone, to show it a moment" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: @wolf_token.character, column: 6, row: 6)
+    another_wolf = creature_like(@wolf_token.character)
+    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: another_wolf, column: 6, row: 6)
     sign_in @game_master
     post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true" }, as: :turbo_stream
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream

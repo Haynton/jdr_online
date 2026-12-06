@@ -1,0 +1,51 @@
+<%# « En jeu », the first tab of « Ma fiche » (game_rooms/panels/_character, in its window game_rooms/_sheet_window):
+    their picture, name and choices are in the title band of the window. At the top, their armour class, their level
+    and the values of a fight (initiative, speed, proficiency, hit dice: PlayerSheetPanelsHelper#own_play_stats; the
+    initiative rolled is the strip's). Then two columns once the window is wide enough (decision of Anthony,
+    5 December: « fais des doubles colonnes si besoin »; one on a phone): on the left what changes in a fight (hit
+    points, conditions, attacks: game_rooms/_fighter_status, the card of the quick sheets); on the right what opens the
+    window of the room to change a choice (« Modifier ma fiche »). The abilities are in « Compétences » (decision of
+    Anthony, 6 December: game_rooms/panels/_skills). In the art direction of the summary of the creation (decision of
+    1 December): key numbers, gold titles, the diamond between two lines between the blocks %>
+<% character = game_room.own_character %>
+<% group = combat_own_group(game_room) %>
+<% fighter = group&.fighters&.first %>
+<% computed = character.computed_sheet_values %>
+<div class="@container flex flex-col gap-5">
+  <div id="<%= LevelGrantSender::LEVEL_UP_CALL_ID %>" class="hidden has-[>*]:block"><%= render "game_rooms/level_up_call", character: character, game_table: game_room.game_table %></div>
+  <% if fighter %>
+    <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, initiative_roll: false, start: true,
+                                            stats: own_play_stats(character, computed) %>
+    <%= render "shared/diamond_rule" %>
+  <% end %>
+  <div class="grid gap-x-10 gap-y-5 @2xl:grid-cols-2">
+    <% if fighter %>
+      <section aria-label="<%= t("game_rooms.panels.character.fight") %>">
+        <%= render "game_rooms/fighter_status", fighter: fighter, spell_slots: false %>
+        <div class="mt-3 has-[>:empty]:hidden"><%= render "game_rooms/vitals/damage_defenses", character: character %></div>
+      </section>
+    <% end %>
+
+    <div class="flex flex-col gap-5">
+      <%# The class it keeps its unarmored defense from, when two of its classes give one (multiclassing) %>
+      <% if character.chooses_unarmored_defense? %>
+        <%= render "game_rooms/vitals/unarmored_defense", character: character, game_table: game_room.game_table %>
+      <% end %>
+
+      <%# The fighting style and the weapon masteries, changed in the window of the room (decision of 26 November) %>
+      <% if character.weapon_mastery_choices.offered? %>
+        <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.change_masteries"), path: edit_game_table_weapon_mastery_choice_path(game_room.game_table) %>
+      <% end %>
+
+      <%# The groups of choices of the class (invocations, metamagic...), changed in the window of the room (decision of
+          27 November) %>
+      <% if character.class_choice_groups.offered? %>
+        <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.change_class_choices"), path: edit_game_table_class_choice_path(game_room.game_table) %>
+      <% end %>
+
+      <%# The whole sheet is opened only to change what may change (decision of 26 November: every piece of information is
+          in a panel), in the window of the room (characters/edit in its frame) %>
+      <%= render "game_rooms/change_card", label: t("game_rooms.panels.character.edit_sheet"), path: edit_character_path(character) %>
+    </div>
+  </div>
+</div>

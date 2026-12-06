@@ -10,8 +10,10 @@ module SheetTemplates
     OPTION_PARAMETERS = %w[key label description min_level requires effects].freeze
     # When the player may change a choice: at a level gained (one), after a short or a long rest
     CHANGES = %w[level_up_one short_rest long_rest].freeze
-    # What an option may do to the sheet: the spells it always prepares, by level (the land of the circle)
-    EFFECTS = %w[always_prepared_spells].freeze
+    # What an option may do to the sheet: the spells it always prepares, by level (the land of the circle); the mode of
+    # the saving throw of concentration, a key of the modes of the dice (« Esprit occulte »: advantage, decision of
+    # Anthony, 5 December; Character#concentration_save_mode_key)
+    EFFECTS = %w[always_prepared_spells concentration_save_mode].freeze
     # An option is named like the entries of a catalog (agonizing-blast)
     OPTION_KEY_FORMAT = /\A[a-z][a-z0-9_-]*\z/
 
@@ -50,7 +52,16 @@ module SheetTemplates
       (option.keys - OPTION_PARAMETERS).empty? && option["key"].to_s.match?(OPTION_KEY_FORMAT) &&
         valid_label?(option["label"]) && option["description"].is_a?(String) &&
         (option["min_level"].nil? || option["min_level"].in?(1..20)) &&
-        (option.to_h["effects"].to_h.keys - EFFECTS).empty?
+        valid_effects?(option.to_h["effects"].to_h)
+    end
+
+    def valid_effects?(effects)
+      (effects.keys - EFFECTS).empty? && known_mode?(effects["concentration_save_mode"])
+    end
+
+    def known_mode?(key)
+      modes = Array(@sheet_template.character_fields.to_h.dig("dice_rolls", "modes"))
+      key.nil? || modes.any? { |mode| mode.is_a?(Hash) && mode["key"] == key }
     end
 
     def given_errors(groups)

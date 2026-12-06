@@ -5,18 +5,24 @@
     error pages); critical_label: the words of a natural 20 or 1, when the page has its own; shows_total: false when
     the die says it all (a single d20 on the error pages); sound: false for no knock of the dice (the error pages,
     where nobody rolled); bare: without its frame, in the flow of a window that holds it (the death saving throws,
-    game_rooms/vitals/_death_saves_window: the die rolls in the window, not in a card over it) %>
+    game_rooms/vitals/_death_saves_window: the die rolls in the window, not in a card over it); small: smaller dice and
+    total, for a window that holds several rolls (the abilities rolled, game_tables/ability_rolls/_roll_window) %>
 <% stays = local_assigns.fetch(:stays, false) %>
 <% bare = local_assigns.fetch(:bare, false) %>
 <% shows_total = local_assigns.fetch(:shows_total, true) %>
 <% sound = local_assigns.fetch(:sound, true) %>
+<% small = local_assigns.fetch(:small, false) %>
 <% critical = roll_critical(roll) %>
 <% shape = die_shape(roll["sides"]) %>
 <div class="<%= bare ? DiceRollCardsHelper::BARE_CARD_CLASSES : "#{DiceRollCardsHelper::CARD_CLASSES} #{roll_card_critical_classes(critical)} min-w-56 px-8 py-6" %> group/roll flex flex-col items-center gap-4 transition-[opacity,border-color] duration-300 data-leaving:opacity-0 motion-safe:animate-fade-in"
      <%= tag.attributes(data: roll_animation_data(roll, stays:, sound:)) %>>
+  <% unless bare %>
+    <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+  <% end %>
   <div class="flex max-w-md flex-wrap items-center justify-center gap-3">
     <% rolled_dice_shown(roll).each_with_index do |die, index| %>
-      <%= render "shared/die", shape:, die:, critical:, index:, size_class: rolled_die_size_class(roll) %>
+      <%= render "shared/die", shape:, die:, critical:, index:, size_class: small ? DiceRollCardsHelper::SMALL_CARD_DIE_CLASS : rolled_die_size_class(roll) %>
     <% end %>
   </div>
 
@@ -32,7 +38,7 @@
         <% if roll_has_sum?(roll) %>
           <span class="text-sm text-muted tabular-nums"><%= roll_sum_expression(roll) %> =</span>
         <% end %>
-        <span class="text-4xl font-extrabold text-ink tabular-nums"><%= roll["total"] %></span>
+        <span class="<%= small ? "text-2xl" : "text-4xl" %> font-extrabold text-ink tabular-nums"><%= roll["total"] %></span>
       </p>
     <% end %>
   </div>

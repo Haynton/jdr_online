@@ -66,9 +66,10 @@ class BoardMapTest < ActionDispatch::IntegrationTest
     sign_in @game_master
 
     assert_turbo_stream_broadcasts(@game_table, count: 1) do
-      assert_no_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
         patch game_table_board_map_path(@game_table), params: { game_map_id: @tavern.id }, as: :turbo_stream
       end
+      assert_empty game_master_streams
     end
   end
 

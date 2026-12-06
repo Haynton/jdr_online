@@ -7,6 +7,7 @@
 module GameTables
   class ClassChoicesController < ApplicationController
     include VariesOnTurboFrame
+    include SharesANewSheet
 
     before_action :set_own_character
 
@@ -19,10 +20,7 @@ module GameTables
       return render(:edit, status: :unprocessable_content) unless @character.save
 
       record_change(before)
-      # The other rooms of the table follow (the quick sheet and the strip of the game master); this page ignores the
-      # refresh it caused (same request id) and refreshes itself below
-      Turbo::StreamsChannel.broadcast_refresh_to(@game_table)
-      render turbo_stream: turbo_stream.refresh(request_id: nil)
+      answer_with_the_new_sheet
     end
 
     private

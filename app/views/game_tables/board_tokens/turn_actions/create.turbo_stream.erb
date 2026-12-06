@@ -1,0 +1,8 @@
+<%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
+                                                      locals: { token: @token, game_master: @participation.game_master? } %>
+<% if @participation.game_master? && @token.creature_attacks_counted? %>
+  <%= turbo_stream.replace "turn-card-attack-#{@token.id}", partial: "game_rooms/turn_card_attack", locals: { token: @token } %>
+<% end %>
+<% unless @participation.game_master? %>
+  <%= turbo_stream.replace "turn-drawers-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>
+<% end %>

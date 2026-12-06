@@ -3,32 +3,51 @@ module GameRoomChatHelper
   # The text of each event, written once (a key per event, never built from its name)
   CHAT_EVENT_TEXTS = {
     "item_given" => "game_rooms.chat.events.item_given", "money_given" => "game_rooms.chat.events.money_given",
+    "item_handed_over" => "game_rooms.chat.events.item_handed_over",
+    "item_transferred" => "game_rooms.chat.events.item_transferred",
     "spells_changed" => "game_rooms.chat.events.spells_changed",
-    "spell_copied" => "game_rooms.chat.events.spell_copied",
-    "dice_rolled" => "game_rooms.chat.events.dice_rolled_html",
+    "spell_copied" => "game_rooms.chat.events.spell_copied", "dice_rolled" => "game_rooms.chat.events.dice_rolled_html",
     "dice_rolled_by_game_master" => "game_rooms.chat.events.dice_rolled_by_game_master_html",
     "initiative_rolled" => "game_rooms.chat.events.initiative_rolled_html",
     "initiative_typed" => "game_rooms.chat.events.initiative_typed_html",
     "creature_attack_rolled" => "game_rooms.chat.events.creature_attack_rolled_html",
+    "creature_attack_hit" => "game_rooms.chat.events.creature_attack_hit_html",
+    "creature_attack_missed" => "game_rooms.chat.events.creature_attack_missed_html",
     "creature_damage_rolled" => "game_rooms.chat.events.creature_damage_rolled_html",
+    "creature_damage_dealt" => "game_rooms.chat.events.creature_damage_dealt_html",
+    "roll_asked" => "game_rooms.chat.events.roll_asked_html",
+    "roll_answered" => "game_rooms.chat.events.roll_answered_html",
+    "free_dice_answered" => "game_rooms.chat.events.free_dice_answered_html",
+    "weapon_attack_hit" => "game_rooms.chat.events.weapon_attack_hit_html",
+    "weapon_attack_critical" => "game_rooms.chat.events.weapon_attack_critical_html",
+    "weapon_attack_missed" => "game_rooms.chat.events.weapon_attack_missed_html",
+    "general_action_taken" => "game_rooms.chat.events.general_action_taken",
+    "improvised_action_taken" => "game_rooms.chat.events.improvised_action_taken",
+    "item_used" => "game_rooms.chat.events.item_used", "weapon_drawn" => "game_rooms.chat.events.weapon_drawn",
+    "weapon_stowed" => "game_rooms.chat.events.weapon_stowed", "spell_cast" => "game_rooms.chat.events.spell_cast",
+    "spell_cast_with_slot" => "game_rooms.chat.events.spell_cast_with_slot",
+    "concentration_ended" => "game_rooms.chat.events.concentration_ended",
+    "stance_taken" => "game_rooms.chat.events.stance_taken", "stance_ended" => "game_rooms.chat.events.stance_ended",
+    "reaction_ignored" => "game_rooms.chat.events.reaction_ignored",
     "death_save_success" => "game_rooms.chat.events.death_save_success",
     "death_save_failure" => "game_rooms.chat.events.death_save_failure",
     "death_save_critical_failure" => "game_rooms.chat.events.death_save_critical_failure",
     "death_save_revived" => "game_rooms.chat.events.death_save_revived",
     "death_save_stable" => "game_rooms.chat.events.death_save_stable",
-    "death_save_dead" => "game_rooms.chat.events.death_save_dead",
     "death_save_hit" => "game_rooms.chat.events.death_save_hit",
+    "death_save_dead" => "game_rooms.chat.events.death_save_dead",
     "resource_used" => "game_rooms.chat.events.resource_used",
     "resource_pool_used" => "game_rooms.chat.events.resource_pool_used",
     "spell_slot_spent" => "game_rooms.chat.events.spell_slot_spent",
-    "hit_die_spent" => "game_rooms.chat.events.hit_die_spent",
     "weapon_masteries_changed" => "game_rooms.chat.events.weapon_masteries_changed",
     "level_granted" => "game_rooms.chat.events.level_granted",
     "map_event_triggered" => "game_rooms.chat.events.map_event_triggered",
     "level_reached" => "game_rooms.chat.events.level_reached",
+    "hit_die_spent" => "game_rooms.chat.events.hit_die_spent",
     "level_reached_rolled" => "game_rooms.chat.events.level_reached_rolled",
     "class_choices_changed" => "game_rooms.chat.events.class_choices_changed",
     "experience_given" => "game_rooms.chat.events.experience_given",
+    "experience_taken" => "game_rooms.chat.events.experience_taken",
     "entered_room" => "game_rooms.chat.events.entered_room",
     "game_master_entered_room" => "game_rooms.chat.events.game_master_entered_room"
   }.freeze
@@ -49,12 +68,6 @@ module GameRoomChatHelper
     [&_strong]:text-sm [&_strong]:font-bold
   ].join(" ").freeze
 
-  # The number of unread lines on the folded chat, drawn like the count of the bell (side_nav_count): a gold round
-  UNREAD_BADGE_CLASSES = %w[
-    flex h-5 min-w-5 items-center justify-center rounded-full bg-brass px-1.5 text-[11px] font-bold text-page
-    tabular-nums
-  ].join(" ").freeze
-
   # Over the bottom of the feed, while the reader is further up and new lines came
   NEW_MESSAGES_BUTTON_CLASSES = %w[
     absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-surface
@@ -67,16 +80,29 @@ module GameRoomChatHelper
     %w[min-h-10 max-h-32 min-w-0 flex-1 resize-none py-[9px] leading-5]
   ).join(" ").freeze
 
-  # An eye crossed out for a line the game master alone reads
+  # An eye crossed out for a line the game master alone reads, a padlock for one between a player and them
   def chat_event_icon(line)
-    line.game_master_only? ? "shared/icons/eye_off" : "shared/icons/scroll_text"
+    return "shared/icons/eye_off" if line.game_master_only?
+    return "shared/icons/lock" if line.private?
+
+    "shared/icons/scroll_text"
   end
 
-  # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so
+  # A line for the game master only (a hidden roll, a spell slot spent) begins by saying so, and so does a line
+  # between a player and the game master (the result of a roll they asked)
+  # A line undone by the game master (FeedUndos) says so first, its words struck through
   def chat_event_sentence(line)
-    return chat_event_text(line) unless line.game_master_only?
+    notices = [(t("game_rooms.chat.undo.done") if line.undone?), chat_event_notice(line)].compact
+    text = line.undone? ? tag.s(chat_event_text(line), class: "text-muted") : chat_event_text(line)
+    return text if notices.empty?
 
-    safe_join([tag.span(t("game_rooms.chat.game_master_only"), class: "font-semibold"), chat_event_text(line)], " · ")
+    safe_join([*notices.map { |notice| tag.span(notice, class: "font-semibold") }, text], " · ")
+  end
+
+  def chat_event_notice(line)
+    return t("game_rooms.chat.game_master_only") if line.game_master_only?
+
+    t("game_rooms.chat.between_player_and_game_master") if line.private?
   end
 
   # A list among the values (the dice of a roll) reads « 7, 15 »
@@ -84,6 +110,7 @@ module GameRoomChatHelper
     values = line.event_params.transform_values { |value| value.is_a?(Array) ? value.join(", ") : value }
     # count stays a number, for the plural; count_text is written in the numbers of the reader (« 23 000 »)
     values["count_text"] = number_with_delimiter(values["count"]) if values["count"].is_a?(Integer)
+    values["defense_text"] = chat_damage_defense_text(line.event_params)
     t(CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
   end
 

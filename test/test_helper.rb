@@ -18,11 +18,22 @@ module ActiveSupport
 
     # Long enough for the 12 characters rule (config.password_length in config/initializers/devise.rb)
     TEST_PASSWORD = "correct-horse-battery".freeze
+
+    # One creature, one sheet (docs/fiches-creatures.md): a band of goblins is a goblin each. Another creature of the
+    # same table, with the same name and the same sheet, as the bestiary makes them
+    def creature_like(creature)
+      creature.dup.tap(&:save!)
+    end
   end
 end
 
 module ActionDispatch
   class IntegrationTest
     include Devise::Test::IntegrationHelpers
+
+    # A heavy panel of the game room, as its frame asks for it once opened (GameTables::RoomPanelsController)
+    def open_room_panel(game_table, panel)
+      get game_table_room_panel_path(game_table, panel), headers: { "Turbo-Frame" => "game-room-panel-#{panel}-content" }
+    end
   end
 end

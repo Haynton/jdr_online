@@ -1,0 +1,8 @@
+<%# The window « Donner » of the panel « Objets » (game_rooms/panels/_items), sent again by morphing when who plays
+    changes (PartySender): an open window is left as it is (room_updates_controller.js) %>
+<% groups = local_assigns.fetch(:groups) { game_room.gift_groups } %>
+<div id="game-room-item-gift">
+  <% if groups.any? %>
+    <%= render "game_rooms/item_gift_dialog", game_room: game_room, groups: groups %>
+  <% end %>
+</div>

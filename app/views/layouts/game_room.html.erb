@@ -10,19 +10,20 @@
       tools and, at its foot, the players (game_rooms/_toolbar), whose panels open beside it, over the board, which
       never moves (game_room_panels_controller.js), at the bottom right the chat. On a phone (simplified, decision),
       the bar runs along the bottom and a panel takes the screen above it; the chat waits for a wider screen %>
-  <body class="h-dvh overflow-hidden bg-well text-ink" data-table-language>
+  <body class="h-dvh overflow-hidden bg-well text-ink" data-table-language data-controller="room-updates"
+        data-action="turbo:before-morph-element@document->room-updates#keepOpenWindow">
     <%# A player's spells and items open their details in one window (shared/_details_dialog, below), the room the
         scope of its controller %>
     <div class="group/room relative h-full" data-controller="game-room-panels room-board room-map-tools room-map-editor<%= " details-dialog" unless @game_room.game_master? %>"
          data-game-room-panels-settings-open-value="<%= game_room_settings_open?(@game_room) %>"
          data-room-board-hint-value="<%= t("game_rooms.board.hint", name: "__NAME__") %>"
-         data-room-board-one-of-a-kind-hint-value="<%= t("game_rooms.board.one_of_a_kind_hint", name: "__NAME__") %>"
+         data-room-board-hint-keys-value="<%= t("game_rooms.board.hint_keys") %>"
          data-room-board-tokens-url-value="<%= game_table_board_tokens_path(@game_room.game_table) %>"
          data-room-board-show-label-value="<%= t("game_rooms.board.show_token") %>"
          data-room-board-hide-label-value="<%= t("game_rooms.board.hide_token") %>"
          <%= tag.attributes(data: board_move_data(@game_room)) %>
          <%= tag.attributes(data: room_map_tools_data(@game_room.game_table)) if @game_room.game_master? %>
-         data-action="keydown.esc->game-room-panels#close keydown.esc@window->room-board#dropCreatureWithKeys keydown.esc@window->room-map-tools#closeEventMenu keydown.esc@window->room-map-tools#cancelTrapDrag keydown.esc@window->room-map-editor#dropWithKeys board-zoom:hand->room-map-tools#showHand board-zoom:hand->room-map-editor#showDraggableCursor keydown@window->room-map-editor#useKeys click@window->room-map-tools#closeEventMenuOutside turbo:before-render@document->game-room-panels#keepScroll turbo:before-stream-render@document->room-board#skipOlderTokens click@window->game-room-panels#closeOnOutsideClick turbo:before-visit@document->room-map-editor#holdRefreshWhileEditing pagehide@window->room-map-editor#saveWhenLeaving beforeunload@window->room-map-editor#warnBeforeLeaving room-map-editor:opened->room-board#dropCreature room-map-editor:opened->game-room-panels#closeFromBoard room-map-editor:opened->room-map-tools#closeEventMenu room-board:plain-click->game-room-panels#closeFromBoard room-board:creature-taken->game-room-panels#closeFromBoard">
+         data-action="keydown.esc@window->game-room-panels#askToLeave keydown.esc->game-room-panels#close keydown.esc@window->room-board#dropCreatureWithKeys keydown.esc@window->room-map-tools#closeEventMenu keydown.esc@window->room-map-tools#cancelTrapDrag keydown.esc@window->room-map-editor#dropWithKeys board-zoom:hand->room-map-tools#showHand board-zoom:hand->room-map-editor#showDraggableCursor keydown@window->room-map-editor#useKeys click@window->room-map-tools#closeEventMenuOutside turbo:before-render@document->game-room-panels#keepScroll turbo:before-stream-render@document->room-board#skipOlderTokens turbo:before-stream-render@document->game-room-panels#fitAfterStream resize@window->game-room-panels#fitOpenPanel click@window->game-room-panels#closeOnOutsideClick turbo:before-visit@document->room-map-editor#holdRefreshWhileEditing pagehide@window->room-map-editor#saveWhenLeaving beforeunload@window->room-map-editor#warnBeforeLeaving room-map-editor:opened->room-board#dropCreature room-map-editor:opened->game-room-panels#closeFromBoard room-map-editor:opened->room-map-tools#closeEventMenu room-board:plain-click->game-room-panels#closeFromBoard room-board:creature-taken->game-room-panels#closeFromBoard turn-attack:aim@window->room-board#aim">
       <%# A message sent while the connection is down is lost: once connected again, the page asks for the turn by turn %>
       <div class="contents" data-controller="stream-resync"
            data-stream-resync-url-value="<%= game_table_turn_by_turn_state_path(@game_room.game_table) %>">
@@ -37,7 +38,17 @@
       <%= render "game_rooms/combat_strip" %>
       <%= render "game_rooms/initiative_prompt", game_table: @game_room.game_table,
                                                  awaited: initiative_prompt_awaited?(@game_room) unless @game_room.game_master? %>
+      <%# A roll the game master asks: their window and follow-up, the window of a player (RollRequests) %>
+      <% if @game_room.game_master? %>
+        <%= render "game_rooms/roll_request_tracker", request: followed_roll_request(@game_room) %>
+        <%= render "game_rooms/roll_request_dialog", game_room: @game_room %>
+      <% else %>
+        <%= render "game_rooms/roll_request_prompt", answer: awaited_roll_answer(@game_room) %>
+        <%# A creature that hit their character, out of its turn (ReactionOffers) %>
+        <%= render "game_rooms/reaction_prompt", line: awaited_reaction_line(@game_room) %>
+      <% end %>
       <%= render "game_rooms/toolbar", game_room: @game_room %>
+      <%= render "game_rooms/view_tools" %>
       <% @game_room.panels.each do |panel| %>
         <%= render "game_rooms/panel", game_room: @game_room, panel: panel %>
       <% end %>
@@ -50,9 +61,21 @@
       <% if !@game_room.game_master? && @game_room.own_character %>
         <%= render "game_rooms/vitals/death_saves_window", character: @game_room.own_character %>
       <% end %>
+      <%# In the room: « Placer sur la carte » of the window of a player's character reaches the board (room_board_controller.js) %>
+      <%= render "game_rooms/sheet_dialog" %>
     </div>
 
-    <%= render "game_rooms/sheet_dialog" %>
+    <% if @game_room.game_master? %>
+      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card), then the window of its roll
+          (game_tables/board_tokens/attack_rolls/_roll_window) %>
+      <%= render "game_rooms/turn_attack_dialog", anchor: "#game-room-turn-card" %>
+      <div id="<%= CreatureAttacksHelper::ROLL_WINDOW_ID %>" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 empty:hidden"></div>
+    <% else %>
+      <%= render "game_rooms/turn_attack_dialog" %>
+      <%= render "game_rooms/turn_reaction_dialog" %>
+      <%= render "game_rooms/turn_general_actions_dialog" %>
+      <%= render "game_rooms/turn_item_uses_dialog" %>
+    <% end %>
     <%# The windows of the steps « PNJ et ennemis », « Sorts et objets » and « Cartes », opened from the panels of the
         game master: adding an NPC, an enemy, an item or a map never leaves the game (decision) %>
     <% if @game_room.game_master? %>

@@ -1,0 +1,25 @@
+module FeedUndos
+  # A general action undone by the game master (GeneralActions::Take, decisions of 4 December): the action of the turn
+  # comes back, and its effect is undone while that turn lasts (« Foncer »: the speed added to the moves taken away,
+  # GeneralActionEffects)
+  class GeneralAction < Base
+    EVENT_KEYS = %w[general_action_taken improvised_action_taken].freeze
+    SCOPE = "game_rooms.chat.undo.general_action".freeze
+
+    def self.question(line)
+      params = line.event_params
+      key = line.event_key == "improvised_action_taken" ? "improvised" : "question"
+      ["#{SCOPE}.#{key}",
+       { fighter: params["fighter"], action: params["action"], turn_action: turn_action_label(line) }]
+    end
+
+    private
+
+    def put_back
+      fighter = locked_token("fighter_token_id")
+      undo_the_line
+      GeneralActionEffects.find(@params["effect"])&.undo(fighter) if give_back_the_action(fighter)
+      Result.new(fighter:)
+    end
+  end
+end

@@ -30,6 +30,11 @@ export default class extends Controller {
     this.show()
   }
 
+  // The tabs sent again by morphing (game_rooms/sheet_again) come back as the server drew them, the first tab shown
+  keepTheTabShown(event) {
+    if (event.target === this.element) this.show()
+  }
+
   choose(event) {
     this.selectedIndex = this.tabTargets.indexOf(event.currentTarget)
     this.show()
@@ -65,6 +70,9 @@ export default class extends Controller {
   }
 
   show() {
+    // Written in the element: a window kept open across a refresh of the page (data-turbo-permanent, the window of a
+    // character in the game room) connects again on the tab chosen
+    this.selectedIndexValue = this.selectedIndex
     this.listTarget.hidden = false
     this.tabTargets.forEach((tab, index) => {
       const isSelected = index === this.selectedIndex

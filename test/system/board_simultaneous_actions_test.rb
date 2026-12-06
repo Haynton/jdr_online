@@ -30,7 +30,7 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     @brune_token = @tavern.board_tokens.create!(character: @brune, column: 1, row: 3, hidden: false)
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
     @goblin_token = @tavern.board_tokens.create!(character: goblin, column: 5, row: 6, hidden: false)
-    @lurker_token = @tavern.board_tokens.create!(character: goblin, column: 8, row: 8, hidden: true)
+    @lurker_token = @tavern.board_tokens.create!(character: creature_like(goblin), column: 8, row: 8, hidden: true)
     SESSIONS.each { |session, username| using_session(session) { open_room_as(username) } }
   end
 
@@ -116,8 +116,8 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     drop(:aria, @aria_token, [4, 1])
     drop(:brune, @brune_token, [4, 3])
     send_from(:game_master, :post, game_table_board_clearing_path(@game_table))
+    assert_board_cleared
     assert_every_page_draws_the_board
-    assert_equal 0, @tavern.board_tokens.count
   end
 
   private
@@ -188,6 +188,17 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     end
   end
 
+  # The clearing is not waited for by send_from: under load, the pages still drew the tokens of before, held by the
+  # database, and the count was read before the request came in
+  def assert_board_cleared
+    80.times do
+      break if @tavern.board_tokens.none?
+
+      sleep 0.1
+    end
+    assert_equal 0, @tavern.board_tokens.count
+  end
+
   # The height of the board: its width is reframed by the zoom to fit the window
   def assert_every_page_draws_rows(rows)
     SESSIONS.each_key do |session|
@@ -241,7 +252,7 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
     assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
-    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
+    assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
     delay_each_message_at_random
   end
 

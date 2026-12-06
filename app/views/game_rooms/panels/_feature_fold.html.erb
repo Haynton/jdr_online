@@ -1,0 +1,23 @@
+<%# A feature, a trait or a feat in « Capacités » (game_rooms/panels/_features): a native details that folds its short
+    summary under its line (decision of Anthony, 6 December: « sous menu déroulant, qui se replie quand on en ouvre un
+    autre, plutôt qu'une fenêtre »). Every fold of the tab shares one name: opening one closes the others, without
+    JavaScript (as the sections of the map editor, map_templates/_panel_section). Its name in bold, its note in small
+    capitals (feature_note: an origin feat, a level after the first), a chevron; without a summary, the line alone %>
+<% note = feature_note(feature) %>
+<% line = capture do %>
+  <span class="font-semibold text-ink"><%= feature.name %></span>
+  <% if note %>
+    <span class="text-[10px] font-semibold tracking-wide text-muted uppercase"><%= note %></span>
+  <% end %>
+<% end %>
+<% if feature.description.present? %>
+  <%= tag.details name: group, class: "group/feature border-b border-line" do %>
+    <summary class="flex min-h-9 cursor-pointer list-none items-baseline gap-2 py-2 text-[13px] marker:hidden [&::-webkit-details-marker]:hidden hover:[&>span:first-child]:text-brass rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring">
+      <%= line %>
+      <%= render "shared/icons/chevron_down", css_class: "ml-auto size-4 shrink-0 self-center text-muted transition-transform group-open/feature:rotate-180 motion-reduce:transition-none" %>
+    </summary>
+    <p class="pb-3 text-sm leading-relaxed whitespace-pre-line text-ink"><%= feature.description %></p>
+  <% end %>
+<% else %>
+  <p class="<%= CharacterSheets::CompactSummaryHelper::ENTRY_ROW_TEXT_CLASSES %>"><%= line %></p>
+<% end %>

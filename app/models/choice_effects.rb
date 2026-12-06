@@ -9,10 +9,11 @@ module ChoiceEffects
     ChoiceEffects::HitDie, ChoiceEffects::HitPointsPerLevel, ChoiceEffects::Proficient, ChoiceEffects::SkillChoices,
     ChoiceEffects::ExpertiseChoices, ChoiceEffects::AbilityScoreImprovement, ChoiceEffects::WeaponMastery,
     ChoiceEffects::FightingStyle, ChoiceEffects::ClassChoices,
-    ChoiceEffects::Spellcasting, ChoiceEffects::AlwaysPreparedSpells, ChoiceEffects::AbilityBonusChoices,
+    ChoiceEffects::Spellcasting, ChoiceEffects::FeatureSaveDc, ChoiceEffects::AlwaysPreparedSpells, ChoiceEffects::AbilityBonusChoices,
     ChoiceEffects::OriginFeat, ChoiceEffects::FeatChoice, ChoiceEffects::SetValues, ChoiceEffects::UnarmoredDefense,
     ChoiceEffects::UnarmoredDefenseWithoutShield, ChoiceEffects::Training,
     ChoiceEffects::Tools, ChoiceEffects::FeaturesByLevel, ChoiceEffects::Resources, ChoiceEffects::Traits,
+    ChoiceEffects::GrantedDefenses,
     ChoiceEffects::StartingEquipment, ChoiceEffects::Multiclass
   ].freeze
 

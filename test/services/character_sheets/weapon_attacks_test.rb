@@ -36,8 +36,8 @@ class WeaponAttacksTest < ActiveSupport::TestCase
 
     assert_equal [{ "name" => "Épée longue", "to_hit" => 5, "damage" => "1d8+3 tranchants" },
                   { "name" => "Épée longue, à deux mains", "to_hit" => 5, "damage" => "1d10+3 tranchants" },
-                  { "name" => "Arc court", "to_hit" => 4, "damage" => "1d6+2 perforants" },
-                  { "name" => "Dague", "to_hit" => 5, "damage" => "1d4+3 perforants" }], attacks
+                  { "name" => "Arc court", "to_hit" => 4, "damage" => "1d6+2 perforants", "ranged" => true },
+                  { "name" => "Dague", "to_hit" => 5, "damage" => "1d4+3 perforants" }], attacks_without_types
   end
 
   test "no proficiency without the training, no two-handed line with a shield, nothing for a weapon in the bag" do
@@ -46,7 +46,7 @@ class WeaponAttacksTest < ActiveSupport::TestCase
     hold("Bouclier", { "armor_bonus" => 2 })
     @character.inventory_items.create!(name: "Hache", properties: { "damage_dice" => "1d6" })
 
-    assert_equal [{ "name" => "Épée longue", "to_hit" => 3, "damage" => "1d8+3 tranchants" }], attacks
+    assert_equal [{ "name" => "Épée longue", "to_hit" => 3, "damage" => "1d8+3 tranchants" }], attacks_without_types
   end
 
   test "a class trained in the kind of a weapon adds its proficiency, as a rogue with a shortsword" do
@@ -57,6 +57,18 @@ class WeaponAttacksTest < ActiveSupport::TestCase
     hold("Épée courte", { "damage_dice" => "1d6", "training" => "martial-weapons", "weapon_kind" => "shortswords" })
 
     assert_equal 5, attacks.first["to_hit"]
+  end
+
+  test "a weapon gives its damage type to its line, by its key, and its name to its damage" do
+    damage_type = { "key" => "damage_type", "label" => "Type de dégâts", "type" => "choice",
+                    "options" => %w[piercing slashing], "labels" => %w[perforant tranchant] }
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("item_fields" => {
+                                                                                 "fields" => [damage_type]
+                                                                               }))
+    hold("Épée longue", LONGSWORD.merge("damage_type" => "slashing"))
+
+    assert_equal({ "damage" => "1d8+3 tranchant", "damage_type" => "slashing" },
+                 attacks.first.slice("damage", "damage_type"))
   end
 
   test "a template without weapon attacks gives none" do
@@ -76,5 +88,10 @@ class WeaponAttacksTest < ActiveSupport::TestCase
 
   def attacks
     CharacterSheets::WeaponAttacks.new(@character.reload).call
+  end
+
+  # Its type is said apart (the test above): here, what the page shows
+  def attacks_without_types
+    attacks.map { |line| line.except("damage_type") }
   end
 end

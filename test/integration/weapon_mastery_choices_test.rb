@@ -24,13 +24,14 @@ class WeaponMasteryChoicesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[name='character[fighting_style]'][value=archery]"
 
-    # The line of the chat, and the refresh of the other rooms of the table
+    # The line of the chat; « Ma fiche » comes back by morphing: no reload
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
       patch game_table_weapon_mastery_choice_path(@game_table),
             params: { character: { fighting_style: "archery", weapon_mastery_keys: ["", "longbows"] } },
             as: :turbo_stream
     end
-    assert_includes broadcasts.pluck("action"), "refresh"
+    assert_not_includes broadcasts.pluck("action"), "refresh"
+    assert_select "turbo-stream[action=update][target=game-room-panel-character-box][method=morph]"
 
     assert_equal ["archery", ["longbows"]], @character.reload.values_at(:fighting_style, :weapon_masteries)
     assert_equal "weapon_masteries_changed", ChatMessage.last.event_key

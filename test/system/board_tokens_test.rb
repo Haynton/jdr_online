@@ -21,7 +21,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     find("button[aria-label='Placer Gobelin sur la carte']").click
     click_board_at_cell(4, 4)
     assert_no_selector "[data-room-board-target=hint]"
@@ -29,79 +29,84 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector game_master_token("[data-hidden=true]"), visible: :all
     using_session(:player) { assert_no_selector "[data-board-token-id]", visible: :all }
 
-    find(game_master_token, visible: :all).click
+    find(game_master_token, visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") { click_on "Montrer aux joueurs" }
 
     assert_selector game_master_token("[data-hidden=false]"), visible: :all
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Gobelin]", visible: :all }
 
-    find(game_master_token, visible: :all).click
+    find(game_master_token, visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") { click_on "Retirer du plateau" }
 
     assert_no_selector game_master_token, visible: :all
     using_session(:player) { assert_no_selector "[data-board-token-id]", visible: :all }
   end
 
-  test "one click puts one token, Shift and click put several, never two on a cell, Escape or Placer again stop" do
+  test "one click puts the token of the creature, once a map: its placer then says so; Escape or Placer again stop" do
     open_room_as("maitre")
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     placer = find("button[aria-label='Placer Gobelin sur la carte']")
 
     # Taken in hand, the creature closes its panel: the map is free (decision of 29 November)
+    # Its label follows the pointer, seen only over the map (decision of Anthony, 5 December)
     placer.click
-    assert_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint]:not([hidden])", visible: :all
     assert_no_selector "#game-room-panel-npcs[data-open]", visible: :all
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=true]", visible: :all
-    click_board_at_cell(1, 1, shift: true)
-    click_board_at_cell(1, 1, shift: true)
-    click_board_at_cell(2, 1, shift: true)
-    assert_selector game_master_token, visible: :all, count: 2
-    assert_selector "[data-room-board-target=hint]"
-
     find("body").send_keys(:escape)
-    assert_no_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint][hidden]", visible: :all
     assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-pressed=false]", visible: :all
 
     # Placer again, from the panel opened again, lets it go
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     placer.click
-    find("a[aria-label='Jetons']").click
+    find("a[aria-label='Personnages']").click
     placer.click
-    assert_no_selector "[data-room-board-target=hint]"
+    assert_selector "[data-room-board-target=hint][hidden]", visible: :all
+
+    # One creature, one sheet (docs/fiches-creatures.md): put, it is let go, and stands once on the map. Placer let it
+    # go with its panel still open
+    placer.click
+    click_board_at_cell(1, 1, shift: true)
+    assert_selector game_master_token, visible: :all, count: 1
+    assert_selector "[data-room-board-target=hint][hidden]", visible: :all
+    assert_selector "button[aria-label='Placer Gobelin sur la carte'][aria-disabled=true]", visible: :all
   end
 
-  test "the game master renames a token from its menu, and the player sees the new name live" do
+  test "the menu of a creature's token hides it or takes it off, never renames it" do
     goblin = @game_table.characters.find_by(name: "Gobelin")
     @game_table.board_game_map.board_tokens.create!(character: goblin, column: 3, row: 3, hidden: false)
-    using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
+    # A left click leaves the menu closed: it opens on a right click (decision of Anthony, 6 December)
     find(game_master_token, visible: :all).click
+    assert_no_selector "[data-room-board-target=tokenMenu]"
+    find(game_master_token, visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") do
-      click_on "Renommer"
-      assert_equal "Gobelin", find_field("Nom du jeton")[:placeholder]
-      fill_in "Nom du jeton", with: "Chef gobelin"
-      click_on "Enregistrer le nom"
+      assert_button "Cacher aux joueurs"
+      assert_button "Retirer du plateau"
+      assert_no_button "Renommer"
     end
-
-    assert_selector game_master_token("[data-name='Chef gobelin']"), visible: :all
-    using_session(:player) { assert_selector "[data-board-token-id][data-name='Chef gobelin']", visible: :all }
   end
 
-  test "the game master puts a player character from its quick sheet, once; its menu has no rename" do
+  test "the game master puts a player character from its window, once; its menu has no rename" do
     aria = @game_table.characters.find_by(name: "Aria")
     using_session(:player) { open_room_as("joueur") }
     open_room_as("maitre")
 
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
-    within("#combat-sheet-character-#{aria.id}") { click_on "Placer sur la carte" }
+    within("#character-sheet-dialog[open]") { click_on "Placer sur la carte" }
+    # The window closes: the map is free
+    assert_no_selector "#character-sheet-dialog[open]"
     click_board_at_cell(5, 5)
 
     assert_selector game_master_token("[data-name=Aria][data-hidden=false]"), visible: :all
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria]", visible: :all }
-    assert_selector "#combat-sheet-character-#{aria.id} button[aria-disabled=true][data-room-board-kind-param=pc]",
-                    visible: :all
-    find(game_master_token("[data-name=Aria]"), visible: :all).click
+    # The window loads afresh once opened again (GameTables::CharacterSheetsController)
+    find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
+    assert_selector "#character-sheet-dialog[open] button[aria-disabled=true][data-room-board-kind-param=pc]"
+    send_keys :escape
+    find(game_master_token("[data-name=Aria]"), visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") do
       assert_button "Cacher aux joueurs"
       assert_no_button "Renommer"
@@ -115,7 +120,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     open_room_as("maitre")
 
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria][data-hidden=false]", visible: :all }
-    find(game_master_token("[data-name=Aria]"), visible: :all).click
+    find(game_master_token("[data-name=Aria]"), visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") { click_on "Cacher aux joueurs" }
 
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria][data-hidden=true]", visible: :all }
@@ -139,6 +144,27 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_no_selector "[data-board-token-id='#{token.id}'][data-hidden=true]", visible: :all
   end
 
+  test "a player who moves leaves the menu of the game master open, and the other tokens as they were drawn" do
+    aria = @game_table.characters.find_by!(name: "Aria")
+    board_map = @game_table.board_game_map
+    aria_token = board_map.board_tokens.create!(character: aria, column: 1, row: 1, hidden: false)
+    board_map.board_tokens.create!(character: @game_table.characters.find_by!(name: "Gobelin"), column: 5, row: 5)
+    open_room_as("maitre")
+    goblin = game_master_token("[data-name=Gobelin]")
+    find(goblin, visible: :all).right_click
+    assert_selector "[data-room-board-target=tokenMenu]", text: "Gobelin"
+    page.execute_script("document.querySelector(arguments[0]).dataset.drawnBefore = ''", goblin)
+
+    aria_token.update!(column: 2)
+    sender = BoardTokensSender.new(@game_table)
+    sender.call([aria])
+    sender.send_game_master_tokens
+
+    assert_selector game_master_token("[data-drawn-as^='[2,1,']"), visible: :all
+    assert_selector "[data-room-board-target=tokenMenu]", text: "Gobelin"
+    assert_selector "#{goblin}[data-drawn-before]", visible: :all
+  end
+
   private
 
   def create_user(username)
@@ -154,7 +180,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
     assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
-    assert_selector "#game-room-toolbar button[aria-label='Zoomer']"
+    assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 
   def game_master_token(state = "")

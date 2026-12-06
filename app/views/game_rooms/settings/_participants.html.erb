@@ -5,27 +5,7 @@
     window, which says that their character goes with them (GameTables::PlayerInvitationsController#destroy, back in
     the room with this section open); the player leaves the room and the video call %>
 <% game_table = game_room.game_table %>
-<ul class="divide-y divide-line border-y border-line">
-  <% table_participants(game_table).each do |participation| %>
-    <li class="flex min-h-14 items-center gap-3 py-2">
-      <%= render "shared/avatar", user: participation.user %>
-      <span class="min-w-0 flex-1">
-        <span class="block truncate text-sm font-medium text-ink"><%= participation.user.username %></span>
-        <% if participation.character&.name.present? %>
-          <span class="block truncate text-xs text-muted"><%= participation.character.name %></span>
-        <% end %>
-      </span>
-      <span class="<%= participant_badge_classes(participation) %>"><%= participant_badge_label(participation) %></span>
-      <% if game_room.game_master? && !participation.game_master? %>
-        <%= button_to t(".remove"), game_table_player_invitation_path(game_table, participation), method: :delete,
-                      params: { back_to: "game_room" }, class: button_classes(:secondary, size: :compact),
-                      aria: { label: t(".remove_player", username: participation.user.username) },
-                      form: { data: { turbo_confirm: participant_removal_question(participation),
-                                      confirm_button: t(".remove"), confirm_variant: "danger" } } %>
-      <% end %>
-    </li>
-  <% end %>
-</ul>
+<%= render "game_rooms/settings/participant_list", game_room: game_room %>
 
 <% if game_room.game_master? %>
   <div class="mt-6 max-w-md" data-controller="clipboard"

@@ -21,6 +21,25 @@ module CharacterSheets
       @sheet_help_bubbles = previous
     end
 
+    # No help at all in the fields drawn in its block: the window of an NPC (decision of Anthony, 5 December: « des (i)
+    # berk » there; a game master knows a stat block, and the helps of the template, written out, made it long)
+    def with_sheet_helps_hidden
+      previous = @sheet_helps_hidden
+      @sheet_helps_hidden = true
+      yield
+    ensure
+      @sheet_helps_hidden = previous
+    end
+
+    # A help of its type when it has one (a resource is typed by its maximum: FieldTypes::Resource), otherwise the help
+    # of the template
+    def sheet_field_hint(field)
+      return if @sheet_helps_hidden
+
+      fixed_hint = FieldTypes.of(field).fixed_hint
+      fixed_hint ? t(fixed_hint) : field["help"]
+    end
+
     # Whether this help goes in a bubble: in a block of with_help_bubbles, for a field that has one
     def sheet_help_bubble?(hint)
       @sheet_help_bubbles.present? && hint.present?

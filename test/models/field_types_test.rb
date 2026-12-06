@@ -151,6 +151,33 @@ class FieldTypesTest < ActiveSupport::TestCase
     end
   end
 
+  test "picks with labels keep keys and show names; a list of defenses names what it says of a creature" do
+    picks = FieldTypes.find("picks")
+    field = { "options" => %w[fire poison], "labels" => %w[feu poison], "damage_defense" => "resistance" }
+
+    assert_equal [%w[feu fire], %w[poison poison]], picks.labelled_options(field)
+    I18n.with_locale(:fr) { assert_equal "feu et poison", picks.summary_text(%w[fire poison], field) }
+    assert_empty picks.settings_errors(field, [])
+    assert_equal [[:labels_not_matching_options, { count: 2 }]],
+                 picks.settings_errors(field.merge("labels" => ["feu"]), [])
+    assert_equal [[:unknown_option, { setting: "damage_defense", option: "armour" }]],
+                 picks.settings_errors(field.merge("damage_defense" => "armour"), [])
+  end
+
+  test "a line of attack says a damage type of its field" do
+    attacks = FieldTypes.find("attacks")
+    field = { "damage_types" => %w[piercing slashing], "damage_type_labels" => %w[perforant tranchant] }
+    typed = { "0" => { "name" => "Dague", "damage" => "1d4+2 perforants", "damage_type" => "piercing" } }
+
+    assert_equal "piercing", attacks.convert(typed, field).first["damage_type"]
+    assert_nil attacks.error_for(attacks.convert(typed, field), field)
+    assert_equal [:inclusion], attacks.error_for([{ "name" => "Dague", "damage_type" => "fire" }], field)
+    assert_equal [:inclusion], attacks.error_for([{ "name" => "Dague", "damage_type" => "piercing" }], {})
+    assert_equal [%w[perforant piercing], %w[tranchant slashing]], attacks.damage_type_choices(field)
+    assert_equal [[:labels_not_matching_options, { count: 2 }]],
+                 attacks.settings_errors(field.merge("damage_type_labels" => ["perforant"]), [])
+  end
+
   test "attacks are lines of name, bonus to hit, damage and range, the blank lines left out" do
     attacks = FieldTypes.find("attacks")
     typed = { "0" => { "name" => " Cimeterre ", "to_hit" => "+4", "damage" => "1d6+2 tranchants", "range" => "" },
@@ -162,6 +189,19 @@ class FieldTypesTest < ActiveSupport::TestCase
     assert_equal [:attack_without_name], attacks.error_for([{ "to_hit" => 4 }], {})
     assert_equal [:attack_bonus_not_integer], attacks.error_for(attacks.convert({ "0" => { "name" => "Arc", "to_hit" => "quatre" } }, {}), {})
     assert_equal [:too_many_attacks, { count: 20 }], attacks.error_for(Array.new(21) { { "name" => "Griffe" } }, {})
+  end
+
+  test "an attack keeps its reach and its range in numbers, typed with a comma or a point, refused when not positive" do
+    attacks = FieldTypes.find("attacks")
+    typed = { "0" => { "name" => "Javeline", "reach" => "1,5", "range_normal" => "9", "range_long" => " 36 " } }
+
+    assert_equal [{ "name" => "Javeline", "reach" => 1.5, "range_normal" => 9, "range_long" => 36 }],
+                 attacks.convert(typed, {})
+    assert_nil attacks.error_for(attacks.convert(typed, {}), {})
+    [{ "reach" => "loin" }, { "range_normal" => "-3" }, { "range_long" => "0" }].each do |distance|
+      line = attacks.convert({ "0" => { "name" => "Arc" }.merge(distance) }, {})
+      assert_equal [:attack_distance_invalid, { count: 10_000 }], attacks.error_for(line, {}), distance
+    end
   end
 
   test "a text is checked by its length, and a short one reads with the facts" do

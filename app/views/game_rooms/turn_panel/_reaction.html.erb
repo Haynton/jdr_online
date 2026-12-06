@@ -1,0 +1,10 @@
+<%# « Réaction » of the card of a player while another fighter plays (TurnReactionsHelper, decision of Anthony,
+    5 December): a square of the turn, its gold border like the others, that loads the window of the reaction
+    (game_rooms/_turn_reaction_dialog). Its reaction used, greyed, saying why; drawn again once it is spent
+    (GreysReactionButton) %>
+<div id="<%= turn_reaction_button_id(token) %>" class="flex shrink-0">
+  <%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/shield", name: t(".reaction"),
+                                                     path: new_game_table_board_token_reaction_path(token.character.game_table, token),
+                                                     frame: TurnReactionsHelper::FRAME,
+                                                     spent_reason: (t(".spent") if turn_reaction_spent?(token)) %>
+</div>

@@ -9,15 +9,40 @@ import { Controller } from "@hotwired/stimulus"
 // where it was. Only a click outside it (on the map or anywhere else), its tool, its cross or Escape close it
 // (Anthony's rule of 30 November)
 //
-// « Paramètres », in the island at the top right (game_rooms/_top_bar), opens the window of the settings of the game
+// « Paramètres », in the small island at the top left (game_rooms/_top_bar), opens the window of the settings of the game
 // (game_rooms/_settings_dialog), a native <dialog> (Escape, the cross or a click beside it close it). A section saved
 // there brings back to the room on ?settings=…: the window opens again (settingsOpen), and the address loses that
 // parameter once it is closed
+//
+// Escape in a quiet room (no panel, window, creature in hand, token dragged, menu on the board, map being drawn,
+// field being typed in) asks to leave the game, in the confirmation window (decision of Anthony, 4 December).
+// Declared first among the actions on Escape of the room (layouts/game_room): the others put back what they had open
+// before it could see it
 // The scroll of the open panel when the room is rendered again: read back by the new controller (a module keeps it)
 let keptScroll = null
+// What Escape puts back on the board first (room_board_controller.js, room_map_tools_controller.js): a token being
+// dragged (its ghost, the bubble of its distance), the menu of a token or of an event; and the deck of spells of the
+// card (spell_deck_controller.js); and the quick sheet of a fighter opened from its portrait
+// (combat_strip_controller.js), never the one of the turn, always open during the turns
+const BUSY_BOARD = [
+  "[data-drag-ghost]", "[data-room-board-target=moveBubble]:not([hidden])",
+  "[data-room-board-target=tokenMenu]:not([hidden])", "[data-room-map-tools-target=eventMenu]:not([hidden])",
+  "[data-spell-deck-target=deck]:not([hidden])", "[data-combat-strip-target=sheet]:not([hidden]):not([data-turn-sheet])"
+].join(", ")
+
+// The band of the screen an open panel keeps to from 768 px (Anthony, 5 December: « moins haut : ils couvrent une
+// partie des caméras et de la carte en bas »): under what stands at the top of its column (the cameras, the zoom),
+// above what stands at its foot (the portraits, the card of the turn), PANEL_GAP from each, centred in it; what does
+// not fit scrolls. Only what crosses its column counts; the quick sheet and the windows are never in the way
+const PANEL_GAP = 12
+const PANEL_SCREEN_MARGIN = 88
+const PANEL_SCREEN = "(min-width: 768px)"
+const TOP_OF_COLUMN = "#game-room-video-places > li, #game-room-view-tools"
+const FOOT_OF_COLUMN = "#game-room-combat-strip :is(section, li, button)"
+const NEVER_IN_THE_WAY = "[data-combat-strip-target=sheet], dialog"
 
 export default class extends Controller {
-  static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar"]
+  static targets = ["opener", "panel", "settingsOpener", "settingsDialog", "toolbar", "leaveForm"]
   static values = { settingsOpen: Boolean }
 
   connect() {
@@ -32,7 +57,7 @@ export default class extends Controller {
     }
     if (!this.hasSettingsOpenerTarget) return
 
-    this.settingsOpenerTarget.hidden = false
+    this.settingsOpenerTargets.forEach((opener) => { opener.hidden = false })
     if (this.settingsOpenValue) this.openSettings()
   }
 
@@ -66,8 +91,28 @@ export default class extends Controller {
       address.searchParams.delete("settings")
       history.replaceState(history.state, "", address.pathname + address.search)
     }
-    this.settingsOpenerTarget.focus({ focusVisible: Boolean(this.settingsClosedWithKeyboard) })
+    this.shownSettingsOpener()?.focus({ focusVisible: Boolean(this.settingsClosedWithKeyboard) })
     this.settingsClosedWithKeyboard = false
+  }
+
+  shownSettingsOpener() {
+    return this.hasSettingsOpenerTarget ? this.settingsOpenerTarget : null
+  }
+
+  askToLeave(event) {
+    if (event.defaultPrevented || !this.hasLeaveFormTarget || !this.roomIsQuiet(event)) return
+
+    event.preventDefault()
+    this.leaveFormTarget.requestSubmit()
+  }
+
+  roomIsQuiet(event) {
+    // A window open: a <dialog>, or a window kept in the page as an element (the roll of a creature, role="dialog")
+    if (this.openPanelId || document.querySelector("dialog[open], [role=dialog]")) return false
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return false
+    if (this.element.matches("[data-placing], [data-editing-map]")) return false
+
+    return !this.element.querySelector(BUSY_BOARD)
   }
 
   toggle(event) {
@@ -92,9 +137,15 @@ export default class extends Controller {
     if (this.hasToolbarTarget) this.toolbarTarget.removeAttribute("data-retracted")
   }
 
+  disconnect() {
+    this.placesObserver?.disconnect()
+  }
+
   open(panelId, { focus = true } = {}) {
     this.openPanelId = panelId
     this.panelTargets.forEach((panel) => panel.toggleAttribute("data-open", panel.id === panelId))
+    this.fitOpenPanel()
+    this.followThePlaces()
     this.openerTargets.forEach((opener) => {
       opener.setAttribute("aria-expanded", String(opener.dataset.panelId === panelId))
     })
@@ -111,6 +162,60 @@ export default class extends Controller {
     if (event.target.closest(kept)) return
 
     this.close()
+  }
+
+  // A panel shown as a window (« Ma fiche », game_rooms/_sheet_window) lies on a dark veil over the room: a click on
+  // the veil, beside the window, closes it
+  closeOnBackdrop(event) {
+    if (event.target === event.currentTarget) this.close(event)
+  }
+
+  fitOpenPanel() {
+    const panel = this.panelTargets.find((candidate) => candidate.id === this.openPanelId)
+    if (panel) this.fitPanel(panel)
+  }
+
+  // A stream may draw the strip of the fighters again (a new turn, a card that grows): measured once it is in
+  fitAfterStream() {
+    if (this.openPanelId) setTimeout(() => this.fitOpenPanel())
+  }
+
+  // A window (« Ma fiche », data-window) stays in the middle of the screen
+  fitPanel(panel) {
+    panel.style.top = ""
+    panel.style.maxHeight = ""
+    if (panel.hasAttribute("data-window") || !window.matchMedia(PANEL_SCREEN).matches) return
+
+    const column = panel.getBoundingClientRect()
+    const top = Math.max(PANEL_SCREEN_MARGIN - PANEL_GAP, ...this.edgesInColumn(TOP_OF_COLUMN, column, "bottom"))
+    const bottom = Math.min(window.innerHeight - PANEL_SCREEN_MARGIN + PANEL_GAP,
+                            ...this.edgesInColumn(FOOT_OF_COLUMN, column, "top"))
+    panel.style.top = `${(top + bottom) / 2}px`
+    panel.style.maxHeight = `${bottom - top - 2 * PANEL_GAP}px`
+  }
+
+  // The edge facing the panel of each element shown in its column: at the top of the screen for the top, at the
+  // bottom for the foot
+  edgesInColumn(selector, column, edge) {
+    const atTheTop = edge === "bottom"
+    return [...document.querySelectorAll(selector)]
+      .filter((element) => !element.closest(NEVER_IN_THE_WAY))
+      .map((element) => element.getBoundingClientRect())
+      .filter((box) => box.width > 0 && box.left < column.right && box.right > column.left)
+      .filter((box) => (atTheTop ? box.bottom < window.innerHeight / 2 : box.top > window.innerHeight / 2))
+      .map((box) => box[edge])
+  }
+
+  // The places of the call grow and shrink (folded, unfolded): the panel follows. The list is permanent, and arrives
+  // after the controller (see CLAUDE.md, data-turbo-permanent): watched once a panel opens
+  followThePlaces() {
+    const places = document.getElementById("game-room-video-places")
+    if (!places || this.followedPlaces === places) return
+
+    this.placesObserver?.disconnect()
+    this.followedPlaces = places
+    this.placesObserver = new ResizeObserver(() => this.fitOpenPanel())
+    this.placesObserver.observe(places)
   }
 
   keepScroll() {

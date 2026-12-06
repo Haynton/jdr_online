@@ -3,14 +3,6 @@
 # and what each panel reads. The page itself only checks that the person is at the table (GameTablesController#show);
 # a player never gets what this object keeps for the game master, the panels are not merely hidden
 class GameRoom
-  # The parts of the room that are still simulated in the page of the game master (nothing saved, nothing shared: the
-  # conditions, the hit points of the creatures in the quick sheet), shown in
-  # development and in the tests only (decision of 26 November: a player online never meets a feature that forgets
-  # what it did). docs/salle-de-jeu.md says what each one needs to be wired
-  def self.preview_features?
-    Rails.env.local?
-  end
-
   attr_reader :participation
 
   delegate :game_table, :game_master?, to: :participation
@@ -25,7 +17,7 @@ class GameRoom
   end
 
   # The bar of the room, its tools in groups (GameRoomTools)
-  delegate :panels, :opens_a_mode?, :coming_soon?, to: :tools
+  delegate :panels, :sheet_tabs, :sheet_tabs_of, :opens_a_mode?, :opens_a_window?, :coming_soon?, to: :tools
 
   def tool_groups
     tools.groups
@@ -52,10 +44,31 @@ class GameRoom
     TurnByTurns::AwaitedInitiative.new(game_table).characters.select { |character| character == participation.character }
   end
 
+  # Who an item of a player's character may be handed to (game_rooms/_item_handover_dialog; decision of Anthony,
+  # 6 December), by group: the finished characters of the other players, then for the game master the creatures still
+  # standing (gift_creatures); an empty group left out
+  def item_receiver_groups(giver)
+    players = party.reject { |character| character.draft? || character == giver }
+    { players: players, creatures: gift_creatures }.select { |_group, characters| characters.any? }
+  end
+
   # The characters the game master may give an item to (the panel « Objets »): the finished characters of the
   # players; none for a player
   def gift_receivers
     game_master? ? party.reject(&:draft?) : []
+  end
+
+  # The creatures an item may be given to as well (decision of Anthony, 5 December: each has its own sheet, so its
+  # own inventory): the NPCs, enemies and companions of the table, by name, the defeated left out
+  def gift_creatures
+    return [] unless game_master?
+
+    game_table.npcs.includes(avatar_attachment: :blob).reject(&:defeated?).sort_by(&:name)
+  end
+
+  # Who may receive an item, by group (the window « Donner »): the players, then the creatures; an empty group left out
+  def gift_groups
+    { players: gift_receivers.to_a, creatures: gift_creatures }.select { |_group, characters| characters.any? }
   end
 
   # The video call needs a LiveKit server (VideoCalls::Server); without one, the places show the people of the table

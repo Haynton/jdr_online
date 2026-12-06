@@ -1,0 +1,12 @@
+<%# Who plays changed (PartySender): the parts of one room that show the people of the table. The places of the
+    video call keep their list (permanent); the gift windows of the game master take the new receivers, an open one left
+    as it is %>
+<%= turbo_stream.update "game-room-video-places", partial: "game_rooms/video_places",
+                                                  locals: { game_room:, call_available: game_room.video_call_available? } %>
+<%= turbo_stream.replace "game-room-settings-participants", partial: "game_rooms/settings/participant_list",
+                                                            locals: { game_room: } %>
+<%= turbo_stream.replace "game-room-video-volumes", partial: "game_rooms/settings/video_volume", locals: { game_room: } %>
+<% if game_room.game_master? %>
+  <%= turbo_stream.replace "game-room-money-gift", method: :morph, partial: "game_rooms/money_gift", locals: { game_room: } %>
+  <%= turbo_stream.replace "game-room-item-gift", method: :morph, partial: "game_rooms/item_gift", locals: { game_room: } %>
+<% end %>

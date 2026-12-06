@@ -64,7 +64,7 @@
     <%# « Enregistrer » first in the page, so that Enter saves; shown last %>
     <%= submit_tag t(".save"), class: "#{button_classes(:primary)} order-last" %>
     <%= button_tag t(".roll"), type: :submit, name: :roll, value: "1", class: button_classes(:secondary) %>
-    <%= link_to t(".back"), game_table_character_sheet_path(game_table, item.character), class: button_classes(:secondary) %>
+    <%= link_to t(".back"), game_table_character_sheet_path(game_table, item.character, tab: "inventory"), class: button_classes(:secondary) %>
     <% if item.sentient? %>
       <%= button_tag t(".remove"), type: :submit, form: "item-sentience-removal", class: button_classes(:danger),
                      data: { turbo_confirm: t(".remove_confirm", name: item.name), confirm_button: t(".remove"),

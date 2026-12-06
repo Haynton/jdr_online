@@ -1,0 +1,13 @@
+<%# Under the attacks of a creature, on the quick sheet of the game master (decision of Anthony, 4 December), and on the
+    card of its turn (game_rooms/_game_master_turn_card): while
+    the player it hit still answers the window of their reaction (ReactionOffers), « En attente de la réaction de
+    Mirelle ». « Dégâts » stays usable. Hidden without; sent again to the game master when it is offered and answered
+    (ReactionOffers::Screens) %>
+<% line = creature_awaited_reaction(token) %>
+<li id="<%= ReactionPromptsHelper.wait_id(token) %>" role="status" class="flex items-center gap-2 text-xs text-ink"
+    <%= "hidden" unless line %>>
+  <% if line %>
+    <span class="size-2 shrink-0 rounded-full bg-brass motion-safe:animate-pulse" aria-hidden="true"></span>
+    <%= t(".awaited", name: line.event_params["target"]) %>
+  <% end %>
+</li>

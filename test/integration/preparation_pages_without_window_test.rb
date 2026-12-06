@@ -19,7 +19,7 @@ class PreparationPagesWithoutWindowTest < ActionDispatch::IntegrationTest
   end
 
   test "an NPC opened directly is a page of the step « Préparer ma campagne »" do
-    wolf = Catalogs::CreatureCopier.new(@game_table).call("wolf")
+    wolf = Catalogs::CreatureCopier.new(@game_table).call("wolf").sole
 
     get new_game_table_npc_path(@game_table)
     assert_page_of_the_preparation

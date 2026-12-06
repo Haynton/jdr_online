@@ -15,10 +15,11 @@ module CombatStripHelper
     group.fighters.first.token&.shown_number
   end
 
-  # A player's token has no letter (placement 0 gives an empty one): no badge, like on the board
+  # Only when several creatures of its name were put on the map (BoardToken#letter): no badge otherwise, like on the
+  # board
   def combat_fighter_letter(game_room, group)
     token = group.fighters.first.token
-    token.letter.presence if game_room.game_master? && token
+    token.letter if game_room.game_master? && token
   end
 
   def combat_hidden_from_players?(group)
@@ -29,6 +30,11 @@ module CombatStripHelper
     PORTRAIT_SIDE_CLASSES.fetch(group.side)
   end
 
+  # The color of the side of a character, outside the strip (characters/_avatar, initials: true)
+  def character_side_classes(character)
+    PORTRAIT_SIDE_CLASSES.fetch(CombatStrip.side_of(character))
+  end
+
   # Like a token on the board (initialsOf, map_editor/token_renderer.js): « Guerrier gobelin » gives « GG »,
   # « Aubergiste » « AU »; the number of a numbered creature is shown apart
   def combat_initials(name)
@@ -36,6 +42,12 @@ module CombatStripHelper
     return words.first(2).map { |word| word[0] }.join.upcase if words.size > 1
 
     (words.first || "?")[0, 2].upcase
+  end
+
+  # At 0 hit points, dying or defeated (Character#down?): a skull over its portrait, for everyone, like its token on the
+  # board
+  def combat_down?(group)
+    group.fighters.first.character.down?
   end
 
   # Its picture when it has one, like its token on the board; else its initials
@@ -70,10 +82,6 @@ module CombatStripHelper
   # Above half of its hit points, a bar in green; at half or under, in red (hit_points_bar_color)
   HEALTHY_ABOVE_PERCENT = 50
 
-  def combat_gauge_percent(gauge)
-    (100.0 * gauge[:current] / gauge[:max]).round
-  end
-
   # The bar of the hit points green above half of them, red at half or under (decision of 1 December: green and red
   # only; half, the « bloodied » of the game). The colors in full: Tailwind reads them here
   def hit_points_bar_color(percent)
@@ -86,25 +94,14 @@ module CombatStripHelper
      attack["mastery"]].compact_blank
   end
 
-  # The buttons under an attack of a creature, in its quick sheet (game_rooms/_attack_list): « Toucher », then
-  # « Dégâts » when its damage has dice to roll (CreatureDamage)
-  def creature_attack_buttons(attack)
-    name = attack["name"]
-    buttons = [{ part: "hit", text: t("game_rooms.attack_list.hit"),
-                 label: t("game_rooms.attack_list.hit_label", attack: name) }]
-    return buttons unless CreatureDamage.parse(attack["damage"])
-
-    buttons << { part: "damage", text: t("game_rooms.attack_list.damage"),
-                 label: t("game_rooms.attack_list.damage_label", attack: name) }
-  end
-
   def combat_full_sheet_link(game_room, fighter)
     character = fighter.character
     if fighter.side == :player
       link_to t("game_rooms.combat_strip.full_sheet"), game_table_character_sheet_path(game_room.game_table, character),
               class: "font-medium text-link hover:underline", data: character_sheet_dialog_link_data
     else
-      link_to t("game_rooms.combat_strip.full_sheet"), edit_game_table_npc_path(game_room.game_table, character),
+      link_to t("game_rooms.combat_strip.full_sheet"),
+              edit_game_table_npc_path(game_room.game_table, character, in_room: true),
               class: "font-medium text-link hover:underline", data: npc_dialog_link_data
     end
   end

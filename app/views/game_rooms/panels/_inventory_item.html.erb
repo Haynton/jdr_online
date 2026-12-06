@@ -1,9 +1,11 @@
 <%# A line of the inventory of a player's character (game_rooms/panels/_inventory): its name on one line, with how
     many, its damage or armour class under it, its description at hand (summary/_entry_details); then for an armour, a
     shield or a weapon its switch « Équipé » (game_rooms/panels/_equip_switch, in the column of its heading), a magic item
-    that requires attunement its switch « Lié » (attune_column: the group has that column), and its « −1 »
-    (GameTables::InventoryItemsController) %>
-<li class="flex items-center gap-3">
+    that requires attunement its switch « Lié » (attune_column: the group has that column), its « −1 » and a bin that
+    takes the whole item away, asked first (GameTables::InventoryItemsController#destroy, whole; decision of Anthony,
+    6 December: a player lowers or removes, never raises); before them, when another player may receive it (give), a
+    hand that gives it to them (game_rooms/_item_handover_opener) %>
+<li class="<%= PlayerSheetPanelsHelper::ITEM_ROW_CLASSES %>">
   <div class="min-w-0 flex-1">
     <%= render layout: "character_sheets/summary/entry_details",
                locals: { title: item.name, subtitle: inventory_item_detail(item),
@@ -26,9 +28,21 @@
       <%= render "game_rooms/panels/equip_switch", game_table: game_table, item: item %>
     </div>
   <% end %>
+  <% if local_assigns[:give] %>
+    <%= render "game_rooms/item_handover_opener", item: item,
+                                                  url: game_table_inventory_item_gift_path(game_table, item),
+                                                  label: t("game_rooms.panels.inventory.give_item", name: item.name) %>
+  <% end %>
   <%= button_to t("game_rooms.panels.inventory.take_one_short"), game_table_inventory_item_path(game_table, item), method: :delete,
                 class: PlayerSheetPanelsHelper::TAKE_ONE_BUTTON_CLASSES, form_class: "shrink-0",
                 title: t("game_rooms.panels.inventory.take_one", name: item.name),
                 aria: { label: t("game_rooms.panels.inventory.take_one", name: item.name) },
                 form: { data: own_inventory_removal_form_data(item) } %>
+  <%= button_to game_table_inventory_item_path(game_table, item), method: :delete, params: { whole: 1 },
+                class: button_classes(:quiet, size: :close), form_class: "shrink-0",
+                title: t("game_rooms.panels.inventory.remove_whole", name: item.name),
+                aria: { label: t("game_rooms.panels.inventory.remove_whole", name: item.name) },
+                form: { data: own_inventory_removal_form_data(item, whole: true) } do %>
+    <%= render "shared/icons/trash_2", css_class: "size-4" %>
+  <% end %>
 </li>

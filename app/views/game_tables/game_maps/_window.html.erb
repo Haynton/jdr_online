@@ -4,9 +4,9 @@
 <% content = local_assigns.fetch(:content, "game_tables/game_maps/form") %>
 <% if map_in_dialog? %>
   <%= turbo_frame_tag GameTables::MapDialogHelper::MAP_FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
-    <header class="flex shrink-0 items-center justify-between gap-4 border-b border-line py-4 pr-3 pl-6">
+    <header class="flex shrink-0 items-center justify-between gap-4 border-b border-line py-3 pr-3 pl-6">
       <h2 id="map-dialog-title" class="truncate text-lg font-semibold text-ink"><%= title %></h2>
-      <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %>"
+      <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
               aria-label="<%= t("game_tables.game_maps.window.close") %>" title="<%= t("game_tables.game_maps.window.close") %>"
               data-action="frame-dialog#close">
         <%= render "shared/icons/x", css_class: "size-5" %>

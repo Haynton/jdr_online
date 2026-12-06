@@ -370,12 +370,13 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
   end
 
-  test "the map editor of the room offers the characters of the players in the room only, « Préparer » all of them" do
+  test "the map editor of the room offers every character of the players, their presence by a dot, like « Préparer »" do
     aria = @game_table.characters.pc.find_by!(name: "Aria")
     sign_in @game_master
 
+    # Out of the room too (Anthony, 5 December): a turn by turn started while nobody is in the room needs their tokens
     get game_table_board_map_editor_path(@game_table)
-    assert_select "li.hidden:has(#map_editor-presence-#{aria.participation.id}:not([data-in-room]))" do
+    assert_select "li:not(.hidden):has(#map_editor-presence-#{aria.participation.id}:not([data-in-room]))" do
       assert_select "button[data-tool-kind=token][data-tool-key=?]", aria.id.to_s
     end
 

@@ -1,6 +1,22 @@
 <%# An attack of a creature rolled by the game master (GameTables::BoardTokens::AttackRollsController): its line in
     the feed (sent to the pages of the game master too, ChatMessage#send_to_table: Turbo keeps one line per id), and
-    the big die on the page of who rolled, like a roll of the panel « Dés » (game_tables/dice_rolls/create) %>
-<%= turbo_stream.append ChatMessage::FEED_TARGET, partial: "game_rooms/chat_line", locals: { line: @chat_message } %>
-<%= turbo_stream.update DiceRollCardsHelper::STAGE_ID, partial: "shared/dice_roll_card",
-                                                       locals: { roll: @chat_message.event_params } %>
+    the big die on the page of who rolled, like a roll of the panel « Dés » (game_tables/dice_rolls/create); rolled from
+    the window « Attaquer », its own window of dice instead (_next_step); counted on its turn, its actions and
+    « Attaquer » on the card of its turn (TurnAttacks::CreatureAttackCount) %>
+<%# The lines it wrote after its own come with it, in their order (AttackRollsController#lines_written_since) %>
+<% @written_lines.each do |line| %>
+  <%= turbo_stream.append ChatMessage::FEED_TARGET, partial: "game_rooms/chat_line", locals: { line: } %>
+<% end %>
+<% unless @from_window %>
+  <%= turbo_stream.update DiceRollCardsHelper::STAGE_ID, partial: "shared/dice_roll_card",
+                                                         locals: { roll: @chat_message.event_params } %>
+<% end %>
+<% if @counted %>
+  <%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
+                                                        locals: { token: @token, game_master: true } %>
+  <%= turbo_stream.replace "turn-card-attack-#{@token.id}", partial: "game_rooms/turn_card_attack", locals: { token: @token } %>
+<% end %>
+<% if @from_window %>
+  <%= render "game_tables/board_tokens/attack_rolls/next_step", chat_message: @chat_message, token: @token,
+                                                                 attack: @attack, attack_index: params[:attack], target: @target %>
+<% end %>

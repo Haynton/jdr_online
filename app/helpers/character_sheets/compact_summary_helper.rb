@@ -19,9 +19,12 @@ module CharacterSheets
     ROW_CLASSES = "flex h-7 items-center gap-2 border-b border-line text-[13px]".freeze
     # A line of a panel of the game room that opens its details (summary/_entry_details, look: :row): the whole line
     # is the button, a thin line under it, its name in gold on hover (no info icon, decision of 1 December)
-    ENTRY_ROW_TEXT_CLASSES = "flex min-h-9 w-full items-baseline gap-2 border-b border-line py-2 text-left " \
-                             "text-[13px]".freeze
-    ENTRY_ROW_CLASSES = "#{ENTRY_ROW_TEXT_CLASSES} cursor-pointer [&:hover>span:first-child]:text-brass " \
+    ENTRY_ROW_LAYOUT_CLASSES = "min-h-9 w-full items-baseline gap-2 border-b border-line py-2 text-left " \
+                               "text-[13px]".freeze
+    ENTRY_ROW_TEXT_CLASSES = "flex #{ENTRY_ROW_LAYOUT_CLASSES}".freeze
+    # Shown by the CSS once scripts run (scripted:), not by its controller: a part drawn again by morphing keeps it
+    ENTRY_ROW_CLASSES = "hidden scripted:flex #{ENTRY_ROW_LAYOUT_CLASSES} cursor-pointer " \
+                        "[&:hover>span:first-child]:text-brass " \
                         "focus-visible:outline-2 focus-visible:outline-offset-2 " \
                         "focus-visible:outline-focus-ring".freeze
 

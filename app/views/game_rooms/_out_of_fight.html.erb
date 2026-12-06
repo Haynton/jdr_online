@@ -1,0 +1,62 @@
+<%# « Hors combat » at the far end of the fighters after the card, while the turns run (game_rooms/_story_party;
+    decision of Anthony, 5 December: « pas lisible […] une petite card comme le +4 avec une icône qui ouvre une
+    fenêtre avec la liste des ennemis hors combat et pouvoir les ajouter dans la timeline »). A square like « +N »
+    (game_rooms/_story_party_more), the eye struck through and how many (game_rooms/_out_of_fight_button), opens
+    this list above it (out_of_fight_controller.js, on the side of the strip): those out of the fight (a hidden
+    token, a player without a token on the map), and for the game master its quick sheet from its picture and « Ajouter » on each token, which shows it
+    to the players and slips it into the order as a reinforcement (GameTables::BoardTokensController#update,
+    TurnByTurns::Visibility#show). A player without a token: « Placer », as in the panel « Personnages »
+    (game_rooms/panels/_creature_placer; Anthony, 5 December: « depuis Hors combat pendant le combat, je dois pouvoir
+    ajouter mes joueurs aussi »), the list closing to free the board: put, the token joins as a reinforcement and
+    its player is asked for their roll (TurnByTurns::Visibility#put). Beside the list of the fighters, not in it: it scrolls and would cut this one %>
+<% game_master = game_room.game_master? %>
+<% list_id = OutOfFightHelper::LIST_ID %>
+<section id="<%= list_id %>" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto absolute bottom-full z-10 mb-3 flex max-h-96 w-72 flex-col overflow-hidden"
+         aria-labelledby="<%= list_id %>-title" hidden data-out-of-fight-target="list">
+  <header class="border-b border-line px-4 pt-3 pb-2.5">
+    <h2 id="<%= list_id %>-title" class="text-sm font-semibold text-ink"><%= t(".title") %></h2>
+    <% if game_master %>
+      <p class="mt-0.5 text-xs text-muted"><%= t(".hint") %></p>
+    <% end %>
+  </header>
+  <ol class="flex flex-col gap-1 overflow-y-auto p-2">
+    <% groups.each do |group| %>
+      <% fighter = group.fighters.first %>
+      <li class="flex items-center gap-2 p-0.5">
+        <% who = capture do %>
+          <% if combat_picture?(group) %>
+            <%= render "characters/avatar", character: fighter.character, css_class: "size-9", icon_class: "size-4" %>
+          <% else %>
+            <span class="flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
+          <% end %>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-medium text-ink"><%= group.name %></span>
+            <span class="block truncate text-xs text-muted"><%= fighter.token ? combat_fighter_subtitle(fighter) : t(".not_on_board") %></span>
+          </span>
+        <% end %>
+        <% if game_master %>
+          <%# Its picture and its name open its quick sheet, above the card, like a portrait of the strip
+              (combat_strip_controller.js; « cette zone, nom compris, doit être cliquable », Anthony, 5 December) %>
+          <button type="button" class="<%= OutOfFightHelper::FIGHTER_BUTTON_CLASSES %>"
+                  title="<%= t(".open_sheet", name: group.name) %>"
+                  <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
+                  data-action="combat-strip#openWindow out-of-fight#close"><%= who %></button>
+        <% else %>
+          <div class="flex min-w-0 flex-1 items-center gap-3 p-1"><%= who %></div>
+        <% end %>
+        <% if game_master && fighter.token %>
+          <%= button_to game_table_board_token_path(game_room.game_table, fighter.token), method: :patch,
+                        params: { hidden: false }, form_class: "shrink-0",
+                        class: button_classes(:secondary, size: :compact),
+                        aria: { label: t(".add_named", name: group.name) } do %>
+            <%= t(".add") %>
+          <% end %>
+        <% elsif game_master && fighter.character.pc? %>
+          <span class="contents" data-action="click->out-of-fight#close">
+            <%= render "game_rooms/panels/creature_placer", character: fighter.character %>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</section>

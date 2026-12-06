@@ -1,0 +1,33 @@
+<%# The stance of a player's character (decisions of Anthony, 5 December: « interrupteur en rage sur la card du
+    barbare », then « juste rage avec la possibilité d'activer l'état depuis la card », in the room left beside the
+    numbers: the card never grows, each pixel of height hides the board), CharacterStances. Shaped as the numbers of
+    the card (game_rooms/_story_card_stats), before them, on the card of the player, on the card of the turn of the game
+    master and on their quick sheet: the flame and the uses left, its name under them. A click takes it (a use, and the
+    action of the turn it declares in a fight), greyed with the reason when it cannot (CharacterStances#stance_refusal,
+    sent again when the actions of the turn change: TurnByTurns::TurnActionsSender); while it lasts, red, a click ends
+    it, asked first. Its defenses are read in the line of the defenses (game_rooms/vitals/_damage_defenses), never on the card. Always in the page, empty without a stance to
+    take, so that it comes back (game_tables/character_vitals/_streams) %>
+<% active = character.active_stance %>
+<% stances = active ? [] : character.stances %>
+<div id="character-<%= character.id %>-stance" class="flex shrink-0 gap-1 empty:hidden"><% if active || stances.any? %><% if active %>
+  <% resource = character.resource(active["resource"]) %>
+  <%= button_to game_table_character_vital_stance_path(character.game_table, character), method: :delete,
+                class: "#{DamageDefensesHelper::STANCE_CLASSES} bg-error-bg text-error-ink ring-1 ring-error-ink/50 ring-inset",
+                title: t("game_rooms.vitals.stance.end", stance: active["label"]),
+                aria: { label: t("game_rooms.vitals.stance.end", stance: active["label"]) },
+                form: { data: { turbo_confirm: t("game_rooms.vitals.stance.end_confirm", stance: active["label"]),
+                                confirm_button: t("game_rooms.vitals.stance.end_button") } } do %>
+    <%= render "game_rooms/vitals/stance_face", label: active["label"], resource: resource %>
+  <% end %>
+<% else %>
+  <% stances.each do |stance| %>
+    <% resource = character.resource(stance["resource"]) %>
+    <% refusal_text = stance_refusal_text(character, stance) %>
+    <%= button_to game_table_character_vital_stance_path(character.game_table, character, key: stance["key"]),
+                  class: "#{DamageDefensesHelper::STANCE_CLASSES} text-muted enabled:hover:bg-surface-raised enabled:hover:text-ink",
+                  disabled: refusal_text.present?, title: refusal_text || stance["help"],
+                  aria: { label: [t("game_rooms.vitals.stance.take", stance: stance["label"], left: resource.left, total: resource.total), refusal_text].compact.join(". ") } do %>
+      <%= render "game_rooms/vitals/stance_face", label: stance["label"], resource: resource %>
+    <% end %>
+  <% end %>
+<% end %><% end %></div>

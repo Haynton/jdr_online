@@ -28,10 +28,10 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
                                             layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, @tavern).call
     @first, @second, @third = [18, 12, 6].each_with_index.map do |initiative, position|
-      @tavern.board_tokens.create!(character: @wolf, column: position, row: 1, hidden: false, initiative:,
-                                   turn_position: position)
+      @tavern.board_tokens.create!(character: creature_like(@wolf), column: position, row: 1, hidden: false,
+                                   initiative:, turn_position: position)
     end
-    @reinforcement = @tavern.board_tokens.create!(character: @wolf, column: 8, row: 8, hidden: true)
+    @reinforcement = @tavern.board_tokens.create!(character: creature_like(@wolf), column: 8, row: 8, hidden: true)
   end
 
   test "during the turns without initiative, a token shown plays right after the one whose turn it is" do
@@ -92,7 +92,7 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@first, @second, @third, @reinforcement], fighters
     assert @reinforcement.reload.hidden?
 
-    assert_equal [@wolf], TurnByTurns::Ready.new(@game_table.reload).call
+    assert_equal [@reinforcement.character], TurnByTurns::Ready.new(@game_table.reload).call
     assert_not @reinforcement.reload.hidden?
   end
 
@@ -188,7 +188,7 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     @game_table.create_turn_by_turn!(with_initiative: false)
     visibility(aria_token).put
 
-    assert_no_turbo_stream_broadcasts([@game_table, participation]) { visibility(aria_token).hide }
+    assert_empty(capture_turbo_stream_broadcasts([@game_table, participation]) { visibility(aria_token).hide })
   end
 
   test "a player's token hidden before its awaited roll closes the window of its player" do

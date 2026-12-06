@@ -34,7 +34,7 @@ class CursedAndSentientItemsTest < ActionDispatch::IntegrationTest
     assert_match "elle vous vise à sa place", response.body
     assert_match "Cachée au joueur", response.body
     patch game_table_inventory_item_curse_path(@game_table, shield)
-    assert_redirected_to game_table_character_sheet_path(@game_table, @character)
+    assert_redirected_to game_table_character_sheet_path(@game_table, @character, tab: "inventory")
     assert shield.reload.curse_revealed
 
     sign_in @player
@@ -56,6 +56,8 @@ class CursedAndSentientItemsTest < ActionDispatch::IntegrationTest
     assert axe.reload.attuned
     assert_match "Une force vous empêche de vous séparer", response.body
     delete game_table_inventory_item_path(@game_table, axe), as: :turbo_stream
+    assert InventoryItem.exists?(axe.id)
+    delete game_table_inventory_item_path(@game_table, axe), params: { whole: 1 }, as: :turbo_stream
     assert InventoryItem.exists?(axe.id)
 
     axe.lift_curse
@@ -82,7 +84,7 @@ class CursedAndSentientItemsTest < ActionDispatch::IntegrationTest
     assert_select "select[name='item_sentience[traits][purpose]'] option", 10
 
     patch game_table_inventory_item_sentience_path(@game_table, ring), params: { item_sentience: persona(shown: "0") }
-    assert_redirected_to game_table_character_sheet_path(@game_table, @character)
+    assert_redirected_to game_table_character_sheet_path(@game_table, @character, tab: "inventory")
     assert_equal "Templier", ring.reload.sentience.dig("traits", "purpose")
 
     sign_in @player

@@ -5,8 +5,9 @@ module ComputedRules
   # at least 1 a level (nil in the rolls: a level gained with the average, LevelUp); nothing while a roll the table
   # imposes is still to make. Each level after the first with the die of the class it was taken in (multiclassing,
   # reader.level_class_effects). Plus, at each level, the points the options of that class add
-  # (hit_points_per_level: the draconic resilience). A plain number, kept as a text ("8", not "+8").
-  # Nothing until the class and the ability are known
+  # (hit_points_per_level: the draconic resilience), and the number typed in bonus_from (the adjustment the game
+  # master gives in play, a curse or a blessing: game_master_adjusts), never under 1. A plain number, kept as a text
+  # ("8", not "+8"). Nothing until the class and the ability are known
   class HitPointsByLevel < Base
     KEY = "hit_points_by_level".freeze
     REQUIRED_PARAMETERS = %w[based_on level_from class_from].freeze
@@ -20,7 +21,8 @@ module ComputedRules
 
       levels = 1..reader.typed_level(field["level_from"])
       points = sides + modifier + later_levels_points(field, reader, sides, modifier, levels)
-      (points + levels.sum { |level| effects_at(field, reader, level)["hit_points_per_level"].to_i }).to_s
+      points += levels.sum { |level| effects_at(field, reader, level)["hit_points_per_level"].to_i }
+      [points + reader.typed_number(field["bonus_from"]), 1].max.to_s
     end
 
     private

@@ -1,22 +1,27 @@
-<%# The group « Joueurs » of the panel « Jetons » (decision of Anthony, 2 December: the tokens of the players beside
+<%# The group « Joueurs » of the panel « Personnages » (decision of Anthony, 2 December: the tokens of the players beside
     those of the NPCs and enemies): the character of each player in the game room, its name, who plays it, and
     « Placer », like a NPC one of a kind (one token: room_board_controller.js says when it is on the map already).
-    Who is in the room is said by the marker of their presence (game_rooms/_presence_marker, place :tokens), sent again
-    live at each arrival and departure (RoomPresences): a line shows while its marker carries data-in-room, the group
-    while one of its lines does, by the CSS alone (has-data-in-room:). players: the complete characters of the players %>
+    Every player, in the room or not (Anthony, 5 December: « les jetons des joueurs doivent être dans l'onglet Jetons » ;
+    before, those in the room only, and a turn by turn started while nobody was in it had no player to roll); the green
+    dot of their presence after their name (game_rooms/_presence_dot, place :tokens, sent again live by RoomPresences).
+    The line opens the window of its sheet (decision of Anthony, 6 December, as the line of a NPC does).
+    players: the complete characters of the players %>
 <% if players.any? %>
-  <div class="hidden has-data-in-room:block">
+  <div>
     <h3 class="mt-5 text-xs font-semibold tracking-wider text-brass uppercase"><%= t(".title") %></h3>
     <ul class="mt-1 -mx-2 flex flex-col">
       <% players.each do |character| %>
-        <li class="hidden items-center gap-2 has-data-in-room:flex">
-          <%= render "game_rooms/presence_marker", participation: character.participation, place: :tokens %>
-          <div class="min-w-0 flex-1 px-2 py-2">
-            <span class="block truncate text-sm font-semibold text-ink" title="<%= character.name %>"><%= character.name %></span>
+        <li class="flex items-center gap-2">
+          <%= link_to game_table_character_sheet_path(character.game_table, character), data: character_sheet_dialog_link_data,
+                      class: "block min-w-0 flex-1 rounded-lg px-2 py-2 transition-colors hover:bg-surface-raised" do %>
+            <span class="flex items-center gap-1.5">
+              <span class="truncate text-sm font-semibold text-ink" title="<%= character.name %>"><%= character.name %></span>
+              <%= render "game_rooms/presence_dot", participation: character.participation, place: :tokens, css_class: "" %>
+            </span>
             <span class="block truncate text-xs text-muted">
               <%= t("map_templates.token_tools.player_detail", username: character.participation.user.username) %>
             </span>
-          </div>
+          <% end %>
           <%= render "game_rooms/panels/creature_placer", character: character %>
         </li>
       <% end %>
