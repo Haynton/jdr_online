@@ -9,7 +9,8 @@
 # hands, while no shield is equipped (decision: the player takes the line that fits how they hold it). The damage adds
 # the bonus of its stance for the ability of the attack (the rage, CharacterStances#stance_damage_bonus), and a melee
 # weapon held with two hands carries the lowest a die of its damage counts (damage_die_minimum, Great Weapon Fighting:
-# the fighting style effect two_handed_damage_die_minimum), read by TurnAttacks::WeaponAttack
+# the fighting style effect two_handed_damage_die_minimum), read by TurnAttacks::WeaponAttack. A weapon of the
+# Martial Arts of the monk attacks with Dexterity and rolls its die when bigger (CharacterSheets::MartialArts)
 module CharacterSheets
   class WeaponAttacks
     # How far the weapon strikes, in the unit of the grid of the template (TurnAttacks::Reach): its reach in melee when
@@ -24,6 +25,7 @@ module CharacterSheets
       return [] unless @settings
 
       items = @character.equipped_items
+      @martial_arts = MartialArts.new(@character, items, class_effects:)
       holds_shield = items.any?(&:shield?)
       items.select(&:weapon?).flat_map { |weapon| lines_of(weapon, holds_shield) }
     end
@@ -36,8 +38,9 @@ module CharacterSheets
       modifier += weapon.magic_bonus
       attack = { to_hit: modifier + proficiency_for(properties) + style_bonus(properties), properties:,
                  damage_bonus: modifier + @character.stance_damage_bonus(ability) }
-      lines = [attack_line(weapon.name, properties["damage_dice"], attack, two_hands: properties["two_handed"])]
-      two_handed_dice = properties["versatile_dice"]
+      one_hand_dice = dice_of(properties, "damage_dice")
+      lines = [attack_line(weapon.name, one_hand_dice, attack, two_hands: properties["two_handed"])]
+      two_handed_dice = dice_of(properties, "versatile_dice")
       return lines if two_handed_dice.blank? || holds_shield
 
       lines << attack_line(two_handed_name(weapon.name), two_handed_dice, attack, two_hands: true)
@@ -91,14 +94,27 @@ module CharacterSheets
       label.present? ? "#{name}, #{label}" : name
     end
 
+    # The die of the Martial Arts in place of the dice of a weapon of the monk (CharacterSheets::MartialArts)
+    def dice_of(properties, key)
+      dice = properties[key]
+      dice.present? && @martial_arts.applies_to?(properties) ? @martial_arts.dice_for(dice) : dice
+    end
+
     # The ability of the attack and its modifier: the melee one, the ranged one, the better of the two for a finesse
-    # weapon (the melee one when even: a raging barbarian keeps their bonus)
+    # weapon, the better of the melee one and that of the Martial Arts for a weapon of the monk
     def ability_for(properties)
       melee_key, ranged_key = @settings.values_at("melee_ability", "ranged_ability")
-      melee, ranged = modifiers.values_at(melee_key, ranged_key).map(&:to_i)
-      return (ranged > melee ? [ranged_key, ranged] : [melee_key, melee]) if properties["finesse"]
+      return better_of(melee_key, ranged_key) if properties["finesse"]
+      return better_of(melee_key, @martial_arts.ability) if @martial_arts.applies_to?(properties)
 
-      properties["ranged"] ? [ranged_key, ranged] : [melee_key, melee]
+      key = properties["ranged"] ? ranged_key : melee_key
+      [key, modifiers[key].to_i]
+    end
+
+    # The melee one when even: a raging barbarian keeps their bonus
+    def better_of(melee_key, other_key)
+      melee, other = modifiers.values_at(melee_key, other_key).map(&:to_i)
+      other > melee ? [other_key, other] : [melee_key, melee]
     end
 
     def proficiency_for(properties)
@@ -112,11 +128,17 @@ module CharacterSheets
     def trained_with?(properties)
       return false if @settings["training_from"].blank?
 
-      reader = SheetReader.new(fields: @character.sheet_fields, sheet: @character.sheet, level_thresholds: [],
-                               modifiers: {})
-      training = Array(reader.class_effects(@settings["training_from"])["training"])
+      training = Array(class_effects["training"])
       training |= @character.class_levels.training if @character.class_levels.multiclassed?
       properties.values_at("training", "weapon_kind").compact.intersect?(training)
+    end
+
+    # The effects of the class picked (training_from), with those of its subclass
+    def class_effects
+      return {} if @settings["training_from"].blank?
+
+      @class_effects ||= SheetReader.new(fields: @character.sheet_fields, sheet: @character.sheet, level_thresholds: [],
+                                         modifiers: {}).class_effects(@settings["training_from"])
     end
 
     def modifiers

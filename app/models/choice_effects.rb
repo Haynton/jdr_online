@@ -11,7 +11,7 @@ module ChoiceEffects
     ChoiceEffects::FightingStyle, ChoiceEffects::ClassChoices,
     ChoiceEffects::Spellcasting, ChoiceEffects::FeatureSaveDc, ChoiceEffects::AlwaysPreparedSpells, ChoiceEffects::AbilityBonusChoices,
     ChoiceEffects::OriginFeat, ChoiceEffects::FeatChoice, ChoiceEffects::SetValues, ChoiceEffects::UnarmoredDefense,
-    ChoiceEffects::UnarmoredDefenseWithoutShield, ChoiceEffects::Training,
+    ChoiceEffects::UnarmoredDefenseWithoutShield, ChoiceEffects::MartialArts, ChoiceEffects::Training,
     ChoiceEffects::Tools, ChoiceEffects::FeaturesByLevel, ChoiceEffects::Resources, ChoiceEffects::Traits,
     ChoiceEffects::GrantedDefenses,
     ChoiceEffects::StartingEquipment, ChoiceEffects::Multiclass

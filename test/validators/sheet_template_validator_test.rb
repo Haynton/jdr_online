@@ -735,6 +735,16 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_predicate template, :valid?
   end
 
+  test "the Martial Arts name an ability, their weapons and a die by level" do
+    martial_arts = { "weapons" => ["simple-weapons"], "ability" => "strength", "dice" => [6] * 20 }
+    assert_predicate with_martial_arts(martial_arts), :valid?
+
+    assert_error with_martial_arts(martial_arts.merge("ability" => "level")), :wrong_effect_target
+    assert_error with_martial_arts(martial_arts.merge("dice" => [6] * 19)), :unknown_effect_value
+    assert_error with_martial_arts(martial_arts.merge("dice" => [7] * 20)), :unknown_effect_value
+    assert_error with_martial_arts(martial_arts.merge("weapons" => [])), :unknown_effect_value
+  end
+
   test "a sentient item declares its abilities and the tables of its traits" do
     assert_predicate with_sentient_items(sentient_items), :valid?
 
@@ -1059,5 +1069,9 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
       assert template.errors.of_kind?(:base, error_type), "#{error_type} expected, got #{template.errors.details}"
       assert_includes template.errors.full_messages, message if message
     end
+  end
+
+  def with_martial_arts(martial_arts)
+    build_template { |fields| fields.first["effects"]["Guerrier"]["martial_arts"] = martial_arts }
   end
 end
