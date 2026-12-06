@@ -7,7 +7,6 @@
     « Donner de l'argent », an amount of a coin (game_rooms/_money_gift_dialog) %>
 <% items = game_room.items.to_a %>
 <% item_fields = catalog_entry_shown_fields(game_room.game_table, "item") %>
-<% gift_receivers = game_room.gift_receivers.to_a %>
 <% gift_groups = game_room.gift_groups %>
 <div data-controller="catalog-search details-dialog item-gift"
      data-item-gift-title-value="<%= t(".give_title", item: "__ITEM__") %>">
@@ -17,15 +16,7 @@
     <%= t("game_tables.catalogs.edit.add.item") %>
   <% end %>
   <%# « Donner de l'argent »: an amount of a coin of the template to a player (game_rooms/_money_gift_dialog) %>
-  <% if gift_receivers.any? && gift_receivers.first.currency_fields.any? %>
-    <div data-controller="dialog-opener">
-      <button type="button" hidden class="<%= button_classes(:secondary, full_width: true) %> mt-2"
-              aria-haspopup="dialog" data-dialog-opener-target="opener" data-action="dialog-opener#open">
-        <%= t(".give_money") %>
-      </button>
-      <%= render "game_rooms/money_gift_dialog", game_table: game_room.game_table, receivers: gift_receivers %>
-    </div>
-  <% end %>
+  <%= render "game_rooms/money_gift", game_room: game_room %>
   <div class="mt-4" hidden data-catalog-search-target="tools">
     <label for="game-room-item-search" class="sr-only"><%= t(".search") %></label>
     <input id="game-room-item-search" type="search" autocomplete="off" placeholder="<%= t(".search") %>"
@@ -68,7 +59,5 @@
   <% end %>
   <p class="mt-4 text-sm text-muted" hidden data-catalog-search-target="noMatch"><%= t(".no_match") %></p>
   <%= render "shared/details_dialog" %>
-  <% if gift_groups.any? %>
-    <%= render "game_rooms/item_gift_dialog", game_room: game_room, groups: gift_groups %>
-  <% end %>
+  <%= render "game_rooms/item_gift", game_room: game_room, groups: gift_groups %>
 </div>
