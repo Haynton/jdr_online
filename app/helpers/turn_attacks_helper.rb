@@ -8,6 +8,16 @@ module TurnAttacksHelper
     long: "game_tables.board_tokens.weapon_attacks.new.status.long",
     out: "game_tables.board_tokens.weapon_attacks.new.status.out"
   }.freeze
+  # What the window of dice of the attack says once its die stops (weapon_attacks/_roll_window), by its line in the feed
+  ROLL_WINDOW_SCOPE = "game_tables.board_tokens.weapon_attacks.roll_window".freeze
+  ROLL_RESULT_KEYS = {
+    "weapon_attack_hit" => "#{ROLL_WINDOW_SCOPE}.hit",
+    "weapon_attack_critical" => "#{ROLL_WINDOW_SCOPE}.critical",
+    "weapon_attack_missed" => "#{ROLL_WINDOW_SCOPE}.missed"
+  }.freeze
+  # The dice a player adds to or takes away from their d20 (TurnAttacks::RollChoices::BONUS_DICE), by their key in
+  # the window (game_rooms/_attack_roll_choices)
+  BONUS_DICE_CHOICES = { "" => "none", "+1d4" => "blessing", "-1d4" => "bane" }.freeze
   # Out of reach, a target stays in the list (the player sees why), greyed out and not chosen
   TARGET_OUT_CLASSES = "opacity-50 cursor-not-allowed".freeze
 
@@ -62,5 +72,61 @@ module TurnAttacksHelper
 
   def turn_attack_number(value)
     number_with_precision(value, precision: 1, strip_insignificant_zeros: true)
+  end
+
+  def weapon_attack_result_text(chat_message)
+    t(ROLL_RESULT_KEYS.fetch(chat_message.event_key))
+  end
+
+  # The d20 for its card (shared/_dice_roll_card): the die of a blessing counted in its bonus, the card adding up to the
+  # total of the attack (« 16 + 7 = 23 »), the lines under it saying what makes it
+  def weapon_attack_card_roll(params)
+    roll = params["to_hit_roll"]
+    roll.merge("bonus" => roll["bonus"].to_i + params.dig("bonus_die", "total").to_i, "total" => params["to_hit"])
+  end
+
+  # Under the result: the armour class, to the game master only, the bonus and the die added
+  def weapon_attack_roll_details(params, game_master:)
+    [(weapon_attack_armor_class_text(params) if game_master), weapon_attack_bonus_text(params),
+     weapon_attack_bonus_die_text(params, "#{ROLL_WINDOW_SCOPE}.bonus_die")].compact
+  end
+
+  # « 17 contre une CA de 13 », for the game master: the players never read the armour class of a creature
+  def weapon_attack_armor_class_text(params)
+    return if params["armor_class"].nil?
+
+    t("#{ROLL_WINDOW_SCOPE}.against_armor_class", total: params["to_hit"], armor_class: params["armor_class"])
+  end
+
+  # « +5 à l'attaque, +2 de bonus », when the player added a bonus of the situation
+  def weapon_attack_bonus_text(params)
+    bonus = params["situational_bonus"]
+    return unless bonus
+
+    attack = params.dig("to_hit_roll", "bonus").to_i - bonus
+    t("#{ROLL_WINDOW_SCOPE}.bonus", attack: format("%+d", attack), bonus: format("%+d", bonus))
+  end
+
+  # « +1d4 : 3 », the die of a blessing rolled
+  def weapon_attack_bonus_die_text(params, key)
+    die = params["bonus_die"]
+    t(key, notation: die["notation"].sub("-", "−"), total: die["total"]) if die
+  end
+
+  # « 9 dégâts tranchants (1d8+3 : 6) », after a hit
+  def weapon_attack_damage_text(params)
+    roll = params["damage_roll"]
+    return unless roll
+
+    t("#{ROLL_WINDOW_SCOPE}.damage", damage: params["damage"], kind: params["damage_kind"],
+                                     notation: roll["notation"], dice: roll["dice"].join(", "))
+  end
+
+  # « (Avantage, bonus +2, +1d4 : 3) » in the feed: the mode of the d20, the bonus and the die the player added
+  def weapon_attack_conditions_text(params)
+    bonus = params["situational_bonus"]
+    conditions = [params["mode"], (t("game_rooms.chat.situational_bonus", bonus: format("%+d", bonus)) if bonus),
+                  weapon_attack_bonus_die_text(params, "game_rooms.chat.bonus_die")].compact
+    conditions.empty? ? "" : " (#{conditions.join(', ')})"
   end
 end
