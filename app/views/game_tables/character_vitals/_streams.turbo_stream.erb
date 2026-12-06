@@ -47,5 +47,8 @@
 <%= turbo_stream.replace story_card_badges_id(character), partial: "game_rooms/story_card_badges", locals: { character: } %>
 <%= turbo_stream.replace_all "#combat-ring-character-#{id}", partial: "game_rooms/combat_ring", locals: { group_key: "character-#{id}", percent: character.hit_points_percent } %>
 <%= turbo_stream.replace_all "#combat-bar-character-#{id}", partial: "game_rooms/combat_bar", locals: { group_key: "character-#{id}", percent: character.hit_points_percent } %>
+<% if character.currency_fields.any? %>
+  <%= turbo_stream.replace_all "#character-#{id}-purse", partial: "game_rooms/panels/purse_coins", locals: { character: } %>
+<% end %>
 <%# Its conditions, the labels of the template (in the language of the table) %>
 <%= turbo_stream.replace_all "#character-#{id}-conditions", html: fighter_conditions_list(character) %>

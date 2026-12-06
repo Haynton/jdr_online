@@ -144,7 +144,10 @@ Rails.application.routes.draw do
       end
       # A player takes an amount out of a value kept with their inventory (gold pieces spent), from the game room
       resources :inventory_values, only: :update, param: :key
-      resource :purse, only: :update
+      # Its coins given to other players: the same form as the purse spent, another button (PATCH like it)
+      resource :purse, only: :update do
+        patch :gift, to: "purse_gifts#create"
+      end
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
       # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)

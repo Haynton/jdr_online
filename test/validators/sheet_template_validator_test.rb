@@ -89,6 +89,11 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
                  :unknown_option
   end
 
+  test "a coin is struck in one of the metals the purse knows" do
+    assert_predicate build_template { |fields| field(fields, "level")["coin_metal"] = "gold" }, :valid?
+    assert_error build_template { |fields| field(fields, "level")["coin_metal"] = "bronze" }, :unknown_parameter_value
+  end
+
   test "each setting holds a value of its kind, of its list, and a minimum under its maximum" do
     template = build_template do |fields|
       field(fields, "level")["max"] = "vingt"

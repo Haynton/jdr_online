@@ -8,7 +8,7 @@ module FieldTypes
     include NumberChecks
 
     KEY = "number".freeze
-    OWN_PARAMETERS = %w[min max step labels unit from_table initial_from bounds_by].freeze
+    OWN_PARAMETERS = %w[min max step labels unit from_table initial_from bounds_by coin_metal].freeze
     # In a plain form (the window of a catalog entry): a field like the others, with its "−" and "+" inside it and its
     # unit (decision of 27 November: the box of a sheet broke the grid of the window, beside the lists)
     FORM_PARTIAL = "character_sheets/fields/number_field".freeze

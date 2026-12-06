@@ -7,6 +7,8 @@ module CharacterMoney
 
   # The most of a coin without a max of its own
   MONEY_LIMIT = 1_000_000
+  # The metal a coin is struck in, declared by its field (coin_metal): its colour in the purse (PurseHelper)
+  METALS = %w[copper silver electrum gold platinum].freeze
 
   def currency_fields
     sheet_fields.select { |field| field["type"] == "number" && field["currency"] }

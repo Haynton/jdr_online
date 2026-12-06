@@ -1,0 +1,19 @@
+<%# The coins of a character's purse (CharacterMoney#currency_fields, 0 included): each struck in its metal with its
+    abbreviation, how many under it, its name when hovered and for screen readers. The same in the player's inventory
+    (game_rooms/panels/_purse) and in the window of the game master (game_tables/character_sheets/_inventory), sent
+    again to both with the other values of the character (game_tables/character_vitals/_streams) %>
+<dl id="character-<%= character.id %>-purse" class="flex flex-wrap gap-x-4 gap-y-3">
+  <% character.currency_fields.each do |field| %>
+    <% count = character.coins_of(field) %>
+    <div class="flex w-12 flex-col items-center gap-1.5" title="<%= field["label"] %>">
+      <dt>
+        <span class="<%= purse_coin_classes(field, count) %>" aria-hidden="true">
+          <span class="<%= PurseHelper::COIN_RIM_CLASSES %>"></span>
+          <%= field["abbreviation"] || field["label"].first(2) %>
+        </span>
+        <span class="sr-only"><%= field["label"] %></span>
+      </dt>
+      <dd class="<%= purse_count_classes(count) %>"><%= number_with_delimiter(count) %></dd>
+    </div>
+  <% end %>
+</dl>
