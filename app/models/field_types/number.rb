@@ -1,12 +1,14 @@
 module FieldTypes
   # A number in a box ("− 30 +"), within its bounds; with a step under 1, decimals typed with a point or a comma (10,5).
   # With labels, a name for each value from its min (the level of a spell: "Cantrip", "Level 1"...), it is a list of
-  # those names instead (decision: "− 0 +" did not say that 0 is a cantrip); the value stays the number
+  # those names instead (decision: "− 0 +" did not say that 0 is a cantrip); the value stays the number.
+  # bounds_by: other bounds for some values of lists of the sheet, the first that fits ([{ "when" => { "species" =>
+  # "Nain" }, "min" => 122, "max" => 152 }]: the height of each species, Anthony's request of 6 December)
   class Number < Base
     include NumberChecks
 
     KEY = "number".freeze
-    OWN_PARAMETERS = %w[min max step labels unit from_table initial_from].freeze
+    OWN_PARAMETERS = %w[min max step labels unit from_table initial_from bounds_by].freeze
     # In a plain form (the window of a catalog entry): a field like the others, with its "−" and "+" inside it and its
     # unit (decision of 27 November: the box of a sheet broke the grid of the window, beside the lists)
     FORM_PARTIAL = "character_sheets/fields/number_field".freeze
@@ -56,8 +58,21 @@ module FieldTypes
       number == number.to_i ? number.to_i : number
     end
 
-    def error_for(value, field, **)
-      number_error(value, minimum: field["min"], maximum: field["max"], step: field["step"])
+    def error_for(value, field, character: nil, **)
+      minimum, maximum = bounds(field, character&.sheet.to_h)
+      number_error(value, minimum:, maximum:, step: field["step"])
+    end
+
+    def bounds(field, sheet)
+      fitting = field["bounds_by"].to_a.find { |entry| entry["when"].all? { |key, option| sheet[key] == option } }
+      (fitting || field).values_at("min", "max")
+    end
+
+    def settings_errors(field, fields)
+      return [] unless field.key?("bounds_by")
+      return [] if valid_bounds_by?(field["bounds_by"], fields)
+
+      [[:invalid_bounds_by, {}]]
     end
 
     def summary_text(value, field)
@@ -73,6 +88,21 @@ module FieldTypes
     def listed_text(value, field)
       name = field["abbreviation"] || field["label"]
       "#{name} #{summary_text(value, field)}"
+    end
+
+    private
+
+    def valid_bounds_by?(entries, fields)
+      entries.is_a?(Array) && entries.all? do |entry|
+        entry.is_a?(Hash) && entry["min"].is_a?(Integer) && entry["max"].is_a?(Integer) &&
+          entry["min"] <= entry["max"] && options_of_lists?(entry["when"], fields)
+      end
+    end
+
+    def options_of_lists?(wanted, fields)
+      wanted.is_a?(Hash) && wanted.any? && wanted.all? do |key, option|
+        fields.any? { |list| list["key"] == key && list["type"] == "choice" && list["options"].to_a.include?(option) }
+      end
     end
   end
 end
