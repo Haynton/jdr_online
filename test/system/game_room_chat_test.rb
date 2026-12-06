@@ -106,6 +106,22 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     assert_selector "#game-room-chat-feed li[data-chat-divider] + li", text: "Tu reviens bientôt ?"
   end
 
+  test "a tall line that arrives while the reader is at the bottom takes the feed down with it" do
+    30.times { |number| ChatMessage.post(@game_table, @player, "Ligne #{number}") }
+    open_room_as("maitre")
+
+    ChatMessage.post(@game_table, @player, (1..6).map { |number| "Vers #{number}" }.join("\n"))
+
+    assert_selector "#game-room-chat-feed li", text: "Vers 6"
+    assert page.evaluate_script(<<~JS)
+      (() => {
+        const scroller = document.querySelector("[data-chat-feed-target=scroller]")
+        return scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 2
+      })()
+    JS
+    assert_selector "[data-chat-feed-target=newMessagesButton]", visible: :hidden
+  end
+
   private
 
   def create_user(username)
