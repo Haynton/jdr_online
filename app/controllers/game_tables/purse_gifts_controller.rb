@@ -39,9 +39,15 @@ module GameTables
       return t(".out_of_reach") if receivers.size != asked_ids.size
       return t(".invalid_amount") unless amount&.positive?
 
-      error = @giver.change_money(@field, -amount * receivers.size)
-      return t(".#{error}", count: @giver.reload.coins_of(@field), coin: coin) if error
+      purse_error || receiver_error
+    end
 
+    def purse_error
+      error = @giver.change_money(@field, -amount * receivers.size)
+      t(".#{error}", count: @giver.reload.coins_of(@field), coin: coin) if error
+    end
+
+    def receiver_error
       too_rich = receivers.find { |receiver| receiver.change_money(@field, amount) }
       return unless too_rich
 
