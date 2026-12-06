@@ -3,7 +3,7 @@
 # a 404. A line already undone is a 422. Undone, the line is drawn again, struck through, for everyone who reads it,
 # with the lines undone with it; what it put back goes to the pages that show it: the hit points of a target to the
 # game master, what is left of the turn of the fighter to both sides, the values of a character to the whole table
-# (SharesCharacterChanges) and the room of its player again, for its bag, its spells and its card
+# (SharesCharacterChanges, its slots and its card among them) and its bag to its player (InventorySender)
 module GameTables
   module ChatMessages
     class UndoingsController < ApplicationController
@@ -29,7 +29,8 @@ module GameTables
         send_the_hit_points(result.target) if result.target
         send_the_turn(result.fighter) if result.fighter
         send_the_character(result.character) if result.character
-        render turbo_stream: turbo_stream.replace(@line, partial: "game_rooms/chat_line", locals: { line: @line })
+        render turbo_stream: turbo_stream.replace(@line, method: :morph, partial: "game_rooms/chat_line",
+                                                         locals: { line: @line })
       end
 
       def send_the_hit_points(target)
@@ -45,8 +46,7 @@ module GameTables
 
       def send_the_character(character)
         share_the_new_values(character)
-        player = TurnByTurns::TurnActionsSender.player_of(character)
-        Turbo::StreamsChannel.broadcast_refresh_to(@game_table, player) if player
+        InventorySender.new(character).to_its_player
       end
     end
   end

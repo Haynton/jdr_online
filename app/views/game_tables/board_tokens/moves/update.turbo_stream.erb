@@ -3,6 +3,6 @@
 <%= turbo_stream.replace BoardTokensSender::OWN_TOKENS_ID,
                          partial: "game_rooms/board_own_tokens", locals: { game_table: @game_table, participation: @participation } %>
 <% if @token.moves_counted_on_its_turn? %>
-  <%= turbo_stream.replace "turn-movement-#{@token.id}", partial: "game_rooms/turn_panel/movement",
+  <%= turbo_stream.replace "turn-movement-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/movement",
                                                          locals: { token: @token } %>
 <% end %>

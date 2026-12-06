@@ -35,7 +35,8 @@ module TurnByTurns
       @game_table.in_its_language do
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, audience,
-          target: "turn-movement-#{token.id}", partial: "game_rooms/turn_panel/movement", locals: { token: }
+          target: "turn-movement-#{token.id}", attributes: { method: :morph },
+          partial: "game_rooms/turn_panel/movement", locals: { token: }
         )
       end
     end

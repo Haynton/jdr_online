@@ -1,10 +1,6 @@
-# A line of the feed of a game room (decision of 26 November: one table for what the table reads, in its order). A
-# message is typed by someone at the table; an event is written by the server when something happens (an item given),
-# kept as a key and its values and translated when it is shown, so that each reader sees it in their language. The
-# feed is only read and written through feed_of and record_event: if the AI calls get their own table one day
-# (ai_requests), nothing else changes. Each new line is sent live to the table (GameTableChannel); a line for the
-# game master only (a hidden roll of dice) goes to the stream of the game master, and is never read by a player. Sent
-# live, a line is rendered once for everyone: an event then carries its text in every language (GameRoomChatHelper)
+# A line of the feed of a game room: a message typed by someone at the table, or an event written by the server, kept
+# as a key and its values and translated when shown. Read and written through feed_of and record_event; sent live once
+# for everyone (GameTableChannel), a line for the game master only to their stream
 class ChatMessage < ApplicationRecord
   KINDS = %w[message event].freeze
   BODY_MAX_LENGTH = 1000
@@ -108,7 +104,7 @@ class ChatMessage < ApplicationRecord
   def send_again_to_table
     game_table.in_its_language do
       audiences.each do |audience|
-        Turbo::StreamsChannel.broadcast_replace_to(*audience, target: ActionView::RecordIdentifier.dom_id(self),
+        Turbo::StreamsChannel.broadcast_replace_to(*audience, target: self, attributes: { method: :morph },
                                                               partial: "game_rooms/chat_line", locals: { line: self })
       end
     end
@@ -125,8 +121,7 @@ class ChatMessage < ApplicationRecord
     end
   end
 
-  # A private message goes to the stream of its author and to the one of who it is for: their own participation for a
-  # player, the stream of the game master for the game master (GameTableChannel)
+  # A private message goes to the streams of its author and of who it is for (GameTableChannel)
   def audiences
     return [[game_table, GameTableChannel::GAME_MASTER_AUDIENCE]] if game_master_only?
     return [[game_table]] unless private?

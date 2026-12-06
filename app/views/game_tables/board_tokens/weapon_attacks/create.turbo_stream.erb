@@ -1,3 +1,3 @@
-<%= turbo_stream.replace "turn-actions-#{@token.id}", partial: "game_rooms/turn_panel/actions",
+<%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
                                                       locals: { token: @token.reload, game_master: false } %>
-<%= turbo_stream.replace "turn-drawers-#{@token.id}", partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>
+<%= turbo_stream.replace "turn-drawers-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>

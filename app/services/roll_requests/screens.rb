@@ -35,7 +35,8 @@ module RollRequests
     def to_game_master(request)
       Turbo::StreamsChannel.broadcast_replace_to(
         @game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
-        target: RollRequestsHelper::TRACKER_ID, partial: "game_rooms/roll_request_tracker",
+        target: RollRequestsHelper::TRACKER_ID, attributes: { method: :morph },
+        partial: "game_rooms/roll_request_tracker",
         locals: { request: request.closed? ? nil : request }
       )
     end

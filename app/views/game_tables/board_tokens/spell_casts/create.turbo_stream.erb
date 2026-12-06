@@ -1,5 +1,5 @@
 <%# What a spell cast changes, for the player: what is left of the turn and its buttons; its slots and its
     concentration, sent to the whole table, are added by the controller (SharesCharacterChanges) %>
-<%= turbo_stream.replace "turn-actions-#{@token.id}", partial: "game_rooms/turn_panel/actions",
+<%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
                                                       locals: { token: @token, game_master: false } %>
-<%= turbo_stream.replace "turn-drawers-#{@token.id}", partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>
+<%= turbo_stream.replace "turn-drawers-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>
