@@ -52,13 +52,14 @@ class ClassChoicesRoomTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     assert_select "a[href=?]", edit_game_table_class_choice_path(@game_table), text: /Changer mes choix de classe/
 
-    # The line of the chat, and the refresh of the other rooms of the table
+    # The line of the chat; « Ma fiche » comes back by morphing, the others get the strip: no reload
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
       patch game_table_class_choice_path(@game_table),
             params: { character: { class_choices: { eldritch_invocations: ["", "devils-sight", "eldritch-mind"] } } },
             as: :turbo_stream
     end
-    assert_includes broadcasts.pluck("action"), "refresh"
+    assert_not_includes broadcasts.pluck("action"), "refresh"
+    assert_select "turbo-stream[action=update][target=game-room-panel-character-box][method=morph]"
     assert_equal %w[devils-sight eldritch-mind], character.reload.class_choices["eldritch_invocations"]
     assert_equal "class_choices_changed", ChatMessage.last.event_key
 

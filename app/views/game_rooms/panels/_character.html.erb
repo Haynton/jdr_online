@@ -5,7 +5,7 @@
     JavaScript (scripted:, the window may open as the room loads); without it, the parts follow each other under their
     names %>
 <% parts = sheet_tab_parts(game_room) %>
-<div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-action="turbo:morph@document->tabs#refresh">
+<div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-action="turbo:morph@document->tabs#refresh turbo:morph-element->tabs#keepTheTabShown">
   <div role="tablist" aria-label="<%= t(".tabs") %>" class="<%= WindowTabsHelper::WINDOW_TAB_LIST_CLASSES %> hidden scripted:flex" data-tabs-target="list">
     <% parts.each_with_index do |part, index| %>
       <button type="button" role="tab" id="<%= sheet_tab_id(part) %>-tab" aria-controls="<%= sheet_tab_id(part) %>"

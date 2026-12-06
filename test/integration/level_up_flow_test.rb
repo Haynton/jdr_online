@@ -29,9 +29,17 @@ class LevelUpFlowTest < ActionDispatch::IntegrationTest
         headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
     assert_select "form[action=?]", game_table_level_grant_path(@game_table, character_id: @character.id)
 
-    post game_table_level_grant_path(@game_table, character_id: @character.id), as: :turbo_stream
+    # The player sees the level waiting at the top of « Ma fiche », the game master the window changed in place: the
+    # rooms never reload for it
+    player_streams = capture_turbo_stream_broadcasts([@game_table, @character.participation]) do
+      post game_table_level_grant_path(@game_table, character_id: @character.id), as: :turbo_stream
+    end
     assert_equal 4, @character.reload.level_up_to
     assert_equal "level_granted", @game_table.chat_messages.last.event_key
+    call = player_streams.find { |stream| stream["target"] == LevelGrantSender::LEVEL_UP_CALL_ID }
+    assert_equal %w[update morph], [call["action"], call["method"]]
+    assert_includes call.to_html, "Passer au niveau 4"
+    assert_select "turbo-stream[action=update][target=?][method=morph]", "character-#{@character.id}-level-grant"
 
     sign_in @player
     get game_table_path(@game_table)
@@ -42,13 +50,20 @@ class LevelUpFlowTest < ActionDispatch::IntegrationTest
 
     post game_table_level_up_path(@game_table), params: { level_up: { ability_increases: { strength: "1" } } }
     assert_response :unprocessable_content
-    # The quick sheet of the game master follows: no more « level waiting »
-    # The line of the chat, and the refresh of the other rooms of the table
-    broadcasts = capture_turbo_stream_broadcasts(@game_table) do
-      post game_table_level_up_path(@game_table), params: { level_up: { ability_increases: { strength: "2" } } },
-                                                  as: :turbo_stream
+    # « Ma fiche » comes back by morphing and the window closes; the table gets the new values, the game master its
+    # window without « level waiting »: no reload
+    broadcasts = []
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+        post game_table_level_up_path(@game_table), params: { level_up: { ability_increases: { strength: "2" } } },
+                                                    as: :turbo_stream
+      end
     end
-    assert_includes broadcasts.pluck("action"), "refresh"
+    assert_not_includes broadcasts.pluck("action"), "refresh"
+    assert_includes broadcasts.pluck("targets"), "#character-#{@character.id}-hit-points"
+    assert_includes game_master_streams.pluck("target"), "character-#{@character.id}-level-grant"
+    assert_select "turbo-stream[action=update][target=game-room-panel-character-box][method=morph]"
+    assert_select "turbo-stream[action=replace][target=?] turbo-frame[data-closes-dialog]", GameRoomHelper::SHEET_FRAME
     assert_equal [4, nil, 36], [@character.reload.sheet["level"], @character.level_up_to, @character.sheet.dig("hp", "max")]
   end
 

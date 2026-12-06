@@ -96,7 +96,7 @@
           <% end %>
         </div>
       <% end %>
-      <div class="border-t border-line pt-4 has-[>:empty]:hidden"><%= render "game_rooms/level_grant", character: character, game_table: character.game_table %></div>
+      <div id="<%= level_grant_id(character) %>" class="border-t border-line pt-4 has-[>:empty]:hidden"><%= render "game_rooms/level_grant", character: character, game_table: character.game_table %></div>
     </div>
   </div>
 </div>

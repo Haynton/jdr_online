@@ -9,14 +9,15 @@
 module GameTables
   class SpellChoicesController < ApplicationController
     include VariesOnTurboFrame
+    include SharesANewSheet
 
     before_action :set_own_character
 
     def edit
     end
 
-    # Saved: the room is refreshed (its panel « Sorts », the window closed), the change written in the chat. Refused
-    # (too many spells in a group), the list comes back with its errors
+    # Saved: « Sorts » and « Ma fiche » come back (SharesANewSheet), the window closed, the change in the chat.
+    # Refused (too many spells in a group), the list comes back with its errors
     def update
       spells_before = chosen_spell_names
       class_option = @spell_choices.class_option if @spell_choices.other_class?
@@ -24,10 +25,7 @@ module GameTables
       return render(:edit, status: :unprocessable_content) unless @character.save
 
       record_change(spells_before)
-      # The other rooms of the table follow (the quick sheet and the strip of the game master); this page ignores the
-      # refresh it caused (same request id) and refreshes itself below
-      Turbo::StreamsChannel.broadcast_refresh_to(@game_table)
-      render turbo_stream: turbo_stream.refresh(request_id: nil)
+      answer_with_the_new_sheet
     end
 
     private

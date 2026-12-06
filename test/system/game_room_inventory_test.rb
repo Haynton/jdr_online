@@ -60,7 +60,61 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
     assert_equal 2, @character.reload.sheet["gold"]
   end
 
+  test "a window open in the inventory stays open when the server sends the inventory again, the new item shown" do
+    other = @game_table.participations.create!(user: create_user("autre"), role: :player)
+    other.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Brann")
+    open_room_as("joueur")
+    open_inventory
+    find("#game-room-inventory button[aria-label='Donner Potion à un autre joueur']").click
+    assert_selector "#game-room-inventory dialog[open]"
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+
+    @character.inventory_items.create!(key: "rope", name: "Corde", quantity: 1)
+    InventorySender.new(@character).to_its_player
+
+    assert_selector "#game-room-inventory button[data-item-handover-name-param=Corde]", visible: :all
+    assert_selector "#game-room-inventory dialog[open]"
+    find("#game-room-inventory dialog[open]").send_keys(:escape)
+    assert_selector "#game-room-inventory button[data-item-handover-name-param=Corde]"
+    assert_selector "#game-room-inventory", text: "Corde"
+    assert_selector "#game-room-inventory button[data-action='details-dialog#open']", text: "Potion"
+  end
+
+  test "a sheet changed from the window of the room comes back in « Ma fiche », the room and its tab left as they are" do
+    open_room_as("joueur")
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    page.execute_script("document.body.dataset.beforeChange = 'yes'")
+    find("#game-room-story-card a[data-panel-id=game-room-panel-character]").click
+    within("#game-room-panel-character[data-open]") { click_on "Modifier ma fiche" }
+    within("#character-sheet-dialog[open]") do
+      fill_in "character[name]", with: "Aria la Brave"
+      click_on "Enregistrer"
+    end
+
+    assert_no_selector "#character-sheet-dialog[open]"
+    assert_selector "body[data-before-change] #game-room-panel-character[data-open] h2", text: "Aria la Brave"
+
+    # The tabs sent again by morphing keep the tab shown
+    within("#game-room-panel-character[data-open]") { find("[role=tab]", text: "Inventaire").click }
+    @character.update!(name: "Aria l'Ancienne")
+    page.execute_script("Turbo.renderStreamMessage(arguments[0])", sheet_sent_again)
+    assert_selector "#game-room-panel-character h2", text: "Aria l'Ancienne"
+    assert_selector "#game-room-panel-character [role=tab][aria-selected=true]", text: "Inventaire"
+    assert_selector "#game-room-panel-inventory", visible: true
+    assert_selector "#game-room-panel-character-sheet", visible: :hidden
+  end
+
   private
+
+  def sheet_sent_again
+    game_room = GameRoom.new(@character.reload.participation)
+    content = I18n.with_locale(:fr) do
+      ApplicationController.render(partial: "game_rooms/sheet_window_content", locals: { game_room: },
+                                   assigns: { game_room: })
+    end
+    %(<turbo-stream action="update" method="morph" target="game-room-panel-character-box">) +
+      %(<template>#{content}</template></turbo-stream>)
+  end
 
   def create_user(username)
     User.create!(email: "#{username}@example.com", username: username, password: TEST_PASSWORD, locale: "fr")

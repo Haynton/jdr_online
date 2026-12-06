@@ -4,26 +4,11 @@
     rendered in the page so that the values sent to the table (hit points, conditions, inventory) reach it as they reach
     the card. Its title band on the band of the page, one dark block with the tabs (game_rooms/panels/_character):
     their picture, their name, what their template places under it (their class, species and level), the cross %>
-<% character = game_room.own_character %>
-<% fighter = combat_own_group(game_room)&.fighters&.first %>
 <% panel_id = game_room_panel_id(SheetTabsHelper::SHEET_PART) %>
 <section id="<%= panel_id %>" aria-labelledby="<%= panel_id %>-title" tabindex="-1"
          class="fixed inset-0 z-40 hidden items-center justify-center bg-black/50 p-4 outline-none target:flex data-open:flex"
          data-game-room-panels-target="panel" data-window data-action="click->game-room-panels#closeOnBackdrop">
-  <div class="flex h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-2xl">
-    <header class="flex shrink-0 items-start justify-between gap-4 bg-page py-3 pr-3 pl-6">
-      <div class="flex min-w-0 items-center gap-3">
-        <%= render "characters/avatar", character: character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
-        <div class="min-w-0">
-          <h2 id="<%= panel_id %>-title" class="truncate text-lg font-semibold text-ink"><%= character_display_name(character) %></h2>
-          <p class="truncate text-sm text-muted"><%= fighter ? combat_fighter_subtitle(fighter) : character_card_choices(character) %></p>
-        </div>
-      </div>
-      <%= link_to "#", class: button_classes(:quiet, size: :close), title: t(".close"), aria: { label: t(".close") },
-                       data: { action: "game-room-panels#close" } do %>
-        <%= render "shared/icons/x", css_class: "size-5" %>
-      <% end %>
-    </header>
-    <%= render "game_rooms/panels/character", game_room: game_room %>
+  <div id="<%= panel_id %>-box" class="flex h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface text-ink shadow-2xl">
+    <%= render "game_rooms/sheet_window_content", game_room: game_room %>
   </div>
 </section>

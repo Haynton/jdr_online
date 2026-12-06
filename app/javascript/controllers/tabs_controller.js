@@ -30,6 +30,11 @@ export default class extends Controller {
     this.show()
   }
 
+  // The tabs sent again by morphing (game_rooms/sheet_again) come back as the server drew them, the first tab shown
+  keepTheTabShown(event) {
+    if (event.target === this.element) this.show()
+  }
+
   choose(event) {
     this.selectedIndex = this.tabTargets.indexOf(event.currentTarget)
     this.show()

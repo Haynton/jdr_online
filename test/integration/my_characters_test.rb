@@ -82,7 +82,7 @@ class MyCharactersTest < ActionDispatch::IntegrationTest
     assert_select "li", text: "Pièces d'or\u00a0: 7"
     assert_select "details summary", text: /Lumière\s+Évocation/
     assert_select "details p", text: "Un objet brille."
-    assert_select "button[hidden][aria-haspopup=dialog][data-details-dialog-name-param=Lumière]" \
+    assert_select "button.hidden[aria-haspopup=dialog][data-details-dialog-name-param=Lumière]" \
                   "[data-details-dialog-summary-param=Évocation]", text: /Lumière\s+Évocation/
     assert_select "button[data-details-dialog-name-param=Dague][data-details-dialog-summary-param='1d4 perforants']"
   end
@@ -96,11 +96,14 @@ class MyCharactersTest < ActionDispatch::IntegrationTest
   end
 
   test "saving changes the name and the description, and nothing else" do
-    assert_turbo_stream_broadcasts(@character.game_table, count: 1) do
+    # Its table follows without reloading: its values and the strip of the fighters
+    broadcasts = capture_turbo_stream_broadcasts(@character.game_table) do
       patch character_path(@character), params: { character: { name: "Aria la Brave", sheet: {
         notes: "Revenue de la crypte.", class: "Guerrier"
       } } }
     end
+    assert_not_includes broadcasts.pluck("action"), "refresh"
+    assert_includes broadcasts.pluck("target"), "character-#{@character.id}-story-stats"
 
     assert_redirected_to character_path(@character)
     @character.reload
