@@ -22,7 +22,7 @@ export const refusedMark = "#b91c1c"
 // The edge of the cells a player's token still reaches on its turn, over the darkened map: the gold of the dark theme
 export const reachEdge = "#e2c07c"
 // The tokens of the table, like counters on a board: an enemy in red, a non-player character in green, their letters in
-// white over them
+// white over them; the portraits of the room take them too (application.css, --color-player-token…): change both
 export const enemyToken = "#9d2b22"
 export const npcToken = "#2f6152"
 export const playerToken = "#6b4d10"

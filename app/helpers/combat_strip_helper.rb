@@ -2,9 +2,10 @@
 # what each person may see (the game master everything and the quick sheets; a player never the hit points of an NPC or
 # an enemy, and their own place opens their panel « Ma fiche »)
 module CombatStripHelper
+  # The color of its token on the board (decision of Anthony, 6 December)
   PORTRAIT_SIDE_CLASSES = {
-    player: "bg-success-bg text-success-ink", npc: "bg-primary-soft text-primary-soft-ink",
-    enemy: "bg-error-bg text-error-ink"
+    player: "bg-player-token text-token-letters", npc: "bg-npc-token text-token-letters",
+    enemy: "bg-enemy-token text-token-letters"
   }.freeze
 
   def room_combat_strip

@@ -2224,6 +2224,12 @@ Fait dans `fix/p3-monk-martial-arts` (bug 11 du 6 décembre : les Arts martiaux 
 - **Pas fait** (suite du bug 11) : les états qui donnent l'avantage ou le désavantage (empoisonné, à terre, aveuglé, invisible, entravé), l'Attaque téméraire, les coups à mains nues et l'action bonus des Arts martiaux
 - Tests : `martial_arts_test.rb` (Dextérité et dé du moine, dé qui grandit avec le niveau de moine en multiclassage, rien en armure, avec un bouclier, avec une épée longue ou un arc), `choice_effects_test.rb` (ordre du registre), `sheet_template_validator_test.rb` (Arts martiaux mal formés refusés)
 
+Fait dans `fix/p3-portrait-token-colors` (demande d'Anthony du 6 décembre : « la vignette des joueurs n'a pas le même fond de couleur que les jetons ») :
+
+- Les vignettes de la salle (barre des combattants, carte du tour, fenêtre des combattants, « Hors combat », initiales d'un personnage) prennent la couleur de leur jeton sur le plateau : doré pour un joueur, vert pour un PNJ, rouge pour un ennemi, lettres blanches. Avant, le joueur était en vert tonal et le PNJ en doré tonal : l'inverse du plateau
+- Quatre couleurs nommées, les mêmes dans les deux thèmes comme le dessin de la carte : `player-token`, `npc-token`, `enemy-token`, `token-letters` (`application.css`), jumelles de `map_editor/palette.js` ; `CombatStripHelper::PORTRAIT_SIDE_CLASSES` les emploie. Contraste des lettres : 7,79, 7,11 et 7,49
+- Test : `combat_strip_helper_test.rb` compare les couleurs des vignettes à celles des jetons
+
 Fait dans `feature/p3-purse-design` (demandes d'Anthony du 6 décembre : « rework avec une jolie DA de la gestion de l'argent côté joueur dans l'inventaire, et le MJ doit pouvoir voir cette section aussi », puis « trop large », « les pièces ont toutes la même couleur », « le joueur ne devrait pas pouvoir s'ajouter de pièce, juste en enlever ou en donner à un ou plusieurs joueurs ») :
 
 - **La bourse**, en haut de l'onglet « Inventaire » : une pièce ronde par pièce du modèle (`game_rooms/panels/_purse_coins`), frappée de son abréviation, un cercle en pointillés dedans, le nombre dessous, le nom en info-bulle et pour les lecteurs d'écran ; une pièce qu'on n'a pas est pâlie, son nombre en `muted`. Sans tuile autour (« pas utile »). Classes dans `PurseHelper`. Titre « Bourse » (avant « Argent »)
