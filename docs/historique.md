@@ -2105,3 +2105,9 @@ Fait dans `fix/p3-room-face-updates` (point 2 du chantier des rechargements, dem
 - **Catalogue de la table changé** : les panneaux « Objets » et « Référence » du MJ se rechargent seuls (`TableBroadcasts#reload_room_panels`, qui sert aussi à « Rencontre »)
 - **Pseudo ou avatar changé** : `PartySender` (places de la visio, joueurs des réglages, fenêtres de don, barre des combattants) au lieu de recharger chaque salle ; un MJ renommé l'est aussi sur la page d'attente
 - Tests : `live_updates_test.rb` (renommage, catalogue, pseudo, MJ renommé sur la page d'attente, jamais de `refresh`), test système `game_room_panels_test.rb` (table renommée : la question de « Quitter » suit, la salle ne se recharge pas)
+
+Fait dans `fix/p3-unique-email` (rapport d'Anthony du 6 décembre : « on peut créer plusieurs comptes avec la même adresse e-mail ») :
+
+- **Ce qui protégeait déjà** : Devise (`:validatable`) refuse une adresse prise, après l'avoir mise en minuscules et sans espaces autour (`case_insensitive_keys`, `strip_whitespace_keys`), et l'index unique `index_users_on_email` existe depuis la création de la table : deux adresses identiques à la lettre près sont impossibles, à l'inscription comme dans Paramètres › Compte. **Aucune migration.**
+- **Ce qui passait** : une adresse qui se lit pareil mais ne s'écrit pas pareil, avec un caractère invisible collé (espace sans largeur) ou des lettres pleine chasse (`ａnna@…`). `User` normalise l'adresse (`normalizes :email` : NFKC, caractères invisibles retirés, `User::INVISIBLE_CHARACTERS`), aussi à la connexion. Test : `unique_email_test.rb` (inscription refusée de cinq façons, connexion avec l'adresse normalisée, adresse d'un autre compte refusée dans les Paramètres).
+- **À vérifier avec Anthony** : comment le second compte a été créé (adresse exacte), si ce n'était pas l'un de ces cas.
