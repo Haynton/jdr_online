@@ -1,3 +1,4 @@
 <%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
                                                       locals: { token: @token.reload, game_master: false } %>
 <%= turbo_stream.replace "turn-drawers-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/drawers", locals: { token: @token } %>
+<%= render "game_tables/board_tokens/weapon_attacks/roll_window_stream", chat_message: @result.chat_message, game_master: false %>

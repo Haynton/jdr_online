@@ -11,7 +11,9 @@ module TurnAttacks
   # TokenMovement): two clicks at once never attack twice with one action. Raises Refused when it may not attack.
   # An attack of opportunity (opportunity: true, from the window « Réaction » of the card of the player, decision of
   # Anthony, 5 December): out of its turn only, with a melee weapon, against a creature within its reach, spending
-  # the action the template names for it (opportunity_turn_action: « Réaction »). The mode of its d20: ToHitMode
+  # the action the template names for it (opportunity_turn_action: « Réaction »). Its d20: ToHitRoll, with what the
+  # player chose (RollChoices); its dice, the armour class and the dice of the damage kept on the line, for the window
+  # of dice (weapon_attacks/_roll_window)
   class WeaponAttack
     class Refused < StandardError; end
 
@@ -27,9 +29,10 @@ module TurnAttacks
       @random = random
       @game_table = attacker.character.game_table
       @settings = @game_table.weapon_attack_rules
+      @choices = RollChoices.none
     end
 
-    def with_mode(mode_key) = tap { @mode_key = mode_key }
+    def with_choices(choices) = tap { @choices = choices }
 
     def call
       ActiveRecord::Base.transaction do
@@ -80,23 +83,24 @@ module TurnAttacks
       to_hit = roll_to_hit(target.status)
       outcome = outcome_of(to_hit, target.token)
       damage = roll_damage(outcome) if outcome != :missed
-      defended = defended_damage(target.token, damage&.total.to_i)
+      # Halved by a resistance of the target to the type of the weapon, none for an immunity
+      defended = DamageDefenses.new(target.token.character.sheet_fields, target.token.sheet_in_play)
+                               .apply(damage&.total.to_i, line["damage_type"])
       taken = take_hit_points(target.token, defended.total)
       record(target, to_hit, outcome, damage_params(damage, defended).merge(taken))
     end
 
     def roll_to_hit(status)
-      @mode = ToHitMode.new(@game_table, @mode_key).for(status)
-      DiceRolls::Roller.new(count: 1, sides: 20, bonus: line["to_hit"].to_i, mode: @mode, random: @random).call
+      ToHitRoll.new(@game_table, line["to_hit"].to_i, @choices, random: @random).call(status)
     end
 
     def outcome_of(to_hit, token)
-      natural = to_hit.kept.first
+      @armor_class = token.sheet_in_play[token.character.defense_field&.dig("key")]&.to_i
+      natural = to_hit.natural
       return :critical if natural == @settings["critical_hit"]
       return :missed if natural == @settings["critical_miss"]
 
-      armor_class = token.sheet_in_play[token.character.defense_field&.dig("key")]
-      armor_class.nil? || to_hit.total >= armor_class.to_i ? :hit : :missed
+      @armor_class.nil? || to_hit.total >= @armor_class ? :hit : :missed
     end
 
     # Its dice twice on a critical hit; nil for a damage without dice to roll
@@ -106,12 +110,6 @@ module TurnAttacks
 
       count = outcome == :critical ? dice.count * 2 : dice.count
       DiceRolls::Roller.new(count:, sides: dice.sides, bonus: dice.bonus, random: @random).call
-    end
-
-    # The damage once the defenses of the target applied to the type of the weapon (DamageDefenses: halved by a
-    # resistance, none for an immunity)
-    def defended_damage(token, total)
-      DamageDefenses.new(token.character.sheet_fields, token.sheet_in_play).apply(total, line["damage_type"])
     end
 
     # What it really took of its hit points and of its temporary hit points (taken first), kept on the line of the
@@ -130,15 +128,16 @@ module TurnAttacks
         attacker: @attacker.displayed_name, weapon: line["name"], target: target.token.numbered_name,
         to_hit: to_hit.total, damage_kind: CreatureDamage.parse(line["damage"])&.kind.to_s, **damage_params,
         target_token_id: target.token.id, attacker_token_id: @attacker.id,
-        turn_action:, long_range: target.status == :long, **{ mode: @mode&.dig("label") }.compact
+        turn_action:, long_range: target.status == :long, **to_hit.params, **{ armor_class: @armor_class }.compact
       )
     end
 
-    # The damage taken, and what was rolled when a defense changed it (the feed says it: GameRoomChatHelper)
+    # The damage taken, its dice, and what was rolled when a defense changed it (the feed says it: GameRoomChatHelper)
     def damage_params(damage, defended)
-      return { damage: defended.total } if defended.defenses.empty?
+      taken = { damage: defended.total, damage_roll: damage && { notation: damage.notation, dice: damage.dice } }
+      return taken.compact if defended.defenses.empty?
 
-      { damage: defended.total, defenses: defended.defenses, rolled_damage: damage.total }
+      taken.merge(defenses: defended.defenses, rolled_damage: damage.total)
     end
 
     def turn_action

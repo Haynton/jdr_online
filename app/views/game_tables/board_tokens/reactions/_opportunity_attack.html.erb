@@ -1,7 +1,8 @@
 <%# The attack of opportunity of the window « Réaction »: the melee weapons, their range left out
     (TurnReactionsHelper#opportunity_attack_lines, each keeping its place in the list of the weapons, which the attack
     names), then the creatures each reaches, the first weapon chosen; « Attaquer » ready once a creature within reach
-    is chosen (turn_attack_form_controller.js) %>
+    is chosen (turn_attack_form_controller.js); what the player chooses for the d20 under them
+    (game_rooms/_attack_roll_choices) %>
 <% lines = opportunity_attack_lines(token) %>
 <section class="flex flex-col gap-3" aria-labelledby="turn-reaction-opportunity-title">
   <div>
@@ -55,6 +56,7 @@
           </div>
         </fieldset>
       <% end %>
+      <%= render "game_rooms/attack_roll_choices", game_table: token.character.game_table, id_prefix: "turn-reaction" %>
       <button type="submit" class="<%= button_classes(:primary, full_width: true) %> gap-2" disabled data-turn-attack-form-target="submit">
         <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
       </button>
