@@ -33,6 +33,11 @@ export default class BoardNavigation {
     this.show()
   }
 
+  zoomInForCellsOf(pixels) {
+    this.view.zoomInForCellsOf(pixels)
+    this.show()
+  }
+
   showWholeMap() {
     this.view.fitWholeMap()
     this.show()

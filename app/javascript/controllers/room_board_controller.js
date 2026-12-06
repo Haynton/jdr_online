@@ -7,11 +7,11 @@ import { renderAimMarks } from "map_editor/aim_marks"
 import { renderWalkTrails } from "map_editor/walk_trails"
 import { passageOf, walkTowards, pathCost, reachableCells, sameCell } from "map_editor/board_moves"
 import { renderReachVeil } from "map_editor/reach_renderer"
+import { cellUnderCentre, heldCorner, placeTokenAt, motionReduced, fadeIn, leaveGhostAtStart } from "map_editor/token_drag"
 import { currentCall } from "video_call_room"
 import { tableLanguageHeaders } from "table_language"
 
 const CELL_SIZE = 24
-const ghostOpacity = 0.4
 // The tokens a player's token walks around: anything but its allies (CreaturesInTheWay)
 const creatureKinds = ["monster", "npc"]
 // The token in hand under the pointer: plain enough to be seen, a little transparent to show the cell under it
@@ -21,7 +21,6 @@ const clickMovementTolerance = 5
 const menuGap = 8
 // The token dropped slides to the centre of its cell
 const snapDuration = 100
-const veilFadeDuration = 150
 
 // The label of the creature in hand follows the pointer from this width, this far under and right of it
 const POINTER_HINT_MEDIA = "(min-width: 768px)"
@@ -521,7 +520,7 @@ export default class extends Controller {
     const tokenGroup = this.tokenGroupOf(drag.token)
     if (!tokenGroup) return
 
-    this.leaveGhostAtStart(tokenGroup)
+    leaveGhostAtStart(this.mapTarget, tokenGroup)
     tokenGroup.style.transition = ""
     placeTokenAt(tokenGroup, drag.token, heldCorner(drag))
     tokenGroup.parentElement.appendChild(tokenGroup)
@@ -531,21 +530,6 @@ export default class extends Controller {
     if (!this.hasMapTarget) return null
 
     return this.mapTarget.querySelector(`[data-board-token-id="${token.id}"]`)
-  }
-
-  // A faded copy of the token on its starting cell, for the one who drags it only; it takes no pointer and no id, so
-  // nothing picks it. Put back after the tokens are drawn again, taken away with the drag (endTokenDrag)
-  leaveGhostAtStart(tokenGroup) {
-    if (this.mapTarget.querySelector("[data-drag-ghost]")) return
-
-    const ghost = tokenGroup.cloneNode(true)
-    ghost.removeAttribute("data-board-token-id")
-    ghost.style.removeProperty("transform")
-    ghost.setAttribute("data-drag-ghost", "")
-    ghost.setAttribute("opacity", ghostOpacity)
-    ghost.setAttribute("pointer-events", "none")
-    giveOwnClipIds(ghost)
-    tokenGroup.before(ghost)
   }
 
   // « 4,5 m », and on its turn what is left (« 4,5 m · reste 0 m »)
@@ -722,51 +706,6 @@ const olderTokens = (incoming, shown) => {
   if (!incoming.tokensVersion || !shown.tokensVersion) return false
 
   return incoming.tokensMapId === shown.tokensMapId && Number(incoming.tokensVersion) < Number(shown.tokensVersion)
-}
-
-const cellUnderCentre = ([left, top]) => {
-  return [Math.floor((left + CELL_SIZE / 2) / CELL_SIZE), Math.floor((top + CELL_SIZE / 2) / CELL_SIZE)]
-}
-
-// The token follows the pointer, its centre kept inside the cell it can reach: a wall or the edge of the map holds it back
-const heldCorner = ({ corner: [left, top], cell: [column, row] }) => {
-  const half = CELL_SIZE / 2
-  return [clamp(left, column * CELL_SIZE - half, column * CELL_SIZE + half),
-          clamp(top, row * CELL_SIZE - half, row * CELL_SIZE + half)]
-}
-
-// A style rather than the transform attribute: only a style slides with a transition
-const placeTokenAt = (tokenGroup, token, [left, top]) => {
-  tokenGroup.style.transform = `translate(${left - token.column * CELL_SIZE}px, ${top - token.row * CELL_SIZE}px)`
-}
-
-const clamp = (value, lowest, highest) => {
-  return Math.min(Math.max(value, lowest), highest)
-}
-
-const motionReduced = () => {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
-}
-
-// From transparent to seen, at once when the device asks for less motion
-const fadeIn = (element) => {
-  if (motionReduced()) return
-
-  element.style.opacity = "0"
-  element.style.transition = `opacity ${veilFadeDuration}ms ease-out`
-  element.getBoundingClientRect()
-  element.style.opacity = "1"
-}
-
-// A copy of a token keeps the clip of its picture: its own id, an id being unique in the page
-const giveOwnClipIds = (copy) => {
-  copy.querySelectorAll("clipPath").forEach((clip) => {
-    const ownId = `${clip.id}-ghost`
-    copy.querySelectorAll(`[clip-path="url(#${clip.id})"]`).forEach((clipped) => {
-      clipped.setAttribute("clip-path", `url(#${ownId})`)
-    })
-    clip.id = ownId
-  })
 }
 
 const turboStreamHeaders = () => {

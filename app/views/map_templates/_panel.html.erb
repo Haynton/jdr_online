@@ -1,0 +1,36 @@
+<%# The panel of the map editor (map_templates/_editor), on the right: « Construire », and « Mise en scène » on a map of
+    a table %>
+<% picture = map_picture_mode?(map_template) %>
+<aside class="<%= MapEditorLayoutHelper::PANEL_CLASSES %>" aria-label="<%= t("map_templates.editor.panel_label") %>" data-floating-side="right"
+       data-controller="tabs" data-action="turbo:morph@document->tabs#refresh">
+  <%# Its tabs side by side on the whole width, each with its icon, a line of brass under the open one %>
+  <div class="flex h-14 shrink-0 items-stretch border-b border-line">
+    <div hidden role="tablist" aria-label="<%= t("map_templates.editor.tabs_label") %>" class="flex min-w-0 flex-1 items-stretch" data-tabs-target="list">
+      <% map_editor_tabs(map_template).each do |panel, label| %>
+        <button type="button" role="tab" id="map-editor-tab-<%= panel %>" aria-controls="map-editor-panel-<%= panel %>"
+                aria-selected="false" class="<%= MapEditorLayoutHelper::PANEL_TAB_CLASSES %>"
+                data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys">
+          <%= render MapEditorLayoutHelper::PANEL_TAB_ICON_PARTIALS.fetch(panel), css_class: "size-4 shrink-0" %><%= label %>
+        </button>
+      <% end %>
+    </div>
+  </div>
+
+  <div id="map-editor-panel-content" class="min-h-0 flex-1 overflow-y-auto">
+    <%# Construire: the tools of the drawing, or the picture of the map, by the way it is made (shown by the editor
+        when the switch at the top changes it) %>
+    <section id="map-editor-panel-build" role="tabpanel" aria-labelledby="map-editor-tab-build" data-tabs-target="panel">
+      <div <%= "hidden" if picture %> data-map-editor-target="drawingPanel">
+        <%= render "map_templates/build_tools" %>
+      </div>
+      <div <%= "hidden" unless picture %> class="px-3.5 py-3" data-map-editor-target="picturePanel">
+        <%= render "map_templates/picture_tools", map_template: map_template %>
+      </div>
+    </section>
+    <% if blocking %>
+      <section id="map-editor-panel-scene" role="tabpanel" aria-labelledby="map-editor-tab-scene" data-tabs-target="panel">
+        <%= render "map_templates/token_tools", map_template: map_template, prefix: "scene" %>
+      </section>
+    <% end %>
+  </div>
+</aside>

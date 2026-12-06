@@ -20,13 +20,7 @@
 
   <%# The map, on the whole screen. touch-none: on a phone, a finger draws instead of scrolling the page %>
   <div class="absolute inset-0">
-    <svg hidden role="img" aria-label="<%= t(".board_label", name: map_template.name_in_database) %>"
-         class="block size-full cursor-crosshair touch-none select-none"
-         data-map-editor-target="board"
-         data-action="pointerdown->map-editor#startStroke pointermove->map-editor#continueStroke pointerup->map-editor#endStroke pointercancel->map-editor#endStroke pointerenter->map-editor#enterBoard pointerleave->map-editor#hidePointer wheel->map-editor#zoomOrMoveWithWheel:!passive gesturestart->map-editor#startGesture:!passive gesturechange->map-editor#zoomWithGesture:!passive gestureend->map-editor#startGesture:!passive keydown.space@window->map-editor#holdSpace keyup.space@window->map-editor#releaseSpace keydown@window->map-editor#undoWithKeys keydown.r@window->map-editor#rotateWithKey keydown.h@window->map-editor#chooseHandWithKey keydown@window->map-editor#deleteWithKey keydown@window->map-editor#dropToolWithEscape:capture contextmenu->map-editor#dropToolWithRightClick">
-      <g data-map-editor-target="drawing"></g>
-      <g pointer-events="none" data-map-editor-target="pointerMarks"></g>
-    </svg>
+    <%= render "map_templates/board", label: t(".board_label", name: map_template.name_in_database) %>
     <noscript><p class="p-6 text-sm text-ink"><%= t(".needs_javascript") %></p></noscript>
   </div>
   <%= render "map_templates/token_menu" if blocking %>
@@ -53,129 +47,9 @@
     </div>
   </header>
 
-  <%# The bar of tools: Undo and Redo (Anthony's request: with the other tools), the tools of the drawing (not on a map
-      played on a picture: data-picture, set by the editor), the brush of the blocked zones of a map of a table, the size
-      of the brush beside the tools it changes, Clear all, then the zoom %>
-  <nav class="<%= MapEditorLayoutHelper::TOOLBAR_CLASSES %>" role="toolbar" aria-orientation="vertical"
-       aria-label="<%= t(".tools_label") %>" data-floating-side="left">
-    <%# On a phone, the help opens from here (the island at the bottom left gives way to the row of tools) %>
-    <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %> md:hidden" aria-label="<%= t("map_templates.help.open") %>"
-            aria-controls="map-editor-help" data-map-help-opener data-action="map-editor#openHelp">
-      <%= render "shared/icons/circle_help", css_class: "size-5 shrink-0" %>
-    </button>
-    <div hidden class="contents" role="group" aria-label="<%= t(".actions_label") %>" data-map-editor-target="toolbar">
-      <%# Disabled while there is nothing to undo, to redo (the controller says so) %>
-      <% [["undo", "undoButton", "shared/icons/undo_2"], ["redo", "redoButton", "shared/icons/redo_2"]].each do |action, target, icon| %>
-        <button type="button" disabled class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" aria-label="<%= t(".#{action}") %>"
-                title="<%= t(".#{action}_keys") %>" data-map-editor-target="<%= target %>" data-action="map-editor#<%= action %>">
-          <%= render icon, css_class: "size-5 shrink-0" %>
-          <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t(".#{action}") %></span>
-        </button>
-      <% end %>
-      <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
-    </div>
-    <%# The hand: the main button moves the map instead of drawing (Anthony's request: with a mouse, holding space
-        was a chore), on a picture too (his request: dragging there does nothing else only while no tool is in hand).
-        Clicked again, or H, gives back the tool used before %>
-    <%= render "map_templates/tool", kind: "hand", key: "hand", label: t(".hand"), in_column: true,
-                                     icon: render("shared/icons/hand", css_class: "size-5 shrink-0") %>
-    <div class="contents data-picture:hidden" data-map-editor-target="drawingTools">
-      <%# The direction of the next object put: its degrees only in its tooltip, written by the controller %>
-      <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-action="map-editor#rotatePlacement"
-              aria-label="<%= t(".rotate_short") %>" title="<%= t(".rotate", degrees: 0) %>" data-map-editor-target="rotationLabel">
-        <%= render "shared/icons/rotate_cw", css_class: "size-5 shrink-0" %>
-        <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t(".rotate_short") %></span>
-      </button>
-      <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
-      <%= render "map_templates/tool", kind: "remover", key: "remover", label: t(".remove_object"), in_column: true,
-                                       icon: render("shared/icons/package_x", css_class: "size-5 shrink-0") %>
-      <%= render "map_templates/tool", kind: "eraser", key: "eraser", label: t(".eraser"), in_column: true,
-                                       icon: render("shared/icons/eraser", css_class: "size-5 shrink-0") %>
-    </div>
-    <%# A map of a table only: the brush that paints the cells no token stands on, drawn or on a picture (Anthony's
-        decision: the game master paints them, nothing else blocks but the empty ground and the walls of rooms and
-        stones). Clicked again, it gives back the tool used before %>
-    <% if blocking %>
-      <%= render "map_templates/tool", kind: "blocker", key: "blocker", label: t(".blocked_zones"), in_column: true,
-                                       icon: render("shared/icons/ban", css_class: "size-5 shrink-0") %>
-    <% end %>
-    <%# The size of the brush of the floors, the blocked zones, the eraser and Take object away (Anthony's requests: in
-        the bar of tools, beside the tools it changes), each click the next size. Hidden on a picture when nothing there
-        paints (no blocked zones) %>
-    <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-map-editor-target="brushButton"
-            data-brush-sizes="<%= map_brush_sizes.to_json %>" data-action="map-editor#nextBrushSize"
-            aria-label="<%= t(".brush", size: 1) %>" title="<%= t(".brush_hint", size: 1) %>">
-      <span class="<%= MapEditorLayoutHelper::BRUSH_SIZE_MARK_CLASSES %>" aria-hidden="true" data-brush-mark>1</span>
-      <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true" data-brush-label><%= t(".brush", size: 1) %></span>
-    </button>
-    <div class="contents data-picture:hidden" data-map-editor-target="drawingTools">
-      <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
-      <%# Asked first in the window of confirmation (Anthony's request) %>
-      <button type="button" disabled class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" aria-label="<%= t(".clear") %>"
-              title="<%= t(".clear_hint") %>" data-map-editor-target="clearButton" data-action="map-editor#clearEverything"
-              data-confirm-button="<%= t(".clear_button") %>" data-confirm-variant="danger">
-        <%= render "shared/icons/brush_cleaning", css_class: "size-5 shrink-0" %>
-        <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= t(".clear") %></span>
-      </button>
-    </div>
-    <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
-    <div hidden class="contents" role="group" aria-label="<%= t(".zoom_label") %>" data-map-editor-target="zoomButtons">
-      <% [["zoomIn", t(".zoom_in"), "plus"], ["zoomOut", t(".zoom_out"), "minus"], ["showWholeMap", t(".whole_map"), "maximize"]].each do |action, label, icon| %>
-        <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-action="map-editor#<%= action %>"
-                aria-label="<%= label %>">
-          <%= render MapTemplatesHelper::ZOOM_ICON_PARTIALS.fetch(icon), css_class: "size-5 shrink-0" %>
-          <span class="<%= MapEditorLayoutHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= label %></span>
-        </button>
-      <% end %>
-    </div>
-  </nav>
+  <%= render "map_templates/toolbar", blocking: blocking %>
 
-  <%# At the bottom left, one island (decision of 29 November: the help and the state had two sizes): the help, whose
-      bubble opens over the bar of tools (z-40), then when the drawing was saved (a failed save in red, said to screen
-      readers) and its figures, hidden while they have nothing to show %>
-  <%# On a phone the island gives way (contents): the help opens from its button in the row of tools, its bubble at the
-      top of the screen, and the state is left out %>
-  <div class="<%= MapEditorLayoutHelper::ISLAND_CLASSES %> absolute bottom-3 left-3 z-40 flex items-center gap-1 p-1.5 max-md:contents" data-floating-side="bottom">
-    <%= render "map_templates/help", table: blocking %>
-    <div class="pointer-events-none pr-2 text-[11px] leading-snug max-md:hidden [&:not(:has(p:not([hidden]):not(:empty)))]:hidden" data-state>
-      <p class="text-muted empty:hidden" data-map-editor-target="saveState"></p>
-      <p class="text-error-ink empty:hidden" role="status" data-map-editor-target="status"></p>
-      <p class="text-muted" data-map-editor-target="figures"></p>
-    </div>
-  </div>
+  <%= render "map_templates/state_island", blocking: blocking %>
 
-  <%# The panel %>
-  <aside class="<%= MapEditorLayoutHelper::PANEL_CLASSES %>" aria-label="<%= t(".panel_label") %>" data-floating-side="right"
-         data-controller="tabs" data-action="turbo:morph@document->tabs#refresh">
-    <%# Its tabs side by side on the whole width, each with its icon, a line of brass under the open one %>
-    <div class="flex h-14 shrink-0 items-stretch border-b border-line">
-      <div hidden role="tablist" aria-label="<%= t(".tabs_label") %>" class="flex min-w-0 flex-1 items-stretch" data-tabs-target="list">
-        <% map_editor_tabs(map_template).each do |panel, label| %>
-          <button type="button" role="tab" id="map-editor-tab-<%= panel %>" aria-controls="map-editor-panel-<%= panel %>"
-                  aria-selected="false" class="<%= MapEditorLayoutHelper::PANEL_TAB_CLASSES %>"
-                  data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys">
-            <%= render MapEditorLayoutHelper::PANEL_TAB_ICON_PARTIALS.fetch(panel), css_class: "size-4 shrink-0" %><%= label %>
-          </button>
-        <% end %>
-      </div>
-    </div>
-
-    <div id="map-editor-panel-content" class="min-h-0 flex-1 overflow-y-auto">
-      <%# Construire: the tools of the drawing, or the picture of the map, by the way it is made (shown by the editor
-          when the switch at the top changes it) %>
-      <section id="map-editor-panel-build" role="tabpanel" aria-labelledby="map-editor-tab-build" data-tabs-target="panel">
-        <div <%= "hidden" if map_picture_mode?(map_template) %> data-map-editor-target="drawingPanel">
-          <%= render "map_templates/build_tools" %>
-        </div>
-        <div <%= "hidden" unless map_picture_mode?(map_template) %> class="px-3.5 py-3" data-map-editor-target="picturePanel">
-          <%= render "map_templates/picture_tools", map_template: map_template %>
-        </div>
-      </section>
-      <% if blocking %>
-        <section id="map-editor-panel-scene" role="tabpanel" aria-labelledby="map-editor-tab-scene" data-tabs-target="panel">
-          <%= render "map_templates/token_tools", map_template: map_template, prefix: "scene" %>
-        </section>
-      <% end %>
-    </div>
-  </aside>
+  <%= render "map_templates/panel", map_template: map_template, blocking: blocking %>
 </main>

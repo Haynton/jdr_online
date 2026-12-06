@@ -66,7 +66,8 @@ export default class extends Controller {
   static values = { layout: Object, columns: Number, rows: Number, url: String, saveFailedMessage: String,
                     figureLabels: Object, rotationLabel: String, brushLabel: String, brushHint: String, savingLabel: String, savedLabel: String,
                     shrinkQuestion: String, clearQuestion: String, pictureUrl: String,
-                    tokenCharacters: Object, eventLabels: Object, creatureUrl: String, copyFailedMessage: String }
+                    tokenCharacters: Object, eventLabels: Object, creatureUrl: String, copyFailedMessage: String,
+                    pageScrolls: Boolean, openingCellPixels: Number }
 
   connect() {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
@@ -167,6 +168,15 @@ export default class extends Controller {
     if (this.fitBlankMapToBoard()) return
 
     this.navigation.resize(this.boardTarget.clientWidth, this.boardTarget.clientHeight, this.floatingInsets())
+    this.zoomInOnOpening()
+  }
+
+  // On a small board (the home page on a phone), cells too small to draw on with a finger: the map opens zoomed in
+  zoomInOnOpening() {
+    if (this.openedZoomedIn || !this.openingCellPixelsValue) return
+
+    this.openedZoomedIn = true
+    this.navigation.zoomInForCellsOf(this.openingCellPixelsValue)
   }
 
   // A map still empty, drawn, takes the shape of the room it is shown in the first time it is drawn (decision of
@@ -223,7 +233,10 @@ export default class extends Controller {
     this.navigation.showWholeMap()
   }
 
+  // In a page that scrolls (the home page), the wheel scrolls it: only a pinch or Ctrl zooms the map
   zoomOrMoveWithWheel(event) {
+    if (this.pageScrollsValue && !event.ctrlKey) return
+
     this.navigation.wheel(event)
   }
 
@@ -957,6 +970,8 @@ export default class extends Controller {
 
   // One save at a time, so that an older drawing never arrives last: a stroke made meanwhile is sent once it is back
   async save() {
+    // The editor of the home page has no map to save to: its drawing lives in the page only
+    if (!this.urlValue) return
     if (this.isSaving) {
       this.hasUnsavedStroke = true
       return

@@ -1,0 +1,9 @@
+<%# The map of the map editor (map_templates/_editor, and the editor of the home page), named by label; css_class:
+    what its page adds (the home page fades its edges) %>
+<svg hidden role="img" aria-label="<%= label %>"
+     class="block size-full cursor-crosshair touch-none select-none <%= local_assigns[:css_class] %>"
+     data-map-editor-target="board"
+     data-action="pointerdown->map-editor#startStroke pointermove->map-editor#continueStroke pointerup->map-editor#endStroke pointercancel->map-editor#endStroke pointerenter->map-editor#enterBoard pointerleave->map-editor#hidePointer wheel->map-editor#zoomOrMoveWithWheel:!passive gesturestart->map-editor#startGesture:!passive gesturechange->map-editor#zoomWithGesture:!passive gestureend->map-editor#startGesture:!passive keydown.space@window->map-editor#holdSpace keyup.space@window->map-editor#releaseSpace keydown@window->map-editor#undoWithKeys keydown.r@window->map-editor#rotateWithKey keydown.h@window->map-editor#chooseHandWithKey keydown@window->map-editor#deleteWithKey keydown@window->map-editor#dropToolWithEscape:capture contextmenu->map-editor#dropToolWithRightClick">
+  <g data-map-editor-target="drawing"></g>
+  <g pointer-events="none" data-map-editor-target="pointerMarks"></g>
+</svg>
