@@ -48,7 +48,14 @@ export default class extends Controller {
     const leavingDuration = this.asksForLessMotion ? 0 : LEAVING_DURATION_IN_MILLISECONDS
 
     this.element.dataset.leaving = ""
-    setTimeout(() => this.element.remove(), leavingDuration)
+    setTimeout(() => this.removeWithItsEmptyStack(), leavingDuration)
+  }
+
+  // A stack added by each answer of the game room (shared/flash_stream) leaves with its last message
+  removeWithItsEmptyStack() {
+    const stack = this.element.closest("[data-floating-messages]")
+    this.element.remove()
+    if (stack && !stack.querySelector("[data-controller~=toast]")) stack.remove()
   }
 
   get asksForLessMotion() {
