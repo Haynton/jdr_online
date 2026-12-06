@@ -17,6 +17,7 @@ module CharacterSheets
       font-medium text-ink transition-colors hover:bg-surface-raised
       has-checked:border-primary-soft-ink/50 has-checked:bg-primary-soft has-checked:text-primary-soft-ink
       has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
+      has-disabled:cursor-not-allowed has-disabled:opacity-45 has-disabled:hover:bg-transparent
     ].join(" ").freeze
     # A language always known (the Common tongue): ticked, never clickable
     # The gold diamond of a chip (character_sheets/fields/_picks with diamonds), full once ticked
@@ -27,11 +28,24 @@ module CharacterSheets
     # The long texts kept low (decision: the three side by side fit in the screen with the bands above)
     GUIDED_TEXT_AREA_CLASSES = "h-32 min-h-24".freeze
 
-    # { choices: the lists and picks, shorts: the short texts, texts: the long texts }, in the order of the template
+    # A list of picks with a count (the languages): once count are ticked, the others are disabled
+    # (pick_limit_controller.js), as in the other limited choices
+    def picks_limit_data(field)
+      return {} unless field["count"]
+
+      { controller: "pick-limit", action: "change->pick-limit#count", pick_limit_allowed_value: field["count"] }
+    end
+
+    def picks_box_data(field)
+      field["count"] ? { pick_limit_target: "box" } : {}
+    end
+
+    # { choices: the tables and picks, shorts: what holds on one line (a short text, a list, a number), texts: the
+    # long texts }, in the order of the template
     def details_bands(fields)
       bands = fields.group_by do |field|
         next :texts if sheet_flow_group(field) == :texts
-        next :shorts if field["type"] == "text" && field["short"]
+        next :shorts if FieldTypes.of(field).form_flow_group(field) == :lists && !field["grid"]
 
         :choices
       end

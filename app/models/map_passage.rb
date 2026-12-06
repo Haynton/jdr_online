@@ -5,10 +5,12 @@
 #   blocked_cells: [[column, row], ...]   # a cell no token stands on: the empty ground (a drawn map), and the cells
 #                                         # painted by the game master with the brush « Zones bloquantes »
 #   blocked_sides: ["3,4|4,4", ...]       # a side no token crosses, two cells written like the edges of the layout:
-#                                         # the walls a room or stones draw by themselves (MapFloors#walls_block?)
+#                                         # the walls a room or stones draw by themselves (MapFloors#walls_block?),
+#                                         # and the walls put by hand (MapEdges#blocks_tokens?)
 #
-# The walls, low walls and doors put by hand, the water, the objects are all crossed. A door put in the wall of a
-# floor is its way in. On a map played on a picture, only the cells painted are blocked. Cells counted from 0.
+# The low walls and the doors put by hand, the water, the objects are crossed (decision of Anthony, 6 December: the
+# walls inside a map stop the tokens, but at their doors). A door put in the wall of a floor is its way in. On a map
+# played on a picture, only the cells painted are blocked. Cells counted from 0.
 # Its moves step by step: MapPassage::Steps
 class MapPassage
   DOOR = "door".freeze
@@ -33,7 +35,8 @@ class MapPassage
   def blocked_sides
     return [] if on_picture?
 
-    floors.flat_map { |cell_key, floor| blocked_sides_of(cell_position(cell_key), floor) }.uniq.sort
+    walled_by_floors = floors.flat_map { |cell_key, floor| blocked_sides_of(cell_position(cell_key), floor) }
+    (walled_by_floors + walls_put_by_hand).uniq.sort
   end
 
   private
@@ -48,6 +51,10 @@ class MapPassage
       floor = MapFloors.find(floor_key)
       [cell_key, floor] if floor
     end.to_h
+  end
+
+  def walls_put_by_hand
+    @layout["edges"].to_h.filter_map { |side_key, edge_key| side_key if MapEdges.find(edge_key)&.blocks_tokens? }
   end
 
   def empty_cells
