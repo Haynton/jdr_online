@@ -1,38 +1,63 @@
-<%# The money of a player's character (decision of 26 November), at the top of its inventory: its coins in small boxes
-    (CharacterMoney#currency_fields: the five of the SRD, from copper to platinum), always shown, 0 included; then one
-    form (decision: five lines each with its buttons did not fit the panel): the coin, the amount between − and + (the
-    stepper of the sheet) and « Retirer » (GameTables::PursesController, never below 0; never « Ajouter »: money comes
-    from the game master, decision of Anthony, 6 December). Refused, the error under the form and the coin kept %>
+<%# The money of a player's character, at the top of its inventory (decision of 26 November, its look reworked on 6
+    December: « une jolie DA »): its coins, each in its metal (game_rooms/panels/_purse_coins, the same in the window
+    of the game master), then « Dépenser » on one line (« trop large », Anthony): the coin chosen in a segmented
+    control (its small coin, faded while there is none), the amount in the stepper, and « Dépenser » (« Retirer » before: with the + of the amount, it read as adding coins) or
+    « Donner » to one or several players, in its window
+    (GameTables::PursesController, never below 0; never « Ajouter »: money comes from the game master, decision of
+    Anthony, 6 December). Refused, the error under the form and the coin kept %>
 <% fields = character.currency_fields %>
+<% receivers = game_room.item_receiver_groups(character).fetch(:players, []) %>
 <% coin = local_assigns[:coin] || fields.find { |field| character.coins_of(field).positive? }&.dig("key") || fields.first["key"] %>
 <section class="mb-5 border-b border-line pb-5" aria-labelledby="game-room-purse-title">
-  <h3 id="game-room-purse-title" class="text-xs font-semibold tracking-wider text-muted uppercase"><%= t(".title") %></h3>
-  <dl class="mt-2 grid grid-cols-5 gap-1.5 text-center">
-    <% fields.each do |field| %>
-      <div class="rounded-lg bg-field px-1 py-1.5" title="<%= field["label"] %>">
-        <dt class="text-[10px] font-semibold tracking-wider text-muted uppercase">
-          <span aria-hidden="true"><%= field["abbreviation"] || field["label"] %></span>
-          <span class="sr-only"><%= field["label"] %></span>
-        </dt>
-        <dd class="truncate text-base leading-tight font-bold text-ink tabular-nums"><%= number_with_delimiter(character.coins_of(field)) %></dd>
+  <h3 id="game-room-purse-title" class="mb-2 text-xs font-semibold tracking-wider text-muted uppercase"><%= t(".title") %></h3>
+  <%= render "game_rooms/panels/purse_coins", character: character %>
+  <%= form_with url: game_table_purse_path(game_table), method: :patch, class: "mt-4 flex flex-wrap items-end gap-x-2 gap-y-2",
+                data: { controller: "dialog-opener" } do %>
+    <fieldset class="min-w-0">
+      <legend class="mb-1.5 text-xs text-muted"><%= t(".spend") %></legend>
+      <div class="flex gap-0.5 rounded-lg bg-field p-1">
+        <% fields.each do |field| %>
+          <label class="<%= PurseHelper::SPEND_CHOICE_CLASSES %>" title="<%= field["label"] %>">
+            <%= radio_button_tag :coin, field["key"], field["key"] == coin, id: "game-room-purse-coin-#{field["key"]}",
+                                                                           class: "sr-only", aria: { label: field["label"] } %>
+            <span class="<%= purse_coin_dot_classes(field, character.coins_of(field)) %>" aria-hidden="true"></span>
+            <span aria-hidden="true"><%= field["abbreviation"] || field["label"] %></span>
+          </label>
+        <% end %>
       </div>
-    <% end %>
-  </dl>
-  <%= form_with url: game_table_purse_path(game_table), method: :patch, class: "mt-3 flex flex-wrap items-center gap-2" do %>
-    <div class="relative min-w-0 flex-1 basis-40">
-      <%= select_tag :coin, options_for_select(fields.map { |field| [field["label"], field["key"]] }, coin),
-                     id: "game-room-purse-coin", class: CharacterSheets::FieldsHelper::SELECT_CLASSES,
-                     aria: { label: t(".coin") } %>
-      <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
-    </div>
-    <% amount_field = { "label" => t(".amount") } %>
+    </fieldset>
     <% input = number_field_tag(:amount, 1, id: "game-room-purse-amount", min: 1, step: 1, required: true,
-                                            class: CharacterSheets::FieldsHelper::STEPPER_INPUT_CLASSES,
+                                            class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
                                             data: { number_stepper_target: "input" },
                                             aria: { label: t(".amount"), invalid: error.present?,
                                                     describedby: ("game-room-purse-error" if error) }) %>
-    <%= render "character_sheets/fields/stepper", field: amount_field, input: input %>
-    <%= button_tag t(".remove"), type: "submit", class: button_classes(:secondary, size: :compact, full_width: true) %>
+    <%= render "shared/quantity_stepper", input: input, label: t(".amount"), shape: :box %>
+    <%= button_tag t(".remove"), type: "submit", class: button_classes(:secondary, size: :compact) %>
+    <% if receivers.any? %>
+      <%# « Donner »: the same coin and amount, to each player ticked in its window (GameTables::PurseGiftsController) %>
+      <button type="button" class="<%= button_classes(:secondary, size: :compact) %> not-scripted:hidden" aria-haspopup="dialog"
+              data-dialog-opener-target="opener" data-action="dialog-opener#open"><%= t(".give") %></button>
+      <dialog aria-labelledby="game-room-purse-gift-title" tabindex="-1"
+              class="m-auto max-h-[calc(100dvh-4rem)] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+              data-dialog-opener-target="dialog" data-action="click->dialog-opener#closeOnBackdrop">
+        <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
+          <h2 id="game-room-purse-gift-title" class="truncate text-base font-semibold text-ink"><%= t(".give_title") %></h2>
+          <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
+                  title="<%= t(".close") %>" data-action="dialog-opener#close">
+            <%= render "shared/icons/x", css_class: "size-5" %>
+          </button>
+        </header>
+        <div class="flex min-h-0 flex-col overflow-y-auto p-6">
+          <p class="mb-4 text-sm text-muted"><%= t(".give_hint") %></p>
+          <%= render "game_rooms/money_receivers", receivers: receivers, id_prefix: "game-room-purse-gift" %>
+          <div class="mt-6 flex justify-end gap-2">
+            <button type="button" class="<%= button_classes(:secondary) %>" data-action="dialog-opener#close"><%= t(".cancel") %></button>
+            <%= button_tag t(".give"), type: "submit", formaction: gift_game_table_purse_path(game_table),
+                                       class: button_classes(:primary) %>
+          </div>
+        </div>
+      </dialog>
+    <% end %>
   <% end %>
   <% if error %>
     <p id="game-room-purse-error" class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>

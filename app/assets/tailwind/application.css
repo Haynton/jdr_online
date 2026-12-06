@@ -284,6 +284,18 @@
   --color-npc-token: #2f6152;
   --color-enemy-token: #9d2b22;
   --color-token-letters: #ffffff;
+  /* The coins of the purse, by the metal their template declares (coin_metal, PurseHelper), the same in both themes
+     like a drawing: the face, then the stamp and the rim. Stamp on face: 4.59, 6.65, 5.51, 5.49 and 8.33 */
+  --color-coin-copper: #e0a47a;
+  --color-coin-copper-ink: #6b3416;
+  --color-coin-silver: #d3d6da;
+  --color-coin-silver-ink: #3f454c;
+  --color-coin-electrum: #dcd59a;
+  --color-coin-electrum-ink: #545021;
+  --color-coin-gold: #ebc75e;
+  --color-coin-gold-ink: #5f4508;
+  --color-coin-platinum: #eef1f6;
+  --color-coin-platinum-ink: #37475e;
   /* The colors a template banner may take (SheetTemplate::BANNER_COLORS; gold is primary-soft): its background and its
      accent (eyebrow, large icon, pill of the choice). On each background: ink 12.02 to 12.58, its accent 6.04 to 7.05;
      the accent on page (the pill of the choice, shape contrast) 7.09 to 8.51 */
