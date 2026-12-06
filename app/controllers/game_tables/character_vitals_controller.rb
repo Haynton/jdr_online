@@ -1,11 +1,11 @@
 # What changes on a player's character during the game, saved (decision of 26 November): its hit points, its temporary
-# hit points and its switches granted in play (the inspiration), changed by the game master from the quick sheet of
-# any player, or by a player on their own panel « Ma fiche »; a number the template lets the game master adjust (the
-# bonus to the armour class) and a long rest, by the game master only (CharacterVitals); at 0 hit points, a death
-# saving throw by either (CharacterDeathSaves), written in the feed with what a hit at 0 does (DeathSaveEvents); a
-# short rest by the game master (the resources that come back, CharacterResources).
-# Anyone else gets a 404. The new values go to the whole table at once (GameTableChannel): the hit points and the
-# temporary ones, the bar, the ring of the portrait, the switches (game_tables/character_vitals/_streams)
+# hit points and its switches granted in play (the inspiration), changed by the game master from the quick sheet of any
+# player, or by a player on their own panel « Ma fiche »; a number the template lets the game master adjust (the bonus
+# to the armour class), the hit dice left (one more or one fewer) and a long rest, by the game master only
+# (CharacterVitals); at 0 hit points, a death saving throw by either (CharacterDeathSaves), written in the feed with
+# what a hit at 0 does (DeathSaveEvents); a short rest by the game master (the resources that come back,
+# CharacterResources). Anyone else gets a 404. The new values go to the whole table at once (GameTableChannel): the hit
+# points and the temporary ones, the bar, the ring of the portrait, the switches (game_tables/character_vitals/_streams)
 module GameTables
   class CharacterVitalsController < ApplicationController
     include SharesCharacterVitals
@@ -79,6 +79,7 @@ module GameTables
       end
       @character.switch(params[:switch], params[:switched_on] == "true") if params[:switch]
       adjust_for_game_master if params[:adjust]
+      change_hit_dice_for_game_master if params[:hit_dice_delta]
     end
 
     def signed(number)
@@ -90,6 +91,12 @@ module GameTables
       raise ActiveRecord::RecordNotFound unless @participation.game_master?
 
       @character.adjust(params[:adjust], params[:adjust_delta].to_i)
+    end
+
+    def change_hit_dice_for_game_master
+      raise ActiveRecord::RecordNotFound unless @participation.game_master?
+
+      @character.change_hit_dice_left(params[:hit_dice_delta].to_i.clamp(-1, 1))
     end
   end
 end

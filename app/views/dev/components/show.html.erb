@@ -86,6 +86,26 @@
   </div>
 </section>
 
+<section class="mt-8" aria-labelledby="steppers-title">
+  <h2 id="steppers-title" class="text-lg font-semibold text-ink">Quantity steppers</h2>
+  <div class="mt-4 grid max-w-md gap-4 rounded-xl border border-line bg-surface p-6">
+    <div class="flex items-center justify-between gap-4">
+      <span class="text-sm text-ink">Pill, on its own</span>
+      <%= render "shared/quantity_stepper", label: "Quantity", shape: :pill,
+                 input: number_field_tag(:gallery_pill, 1, min: 1, aria: { label: "Quantity" },
+                                                          class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                                          data: { number_stepper_target: "input" }) %>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= render "shared/quantity_stepper", label: "Quantity", shape: :box,
+                 input: number_field_tag(:gallery_box, 1, min: 1, aria: { label: "Quantity" },
+                                                         class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                                         data: { number_stepper_target: "input" }) %>
+      <button type="button" class="<%= button_classes(:primary) %> flex-1">Box, beside a button</button>
+    </div>
+  </div>
+</section>
+
 <section class="mt-8" aria-labelledby="colors-title">
   <h2 id="colors-title" class="text-lg font-semibold text-ink">Colors</h2>
   <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">

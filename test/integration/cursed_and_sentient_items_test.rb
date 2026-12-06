@@ -57,6 +57,8 @@ class CursedAndSentientItemsTest < ActionDispatch::IntegrationTest
     assert_match "Une force vous empêche de vous séparer", response.body
     delete game_table_inventory_item_path(@game_table, axe), as: :turbo_stream
     assert InventoryItem.exists?(axe.id)
+    delete game_table_inventory_item_path(@game_table, axe), params: { whole: 1 }, as: :turbo_stream
+    assert InventoryItem.exists?(axe.id)
 
     axe.lift_curse
     patch game_table_inventory_item_path(@game_table, axe), params: { attuned: "0" }, as: :turbo_stream

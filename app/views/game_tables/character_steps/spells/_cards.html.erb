@@ -7,21 +7,26 @@
     picked one a button that takes it back. A card is the label of its box: a click puts it in the hand, once a count is
     reached the other cards fade, a spell picked in a row fades in the others (spell_hand_controller.js; without
     JavaScript every row shows and the boxes still tick, the server checks: CharacterSpellsValidator,
-    CharacterFeatSpellsValidator). « Lire la carte » opens the big card in a window (spell_card_dialog_controller.js) %>
-<% rows = spell_card_rows(character, choices: local_assigns[:spell_choices] || character.spell_choices,
-                                      in_game: local_assigns[:in_game]) %>
-<% browse_field = spell_browse_field(character) %>
+    CharacterFeatSpellsValidator). « Lire la carte » opens the big card in a window (spell_card_dialog_controller.js).
+    The grimoire of the table (game_tables/grimoires/show): its rows: and game_table:, without a character, so
+    neither boxes to send nor a hand %>
+<% game_table = local_assigns[:game_table] || character.game_table %>
+<% rows = local_assigns[:rows] || spell_card_rows(character, choices: local_assigns[:spell_choices] || character.spell_choices,
+                                                             in_game: local_assigns[:in_game]) %>
+<% browse_field = spell_browse_field(game_table) %>
 <% all_spells = rows.flat_map(&:spells) %>
 <%= tag.div class: "mx-auto flex w-full max-w-[1240px] min-w-0 flex-col gap-2", data: { controller: "spell-hand spell-card-dialog", action: "change->spell-hand#refresh resize@window->spell-hand#fillPackets",
                 spell_hand_remove_template: t("#{CharacterSheets::SpellCardsHelper::SCOPE}.remove", name: "__NAME__") } do %>
   <%# An empty value per list: unticking every card still sends it %>
-  <%= hidden_field_tag "character[spell_keys][]", "", id: nil %>
-  <% if rows.any?(&:book) %>
-    <%= hidden_field_tag "character[spellbook_keys][]", "", id: nil %>
-  <% end %>
-  <% rows.select(&:feat).each do |row| %>
-    <% row.counters.each do |counter| %>
-      <%= hidden_field_tag "character[feat_spell_picks][#{row.feat.source}][#{counter.count_for}][]", "", id: nil %>
+  <% if character %>
+    <%= hidden_field_tag "character[spell_keys][]", "", id: nil %>
+    <% if rows.any?(&:book) %>
+      <%= hidden_field_tag "character[spellbook_keys][]", "", id: nil %>
+    <% end %>
+    <% rows.select(&:feat).each do |row| %>
+      <% row.counters.each do |counter| %>
+        <%= hidden_field_tag "character[feat_spell_picks][#{row.feat.source}][#{counter.count_for}][]", "", id: nil %>
+      <% end %>
     <% end %>
   <% end %>
 
@@ -59,9 +64,10 @@
 
     <%# Trial of 28 November: the list of what to pick on the left, one row of cards on the right (_spell_quest). The
         strip and the hand before it: _spell_card_row, _spell_card_strip, _spell_hand %>
-    <%= render "game_tables/character_steps/spells/quest", character: character, rows: rows, browse_field: browse_field %>
+    <%= render "game_tables/character_steps/spells/quest", character: character, rows: rows, browse_field: browse_field,
+                                                           game_table: game_table %>
     <%# The hand: one packet per part, under the row of cards %>
-    <%= render "game_tables/character_steps/spells/hand_cards", rows: rows %>
+    <%= render "game_tables/character_steps/spells/hand_cards", rows: rows if character %>
   <% end %>
   <%= render "game_tables/character_steps/spells/card_dialog" %>
 <% end %>

@@ -104,7 +104,9 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-turn-card", count: 1 do
       assert_select "h2", text: @aria_token.character.name
       assert_select "#turn-movement-#{@aria_token.id}", text: /9 m sur 9 m/
-      assert_select "button[aria-controls='combat-sheet-character-#{@aria_token.character.id}']", minimum: 1
+      # Its picture and « Fiche » open the window of the character (decision of Anthony, 6 December)
+      assert_select "button[data-window-url=?]",
+                    game_table_character_sheet_path(@game_table, @aria_token.character), minimum: 2
       assert_select "button", text: "Tour suivant"
       assert_select "button[aria-label=Attaquer]", count: 0
       # A roll asked of this player alone

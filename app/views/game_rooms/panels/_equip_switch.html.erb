@@ -2,9 +2,10 @@
     Equippable): sent as soon as it is switched, the panel redrawn by the answer (another armour taken off). The
     invisible check box over the switch is sized like its track (size-full: Safari keeps a check box at its own 13 px).
     Its name says the item, for screen readers and as a tooltip; « Équipé » is written once, over the column of the
-    switches (game_rooms/panels/_inventory) %>
+    switches (game_rooms/panels/_inventory). url: where it is sent, the item of the player's own by default; the
+    window of the game master sends it to GameTables::ItemEquipmentsController %>
 <% switch_id = "equip-item-#{item.id}" %>
-<%= form_with url: game_table_inventory_item_path(game_table, item), method: :patch, class: "flex shrink-0 items-center",
+<%= form_with url: local_assigns[:url] || game_table_inventory_item_path(game_table, item), method: :patch, class: "flex shrink-0 items-center",
               data: { controller: "auto-submit", action: "change->auto-submit#submit" } do %>
   <%= hidden_field_tag :equipped, "0", id: nil %>
   <span class="relative inline-flex shrink-0">

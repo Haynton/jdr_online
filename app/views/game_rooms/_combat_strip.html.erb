@@ -1,6 +1,7 @@
 <%# The strip of the fighters: an island at the bottom, left of the chat (decision: it holds the players, no more in the bar of
     tools), from 768 px (on the right edge until the chat shows, from 1024 px), always there, 60 px high like the
-    islands at the top; its quick sheets open above it, for the game master (game_rooms/_combat_sheet); a player's own
+    islands at the top; its portraits open the window of each fighter, for the game master (CombatQuickSheetHelper#
+    combat_sheet_opener_attributes); a player's own
     portrait opens the panel « Ma fiche » instead, with more of their sheet (decision of 26 November), the others
     open nothing. Its portraits (40 px, their gold ring 4 px around, inside the 6 px margin of the list) scroll when
     they do not fit.
@@ -36,7 +37,7 @@
        <%= tag.attributes(data: combat_turn_data(@game_room)) %>
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(@game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
-       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc@window->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick resize@window->combat-strip#fitOpenSheet room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions">
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions fighter-card:open-conditions@window->combat-strip#openConditions">
     <%# Square portraits floating on the board, without an island, like those around the card of the turns
         (game_rooms/_story_party; « il faut aligner notre élément à notre design », Anthony, 5 December, choice
         « Vignettes carrées flottantes »), « Jet » under each player in the narration of the game master; those out of
@@ -87,11 +88,6 @@
     <% end %>
     <% if (turn_token = player_turn_token(@game_room)) %>
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token) %>
-    <% end %>
-    <% groups.each do |group| %>
-      <% if @game_room.game_master? && combat_quick_sheet?(@game_room, group) %>
-        <%= render "game_rooms/combat_sheet", game_room: @game_room, group: group %>
-      <% end %>
     <% end %>
     <% if room_combat_strip.conditions.any? %>
       <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>

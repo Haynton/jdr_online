@@ -6,7 +6,7 @@
     which the server sends again at each turn (TurnByTurns::StripSender), and its controller, which slides the
     portraits to their new places; its empty width lets the pointer through to the board.
     The game master has the same bottom (game_rooms/_game_master_turn_card in the middle), the round pill ending in a
-    cross which ends the turns, the portraits opening their quick sheets above the card (game_rooms/_combat_sheet) %>
+    cross which ends the turns, the portraits opening the window of each fighter %>
 <% game_master = game_room.game_master? %>
 <%# From the left edge: the bar of tools, short since the zoom went to the top left and the actions of the game
     master to his dock (decision of 5 December), ends above it %>
@@ -18,7 +18,7 @@
        data-combat-strip-conditions-title-value="<%= t("game_rooms.combat_strip.conditions_title", name: "__NAME__") %>"
        data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(game_room.game_table) %>"
        data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
-       data-action="turbo:before-stream-render@document->combat-strip#notePositions keydown.esc->combat-strip#closeSheets click@window->combat-strip#closeOnOutsideClick resize@window->combat-strip#fitOpenSheet room-board:creature-taken@window->combat-strip#closeSheets fighter-card:open-conditions@window->combat-strip#openConditions"
+       data-action="turbo:before-stream-render@document->combat-strip#notePositions fighter-card:open-conditions@window->combat-strip#openConditions"
      <% else %>
        data-action="turbo:before-stream-render@document->combat-strip#notePositions"
      <% end %>>
@@ -81,13 +81,6 @@
                                        out_of_fight: turn_strip.out_of_fight, side_classes: "justify-start max-md:hidden",
                                        played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
   <% if game_master %>
-    <%# The quick sheets, one at a time, above the card; the one of the card without what the card shows %>
-    <%# Under the card on a phone, where the card is at the top of the screen %>
-    <div class="pointer-events-none absolute bottom-full left-1/2 flex -translate-x-1/2 flex-col items-center *:pointer-events-auto max-md:top-full max-md:bottom-auto max-md:mt-2">
-      <% room_combat_strip.groups.select { |group| combat_quick_sheet?(game_room, group) }.each do |group| %>
-        <%= render "game_rooms/combat_sheet", game_room: game_room, group: group, on_card: group.key == middle.key %>
-      <% end %>
-    </div>
     <% if room_combat_strip.conditions.any? %>
       <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
     <% end %>

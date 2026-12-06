@@ -6,14 +6,17 @@
     will be spent; then « Changer mes sorts », the last divider. A card chosen opens big in the middle of the screen (game_rooms/_spell_deck_big_card), over the band, the
     piles put away meanwhile; the levels that may pay it are offered on it, labels of the tabs of the band. Closed by « Sorts » again, Escape or a click beside it. Drawn again by the
     server once cast (GameTables::SpellUsesController, GameTables::BoardTokens::SpellCastsController): closed, or open
-    on the card refused (refused_spell) %>
+    on the card refused (refused_spell). read_only: the deck of a player read by the game master on the card of their
+    turn (game_rooms/_game_master_turn_card; decision of Anthony, 6 December: « les onglets d'emplacement plus ses
+    petites cartes »): the same tabs and cards, nothing to cast nor to change %>
 <% spells = spell_deck_spells(character) %>
 <% token = local_assigns[:token] %>
 <% refused_spell = local_assigns[:refused_spell] %>
+<% read_only = local_assigns.fetch(:read_only, false) %>
 <% piles = spell_deck_piles(spells) %>
 <% tabs = spell_deck_tabs(character, piles) %>
 <% shown_level = tabs.first&.level %>
-<% changeable = own_spells_changeable?(character) %>
+<% changeable = !read_only && own_spells_changeable?(character) %>
 <%= tag.div id: SpellDecksHelper::DECK_ID, hidden: refused_spell.blank?, role: "region",
             aria: { label: t("game_rooms.spell_deck.title") },
             class: "absolute inset-x-0 bottom-full z-30 flex flex-col items-center gap-3",
@@ -23,7 +26,7 @@
   <% else %>
     <% spells.each do |spell| %>
       <%= render "game_rooms/spell_deck_big_card", spell: spell, character: character, token: token,
-                                                   refused: spell["key"] == refused_spell %>
+                                                   refused: spell["key"] == refused_spell, read_only: read_only %>
     <% end %>
     <div class="flex justify-center pt-5" data-spell-deck-target="fan">
       <% piles.each do |level, pile| %>
@@ -31,7 +34,7 @@
             <%= "hidden" unless level == shown_level %> data-spell-deck-target="pile" data-level="<%= level %>">
           <% pile.each_with_index do |spell, index| %>
             <%= render "game_rooms/spell_deck_card", spell: spell, character: character, token: token,
-                                                     style: spell_deck_card_style(index, pile.size) %>
+                                                     style: spell_deck_card_style(index, pile.size), read_only: read_only %>
           <% end %>
         </ol>
       <% end %>

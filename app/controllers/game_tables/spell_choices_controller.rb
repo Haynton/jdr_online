@@ -2,7 +2,9 @@
 # (decision of 26 November: whenever they like, within the numbers of their class and their level, which
 # CharacterSpellsValidator checks; each change is written in the chat, so that the game master sees it). The list is
 # the one of the Spells step of the creation (game_tables/character_steps/spells/_choices), in the window of the room.
-# Only a player accepted at the table, with a complete character who has spells to choose; anyone else gets a 404.
+# Only a player accepted at the table, with a complete character who has spells to choose, out of a turn by turn
+# (decision of Anthony, 6 December: « le joueur ne doit pas pouvoir modifier ses sorts pendant le tour par tour »);
+# anyone else, or during one, gets a 404.
 # With multiclassing, one class at a time (class_option, a tab per class that casts spells): its spells only
 module GameTables
   class SpellChoicesController < ApplicationController
@@ -35,6 +37,7 @@ module GameTables
       @game_table = participation.game_table
       @character = participation.character
       raise ActiveRecord::RecordNotFound unless @character&.complete?
+      raise ActiveRecord::RecordNotFound if @game_table.turns_running?
 
       @spell_classes = @character.spell_choices_by_class.select { |choices| choices.groups.any? }
       @spell_choices = @spell_classes.find { |choices| choices.class_option == params[:class_option] } ||

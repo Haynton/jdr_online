@@ -7,16 +7,19 @@
     counts for come from its row (spell_card_box): a spell always prepared, or one a feat gives already (known_as), is
     ticked and disabled; on the spellbook, the box writes the spell in it; in the row of the spells prepared from it,
     the box prepares it, and a spell not written yet is hidden (data-not-written, kept up by spell_hand_controller.js) %>
-<% box_name, count_for, checked = spell_card_box(row, spell, character) %>
+<% box_name, count_for, checked = spell_card_box(row, spell, character) if character %>
 <% box_id = "spell_card_#{row.key}_#{spell.key.underscore}" %>
 <% known_as = row.known[spell.key] %>
 <% book = row.book unless box_name.nil? %>
-<%= tag.li class: "#{CharacterSheets::SpellCardsHelper::CARD_PLACE_CLASSES} #{spell_card_tone(spell, character)}",
+<%= tag.li class: "#{CharacterSheets::SpellCardsHelper::CARD_PLACE_CLASSES} #{spell_card_tone(spell, game_table)}",
            data: spell_card_place_data(spell, browse_field, book: book)
                    .merge(level: spell.level, row: row.key, not_written: spell_card_not_written(row, spell)) do %>
   <label for="<%= box_id %>" class="<%= CharacterSheets::SpellCardsHelper::CARD_CLASSES %>">
-    <%= check_box_tag box_name, spell.key, checked, id: box_id, disabled: box_name.nil?, class: "sr-only",
-                      data: { card_box: true, count_for: count_for } %>
+    <%# None on a card of the grimoire of the table, only read (no character): its big card offers nothing to take %>
+    <% if character %>
+      <%= check_box_tag box_name, spell.key, checked, id: box_id, disabled: box_name.nil?, class: "sr-only",
+                        data: { card_box: true, count_for: count_for } %>
+    <% end %>
     <span class="pointer-events-none absolute inset-1.5 rounded-[10px] border border-(--line-art)" aria-hidden="true"></span>
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :small %>
     <% tags = spell_tags(spell) %>

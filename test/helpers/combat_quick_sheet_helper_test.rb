@@ -49,9 +49,10 @@ class CombatQuickSheetHelperTest < ActionView::TestCase
     computed = { values: { "perception" => 3, "stealth" => 5 } }
 
     stats = I18n.with_locale(:fr) do
-      combat_player_stats(character, computed).map { |stat| [stat[:label], stat[:value]] }
+      combat_player_stats(character, computed).map { |stat| [stat[:short_label], stat[:label], stat[:value]] }
     end
 
-    assert_equal [["Vitesse (m)", "9"], ["Perception passive", 13]], stats
+    # Under the passive number, « Passive » alone: the card has no room for the whole name
+    assert_equal [["Vit. (m)", "Vitesse (m)", "9"], ["Passive", "Perception passive", 13]], stats
   end
 end

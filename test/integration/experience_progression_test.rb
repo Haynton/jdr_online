@@ -54,10 +54,11 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
     assert_equal "milestones", @game_table.reload.progression_method_choice
   end
 
-  test "the game master gives points from the quick sheet, written in the chat of the game master only" do
+  test "the game master gives points from the window of the character, written in the chat of the game master only" do
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
-    assert_select "form[action=?] input[name=amount][min='1']",
+    get game_table_character_sheet_path(@game_table, @character),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+    assert_select "form[action=?] input[name=amount][value='100']",
                   game_table_experience_gift_path(@game_table, character_id: @character.id)
     assert_select "p", text: "0 sur 300"
 
@@ -74,10 +75,41 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=refresh]"
   end
 
+  test "the game master takes points away, never below 0, written in the chat of the game master only" do
+    @character.update!(experience_points: 80)
+    sign_in @game_master
+
+    post game_table_experience_gift_path(@game_table, character_id: @character.id),
+         params: { amount: 50, direction: "take" }, as: :turbo_stream
+    assert_equal 30, @character.reload.experience_points
+    post game_table_experience_gift_path(@game_table, character_id: @character.id),
+         params: { amount: 50, direction: "take" }, as: :turbo_stream
+    assert_equal 0, @character.reload.experience_points
+    assert_equal ["experience_taken", 30], [ChatMessage.last.event_key, ChatMessage.last.event_params["count"]]
+
+    # At 0, nothing is taken nor written, and the window comes back as it was
+    assert_no_difference -> { ChatMessage.count } do
+      post game_table_experience_gift_path(@game_table, character_id: @character.id),
+           params: { amount: 50, direction: "take" }, headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+    end
+    assert_redirected_to game_table_character_sheet_path(@game_table, @character, experience_step: 50)
+  end
+
+  test "from the window of the sheet, the window comes back with the step kept" do
+    sign_in @game_master
+    post game_table_experience_gift_path(@game_table, character_id: @character.id),
+         params: { amount: 200 }, headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+
+    assert_redirected_to game_table_character_sheet_path(@game_table, @character, experience_step: 200)
+    follow_redirect! headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+    assert_select "input[name=amount][value='200']"
+  end
+
   test "once the points reach the next level, the game master is told and still gives the level" do
     @character.update!(experience_points: 350)
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
 
     assert_select "p", text: "Niveau 2 atteint."
     assert_select "form[action=?] button.border-brass",

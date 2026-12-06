@@ -26,6 +26,15 @@
           <%= render "game_rooms/map_editor_opener", name: name, panel: panel %>
           <% next %>
         <% end %>
+        <%# A tool that opens a page in the window of the room: the grimoire of the table (decision of 6 December) %>
+        <% if game_room.opens_a_window?(panel) %>
+          <%= link_to game_table_grimoire_path(game_room.game_table), class: GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES,
+                      aria: { label: name, haspopup: "dialog" }, data: character_sheet_dialog_link_data do %>
+            <span class="relative shrink-0"><%= render game_room_panel_icon(panel), css_class: "size-5" %></span>
+            <span class="<%= GameRoomToolbarHelper::TOOLBAR_LABEL_CLASSES %>" aria-hidden="true"><%= name %></span>
+          <% end %>
+          <% next %>
+        <% end %>
         <%= link_to "##{game_room_panel_id(panel)}", class: GameRoomToolbarHelper::TOOLBAR_TOOL_CLASSES,
                     aria: { label: name, controls: game_room_panel_id(panel) },
                     data: { game_room_panels_target: "opener", panel_id: game_room_panel_id(panel),

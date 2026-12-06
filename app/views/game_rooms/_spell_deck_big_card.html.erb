@@ -5,12 +5,12 @@
     cannot be cast now, the levels of slot that may pay it (labels of the tabs of the band, which it covers: the radio
     buttons stay in the form of the deck), and « Utiliser » (out of a fight) or « Lancer » (on the turn), which sends
     the spell itself to the form of the deck (name and value of the button, form=). refused: drawn again open, saying
-    it was refused %>
+    it was refused. read_only: read by the game master, its face alone (game_rooms/_spell_deck) %>
 <% entry = summary_spell_entry(spell) %>
 <% refusal = spell_deck_refusal(character, spell, token) %>
 <% card_id = spell_deck_card_id(spell) %>
 <%= tag.article id: card_id, hidden: !refused, tabindex: "-1", aria: { labelledby: "#{card_id}-title" },
-                class: "#{SpellDecksHelper::BIG_CARD_CLASSES} #{spell_card_tone(entry, character)} outline-none",
+                class: "#{SpellDecksHelper::BIG_CARD_CLASSES} #{spell_card_tone(entry, character.game_table)} outline-none",
                 data: { spell_deck_target: "bigCard", key: spell["key"] } do %>
   <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
   <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
@@ -19,32 +19,37 @@
           data-action="spell-deck#closeCard">
     <%= render "shared/icons/x", css_class: "size-5" %>
   </button>
-  <%= render "game_tables/character_steps/spells/card_big_face", spell: entry, browse_field: spell_browse_field(character),
+  <%= render "game_tables/character_steps/spells/card_big_face", spell: entry, browse_field: spell_browse_field(character.game_table),
                                                                  title_id: "#{card_id}-title" %>
-  <div class="relative flex flex-col gap-2 px-5.5 pt-2.5 pb-6.5">
-    <% if refused %>
-      <p class="text-xs font-semibold text-error-ink" role="alert"><%= t("game_rooms.spell_deck.refused") %></p>
-    <% elsif refusal %>
-      <p class="text-xs text-muted"><%= refusal %></p>
-    <% end %>
-    <% if spell_deck_ends_concentration?(character, spell) %>
-      <p class="text-xs text-muted"><%= t("game_rooms.spell_deck.ends_concentration", spell: character.concentration_spell) %></p>
-    <% end %>
-    <% slots = spell_deck_slots(character, spell) %>
-    <% if slots.any? %>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.slot") %></span>
-        <% slots.each do |option| %>
-          <label for="<%= spell_deck_tab_id(option) %>" class="<%= SpellDeckTabsHelper::SLOT_CHOICE_CLASSES %>"
-                 title="<%= spell_deck_slot_name(option) %>" data-spell-deck-target="slotChoice" data-value="<%= option.value %>">
-            <%= spell_deck_slot_choice_label(option) %>
-          </label>
-        <% end %>
-      </div>
-    <% end %>
-    <button type="submit" form="<%= SpellDecksHelper::FORM_ID %>" name="spell" value="<%= spell["key"] %>"
-            class="<%= button_classes(:primary, full_width: true) %> gap-2" <%= "disabled" if refusal %>>
-      <%= render "shared/icons/wand_sparkles", css_class: "size-4" %><%= spell_deck_submit_label(token) %>
-    </button>
-  </div>
+  <%# Read by the game master: its face alone, above a margin that keeps its text within the frame %>
+  <% if local_assigns[:read_only] %>
+    <span class="block h-6.5 shrink-0" aria-hidden="true"></span>
+  <% else %>
+    <div class="relative flex flex-col gap-2 px-5.5 pt-2.5 pb-6.5">
+      <% if refused %>
+        <p class="text-xs font-semibold text-error-ink" role="alert"><%= t("game_rooms.spell_deck.refused") %></p>
+      <% elsif refusal %>
+        <p class="text-xs text-muted"><%= refusal %></p>
+      <% end %>
+      <% if spell_deck_ends_concentration?(character, spell) %>
+        <p class="text-xs text-muted"><%= t("game_rooms.spell_deck.ends_concentration", spell: character.concentration_spell) %></p>
+      <% end %>
+      <% slots = spell_deck_slots(character, spell) %>
+      <% if slots.any? %>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.slot") %></span>
+          <% slots.each do |option| %>
+            <label for="<%= spell_deck_tab_id(option) %>" class="<%= SpellDeckTabsHelper::SLOT_CHOICE_CLASSES %>"
+                   title="<%= spell_deck_slot_name(option) %>" data-spell-deck-target="slotChoice" data-value="<%= option.value %>">
+              <%= spell_deck_slot_choice_label(option) %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+      <button type="submit" form="<%= SpellDecksHelper::FORM_ID %>" name="spell" value="<%= spell["key"] %>"
+              class="<%= button_classes(:primary, full_width: true) %> gap-2" <%= "disabled" if refusal %>>
+        <%= render "shared/icons/wand_sparkles", css_class: "size-4" %><%= spell_deck_submit_label(token) %>
+      </button>
+    </div>
+  <% end %>
 <% end %>

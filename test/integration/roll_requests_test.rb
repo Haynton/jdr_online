@@ -246,7 +246,8 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert_select dock, count: 1
     assert_select "#game-room-combat-strip li [data-roll-request-opener]", count: 0
 
-    get game_table_combat_sheet_path(@game_table, "character-#{@participation.character.id}")
+    get game_table_character_sheet_path(@game_table, @participation.character),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
     assert_select "[data-roll-request-opener][data-participation-id='#{@participation.id}']", count: 1
 
     @game_table.create_turn_by_turn!(status: :preparing)

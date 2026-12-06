@@ -1,7 +1,8 @@
 # The tabs of the window of a player's character opened by the game master from the game room
 # (game_tables/character_sheets/_window; decision of Anthony, 5 December: the same window as « Ma fiche » of the
 # player, the game master adding what it manages), drawn as the tabs of a binder (WindowTabsHelper): « En jeu » first,
-# then the parts its sheet has (GameRoomTools::SHEET_TABS)
+# then the parts its sheet has (GameRoomTools::SHEET_TABS). No « Fiche » (decision of Anthony, 6 December: « en
+# trop »; the game master changes no score, its notes are at the end of « Détails »)
 module GameTables
   module CharacterWindowTabsHelper
     IN_PLAY = "in_play".freeze
@@ -18,7 +19,9 @@ module GameTables
     end
 
     def character_window_tab_name(part)
-      part == IN_PLAY ? t("game_rooms.panels.character.in_play") : t("game_rooms.panels.#{part}.title")
+      return t("game_rooms.panels.character.in_play") if part == IN_PLAY
+
+      t("game_rooms.panels.#{part}.title")
     end
 
     # The tab shown first: the one asked (« Inventaire » once an item was changed), else « En jeu »

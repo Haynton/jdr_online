@@ -23,9 +23,10 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_equal([[@grom_token, 1.5]], targets.map { |target| [target.token, target.distance] })
     assert_equal 12, targets.first.armor_class
 
-    get game_table_combat_sheet_path(@game_table, "token-#{@goblin.id}")
-    assert_select "#combat-sheet-body-token-#{@goblin.id} li", text: /Cimeterre \+4/
-    assert_select "#combat-sheet-body-token-#{@goblin.id} form[action$='/attack_roll']", count: 0
+    get edit_game_table_npc_path(@game_table, @goblin.character, place: "token-#{@goblin.id}"),
+        headers: { "Turbo-Frame" => GameTables::NpcDialogHelper::NPC_FRAME }
+    assert_select "#npc-window-panel-in_play li", text: /Cimeterre \+4/
+    assert_select "#npc-window-panel-in_play form[action$='/attack_roll']", count: 0
   end
 
   test "on its turn, the card of the game master has its hit points and « Attaquer », which opens its window" do

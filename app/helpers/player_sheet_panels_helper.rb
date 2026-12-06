@@ -44,7 +44,7 @@ module PlayerSheetPanelsHelper
   def own_quick_stats(character, computed, place: "quick_stat", keys: nil)
     fields = character.sheet_fields
     fields = keys ? fields.select { |field| keys.include?(field["key"]) } : GameRoomPlaces.fields(fields, place)
-    fields.filter_map { |field| own_quick_stat(character, field, computed) }
+    fields.filter_map { |field| quick_or_passive_stat(character, field, computed) }
   end
 
   # The values of « En jeu » beside the armour class: its level and the other values the table sets (from_table,
@@ -101,11 +101,12 @@ module PlayerSheetPanelsHelper
   end
 
   # The « −1 » of a line of the inventory takes one away without a question; the last one removes the line, asked first
-  # in the confirmation window (in red)
-  def own_inventory_removal_form_data(item)
-    return {} if item.quantity > 1
+  # in the confirmation window (in red). Its bin (whole) takes the whole item away, always asked, counting them
+  def own_inventory_removal_form_data(item, whole: false)
+    return {} if item.quantity > 1 && !whole
 
-    { turbo_confirm: t("game_rooms.panels.inventory.remove_confirm", name: item.name),
+    key = item.quantity > 1 ? :remove_whole_confirm : :remove_confirm
+    { turbo_confirm: t(key, scope: "game_rooms.panels.inventory", name: item.name, count: item.quantity),
       confirm_button: t("game_rooms.panels.inventory.remove"), confirm_variant: "danger" }
   end
 
@@ -113,12 +114,6 @@ module PlayerSheetPanelsHelper
   # character has some (GameTables::InventoryValuesController checks the same)
   def own_removable_value?(character, field)
     field["type"] == "number" && character.sheet.to_h[field["key"]].to_i.positive?
-  end
-
-  # « Changer mes sorts »: a character whose class has spells to choose (GameTables::SpellChoicesController checks
-  # the same)
-  def own_spells_changeable?(character)
-    character.complete? && character.spell_choices_by_class.any? { |choices| choices.groups.any? }
   end
 
   # Everything else the summary sheet shows, by section, in the groups of the summary sheet (the panel « Détails »):

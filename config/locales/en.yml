@@ -470,6 +470,7 @@ en:
           invalid_key: "%{part}: the key “%{key}” must start with a lower case letter, then hold only lower case letters without accents, digits and _"
           invalid_label: "%{part} › %{field}: the label must be filled in, on one line, in %{count} characters at most"
           invalid_level_entries: "%{part} › %{field} › %{option}: the effect “%{effect}” must give a list for each level, from 1 to 20"
+          invalid_feature_save_dc_level: "%{part} › %{field} › %{option}: the level of the feature save DC must be a whole number from 1 to 20"
           invalid_level_table: "%{part} › %{field} › %{option}: the spell table “%{table}” must give a number for each of the 20 levels"
           invalid_spellbook: "%{part} › %{field} › %{option}: the spellbook needs a label, a number of spells at start and per level, and the group of spells that prepares from it"
           invalid_attunement: "the number of items attuned at a time (attunement) must be a whole number of at least 1"
@@ -881,6 +882,9 @@ en:
       update:
         updated: "Username changed."
   shared:
+    quantity_stepper:
+      decrease: "Decrease %{label}"
+      increase: "Increase %{label}"
     avatar_picker:
       cancel: "Cancel"
       confirm: "Use this framing"
@@ -1222,6 +1226,7 @@ en:
         proficiency_by_level: "From the level (%{level}), following the thresholds of the template."
         spell_attack_bonus: "The %{proficiency} plus the modifier of the spellcasting ability of the class (%{class})."
         spell_save_dc: "8, plus the %{proficiency}, plus the modifier of the spellcasting ability of the class (%{class})."
+        feature_save_dc: "8, plus the %{proficiency}, plus the modifier of the ability the class gives its features (%{class}), from the level it says."
         starting_gold: "The gold of the starting equipment the player chose."
         unarmored_armor_class: "10 plus the modifier of %{ability}, plus the unarmored defense of the class (%{class}) if it has one."
         worn_armor_class: "The armor class of the armor equipped plus the modifier of %{ability}, at most what the armor allows; without armor, 10 plus that modifier and the unarmored defense of the class (%{class}). Then the bonus of the shield equipped and %{bonus}."
@@ -1275,6 +1280,7 @@ en:
         proficient: "proficiencies"
         set: "values written"
         skill_choices: "skills to choose"
+        feature_save_dc: "a feature save DC"
         spellcasting: "spells"
         starting_equipment: "a starting equipment"
         tools: "tools"
@@ -1470,6 +1476,7 @@ en:
           proficiency_by_level: "Proficiency bonus by level"
           spell_attack_bonus: "Spell attack bonus"
           spell_save_dc: "Spell save DC"
+          feature_save_dc: "Feature save DC"
           starting_gold: "Gold of the starting equipment"
           unarmored_armor_class: "Armour class without armour"
           worn_armor_class: "Armour class of the equipment"
@@ -1560,6 +1567,7 @@ en:
       places:
         defense: "the gold box beside the name"
         fighter_stat: "the quick sheet of the game master"
+        story_card: "the card of the character in the story"
         quick_stat: "“My sheet”"
         spell_stat: "the top of “Spells”"
         subtitle: "the line under the name"
@@ -1578,15 +1586,18 @@ en:
     stat_box:
       slowed: "slowed by the weight carried"
     experience:
-      amount: "Points to give to %{name}"
-      give: "Give"
-      placeholder: "Points"
+      amount: "Points to give to or take from %{name}"
+      give: "Give these points to %{name}"
+      give_short: "Give"
       reached: "Level %{level} reached."
+      take: "Take these points from %{name}"
+      take_short: "Take away"
       towards: "%{points} of %{threshold}"
     level_grant:
       call: "The GM gives you level %{level}."
       confirm: "Give level %{level} to %{name}? The player will then make the choices of that level."
       give: "Give level %{level}"
+      give_short: "Level %{level}"
       reach: "Reach level %{level}"
       waiting: "Level %{level} waiting for the player's choices."
     board:
@@ -1637,6 +1648,9 @@ en:
         experience_given:
           one: "The GM gives 1 experience point to %{character}."
           other: "The GM gives %{count_text} experience points to %{character}."
+        experience_taken:
+          one: "The GM takes 1 experience point from %{character}."
+          other: "The GM takes %{count_text} experience points from %{character}."
         level_reached: "%{character} reaches level %{level}: +%{hit_points} HP."
         level_reached_rolled: "%{character} reaches level %{level}: hit die %{roll}, +%{hit_points} HP."
         class_choices_changed: "%{character} changes their class choices: %{changes}."
@@ -1655,6 +1669,12 @@ en:
         item_given:
           one: "The GM gave “%{item}” to %{character}."
           other: "The GM gave %{count} × “%{item}” to %{character}."
+        item_handed_over:
+          one: "%{giver} gives “%{item}” to %{receiver}."
+          other: "%{giver} gives %{count} × “%{item}” to %{receiver}."
+        item_transferred:
+          one: "The GM moves “%{item}” from %{giver} to %{receiver}."
+          other: "The GM moves %{count} × “%{item}” from %{giver} to %{receiver}."
         money_given: "The GM gave %{count} %{coin} to %{character}."
         spell_copied: "%{character} copies “%{spell}” into their spellbook (%{count} %{coin})."
         spells_changed: "%{character} changes their spells: %{changes}."
@@ -1869,8 +1889,6 @@ en:
       waiting: "Waiting"
     action_dock:
       label: "Game master actions"
-    combat_sheet:
-      collapse: "Collapse"
     combat_strip:
       ask_roll: "Ask for a roll"
       long_rest: "Long rest"
@@ -1878,6 +1896,7 @@ en:
       short_rest: "Short rest"
       short_rest_confirm: "Short rest for %{name}? Their resources come back as the template says."
       passive: "Passive %{name}"
+      passive_short: "Passive"
       add_condition: "Add a condition"
       cancel_preparation: "Cancel"
       close_conditions: "Close the conditions"
@@ -1908,6 +1927,11 @@ en:
       slots_left: "%{left} of %{total}"
       spell_level: "Level %{level}"
       start_turns: "Start turn by turn"
+    item_handover_dialog:
+      arrives_taken_off: "The item arrives unequipped and unattuned."
+      close: "Close"
+      quantity: "Quantity"
+      receiver: "To whom?"
     item_gift_dialog:
       close: "Close"
       magic: "Magic"
@@ -1992,7 +2016,6 @@ en:
         equip: "Equip “%{name}”"
         equipped: "Equipped"
       purse:
-        add: "Add"
         amount: "Amount"
         coin: "Coin"
         remove: "Take out"
@@ -2006,11 +2029,19 @@ en:
         amount: "Amount to take out of %{label}"
         bag: "In the bag"
         gear: "Gear"
+        give: "Give"
+        give_item: "Give %{name} to another player"
+        give_submit: "Give"
+        give_title: "Give “%{name}”"
         remove: "Remove"
         remove_confirm: "Remove “%{name}” from the inventory? It is the last one."
+        remove_whole: "Remove all %{name}"
+        remove_whole_confirm: "Remove “%{name}” from the inventory? All %{count} go."
         take_one: "Take away 1 %{name}"
         take_one_short: "−1"
         title: "Inventory"
+      grimoire:
+        title: "Spellbook"
       items:
         give: "Give"
         give_item: "Give %{item}"
@@ -2135,8 +2166,9 @@ en:
       label: "Tools of the game"
     game_master_turn_card:
       inventory: "Inventory of %{name}"
-      open_sheet: "Quick sheet of %{name}"
-      sheet: "Quick sheet"
+      open_sheet: "Sheet of %{name}"
+      sheet: "Sheet"
+      spells: "Spells of %{name}"
     turn_card:
       their_turn: "It's their turn."
     turn_card_attack:
@@ -2182,6 +2214,9 @@ en:
         end: "Stop concentrating"
         end_confirm: "Stop concentrating on “%{spell}”? Its effect ends."
         end_button: "Stop"
+        end_on: "Stop concentrating on “%{spell}”"
+        held: "Concentration: %{spell}"
+        short: "Conc."
       damage_defenses:
         line: "%{label}: %{types}"
         open: "Defenses"
@@ -2524,6 +2559,13 @@ en:
         too_many_attuned:
           one: "Already %{count} item attuned: end one first."
           other: "Already %{count} items attuned: end one first."
+    grimoires:
+      show:
+        back: "Back to the game"
+        cantrips: "Cantrips"
+        close: "Close"
+        subtitle: "Every spell of the table, by level. “Read the card” gives the whole spell."
+        title: "Spellbook"
     spell_choices:
       spellbook_copy:
         cost: "%{count} %{coin}"
@@ -2551,11 +2593,25 @@ en:
         invalid_amount: "Enter an amount from 1 to %{count}."
         not_saved: "The amount could not be taken out."
     character_sheets:
+      inventory:
+        decrease: "One %{name} fewer"
+        increase: "One %{name} more"
+        remove: "Remove %{name}"
+        remove_button: "Remove"
+        remove_confirm: "Remove “%{name}” from the inventory of %{character}?"
+        transfer: "Transfer"
+        transfer_item: "Transfer %{name} to another player"
+        transfer_submit: "Transfer"
+        transfer_title: "Transfer “%{name}”"
       show:
         back: "Back to the game"
         close: "Close the sheet"
         played_by: "Played by %{username}"
         title: "Character sheet"
+      notes:
+        hint: "Seen by you alone."
+        label: "GM notes"
+        submit: "Save"
     character_steps:
       identity:
         name_hint: "You can change it later."
@@ -2766,6 +2822,7 @@ en:
         proficient: "Proficiencies"
         resources: "Resources"
         skill_choices: "Skills"
+        feature_save_dc: "Feature save DC"
         spellcasting: "Spellcasting ability"
         weapon_mastery: "Weapon masteries"
       weapon_mastery_value:
@@ -3020,6 +3077,9 @@ en:
         remove: "Remove %{name}"
         remove_button: "Remove"
         remove_confirm: "Remove “%{name}” from its inventory?"
+        transfer_item: "Give %{name} to another character"
+        transfer_submit: "Give"
+        transfer_title: "Give “%{name}”"
       index:
         empty: "It carries nothing. Give it an item from the « Items » panel."
         subtitle: "%{kind} · Inventory"

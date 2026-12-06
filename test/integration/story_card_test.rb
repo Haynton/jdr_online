@@ -102,6 +102,17 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     assert_select "#character-#{@aria.id}-story-badges", text: "Inspiration héroïque"
   end
 
+  test "its concentration beside its numbers, a click ends it, never a line that makes the card taller" do
+    @aria.update!(concentration_spell: "Bénédiction")
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-story-card #character-#{@aria.id}-concentration-badge form[action=?] button[title=?]",
+                  game_table_character_vital_concentration_path(@game_table, @aria), "Concentration : Bénédiction"
+    assert_select "#game-room-story-card #character-#{@aria.id}-concentration", count: 0
+  end
+
   test "the turn by turn brings the strip back; the game master always has it" do
     @game_table.create_turn_by_turn!(status: :preparing)
     sign_in @player

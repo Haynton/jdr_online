@@ -6,7 +6,7 @@
     carried changes): a number only, never a translated text. A speed slowed by the weight carried (data-slowed on
     the value, CharacterEncumbrance) is said to screen readers by a text written here, in the language of the reader,
     shown by the CSS (group-has) %>
-<div id="<%= stat[:id] %>" class="group flex max-w-24 flex-col-reverse items-center" title="<%= stat[:label] %>">
+<div id="<%= stat[:id] %>" class="group flex max-w-24 flex-col-reverse items-center justify-end" title="<%= stat[:label] %>">
   <dt class="line-clamp-2 <%= CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>">
     <span aria-hidden="true"><%= stat[:short_label] %></span><span class="sr-only"><%= stat[:label] %></span>
   </dt>

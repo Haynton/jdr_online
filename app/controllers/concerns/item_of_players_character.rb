@@ -22,4 +22,12 @@ module ItemOfPlayersCharacter
     Turbo::StreamsChannel.broadcast_refresh_to(@game_table, @character.participation)
     redirect_to game_table_character_sheet_path(@game_table, @character, tab: "inventory"), status: :see_other
   end
+
+  # What the item changed (its armour class, its attacks, the weight carried) goes to the whole table first
+  # (SharesCharacterChanges, which reads the participation of the character)
+  def share_and_go_back
+    @participation = @character.participation
+    share_the_new_values(@character.reload)
+    back_to_the_sheet
+  end
 end

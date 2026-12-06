@@ -1,6 +1,6 @@
 require "test_helper"
 
-# The quick sheet of an NPC or an enemy in the strip of the fighters (game_rooms/_combat_sheet,
+# What play shows of an NPC or an enemy, in the tab « En jeu » of its window (game_tables/npcs/_in_play,
 # CreatureQuickSheetsHelper): its speed, its abilities and its short texts, read in the sheet of its token
 class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
   NPC_FIELDS = { "fields" => [
@@ -34,11 +34,12 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     @token.character.update!(sheet: @token.character.sheet.merge("strength" => 16))
     sign_in @game_master
 
-    get game_table_combat_sheet_path(@game_table, "token-#{@token.id}")
+    get edit_game_table_npc_path(@game_table, @token.character, place: "token-#{@token.id}"),
+        headers: { "Turbo-Frame" => GameTables::NpcDialogHelper::NPC_FRAME }
 
-    assert_select "#combat-sheet-body-token-#{@token.id}" do
-      assert_select "#token-#{@token.id}-stat-speed-value", text: "9"
-      assert_select "[aria-labelledby=token-#{@token.id}-abilities-title] li", count: 1
+    assert_select "#npc-window-panel-in_play" do
+      assert_select "#npc-#{@token.character.id}-stat-speed-value", text: "9"
+      assert_select "[aria-labelledby=npc-#{@token.character.id}-abilities-title] li", count: 1
       assert_select "li[title=Force]", text: /\+3/
       assert_select "dd", text: "Vision dans le noir 18 m"
       assert_select "dd", text: "Fuite agile", count: 0

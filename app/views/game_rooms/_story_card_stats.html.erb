@@ -3,7 +3,9 @@
     « Ma fiche »; the speed left on 5 December: « Déplacement » says it on their turn, « pareil pour les joueurs »);
     the hit points green above half and red at half or under, like the band under the picture of the card
     (game_rooms/_combat_bar). Sent again whole when they change (game_tables/character_vitals/_streams): its
-    values carry no id of their own, « Ma fiche » has these %>
+    values carry no id of their own, « Ma fiche » has these. Between them, the values the template places on the card
+    (GameRoomPlaces story_card, decision of Anthony, 6 December: the save DC of its features and of its spells, when
+    it has them, its passive perception), each number at the top of its column %>
 <% defense_field = character.defense_field %>
 <% hit_points = story_card_hit_points(character) %>
 <% label_classes = CharacterSheets::CompactSummaryHelper::NUMBER_LABEL_CLASSES %>
@@ -11,13 +13,21 @@
 <div id="<%= story_card_stats_id(character) %>" class="shrink-0">
   <dl class="flex gap-3 text-center">
     <% if defense_field %>
-      <div class="flex flex-col-reverse items-center" title="<%= defense_field["label"] %>">
+      <div class="flex flex-col-reverse items-center justify-end" title="<%= defense_field["label"] %>">
         <dt class="<%= label_classes %>"><%= defense_field["abbreviation"] || defense_field["label"] %></dt>
         <dd class="<%= value_classes %> text-brass"><%= character.armor_class_shown %></dd>
       </div>
     <% end %>
+    <% own_quick_stats(character, character.computed_sheet_values, place: "story_card").each do |stat| %>
+      <div class="flex flex-col-reverse items-center justify-end" title="<%= stat[:label] %>">
+        <dt class="<%= label_classes %>">
+          <span aria-hidden="true"><%= stat[:short_label] %></span><span class="sr-only"><%= stat[:label] %></span>
+        </dt>
+        <dd class="<%= value_classes %> text-ink"><%= stat[:value] %></dd>
+      </div>
+    <% end %>
     <% if hit_points %>
-      <div class="flex flex-col-reverse items-center" title="<%= hit_points[:label] %>">
+      <div class="flex flex-col-reverse items-center justify-end" title="<%= hit_points[:label] %>">
         <dt class="<%= label_classes %>">
           <span aria-hidden="true"><%= hit_points[:short_label] %></span><span class="sr-only"><%= hit_points[:label] %></span>
         </dt>

@@ -70,6 +70,11 @@ class GameTable < ApplicationRecord
   validates :cover_image, inclusion: { in: COVER_IMAGES + [CUSTOM_COVER] }
   validates :starting_level, inclusion: { in: STARTING_LEVELS }
 
+  # A turn by turn under way: the players then keep their spells (decision of Anthony, 6 December)
+  def turns_running?
+    turn_by_turn&.running? || false
+  end
+
   # The template makes its characters start at a level the table sets (a field from_table: "starting_level"): the
   # step Settings then asks it. A template without levels ("Cosmic horror") asks nothing there
   def asks_starting_level?

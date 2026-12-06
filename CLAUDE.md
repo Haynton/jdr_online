@@ -69,6 +69,7 @@ Projet réalisé en deux semaines, en équipe de deux ou trois personnes. Les me
 
 - Le code doit se lire comme une phrase. S'il faut un commentaire pour comprendre ce que fait une ligne, renommer ou découper plutôt que commenter
 - Les commentaires expliquent le **pourquoi**, jamais le **quoi**
+- **Beaucoup moins de commentaires** (décision d'Anthony du 6 décembre : il y en avait beaucoup trop) : un commentaire seulement quand le code ne suffit pas à dire pourquoi, **une ou deux lignes au plus**. Pas de récit de la décision, des demandes citées, de l'historique ni de la liste des fichiers qui s'en servent : tout cela va dans `docs/historique.md`. Pas de commentaire sur une méthode dont le nom dit déjà ce qu'elle fait. Les commentaires déjà écrits se raccourcissent quand on touche leur fichier
 
 ### Nommage
 
@@ -157,6 +158,7 @@ end
 
 - Toujours `const` par défaut, `let` seulement si la valeur change. **Jamais `var`**
 - Syntaxe moderne : fonctions fléchées, déstructuration, gabarits de chaînes, `async` et `await`
+- **Jamais le mot-clé `function`** (décision d'Anthony du 6 décembre) : une fonction est fléchée (`const formatBonus = (value) => …`), y compris dans un module de registre, qui déclare la sienne puis l'exporte (`const featureSaveDc = (…) => { … }` puis `export default featureSaveDc`). Les méthodes d'une classe (contrôleurs Stimulus) restent des méthodes. Le code existant passe aux fonctions fléchées quand on touche son fichier
 - Le JavaScript vit dans des contrôleurs Stimulus (`app/javascript/controllers/`), pas dans des balises `<script>` dans les vues
 - Un contrôleur Stimulus par comportement, avec des `targets` et des `values` nommés clairement
 - Pas de `console.log` laissé dans le code commité
@@ -272,6 +274,7 @@ Construits une fois, réutilisés partout. On les voit tous, dans les deux thèm
 - Zone de texte : `app/inputs/text_input.rb` (Simple Form cherche ce nom exact) garde le style des champs sans leur hauteur fixe de 40 px (`min-h-24`, agrandissable). Une vue peut lui donner sa propre hauteur minimale (`input_html: { class: "min-h-…", rows: }`) : il ne pose alors pas la sienne (`min-h-24`), qui gagnerait sinon, écrite plus loin dans le CSS de Tailwind
 - Liens dans un texte ou sous un formulaire : `font-medium text-link hover:underline`
 - Variante `scripted:` (`@custom-variant scripted (@media (scripting: enabled))`, `application.css`) : ce qu'un contrôleur Stimulus remplace ou montre est réglé par le CSS **dès le premier affichage** (décision du 28 novembre : une liste remplacée par deux sélecteurs, des parties cachées par le contrôleur, la main des sorts clignotaient au chargement). `hidden scripted:flex` pour ce qui n'existe qu'avec JavaScript, `scripted:hidden` pour son secours sans JavaScript. Un contrôleur qui montre ensuite une partie cachée ainsi retire la classe (`tabs_controller.js`, `spell_hand_controller.js#showPart`). Ne plus écrire `hidden` puis le retirer dans `connect` pour un élément qui prend de la place
+- Sélecteur de quantité : partiel `shared/_quantity_stepper` (`QuantitySteppersHelper`, `number_stepper_controller.js`), le − et le + **dans** le champ (fond `field`, 40 px), deux formes (décision d'Anthony du 6 décembre) : `shape: :pill` seul, `shape: :box` (coins des boutons) **à côté d'un bouton** (fenêtres « Donner » et « Transférer »). Champ : `QuantitySteppersHelper::QUANTITY_INPUT_CLASSES`. Les deux sur `/dev/components`
 - Interrupteur : partiel `shared/_switch` (`<button role="switch">`, `aria-checked`, `aria-labelledby` vers le texte visible, 44 × 24 px, rond blanc de 20 px qui passe en `primary-ink` quand il est allumé, transition coupée par `motion-reduce:`) et contrôleur générique `switch_controller.js`, qui bascule `aria-checked` et émet `switch:change`. Ce qui est commandé (thème, réglage) écoute cet événement
 
 ### Sécurité et permissions

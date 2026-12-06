@@ -3,7 +3,7 @@
     characters), then the NPCs and enemies (GameRoom#gift_creatures, by GameRoom#gift_groups; decision of Anthony, 5 December), each a radio
     with its avatar and its name (game_rooms/_gift_receiver), the magic put on a weapon, an armour, a shield or ammunition
     (« Magie », MagicItemsHelper: only those that fit the item are left, the list hidden for another item), how many
-    (1 to 99, between − and +), and « Donner », the three on one line under the list. Sent to
+    (1 to 99, between − and + inside its field, shared/_quantity_stepper), and « Donner », the three on one line under the list. Sent to
     GameTables::ItemGiftsController, which puts a copy of the item in the inventory of that character. Escape, the
     cross or a click beside it close it %>
 <dialog aria-labelledby="item-gift-title" tabindex="-1"
@@ -50,12 +50,12 @@
         </div>
       <% end %>
       <label for="item-gift-quantity" class="sr-only"><%= t(".quantity") %></label>
-      <%# Between − and +, the stepper of the sheet (decision: never the arrows of the browser) %>
+      <%# How many, between − and + inside the field, a box beside the button (QuantitySteppersHelper) %>
       <% input = form.number_field(:quantity, value: 1, min: GameTables::ItemGiftsController::QUANTITIES.min,
                                               max: GameTables::ItemGiftsController::QUANTITIES.max, id: "item-gift-quantity",
-                                              class: CharacterSheets::FieldsHelper::STEPPER_INPUT_CLASSES,
+                                              class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
                                               data: { number_stepper_target: "input" }) %>
-      <%= render "character_sheets/fields/stepper", field: { "label" => t(".quantity") }, input: input %>
+      <%= render "shared/quantity_stepper", input: input, label: t(".quantity"), shape: :box %>
       <%= form.button t(".give"), class: "#{button_classes(:primary)} min-w-24 flex-1" %>
     </div>
   <% end %>

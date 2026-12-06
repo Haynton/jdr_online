@@ -17,7 +17,7 @@ class GameRoom
   end
 
   # The bar of the room, its tools in groups (GameRoomTools)
-  delegate :panels, :sheet_tabs, :sheet_tabs_of, :opens_a_mode?, :coming_soon?, to: :tools
+  delegate :panels, :sheet_tabs, :sheet_tabs_of, :opens_a_mode?, :opens_a_window?, :coming_soon?, to: :tools
 
   def tool_groups
     tools.groups
@@ -42,6 +42,14 @@ class GameRoom
     return [] if game_master?
 
     TurnByTurns::AwaitedInitiative.new(game_table).characters.select { |character| character == participation.character }
+  end
+
+  # Who an item of a player's character may be handed to (game_rooms/_item_handover_dialog; decision of Anthony,
+  # 6 December), by group: the finished characters of the other players, then for the game master the creatures still
+  # standing (gift_creatures); an empty group left out
+  def item_receiver_groups(giver)
+    players = party.reject { |character| character.draft? || character == giver }
+    { players: players, creatures: gift_creatures }.select { |_group, characters| characters.any? }
   end
 
   # The characters the game master may give an item to (the panel « Objets »): the finished characters of the

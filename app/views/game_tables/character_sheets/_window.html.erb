@@ -7,7 +7,7 @@
 <% fighter = @fighter_group&.fighters&.first %>
 <% parts = character_window_tabs(@game_room, @character) %>
 <% selected_index = character_window_selected_tab(params[:tab], parts) %>
-<header class="flex shrink-0 items-center justify-between gap-4 bg-page py-3 pr-3 pl-6">
+<header class="flex shrink-0 items-start justify-between gap-4 bg-page py-3 pr-3 pl-6">
   <div class="flex min-w-0 items-center gap-3">
     <%= render "characters/avatar", character: @character, css_class: "size-12 shrink-0", initials: true, initials_class: "text-base" %>
     <div class="min-w-0">
@@ -24,11 +24,13 @@
 <div class="flex min-h-0 flex-1 flex-col" data-controller="details-dialog">
   <%= render "shared/details_dialog" %>
   <div class="flex min-h-0 flex-1 flex-col" data-window-tabs data-controller="tabs" data-tabs-selected-index-value="<%= selected_index %>">
-    <div hidden role="tablist" aria-label="<%= t("game_rooms.panels.character.tabs") %>"
-         class="flex <%= WindowTabsHelper::WINDOW_TAB_LIST_CLASSES %>" data-tabs-target="list">
-      <% parts.each do |part| %>
+    <%# Shown from the first paint, the tab chosen by the server: the window does not jump when its controller connects %>
+    <div role="tablist" aria-label="<%= t("game_rooms.panels.character.tabs") %>"
+         class="hidden scripted:flex <%= WindowTabsHelper::WINDOW_TAB_LIST_CLASSES %>" data-tabs-target="list">
+      <% parts.each_with_index do |part, index| %>
         <button type="button" role="tab" id="character-window-tab-<%= part %>" aria-controls="character-window-panel-<%= part %>"
-                aria-selected="false" class="<%= WindowTabsHelper::WINDOW_TAB_CLASSES %>"
+                aria-selected="<%= index == selected_index %>" tabindex="<%= index == selected_index ? 0 : -1 %>"
+                class="<%= WindowTabsHelper::WINDOW_TAB_CLASSES %>"
                 data-tabs-target="tab" data-action="tabs#choose keydown->tabs#moveWithKeys"><%= character_window_tab_name(part) %></button>
       <% end %>
     </div>

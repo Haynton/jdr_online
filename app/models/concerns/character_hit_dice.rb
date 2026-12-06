@@ -56,6 +56,11 @@ module CharacterHitDice
     self.hit_dice_used = 0
   end
 
+  # The game master gives back or takes away dice (a magic item, a curse), never below 0 nor above one a level
+  def change_hit_dice_left(delta)
+    self.hit_dice_used = (hit_dice_used.to_i - delta).clamp(0, hit_dice_total)
+  end
+
   private
 
   def hit_points_rule_field

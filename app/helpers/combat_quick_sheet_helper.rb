@@ -6,12 +6,10 @@ module CombatQuickSheetHelper
   # « Hors combat » or in the window of the fighters): its window, loaded into its frame by combat_strip_controller.js
   # (decisions of Anthony, 5 December: no quick sheet in between). A creature: the window of an NPC, in its tabs
   # « En jeu », « Inventaire » and « Fiche » (game_tables/npcs/_window_tabs). A player's character: the window of the
-  # character (game_tables/character_sheets/_window), but on its turn, its quick sheet, which holds the blocks of the
-  # turn (decision of Anthony, 5 December: « garder le panneau de tour »)
+  # character (game_tables/character_sheets/_window), on its turn too (decision of Anthony, 6 December: the old quick
+  # sheet opened on its turn; the blocks of the turn are on the card of the turn, game_rooms/_game_master_turn_card)
   def combat_sheet_opener_attributes(game_room, group)
     fighter = group.fighters.first
-    return { aria: { expanded: false, controls: "combat-sheet-#{group.key}" } } if combat_quick_sheet?(game_room, group)
-
     url, frame = combat_window_of(game_room, fighter, group)
     { aria: { haspopup: "dialog" }, data: { window_url: url, window_frame: frame } }
   end
@@ -23,12 +21,6 @@ module CombatQuickSheetHelper
 
     [edit_game_table_npc_path(game_room.game_table, fighter.character, place: group.key),
      GameTables::NpcDialogHelper::NPC_FRAME]
-  end
-
-  # Only a player's character on its turn keeps a quick sheet in the strip, the panel of its turn: anything else opens
-  # its window
-  def combat_quick_sheet?(game_room, group)
-    group.fighters.first.side == :player && turn_sheet?(game_room, group)
   end
 
   # Under the name in the quick sheet: the choices of a player's character its template places there (GameRoomPlaces
@@ -66,13 +58,21 @@ module CombatQuickSheetHelper
     own_table_stats(character, computed) + combat_player_stats(character, computed)
   end
 
-  # The passive score of a bonus the game master compares in secret: its base (10) plus the bonus
+  # A value placed by the template (PlayerSheetPanelsHelper#own_quick_stats): a bonus with a passive base (the
+  # perception) as its passive score, any other as it is
+  def quick_or_passive_stat(character, field, computed)
+    field["passive_base"] ? combat_passive_stat(field, computed) : own_quick_stat(character, field, computed)
+  end
+
+  # The passive score of a bonus the game master compares in secret: its base (10) plus the bonus. Under its number,
+  # « Passive » alone (decision of Anthony, 6 December: « Perception passive trop long sur la carte »), its whole name
+  # in its tooltip and for screen readers
   def combat_passive_stat(field, computed)
     bonus = computed[:values][field["key"]]
     return unless bonus
 
-    label = t("game_rooms.combat_strip.passive", name: field["label"])
-    { short_label: label, label: label, value: field["passive_base"] + bonus }
+    { short_label: t("game_rooms.combat_strip.passive_short"),
+      label: t("game_rooms.combat_strip.passive", name: field["label"]), value: field["passive_base"] + bonus }
   end
 
   # The values the table gives (the level), « Niveau 3 »

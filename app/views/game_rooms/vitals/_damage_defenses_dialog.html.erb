@@ -7,9 +7,10 @@
 <% granted = character.granted_damage_defenses %>
 <% dialog_id = "character-#{character.id}-damage-defenses-dialog" %>
 <div id="<%= dialog_id %>" class="shrink-0" data-controller="dialog-opener"><% if fields.any? %>
-  <button type="button" hidden class="<%= button_classes(:secondary, size: :compact) %>" aria-haspopup="dialog"
+  <%# A button of a line (decision of Anthony, 6 December: at 40 px, it stood taller than the line it opens) %>
+  <button type="button" hidden class="<%= button_classes(:secondary, size: :row) %> gap-1.5" aria-haspopup="dialog"
           data-dialog-opener-target="opener" data-action="dialog-opener#open">
-    <%= render "shared/icons/shield", css_class: "size-4" %>
+    <%= render "shared/icons/shield", css_class: "size-3.5" %>
     <span><%= t("game_rooms.vitals.damage_defenses.open") %></span>
   </button>
   <dialog aria-labelledby="<%= dialog_id %>-title" tabindex="-1"

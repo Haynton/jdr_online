@@ -3,7 +3,8 @@
     the other values of the game kept with it, then one line per item, by name, with how many and its damage or armour class; each opens its description
     in the window of the details of the room (summary/_entry_details, shared/_details_dialog in layouts/game_room).
     Its « −1 » (a small button with its border, decision: a bare − read as an empty value) takes one away (GameTables::InventoryItemsController, saved; decision: one at a time, the last one asked
-    first), and the server redraws this block in place (#game-room-inventory). An amount is taken out of a number kept
+    first), its bin the whole item (asked first; never one more: decision of Anthony, 6 December), its hand gives it to
+    another player (game_rooms/_item_handover_dialog: who, how many), and the server redraws this block in place (#game-room-inventory). An amount is taken out of a number kept
     with it (the gold spent: GameTables::InventoryValuesController, never more than the character has; refused, its
     error under its field, value_errors). An armour, a shield or a weapon has a switch « Équipé » (equip_switch), a
     magic item that requires attunement a switch « Lié » (attune_switch), the count of those attuned above them. A
@@ -11,7 +12,10 @@
     existed has none: the panel says so %>
 <% character = game_room.own_character %>
 <% value_errors = local_assigns.fetch(:value_errors, {}) %>
-<div id="game-room-inventory">
+<%# « Donner » on each line hands the item to another player (game_rooms/_item_handover_dialog), when there is one %>
+<% receiver_groups = game_room.item_receiver_groups(character) %>
+<div id="game-room-inventory" data-controller="item-handover"
+     data-item-handover-title-value="<%= t(".give_title", name: "__ITEM__") %>">
 <%# By name, without the accents: « Épée » with the E %>
 <% items = character.inventory_items.sort_by { |item| I18n.transliterate(item.name).downcase } %>
 <% play_fields = own_inventory_play_fields(character) - character.currency_fields %>
@@ -86,16 +90,23 @@
           <span aria-hidden="true" class="<%= PlayerSheetPanelsHelper::EQUIP_COLUMN_CLASSES %> text-center text-[10px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase"><%= t("game_rooms.panels.equip_switch.equipped") %></span>
         <% end %>
         <% if attune_column || group == "gear" %>
+          <% if receiver_groups.any? %>
+            <span aria-hidden="true" class="w-8 shrink-0"></span>
+          <% end %>
           <span aria-hidden="true" class="w-10 shrink-0"></span>
+          <span aria-hidden="true" class="w-8 shrink-0"></span>
         <% end %>
       </div>
       <ul class="flex flex-col">
         <% group_items.each do |item| %>
           <%= render "game_rooms/panels/inventory_item", game_table: game_room.game_table, item: item,
-                                                         attune_column: attune_column %>
+                                                         attune_column: attune_column, give: receiver_groups.any? %>
         <% end %>
       </ul>
     </section>
   <% end %>
+<% end %>
+<% if receiver_groups.any? %>
+  <%= render "game_rooms/item_handover_dialog", groups: receiver_groups, submit: t(".give_submit") %>
 <% end %>
 </div>

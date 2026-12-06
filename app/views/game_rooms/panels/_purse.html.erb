@@ -1,8 +1,8 @@
 <%# The money of a player's character (decision of 26 November), at the top of its inventory: its coins in small boxes
     (CharacterMoney#currency_fields: the five of the SRD, from copper to platinum), always shown, 0 included; then one
     form (decision: five lines each with its buttons did not fit the panel): the coin, the amount between − and + (the
-    stepper of the sheet), « Ajouter » and « Retirer » (GameTables::PursesController, never below 0). Refused, the
-    error under the form and the coin kept %>
+    stepper of the sheet) and « Retirer » (GameTables::PursesController, never below 0; never « Ajouter »: money comes
+    from the game master, decision of Anthony, 6 December). Refused, the error under the form and the coin kept %>
 <% fields = character.currency_fields %>
 <% coin = local_assigns[:coin] || fields.find { |field| character.coins_of(field).positive? }&.dig("key") || fields.first["key"] %>
 <section class="mb-5 border-b border-line pb-5" aria-labelledby="game-room-purse-title">
@@ -32,10 +32,7 @@
                                             aria: { label: t(".amount"), invalid: error.present?,
                                                     describedby: ("game-room-purse-error" if error) }) %>
     <%= render "character_sheets/fields/stepper", field: amount_field, input: input %>
-    <div class="flex w-full gap-2">
-      <%= button_tag t(".add"), type: "submit", name: "direction", value: "add", class: button_classes(:secondary, size: :compact, full_width: true) %>
-      <%= button_tag t(".remove"), type: "submit", name: "direction", value: "remove", class: button_classes(:secondary, size: :compact, full_width: true) %>
-    </div>
+    <%= button_tag t(".remove"), type: "submit", class: button_classes(:secondary, size: :compact, full_width: true) %>
   <% end %>
   <% if error %>
     <p id="game-room-purse-error" class="<%= SimpleFormFieldClasses::ERROR %>"><%= error %></p>
