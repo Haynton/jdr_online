@@ -541,6 +541,20 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_redirected_to game_table_path(@game_table, settings: "participants")
   end
 
+  test "removed from the room, a player leaves its list of participants in place: the room is not reloaded" do
+    sign_in @game_master
+    participation = @game_table.participations.find_by(user: @other_player)
+    delete game_table_player_invitation_path(@game_table, participation), params: { back_to: "game_room" },
+                                                                          as: :turbo_stream
+
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=game-room-settings-participants] template" do
+      assert_select "li", text: /joueur/
+      assert_select "li", text: /#{@other_player.username}/, count: 0
+    end
+    assert_select "turbo-stream[action=append][targets=body]", text: /autre/
+  end
+
   test "a player cannot remove anyone from the settings of the room" do
     sign_in @player
     get game_table_path(@game_table)
