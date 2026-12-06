@@ -144,6 +144,18 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_current_path game_table_path(@game_table)
   end
 
+  test "a table renamed shows in the room, which never reloads" do
+    page.execute_script("document.body.dataset.beforeRename = 'yes'")
+
+    @game_table.update!(name: "La Crypte oubliée", locale: "fr")
+
+    assert_selector "#game-room-name", text: "La Crypte oubliée", visible: :all
+    find("a[aria-label='Objets']").send_keys(:escape)
+    assert_selector "#confirm-dialog[open]", text: "Quitter la partie « La Crypte oubliée » ?"
+    within("#confirm-dialog") { click_on "Annuler" }
+    assert_selector "body[data-before-rename]"
+  end
+
   test "Escape closes the window of a portrait first, then asks to leave" do
     find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
     assert_selector "#character-sheet-dialog[open] h2", text: "Aria"
