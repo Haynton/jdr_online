@@ -1334,6 +1334,15 @@ fr:
       count:
         hint: "Combien d'options le joueur peut cocher au plus."
         label: "Nombre de choix"
+      coin_metal:
+        hint: "Le métal de la pièce : sa couleur dans la bourse."
+        label: "Métal de la pièce"
+        values:
+          copper: "Cuivre"
+          electrum: "Électrum"
+          gold: "Or"
+          platinum: "Platine"
+          silver: "Argent"
       currency:
         hint: "Une pièce de l'argent du personnage : montrée dans son inventaire, ajoutée ou retirée par son joueur, donnée par le MJ."
         label: "Pièce de monnaie"
@@ -1666,6 +1675,7 @@ fr:
           one: "Le MJ passe « %{item} » de %{giver} à %{receiver}."
           other: "Le MJ passe %{count} × « %{item} » de %{giver} à %{receiver}."
         money_given: "Le MJ a donné %{count} %{coin} à %{character}."
+        money_handed_over: "%{giver} donne %{count} %{coin} à %{receiver}."
         spell_copied: "%{character} copie « %{spell} » dans son grimoire (%{count} %{coin})."
         spells_changed: "%{character} change ses sorts : %{changes}."
         dice_rolled_html: "%{roller} lance %{notation} : <strong>%{total}</strong>"
@@ -2003,9 +2013,14 @@ fr:
         equipped: "Équipé"
       purse:
         amount: "Somme"
-        coin: "Pièce"
-        remove: "Retirer"
-        title: "Argent"
+        cancel: "Annuler"
+        close: "Fermer"
+        give: "Donner"
+        give_hint: "Chacun reçoit la pièce et la somme choisies dans la bourse."
+        give_title: "Donner des pièces"
+        remove: "Dépenser"
+        spend: "Pièce à dépenser ou à donner"
+        title: "Bourse"
       carried_weight:
         carried: "Poids porté"
         carried_value: "%{carried} sur %{capacity} %{unit}"
@@ -2591,6 +2606,12 @@ fr:
         save: "Enregistrer"
         subtitle: "Les sorts de %{name}, dans les nombres de sa classe et de son niveau. Le changement s'écrit dans le chat."
         title: "Changer mes sorts"
+    purse_gifts:
+      create:
+        invalid_amount: "Indiquez une somme d'au moins 1."
+        no_receiver: "Choisissez au moins un joueur."
+        not_enough: "Il n'y a que %{count} %{coin} dans la bourse."
+        too_much: "%{character} ne peut pas avoir plus de %{max} %{coin}."
     purses:
       update:
         invalid_amount: "Indiquez une somme d'au moins 1."
