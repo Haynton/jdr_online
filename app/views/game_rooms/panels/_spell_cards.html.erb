@@ -1,0 +1,30 @@
+<%# The tab « Sorts » of the window of a character (decision of Anthony, 6 December: « dans un onglet sort, avec des
+    petites cartes qui se chevauchent et s'ouvrent en grande carte de sort », for the player and the game master): the
+    spells it may cast, one pile a level, the cantrips first (spell_deck_piles), the cards of the deck laid over each
+    other (game_rooms/_spell_tab_card), its slots beside the name of each level (_spell_level_slots); a card opens its
+    big card (spells/_card_dialog), only read: casting stays on the card at the bottom of the room. A pile wider than the
+    tab scrolls sideways (a phone). character: the one the game master opened in its window, else their own %>
+<% character = local_assigns[:character] || game_room.own_character %>
+<% piles = spell_deck_piles(spell_deck_spells(character)) %>
+<div class="flex flex-col gap-5" data-controller="spell-card-dialog">
+  <% if piles.empty? %>
+    <p class="text-sm text-muted"><%= t("game_rooms.spell_deck.empty") %></p>
+  <% end %>
+  <% piles.each do |level, pile| %>
+    <section aria-labelledby="character-<%= character.id %>-spell-level-<%= level %>-title">
+      <div class="flex items-center gap-3">
+        <h3 id="character-<%= character.id %>-spell-level-<%= level %>-title" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>">
+          <%= level.zero? ? t("game_rooms.spell_deck.cantrips_name") : t("game_rooms.spell_deck.level_name", level: level) %>
+        </h3>
+        <%= render "game_rooms/panels/spell_level_slots", character: character, level: level unless level.zero? %>
+      </div>
+      <ol class="flex items-end overflow-x-auto px-1 pt-4 pb-2 no-scrollbar">
+        <% pile.each_with_index do |spell, index| %>
+          <%= render "game_rooms/spell_tab_card", spell: spell, character: character,
+                                                  style: spell_deck_card_style(index, pile.size) %>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+  <%= render "game_tables/character_steps/spells/card_dialog" %>
+</div>

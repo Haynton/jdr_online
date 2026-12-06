@@ -1,0 +1,13 @@
+<%# The slots of a level of spells in the tab « Sorts » (game_rooms/panels/_spell_cards), a diamond each, filled while
+    left, as the tabs of the deck of the card; sent again with the other values of the character when a slot is spent
+    or given back (game_tables/character_vitals/_streams) %>
+<span id="character-<%= character.id %>-spell-level-<%= level %>-slots" class="flex flex-wrap items-center gap-3">
+  <% spell_slot_options(character).select { |option| option.level == level && option.count.positive? }.each do |option| %>
+    <span class="flex gap-[3px]" title="<%= spell_deck_slot_name(option) %>">
+      <% option.count.times do |slot_index| %>
+        <span class="<%= SpellDeckTabsHelper::SLOT_DIAMOND_CLASSES[slot_index < option.left] %>" aria-hidden="true"></span>
+      <% end %>
+      <span class="sr-only"><%= spell_deck_slot_name(option) %></span>
+    </span>
+  <% end %>
+</span>
