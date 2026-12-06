@@ -92,7 +92,9 @@ class PersonalStreamLiveTest < ApplicationSystemTestCase
 
     newcomer.update!(username: "conteur")
 
-    assert_selector "#game-room-video-places", text: "conteur"
+    # PartySender draws the parts of every room of the table before they leave: under the load of the CI, longer than
+    # the 5 s Capybara waits by default
+    assert_selector "#game-room-video-places", text: "conteur", wait: 15
   end
 
   private
