@@ -2105,3 +2105,8 @@ Fait dans `fix/p3-room-face-updates` (point 2 du chantier des rechargements, dem
 - **Catalogue de la table changé** : les panneaux « Objets » et « Référence » du MJ se rechargent seuls (`TableBroadcasts#reload_room_panels`, qui sert aussi à « Rencontre »)
 - **Pseudo ou avatar changé** : `PartySender` (places de la visio, joueurs des réglages, fenêtres de don, barre des combattants) au lieu de recharger chaque salle ; un MJ renommé l'est aussi sur la page d'attente
 - Tests : `live_updates_test.rb` (renommage, catalogue, pseudo, MJ renommé sur la page d'attente, jamais de `refresh`), test système `game_room_panels_test.rb` (table renommée : la question de « Quitter » suit, la salle ne se recharge pas)
+
+Fait dans `fix/p3-story-card-inventory` (rapport d'Anthony du 6 décembre : « il manque une icône d'inventaire sur la carte du personnage hors combat ») :
+
+- **Le carré « Inventaire » revient sur la carte de narration**, après « Ma fiche » (retiré le 5 décembre quand l'inventaire est devenu un onglet de « Ma fiche ») : il ouvre la fenêtre « Ma fiche » **sur son onglet Inventaire** (`game_rooms/_sheet_tab_button`, `game_room_panels_controller.js#openSheetTab`, qui ouvre la fenêtre puis choisit l'onglet ; un clic sur ce carré ne compte pas comme un clic à côté du panneau). Seulement quand la fiche a cet onglet (la table a des objets, `GameRoom#sheet_tabs`) : `StoryCardsHelper#story_card_squares`. Pendant les tours, la carte garde « Objets ».
+- Tests : `story_card_test.rb`, test système `game_room_inventory_test.rb` (ouvert sur l'inventaire, même après être revenu sur « En jeu »).
