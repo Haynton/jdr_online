@@ -8,6 +8,7 @@
 module CharacterFighter
   extend ActiveSupport::Concern
   include FighterConditions
+  include ConditionSources
 
   included do
     before_destroy :leave_the_board, prepend: true
