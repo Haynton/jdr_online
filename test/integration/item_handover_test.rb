@@ -87,6 +87,46 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
     assert @game_table.chat_messages.last.game_master_only
   end
 
+  test "from the inventory of a creature, the game master gives to another creature or to a player" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    orc = @game_table.characters.create!(kind: :monster, name: "Orc")
+    daggers = goblin.inventory_items.create!(name: "Dague", quantity: 3)
+    sign_in @game_master
+
+    get game_table_npc_inventory_items_path(@game_table, goblin), headers: { "Turbo-Frame" => "npc_dialog" }
+    assert_select "button[data-item-handover-url-param=?]",
+                  game_table_npc_inventory_item_transfer_path(@game_table, goblin, daggers)
+    assert_select "dialog input[name=character_id][value=?]", orc.id.to_s
+    assert_select "dialog input[name=character_id][value=?]", @pip.id.to_s
+    assert_select "dialog input[name=character_id][value=?]", goblin.id.to_s, count: 0
+
+    post game_table_npc_inventory_item_transfer_path(@game_table, goblin, daggers),
+         params: { character_id: orc.id, quantity: 1 }
+    assert_redirected_to game_table_npc_inventory_items_path(@game_table, goblin)
+    assert_equal 2, daggers.reload.quantity
+    assert_equal 1, orc.inventory_items.find_by!(name: "Dague").quantity
+    assert @game_table.chat_messages.last.game_master_only
+
+    post game_table_npc_inventory_item_transfer_path(@game_table, goblin, daggers),
+         params: { character_id: @pip.id, quantity: 2 }
+    assert_equal @pip, daggers.reload.character
+    assert_not @game_table.chat_messages.last.game_master_only
+  end
+
+  test "a player never gives from a creature, nor the game master to a defeated one or to itself" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    daggers = goblin.inventory_items.create!(name: "Dague", quantity: 1)
+    path = game_table_npc_inventory_item_transfer_path(@game_table, goblin, daggers)
+    sign_in @player
+    post path, params: { character_id: @brune.id }
+    assert_response :not_found
+
+    sign_in @game_master
+    post path, params: { character_id: goblin.id }
+    assert_response :not_found
+    assert_equal goblin, daggers.reload.character
+  end
+
   private
 
   def player_with_character(username, name)

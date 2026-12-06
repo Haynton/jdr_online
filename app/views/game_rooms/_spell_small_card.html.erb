@@ -6,7 +6,7 @@
 <% entry = summary_spell_entry(spell) %>
 <% casting_time = spell_card_casting_time(entry) %>
 <% tags = spell_tags(entry) %>
-<li class="<%= spell_card_tone(entry, character) %>">
+<li class="<%= spell_card_tone(entry, character.game_table) %>">
   <button type="button" class="<%= GameRoomSpellCardsHelper::SMALL_CARD_CLASSES %>" aria-haspopup="dialog"
           data-spell-card-dialog-target="opener" data-action="spell-card-dialog#open">
     <span class="pointer-events-none absolute inset-1.5 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
@@ -34,6 +34,6 @@
     </span>
   </button>
   <template data-spell-card-big>
-    <%= render "game_tables/character_steps/spells/card_big_face", spell: entry, browse_field: spell_browse_field(character) %>
+    <%= render "game_tables/character_steps/spells/card_big_face", spell: entry, browse_field: spell_browse_field(character.game_table) %>
   </template>
 </li>

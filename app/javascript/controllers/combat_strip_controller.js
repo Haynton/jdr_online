@@ -7,8 +7,8 @@ import { laidCopy } from "laid_copy"
 // The strip of the fighters of the game room (game_rooms/_combat_strip): « Lancer le tour par tour » asks whether the
 // table rolls its initiative, then opens the preparation; « Prêt » begins the turns (in the order of initiative, or
 // the one of the strip without a roll), which the game master may reorder (saved at once); « Fin du tour par tour »
-// brings everyone back without an order. A portrait opens its quick sheet above the strip (one at a time; Escape or a
-// click elsewhere closes it), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
+// brings everyone back without an order. A portrait opens the window of its fighter (decision of Anthony, 6 December:
+// no more quick sheet in between), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
 // points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait, and a
 // condition is added to a card from the window of the conditions. The turn by turn is saved by the server, which
 // sends the strip again (TurnByTurns::StripSender); the conditions and the hit points of a creature stay in this page
@@ -19,13 +19,10 @@ const SHOWN_BEFORE_FADING = 3000
 const FADE_DURATION = 600
 const FIRST_SHUFFLE_DELAY = 40
 const SHUFFLE_DELAY_GROWTH = 1.2
-// A quick sheet keeps this much room under the top of the screen, and never gets shorter than MIN_SHEET_HEIGHT
-const SHEET_TOP_MARGIN = 16
 // The places of the fighters in the order, in the strip (a list of places, or the card in the middle of the turns)
 const FIGHTER_PLACES = "li[data-token-id], section[data-token-id]"
 // The list of those out of the fight during the turns (game_rooms/_out_of_fight, OutOfFightHelper::LIST_ID)
 const OUT_OF_FIGHT_LIST_ID = "game-room-out-of-fight"
-const MIN_SHEET_HEIGHT = 160
 
 // Where each portrait stood before the server sent the strip again: the new strip slides them from there
 let positionsBeforeSwap = null
@@ -38,12 +35,10 @@ let lastRollsPlayed = null
 // click and its stream (TurnByTurns::StripSender, the same HTML); the second one is left out. Drawn again, it closed
 // the menu of the round pill opened in between, and started the moves of the places over
 let lastStripDrawn = null
-// The content of the quick sheet open when the strip is sent again: shown in the new sheet while it loads afresh
-let openSheetBeforeSwap = null
 
 export default class extends Controller {
   static targets = [
-    "portrait", "sheet", "conditionsDialog", "conditionsTitle"
+    "portrait", "conditionsDialog", "conditionsTitle"
   ]
   static values = {
     conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
@@ -53,8 +48,6 @@ export default class extends Controller {
   // strip sent again shows at once as it is (data-reordering: the game master may change the order)
   connect() {
     this.reordering = this.element.hasAttribute("data-reordering")
-    this.reopenRememberedSheet()
-    this.showTheTurnSheet()
     if (this.freshRollsValue) this.showTheRolls()
     // Once every side has put away behind « +N » what does not fit (party_fit_controller.js, connected after this
     // one): measured before, the places all stood in the page, then most went away under the moves (« ça glitch
@@ -80,22 +73,6 @@ export default class extends Controller {
     noteTheTurnStrip(this.element, this.portraitTargets)
     const focused = this.element.contains(document.activeElement) ? document.activeElement : null
     focusedKeyBeforeSwap = focused?.closest("[data-combat-strip-target=portrait]")?.dataset.groupKey ?? null
-    this.noteTheOpenSheet()
-  }
-
-  noteTheOpenSheet() {
-    const sheet = this.sheetTargets.find((candidate) => !candidate.hidden)
-    const frame = sheet?.querySelector("turbo-frame")
-    openSheetBeforeSwap = frame ? { key: sheet.dataset.groupKey, content: [...frame.childNodes] } : null
-  }
-
-  // Only the sheet of the turn comes with the strip, the others load once shown (game_rooms/_combat_sheet): the one
-  // reopened keeps what it showed until its new content comes, instead of opening empty
-  fillWithItsLastContent(sheet) {
-    const noted = openSheetBeforeSwap
-    openSheetBeforeSwap = null
-    const frame = sheet.querySelector("turbo-frame")
-    if (noted?.key === sheet.dataset.groupKey && frame && !frame.hasChildNodes()) frame.replaceChildren(...noted.content)
   }
 
   giveFocusBack() {
@@ -221,76 +198,6 @@ export default class extends Controller {
     this.shuffleTimers.push(setTimeout(() => this.shuffle(mark, stopTime, delay * SHUFFLE_DELAY_GROWTH), delay))
   }
 
-  // The quick sheet open stays open when the room is refreshed by the server (a player who levels up: Anthony's report
-  // of 30 November), remembered for this tab (sessionStorage, one key per table); only a click elsewhere or Escape
-  // close it
-  reopenRememberedSheet() {
-    const key = readStored(this.sheetStorageKey)
-    const portrait = key && this.portraitTargets.find((candidate) => candidate.dataset.groupKey === key)
-    const sheet = key && this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
-    if (!portrait || !sheet) return
-
-    this.fillWithItsLastContent(sheet)
-    sheet.hidden = false
-    this.fitSheet(sheet)
-    portrait.setAttribute("aria-expanded", "true")
-  }
-
-  get sheetStorageKey() {
-    return `game_room_sheet:${window.location.pathname}`
-  }
-
-  // The quick sheet of the fighter whose turn it is: the panel of the turn of the game master (decision of 3 December),
-  // open unless another sheet is, or unless he collapsed it on this very turn (remembered for the tab)
-  showTheTurnSheet() {
-    const sheet = this.turnSheet
-    if (!sheet || this.sheetTargets.some((other) => !other.hidden)) return
-    if (readStored(this.turnStorageKey) === this.turnValue) return
-
-    sheet.hidden = false
-    this.fitSheet(sheet)
-    this.portraitOf(sheet)?.setAttribute("aria-expanded", "true")
-  }
-
-  // Above the card, as high as the screen leaves it (« ça déborde de l'écran », Anthony, 5 December): its bottom on the
-  // card, its top SHEET_TOP_MARGIN under the top of the screen, what does not fit scrolling inside it
-  fitSheet(sheet) {
-    sheet.style.maxHeight = ""
-    const roomAbove = sheet.getBoundingClientRect().bottom - SHEET_TOP_MARGIN
-    sheet.style.maxHeight = `${Math.max(roomAbove, MIN_SHEET_HEIGHT)}px`
-  }
-
-  fitOpenSheet() {
-    const sheet = this.sheetTargets.find((candidate) => !candidate.hidden)
-    if (sheet) this.fitSheet(sheet)
-  }
-
-  collapseTurnSheet() {
-    writeStored(this.turnStorageKey, this.turnValue)
-    this.hideSheets()
-  }
-
-  // Its portrait collapses it when it shows, opens it again when it does not
-  toggleTurnSheet(sheet) {
-    if (!sheet.hidden) return this.collapseTurnSheet()
-
-    writeStored(this.turnStorageKey, null)
-    this.hideSheets()
-    this.showTheTurnSheet()
-  }
-
-  get turnSheet() {
-    return this.sheetTargets.find((sheet) => sheet.hasAttribute("data-turn-sheet"))
-  }
-
-  get turnStorageKey() {
-    return `game_room_turn_sheet:${window.location.pathname}`
-  }
-
-  portraitOf(sheet) {
-    return this.portraitTargets.find((portrait) => portrait.dataset.groupKey === sheet.dataset.groupKey)
-  }
-
   // During a turn by turn, the game master drags a place of the strip with the mouse or a finger, or moves it with Alt
   // and an arrow. A drag made by hand rather than the native drag and drop: a portrait is a button, from which a
   // browser starts no native drag. One place dragged at a time: a second finger, or a press during a drag, is left alone
@@ -405,7 +312,7 @@ export default class extends Controller {
         lifted.remove()
         place.removeAttribute("data-dragged")
       })
-    // The release ends the drag: it must not open the quick sheet of the portrait
+    // The release ends the drag: it must not open the window of the portrait
     this.draggedJustNow = true
     setTimeout(() => { this.draggedJustNow = false }, 0)
     this.saveNewOrder(place)
@@ -504,65 +411,22 @@ export default class extends Controller {
     return [...inFight.slice(first), ...inFight.slice(0, first), ...outOfFight]
   }
 
-  // A picture of the window of the fighters: the window closes, the quick sheet of the fighter opens above the strip
-  // (decision of Anthony, 5 December); a drag released on it opens nothing
-  openSheetFromWindow(event) {
+  // A picture of the window of the fighters: that window closes, the window of the fighter opens (decision of
+  // Anthony, 5 December); a drag released on it opens nothing
+  openFromFightersWindow(event) {
     if (this.draggedJustNow) return
 
     event.currentTarget.closest("dialog")?.close()
-    this.toggleSheet(event)
+    this.openWindow(event)
   }
 
-  toggleSheet(event) {
+  // The window of a fighter (the sheet of a player's character, the tabs of a creature) loads into its frame and opens
+  // once arrived (frame_dialog_controller.js); the release of a drag opens nothing
+  openWindow(event) {
     if (this.draggedJustNow) return
-    if (event.currentTarget.dataset.windowUrl) return this.openWindow(event.currentTarget)
 
-    const key = event.currentTarget.dataset.groupKey
-    const sheet = this.sheetTargets.find((candidate) => candidate.dataset.groupKey === key)
-    if (sheet === this.turnSheet) return this.toggleTurnSheet(sheet)
-
-    const opening = sheet.hidden
-    this.hideSheets()
-    if (!opening) return this.closeSheets()
-
-    sheet.hidden = false
-    this.fitSheet(sheet)
-    event.currentTarget.setAttribute("aria-expanded", "true")
-    writeStored(this.sheetStorageKey, key)
-  }
-
-  // A creature has no quick sheet: its window, in two tabs « En jeu » and « Fiche » (game_tables/npcs/_window_tabs),
-  // loads into its frame and opens once arrived (frame_dialog_controller.js); a quick sheet left open goes
-  openWindow(opener) {
-    this.closeSheets()
-    Turbo.visit(opener.dataset.windowUrl, { frame: opener.dataset.windowFrame })
-  }
-
-  // Escape, a click elsewhere, a creature taken: the sheet opened goes, the one of the turn stays or comes back. The
-  // Escape that closes a sheet goes no further: the room would ask to leave the game (game_room_panels_controller.js)
-  closeSheets(event) {
-    if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
-    const sheetOpen = this.sheetTargets.some((sheet) => !sheet.hidden && sheet !== this.turnSheet)
-    if (sheetOpen && event?.type === "keydown") event.preventDefault()
-
-    this.hideSheets()
-    this.showTheTurnSheet()
-  }
-
-  hideSheets() {
-    this.sheetTargets.forEach((sheet) => { sheet.hidden = true })
-    writeStored(this.sheetStorageKey, null)
-    // The portraits, and on the card of the turn of the game master its picture and « Fiche rapide »
-    this.element.querySelectorAll("[aria-controls^='combat-sheet-'][aria-expanded]").forEach((opener) => {
-      opener.setAttribute("aria-expanded", "false")
-    })
-  }
-
-  closeOnOutsideClick(event) {
-    if (this.hasConditionsDialogTarget && this.conditionsDialogTarget.open) return
-    // A condition just removed by this click is no longer in the page: not a click elsewhere
-    if (!event.target.isConnected) return
-    if (!this.element.contains(event.target)) this.closeSheets()
+    const { windowUrl, windowFrame } = event.currentTarget.dataset
+    Turbo.visit(windowUrl, { frame: windowFrame })
   }
 
   // On a narrow screen the portraits scroll: the one whose turn it is (data-current, from the server) is brought into
@@ -607,25 +471,6 @@ export default class extends Controller {
   // A click on the backdrop reaches the <dialog> itself; a click inside lands on its content
   closeConditionsOnBackdrop(event) {
     if (event.target === this.conditionsDialogTarget) this.closeConditions()
-  }
-}
-
-// Storage can be blocked (private window): the sheet still opens, only the room forgets it (an open sheet, a sheet of
-// the turn collapsed)
-const readStored = (storageKey) => {
-  try {
-    return sessionStorage.getItem(storageKey)
-  } catch {
-    return null
-  }
-}
-
-const writeStored = (storageKey, value) => {
-  try {
-    if (value) sessionStorage.setItem(storageKey, value)
-    else sessionStorage.removeItem(storageKey)
-  } catch {
-    // Nothing to do: the room opens with no quick sheet next time
   }
 }
 

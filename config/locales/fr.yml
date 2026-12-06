@@ -1860,8 +1860,6 @@ fr:
       waiting: "En attente"
     action_dock:
       label: "Actions du MJ"
-    combat_sheet:
-      collapse: "Réduire"
     combat_strip:
       ask_roll: "Demander un jet"
       long_rest: "Repos long"
@@ -1869,6 +1867,7 @@ fr:
       short_rest: "Repos court"
       short_rest_confirm: "Repos court pour %{name} ? Ses ressources reviennent comme le modèle le dit."
       passive: "%{name} passive"
+      passive_short: "Passive"
       add_condition: "Ajouter un état"
       cancel_preparation: "Annuler"
       close_conditions: "Fermer les états"
@@ -2012,6 +2011,8 @@ fr:
         take_one: "Retirer 1 %{name}"
         take_one_short: "−1"
         title: "Inventaire"
+      grimoire:
+        title: "Grimoire"
       items:
         give: "Donner"
         give_item: "Donner %{item}"
@@ -2136,8 +2137,9 @@ fr:
       label: "Outils de la partie"
     game_master_turn_card:
       inventory: "Inventaire de %{name}"
-      open_sheet: "Fiche rapide de %{name}"
-      sheet: "Fiche rapide"
+      open_sheet: "Fiche de %{name}"
+      sheet: "Fiche"
+      spells: "Sorts de %{name}"
     turn_card:
       their_turn: "C'est son tour."
     turn_card_attack:
@@ -2183,6 +2185,9 @@ fr:
         end: "Cesser de se concentrer"
         end_confirm: "Cesser de se concentrer sur « %{spell} » ? Son effet prend fin."
         end_button: "Cesser"
+        end_on: "Cesser de se concentrer sur « %{spell} »"
+        held: "Concentration : %{spell}"
+        short: "Conc."
       damage_defenses:
         line: "%{label} : %{types}"
         open: "Défenses"
@@ -2525,6 +2530,13 @@ fr:
         too_many_attuned:
           one: "Déjà %{count} objet lié : retirez-en un d'abord."
           other: "Déjà %{count} objets liés : retirez-en un d'abord."
+    grimoires:
+      show:
+        back: "Retour à la partie"
+        cantrips: "Sorts mineurs"
+        close: "Fermer"
+        subtitle: "Tous les sorts de la table, par niveau. « Lire la carte » donne tout le sort."
+        title: "Grimoire"
     spell_choices:
       spellbook_copy:
         cost: "%{count} %{coin}"
@@ -3036,6 +3048,9 @@ fr:
         remove: "Retirer %{name}"
         remove_button: "Retirer"
         remove_confirm: "Retirer « %{name} » de son inventaire ?"
+        transfer_item: "Donner %{name} à un autre personnage"
+        transfer_submit: "Donner"
+        transfer_title: "Donner « %{name} »"
       index:
         empty: "Il ne porte rien. Donnez-lui un objet depuis le panneau « Objets »."
         subtitle: "%{kind} · Inventaire"

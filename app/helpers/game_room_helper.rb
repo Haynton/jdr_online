@@ -12,7 +12,7 @@ module GameRoomHelper
     "character" => "shared/icons/venetian_mask", "npcs" => "shared/icons/users_round", "maps" => "shared/icons/map",
     "map_editor" => "shared/icons/pickaxe", "dice" => "shared/icons/d20",
     "items" => "shared/icons/breastplate", "inventory" => "shared/icons/adventurer_pack",
-    "spells" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
+    "spells" => "shared/icons/grimoire", "grimoire" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
     "features" => "shared/icons/aura", "details" => "shared/icons/scroll_text",
     "encounter" => "shared/icons/swords",
     "rules" => "shared/icons/book_open", "reference" => "shared/icons/book_open"

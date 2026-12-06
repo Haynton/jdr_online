@@ -78,8 +78,8 @@
     </section>
 
     <%# On the right (decision of Anthony, 6 December: « mieux organiser les colonnes », « Défenses » easier to reach):
-        its damage defenses and their button at the top, its concentration, its experience and the level, then its
-        spell slots under them %>
+        its damage defenses and their button at the top, its concentration, its spell slots, then its experience and the
+        level under them (« j'aurais interverti ») %>
     <div class="flex flex-col gap-5">
       <div class="flex items-center gap-3">
         <div class="min-w-0 flex-1">
@@ -89,14 +89,14 @@
         <%= render "game_rooms/vitals/damage_defenses_dialog", character: character %>
       </div>
       <div class="has-[>:empty]:hidden"><%= render "game_rooms/vitals/concentration", character: character %></div>
-      <div class="has-[>:empty]:hidden"><%= render "game_rooms/level_grant", character: character, game_table: character.game_table %></div>
       <% if fighter&.spell_slots.present? %>
-        <div class="flex flex-col gap-4 border-t border-line pt-4">
+        <div class="flex flex-col gap-4">
           <% fighter.spell_slots.each do |slots| %>
             <%= render "game_rooms/spell_slots", slots: slots, character: character %>
           <% end %>
         </div>
       <% end %>
+      <div class="border-t border-line pt-4 has-[>:empty]:hidden"><%= render "game_rooms/level_grant", character: character, game_table: character.game_table %></div>
     </div>
   </div>
 </div>

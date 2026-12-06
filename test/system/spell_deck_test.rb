@@ -84,6 +84,26 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_equal ["action"], @grom_token.reload.turn_actions_spent
   end
 
+  test "on the turn of a player, the game master reads their deck from the card of the turn, nothing to cast" do
+    start_the_turns
+    Capybara.reset_session!
+    visit new_user_session_path
+    fill_in "user_email", with: "maitre@example.com"
+    fill_in "user_password", with: TEST_PASSWORD
+    find("input[type=submit]").click
+    assert_selector "#side-nav"
+    visit game_table_path(@game_table)
+    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
+
+    find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("label[title='Niveau 2 : 2 sur 2']").click
+    find("button[data-key=misty-step]").click
+
+    assert_selector "#spell-deck-card-misty-step", text: "Foulée brumeuse"
+    assert_no_selector "#spell-deck-card-misty-step button[name=spell]"
+  end
+
   private
 
   # Grom is a mage of level 3 (4 slots of level 1, 2 of level 2) who knows the spells above, always prepared

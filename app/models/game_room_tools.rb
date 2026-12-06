@@ -8,7 +8,7 @@ class GameRoomTools
   # (decision of 5 December: the rules and the prices in one panel « Référence », its tabs, so that the bar is shorter)
   # only when the template declares them (TemplateCopy#encounters, #rule_sheets, #price_lists)
   GAME_MASTER_GROUPS = {
-    "map" => %w[maps map_editor], "library" => %w[npcs items encounter reference], "dice" => %w[dice]
+    "map" => %w[maps map_editor], "library" => %w[npcs items grimoire encounter reference], "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
   # their character, in its window (with their inventory, skills, features and the rest of their sheet in its tabs,
@@ -25,6 +25,10 @@ class GameRoomTools
   # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
   # the bar of tools and the tools that build the map of the map editor, over the board)
   MODE_TOOLS = %w[map_editor].freeze
+  # The tools that open a page in the window of the room instead of a panel: every spell of the table, read as cards
+  # (decision of Anthony, 6 December: « le grimoire entier », in the window of « Changer mes sorts »,
+  # GameTables::GrimoiresController)
+  WINDOW_TOOLS = %w[grimoire].freeze
 
   def initialize(game_room)
     @game_room = game_room
@@ -37,7 +41,7 @@ class GameRoomTools
   end
 
   def panels
-    groups.values.flatten - MODE_TOOLS
+    groups.values.flatten - MODE_TOOLS - WINDOW_TOOLS
   end
 
   # Those of SHEET_TABS this player's sheet has, in their order; none for the game master
@@ -60,6 +64,10 @@ class GameRoomTools
     MODE_TOOLS.include?(tool)
   end
 
+  def opens_a_window?(tool)
+    WINDOW_TOOLS.include?(tool)
+  end
+
   def coming_soon?(panel)
     COMING_SOON_PANELS.include?(panel)
   end
@@ -78,6 +86,7 @@ class GameRoomTools
   def game_master_missing
     missing = []
     missing << "items" unless table_offers_catalog?
+    missing << "grimoire" unless Catalogs::TableCatalog.new(@game_table).entries("spell").exists?
     missing << "encounter" if @game_table.encounters.blank?
     missing << "reference" if @game_table.rule_sheets.empty? && @game_table.price_lists.empty?
     missing

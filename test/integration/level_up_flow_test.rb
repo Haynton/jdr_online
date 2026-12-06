@@ -25,7 +25,8 @@ class LevelUpFlowTest < ActionDispatch::IntegrationTest
 
   test "the game master gives a level, said in the chat; the player makes its choices and reaches it" do
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
     assert_select "form[action=?]", game_table_level_grant_path(@game_table, character_id: @character.id)
 
     post game_table_level_grant_path(@game_table, character_id: @character.id), as: :turbo_stream

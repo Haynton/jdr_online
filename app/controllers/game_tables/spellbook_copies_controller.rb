@@ -2,7 +2,8 @@
 # for a cost in gold per level of the spell, declared by its class: copy_cost), from the window « Changer mes sorts »
 # of the game room: the cost is taken from its purse (refused when it has not enough), the spell written in the book,
 # and the copy written in the chat of the table (the game master judges whether the spell was found). Only a player
-# accepted at the table, with a complete character whose class has a spellbook; anyone else gets a 404
+# accepted at the table, with a complete character whose class has a spellbook, out of a turn by turn (as its spells,
+# GameTables::SpellChoicesController); anyone else, or during one, gets a 404
 module GameTables
   class SpellbookCopiesController < ApplicationController
     include VariesOnTurboFrame
@@ -10,6 +11,8 @@ module GameTables
     def create
       participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
       @game_table = participation.game_table
+      raise ActiveRecord::RecordNotFound if @game_table.turns_running?
+
       @character = participation.character
       book = @character&.complete? && @character.spellbook_of_class
       raise ActiveRecord::RecordNotFound unless book&.any?

@@ -31,10 +31,10 @@
       <p class="truncate text-xs text-muted"><%= combat_fighter_subtitle(fighter) %></p>
       <%= render "game_rooms/story_card_badges", character: character %>
     </div>
+    <%= render "game_rooms/vitals/concentration_badge", character: character %>
     <%= render "game_rooms/vitals/stance", character: character %>
     <%= render "game_rooms/story_card_stats", character: character %>
   </div>
-  <%= render "game_rooms/vitals/concentration", character: character %>
   <%# contents: the deck is placed from the card itself %>
   <div class="contents" data-controller="spell-deck"
        data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place">

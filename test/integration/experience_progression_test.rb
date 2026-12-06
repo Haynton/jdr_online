@@ -54,9 +54,10 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
     assert_equal "milestones", @game_table.reload.progression_method_choice
   end
 
-  test "the game master gives points from the quick sheet, written in the chat of the game master only" do
+  test "the game master gives points from the window of the character, written in the chat of the game master only" do
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
     assert_select "form[action=?] input[name=amount][value='100']",
                   game_table_experience_gift_path(@game_table, character_id: @character.id)
     assert_select "p", text: "0 sur 300"
@@ -104,7 +105,8 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
   test "once the points reach the next level, the game master is told and still gives the level" do
     @character.update!(experience_points: 350)
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
 
     assert_select "p", text: "Niveau 2 atteint."
     assert_select "form[action=?] button.border-brass",

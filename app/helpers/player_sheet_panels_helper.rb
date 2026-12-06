@@ -116,12 +116,6 @@ module PlayerSheetPanelsHelper
     field["type"] == "number" && character.sheet.to_h[field["key"]].to_i.positive?
   end
 
-  # « Changer mes sorts »: a character whose class has spells to choose (GameTables::SpellChoicesController checks
-  # the same)
-  def own_spells_changeable?(character)
-    character.complete? && character.spell_choices_by_class.any? { |choices| choices.groups.any? }
-  end
-
   # Everything else the summary sheet shows, by section, in the groups of the summary sheet (the panel « Détails »):
   # nothing short of the sheet is missing from the panels, whatever the template (the long texts are in « Modifier ma
   # fiche », GROUPS_LEFT_OUT_OF_DETAILS). Left out, shown by another panel: the

@@ -4,7 +4,7 @@
     shrink (pills would look like the intents above them); under them, for the part chosen, one sentence that says what it is (where its spells come from, when they change),
     and its counts (the spells taken go in the hand at the foot, _spell_hand_cards); then the
     cards of that part, in one row, with a pill per level when it holds several (spell_hand_controller.js#select;
-    without JavaScript every part shows). rows: the SpellCardRows %>
+    without JavaScript every part shows). rows: the SpellCardRows; game_table: the table whose spells they are %>
 <div class="flex min-w-0 flex-col gap-3">
   <div class="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-line" role="group" aria-label="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.to_pick") %>">
     <% rows.each_with_index do |row, position| %>
@@ -26,7 +26,10 @@
                     data: { controller: "card-row", spell_hand_target: "partCards", row: row.key } do %>
       <%# Its room kept whatever the length of the sentence (changing tabs does not move what is under it): two lines from
           1024 px, one from 1280 px, where every sentence holds on the whole width %>
-      <p class="text-xs leading-4 text-muted lg:min-h-8 xl:min-h-4"><%= row.hint %></p>
+      <%# None in the grimoire of the table, whose parts have no sentence %>
+      <% if rows.any?(&:hint) %>
+        <p class="text-xs leading-4 text-muted lg:min-h-8 xl:min-h-4"><%= row.hint %></p>
+      <% end %>
       <%# Its counts, the spells taken, its levels, the arrows: one line above its cards %>
       <div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:flex-nowrap">
         <%= render "game_tables/character_steps/spells/counters", row: row, character: character %>
@@ -47,7 +50,7 @@
           data-action="scroll->card-row#toggleButtons scroll->spell-hand#followRow">
         <% row.spells.each do |spell| %>
           <%= render "game_tables/character_steps/spells/card", character: character, spell: spell, row: row,
-                                                               browse_field: browse_field %>
+                                                               browse_field: browse_field, game_table: game_table %>
         <% end %>
         <%= render "game_tables/character_steps/spells/row_empty", row: row %>
       </ul>

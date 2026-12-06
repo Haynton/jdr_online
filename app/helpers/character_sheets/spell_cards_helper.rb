@@ -67,13 +67,13 @@ module CharacterSheets
     end
 
     # The field of the spells the template marks to browse them by (the intents), nil when it has none
-    def spell_browse_field(character)
-      spell_fields_of(character).find { |field| field["browse"] }
+    def spell_browse_field(game_table)
+      spell_fields_of(game_table).find { |field| field["browse"] }
     end
 
     # The tone of the school of a spell: the place of its school among the options of the field
-    def spell_card_tone(spell, character)
-      options = Array(spell_fields_of(character).find { |field| field["key"] == "school" }&.dig("options"))
+    def spell_card_tone(spell, game_table)
+      options = Array(spell_fields_of(game_table).find { |field| field["key"] == "school" }&.dig("options"))
       TONE_CLASSES[options.index(spell.properties["school"]).to_i % TONE_CLASSES.size]
     end
 
@@ -137,8 +137,8 @@ module CharacterSheets
 
     private
 
-    def spell_fields_of(character)
-      CatalogEntry.declared_fields(character.game_table, "spell_fields")
+    def spell_fields_of(game_table)
+      CatalogEntry.declared_fields(game_table, "spell_fields")
     end
   end
 end

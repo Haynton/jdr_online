@@ -72,6 +72,11 @@ class GameTable < ApplicationRecord
 
   # The template makes its characters start at a level the table sets (a field from_table: "starting_level"): the
   # step Settings then asks it. A template without levels ("Cosmic horror") asks nothing there
+  # A turn by turn under way: the players then keep their spells (decision of Anthony, 6 December)
+  def turns_running?
+    turn_by_turn&.running? || false
+  end
+
   def asks_starting_level?
     character_sheet_fields.any? { |field| field["from_table"] == "starting_level" }
   end

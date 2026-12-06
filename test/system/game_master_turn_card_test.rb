@@ -26,19 +26,15 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     TurnByTurns::Ready.new(@game_table.reload).call
   end
 
-  test "the card of the one whose turn it is; its picture opens its quick sheet, a click on the board closes it" do
+  test "the card of the one whose turn it is; its picture opens the window of the character, no quick sheet" do
     open_room_as_game_master
 
     within("#game-room-turn-card") do
       assert_selector "h2", text: "Aria"
-      find("button[aria-label='Fiche rapide de Aria']").click
+      find("button[aria-label='Fiche de Aria']").click
     end
-    assert_selector "section[data-combat-strip-target=sheet]", text: "Aria"
-    assert_no_selector "section[data-turn-sheet]", visible: :all
-
-    # On the board, right of the sheet: it spans the middle of the screen from its top third down
-    page.driver.browser.action.move_to_location(1000, 300).click.perform
-    assert_no_selector "section[data-combat-strip-target=sheet]"
+    assert_selector "dialog#character-sheet-dialog[open] #character-sheet-dialog-title", text: "Aria"
+    assert_no_selector "section[data-combat-strip-target=sheet]", visible: :all
   end
 
   test "the portrait of a creature opens its window on « En jeu »; Escape closes it, and only it" do

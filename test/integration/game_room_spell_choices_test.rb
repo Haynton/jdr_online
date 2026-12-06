@@ -40,6 +40,20 @@ class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "during a turn by turn, the player keeps their spells: no « Changer mes sorts », the server refuses" do
+    @game_table.create_turn_by_turn!(status: :running)
+    sign_in @player
+    get game_table_path(@game_table)
+
+    assert_select "a[href=?]", edit_game_table_spell_choice_path(@game_table), count: 0
+
+    get edit_game_table_spell_choice_path(@game_table), headers: @frame
+    assert_response :not_found
+    patch game_table_spell_choice_path(@game_table), params: { character: { spell_keys: %w[fire-bolt] } }
+    assert_response :not_found
+    assert_equal %w[fire-bolt magic-missile], @character.reload.spells.pluck("key").sort
+  end
+
   test "the spells changed are saved, the room refreshed and the change written in the chat" do
     sign_in @player
     # The other rooms of the table follow (the quick sheet of the game master)

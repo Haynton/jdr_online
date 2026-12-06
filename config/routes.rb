@@ -42,7 +42,10 @@ Rails.application.routes.draw do
         resource :avatar, only: %i[update destroy], controller: "npc_avatars"
         # What it carries, from the card of its turn in the game room: the items given to it, one more or one fewer,
         # or taken away
-        resources :inventory_items, only: %i[index update destroy], controller: "npc_inventory_items"
+        resources :inventory_items, only: %i[index update destroy], controller: "npc_inventory_items" do
+          # Handed to another creature or to a player's character by the game master
+          resource :transfer, only: :create, controller: "npc_item_transfers"
+        end
         # What play changes on it, from the tab « En jeu » of its window, placed on the board or not: its hit points
         # and its temporary hit points, its conditions
         resource :hit_points, only: :update, controller: "npc_hit_points"
@@ -118,6 +121,8 @@ Rails.application.routes.draw do
       resources :character_sheets, only: :show
       # The notes of the game master on that character, at the end of « Détails » of its window
       resources :character_notes, only: :update
+      # Every spell of the table, read by the game master from the bar of the room: the cards of « Changer mes sorts »
+      resource :grimoire, only: :show
       # The game master gives an item of the catalog of the table to a player, from the game room
       resource :item_gift, only: :create
       resource :money_gift, only: :create
@@ -183,8 +188,6 @@ Rails.application.routes.draw do
       # « Lancer pour eux » of the panel of the initiatives, during the preparation (TurnByTurns::PlayersInitiatives)
       resource :players_initiatives, only: :create
       resource :turn_order, only: :update
-      # A quick sheet of the strip of the fighters, loaded when the game master opens it (game_rooms/_combat_sheet)
-      resources :combat_sheets, only: :show
       resource :next_turn, only: :create
       # « Fin de tour » of a player, on the turn of their character or of one of its companions
       resource :turn_end, only: :create

@@ -5,6 +5,8 @@ require "turbo/broadcastable/test_helper"
 # tools of its bar in groups and by role, the party, and the sheet of a character in its window (any player's for the
 # game master, their own for a player)
 class GameRoomTest < ActionDispatch::IntegrationTest
+  SHEET_FRAME_HEADERS = { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }.freeze
+
   include Turbo::Broadcastable::TestHelper
   include LivekitEnvironment
 
@@ -530,7 +532,6 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     assert_select "[data-controller~=game-room-panels][data-action~='room-board:plain-click->game-room-panels#closeFromBoard']"
     assert_select "[data-action~='room-board:creature-taken->game-room-panels#closeFromBoard']"
-    assert_select "[data-action~='room-board:creature-taken@window->combat-strip#closeSheets']"
   end
 
   test "online, the simulated parts are hidden: no conditions; the turns, the quick sheets and placing are saved" do
@@ -543,13 +544,11 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'] [data-start-turns]", count: 1
     assert_select "[data-room-board-target=creaturePlacer]:not([data-room-board-kind-param=pc])", count: 1
     assert_select "[data-action='fighter-card#changeHitPoints'], [data-action='fighter-card#openConditions']", count: 0
-    # The quick sheet of a player, the panel of their turn, loads once opened (GameTables::CombatSheetsController)
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
-    assert_select "turbo-frame#combat-sheet-body-character-#{@character.id}" do
+    # The window of a player's character places its token, saved too
+    get game_table_character_sheet_path(@game_table, @character), headers: SHEET_FRAME_HEADERS
+    assert_select "turbo-frame#character_sheet_dialog" do
       assert_select "[data-room-board-target=creaturePlacer][data-room-board-kind-param=pc]" \
                     "[data-room-board-id-param='#{@character.id}']", count: 1
-      assert_select "a[href=?][data-turbo-frame=character_sheet_dialog]",
-                    game_table_character_sheet_path(@game_table, @character)
     end
   ensure
     Rails.env = original_environment
@@ -559,9 +558,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     @game_table.sheet_template.update!(rest_rules: [{ "key" => "long_rest", "label" => "Repos long" }])
     @character.update_columns(sheet: @character.sheet.merge("hp" => { "current" => 10, "max" => 12 }))
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character), headers: SHEET_FRAME_HEADERS
 
-    assert_select "turbo-frame#combat-sheet-body-character-#{@character.id}" do
+    assert_select "turbo-frame#character_sheet_dialog" do
       assert_select "form[action=?] input[name=hit_points_delta][value='-1']",
                     game_table_character_vital_path(@game_table, @character)
       assert_select "form[action=?]", long_rest_game_table_character_vital_path(@game_table, @character)
@@ -583,9 +582,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     @character.inventory_items.create!(name: "Cotte de mailles", equipped: true,
                                        properties: { "armor_base" => 16, "armor_dexterity_cap" => 0 })
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character), headers: SHEET_FRAME_HEADERS
 
-    assert_select "turbo-frame#combat-sheet-body-character-#{@character.id}" do
+    assert_select "turbo-frame#character_sheet_dialog" do
       assert_select "#character-#{@character.id}-armor-class", text: "16"
       assert_select "form[action=?] input[name=adjust][value=armor_class_bonus]",
                     game_table_character_vital_path(@game_table, @character)
@@ -688,7 +687,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
   test "a player spends a spell slot, written in the chat of the game master only; a long rest gives it back" do
     sign_in @game_master
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character), headers: SHEET_FRAME_HEADERS
     path = game_table_character_vital_spell_slot_path(@game_table, @character, 1)
     assert_select "#character-#{@character.id}-spell-slots form[action=?]", path
 
@@ -895,11 +894,11 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-npcs a[href=?]", new_game_table_npc_path(@game_table), text: /Créer un PNJ/
     assert_not_includes tool_names, "Objets"
     assert_select "[aria-label*=initiative]", count: 0
-    get game_table_combat_sheet_path(@game_table, "character-#{@character.id}")
+    get game_table_character_sheet_path(@game_table, @character), headers: SHEET_FRAME_HEADERS
     assert_select "form[action=?]", long_rest_game_table_character_vital_path(@game_table, @character), count: 0
     assert_select "form[action=?]", short_rest_game_table_character_vital_path(@game_table, @character), count: 0
     # No initiative in the template: none simulated on the strip (« INIT. 5 » before), the portraits say the name alone
-    assert_select "#combat-sheet-body-character-#{@character.id} dt", text: /init/i, count: 0
+    assert_select "#character_sheet_dialog dt", text: /init/i, count: 0
 
     sign_in @player
     get game_table_path(@game_table)
