@@ -63,6 +63,9 @@ class GameTable < ApplicationRecord
   belongs_to :board_game_map, class_name: "GameMap", optional: true
   has_one :turn_by_turn, dependent: :destroy
 
+  # What the list of its participants reads (avatar, username, the character the question « Retirer ? » names)
+  scope :with_participants, -> { includes(participations: [:character, { user: { avatar_attachment: :blob } }]) }
+
   # Typed in a text area of one line on the first step of the creation: a line break or spaces around are taken away
   normalizes :name, with: lambda(&:squish)
   validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }

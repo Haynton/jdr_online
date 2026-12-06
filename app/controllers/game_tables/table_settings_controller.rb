@@ -16,6 +16,7 @@ module GameTables
     before_action :set_available_sheet_templates
 
     def show
+      load_the_participants if @section == "players"
       @player_invitation = PlayerInvitation.new(game_table: @game_table)
     end
 
@@ -39,6 +40,11 @@ module GameTables
       @sections = TableSettingsSections.new(@game_table)
       @section = params[:section]
       raise ActiveRecord::RecordNotFound unless @sections.include?(@section)
+    end
+
+    # Their avatars and usernames without a query per player, as on the summary of the creation
+    def load_the_participants
+      @game_table = GameTable.with_participants.find(@game_table.id)
     end
 
     def assign_section_params

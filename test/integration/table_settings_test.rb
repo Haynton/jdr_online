@@ -126,6 +126,20 @@ class TableSettingsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "the section Players makes as many queries for three players as for one" do
+    invite = lambda do |name|
+      player = User.create!(email: "#{name}@example.com", username: name, password: TEST_PASSWORD)
+      @game_table.participations.create!(user: player, role: :player)
+    end
+    invite.call("luara")
+    get game_table_table_setting_path(@game_table, "players")
+    queries_for_one = count_queries_of { get game_table_table_setting_path(@game_table, "players") }
+    invite.call("brann")
+    invite.call("ysolde")
+
+    assert_equal queries_for_one, (count_queries_of { get game_table_table_setting_path(@game_table, "players") })
+  end
+
   test "players are invited from the section Players, which shows again" do
     User.create!(email: "luara@example.com", username: "luara", password: TEST_PASSWORD)
     get game_table_table_setting_path(@game_table, "players")
@@ -152,5 +166,14 @@ class TableSettingsTest < ActionDispatch::IntegrationTest
 
     assert_select "dialog#table-settings-dialog turbo-frame#table_settings"
     assert_select "a[href=?][data-turbo-frame=table_settings]", game_table_table_setting_path(@game_table, "general")
+  end
+
+  private
+
+  def count_queries_of(&)
+    queries = 0
+    count = ->(*, payload) { queries += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) }
+    ActiveSupport::Notifications.subscribed(count, "sql.active_record", &)
+    queries
   end
 end
