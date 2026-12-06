@@ -54,18 +54,18 @@ class GameRoomSpellChoicesTest < ActionDispatch::IntegrationTest
     assert_equal %w[fire-bolt magic-missile], @character.reload.spells.pluck("key").sort
   end
 
-  test "the spells changed are saved, the room refreshed and the change written in the chat" do
+  test "the spells changed are saved, « Sorts » sent again and the change written in the chat" do
     sign_in @player
-    # The other rooms of the table follow (the quick sheet of the game master)
-    # The line of the chat, and the refresh of the other rooms of the table
+    # « Sorts » and « Ma fiche » come back by morphing, the window closes; the others get the new values: no reload
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
       patch game_table_spell_choice_path(@game_table),
-            params: { character: { spell_keys: ["", "light", "magic-missile"] } }, headers: @frame
+            params: { character: { spell_keys: ["", "light", "magic-missile"] } }, headers: @frame, as: :turbo_stream
     end
-    assert_includes broadcasts.pluck("action"), "refresh"
+    assert_not_includes broadcasts.pluck("action"), "refresh"
 
     assert_response :success
-    assert_match(/<turbo-stream action="refresh"/, response.body)
+    assert_select "turbo-stream[action=update][target=game-room-panel-spells-body][method=morph]"
+    assert_select "turbo-stream[action=replace][target=?] turbo-frame[data-closes-dialog]", GameRoomHelper::SHEET_FRAME
     assert_equal %w[light magic-missile], @character.reload.spells.pluck("key")
     event = @game_table.chat_messages.last
     assert_equal "spells_changed", event.event_key

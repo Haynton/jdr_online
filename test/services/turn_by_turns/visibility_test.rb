@@ -188,7 +188,7 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     @game_table.create_turn_by_turn!(with_initiative: false)
     visibility(aria_token).put
 
-    assert_no_turbo_stream_broadcasts([@game_table, participation]) { visibility(aria_token).hide }
+    assert_empty(capture_turbo_stream_broadcasts([@game_table, participation]) { visibility(aria_token).hide })
   end
 
   test "a player's token hidden before its awaited roll closes the window of its player" do

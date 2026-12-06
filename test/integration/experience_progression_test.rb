@@ -72,7 +72,10 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
     assert_equal({ "character" => "Aria", "count" => 120 }, ChatMessage.last.event_params)
     # Nothing to the table: the players never see their points
     assert_empty players_broadcasts
-    assert_select "turbo-stream[action=refresh]"
+    # Its points alone drawn again in the window, the amount kept, never the whole room
+    assert_select "turbo-stream[action=update][target=character-#{@character.id}-level-grant][method=morph]" \
+                  " template input[name=amount][value='120']"
+    assert_select "turbo-stream[action=refresh]", count: 0
   end
 
   test "the game master takes points away, never below 0, written in the chat of the game master only" do

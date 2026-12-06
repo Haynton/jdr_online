@@ -12,7 +12,7 @@
                                                          locals: { roll: @chat_message.event_params } %>
 <% end %>
 <% if @counted %>
-  <%= turbo_stream.replace "turn-actions-#{@token.id}", partial: "game_rooms/turn_panel/actions",
+  <%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
                                                         locals: { token: @token, game_master: true } %>
   <%= turbo_stream.replace "turn-card-attack-#{@token.id}", partial: "game_rooms/turn_card_attack", locals: { token: @token } %>
 <% end %>

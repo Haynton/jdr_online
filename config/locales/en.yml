@@ -1932,6 +1932,8 @@ en:
       close: "Close"
       quantity: "Quantity"
       receiver: "To whom?"
+    all_players_button:
+      label: "All players"
     item_gift_dialog:
       close: "Close"
       magic: "Magic"
@@ -1952,6 +1954,7 @@ en:
       title: "Give money"
     panel:
       close: "Close %{name}"
+      loading: "Loading…"
     sheet_window:
       close: "Close my sheet"
     panels:
@@ -2425,10 +2428,16 @@ en:
         given:
           one: "“%{item}” given to %{character}."
           other: "%{count} × “%{item}” given to %{character}."
+        given_to_each:
+          one: "“%{item}” given to each of %{characters}."
+          other: "%{count} × “%{item}” given to each of %{characters}."
+        no_receiver: "Choose at least one character."
     money_gifts:
       create:
         given: "%{count} %{coin} given to %{character}."
         too_much: "%{character} cannot have more than %{max} %{coin}."
+        given_to_each: "%{count} %{coin} given to each of %{characters}."
+        no_receiver: "Choose at least one player."
     map_lists:
       edit:
         change: "Change %{name}"

@@ -1,40 +1,52 @@
-# The game master gives an item to a player or to a creature from the game room (the panel « Objets »): a copy of an
-# item the table offers (Catalogs::TableCatalog) goes into the inventory of the character of one of its players, or of
-# one of its NPCs, enemies or companions not defeated (decision of Anthony, 5 December: each creature has its own
-# sheet), with how many. Checked by the server: the game master of the table (TableOfGameMaster), an item of its
-# catalog, a character of the table; anything else is a 404. A weapon, an armour, a shield or ammunition may get a
-# magic (Catalogs::Enchantments: +1, Flame Tongue...), only one that goes on it. The gift is written in the feed of the
-# table (ChatMessage), for everyone, or for the game master alone when a creature gets it (the players never learn
-# what an enemy carries); back to the room, the panel still open, it is also said in a bubble. The room of the player
-# is refreshed by their own stream (decision of 29 November): their inventory, the weight they carry and their speed
-# show the gift at once, in their language
+# The game master gives a copy of an item of the table to one or several characters at once, players or creatures
+# still standing; the feed line of a creature is for the game master alone (the players never learn what it carries)
 module GameTables
   class ItemGiftsController < ApplicationController
     include TableOfGameMaster
+    include AnswersInTheRoom
+    include ShowsAGift
 
     QUANTITIES = InventoryItem::QUANTITIES
 
     def create
       item = Catalogs::TableCatalog.new(@game_table).entries("item").find_by!(key: params.require(:key))
-      character = receiver
+      characters = receivers
+      return answer_in_the_room(alert: t(".no_receiver")) if characters.empty?
+
       quantity = params[:quantity].to_i.clamp(QUANTITIES.min, QUANTITIES.max)
-      given = InventoryItem.from_entry(item, quantity: quantity, enchantment: enchantment_for(item))
-      character.inventory_items << given
-      ChatMessage.record_event(@game_table, :item_given, game_master_only: !character.pc?,
-                                                         item: given.name, character: character.name, count: quantity)
-      Turbo::StreamsChannel.broadcast_refresh_to(@game_table, character.participation) if character.pc?
-      redirect_to game_table_path(@game_table),
-                  notice: t(".given", count: quantity, item: given.name, character: character.name)
+      enchantment = enchantment_for(item)
+      given = Character.transaction do
+        characters.map { |character| give(item, enchantment, character, quantity) }.first
+      end
+      characters.each { |character| show_the_gift(character) }
+      answer_in_the_room(notice: given_message(given, quantity, characters))
     end
 
     private
 
-    # A character of one of its players, or a creature still standing
-    def receiver
-      character = @game_table.characters.find(params.require(:character_id))
-      raise ActiveRecord::RecordNotFound if character.draft? || character.defeated?
+    # Characters of its players, or creatures still standing; a single other one is a 404
+    def receivers
+      characters = @game_table.characters.where(id: Array(params[:character_ids])).to_a
+      raise ActiveRecord::RecordNotFound if characters.size != Array(params[:character_ids]).uniq.size
+      raise ActiveRecord::RecordNotFound if characters.any? { |character| character.draft? || character.defeated? }
 
-      character
+      characters
+    end
+
+    def give(item, enchantment, character, quantity)
+      given = InventoryItem.from_entry(item, quantity: quantity, enchantment: enchantment)
+      character.inventory_items << given
+      given.save!
+      ChatMessage.record_event(@game_table, :item_given, game_master_only: !character.pc?,
+                                                         item: given.name, character: character.name, count: quantity)
+      given
+    end
+
+    def given_message(given, quantity, characters)
+      names = characters.map(&:name).to_sentence
+      return t(".given", count: quantity, item: given.name, character: names) if characters.one?
+
+      t(".given_to_each", count: quantity, item: given.name, characters: names)
     end
 
     # The magic put on it (« Magie »), only one that goes on that item; none for a plain item

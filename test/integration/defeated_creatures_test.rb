@@ -97,6 +97,23 @@ class DefeatedCreaturesTest < ActionDispatch::IntegrationTest
     assert Character.exists?(@wolf.id)
   end
 
+  test "« Supprimer les vaincus » from the game room sends what is left, never a reload; the preparation is refreshed" do
+    @goblin.update!(sheet: { "hp" => hit_points(7, current: 0) })
+    sign_in @game_master
+
+    streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      delete game_table_defeated_npcs_path(@game_table), headers: { "X-Table-Language" => "1" }, as: :turbo_stream
+    end
+    assert_no_match "refresh", response.body
+    targets = streams.map { |stream| stream["target"] }
+    assert_includes targets, "game-room-npc-list"
+    assert_includes targets, BoardTokensSender::GAME_MASTER_TOKENS_ID
+
+    @wolf.update!(sheet: { "hp" => hit_points(11, current: 0) })
+    delete game_table_defeated_npcs_path(@game_table), as: :turbo_stream
+    assert_match "refresh", response.body
+  end
+
   test "the bin of one defeated deletes it alone; a creature still standing is never deleted this way" do
     @goblin.update!(sheet: { "hp" => hit_points(7, current: 0) })
     @wolf.update!(sheet: { "hp" => hit_points(11, current: 0) })

@@ -36,47 +36,7 @@
   <div class="<%= VideoCallHelper::VIDEO_LINE_CLASSES %>">
   <ul id="game-room-video-places" data-turbo-permanent class="<%= GameRoomHelper::VIDEO_PLACES_CLASSES %>"
       data-video-island-target="places" data-video-call-target="places">
-    <% game_room.video_participations.each do |participation| %>
-      <% you = participation == game_room.participation %>
-      <li class="<%= GameRoomHelper::ISLAND_CLASSES %> <%= GameRoomHelper::VIDEO_PLACE_CLASSES %> <%= VideoCallHelper::VIDEO_PLACE_CALL_CLASSES %>"
-          data-video-identity="<%= game_room.video_identity(participation) %>" <%= "data-video-own" if you %>>
-        <%= render "shared/avatar", user: participation.user,
-                                    css_class: "size-8 text-[11px] in-data-camera-on:hidden group-data-[size=stage]/video:size-16 group-data-[size=stage]/video:text-lg" %>
-        <span class="<%= VideoCallHelper::VIDEO_NAME_CLASSES %>">
-          <%= render "game_rooms/presence_dot", participation: participation, place: :video, css_class: "self-center" %>
-          <span class="truncate"><%= you ? t(".you") : room_name(participation) %></span>
-          <% if participation.game_master? && you %>
-            <span class="<%= VideoCallHelper::VIDEO_NAME_EXTRA_CLASSES %> font-semibold text-brass"><%= t("game_tables.roles.game_master") %></span>
-          <% end %>
-          <% if call_available %>
-            <span class="hidden <%= VideoCallHelper::VIDEO_NAME_EXTRA_CLASSES %> font-semibold text-brass in-data-aside:inline"><%= t(".aside") %></span>
-          <% end %>
-        </span>
-        <% if call_available %>
-          <span class="absolute top-1 right-1 flex gap-1">
-            <span class="<%= VideoCallHelper::VIDEO_SILENCED_CLASSES %>" title="<%= t(".silenced") %>">
-              <%= render "shared/icons/volume_x", css_class: "size-3.5" %>
-              <span class="sr-only"><%= t(".silenced") %></span>
-            </span>
-            <span class="<%= VideoCallHelper::VIDEO_MICROPHONE_OFF_CLASSES %>" title="<%= t(".microphone_off") %>">
-              <%= render "shared/icons/mic_off", css_class: "size-3.5" %>
-              <span class="sr-only"><%= t(".microphone_off") %></span>
-            </span>
-          </span>
-          <% unless you %>
-            <button type="button" class="<%= VideoCallHelper::VIDEO_PERSON_MENU_BUTTON_CLASSES %>"
-                    aria-controls="game-room-video-person-menu"
-                    aria-label="<%= t(".person_menu", name: room_name(participation)) %>"
-                    title="<%= t(".person_menu", name: room_name(participation)) %>"
-                    data-action="video-call#openPersonMenu"
-                    data-video-call-identity-param="<%= game_room.video_identity(participation) %>"
-                    data-video-call-name-param="<%= room_name(participation) %>">
-              <%= render "shared/icons/sliders_horizontal", css_class: "size-4" %>
-            </button>
-          <% end %>
-        <% end %>
-      </li>
-    <% end %>
+    <%= render "game_rooms/video_places", game_room: game_room, call_available: call_available %>
   </ul>
   <%# Beyond 7 people, the line shows 7 places (one's own always) and this button, which opens the call in the middle,
       where everyone shows (decision of 1 December: larger places rather than a line of 8 small ones; a speaker in

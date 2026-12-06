@@ -2,21 +2,11 @@ import { Controller } from "@hotwired/stimulus"
 
 // The details of a spell or an item in a window (shared/_details_dialog), at the Spells step and on the summary sheet:
 // a "Details" button writes the name and the line of the entry in the title bar and copies its details, folded beside
-// it ([data-details-dialog-content]), into the window. The buttons are rendered hidden and shown here, the folds hidden
-// instead: without JavaScript, the details open in place. A native <dialog>: Escape closes it, and the focus goes back
+// it ([data-details-dialog-content]), into the window. The buttons are shown and the folds hidden by the CSS once
+// scripts run (scripted:): without JavaScript, the details open in place. A native <dialog>: Escape closes it, and the focus goes back
 // to the button (returnFocus)
 export default class extends Controller {
-  static targets = ["opener", "fold", "dialog", "title", "summary", "body"]
-
-  // Each time a button or a fold reaches the page, also once the page is drawn again in part (the inventory of the
-  // game room, redrawn by the server after an item is taken away)
-  openerTargetConnected(opener) {
-    opener.hidden = false
-  }
-
-  foldTargetConnected(fold) {
-    fold.hidden = true
-  }
+  static targets = ["dialog", "title", "summary", "body"]
 
   open({ currentTarget: opener, params: { name, summary } }) {
     this.opener = opener

@@ -72,7 +72,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     # In « Référence », with the rules when the template has some (decision of 5 December)
     assert_equal GAME_MASTER_TOOLS.dup.insert(4, "Référence"), tool_names
-    assert_select "#game-room-panel-reference", text: /Auberge \(une nuit\).*Modeste.*5 pa.*Un lit propre/m
+    open_room_panel(@game_table, "reference")
+    assert_select "#game-room-panel-reference-content", text: /Auberge \(une nuit\).*Modeste.*5 pa.*Un lit propre/m
 
     sign_in @player
     get game_table_path(@game_table)
@@ -337,21 +338,45 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
   test "the game master gives money to a player, written in the chat; a player never does" do
     sign_in @game_master
-    get game_table_path(@game_table)
+    open_room_panel(@game_table, "items")
     assert_select "dialog form[action=?] select[name=coin]", game_table_money_gift_path(@game_table)
 
-    post game_table_money_gift_path(@game_table), params: { character_id: @character.id, coin: "silver", amount: 12 }
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, @character.participation]) do
+      post game_table_money_gift_path(@game_table),
+           params: { character_ids: [@character.id], coin: "silver", amount: 12 }, as: :turbo_stream
+    end
 
-    assert_redirected_to game_table_path(@game_table)
+    # Said in a bubble, the room of the game master left as it is; the purse of the player sent again, no reload
+    assert_response :ok
+    assert_select "turbo-stream[action=append][targets=body] template [role=status]"
     assert_equal 12, @character.reload.sheet["silver"]
     assert_equal({ "count" => 12, "coin" => "pa", "character" => "Aria" }, ChatMessage.last.event_params)
-    broadcasts = capture_turbo_stream_broadcasts([@game_table, @character.participation])
-    assert_equal(["refresh"], broadcasts.map { |element| element["action"] })
+    assert_equal([["replace", InventorySender::INVENTORY_ID]],
+                 broadcasts.map { |element| [element["action"], element["target"]] })
+
+    post game_table_money_gift_path(@game_table), params: { character_ids: [@character.id], coin: "silver", amount: 1 }
+    assert_redirected_to game_table_path(@game_table)
 
     sign_in @player
-    post game_table_money_gift_path(@game_table), params: { character_id: @character.id, coin: "silver", amount: 12 }
+    post game_table_money_gift_path(@game_table), params: { character_ids: [@character.id], coin: "silver", amount: 12 }
     assert_response :not_found
-    assert_equal 12, @character.reload.sheet["silver"]
+    assert_equal 13, @character.reload.sheet["silver"]
+  end
+
+  test "the game master gives money to several players at once, or to none when one purse would overflow" do
+    @other_character.update_columns(sheet: @other_character.sheet.merge("silver" => CharacterMoney::MONEY_LIMIT))
+    sign_in @game_master
+
+    post game_table_money_gift_path(@game_table),
+         params: { character_ids: [@character.id, @other_character.id], coin: "silver", amount: 5 }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_equal 0, @character.reload.sheet["silver"].to_i
+
+    @other_character.update_columns(sheet: @other_character.sheet.merge("silver" => 0))
+    post game_table_money_gift_path(@game_table),
+         params: { character_ids: [@character.id, @other_character.id], coin: "silver", amount: 5 }, as: :turbo_stream
+    assert_select "template [role=status]", text: /5 pa donnés à chacun : Aria et Borin./
+    assert_equal [5, 5], [@character, @other_character].map { |character| character.reload.sheet["silver"] }
   end
 
   test "a player spends gold pieces, never more than they have" do
@@ -765,13 +790,17 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-npcs a[href=?][data-turbo-frame=bestiary_dialog]", game_table_bestiary_path(@game_table)
     assert_select "#game-room-panel-npcs a[href=?][data-turbo-frame=npc_dialog]", new_game_table_npc_path(@game_table)
     assert_select "#game-room-npc-list a[data-turbo-frame=npc_dialog]", text: /Gobelin/
-    assert_select "#game-room-panel-items a[href=?][data-turbo-frame=catalog_entry_dialog]",
-                  new_game_table_catalog_entry_path(@game_table, kind: "item")
-    assert_select "#game-room-panel-npcs a[href=?], #game-room-panel-items a[href^=?]",
-                  game_table_preparation_path(@game_table, tab: "npcs"), game_table_preparation_path(@game_table, tab: "catalog"), count: 0
+    assert_select "#game-room-panel-npcs a[href=?]", game_table_preparation_path(@game_table, tab: "npcs"), count: 0
     assert_select "dialog#npc-dialog, dialog#bestiary-dialog, dialog#catalog-entry-dialog, dialog#map-dialog", count: 4
-    assert_select "#game-room-panel-maps a[href=?][data-turbo-frame=map_dialog]", new_game_table_game_map_path(@game_table)
-    assert_select "#game-room-panel-maps a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), count: 0
+
+    open_room_panel(@game_table, "items")
+    assert_select "#game-room-panel-items-content a[href=?][data-turbo-frame=catalog_entry_dialog]",
+                  new_game_table_catalog_entry_path(@game_table, kind: "item")
+    assert_select "a[href^=?]", game_table_preparation_path(@game_table, tab: "catalog"), count: 0
+    open_room_panel(@game_table, "maps")
+    assert_select "#game-room-panel-maps-content a[href=?][data-turbo-frame=map_dialog]",
+                  new_game_table_game_map_path(@game_table)
+    assert_select "a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), count: 0
   end
 
   test "a player gets their own sheet, and nothing of the game master" do
@@ -844,7 +873,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", edit_character_path(@other_character), count: 0
   end
 
-  test "a player changes their character in the window of the room, which is refreshed once saved" do
+  test "a player changes their character in the window of the room, « Ma fiche » sent again once saved" do
     sign_in @player
     frame = { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
     get edit_character_path(@character), headers: frame
@@ -855,10 +884,11 @@ class GameRoomTest < ActionDispatch::IntegrationTest
       assert_select "button[data-action='frame-dialog#close']", text: "Annuler"
     end
 
-    patch character_path(@character), params: { character: { name: "Aria la Brave" } }, headers: frame
+    patch character_path(@character), params: { character: { name: "Aria la Brave" } }, headers: frame,
+                                      as: :turbo_stream
 
     assert_response :success
-    assert_match(/<turbo-stream action="refresh"/, response.body)
+    assert_select "turbo-stream[action=update][target=game-room-panel-character-box][method=morph]", text: /Aria la Brave/
     assert_equal "Aria la Brave", @character.reload.name
   end
 

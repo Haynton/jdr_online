@@ -1,7 +1,8 @@
 <%# The window « Donner de l'argent » of the panel « Objets » (game master; decision of 26 November): the players who
-    may receive it (GameRoom#gift_receivers: their finished characters), each a radio with its avatar and its name, the
+    receive it, one or several (decision of Anthony, 6 December) (GameRoom#gift_receivers: their finished characters), each a radio with its avatar and its name, the
     coin (the currency fields of the template), the amount between − and +, and « Donner ». Sent to
-    GameTables::MoneyGiftsController. Escape, the cross or a click beside it close it (dialog_opener_controller.js) %>
+    GameTables::MoneyGiftsController. A gift made closes it, the panel left open; Escape, the cross or a click beside it
+    too (dialog_opener_controller.js) %>
 <% coins = receivers.first&.currency_fields.to_a %>
 <dialog aria-labelledby="money-gift-title" tabindex="-1"
         class="m-auto max-h-[calc(100dvh-4rem)] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
@@ -14,18 +15,23 @@
     </button>
   </header>
   <%= form_with url: game_table_money_gift_path(game_table), method: :post,
-                class: "flex min-h-0 flex-col overflow-y-auto p-6" do |form| %>
-    <fieldset>
-      <legend class="text-sm font-semibold text-ink"><%= t(".receiver") %></legend>
+                class: "flex min-h-0 flex-col overflow-y-auto p-6",
+                data: { action: "turbo:submit-end->dialog-opener#closeAfterSending" } do |form| %>
+    <fieldset data-controller="check-all">
+      <legend class="float-left text-sm font-semibold text-ink"><%= t(".receiver") %></legend>
+      <%= render "game_rooms/all_players_button" if receivers.many? %>
+      <div class="clear-both"></div>
       <div class="mt-2 flex flex-col gap-2">
-        <% receivers.each_with_index do |character, index| %>
-          <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
-            <%= form.radio_button :character_id, character.id, checked: index.zero?, class: "sr-only" %>
+        <% receivers.each do |character| %>
+          <label class="group/receiver relative flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2 transition-colors hover:bg-surface-raised has-checked:border-brass has-checked:bg-primary-soft">
+            <%= check_box_tag "character_ids[]", character.id, false, id: "money-gift-receiver-#{character.id}", class: "sr-only",
+                                                   data: { check_all_target: "box", action: "check-all#showState" } %>
             <%= render "characters/avatar", character: character, css_class: "size-8 rounded-full!", icon_class: "size-4", initials: true %>
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-medium text-ink"><%= character.name %></span>
               <span class="block truncate text-xs text-muted"><%= character.participation.user.username %></span>
             </span>
+          <%= render "shared/icons/check", css_class: "invisible size-4 shrink-0 text-primary-soft-ink group-has-checked/receiver:visible" %>
           </label>
         <% end %>
       </div>

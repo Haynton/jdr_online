@@ -24,6 +24,7 @@ module ReactionOffers
       @game_table.in_its_language do
         Turbo::StreamsChannel.broadcast_replace_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
                                                    target: ReactionPromptsHelper.wait_id(token),
+                                                   attributes: { method: :morph },
                                                    partial: "game_rooms/reaction_wait", locals: { token: })
       end
     end

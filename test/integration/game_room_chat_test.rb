@@ -68,7 +68,7 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
 
   test "an item given is written in the feed, in the language of the reader" do
     sign_in @game_master
-    post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: @character.id, quantity: 3 }
+    post game_table_item_gift_path(@game_table), params: { key: "dagger", character_ids: [@character.id], quantity: 3 }
 
     event = @game_table.chat_messages.last
     assert_equal ["event", "item_given"], [event.kind, event.event_key]
@@ -82,10 +82,11 @@ class GameRoomChatTest < ActionDispatch::IntegrationTest
     sign_in @game_master
 
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
-      post game_table_item_gift_path(@game_table), params: { key: "dagger", character_id: @character.id, quantity: 3 }
+      post game_table_item_gift_path(@game_table), params: { key: "dagger", character_ids: [@character.id], quantity: 3 }
     end
 
-    assert_equal "The GM gave 3 × “Dague” to Aria.", broadcasts.sole.at_css("li").text.strip
+    line = broadcasts.find { |broadcast| broadcast["target"] == ChatMessage::FEED_TARGET }
+    assert_equal "The GM gave 3 × “Dague” to Aria.", line.at_css("li").text.strip
   end
 
   test "the game master writes as « MJ », « GM » at a table in English, live as in the room" do

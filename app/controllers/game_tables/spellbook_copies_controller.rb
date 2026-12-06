@@ -7,6 +7,7 @@
 module GameTables
   class SpellbookCopiesController < ApplicationController
     include VariesOnTurboFrame
+    include SharesANewSheet
 
     def create
       participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
@@ -32,7 +33,7 @@ module GameTables
       @character.spellbook = @character.spellbook.to_a + [book.found_copy_of(spell.key)]
       @character.save!(validate: false)
       record(spell, field, amount)
-      render turbo_stream: turbo_stream.refresh(request_id: nil)
+      answer_with_the_new_sheet
     end
 
     def refuse

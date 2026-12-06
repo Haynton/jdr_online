@@ -1903,6 +1903,8 @@ fr:
       close: "Fermer"
       quantity: "Quantité"
       receiver: "À qui ?"
+    all_players_button:
+      label: "Tous les joueurs"
     item_gift_dialog:
       close: "Fermer"
       magic: "Magie"
@@ -1923,6 +1925,7 @@ fr:
       title: "Donner de l'argent"
     panel:
       close: "Fermer %{name}"
+      loading: "Chargement…"
     sheet_window:
       close: "Fermer ma fiche"
     panels:
@@ -2396,10 +2399,16 @@ fr:
         given:
           one: "« %{item} » donné à %{character}."
           other: "%{count} × « %{item} » donnés à %{character}."
+        given_to_each:
+          one: "« %{item} » donné à chacun : %{characters}."
+          other: "%{count} × « %{item} » donnés à chacun : %{characters}."
+        no_receiver: "Choisissez au moins un personnage."
     money_gifts:
       create:
         given: "%{count} %{coin} donnés à %{character}."
         too_much: "%{character} ne peut pas avoir plus de %{max} %{coin}."
+        given_to_each: "%{count} %{coin} donnés à chacun : %{characters}."
+        no_receiver: "Choisissez au moins un joueur."
     map_lists:
       edit:
         change: "Modifier %{name}"

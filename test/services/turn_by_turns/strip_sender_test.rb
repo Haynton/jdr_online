@@ -24,6 +24,17 @@ class TurnByTurnStripSenderTest < ActiveSupport::TestCase
     assert_includes broadcasts.first.to_html, "Hors combat"
   end
 
+  test "the pictures of the strip sent live point to the site, never to the address of no request" do
+    @participation.character.avatar.attach(io: file_fixture("map.png").open, filename: "aria.png",
+                                           content_type: "image/png")
+
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, @participation]) do
+      TurnByTurns::StripSender.new(@game_table).to_players
+    end
+
+    assert_includes broadcasts.first.to_html, "src=\"http://example.com/rails/active_storage/"
+  end
+
   test "out of a turn by turn, a change of the board reaches the strips of the players too" do
     @game_table.turn_by_turn.destroy!
 

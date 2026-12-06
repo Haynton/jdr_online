@@ -1,11 +1,12 @@
 # A player makes the choices of the level the game master gave their character (LevelUp), in the window of the game
 # room (decision of 26 November): its hit points, its subclass, its ability improvement, its expertise, only what that
-# level asks. Done, the room is refreshed and the chat says it. Only a player accepted at the table, whose complete
-# character has a level waiting (a 404 otherwise). With multiclassing, the window opens again for the class picked
-# (?class_option=), whose choices it shows
+# level asks. Done, « Ma fiche » comes back (SharesANewSheet) and the chat says it. Only a player accepted at the
+# table, whose complete character has a level waiting (a 404 otherwise). With multiclassing, the window opens again
+# for the class picked (?class_option=), whose choices it shows
 module GameTables
   class LevelUpsController < ApplicationController
     include VariesOnTurboFrame
+    include SharesANewSheet
 
     before_action :set_level_up
 
@@ -16,10 +17,7 @@ module GameTables
       @level_up.assign_attributes(level_up_params)
       return render(:new, status: :unprocessable_content) unless @level_up.save
 
-      # The other rooms of the table follow (the quick sheet and the strip of the game master); this page ignores the
-      # refresh it caused (same request id) and refreshes itself below
-      Turbo::StreamsChannel.broadcast_refresh_to(@game_table)
-      render turbo_stream: turbo_stream.refresh(request_id: nil)
+      answer_with_the_new_sheet
     end
 
     private

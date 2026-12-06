@@ -1,0 +1,24 @@
+<%# The people of the table in the window of the settings (game_rooms/settings/_participants), sent again when
+    someone joins or leaves (PartySender) %>
+<% game_table = game_room.game_table %>
+<ul id="game-room-settings-participants" class="divide-y divide-line border-y border-line">
+  <% table_participants(game_table).each do |participation| %>
+    <li class="flex min-h-14 items-center gap-3 py-2">
+      <%= render "shared/avatar", user: participation.user %>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-sm font-medium text-ink"><%= participation.user.username %></span>
+        <% if participation.character&.name.present? %>
+          <span class="block truncate text-xs text-muted"><%= participation.character.name %></span>
+        <% end %>
+      </span>
+      <span class="<%= participant_badge_classes(participation) %>"><%= participant_badge_label(participation) %></span>
+      <% if game_room.game_master? && !participation.game_master? %>
+        <%= button_to t("game_rooms.settings.participants.remove"), game_table_player_invitation_path(game_table, participation), method: :delete,
+                      params: { back_to: "game_room" }, class: button_classes(:secondary, size: :compact),
+                      aria: { label: t("game_rooms.settings.participants.remove_player", username: participation.user.username) },
+                      form: { data: { turbo_confirm: participant_removal_question(participation),
+                                      confirm_button: t("game_rooms.settings.participants.remove"), confirm_variant: "danger" } } %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

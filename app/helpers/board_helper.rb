@@ -18,7 +18,7 @@ module BoardHelper
   ].join(" ").freeze
   GAME_MASTER_ACTIONS = %w[
     pointerdown->room-board#notePointerDown click->room-board#clickBoard
-    contextmenu->room-board#dropCreatureWithRightClick
+    contextmenu->room-board#dropCreatureWithRightClick contextmenu->room-board#openTokenMenuWithRightClick
     pointermove->room-board#followHand pointerleave->room-board#hideHand
     pointerdown->room-map-tools#notePress pointerdown->room-map-tools#pressTrap pointermove->room-map-tools#dragTrap
     pointerup->room-map-tools#dropTrap pointercancel->room-map-tools#cancelTrapDrag
@@ -34,6 +34,12 @@ module BoardHelper
   TOKEN_MENU_ITEM_CLASSES = %w[
     rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors hover:bg-surface-raised
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  # An action of the menu of a token: an icon in a square of 40 px, the aside held in the gold tone while it lasts
+  TOKEN_MENU_ICON_CLASSES = %w[
+    grid size-10 cursor-pointer place-items-center rounded-lg text-ink transition-colors hover:bg-surface-raised
+    aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink focus-visible:outline-2
+    focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
 
   def board_map_data(board_map, game_master:)

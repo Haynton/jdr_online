@@ -1,0 +1,6 @@
+<%# A panel loaded on opening (RoomPanelsHelper) loaded again: what it lists changed %>
+<%= turbo_stream.replace game_room_panel_frame_id(panel) do %>
+  <%= turbo_frame_tag game_room_panel_frame_id(panel), src: game_table_room_panel_path(game_table, panel), loading: :lazy do %>
+    <p class="text-sm text-muted"><%= t("game_rooms.panel.loading") %></p>
+  <% end %>
+<% end %>

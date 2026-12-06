@@ -41,7 +41,7 @@ export default class extends Controller {
     if (this.newestLineId === undefined || this.lineId(line) <= this.newestLineId) return
 
     this.newestLineId = this.lineId(line)
-    this.lineArrived(own)
+    this.lineArrived(line, own)
   }
 
   timeTargetConnected(time) {
@@ -106,10 +106,10 @@ export default class extends Controller {
     field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`
   }
 
-  lineArrived(own) {
+  lineArrived(line, own) {
     if (own) {
       this.readNewMessages()
-    } else if (this.nearBottom) {
+    } else if (this.wasNearBottom(line)) {
       this.readNewMessages()
     } else {
       this.newMessagesButtonTarget.hidden = false
@@ -170,8 +170,17 @@ export default class extends Controller {
   }
 
   get nearBottom() {
+    return this.distanceToBottom() < BOTTOM_MARGIN
+  }
+
+  // Asked once the line is in: a roll or an event taller than the margin made the reader seem scrolled up
+  wasNearBottom(line) {
+    return this.distanceToBottom() - line.offsetHeight < BOTTOM_MARGIN
+  }
+
+  distanceToBottom() {
     const { scrollHeight, scrollTop, clientHeight } = this.scrollerTarget
-    return scrollHeight - scrollTop - clientHeight < BOTTOM_MARGIN
+    return scrollHeight - scrollTop - clientHeight
   }
 
   scrollToBottom() {

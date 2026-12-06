@@ -10,8 +10,8 @@ module SharesCharacterChanges
   def share_the_new_values(character)
     shared = render_to_string(partial: "game_tables/character_vitals/streams", formats: [:turbo_stream],
                               locals: { character: character })
-    Turbo::StreamsChannel.broadcast_stream_to(@participation.game_table, content: shared)
-    TurnByTurns::MovementSender.new(@participation.game_table).after_inventory_change(character)
+    Turbo::StreamsChannel.broadcast_stream_to(character.game_table, content: shared)
+    TurnByTurns::MovementSender.new(character.game_table).after_inventory_change(character)
     shared
   end
 end

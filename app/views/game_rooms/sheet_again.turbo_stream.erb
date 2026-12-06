@@ -1,0 +1,13 @@
+<%# A player's sheet changed beyond its values (SharesANewSheet: a level reached, spells, class choices, weapon
+    masteries, its description): the window of the room closes, « Ma fiche » and « Sorts » come back by morphing (the
+    tab shown and the place scrolled kept); the room never reloads for it %>
+<%= turbo_stream.replace GameRoomHelper::SHEET_FRAME do %>
+  <%= turbo_frame_tag GameRoomHelper::SHEET_FRAME, class: "flex min-h-0 flex-1 flex-col",
+                                                   data: { frame_dialog_target: "frame", closes_dialog: "" } %>
+<% end %>
+<%= turbo_stream.update "#{game_room_panel_id(SheetTabsHelper::SHEET_PART)}-box", method: :morph,
+                        partial: "game_rooms/sheet_window_content", locals: { game_room: } %>
+<% if game_room.panels.include?("spells") %>
+  <%= turbo_stream.update "#{game_room_panel_id("spells")}-body", method: :morph,
+                          partial: GameRoomHelper::PANEL_PARTIALS.fetch("spells"), locals: { game_room:, panel: "spells" } %>
+<% end %>

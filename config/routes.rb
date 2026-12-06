@@ -123,6 +123,8 @@ Rails.application.routes.draw do
       resources :character_notes, only: :update
       # Every spell of the table, read by the game master from the bar of the room: the cards of « Changer mes sorts »
       resource :grimoire, only: :show
+      # A heavy panel of the game room, loaded when it is opened (RoomPanelsHelper::LOADED_ON_OPENING)
+      resources :room_panels, only: :show
       # The game master gives an item of the catalog of the table to a player, from the game room
       resource :item_gift, only: :create
       resource :money_gift, only: :create

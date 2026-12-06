@@ -66,7 +66,7 @@ class CharacterOptionCardsTest < ActionDispatch::IntegrationTest
 
     assert_select "label.group\\/deck input[type=radio][name='character[sheet][class]']", count: 3
     assert_select "label.group\\/deck", text: /Grimoire et savoir/
-    assert_select "button[data-details-dialog-target=opener][data-details-dialog-name-param=Mage]" \
+    assert_select "button[data-action='details-dialog#open'][data-details-dialog-name-param=Mage]" \
                   "[data-details-dialog-summary-param='Grimoire et savoir']", text: /Voir la fiche/
     assert_select "details [data-details-dialog-content]", text: /Un érudit des arcanes/
     assert_select "dialog#details-dialog"

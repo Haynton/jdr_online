@@ -24,9 +24,13 @@ module ExperienceStepsHelper
     aria-pressed:text-primary-soft-ink
   ].join(" ").freeze
 
-  # The amount sent last, else the usual one
+  def level_grant_id(character)
+    "character-#{character.id}-level-grant"
+  end
+
+  # The amount sent last (the form itself, or the sheet opened again without JavaScript), else the usual one
   def experience_step
-    step = params[:experience_step].to_i
+    step = (params[:experience_step] || params[:amount]).to_i
     step.positive? ? step : DEFAULT_STEP
   end
 end

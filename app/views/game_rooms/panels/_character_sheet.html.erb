@@ -12,7 +12,7 @@
 <% fighter = group&.fighters&.first %>
 <% computed = character.computed_sheet_values %>
 <div class="@container flex flex-col gap-5">
-  <%= render "game_rooms/level_up_call", character: character, game_table: game_room.game_table %>
+  <div id="<%= LevelGrantSender::LEVEL_UP_CALL_ID %>" class="hidden has-[>*]:block"><%= render "game_rooms/level_up_call", character: character, game_table: game_room.game_table %></div>
   <% if fighter %>
     <%= render "game_rooms/fighter_badges", fighter: fighter, group: group, initiative_roll: false, start: true,
                                             stats: own_play_stats(character, computed) %>

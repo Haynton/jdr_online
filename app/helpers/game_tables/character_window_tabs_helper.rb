@@ -14,6 +14,10 @@ module GameTables
       "details" => "game_rooms/panels/details"
     }.freeze
 
+    def character_window_panel_id(part)
+      "character-window-panel-#{part}"
+    end
+
     def character_window_tabs(game_room, character)
       [IN_PLAY, *game_room.sheet_tabs_of(character)]
     end

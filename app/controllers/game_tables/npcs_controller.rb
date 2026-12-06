@@ -14,6 +14,7 @@ module GameTables
     include TableOfGameMaster
     include NpcDialogHelper
     include VariesOnTurboFrame
+    include AnswersInTheRoom
 
     before_action :set_npc, only: %i[edit update destroy]
     before_action :set_fighter_group, only: %i[edit update]
@@ -135,11 +136,18 @@ module GameTables
       turbo_stream.replace("preparation-tiles", partial: "game_tables/preparations/tiles", locals: locals)
     end
 
-    # In the window: the list behind is drawn again, where it was. Opened directly: back to the list
+    # In the window: the list behind is drawn again, where it was; in the game room, only what shows the creatures (it
+    # never loads again). Opened directly: back to the list
     def show_list
+      return show_the_creatures_in_the_room if npc_in_dialog? && opened_from_the_game_room?
       return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if npc_in_dialog?
 
       redirect_to game_table_preparation_path(@game_table, tab: "npcs")
+    end
+
+    def show_the_creatures_in_the_room
+      CreatureChangesSender.new(@game_table).call
+      render turbo_stream: []
     end
   end
 end

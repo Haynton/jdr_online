@@ -2,9 +2,9 @@
 # sheet in the game room (decision of 29 November, when the table counts them: TableProgression; taken away since
 # 6 December): the amount typed or picked (game_rooms/_experience), given by « Donner » or taken away by « Retirer »,
 # never below 0. The players never see their points (decision of 29 November): the line of the chat is for the game
-# master only, and only the page of the game master is refreshed, or the window of the sheet it was sent from, with
-# the amount kept. Only the game master of the table, for a complete character of a player, at a table that counts
-# experience (a 404 otherwise)
+# master only, and only its points are drawn again in the window of the sheet, the amount kept (morphing: the
+# window stays where it was scrolled). Only the game master of the table, for a complete character of a player, at a
+# table that counts experience (a 404 otherwise)
 module GameTables
   class ExperienceGiftsController < ApplicationController
     include TableOfGameMaster
@@ -44,9 +44,17 @@ module GameTables
     end
 
     def answer(character)
-      return render(turbo_stream: turbo_stream.refresh(request_id: nil)) unless turbo_frame_request?
+      respond_to do |format|
+        format.turbo_stream { render turbo_stream: points_again(character) }
+        format.html do
+          redirect_to game_table_character_sheet_path(@game_table, character, experience_step: step), status: :see_other
+        end
+      end
+    end
 
-      redirect_to game_table_character_sheet_path(@game_table, character, experience_step: step), status: :see_other
+    def points_again(character)
+      turbo_stream.update(helpers.level_grant_id(character), method: :morph, partial: "game_rooms/level_grant",
+                                                             locals: { character:, game_table: @game_table })
     end
   end
 end
