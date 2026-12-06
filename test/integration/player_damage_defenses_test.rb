@@ -9,7 +9,8 @@ class PlayerDamageDefensesTest < ActionDispatch::IntegrationTest
 
   TYPES = %w[bludgeoning fire piercing poison slashing].freeze
   RAGE = { "key" => "rage", "label" => "Rage", "resource" => "rage", "turn_action" => "bonus_action",
-           "damage_defenses" => { "resistance" => %w[bludgeoning piercing slashing] } }.freeze
+           "damage_defenses" => { "resistance" => %w[bludgeoning piercing slashing] },
+           "weapon_damage_bonus" => { "ability" => "strength", "by_level" => [2] * 8 + [3] * 12 } }.freeze
 
   setup do
     build_the_table
@@ -83,6 +84,20 @@ class PlayerDamageDefensesTest < ActionDispatch::IntegrationTest
     grom.update!(stance: "rage")
     post short_rest_game_table_character_vital_path(@game_table, grom), as: :turbo_stream
     assert_nil grom.stance
+  end
+
+  test "in rage, his attacks of Strength add the bonus of his level, never his bow" do
+    lines = -> { CharacterSheets::WeaponAttacks.new(grom).call.index_by { |line| line["name"] } }
+    assert_equal "1d8+3 tranchants", lines.call["Hache"]["damage"]
+    bow_damage = lines.call["Arc court"]["damage"]
+
+    grom.update!(stance: "rage")
+    assert_equal [3, "1d8+5 tranchants"], lines.call["Hache"].values_at("to_hit", "damage")
+    assert_equal bow_damage, lines.call["Arc court"]["damage"]
+
+    start_the_turns
+    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: FixedDice.new(15, 4)).call
+    assert_equal 4 + 3 + 2, @game_table.chat_messages.last.event_params["damage"]
   end
 
   test "the game master ticks a resistance by hand; a player cannot" do

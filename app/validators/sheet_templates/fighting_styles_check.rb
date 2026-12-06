@@ -4,8 +4,9 @@ module SheetTemplates
   # offers (the effect fighting_style of a class) is one of them
   class FightingStylesCheck < Check
     PARAMETERS = %w[key label help effects].freeze
-    # The effects a style may have: a bonus to the attacks with a ranged weapon, to the armour class while armoured
-    EFFECTS = %w[ranged_attack_bonus armored_armor_class_bonus].freeze
+    # The effects a style may have: a bonus to the attacks with a ranged weapon, to the armour class while armoured, the
+    # lowest a die of damage of a melee weapon held with two hands counts (Great Weapon Fighting: a 1 or a 2 counts 3)
+    EFFECTS = %w[ranged_attack_bonus armored_armor_class_bonus two_handed_damage_die_minimum].freeze
 
     def call
       styles = @sheet_template.character_fields.to_h["fighting_styles"]
