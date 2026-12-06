@@ -128,15 +128,33 @@ class LiveUpdatesTest < ActiveSupport::TestCase
     assert_equal %w[load_frame table_changed], broadcasts.pluck("action")
   end
 
-  test "a table renamed shows on my tables of its players and in its game rooms" do
+  test "a table renamed shows on my tables of its players, in its game rooms and its waiting page, never a refresh" do
     @game_table.participations.create!(user: @player, role: "player")
 
-    assert_turbo_stream_broadcasts(@game_table, count: 1) do
-      broadcasts = capture_turbo_stream_broadcasts([@player, PersonalStream::NAME]) do
-        @game_table.update!(name: "La Crypte oubliée")
-      end
-      assert_equal ["table_changed"], broadcasts.pluck("action")
+    table_broadcasts = []
+    broadcasts = capture_turbo_stream_broadcasts([@player, PersonalStream::NAME]) do
+      table_broadcasts = capture_turbo_stream_broadcasts(@game_table) { @game_table.update!(name: "La Crypte oubliée") }
     end
+
+    assert_equal ["table_changed"], broadcasts.pluck("action")
+    assert_not_includes table_broadcasts.pluck("action"), "refresh"
+    assert_equal %w[game-room-name game-room-leave waiting-room-eyebrow waiting-room-title waiting-room-game-master],
+                 table_broadcasts.pluck("target")
+    leave_button = table_broadcasts.find { |stream| stream["target"] == "game-room-leave" }
+    assert_includes leave_button.to_html, "La Crypte oubliée"
+  end
+
+  test "a catalogue changed loads again the panels of the game master that list it, never a refresh" do
+    table_broadcasts = []
+    game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      table_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+        @game_table.update!(disabled_catalog_keys: { "item" => ["torch"] })
+      end
+    end
+
+    assert_empty table_broadcasts
+    assert_equal %w[game-room-panel-items-content game-room-panel-reference-content],
+                 game_master_broadcasts.pluck("target")
   end
 
   test "a rule played in the room sends the values of each character, never a refresh; my tables stay" do
@@ -166,14 +184,25 @@ class LiveUpdatesTest < ActiveSupport::TestCase
     assert_equal "/settings/friends", broadcasts.first["path"]
   end
 
-  test "a username changed shows in the game rooms and on my tables of the others" do
+  test "a username changed shows in the game rooms and on my tables of the others, never a refresh" do
     @game_table.participations.create!(user: @player, role: "player")
 
-    assert_turbo_stream_broadcasts(@game_table, count: 1) do
-      broadcasts = capture_turbo_stream_broadcasts([@game_master, PersonalStream::NAME]) do
-        @player.update!(username: "barde")
+    game_master_streams = []
+    broadcasts = capture_turbo_stream_broadcasts([@game_master, PersonalStream::NAME]) do
+      game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+        assert_no_turbo_stream_broadcasts(@game_table) { @player.update!(username: "barde") }
       end
-      assert_equal ["table_changed"], broadcasts.pluck("action")
     end
+
+    assert_equal ["table_changed"], broadcasts.pluck("action")
+    participants = game_master_streams.find { |stream| stream["target"] == "game-room-settings-participants" }
+    assert_includes participants.to_html, "barde"
+  end
+
+  test "a game master renamed shows on the waiting page of their table" do
+    table_broadcasts = capture_turbo_stream_broadcasts(@game_table) { @game_master.update!(username: "conteuse") }
+
+    game_master_line = table_broadcasts.find { |stream| stream["target"] == "waiting-room-game-master" }
+    assert_includes game_master_line.to_html, "conteuse"
   end
 end

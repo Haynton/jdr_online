@@ -1,0 +1,4 @@
+<%# A table renamed (TableFaceSender): its name in the game room, for screen readers and in the question of
+    « Quitter la partie » %>
+<%= turbo_stream.update "game-room-name", game_table.name %>
+<%= turbo_stream.replace "game-room-leave", method: :morph, partial: "game_rooms/leave_button", locals: { game_table: } %>

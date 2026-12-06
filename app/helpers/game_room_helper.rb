@@ -132,8 +132,8 @@ module GameRoomHelper
   # Leaving the game is asked first in the confirmation window, from a form that sends a GET to « Mes tables »
   # (button_to): Turbo asks only for a form, and the window reads its button text on the form (a link made into a
   # form by Turbo loses it). Escape in a quiet room sends it too (game_room_panels_controller.js#askToLeave)
-  def leave_game_form_data(game_room)
-    { turbo_confirm: t("game_rooms.top_bar.leave_confirm", name: game_room.game_table.name),
+  def leave_game_form_data(game_table)
+    { turbo_confirm: t("game_rooms.top_bar.leave_confirm", name: game_table.name),
       confirm_button: t("game_rooms.top_bar.leave"), game_room_panels_target: "leaveForm" }
   end
 

@@ -1,0 +1,8 @@
+<%# « Quitter la partie » (game_rooms/_top_bar), its question naming the table: sent again by morphing when the table
+    is renamed (TableFaceSender) %>
+<%= button_to game_tables_path, method: :get, params: { table: game_table.id },
+              class: GameRoomHelper::EXIT_TOOL_CLASSES,
+              title: t("game_rooms.top_bar.leave"), aria: { label: t("game_rooms.top_bar.leave") },
+              form: { id: "game-room-leave", data: leave_game_form_data(game_table) } do %>
+  <%= render "shared/icons/log_out", css_class: "size-4.5" %>
+<% end %>

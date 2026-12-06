@@ -26,7 +26,7 @@ module GameTables
 
     # Characters of its players, or creatures still standing; a single other one is a 404
     def receivers
-      characters = @game_table.characters.where(id: Array(params[:character_ids])).to_a
+      characters = @game_table.characters.where(id: Array(params[:character_ids])).order(:id).to_a
       raise ActiveRecord::RecordNotFound if characters.size != Array(params[:character_ids]).uniq.size
       raise ActiveRecord::RecordNotFound if characters.any? { |character| character.draft? || character.defeated? }
 
