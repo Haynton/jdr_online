@@ -2179,6 +2179,10 @@ Fait dans `fix/p3-rage-resistance` (rapport d'Anthony du 6 décembre : un ennemi
 - **Une ligne sans type le prend dans son texte** : « 1d6+2 tranchants » → `slashing`, d'après les noms que le modèle donne aux types (`FieldTypes::Attacks#damage_type_named`, `damage_type_labels`, au singulier ou au pluriel), lu par `DiceRolls::CreatureAttackRecorder#damage_type`. Aucune migration : les fiches gardent leurs lignes telles quelles
 - Tests : `creature_damage_on_players_test.rb` (attaque sans type contre un personnage résistant : moitié des dégâts ; échoue sans le correctif), `attacks_damage_type_test.rb`
 
+Fait dans `fix/p3-flaky-username-test` (échec de la CI de la PR #249 du 6 décembre, sans lien avec elle : `personal_stream_test.rb:95`) :
+
+- Un pseudo changé arrive dans la visio des autres par `PartySender`, qui dessine les morceaux de chaque salle de la table avant de les envoyer : sous la charge de la CI, plus que les 5 s qu'attend Capybara. Cette vérification attend 15 s (`wait: 15`). Passé trois fois de suite en local
+
 Fait dans `fix/p3-token-walk-trail` (bug 9 d'Anthony du 6 décembre : hors combat, le MJ ne voyait ni d'où partait un joueur ni combien de mètres il faisait ; les autres voyaient le jeton se téléporter) :
 
 - Décision d'Anthony du 6 décembre : le dernier trajet d'un jeton est gardé **sur le jeton** (colonne `board_tokens.last_walk`, `{ "cells", "cost" }` tels que le serveur les a comptés), plutôt que seulement dans la page du MJ : il reste après un rechargement et après chaque remplacement de la liste des jetons (le HTML est juste dès le serveur). Écrit par `TokenMovement#walk_and_stop` ; tout autre changement de case (MJ, éditeur de carte) l'efface (`forget_the_last_walk`). Une seule ligne par jeton, écrasée à chaque déplacement : rien ne grossit
