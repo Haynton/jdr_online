@@ -45,11 +45,21 @@ class GameRoom
   end
 
   # Who an item of a player's character may be handed to (game_rooms/_item_handover_dialog; decision of Anthony,
-  # 6 December), by group: the finished characters of the other players, then for the game master the creatures still
-  # standing (gift_creatures); an empty group left out
+  # 6 December), by group, an empty group left out: for the game master, the finished characters of the other players,
+  # then the creatures still standing (gift_creatures); for its player, whoever is within reach (HandOverReach)
   def item_receiver_groups(giver)
+    return groups_of(HandOverReach.new(giver).characters) unless game_master?
+
     players = party.reject { |character| character.draft? || character == giver }
     { players: players, creatures: gift_creatures }.select { |_group, characters| characters.any? }
+  end
+
+  # Who its player may give coins of its purse to: whoever is within reach and keeps the same coins
+  def coin_receivers(giver)
+    coins = giver.currency_fields.pluck("key")
+    HandOverReach.new(giver).characters.select do |character|
+      (coins - character.currency_fields.pluck("key")).empty?
+    end
   end
 
   # The characters the game master may give an item to (the panel « Objets »): the finished characters of the
@@ -124,6 +134,10 @@ class GameRoom
   end
 
   private
+
+  def groups_of(characters)
+    { players: characters.select(&:pc?), creatures: characters.reject(&:pc?) }.select { |_group, found| found.any? }
+  end
 
   def tools
     @tools ||= GameRoomTools.new(self)

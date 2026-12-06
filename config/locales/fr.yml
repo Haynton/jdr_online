@@ -1920,6 +1920,8 @@ fr:
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"
       start_turns: "Lancer le tour par tour"
+    hand_over_receivers:
+      nobody: "Personne à portée : un personnage visible doit se tenir sur une case à côté de vous."
     item_handover_dialog:
       arrives_taken_off: "L'objet arrive déséquipé et non lié."
       close: "Fermer"
@@ -2577,6 +2579,9 @@ fr:
     spellbook_copies:
       create:
         not_enough: "Pas assez d'or pour copier ce sort."
+    own_item_gifts:
+      create:
+        out_of_reach: "Ce personnage n'est plus à portée : il doit se tenir sur une case à côté de vous, visible."
     inventory_items:
       held_by_curse: "Une force vous empêche de vous séparer de « %{name} »."
       update:
@@ -2609,8 +2614,9 @@ fr:
     purse_gifts:
       create:
         invalid_amount: "Indiquez une somme d'au moins 1."
-        no_receiver: "Choisissez au moins un joueur."
+        no_receiver: "Choisissez au moins un personnage."
         not_enough: "Il n'y a que %{count} %{coin} dans la bourse."
+        out_of_reach: "Un personnage choisi n'est plus à portée : il doit se tenir sur une case à côté de vous, visible."
         too_much: "%{character} ne peut pas avoir plus de %{max} %{coin}."
     purses:
       update:

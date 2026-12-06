@@ -1,7 +1,8 @@
-# A player gives coins of their purse to one or several other players (decision of Anthony, 6 December: « le joueur
-# ne devrait pas pouvoir s'ajouter de pièce, juste en enlever ou en donner à un ou plusieurs joueurs »): the coin and
-# the amount chosen in the purse, that much to each, all or nothing (never more than the purse holds, never above the
-# most of the coin of a receiver). Said in the chat, the purses sent to the table and the inventories to the receivers
+# A player gives coins of their purse to one or several characters (decision of Anthony, 6 December: « le joueur ne
+# devrait pas pouvoir s'ajouter de pièce, juste en enlever ou en donner à un ou plusieurs joueurs »), each within reach
+# (GameRoom#coin_receivers: one cell around, seen): the coin and the amount chosen in the purse, that much to each,
+# all or nothing (never more than the purse holds, never above the most of the coin of a receiver). Said in the chat
+# (to the game master alone for a creature), the purses sent to the table and the inventories to the receivers
 # (ShowsAGift); the answer redraws the panel in place, the error under the form
 module GameTables
   class PurseGiftsController < ApplicationController
@@ -18,13 +19,13 @@ module GameTables
 
     private
 
-    def receivers
-      @receivers ||= begin
-        ids = Array(params[:character_ids]).compact_blank.uniq
-        found = @giver.game_table.characters.pc.complete.where(id: ids).where.not(id: @giver.id).order(:id).to_a
-        raise ActiveRecord::RecordNotFound if found.size != ids.size
+    def asked_ids
+      @asked_ids ||= Array(params[:character_ids]).compact_blank.map(&:to_i).uniq
+    end
 
-        found
+    def receivers
+      @receivers ||= GameRoom.new(@participation).coin_receivers(@giver).select do |character|
+        asked_ids.include?(character.id)
       end
     end
 
@@ -34,7 +35,8 @@ module GameTables
 
     # The error to show before anything changes, nil when the gift may go
     def gift_error
-      return t(".no_receiver") if receivers.empty?
+      return t(".no_receiver") if asked_ids.empty?
+      return t(".out_of_reach") if receivers.size != asked_ids.size
       return t(".invalid_amount") unless amount&.positive?
 
       error = @giver.change_money(@field, -amount * receivers.size)
@@ -50,8 +52,9 @@ module GameTables
     def give
       Character.transaction { [@giver, *receivers].each(&:save!) }
       receivers.each do |receiver|
-        ChatMessage.record_event(@giver.game_table, :money_handed_over,
-                                 giver: @giver.name, count: amount, coin: coin, receiver: receiver.name)
+        ChatMessage.record_event(@giver.game_table, :money_handed_over, game_master_only: !receiver.pc?,
+                                                                        giver: @giver.name, count: amount, coin: coin,
+                                                                        receiver: receiver.name)
         show_the_gift(receiver)
       end
       share_the_new_values(@giver)

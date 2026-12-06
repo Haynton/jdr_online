@@ -148,6 +148,8 @@ Rails.application.routes.draw do
       resource :purse, only: :update do
         patch :gift, to: "purse_gifts#create"
       end
+      # Who is within reach of a player's character, asked again each time « Donner » opens (items or coins)
+      resource :hand_over_receivers, only: :show
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
       # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)

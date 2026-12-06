@@ -1949,6 +1949,8 @@ en:
       slots_left: "%{left} of %{total}"
       spell_level: "Level %{level}"
       start_turns: "Start turn by turn"
+    hand_over_receivers:
+      nobody: "Nobody within reach: a visible character must stand on a cell next to yours."
     item_handover_dialog:
       arrives_taken_off: "The item arrives unequipped and unattuned."
       close: "Close"
@@ -2606,6 +2608,9 @@ en:
     spellbook_copies:
       create:
         not_enough: "Not enough gold to copy this spell."
+    own_item_gifts:
+      create:
+        out_of_reach: "This character is no longer within reach: they must stand on a cell next to yours, visible."
     inventory_items:
       held_by_curse: "A force keeps you from parting with “%{name}”."
       update:
@@ -2638,8 +2643,9 @@ en:
     purse_gifts:
       create:
         invalid_amount: "Enter an amount of at least 1."
-        no_receiver: "Choose at least one player."
+        no_receiver: "Choose at least one character."
         not_enough: "There are only %{count} %{coin} in the purse."
+        out_of_reach: "A character chosen is no longer within reach: they must stand on a cell next to yours, visible."
         too_much: "%{character} cannot have more than %{max} %{coin}."
     purses:
       update:
