@@ -20,9 +20,12 @@ module WindowTabsHelper
     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset
   ].join(" ").freeze
 
+  # A tab stops scrolling above the line and the corners of the frame (shared/_window_frame): its text ran under them
+  WINDOW_PANEL_CLASSES = "mb-6 min-h-0 flex-1".freeze
+
   # A tab hidden by the CSS from the first paint when another is shown first (tabs_controller.js then hides it by
   # its attribute): nothing flashes as the window opens
   def window_panel_classes(selected_index, index)
-    selected_index == index ? "min-h-0 flex-1" : "min-h-0 flex-1 scripted:hidden"
+    selected_index == index ? WINDOW_PANEL_CLASSES : "#{WINDOW_PANEL_CLASSES} scripted:hidden"
   end
 end
