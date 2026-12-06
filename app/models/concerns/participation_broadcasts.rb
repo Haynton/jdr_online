@@ -7,7 +7,7 @@ module ParticipationBroadcasts
   # A removed player is reconnected a second later (Participation#reconnect_live_streams): the message that sends them
   # away leaves while they still listen
   included do
-    after_commit :refresh_rooms_of_the_table, if: :changes_who_plays?
+    after_commit :show_who_plays, if: :changes_who_plays?
     after_commit :tell_the_invited_player, if: :invitation_changed?
     after_commit :tell_the_other_members, if: -> { changes_who_plays? || invitation_changed? }
     after_destroy_commit :send_away_from_the_table, if: :accepted?, unless: :destroyed_with_its_table?
@@ -15,8 +15,8 @@ module ParticipationBroadcasts
 
   private
 
-  # Someone joins (link, invitation accepted) or leaves the table: the game room and the waiting page refresh
-  # (cameras, strip of the fighters). Not when the whole table goes (TableBroadcasts)
+  # Someone joins (link, invitation accepted) or leaves the table: the parts of the game rooms that show who plays
+  # (PartySender). Not when the whole table goes (TableBroadcasts)
   def changes_who_plays?
     return accepted? && !destroyed_with_its_table? if destroyed?
     return accepted? if previously_new_record?
@@ -24,8 +24,8 @@ module ParticipationBroadcasts
     saved_change_to_status?
   end
 
-  def refresh_rooms_of_the_table
-    Turbo::StreamsChannel.broadcast_refresh_to(game_table)
+  def show_who_plays
+    PartySender.new(game_table).call
   end
 
   # An invitation sent, answered or withdrawn changes the bell and "My tables" of the invited player (its card)

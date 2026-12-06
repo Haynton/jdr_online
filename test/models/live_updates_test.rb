@@ -14,20 +14,41 @@ class LiveUpdatesTest < ActiveSupport::TestCase
     @game_table.update!(status: GameTable::READY_STATUS)
   end
 
-  test "a player who joins the table refreshes its game rooms" do
-    assert_turbo_stream_broadcasts(@game_table, count: 1) do
-      @game_table.participations.create!(user: @player, role: "player")
+  test "a player who joins the table shows in the game rooms, which never reload" do
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      assert_no_turbo_stream_broadcasts(@game_table) do
+        @game_table.participations.create!(user: @player, role: "player")
+      end
     end
+
+    targets = game_master_streams.pluck("target")
+    assert_includes targets, "game-room-combat-strip"
+    assert_includes targets, "game-room-video-places"
+    assert_includes targets, "game-room-settings-participants"
+    places = game_master_streams.find { |stream| stream["target"] == "game-room-video-places" }
+    assert_includes places.to_html, %(data-video-identity="participation-#{@player.participations.last.id}")
   end
 
-  test "an invitation accepted refreshes the game rooms and the bell of the player" do
+  test "an invitation accepted shows in the game rooms and on the bell of the player" do
     participation = @game_table.participations.create!(user: @player, role: "player", status: "pending")
 
-    assert_turbo_stream_broadcasts(@game_table, count: 1) do
+    player_streams = capture_turbo_stream_broadcasts([@game_table, participation]) do
       assert_equal %w[load_frame table_changed],
                    capture_turbo_stream_broadcasts([@player, PersonalStream::NAME]) { participation.accepted! }
                      .pluck("action")
     end
+    assert_includes player_streams.pluck("target"), "game-room-video-places"
+  end
+
+  test "a player who leaves the table leaves the game rooms of the others" do
+    participation = @game_table.participations.create!(user: @player, role: "player")
+
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      participation.destroy!
+    end
+
+    places = game_master_streams.find { |stream| stream["target"] == "game-room-video-places" }
+    assert_not_includes places.to_html, "participation-#{participation.id}"
   end
 
   test "an invitation rings the bell of the invited player, not the game rooms" do
@@ -118,14 +139,22 @@ class LiveUpdatesTest < ActiveSupport::TestCase
     end
   end
 
-  test "a rule changed refreshes the game rooms, not my tables" do
-    @game_table.participations.create!(user: @player, role: "player")
+  test "a rule played in the room sends the values of each character, never a refresh; my tables stay" do
+    participation = @game_table.participations.create!(user: @player, role: "player")
+    character = participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
 
+    table_broadcasts = []
     player_broadcasts = capture_turbo_stream_broadcasts([@player, PersonalStream::NAME]) do
-      assert_turbo_stream_broadcasts(@game_table, count: 1) { @game_table.update!(encumbrance: true) }
+      table_broadcasts = capture_turbo_stream_broadcasts(@game_table) { @game_table.update!(encumbrance: true) }
     end
 
+    assert_not_includes table_broadcasts.pluck("action"), "refresh"
+    assert_includes table_broadcasts.pluck("targets"), "#character-#{character.id}-armor-class"
     assert_empty player_broadcasts
+  end
+
+  test "a rule of the creation sends nothing to the game rooms" do
+    assert_empty(capture_turbo_stream_broadcasts(@game_table) { @game_table.update!(starting_level: 3) })
   end
 
   test "a friend request accepted reloads the friends of both" do
