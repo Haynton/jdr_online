@@ -237,6 +237,13 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { stance["resource"] = "rage" }, :invalid_stance
     stance["resource"] = "second_wind"
     assert_error template.tap { stance["damage_defenses"] = { "armor" => ["fire"] } }, :invalid_stance
+    stance["damage_defenses"] = { "resistance" => ["fire"] }
+    stance["weapon_damage_bonus"] = { "ability" => "strength", "by_level" => [2, 3] }
+    assert_predicate template, :valid?
+    assert_error template.tap { stance["weapon_damage_bonus"] = { "ability" => "strength", "by_level" => ["2"] } },
+                 :invalid_stance
+    assert_error template.tap { stance["weapon_damage_bonus"] = { "by_level" => [2], "dice" => "1d6" } },
+                 :invalid_stance
   end
 
   test "an option may grant damage defenses by kind, never an unknown kind" do

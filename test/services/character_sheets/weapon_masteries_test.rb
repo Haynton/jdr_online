@@ -49,6 +49,24 @@ class WeaponMasteriesTest < ActiveSupport::TestCase
     assert_nil sword["mastery"]
   end
 
+  test "Great Weapon Fighting: a melee weapon held with two hands counts its dice from 3, never a bow nor one hand" do
+    give_the_fighter_great_weapon_fighting
+    @character.update!(fighting_style: "great_weapon_fighting", weapon_masteries: %w[longswords daggers])
+    { "Épée à deux mains" => { "damage_dice" => "2d6", "two_handed" => true },
+      "Épée longue" => { "damage_dice" => "1d8", "versatile_dice" => "1d10" },
+      "Arc long" => { "damage_dice" => "1d8", "two_handed" => true, "ranged" => true } }.each do |name, properties|
+      @character.inventory_items.create!(name:, properties:, equipped: true)
+    end
+
+    attacks = CharacterSheets::WeaponAttacks.new(@character.reload).call
+    # The versatile sword gives a second line, with two hands (the template names neither the same here)
+    assert_equal [["Épée à deux mains", 3], ["Épée longue", nil], ["Épée longue", 3], ["Arc long", nil]],
+                 attacks.map { |attack| attack.values_at("name", "damage_die_minimum") }
+    assert_equal({ dice: [3, 3, 5], total: 11 },
+                 TurnAttacks.with_die_minimum(roll(dice: [1, 2, 5]), 3).to_h.slice(:dice, :total))
+    assert_equal [1, 2, 5], TurnAttacks.with_die_minimum(roll(dice: [1, 2, 5]), nil).dice
+  end
+
   test "going on from the step of the weapons asks for a style and every mastery, never a draft saved meanwhile" do
     @character.update!(status: :draft)
     @character.checks_weapon_masteries = true
@@ -62,5 +80,23 @@ class WeaponMasteriesTest < ActiveSupport::TestCase
 
     @character.choose_weapon_masteries("archery", %w[daggers longbows])
     assert @character.valid?
+  end
+
+  private
+
+  def give_the_fighter_great_weapon_fighting
+    style = { "key" => "great_weapon_fighting", "label" => "Deux mains", "help" => "Un 1 ou un 2 compte 3.",
+              "effects" => { "two_handed_damage_die_minimum" => 3 } }
+    snapshot = @game_table.template_snapshot.deep_dup
+    fields = snapshot["character_fields"]
+    fields["fighting_styles"] += [style]
+    fields["fields"].first["effects"]["Guerrier"]["fighting_style"]["options"] += ["great_weapon_fighting"]
+    @game_table.update!(template_snapshot: snapshot)
+  end
+
+  # A roll of 3d6+0 with these dice
+  def roll(dice:)
+    DiceRolls::Roller::Result.new(count: dice.size, sides: 6, bonus: 0, mode_key: nil, dice:, kept: dice,
+                                  total: dice.sum)
   end
 end

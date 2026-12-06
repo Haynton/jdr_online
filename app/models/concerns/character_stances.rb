@@ -1,8 +1,9 @@
 # The stances of a player's character (decision of Anthony, 5 December: « interrupteur en rage sur la card du
 # barbare »): what the template declares in character_fields.stances (the rage), each one spending a use of a resource
 # of its class (resource) and, in a fight, an action of its turn (turn_action), and granting damage defenses while it
-# lasts (damage_defenses, read by CharacterDamageDefenses). One at a time, kept in the column stance; ended by hand,
-# by a rest, or at 0 hit points as the concentration
+# lasts (damage_defenses, read by CharacterDamageDefenses) and a bonus to the damage of its weapon attacks made with
+# one ability (weapon_damage_bonus, read by CharacterSheets::WeaponAttacks). One at a time, kept in the column
+# stance; ended by hand, by a rest, or at 0 hit points as the concentration
 module CharacterStances
   extend ActiveSupport::Concern
 
@@ -15,6 +16,16 @@ module CharacterStances
 
   def active_stance
     stance && game_table.stances.find { |declared| declared["key"] == stance }
+  end
+
+  # What its stance adds to the damage of a weapon attack made with this ability (the rage: +2 with Strength), at the
+  # level of the class giving its resource (by_level); 0 without one
+  def stance_damage_bonus(ability)
+    bonus = active_stance&.dig("weapon_damage_bonus")
+    return 0 unless bonus && bonus["ability"] == ability
+
+    levels = bonus["by_level"]
+    levels[resource(active_stance["resource"])&.level.to_i.clamp(1, levels.size) - 1]
   end
 
   # Why it cannot take it now, nil when it can: no use left, or, on its turn, the action of the turn it declares
