@@ -35,6 +35,7 @@ class RollDifficultiesTest < ActionDispatch::IntegrationTest
     assert_select "button[data-difficulty='12'][aria-label='Gobelin · DD 12']"
     assert_select "button[data-difficulty='15'][aria-label='Gobelin · DD 15']"
     assert_select "button[data-difficulty]", count: 3
+    assert_select "button[data-difficulty='13'][data-offer-name='Aria']"
   end
 
   test "the window loads them in its frame, each time it opens" do

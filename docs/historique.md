@@ -2182,3 +2182,8 @@ Fait dans `fix/p3-rage-resistance` (rapport d'Anthony du 6 décembre : un ennemi
 Fait dans `fix/p3-flaky-username-test` (échec de la CI de la PR #249 du 6 décembre, sans lien avec elle : `personal_stream_test.rb:95`) :
 
 - Un pseudo changé arrive dans la visio des autres par `PartySender`, qui dessine les morceaux de chaque salle de la table avant de les envoyer : sous la charge de la CI, plus que les 5 s qu'attend Capybara. Cette vérification attend 15 s (`wait: 15`). Passé trois fois de suite en local
+
+Fait dans `fix/p3-roll-offer-marking` (rapport d'Anthony du 6 décembre : « quand je sélectionne le DD d'un perso, si un autre perso a la même valeur ça le sélectionne aussi ») :
+
+- La pastille marquée est celle cliquée, retenue par son nom et sa valeur (`data-offer-name`, `chosenOfferName` de `roll_request_form_controller.js`), plus par sa valeur seule : Elowen et Mirelle, toutes deux à 12, ne se marquent plus ensemble. Un DD changé par − ou + démarque la pastille ; la carte du tour d'une créature passe aussi son nom (`data-creature-name`)
+- Test : `roll_difficulties_test.rb` (le nom porté par chaque pastille) ; vu dans le navigateur
