@@ -4,5 +4,6 @@ module TokenFighter
   extend ActiveSupport::Concern
   include TokenHitPoints
   include TokenMovement
+  include CreaturesInTheWay
   include TokenTurnActions
 end

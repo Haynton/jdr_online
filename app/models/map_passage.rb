@@ -19,15 +19,16 @@ class MapPassage
 
   include Steps
 
-  def initialize(map)
+  def initialize(map, creature_cells: [])
     @layout = map.layout.to_h
     @columns = map.columns.to_i
     @rows = map.rows.to_i
+    @creature_cells = creature_cells.to_a
   end
 
   def blocked_cells
-    painted = Array(@layout["blocked"]).map { |cell_key| cell_position(cell_key) }
-    return painted.sort if on_picture?
+    painted = Array(@layout["blocked"]).map { |cell_key| cell_position(cell_key) } + @creature_cells
+    return painted.uniq.sort if on_picture?
 
     (empty_cells + painted).uniq.sort
   end
