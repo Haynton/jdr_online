@@ -1,6 +1,7 @@
 <%# Several options of a list (type picks: the languages), wherever it is on the sheet: a group of check boxes named by
     its label (fieldset and legend). The options always known (granted: the Common tongue) come first, ticked and
-    disabled, never sent; then the options to pick, count at most (said in the help, checked by the server).
+    disabled, never sent; then the options to pick, count at most (said in the help, checked by the server): once
+    count are ticked, the others are disabled and fade (pick_limit_controller.js).
     The hidden field before them sends "" so that unticking every box empties the field. pills: the options drawn as
     pills, side by side (the Details step), each a real box under its label. With labels, each box shows the name of
     its option and sends its key (the damage types of a creature: « feu », "fire"). diamonds: chips with the gold
@@ -10,7 +11,9 @@
 <% picked = Array(character.sheet[field["key"]]) %>
 <% options = FieldTypes.of(field).labelled_options(field) %>
 <% described_by = [("#{sheet_field_id(field)}_hint" if hint), ("#{sheet_field_id(field)}_error" if error)].compact %>
+<% box_data = picks_box_data(field) %>
 <%= tag.fieldset class: "#{SimpleFormFieldClasses::FIELD_BLOCK} min-w-0",
+                 data: picks_limit_data(field),
                  aria: { describedby: described_by.join(" ").presence, invalid: (true if error) } do %>
   <legend class="<%= SimpleFormFieldClasses::LABEL %>"><%= field["label"] %></legend>
   <%# The help right under the label, before the boxes (decision): it says what to pick %>
@@ -24,7 +27,7 @@
     <div class="flex flex-wrap gap-1.5">
       <% options.each do |label, option| %>
         <label class="<%= CharacterSheets::WeaponMasteryChoicesHelper::MASTERY_CHIP_CLASSES %>">
-          <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option), id: nil, class: "sr-only" %>
+          <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option), id: nil, class: "sr-only", data: box_data %>
           <span class="<%= CharacterSheets::DetailsHelper::PICK_DIAMOND_CLASSES %>" aria-hidden="true"></span>
           <%= label %>
         </label>
@@ -39,7 +42,7 @@
       <% end %>
       <% options.each do |label, option| %>
         <label class="<%= CharacterSheets::DetailsHelper::PICK_PILL_CLASSES %>">
-          <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option), id: nil, class: "sr-only" %>
+          <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option), id: nil, class: "sr-only", data: box_data %>
           <%= label %>
         </label>
       <% end %>
@@ -57,9 +60,9 @@
       <% options.each_with_index do |(label, option), index| %>
         <% box_id = "#{sheet_field_id(field)}_#{index}" %>
         <%# The box on the first line of its label, which may take two (« Langue des signes commune ») %>
-        <div class="flex items-start gap-2">
+        <div class="flex items-start gap-2 has-disabled:opacity-45 has-disabled:*:cursor-not-allowed">
           <%= check_box_tag "#{sheet_field_name(field)}[]", option, picked.include?(option),
-                            id: box_id, class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px" %>
+                            id: box_id, class: "#{SimpleFormFieldClasses::CHECKBOX} mt-px", data: box_data %>
           <%= label_tag box_id, label, class: SimpleFormFieldClasses::CHECKBOX_LABEL %>
         </div>
       <% end %>

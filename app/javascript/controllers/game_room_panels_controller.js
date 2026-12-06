@@ -127,6 +127,14 @@ export default class extends Controller {
     }
   }
 
+  // A square that opens the window « Ma fiche » on one of its tabs (the inventory, game_rooms/_sheet_tab_button)
+  openSheetTab(event) {
+    event.preventDefault()
+    const { window: windowId, tab: tabId } = event.params
+    if (this.openPanelId !== windowId) this.open(windowId)
+    document.getElementById(`${tabId}-tab`)?.click()
+  }
+
   // A tool chosen folds the bar back over the board (its names would cover the panel just opened), until the mouse
   // leaves the bar: hovering it again unfolds it
   retractToolbar() {
@@ -154,11 +162,12 @@ export default class extends Controller {
   }
 
   // A click outside the open panel closes it. The map decides for itself (closeFromBoard: not after a drag, not with a
-  // creature in hand); a tool toggles its panel; a window opened from the panel (« Donner ») is still the panel
+  // creature in hand); a tool toggles its panel, a square its tab of « Ma fiche »; a window opened from the panel
+  // (« Donner ») is still the panel
   closeOnOutsideClick(event) {
     if (!this.openPanelId || !event.target.isConnected) return
     const kept = "[data-game-room-panels-target=panel], [data-game-room-panels-target=opener], dialog, " +
-      "[data-room-board-target=map]"
+      "[data-room-board-target=map], [data-game-room-panels-tab-param]"
     if (event.target.closest(kept)) return
 
     this.close()

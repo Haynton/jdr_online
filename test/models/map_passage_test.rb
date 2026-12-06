@@ -1,7 +1,7 @@
 require "test_helper"
 
 # What stops a token on a map of a table (MapPassage): the empty ground and the cells painted, the walls a room or
-# stones draw by themselves; never what the game master puts by hand, nor water
+# stones draw by themselves, the walls put by hand; never a low wall, a door, nor water
 class MapPassageTest < ActiveSupport::TestCase
   test "the empty ground and the painted cells are blocked, the floors and the water are not" do
     passage = passage_of(floors: { "0,0" => "room", "1,0" => "water", "0,1" => "outdoors" }, blocked: ["1,0"])
@@ -18,11 +18,33 @@ class MapPassageTest < ActiveSupport::TestCase
     assert_equal ["0,0|1,0", "0,2|1,2"], passage.blocked_sides
   end
 
-  test "two floors side by side never stop a token, stones beside a room neither; walls put by hand stop nothing" do
+  test "two floors side by side never stop a token, stones beside a room neither" do
     floors = { "0,0" => "stone", "1,0" => "room", "0,1" => "room", "1,1" => "room", "2,1" => "outdoors" }
-    passage = passage_of(floors:, edges: { "0,1|1,1" => "wall", "1,1|2,1" => "stone_wall" })
+    passage = passage_of(floors:)
 
     assert_empty passage.blocked_sides
+  end
+
+  test "the walls put by hand inside a map stop a token; the low walls and the doors do not" do
+    floors = { "0,0" => "room", "1,0" => "room", "2,0" => "room", "3,0" => "room", "4,0" => "room", "5,0" => "room" }
+    edges = { "0,0|1,0" => "wall", "1,0|2,0" => "stone_wall", "2,0|3,0" => "low_wall", "3,0|4,0" => "door" }
+    passage = passage_of(floors:, edges:, size: [6, 1])
+
+    assert_equal ["0,0|1,0", "1,0|2,0"], passage.blocked_sides
+    assert_nil passage.step_cost([0, 0], [1, 0])
+    assert_equal 1, passage.step_cost([2, 0], [3, 0])
+    assert_nil passage.path_cost([5, 0], [0, 0])
+  end
+
+  test "a wall put by hand across a room leaves its door as the only way through" do
+    floors = room_floors(3, 3)
+    edges = { "0,1|1,1" => "wall", "1,1|2,1" => "door", "1,0|1,1" => "wall", "1,1|1,2" => "wall" }
+    passage = passage_of(floors:, edges:, size: [3, 3])
+
+    assert_equal [[2, 1], [1, 1]], passage.path([2, 1], [1, 1])
+    assert_equal [[1, 0], [2, 0], [1, 1]], passage.path([1, 0], [1, 1])
+    assert_equal 3, passage.path_cost([1, 0], [1, 1])
+    assert_nil passage.step_cost([0, 1], [1, 1])
   end
 
   test "on a map played on a picture, only the painted cells are blocked" do
