@@ -141,6 +141,27 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_no_selector "[data-board-token-id='#{token.id}'][data-hidden=true]", visible: :all
   end
 
+  test "a player who moves leaves the menu of the game master open, and the other tokens as they were drawn" do
+    aria = @game_table.characters.find_by!(name: "Aria")
+    board_map = @game_table.board_game_map
+    aria_token = board_map.board_tokens.create!(character: aria, column: 1, row: 1, hidden: false)
+    board_map.board_tokens.create!(character: @game_table.characters.find_by!(name: "Gobelin"), column: 5, row: 5)
+    open_room_as("maitre")
+    goblin = game_master_token("[data-name=Gobelin]")
+    find(goblin, visible: :all).click
+    assert_selector "[data-room-board-target=tokenMenu]", text: "Gobelin"
+    page.execute_script("document.querySelector(arguments[0]).dataset.drawnBefore = ''", goblin)
+
+    aria_token.update!(column: 2)
+    sender = BoardTokensSender.new(@game_table)
+    sender.call([aria])
+    sender.send_game_master_tokens
+
+    assert_selector game_master_token("[data-drawn-as^='[2,1,']"), visible: :all
+    assert_selector "[data-room-board-target=tokenMenu]", text: "Gobelin"
+    assert_selector "#{goblin}[data-drawn-before]", visible: :all
+  end
+
   private
 
   def create_user(username)

@@ -44,8 +44,8 @@ export default class extends Controller {
   }
 
   tokensTargetConnected() {
-    this.closeTokenMenu()
     this.drawTokens()
+    this.followTheTokenMenu()
     this.creaturePlacerTargets.forEach((button) => this.showCreaturePlacer(button))
     this.followTheDragAfterDrawing()
   }
@@ -558,7 +558,16 @@ export default class extends Controller {
     return [Math.floor(mapX / CELL_SIZE), Math.floor(mapY / CELL_SIZE)]
   }
 
-  openTokenMenu(token) {
+  // A list of tokens that arrives (a player who moves) leaves the menu open on its token, told what changed (shown or
+  // hidden, renamed); it closes only once its token is gone from the map
+  followTheTokenMenu() {
+    if (!this.menuToken) return
+
+    const token = this.hasMapTarget && this.mapTarget.querySelector(`[data-board-token-id="${this.menuToken.id}"]`)
+    token ? this.openTokenMenu(token, { keepFocus: true }) : this.closeTokenMenu()
+  }
+
+  openTokenMenu(token, { keepFocus = false } = {}) {
     this.menuToken = { id: token.dataset.boardTokenId, hidden: token.dataset.hidden === "true",
                        characterName: token.dataset.characterName, player: token.dataset.kind === "pc",
                        videoIdentity: this.otherPersonInCall(token) }
@@ -570,7 +579,7 @@ export default class extends Controller {
     this.tokenVisibilityButtonTarget.textContent = this.menuToken.hidden ? this.showLabelValue : this.hideLabelValue
     this.placeTokenMenuBeside(token)
     this.tokenMenuTarget.hidden = false
-    this.tokenVisibilityButtonTarget.focus({ focusVisible: false })
+    if (!keepFocus) this.tokenVisibilityButtonTarget.focus({ focusVisible: false })
   }
 
   placeTokenMenuBeside(token) {
