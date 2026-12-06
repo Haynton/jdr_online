@@ -2841,6 +2841,8 @@ en:
         feature_save_dc: "Feature save DC"
         spellcasting: "Spellcasting ability"
         weapon_mastery: "Weapon masteries"
+        martial_arts: "Martial Arts"
+      martial_arts_value: "d%{sides}, %{ability}"
       weapon_mastery_value:
         one: "%{count} kind of weapon"
         other: "%{count} kinds of weapons"

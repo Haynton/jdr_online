@@ -2812,6 +2812,8 @@ fr:
         feature_save_dc: "DD des capacités"
         spellcasting: "Caractéristique des sorts"
         weapon_mastery: "Maîtrises d'armes"
+        martial_arts: "Arts martiaux"
+      martial_arts_value: "d%{sides}, %{ability}"
       weapon_mastery_value:
         one: "%{count} sorte d'arme"
         other: "%{count} sortes d'armes"
