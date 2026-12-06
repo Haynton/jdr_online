@@ -11,13 +11,13 @@ export default class extends Controller {
     const opener = event.target.closest("[data-roll-request-opener]")
     if (!opener) return
 
-    const { participationId, creatureDifficulty } = opener.dataset
+    const { participationId, creatureDifficulty, creatureName } = opener.dataset
     this.playerTargets.forEach((player) => {
       player.checked = !participationId || player.value === participationId
     })
     this.choosePlayer()
     this.startWithoutDifficulty()
-    if (creatureDifficulty) this.setDifficulty(creatureDifficulty)
+    if (creatureDifficulty) this.setDifficulty(creatureDifficulty, creatureName)
     this.loadFrames()
     this.element.showModal()
     this.element.focus()
@@ -35,24 +35,28 @@ export default class extends Controller {
   startWithoutDifficulty() {
     this.noDifficultyTarget.checked = true
     this.difficultyTarget.disabled = true
+    this.chosenOfferName = null
     this.markOffers()
   }
 
   takeDifficulty(event) {
-    this.setDifficulty(event.currentTarget.dataset.difficulty)
+    const { difficulty, offerName } = event.currentTarget.dataset
+    this.setDifficulty(difficulty, offerName)
   }
 
-  setDifficulty(value) {
+  setDifficulty(value, offerName = null) {
     this.useDifficulty()
+    this.chosenOfferName = offerName
     this.difficultyTarget.value = value
     this.markOffers()
   }
 
-  // The offer whose number is the difficulty chosen
+  // The offer taken, while the number is still its own: another character with the same difficulty stays unmarked
   markOffers() {
     const chosen = this.difficultyTarget.disabled ? null : this.difficultyTarget.value
     this.offerTargets.forEach((offer) => {
-      offer.setAttribute("aria-pressed", String(offer.dataset.difficulty === chosen))
+      const taken = offer.dataset.difficulty === chosen && offer.dataset.offerName === this.chosenOfferName
+      offer.setAttribute("aria-pressed", String(taken))
     })
   }
 

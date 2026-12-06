@@ -2179,6 +2179,15 @@ Fait dans `fix/p3-rage-resistance` (rapport d'Anthony du 6 décembre : un ennemi
 - **Une ligne sans type le prend dans son texte** : « 1d6+2 tranchants » → `slashing`, d'après les noms que le modèle donne aux types (`FieldTypes::Attacks#damage_type_named`, `damage_type_labels`, au singulier ou au pluriel), lu par `DiceRolls::CreatureAttackRecorder#damage_type`. Aucune migration : les fiches gardent leurs lignes telles quelles
 - Tests : `creature_damage_on_players_test.rb` (attaque sans type contre un personnage résistant : moitié des dégâts ; échoue sans le correctif), `attacks_damage_type_test.rb`
 
+Fait dans `fix/p3-flaky-username-test` (échec de la CI de la PR #249 du 6 décembre, sans lien avec elle : `personal_stream_test.rb:95`) :
+
+- Un pseudo changé arrive dans la visio des autres par `PartySender`, qui dessine les morceaux de chaque salle de la table avant de les envoyer : sous la charge de la CI, plus que les 5 s qu'attend Capybara. Cette vérification attend 15 s (`wait: 15`). Passé trois fois de suite en local
+
+Fait dans `fix/p3-roll-offer-marking` (rapport d'Anthony du 6 décembre : « quand je sélectionne le DD d'un perso, si un autre perso a la même valeur ça le sélectionne aussi ») :
+
+- La pastille marquée est celle cliquée, retenue par son nom et sa valeur (`data-offer-name`, `chosenOfferName` de `roll_request_form_controller.js`), plus par sa valeur seule : Elowen et Mirelle, toutes deux à 12, ne se marquent plus ensemble. Un DD changé par − ou + démarque la pastille ; la carte du tour d'une créature passe aussi son nom (`data-creature-name`)
+- Test : `roll_difficulties_test.rb` (le nom porté par chaque pastille) ; vu dans le navigateur
+
 Fait dans `fix/p3-rage-damage` (bug 12 du 6 décembre : les dégâts de la rage et du style « Combat avec une arme à deux mains » n'étaient pas comptés) :
 
 - **Dégâts de rage** (SRD 5.2.1 : +2 aux dégâts d'une attaque de Force en rage, +3 au niveau 9 de barbare, +4 au niveau 16) : la posture `rage` du modèle déclare `weapon_damage_bonus` (`ability` : la caractéristique de l'attaque, `by_level` : un nombre par niveau de la classe qui donne la ressource), vérifié par `SheetTemplates::StancesCheck`. `CharacterStances#stance_damage_bonus` le lit ; `CharacterSheets::WeaponAttacks` l'ajoute aux dégâts des lignes faites avec cette caractéristique (`ability_for` : une arme de finesse prend la Force à égalité, le barbare garde son bonus), jamais au jet pour toucher ni à l'arc. La ligne montre les dégâts en rage (« 1d12+5 tranchants »), et l'aide de la rage le dit
