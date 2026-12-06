@@ -144,6 +144,18 @@ class ConditionSourcesAndLevelsTest < ActionDispatch::IntegrationTest
     assert_not_includes @grom.tap(&:validate).errors.attribute_names, :conditions
   end
 
+  test "a player's character removed with its player is forgotten too: the creature it grappled saves again" do
+    goblin = @goblin.character
+    give(goblin, "grappled", source: @grom)
+
+    @grom.participation.destroy!
+
+    goblin.reload
+    assert_includes goblin.conditions, "grappled"
+    assert_empty goblin.condition_details
+    assert_not_includes goblin.tap(&:validate).errors.attribute_names, :conditions
+  end
+
   test "the game master raises and lowers the level of a creature's condition from its chip" do
     give(@goblin.character, "exhaustion")
     sign_in @game_master

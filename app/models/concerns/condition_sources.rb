@@ -10,7 +10,7 @@ module ConditionSources
   private
 
   def forget_as_a_condition_source
-    return if destroyed_by_association || game_table.nil?
+    return if game_table.nil?
 
     game_table.characters.where("condition_details::text LIKE '%source_id%'").find_each do |character|
       kept = details_without_source(character.condition_details)
