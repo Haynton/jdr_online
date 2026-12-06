@@ -571,6 +571,10 @@ en:
               invalid: "can only contain letters, digits, dashes (-) and underscores (_)"
               taken: "is already taken by another player"
   app_name: "Fumble Quest"
+  page_meta:
+    description: "Character sheets, dice, map and game log shared live, to play tabletop role-playing games online or around a real table."
+    image_alt: "A castle under the full moon, above a valley"
+    title: "Fumble Quest · Online role-playing with friends"
   users:
     passwords:
       create:

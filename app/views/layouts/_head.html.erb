@@ -1,5 +1,8 @@
 <%# Shared by every layout, so the theme script, the fonts and the styles load the same way everywhere %>
-<title><%= content_for(:title) || t("app_name") %></title>
+<title><%= page_title %></title>
+<meta name="description" content="<%= t("page_meta.description") %>">
+<%= open_graph_tags %>
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="application-name" content="<%= t("app_name") %>">

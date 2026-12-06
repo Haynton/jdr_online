@@ -542,6 +542,10 @@ fr:
               invalid: "ne peut contenir que des lettres, des chiffres, des tirets (-) et des tirets bas (_)"
               taken: "est déjà pris par un autre joueur"
   app_name: "Fumble Quest"
+  page_meta:
+    description: "Fiches de personnage, dés, carte et fil de jeu partagés en direct, pour jouer au jeu de rôle en ligne ou autour d'une vraie table."
+    image_alt: "Un château sous la pleine lune, au-dessus d'une vallée"
+    title: "Fumble Quest · Jeu de rôle en ligne entre amis"
   users:
     passwords:
       create:
