@@ -41,9 +41,20 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
     game_map = @game_table.game_maps.sole
     assert_equal [tavern, "Taverne du Pendu", 20, 15, drawing], game_map.slice(:map_template, :name, :columns, :rows, :layout).values
 
+    assert_match "refresh", response.body
+
     get game_table_preparation_path(@game_table, tab: "maps")
     assert_select "#map-list section[aria-labelledby=map-list-title] li svg[data-controller=map-preview]"
     assert_select "#map-list li", text: /Taverne du Pendu\s+20 × 15 cases/
+  end
+
+  test "a map imported in the window of the game room loads its panel « Cartes » again, never the whole room" do
+    tavern = @game_master.map_templates.create!(name: "Taverne du Pendu", columns: 20, rows: 15)
+    post game_table_game_maps_path(@game_table), headers: MAP_HEADERS.merge("X-Table-Language" => "1"),
+                                                 params: { map_template_id: tavern.id }
+
+    assert_select "turbo-stream[action=replace][target=game-room-panel-maps-content] turbo-frame[loading=lazy]"
+    assert_no_match "refresh", response.body
   end
 
   test "without a map of my own, the window leads to « Mes cartes »; the map of another is not found" do

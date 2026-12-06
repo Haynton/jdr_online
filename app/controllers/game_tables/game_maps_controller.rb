@@ -9,6 +9,7 @@ module GameTables
     include TableOfGameMaster
     include MapDialogHelper
     include VariesOnTurboFrame
+    include AnswersInTheRoom
 
     before_action :set_game_map, only: %i[edit update destroy]
 
@@ -78,6 +79,7 @@ module GameTables
     # In the window: the list behind is drawn again, where it was. Opened directly or deleted from its card: back to
     # the page it came from (the step « Cartes » or « Préparer ma campagne »), else where the maps are listed
     def show_list
+      return reload_the_room_panel("maps") if map_in_dialog? && opened_from_the_game_room?
       return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if map_in_dialog?
 
       redirect_back_or_to helpers.table_maps_path(@game_table)

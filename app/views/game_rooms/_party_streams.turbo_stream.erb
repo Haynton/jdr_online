@@ -6,10 +6,5 @@
                                                             locals: { game_room: } %>
 <%= turbo_stream.replace "game-room-video-volumes", partial: "game_rooms/settings/video_volume", locals: { game_room: } %>
 <% if game_room.game_master? %>
-  <%= turbo_stream.replace game_room_panel_frame_id("items") do %>
-    <%= turbo_frame_tag game_room_panel_frame_id("items"), src: game_table_room_panel_path(game_room.game_table, "items"),
-                                                           loading: :lazy do %>
-      <p class="text-sm text-muted"><%= t("game_rooms.panel.loading") %></p>
-    <% end %>
-  <% end %>
+  <%= render "game_rooms/panel_reloaded", game_table: game_room.game_table, panel: "items" %>
 <% end %>

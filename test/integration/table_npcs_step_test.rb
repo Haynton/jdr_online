@@ -1,8 +1,11 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 # The step "NPCs and enemies" of a table: an empty list at first, creatures copied from the bestiary (as many as asked,
 # named like the entry), an NPC created, changed, shown to the players and deleted in its window, never a player character
 class TableNpcsStepTest < ActionDispatch::IntegrationTest
+  include Turbo::Broadcastable::TestHelper
+
   NPC_HEADERS = { "Turbo-Frame" => GameTables::NpcDialogHelper::NPC_FRAME }.freeze
   BESTIARY_HEADERS = { "Turbo-Frame" => GameTables::NpcDialogHelper::BESTIARY_FRAME }.freeze
   NPC_FIELDS = [
@@ -220,6 +223,24 @@ class TableNpcsStepTest < ActionDispatch::IntegrationTest
     assert_not goblin.reload.visible_to_players
 
     delete game_table_npc_path(@game_table, goblin), headers: NPC_HEADERS
+    assert_empty @game_table.npcs
+  end
+
+  test "an NPC saved or deleted in its window of the game room is sent to the parts that show it, never a reload" do
+    goblin = Catalogs::CreatureCopier.new(@game_table).call("goblin-warrior").sole
+    in_the_room = NPC_HEADERS.merge("X-Table-Language" => "1")
+
+    streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      patch game_table_npc_path(@game_table, goblin), params: { npc: { name: "Gobelin chef" } }, headers: in_the_room
+    end
+    assert_no_match "refresh", response.body
+    assert_includes streams.map { |stream| stream["target"] }, "game-room-npc-list"
+
+    streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      delete game_table_npc_path(@game_table, goblin), headers: in_the_room
+    end
+    assert_no_match "refresh", response.body
+    assert_select streams.find { |stream| stream["target"] == "game-room-npc-list" }, "li", count: 0
     assert_empty @game_table.npcs
   end
 

@@ -13,6 +13,7 @@ module GameTables
     include TableOfGameMaster
     include CatalogEntryDialogHelper
     include VariesOnTurboFrame
+    include AnswersInTheRoom
 
     before_action :set_catalog_kind
     before_action :set_entry, only: %i[edit update destroy]
@@ -118,8 +119,10 @@ module GameTables
       params.fetch(:catalog_entry, {}).permit(:name, :description, properties: {})
     end
 
-    # In the window: the list behind is drawn again, where it was. Opened directly: back to the list
+    # In the window: the list behind is drawn again, where it was; in the game room, its panel « Objets » alone (the
+    # room never loads again). Opened directly: back to the list
     def show_list
+      return reload_the_room_panel("items") if catalog_entry_in_dialog? && opened_from_the_game_room?
       return render(turbo_stream: turbo_stream.refresh(request_id: nil)) if catalog_entry_in_dialog?
 
       redirect_to game_table_preparation_path(@game_table, tab: "catalog", kind: @catalog_kind)
