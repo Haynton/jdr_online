@@ -16,25 +16,26 @@ const PERSON_VOLUMES_KEY = "game_room_video_volumes"
 const FULL_VOLUME = 100
 
 let activeCall = null
-// The call being joined: a second click (or a second controller) waits for it instead of opening a second room with the
-// same identity, which LiveKit would answer by putting one of them out (Julien's review of 1 December)
+// The call being joined ({ tokenUrl, promise }): a second click (or a second controller) waits for it instead of
+// opening a second room with the same identity, which LiveKit would answer by putting one of them out (Julien's review
+// of 1 December)
 let pendingJoin = null
 
 // The call of this page, whatever its table (the board asks whom one talks to in an aside), or nothing
-export function currentCall() {
+export const currentCall = () => {
   return activeCall?.joined ? activeCall : null
 }
 
-export function callOfTable(tokenUrl) {
+export const callOfTable = (tokenUrl) => {
   return activeCall?.tokenUrl === tokenUrl ? activeCall : null
 }
 
-export function takeCall(call, controller) {
+export const takeCall = (call, controller) => {
   call.controller = controller
   clearTimeout(call.leaveTimer)
 }
 
-export function releaseCall(controller) {
+export const releaseCall = (controller) => {
   if (activeCall?.controller !== controller) return
 
   activeCall.controller = null
@@ -42,14 +43,20 @@ export function releaseCall(controller) {
 }
 
 // asideUrl: where our server announces an aside to the others (GameTables::VideoAsidesController)
-export function joinCall(tokenUrl, controller, asideUrl) {
+export const joinCall = (tokenUrl, controller, asideUrl) => {
+  if (pendingJoin?.tokenUrl === tokenUrl) return pendingJoin.promise
   if (activeCall?.tokenUrl === tokenUrl) return Promise.resolve(activeCall)
 
-  pendingJoin ??= openCall(tokenUrl, controller, asideUrl).finally(() => { pendingJoin = null })
-  return pendingJoin
+  // The call of another table still being joined: this one waits for it, then leaves it (openCall)
+  const previousJoin = pendingJoin?.promise.catch(() => {}) ?? Promise.resolve()
+  const join = { tokenUrl }
+  join.promise = previousJoin.then(() => openCall(tokenUrl, controller, asideUrl))
+    .finally(() => { if (pendingJoin === join) pendingJoin = null })
+  pendingJoin = join
+  return join.promise
 }
 
-async function openCall(tokenUrl, controller, asideUrl) {
+const openCall = async (tokenUrl, controller, asideUrl) => {
   // The call of the room left a moment ago, still waiting for its leave timer: left now, a person is in one call only
   if (activeCall) await leaveCall()
 
@@ -70,10 +77,12 @@ async function openCall(tokenUrl, controller, asideUrl) {
     throw error
   }
   call.joined = true
+  // The page that asked was replaced while joining: the call waits a second for the controller of the new page
+  if (!call.controller?.element.isConnected) releaseCall(call.controller)
   return call
 }
 
-export async function leaveCall() {
+export const leaveCall = async () => {
   const call = activeCall
   if (!call) return
 
@@ -82,7 +91,7 @@ export async function leaveCall() {
   forgetCall(call)
 }
 
-export function readVideoDevice(kind) {
+export const readVideoDevice = (kind) => {
   try {
     return localStorage.getItem(DEVICE_KEYS[kind]) || ""
   } catch {
@@ -91,7 +100,7 @@ export function readVideoDevice(kind) {
 }
 
 // Kept for the next calls, and changed at once in the call (the camera or the microphone turned on stays on)
-export async function writeVideoDevice(kind, deviceId) {
+export const writeVideoDevice = async (kind, deviceId) => {
   try {
     if (deviceId) {
       localStorage.setItem(DEVICE_KEYS[kind], deviceId)
@@ -104,12 +113,12 @@ export async function writeVideoDevice(kind, deviceId) {
   if (activeCall?.joined) await activeCall.room.switchActiveDevice(kind, deviceId || await systemDevice(kind))
 }
 
-export function allParticipants(room) {
+export const allParticipants = (room) => {
   return [room.localParticipant, ...room.remoteParticipants.values()]
 }
 
 // Whom a person talks to in an aside, or nothing
-export function asideOf(participant) {
+export const asideOf = (participant) => {
   return participant.attributes?.[ASIDE_ATTRIBUTE] || null
 }
 
@@ -120,7 +129,7 @@ export function asideOf(participant) {
 // permissions would leave someone believing they talk aside while the whole table hears them. Either refused,
 // everything goes back as it was (Julien's reviews of 1 December: otherwise nobody but one heard them, and nothing
 // said so; and a permission refused left asideWith set, which the next person to come in applied again)
-export async function startAside(call, identity) {
+export const startAside = async (call, identity) => {
   call.asideWith = identity
   try {
     await applyAsidePermissions(call)
@@ -133,13 +142,13 @@ export async function startAside(call, identity) {
 
 // The voice goes back to the whole table first; the announcement refused, « Aparté » may stay shown to the others
 // until one leaves the call: the error says so to the page
-export async function endAside(call) {
+export const endAside = async (call) => {
   call.asideWith = null
   await call.room.localParticipant.setTrackSubscriptionPermissions(true)
   await announceAside(call, "")
 }
 
-async function announceAside(call, identity) {
+const announceAside = async (call, identity) => {
   const response = await fetch(call.asideUrl, {
     method: "PATCH",
     headers: { "Content-Type": "application/json",
@@ -151,7 +160,7 @@ async function announceAside(call, identity) {
 
 // No longer hearing someone, for oneself only: their voice set to nothing in this browser (they still talk to the
 // others); and back
-export function toggleSilence(call, identity) {
+export const toggleSilence = (call, identity) => {
   if (call.silenced.has(identity)) {
     call.silenced.delete(identity)
   } else {
@@ -160,20 +169,20 @@ export function toggleSilence(call, identity) {
   applyVolume(call, call.room.remoteParticipants.get(identity))
 }
 
-export function readCallVolume() {
+export const readCallVolume = () => {
   return volumeFrom(readStored(VOLUME_KEY))
 }
 
-export function writeCallVolume(percent) {
+export const writeCallVolume = (percent) => {
   writeStored(VOLUME_KEY, percent === FULL_VOLUME ? null : String(percent))
   if (activeCall) activeCall.room.remoteParticipants.forEach((participant) => applyVolume(activeCall, participant))
 }
 
-export function readPersonVolume(identity) {
+export const readPersonVolume = (identity) => {
   return volumeFrom(personVolumes()[identity])
 }
 
-export function writePersonVolume(identity, percent) {
+export const writePersonVolume = (identity, percent) => {
   const volumes = personVolumes()
   if (percent === FULL_VOLUME) {
     delete volumes[identity]
@@ -187,7 +196,7 @@ export function writePersonVolume(identity, percent) {
 }
 
 // What one hears of someone: the volume of the call times theirs, nothing while one no longer hears them
-function applyVolume(call, participant) {
+const applyVolume = (call, participant) => {
   if (!participant) return
 
   const silenced = call.silenced.has(participant.identity)
@@ -195,7 +204,7 @@ function applyVolume(call, participant) {
   participant.setVolume(silenced ? 0 : level)
 }
 
-function personVolumes() {
+const personVolumes = () => {
   try {
     return JSON.parse(readStored(PERSON_VOLUMES_KEY) || "{}")
   } catch {
@@ -203,12 +212,12 @@ function personVolumes() {
   }
 }
 
-function volumeFrom(stored) {
+const volumeFrom = (stored) => {
   const percent = Number(stored)
   return stored === null || stored === undefined || Number.isNaN(percent) ? FULL_VOLUME : percent
 }
 
-function readStored(key) {
+const readStored = (key) => {
   try {
     return localStorage.getItem(key)
   } catch {
@@ -216,7 +225,7 @@ function readStored(key) {
   }
 }
 
-function writeStored(key, value) {
+const writeStored = (key, value) => {
   try {
     if (value === null) {
       localStorage.removeItem(key)
@@ -230,7 +239,7 @@ function writeStored(key, value) {
 
 // While in an aside, every other person may see one's camera, and only the one of the aside may hear one's voice.
 // Set again when someone comes in the room or when one's camera or microphone is published again (a new track)
-async function applyAsidePermissions(call) {
+const applyAsidePermissions = async (call) => {
   if (!call.asideWith) return
 
   const local = call.room.localParticipant
@@ -244,20 +253,20 @@ async function applyAsidePermissions(call) {
 }
 
 // The device chosen, asked for without failing when it is unplugged: the browser then takes another one
-function chosenDevice(kind) {
+const chosenDevice = (kind) => {
   const deviceId = readVideoDevice(kind)
   return deviceId ? { deviceId: { ideal: deviceId } } : {}
 }
 
 // The device of the system: « default » for a microphone, the first camera (cameras have no « default »)
-async function systemDevice(kind) {
+const systemDevice = async (kind) => {
   if (kind === "audioinput") return "default"
 
   const devices = await navigator.mediaDevices.enumerateDevices()
   return devices.find((device) => device.kind === kind)?.deviceId ?? ""
 }
 
-async function fetchToken(tokenUrl) {
+const fetchToken = async (tokenUrl) => {
   const response = await fetch(tokenUrl, {
     method: "POST",
     headers: { Accept: "application/json", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content }
@@ -268,7 +277,7 @@ async function fetchToken(tokenUrl) {
 }
 
 // Everything that changes in the room shows again on the page of the controller that holds the call now
-function listenToRoom(call) {
+const listenToRoom = (call) => {
   const { RoomEvent } = call.livekit
   const showAgain = () => call.controller?.showCall()
   const changes = [
@@ -287,18 +296,18 @@ function listenToRoom(call) {
 }
 
 // The other person of the aside left the call: one's voice goes back to the whole table
-function endAsideWithSomeoneGone(call, participant) {
+const endAsideWithSomeoneGone = (call, participant) => {
   if (participant.identity === call.asideWith) endAside(call).then(() => call.controller?.showCall())
 }
 
-function playSound(call, track, participant) {
+const playSound = (call, track, participant) => {
   if (track.kind !== call.livekit.Track.Kind.Audio) return
 
   soundsList()?.append(track.attach())
   applyVolume(call, participant)
 }
 
-function stopSound(call, track) {
+const stopSound = (call, track) => {
   if (track.kind !== call.livekit.Track.Kind.Audio) return
 
   track.detach().forEach((element) => element.remove())
@@ -306,11 +315,11 @@ function stopSound(call, track) {
 
 // The sound of the others plays from a list kept out of sight, permanent like the places: a refresh of the room
 // never cuts it
-function soundsList() {
+const soundsList = () => {
   return document.getElementById("game-room-video-sounds")
 }
 
-function forgetCall(call) {
+const forgetCall = (call) => {
   if (activeCall !== call) return
 
   activeCall = null

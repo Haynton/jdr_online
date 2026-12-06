@@ -60,6 +60,9 @@ export default class extends Controller {
       this.showCallState("off")
       return showFloatingMessage(this.failedMessageTarget)
     }
+    // Replaced while joining (a refresh of the room): the new controller takes the call, the camera stays off
+    if (!this.element.isConnected) return
+
     await this.changeDevice(() => this.call.room.localParticipant.enableCameraAndMicrophone())
     // The devices are allowed now: the settings of the game can name them
     window.dispatchEvent(new CustomEvent("game-room-video:joined"))
@@ -240,7 +243,7 @@ export default class extends Controller {
 const MENU_MARGIN = 8
 const MENU_GAP = 4
 
-function placeMenu(menu, place) {
+const placeMenu = (menu, place) => {
   const height = menu.offsetHeight
   const roomUnder = innerHeight - place.bottom - MENU_GAP - MENU_MARGIN
   const top = roomUnder >= height ? place.bottom + MENU_GAP : place.top - MENU_GAP - height
@@ -252,7 +255,7 @@ const PLACE_STATES = ["data-camera-on", "data-microphone-off", "data-speaking", 
 
 // A camera turned on shows in its place, over the avatar; turned off, the avatar comes back. One's own image is seen
 // as in a mirror, and never heard (it is one's own voice)
-function showCamera(place, publication, isLocal) {
+const showCamera = (place, publication, isLocal) => {
   const track = publication?.track
   const video = place.querySelector("video")
   if (!track || publication.isMuted) {
