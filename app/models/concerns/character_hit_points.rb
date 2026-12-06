@@ -62,6 +62,12 @@ module CharacterHitPoints
     self.hit_point_rolls = { "sides" => dice[:sides], "results" => results }
   end
 
+  # The number the rule of the maximum adds (its bonus_from: max_hp_bonus in the fantasy template)
+  def hit_point_bonus_key
+    maximum_key = hit_points_field&.dig("initial_from")
+    sheet_fields.find { |field| field["key"] == maximum_key }&.dig("bonus_from")
+  end
+
   # The maximum of the hit points worked out again (their initial_from), once what it reads has changed: a level, the
   # Constitution, the adjustment of the game master (max_hp_bonus in the fantasy template); the current ones gain or
   # lose as much, from 0 to the new maximum. The points gained, 0 without a maximum worked out

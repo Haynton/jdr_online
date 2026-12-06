@@ -30,6 +30,22 @@ class ItemHandoverTest < ActionDispatch::IntegrationTest
     assert_equal "item_handed_over", @game_table.chat_messages.last.event_key
   end
 
+  test "given to someone who carries the same item, it joins their line" do
+    arrows = give("arrows", quantity: 20)
+    entry = Catalogs::TableCatalog.new(@game_table).entries("item").find_by!(key: "arrows")
+    pips_arrows = @pip.inventory_items.create!(InventoryItem.from_entry(entry, quantity: 10).attributes.compact)
+    sign_in @player
+
+    post game_table_inventory_item_gift_path(@game_table, arrows), params: { character_id: @pip.id, quantity: 5 },
+                                                                   as: :turbo_stream
+    assert_equal [15, 15], [arrows.reload.quantity, pips_arrows.reload.quantity]
+
+    post game_table_inventory_item_gift_path(@game_table, arrows), params: { character_id: @pip.id, quantity: 15 },
+                                                                   as: :turbo_stream
+    assert_not InventoryItem.exists?(arrows.id)
+    assert_equal [30], @pip.inventory_items.where(key: "arrows").pluck(:quantity)
+  end
+
   test "the whole line moves, taken off and not attuned" do
     armor = give("leather-armor")
     armor.equip(true)

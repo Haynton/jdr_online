@@ -17,9 +17,8 @@ module GameTables
       return head(:unprocessable_content) unless AMOUNTS.cover?(step)
 
       changed = change_points(character)
-      return head(:unprocessable_content) if changed.zero?
-
-      record(character, changed)
+      # Nothing to take away at 0: the window comes back as it was, nothing written
+      record(character, changed) unless changed.zero?
       answer(character)
     end
 

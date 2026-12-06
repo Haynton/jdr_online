@@ -23,7 +23,7 @@
 <% name = group.name %>
 <% percent = combat_group_percent(group) %>
 <% attacks_offered = !player && token && fighter.attacks.present? %>
-<% spells_read = player && fighter.character.spells.present? %>
+<% spells_read = spells_read_on_turn_card?(fighter) %>
 <section id="game-room-turn-card" class="<%= GameRoomHelper::ISLAND_CLASSES %> pointer-events-auto relative flex w-128 max-w-full min-w-0 flex-col gap-3 p-3 has-[#game-room-spell-deck:not([hidden])]:rounded-t-none"
          aria-labelledby="game-room-turn-card-name"
          <%= tag.attributes(data: local_assigns.fetch(:place_data, {})) %>>

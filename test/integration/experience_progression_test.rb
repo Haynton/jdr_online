@@ -87,9 +87,12 @@ class ExperienceProgressionTest < ActionDispatch::IntegrationTest
     assert_equal 0, @character.reload.experience_points
     assert_equal ["experience_taken", 30], [ChatMessage.last.event_key, ChatMessage.last.event_params["count"]]
 
-    post game_table_experience_gift_path(@game_table, character_id: @character.id),
-         params: { amount: 50, direction: "take" }, as: :turbo_stream
-    assert_response :unprocessable_content
+    # At 0, nothing is taken nor written, and the window comes back as it was
+    assert_no_difference -> { ChatMessage.count } do
+      post game_table_experience_gift_path(@game_table, character_id: @character.id),
+           params: { amount: 50, direction: "take" }, headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
+    end
+    assert_redirected_to game_table_character_sheet_path(@game_table, @character, experience_step: 50)
   end
 
   test "from the window of the sheet, the window comes back with the step kept" do

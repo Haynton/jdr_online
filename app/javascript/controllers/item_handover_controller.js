@@ -13,6 +13,15 @@ export default class extends Controller {
     this.openerTargets.forEach((opener) => { opener.hidden = false })
   }
 
+  // Escape closes the window natively, and the browser gives the focus back with its ring: taken again without it
+  dialogTargetConnected(dialog) {
+    dialog.addEventListener("close", this.returnFocus)
+  }
+
+  dialogTargetDisconnected(dialog) {
+    dialog.removeEventListener("close", this.returnFocus)
+  }
+
   open(event) {
     const { url, name, count } = event.params
     this.opener = event.currentTarget
@@ -27,7 +36,13 @@ export default class extends Controller {
 
   close() {
     this.dialogTarget.close()
-    this.opener?.focus({ focusVisible: false })
+  }
+
+  returnFocus = () => {
+    if (!this.opener?.isConnected) return
+
+    this.opener.blur()
+    this.opener.focus({ focusVisible: false })
   }
 
   // A click on the backdrop reaches the <dialog> itself; a click inside lands on its content

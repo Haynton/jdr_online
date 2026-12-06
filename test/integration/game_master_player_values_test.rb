@@ -43,6 +43,17 @@ class GameMasterPlayerValuesTest < ActionDispatch::IntegrationTest
     assert_not @character.sheet.key?("max_hp_bonus")
   end
 
+  test "the bonus to the armour class leaves the hit points as they are, even when their maximum is off" do
+    @character.update_columns(sheet: @character.sheet.merge("hp" => { "current" => 20, "max" => 30 }))
+    sign_in @game_master
+
+    patch game_table_character_vital_path(@game_table, @character),
+          params: { adjust: "armor_class_bonus", adjust_delta: 1 }, as: :turbo_stream
+
+    assert_equal 1, @character.reload.sheet["armor_class_bonus"]
+    assert_equal({ "current" => 20, "max" => 30 }, @character.sheet["hp"])
+  end
+
   test "the game master takes a hit die away or gives it back, in « En jeu », shared with the table" do
     sign_in @game_master
     get game_table_character_sheet_path(@game_table, @character), headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
