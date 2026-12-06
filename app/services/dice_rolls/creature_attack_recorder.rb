@@ -72,12 +72,19 @@ module DiceRolls
       deal_damage(token, result, dice.kind)
     end
 
+    def damage_type(damage_kind)
+      return @attack["damage_type"] if @attack["damage_type"].present?
+
+      field = @token.character.sheet_fields.find { |candidate| candidate["type"] == FieldTypes::Attacks::KEY }
+      FieldTypes.of(field).damage_type_named(damage_kind, field) if field
+    end
+
     def wounded_target
       @target.token if @target && TurnAttacks::DamageTaken.applies_to?(@target.token)
     end
 
     def deal_damage(token, result, damage_kind)
-      damage = TurnAttacks::DamageTaken.new(token, @attack["damage_type"])
+      damage = TurnAttacks::DamageTaken.new(token, damage_type(damage_kind))
       taken = damage.take(result.total)
       line = record(DAMAGE_EVENT_KEYS[:dealt], result, damage_kind:, target: token.numbered_name,
                                                        target_token_id: token.id, creature_token_id: @token.id, **taken)

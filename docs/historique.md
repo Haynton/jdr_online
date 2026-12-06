@@ -2172,3 +2172,9 @@ Fait dans `fix/p3-attack-roll-mode` (rapport d'Anthony du 6 décembre : le joueu
 - **Le fil dit le mode** : « Grom attaque Gobelin avec Hache : 18 (Avantage), touché. » (`mode`, `mode_text` de `GameRoomChatHelper`)
 - **Pas fait, à préciser par Anthony** : « ses bonus ne s'appliquent pas toujours » (aucun cas retrouvé : le bonus de maîtrise, le modificateur, l'Archerie et le bonus magique sont comptés ; voir la question remontée), et l'attaque d'opportunité garde un jet sans choix
 - Tests : `turn_weapon_attacks_test.rb` (mode choisi, annulation avec la longue portée, le plus haut des deux dés, mode inconnu refusé)
+
+Fait dans `fix/p3-rage-resistance` (rapport d'Anthony du 6 décembre : un ennemi qui touche un joueur en rage ne divisait pas ses dégâts par deux) :
+
+- **Cause** : la résistance se lit par le type de l'attaque (`damage_type` de sa ligne). Les créatures copiées du bestiaire avant l'arrivée des types (5 décembre) et les attaques écrites à la main n'en ont pas : leurs dégâts passaient sans défense (en local, 27 lignes d'attaque sur 31 sans type). La division elle-même (`DamageDefenses`, arrondie en dessous) était juste
+- **Une ligne sans type le prend dans son texte** : « 1d6+2 tranchants » → `slashing`, d'après les noms que le modèle donne aux types (`FieldTypes::Attacks#damage_type_named`, `damage_type_labels`, au singulier ou au pluriel), lu par `DiceRolls::CreatureAttackRecorder#damage_type`. Aucune migration : les fiches gardent leurs lignes telles quelles
+- Tests : `creature_damage_on_players_test.rb` (attaque sans type contre un personnage résistant : moitié des dégâts ; échoue sans le correctif), `attacks_damage_type_test.rb`

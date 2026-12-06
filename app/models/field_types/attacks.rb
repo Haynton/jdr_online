@@ -61,12 +61,25 @@ module FieldTypes
       [[:labels_not_matching_options, { count: field["damage_types"].to_a.size }]]
     end
 
+    # The type named in a damage written as a text (« 1d6+2 tranchants » → "slashing"), for a line saved without its
+    # type (copied before the types, typed by hand): its words, plural or not, against the names of the types
+    def damage_type_named(text, field)
+      names = field["damage_type_labels"].to_a.map { |name| singular(name) }
+      words = text.to_s.scan(/[[:alpha:]]+/).map { |word| singular(word) }
+      position = words.lazy.filter_map { |word| names.index(word) }.first
+      field["damage_types"].to_a[position] if position
+    end
+
     # The types of damage a line may deal, as [name, key]: the list of its line (character_sheets/fields/_attack_line)
     def damage_type_choices(field)
       field["damage_types"].to_a.zip(field["damage_type_labels"].to_a).map { |key, label| [label || key, key] }
     end
 
     private
+
+    def singular(word)
+      word.downcase.delete_suffix("s")
+    end
 
     def attack_line(line)
       parts = line.to_h.stringify_keys.slice(*PARTS).transform_values { |part| part.to_s.strip }
