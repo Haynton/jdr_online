@@ -3,7 +3,7 @@
   "locale": "fr",
   "icon": "skull",
   "banner_color": "arcane",
-  "description": "Des enquêteurs face à l'indicible : compétences en pourcentage, santé mentale, et une fiche sur une seule page.",
+  "description": "Powered by BRP · Licence ORC.",
   "character_fields": {
     "grid": {"cell_length": 1.5, "unit": "m"},
     "fields": [
