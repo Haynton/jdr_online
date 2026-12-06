@@ -278,6 +278,12 @@
   --color-health: #3d7a4b;
   --color-error-bg: #fbe9e4;
   --color-error-ink: #9b2c1f;
+  /* The tokens of the board, the same in both themes like the drawing of the map (map_editor/palette.js: change both
+     together), and the portraits of the room in their color. White letters: 7.79, 7.11 and 7.49 */
+  --color-player-token: #6b4d10;
+  --color-npc-token: #2f6152;
+  --color-enemy-token: #9d2b22;
+  --color-token-letters: #ffffff;
   /* The colors a template banner may take (SheetTemplate::BANNER_COLORS; gold is primary-soft): its background and its
      accent (eyebrow, large icon, pill of the choice). On each background: ink 12.02 to 12.58, its accent 6.04 to 7.05;
      the accent on page (the pill of the choice, shape contrast) 7.09 to 8.51 */
