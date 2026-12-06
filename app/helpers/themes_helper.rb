@@ -2,6 +2,10 @@ module ThemesHelper
   # The three theme choices and their icon
   THEME_CHOICE_ICONS = { "light" => "sun", "dark" => "moon", "system" => "monitor" }.freeze
 
+  def theme_choice_icons(day_and_night: false)
+    day_and_night ? THEME_CHOICE_ICONS.except("system") : THEME_CHOICE_ICONS
+  end
+
   # Named by the visible label of its row when there is one (settings), by "Theme" otherwise
   # (navbar of the visitors, sign in pages)
   def theme_selector_aria(labelled_by)

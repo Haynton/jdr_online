@@ -1,13 +1,15 @@
 <%# The three theme choices (light, dark, system), the same control everywhere: settings, navbar of the visitors,
-    sign in pages. compact: icons only (the navbar and the sign in pages); labelled_by: id of the visible label
+    sign in pages. compact: icons only (the navbar and the sign in pages); day_and_night: light and dark only (the
+    navbar of the visitors), the one the device shows pressed while it follows it; labelled_by: id of the visible label
     that names it (a settings row). Driven by theme_controller.js.
-    Styled like the fields: their background (field), no border; the chosen theme stands out as a pill (theme_choice).
+    Styled like the fields: their background (field), a faint inner line (decision of 6 December), 38 px high (at 40,
+    beside the buttons, it looked taller); the chosen theme stands out as a pill (theme_choice).
     w-fit: as wide as its choices, also as the child of a column (flex-col stretches its children: in the settings of
     the game room, its background ran the whole line, its choices on the left) %>
 <% compact = local_assigns.fetch(:compact, false) %>
-<%= tag.div class: "inline-flex w-fit gap-1 rounded-lg bg-field p-1", role: "group",
+<%= tag.div class: "inline-flex w-fit gap-1 rounded-lg bg-field p-[3px] ring-1 ring-field-line/25 ring-inset", role: "group",
             aria: theme_selector_aria(local_assigns[:labelled_by]), data: { controller: "theme" } do %>
-  <% ThemesHelper::THEME_CHOICE_ICONS.each do |choice, icon| %>
+  <% theme_choice_icons(day_and_night: local_assigns.fetch(:day_and_night, false)).each do |choice, icon| %>
     <%= render "shared/theme_choice", choice: choice, icon: icon, compact: compact %>
   <% end %>
 <% end %>
