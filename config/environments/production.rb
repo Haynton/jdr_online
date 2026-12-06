@@ -62,6 +62,8 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates (the reset password link of Devise): the address of the
   # app on Heroku, an environment variable (APP_HOST, see .env.example)
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "localhost"), protocol: "https" }
+  # The same address for what is drawn outside a request (a live update): its pictures pointed to http://example.org
+  Rails.application.routes.default_url_options = config.action_mailer.default_url_options
 
   # The emails go through the SMTP relay of Brevo (decision: free up to 300 emails a day). Its login and its SMTP key
   # are environment variables of Heroku (see .env.example), never written in the code
