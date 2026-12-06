@@ -27,11 +27,12 @@ module CharacterSheets
     # The long texts kept low (decision: the three side by side fit in the screen with the bands above)
     GUIDED_TEXT_AREA_CLASSES = "h-32 min-h-24".freeze
 
-    # { choices: the lists and picks, shorts: the short texts, texts: the long texts }, in the order of the template
+    # { choices: the tables and picks, shorts: what holds on one line (a short text, a list, a number), texts: the
+    # long texts }, in the order of the template
     def details_bands(fields)
       bands = fields.group_by do |field|
         next :texts if sheet_flow_group(field) == :texts
-        next :shorts if field["type"] == "text" && field["short"]
+        next :shorts if FieldTypes.of(field).form_flow_group(field) == :lists && !field["grid"]
 
         :choices
       end

@@ -76,9 +76,10 @@ module CharacterSheets
 
     # Picks (with or without lists) beside long texts, nothing else: two columns across the width, the choices on the
     # left, the texts on the right (in one flow, the texts stretched across the screen). Short fields alone with long
-    # texts stay in the flow: a line of short fields, then the texts (the Details step, decision)
+    # texts stay in the flow: a line of short fields, then the texts (the Details step, decision). A number counts as a
+    # short field there, drawn as in a plain form (form_flow_group: the height)
     def split_section?(fields)
-      groups = fields.map { |field| sheet_flow_group(field) }
+      groups = fields.map { |field| FieldTypes.of(field).form_flow_group(field) }
       groups.include?(:texts) && groups.include?(:picks) && (groups - %i[texts lists picks]).empty?
     end
 

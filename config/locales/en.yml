@@ -494,6 +494,7 @@ en:
           invalid_class_slots_label: "%{part} › %{field} › %{option}: the label of the spell slots must be filled in, on one line, in %{count} characters at most"
           invalid_class_slots_recovery: "%{part} › %{field} › %{option}: the slots come back in one of these ways: %{recoveries}"
           invalid_step_key: "The step “%{step}”: the key “%{key}” must start with a lower case letter, then hold only lower case letters without accents, digits and _"
+          invalid_bounds_by: "%{part} › %{field}: “bounds_by” must give, for options of lists of the sheet, a whole minimum and maximum"
           labels_not_matching_options: "%{part} › %{field}: “labels” must give a name to each option (%{count})"
           invalid_step_label: "The step “%{step}”: the label must be filled in, on one line, in %{count} characters at most"
           invalid_step_intro: "The step “%{step}”: the introduction must be a text on one line, of %{count} characters at most"
@@ -574,6 +575,7 @@ en:
       range: "Range %{normal}/%{long}"
       reach: "Reach %{distance}"
     compact_summary:
+      labelled_choice: "%{label}: %{value}"
       level: "level %{level}"
       save: "Save"
       spells: "Spells"
@@ -1483,6 +1485,9 @@ en:
       section:
         hint: "The group of the sheet where the field shows."
         label: "Section"
+      bounds_by:
+        hint: "Other bounds for some values of lists of the sheet (the height of each species)."
+        label: "Bounds by lists"
       shown_with:
         hint: "The field only shows for some values of a list (the damage of an item, for a weapon only)."
         label: "Shown depending on a list"
