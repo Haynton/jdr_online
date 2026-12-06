@@ -242,7 +242,7 @@ export default class extends Controller {
   // The menu of a token opens on a right click (decision of Anthony, 6 December); a creature or a tool of the map in
   // hand keeps its own right click, which drops it
   openTokenMenuWithRightClick(event) {
-    if (this.creature || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
+    if (event.defaultPrevented || this.creature || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
 
     const token = this.tokenUnder(event)
     if (!token) return
