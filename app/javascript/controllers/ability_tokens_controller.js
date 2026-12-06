@@ -23,9 +23,17 @@ export default class extends Controller {
     if (this.hasBonusTrayTarget) this.bonusTrayTarget.hidden = false
     this.readPlacedBonuses()
     this.refresh()
-    this.element.addEventListener("ability-roll:rolled", () => this.takeValuesBack())
+    this.takeValuesBackOnRoll = () => this.takeValuesBack()
     // A score typed by hand: its card may now be touched to empty it
-    this.element.addEventListener("input", () => this.refresh())
+    this.refreshOnInput = () => this.refresh()
+    this.element.addEventListener("ability-roll:rolled", this.takeValuesBackOnRoll)
+    this.element.addEventListener("input", this.refreshOnInput)
+  }
+
+  disconnect() {
+    clearTimeout(this.readSoon)
+    this.element.removeEventListener("ability-roll:rolled", this.takeValuesBackOnRoll)
+    this.element.removeEventListener("input", this.refreshOnInput)
   }
 
   // A new roll: the scores of the roll before are emptied, the bonus stays
