@@ -16,13 +16,6 @@ module MapTemplatesHelper
     has-checked:text-primary-soft-ink has-checked:ring-1 has-checked:ring-chosen-line has-checked:ring-inset
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # A family of the tab Objects, a pill like the filters of « Mes tables »: tonal gold once chosen
-  MAP_FAMILY_TAB_CLASSES = %w[
-    h-7 flex-1 rounded-full border border-line bg-surface px-2 text-xs font-semibold text-muted transition-colors
-    hover:text-ink aria-selected:border-primary-soft-ink/50 aria-selected:bg-primary-soft
-    aria-selected:text-primary-soft-ink focus-visible:outline-2 focus-visible:outline-offset-2
-    focus-visible:outline-focus-ring
-  ].join(" ").freeze
   # The size of the grid in the bar at the top (map_templates/_grid_size): a pill on the field background, like the
   # numbers of the creation of a character, « − » and « + » round inside it around the number of columns
   MAP_GRID_SIZE_CLASSES = %w[
@@ -36,13 +29,6 @@ module MapTemplatesHelper
   MAP_COLUMNS_FIELD_CLASSES = [
     "h-8 w-10 rounded-full border-0 bg-transparent text-center text-sm font-semibold text-ink tabular-nums",
     "focus:bg-surface focus:outline-none", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
-  ].join(" ").freeze
-  # A button floating over the board (help, zoom), square with rounded corners (Anthony's request, rather than round):
-  # the surface of the panels, a shadow to stand out of the map
-  MAP_FLOATING_BUTTON_CLASSES = %w[
-    flex size-10 items-center justify-center rounded-xl border border-line bg-surface text-ink shadow-md
-    transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2
-    focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The icons of the zoom buttons, written in full: a search for a partial finds them
   ZOOM_ICON_PARTIALS = {

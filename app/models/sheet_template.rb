@@ -23,14 +23,6 @@ class SheetTemplate < ApplicationRecord
   SNAPSHOT_ATTRIBUTES = %w[
     character_fields npc_fields item_fields spell_fields rest_rules level_thresholds preset_items
   ].freeze
-  # The closed list of field types: a type is a behavior the app knows how to type, check and show, not a game, and it
-  # has one look wherever it is on the sheet (decision, for the template builder: the game master picks a type, names
-  # it). Each one is a class of the registry, which says all about it (FieldTypes, app/models/field_types)
-  FIELD_TYPES = FieldTypes.keys.freeze
-  # How the modifier of an ability is worked out, and the rules of a computed field: closed lists, one class per rule
-  # (ModifierRules, app/models/modifier_rules; ComputedRules, app/models/computed_rules)
-  MODIFIER_RULES = ModifierRules.keys.freeze
-  COMPUTED_RULES = ComputedRules.keys.freeze
   # What choosing an option of a list does to the sheet (effects of a choice field, by option), from this closed
   # list: one class per effect (ChoiceEffects, app/models/choice_effects)
   CHOICE_EFFECTS = ChoiceEffects.keys.freeze

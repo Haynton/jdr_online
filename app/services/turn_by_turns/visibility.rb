@@ -26,11 +26,6 @@ module TurnByTurns
       @rolled == true
     end
 
-    # A player's character which joined a turn by turn with initiative: its player rolls, in their window
-    def awaits_roll?
-      @awaited == true
-    end
-
     # Only a clear answer: an empty or unknown value is refused (false), never taken for « shown »
     def change(hidden:)
       return false unless HIDDEN_VALUES.key?(hidden)
@@ -118,7 +113,6 @@ module TurnByTurns
 
     # At the end of the order, like the other players awaited: its roll slips it to its place
     def await_the_players_roll(order)
-      @awaited = true
       order.place_after(@token, nil)
       tell_the_player
     end

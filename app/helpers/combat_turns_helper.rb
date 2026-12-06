@@ -131,8 +131,4 @@ module CombatTurnsHelper
 
     token&.turn_position.present? && token.initiative.nil?
   end
-
-  def combat_players_awaited?(game_room)
-    room_combat_strip.groups.any? { |group| combat_awaited?(game_room, group) }
-  end
 end

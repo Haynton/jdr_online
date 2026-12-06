@@ -118,7 +118,6 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     joined = visibility(aria_token)
     joined.put
 
-    assert joined.awaits_roll?
     assert_not joined.rolled?
     assert_nil aria_token.reload.initiative
     assert_equal [@first, @second, @third, aria_token], fighters
@@ -133,7 +132,7 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
 
     joined = visibility(aria_token)
     joined.put
-    assert joined.awaits_roll?
+    assert_nil aria_token.reload.initiative
 
     TurnByTurns::PlayerInitiative.new(participation.reload, typed_die: 20).call
     assert_equal [@first, @second, aria_token, @third], fighters, "never before the one whose turn it is"

@@ -78,11 +78,6 @@ module TurnPanelHelper
     t("game_rooms.turn_panel.companion_turn", name: token.character.name)
   end
 
-  # The quick sheet of the fighter whose turn it is: the panel of the turn of the game master
-  def turn_sheet?(game_room, group)
-    game_room.game_master? && combat_running?(game_room) && combat_current?(game_room, group)
-  end
-
   # A number of cells in the distance of the template (« 4,5 m »)
   def turn_panel_distance(token, cells)
     grid = token.character.game_table.grid
