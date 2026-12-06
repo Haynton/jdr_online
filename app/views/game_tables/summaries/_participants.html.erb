@@ -11,8 +11,11 @@
         <% unless participation.game_master? %>
           <%= button_to t(".remove"), game_table_player_invitation_path(game_table, participation), method: :delete,
                         params: invitation_back_to_params(local_assigns[:back_to]),
-                        class: button_classes(:secondary, size: :compact), form: { class: "ml-auto" },
-                        aria: { label: t(".remove_player", username: participation.user.username) } %>
+                        class: button_classes(:secondary, size: :compact),
+                        aria: { label: t(".remove_player", username: participation.user.username) },
+                        form: { class: "ml-auto",
+                                data: { turbo_confirm: participant_removal_question(participation),
+                                        confirm_button: t(".remove"), confirm_variant: "danger" } } %>
         <% end %>
       </li>
     <% end %>
