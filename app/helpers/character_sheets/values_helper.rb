@@ -19,7 +19,8 @@ module CharacterSheets
       return {} unless ComputedRules.of(field).live?
 
       { character_sheet_target: "computed", key: field["key"], rule: field["rule"], based_on: field["based_on"],
-        level_from: field["level_from"], class_from: field["class_from"], proficiency: field["proficiency"] }.compact
+        level_from: field["level_from"], class_from: field["class_from"], proficiency: field["proficiency"],
+        bonus_from: field["bonus_from"] }.compact
     end
   end
 end

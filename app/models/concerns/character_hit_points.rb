@@ -1,7 +1,7 @@
 # How a character gets the hit points of the levels after the first (HitPointMethods): the way of its table, or, when
 # the table leaves it to the player, the one they took (the first way of the template, the average, until they roll).
 # Rolled once on the summary (decision), with the die of its class: the roll holds while the class and the level stay,
-# and a roll the table imposes is required to finish the character
+# and a roll the table imposes is required to finish the character. Its maximum follows what it reads
 module CharacterHitPoints
   extend ActiveSupport::Concern
 
@@ -60,6 +60,22 @@ module CharacterHitPoints
     self.hit_point_method = HitPointMethods::Roll::KEY if game_table.players_choose?(RULE)
     results = Array.new(dice[:count]) { random.rand(1..dice[:sides]) }
     self.hit_point_rolls = { "sides" => dice[:sides], "results" => results }
+  end
+
+  # The maximum of the hit points worked out again (their initial_from), once what it reads has changed: a level, the
+  # Constitution, the adjustment of the game master (max_hp_bonus in the fantasy template); the current ones gain or
+  # lose as much, from 0 to the new maximum. The points gained, 0 without a maximum worked out
+  def follow_hit_point_maximum
+    field = hit_points_field
+    return 0 unless field&.dig("initial_from") && hit_points
+
+    maximum = computed_sheet_values[:values][field["initial_from"]].to_i
+    return 0 unless maximum.positive?
+
+    gained = maximum - hit_points["max"]
+    current = (hit_points["current"] + gained).clamp(0, maximum)
+    write_sheet_value(field, { "current" => current, "max" => maximum })
+    gained
   end
 
   private

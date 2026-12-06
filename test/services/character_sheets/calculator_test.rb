@@ -83,6 +83,22 @@ class CharacterSheetCalculatorTest < ActiveSupport::TestCase
     assert_nil hit_points.call("strength" => 14)
   end
 
+  test "the adjustment of the game master adds to the hit points, which never go under 1" do
+    fields = FIELDS + [{ "key" => "class", "type" => "choice", "effects" => { "Magicien" => { "hit_die" => 6 } } },
+                       { "key" => "max_hp_bonus", "type" => "number", "game_master_adjusts" => true },
+                       { "key" => "max_hp", "type" => "computed", "rule" => "hit_points_by_level",
+                         "class_from" => "class", "level_from" => "level", "based_on" => "strength",
+                         "bonus_from" => "max_hp_bonus" }]
+    hit_points = lambda do |adjustment|
+      sheet = { "class" => "Magicien", "strength" => 14, "max_hp_bonus" => adjustment }.compact
+      CharacterSheets::Calculator.new(fields: fields, sheet: sheet, level_thresholds: []).call[:values]["max_hp"]
+    end
+
+    assert_equal "8", hit_points.call(nil)
+    assert_equal "13", hit_points.call(5)
+    assert_equal "1", hit_points.call(-20)
+  end
+
   test "rolled hit dice replace the average, each with Constitution, at least 1 a level; nothing while due" do
     fields = FIELDS + [{ "key" => "class", "type" => "choice", "effects" => { "Magicien" => { "hit_die" => 6 } } },
                        { "key" => "max_hp", "type" => "computed", "rule" => "hit_points_by_level",

@@ -3,8 +3,9 @@
 // rolled (reader.hitPointRolls, null otherwise), each roll plus that modifier, at least 1 a level (a level gained with
 // the average in a list of rolls is null: the average). Each level after the first with the die of the class it was
 // taken in (multiclassing, reader.levelClassEffects; the class chosen when the page has none). A plain number, as a
-// text. Plus, at each level, the points the options of that class add (hit_points_per_level: the draconic resilience)
-export default function hitPointsByLevel({ basedOn, levelFrom, classFrom }, reader) {
+// text. Plus, at each level, the points the options of that class add (hit_points_per_level: the draconic resilience),
+// and the number typed in bonusFrom (the adjustment of the game master in play), never under 1
+export default function hitPointsByLevel({ basedOn, levelFrom, classFrom, bonusFrom }, reader) {
   const sides = reader.classEffects(classFrom).hit_die
   const modifier = reader.modifier(basedOn)
   if (!sides || modifier === null) return null
@@ -17,5 +18,6 @@ export default function hitPointsByLevel({ basedOn, levelFrom, classFrom }, read
     return total + Math.max((rolls?.[index] ?? Math.floor(die / 2) + 1) + modifier, 1)
   }, 0)
   const pointsPerLevel = levels.reduce((total, level) => total + (effectsAt(level).hit_points_per_level ?? 0), 0)
-  return `${sides + modifier + laterPoints + pointsPerLevel}`
+  const adjustment = bonusFrom ? reader.typedNumber(bonusFrom) : 0
+  return `${Math.max(sides + modifier + laterPoints + pointsPerLevel + adjustment, 1)}`
 }

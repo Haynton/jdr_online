@@ -475,8 +475,9 @@
       { "key": "charisma", "label": "Charisme", "abbreviation": "CHA", "type": "ability", "help": "Convaincre, magie du barde", "min": 1, "max": 20, "modifier": "half_above_ten", "section": "Caractéristiques", "visible_to_others": true },
       { "key": "ability_bonuses", "label": "Bonus de l'historique", "type": "ability_bonuses", "from": "background", "total": 3, "max_per_ability": 2, "help": "Répartissez +2 et +1, ou +1 à chacune.", "section": "Caractéristiques" },
 
-      { "key": "max_hp", "label": "Points de vie", "type": "computed", "rule": "hit_points_by_level", "class_from": "class", "level_from": "level", "based_on": "constitution", "section": "Combat",
-        "help": "Au niveau 1 : le maximum du dé de vie de la classe, plus le modificateur de Constitution. Puis, à chaque niveau, la moyenne du dé plus le modificateur de Constitution." },
+      { "key": "max_hp", "label": "Points de vie", "type": "computed", "rule": "hit_points_by_level", "class_from": "class", "level_from": "level", "based_on": "constitution", "bonus_from": "max_hp_bonus", "section": "Combat",
+        "help": "Au niveau 1 : le maximum du dé de vie de la classe, plus le modificateur de Constitution. Puis, à chaque niveau, la moyenne du dé plus le modificateur de Constitution. Puis l'ajustement donné par le MJ." },
+      { "key": "max_hp_bonus", "label": "Ajustement des PV max", "type": "number", "at_creation": false, "game_master_adjusts": true, "min": -99, "max": 99, "section": "Combat", "help": "Donné par le MJ en jeu (une malédiction, une bénédiction) : il s'ajoute au maximum de points de vie." },
       { "key": "hp", "label": "Points de vie", "abbreviation": "PV", "type": "resource", "at_creation": false, "initial_from": "max_hp", "receives_damage": true, "on_rest": "reset_to_max", "section": "Combat", "visible_to_others": true },
       { "key": "temp_hp", "label": "Points de vie temporaires", "abbreviation": "PV temp.", "type": "resource", "absorbs_damage_for": "hp", "at_creation": false, "section": "Combat" },
       { "key": "death_save_successes", "label": "Réussites contre la mort", "type": "number", "min": 0, "max": 3, "at_creation": false, "internal": true, "section": "Combat" },

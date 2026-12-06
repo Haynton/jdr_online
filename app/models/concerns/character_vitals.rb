@@ -45,6 +45,7 @@ module CharacterVitals
 
     value = (adjusted_value(field) + delta).clamp(field["min"] || -ADJUSTED_LIMIT, field["max"] || ADJUSTED_LIMIT)
     write_sheet_value(field, value.zero? ? nil : value)
+    follow_hit_point_maximum
   end
 
   def hit_points

@@ -14,12 +14,12 @@ module CharacterSheets
     end
 
     def call
-      previous_max = @character.hit_points&.fetch("max")
       previous_rolls = @character.kept_hit_point_rolls
       @character.transaction do
         write_choices
         gain_hit_die(previous_rolls)
-        gained = raise_hit_points(previous_max)
+        # The maximum worked out again; the current ones gain as much
+        gained = @character.follow_hit_point_maximum
         @character.save!
         record(gained)
         gained
@@ -89,18 +89,6 @@ module CharacterSheets
 
     def players_choose?
       @character.game_table.players_choose?(CharacterHitPoints::RULE)
-    end
-
-    # The maximum worked out again (initial_from of the hit points); the current ones gain as much
-    def raise_hit_points(previous_max)
-      field = @character.hit_points_field
-      maximum = field && @character.computed_sheet_values[:values][field["initial_from"]].to_i
-      return 0 unless maximum&.positive? && previous_max
-
-      gained = maximum - previous_max
-      current = (@character.hit_points["current"] + gained).clamp(0, maximum)
-      @character.sheet = @character.sheet.merge(field["key"] => { "current" => current, "max" => maximum })
-      gained
     end
 
     def record(gained)
