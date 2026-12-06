@@ -19,8 +19,9 @@ class GameRoomTools
   }.freeze
   # The parts of a player's sheet read as tabs of « Ma fiche » after « En jeu » (decision of Anthony, 4 December: one
   # panel for the sheet, the card at the bottom of the room opening it; 5 December: a window on the model of that of a
-  # creature, the inventory in it, the spells kept apart, their deck already shows and changes them)
-  SHEET_TABS = %w[inventory skills features details].freeze
+  # creature, the inventory in it, the spells kept apart, their deck already shows and changes them; 6 December: the
+  # spells as a tab too, « Sorts », its cards in piles, spell_cards)
+  SHEET_TABS = %w[inventory spell_cards skills features details].freeze
   COMING_SOON_PANELS = %w[].freeze
   # The tools that open a mode of the room instead of a panel: the map editor of the board (decision of 29 November:
   # the bar of tools and the tools that build the map of the map editor, over the board)
@@ -103,10 +104,10 @@ class GameRoomTools
   end
 
   def missing_character_panels(character)
-    return %w[spells features] if character.nil?
+    return %w[spells spell_cards features] if character.nil?
 
     missing = []
-    missing << "spells" if character.spells.blank?
+    missing.push("spells", "spell_cards") if character.spells.blank?
     missing << "features" if CharacterSheets::Features.new(character).call.empty?
     missing
   end
