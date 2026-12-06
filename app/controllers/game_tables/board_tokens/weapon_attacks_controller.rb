@@ -15,7 +15,8 @@ module GameTables
       end
 
       def create
-        @result = TurnAttacks::WeaponAttack.new(@token, params.require(:line), params.require(:target)).call
+        @result = TurnAttacks::WeaponAttack.new(@token, params.require(:line), params.require(:target))
+                                           .with_mode(params[:mode_key]).call
         send_the_changes
         render formats: :turbo_stream
       rescue TurnAttacks::WeaponAttack::Refused, ActionController::ParameterMissing

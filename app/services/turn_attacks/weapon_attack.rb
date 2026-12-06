@@ -11,7 +11,7 @@ module TurnAttacks
   # TokenMovement): two clicks at once never attack twice with one action. Raises Refused when it may not attack.
   # An attack of opportunity (opportunity: true, from the window « Réaction » of the card of the player, decision of
   # Anthony, 5 December): out of its turn only, with a melee weapon, against a creature within its reach, spending
-  # the action the template names for it (opportunity_turn_action: « Réaction »)
+  # the action the template names for it (opportunity_turn_action: « Réaction »). The mode of its d20: ToHitMode
   class WeaponAttack
     class Refused < StandardError; end
 
@@ -28,6 +28,8 @@ module TurnAttacks
       @game_table = attacker.character.game_table
       @settings = @game_table.weapon_attack_rules
     end
+
+    def with_mode(mode_key) = tap { @mode_key = mode_key }
 
     def call
       ActiveRecord::Base.transaction do
@@ -84,12 +86,8 @@ module TurnAttacks
     end
 
     def roll_to_hit(status)
-      mode = long_range_mode if status == :long
-      DiceRolls::Roller.new(count: 1, sides: 20, bonus: line["to_hit"].to_i, mode:, random: @random).call
-    end
-
-    def long_range_mode
-      Array(@game_table.dice_rolls["modes"]).find { |mode| mode["key"] == @settings["long_range_mode"] }
+      @mode = ToHitMode.new(@game_table, @mode_key).for(status)
+      DiceRolls::Roller.new(count: 1, sides: 20, bonus: line["to_hit"].to_i, mode: @mode, random: @random).call
     end
 
     def outcome_of(to_hit, token)
@@ -132,7 +130,7 @@ module TurnAttacks
         attacker: @attacker.displayed_name, weapon: line["name"], target: target.token.numbered_name,
         to_hit: to_hit.total, damage_kind: CreatureDamage.parse(line["damage"])&.kind.to_s, **damage_params,
         target_token_id: target.token.id, attacker_token_id: @attacker.id,
-        turn_action:, long_range: target.status == :long
+        turn_action:, long_range: target.status == :long, **{ mode: @mode&.dig("label") }.compact
       )
     end
 

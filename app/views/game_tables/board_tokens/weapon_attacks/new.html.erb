@@ -68,6 +68,7 @@
             </div>
           </fieldset>
         <% end %>
+        <%= render "game_rooms/roll_mode_choice", game_table: @game_table, name: :mode_key, id_prefix: "turn-attack-mode" %>
       </div>
       <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
         <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>

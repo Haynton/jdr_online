@@ -115,28 +115,9 @@
             </label>
           </div>
         </fieldset>
-        <% modes = roll_request_modes(game_room.game_table) %>
-        <% if modes.any? %>
-          <fieldset class="flex min-w-0 flex-col gap-1.5 sm:flex-1">
-            <legend class="<%= roll_request_legend_classes %>"><%= t(".mode") %></legend>
-            <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= t(".mode") %>">
-              <label class="<%= roll_request_segment_classes %>">
-                <%= radio_button_tag "roll_request[mode_key]", "", true, id: "roll-request-mode-none", class: "peer sr-only",
-                                     data: { roll_request_form_target: "mode" } %>
-                <%= render "game_tables/deco_choice_marks" %>
-                <%= t(".normal") %>
-              </label>
-              <% modes.each do |mode| %>
-                <label class="<%= roll_request_segment_classes %>" title="<%= mode["help"] %>">
-                  <%= radio_button_tag "roll_request[mode_key]", mode["key"], false, id: "roll-request-mode-#{mode['key']}",
-                                       class: "peer sr-only", data: { roll_request_form_target: "mode" } %>
-                  <%= render "game_tables/deco_choice_marks" %>
-                  <%= mode["label"] %>
-                </label>
-              <% end %>
-            </div>
-          </fieldset>
-        <% end %>
+        <%= render "game_rooms/roll_mode_choice", game_table: game_room.game_table, name: "roll_request[mode_key]",
+                                                   id_prefix: "roll-request-mode", css_class: "sm:flex-1",
+                                                   input_data: { roll_request_form_target: "mode" } %>
       </div>
 
       <p class="-mt-2 text-xs text-muted"><%= t(".difficulty_help") %></p>
