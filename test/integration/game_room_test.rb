@@ -72,7 +72,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     # In « Référence », with the rules when the template has some (decision of 5 December)
     assert_equal GAME_MASTER_TOOLS.dup.insert(4, "Référence"), tool_names
-    assert_select "#game-room-panel-reference", text: /Auberge \(une nuit\).*Modeste.*5 pa.*Un lit propre/m
+    open_room_panel(@game_table, "reference")
+    assert_select "#game-room-panel-reference-content", text: /Auberge \(une nuit\).*Modeste.*5 pa.*Un lit propre/m
 
     sign_in @player
     get game_table_path(@game_table)
@@ -337,7 +338,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
   test "the game master gives money to a player, written in the chat; a player never does" do
     sign_in @game_master
-    get game_table_path(@game_table)
+    open_room_panel(@game_table, "items")
     assert_select "dialog form[action=?] select[name=coin]", game_table_money_gift_path(@game_table)
 
     post game_table_money_gift_path(@game_table), params: { character_id: @character.id, coin: "silver", amount: 12 }
@@ -765,13 +766,17 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-panel-npcs a[href=?][data-turbo-frame=bestiary_dialog]", game_table_bestiary_path(@game_table)
     assert_select "#game-room-panel-npcs a[href=?][data-turbo-frame=npc_dialog]", new_game_table_npc_path(@game_table)
     assert_select "#game-room-npc-list a[data-turbo-frame=npc_dialog]", text: /Gobelin/
-    assert_select "#game-room-panel-items a[href=?][data-turbo-frame=catalog_entry_dialog]",
-                  new_game_table_catalog_entry_path(@game_table, kind: "item")
-    assert_select "#game-room-panel-npcs a[href=?], #game-room-panel-items a[href^=?]",
-                  game_table_preparation_path(@game_table, tab: "npcs"), game_table_preparation_path(@game_table, tab: "catalog"), count: 0
+    assert_select "#game-room-panel-npcs a[href=?]", game_table_preparation_path(@game_table, tab: "npcs"), count: 0
     assert_select "dialog#npc-dialog, dialog#bestiary-dialog, dialog#catalog-entry-dialog, dialog#map-dialog", count: 4
-    assert_select "#game-room-panel-maps a[href=?][data-turbo-frame=map_dialog]", new_game_table_game_map_path(@game_table)
-    assert_select "#game-room-panel-maps a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), count: 0
+
+    open_room_panel(@game_table, "items")
+    assert_select "#game-room-panel-items-content a[href=?][data-turbo-frame=catalog_entry_dialog]",
+                  new_game_table_catalog_entry_path(@game_table, kind: "item")
+    assert_select "a[href^=?]", game_table_preparation_path(@game_table, tab: "catalog"), count: 0
+    open_room_panel(@game_table, "maps")
+    assert_select "#game-room-panel-maps-content a[href=?][data-turbo-frame=map_dialog]",
+                  new_game_table_game_map_path(@game_table)
+    assert_select "a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), count: 0
   end
 
   test "a player gets their own sheet, and nothing of the game master" do

@@ -1,0 +1,3 @@
+<%= turbo_frame_tag game_room_panel_frame_id(@panel) do %>
+  <%= render game_room_panel_partial(@game_room, @panel), game_room: @game_room, panel: @panel %>
+<% end %>

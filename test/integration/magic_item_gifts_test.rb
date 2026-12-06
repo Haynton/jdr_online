@@ -22,7 +22,7 @@ class MagicItemGiftsTest < ActionDispatch::IntegrationTest
 
   test "the game master gives a longsword +1, never a magic that does not go on it" do
     sign_in @game_master
-    get game_table_path(@game_table)
+    open_room_panel(@game_table, "items")
     assert_select "select[name=enchantment] option[value=weapon-plus-1]"
 
     post game_table_item_gift_path(@game_table),

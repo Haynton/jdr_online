@@ -1923,6 +1923,7 @@ fr:
       title: "Donner de l'argent"
     panel:
       close: "Fermer %{name}"
+      loading: "Chargement…"
     sheet_window:
       close: "Fermer ma fiche"
     panels:

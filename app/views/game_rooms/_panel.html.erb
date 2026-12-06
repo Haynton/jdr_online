@@ -22,7 +22,14 @@
     <% end %>
   </header>
   <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4" data-panel-scroll>
-    <%= render game_room_panel_partial(game_room, panel), game_room: game_room, panel: panel %>
+    <% if room_panel_loaded_on_opening?(panel) %>
+      <%= turbo_frame_tag game_room_panel_frame_id(panel), src: game_table_room_panel_path(game_room.game_table, panel),
+                                                          loading: :lazy do %>
+        <p class="text-sm text-muted"><%= t(".loading") %></p>
+      <% end %>
+    <% else %>
+      <%= render game_room_panel_partial(game_room, panel), game_room: game_room, panel: panel %>
+    <% end %>
   </div>
 </section>
 <% end %>

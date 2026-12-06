@@ -26,6 +26,15 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     assert_no_selector "#game-room-panel-items[data-open]"
   end
 
+  test "a heavy panel is loaded once opened, not with the room" do
+    assert_no_selector "#game-room-item-search", visible: :all
+
+    find("a[aria-label='Objets']").click
+
+    assert_selector "#game-room-panel-items[data-open] #game-room-item-search"
+    assert_selector "#game-room-panel-items button[data-action='item-gift#open']", minimum: 1
+  end
+
   test "the window of a player's character stays open, on its tab, when the room is refreshed" do
     find("button[data-combat-strip-target=portrait][data-fighter-name='Aria']").click
     within("#character-sheet-dialog[open]") { click_on "Détails" }

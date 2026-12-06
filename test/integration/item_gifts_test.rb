@@ -34,9 +34,9 @@ class ItemGiftsTest < ActionDispatch::IntegrationTest
 
   test "the panel of the items has a window to give one, for the game master only" do
     sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-panel-items button[data-action='item-gift#open'][data-item-gift-key-param=dagger]"
-    assert_select "#game-room-panel-items dialog form[action=?] input[type=radio][value=?]",
+    open_room_panel(@game_table, "items")
+    assert_select "#game-room-panel-items-content button[data-action='item-gift#open'][data-item-gift-key-param=dagger]"
+    assert_select "#game-room-panel-items-content dialog form[action=?] input[type=radio][value=?]",
                   game_table_item_gift_path(@game_table), @character.id.to_s
   end
 
@@ -66,8 +66,8 @@ class ItemGiftsTest < ActionDispatch::IntegrationTest
   test "the window to give lists the players, then the NPCs and enemies" do
     @game_table.characters.create!(kind: :monster, name: "Gobelin")
     sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-panel-items dialog fieldset", text: /Joueurs.*Aria.*PNJ et ennemis.*Gobelin.*Ennemi/m
+    open_room_panel(@game_table, "items")
+    assert_select "#game-room-panel-items-content dialog fieldset", text: /Joueurs.*Aria.*PNJ et ennemis.*Gobelin.*Ennemi/m
   end
 
   test "an unfinished character cannot be given an item" do

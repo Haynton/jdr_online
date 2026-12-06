@@ -1952,6 +1952,7 @@ en:
       title: "Give money"
     panel:
       close: "Close %{name}"
+      loading: "Loading…"
     sheet_window:
       close: "Close my sheet"
     panels:

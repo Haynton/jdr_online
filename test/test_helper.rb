@@ -30,5 +30,10 @@ end
 module ActionDispatch
   class IntegrationTest
     include Devise::Test::IntegrationHelpers
+
+    # A heavy panel of the game room, as its frame asks for it once opened (GameTables::RoomPanelsController)
+    def open_room_panel(game_table, panel)
+      get game_table_room_panel_path(game_table, panel), headers: { "Turbo-Frame" => "game-room-panel-#{panel}-content" }
+    end
   end
 end
