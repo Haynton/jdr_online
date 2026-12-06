@@ -46,4 +46,9 @@ class User < ApplicationRecord
   def initials
     username.to_s.scan(/[[:alnum:]]/).first(2).join.upcase
   end
+
+  # The emails of Devise (password forgotten) in the language of the account, whatever the browser that asked
+  def send_devise_notification(notification, *)
+    I18n.with_locale(locale.presence_in(I18n.available_locales.map(&:to_s)) || I18n.locale) { super }
+  end
 end

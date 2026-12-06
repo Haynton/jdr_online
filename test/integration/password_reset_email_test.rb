@@ -23,6 +23,14 @@ class PasswordResetEmailTest < ActionDispatch::IntegrationTest
     assert_equal ["player@example.com"], reset_email.to
   end
 
+  test "the reset password email is written in the language of the account, not in the one of the browser" do
+    User.find_by!(email: "player@example.com").update!(locale: "fr")
+    post user_password_path, params: { user: { email: "player@example.com" } }, headers: { "Accept-Language" => "en" }
+
+    assert_equal I18n.t("devise.mailer.reset_password_instructions.subject", locale: :fr),
+                 ActionMailer::Base.deliveries.last.subject
+  end
+
   test "an email that cannot leave shows a clear message in a floating bubble, the email kept in its field" do
     with_delivery_method(:refusing) do
       post user_password_path, params: { user: { email: "player@example.com" } },
