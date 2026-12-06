@@ -2183,6 +2183,11 @@ Fait dans `fix/p3-flaky-username-test` (échec de la CI de la PR #249 du 6 déce
 
 - Un pseudo changé arrive dans la visio des autres par `PartySender`, qui dessine les morceaux de chaque salle de la table avant de les envoyer : sous la charge de la CI, plus que les 5 s qu'attend Capybara. Cette vérification attend 15 s (`wait: 15`). Passé trois fois de suite en local
 
+Fait dans `fix/p3-roll-offer-marking` (rapport d'Anthony du 6 décembre : « quand je sélectionne le DD d'un perso, si un autre perso a la même valeur ça le sélectionne aussi ») :
+
+- La pastille marquée est celle cliquée, retenue par son nom et sa valeur (`data-offer-name`, `chosenOfferName` de `roll_request_form_controller.js`), plus par sa valeur seule : Elowen et Mirelle, toutes deux à 12, ne se marquent plus ensemble. Un DD changé par − ou + démarque la pastille ; la carte du tour d'une créature passe aussi son nom (`data-creature-name`)
+- Test : `roll_difficulties_test.rb` (le nom porté par chaque pastille) ; vu dans le navigateur
+
 Fait dans `fix/p3-token-walk-trail` (bug 9 d'Anthony du 6 décembre : hors combat, le MJ ne voyait ni d'où partait un joueur ni combien de mètres il faisait ; les autres voyaient le jeton se téléporter) :
 
 - Décision d'Anthony du 6 décembre : le dernier trajet d'un jeton est gardé **sur le jeton** (colonne `board_tokens.last_walk`, `{ "cells", "cost" }` tels que le serveur les a comptés), plutôt que seulement dans la page du MJ : il reste après un rechargement et après chaque remplacement de la liste des jetons (le HTML est juste dès le serveur). Écrit par `TokenMovement#walk_and_stop` ; tout autre changement de case (MJ, éditeur de carte) l'efface (`forget_the_last_walk`). Une seule ligne par jeton, écrasée à chaque déplacement : rien ne grossit
