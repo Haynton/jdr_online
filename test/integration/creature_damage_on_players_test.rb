@@ -45,6 +45,17 @@ class CreatureDamageOnPlayersTest < ActionDispatch::IntegrationTest
     assert_equal 0, grom.temporary_hit_points
   end
 
+  test "an attack saved without its type is read from its damage, and the resistance still halves it" do
+    untyped = ATTACKS.map { |attack| attack.except("damage_type") }
+    @goblin.character.update!(sheet: @goblin.character.sheet.merge("attacks" => untyped))
+    grom.update!(sheet: grom.sheet.merge("resistances" => ["slashing"]))
+
+    roll_the_damage
+
+    line = @game_table.chat_messages.find_by!(event_key: "creature_damage_dealt")
+    assert_equal [line.event_params["total"] / 2, ["resistance"]], line.event_params.values_at("damage", "defenses")
+  end
+
   test "the game master undoes it: Grom gets back his hit points and his temporary hit points" do
     grom.update!(sheet: grom.sheet.merge("temp_hp" => { "current" => 2, "max" => 2 }))
     roll_the_damage
