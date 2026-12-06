@@ -309,8 +309,7 @@ export default class extends Controller {
     event.returnValue = ""
   }
 
-  leavesWithThePage() {
-    const { layout, tokens } = this.drawingToSave()
+  leavesWithThePage({ layout, tokens } = this.drawingToSave()) {
     return !this.pictureFile && fitsKeepalive(layout, tokens)
   }
 
@@ -336,7 +335,7 @@ export default class extends Controller {
     body.append("rows", this.grid.rows)
     if (this.pictureFile) body.append("picture", this.pictureFile)
     return fetch(this.layoutUrlValue, {
-      method: "PATCH", body, keepalive: this.leavesWithThePage(),
+      method: "PATCH", body, keepalive: this.leavesWithThePage({ layout, tokens }),
       headers: { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
     })
   }
@@ -1002,12 +1001,12 @@ export default class extends Controller {
 
 // "pictureType" or "pictureSize" when the server would refuse the file, nothing otherwise. accepted: the types,
 // maxSize: the bytes (the data of the field of the picture)
-function pictureRefusal(file, { accepted, maxSize }) {
+const pictureRefusal = (file, { accepted, maxSize }) => {
   if (!accepted.split(",").includes(file.type)) return "pictureType"
   if (file.size > Number(maxSize)) return "pictureSize"
   return null
 }
 
-function requestHeaders() {
-  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
-}
+const requestHeaders = () => (
+  { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, ...tableLanguageHeaders() }
+)

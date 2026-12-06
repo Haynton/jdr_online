@@ -993,20 +993,16 @@ export default class extends Controller {
   }
 }
 
-function jsonHeaders() {
-  return { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "application/json" }
-}
+const jsonHeaders = () => (
+  { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content, Accept: "application/json" }
+)
 
 // Hours and minutes in the language of the page
-function currentTime() {
-  return new Intl.DateTimeFormat(document.documentElement.lang || "en", { hour: "2-digit", minute: "2-digit" })
+const currentTime = () => (
+  new Intl.DateTimeFormat(document.documentElement.lang || "en", { hour: "2-digit", minute: "2-digit" })
     .format(new Date())
-}
+)
 
-function isSameTool(first, second) {
-  return first.kind === second.kind && first.key === second.key
-}
+const isSameTool = (first, second) => first.kind === second.kind && first.key === second.key
 
-function toolOf(button) {
-  return { kind: button.dataset.toolKind, key: button.dataset.toolKey }
-}
+const toolOf = (button) => ({ kind: button.dataset.toolKind, key: button.dataset.toolKey })
