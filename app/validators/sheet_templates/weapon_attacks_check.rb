@@ -7,7 +7,8 @@ module SheetTemplates
   # an attack of opportunity spends out of the turn (opportunity_turn_action: « Réaction », decision of Anthony,
   # 5 December; without it, no attack of opportunity), the mode
   # of the dice at long range (long_range_mode, one of dice_rolls.modes) and the faces of the d20 that always hit
-  # (critical_hit, the dice of the damage rolled twice) or always miss (critical_miss)
+  # (critical_hit, the dice of the damage rolled twice) or always miss (critical_miss). The strike of a character
+  # without a weapon (unarmed_strike: its name, its damage before the melee modifier, its type of damage)
   class WeaponAttacksCheck < Check
     # The settings that name a field of the character sheet, with the type of that field
     REFERENCES = {
@@ -15,7 +16,8 @@ module SheetTemplates
       "training_from" => "choice"
     }.freeze
     ROOM_PARAMETERS = %w[turn_action opportunity_turn_action long_range_mode critical_hit critical_miss].freeze
-    PARAMETERS = (REFERENCES.keys + %w[two_handed_label] + ROOM_PARAMETERS).freeze
+    PARAMETERS = (REFERENCES.keys + %w[two_handed_label unarmed_strike] + ROOM_PARAMETERS).freeze
+    UNARMED_STRIKE_PARAMETERS = %w[name damage damage_type].freeze
     CRITICAL_FACES = (1..20)
     REQUIRED_PARAMETERS = %w[melee_ability ranged_ability].freeze
 
@@ -25,7 +27,7 @@ module SheetTemplates
       return [[:invalid_weapon_attacks, {}]] unless attacks.is_a?(Hash)
 
       parameter_errors(attacks) + reference_errors(attacks) + label_errors(attacks["two_handed_label"]) +
-        room_errors(attacks)
+        room_errors(attacks) + unarmed_strike_errors(attacks["unarmed_strike"])
     end
 
     private
@@ -67,6 +69,18 @@ module SheetTemplates
     # Nothing named, or the key of a line the template declares
     def declared?(key, *place)
       key.nil? || Array(character_fields_settings.dig(*place)).any? { |line| line.is_a?(Hash) && line["key"] == key }
+    end
+
+    def unarmed_strike_errors(strike)
+      return [] if strike.nil?
+      return [] if valid_unarmed_strike?(strike)
+
+      [[:invalid_weapon_attacks_unarmed_strike, {}]]
+    end
+
+    def valid_unarmed_strike?(strike)
+      strike.is_a?(Hash) && (strike.keys - UNARMED_STRIKE_PARAMETERS).empty? && valid_label?(strike["name"]) &&
+        strike["damage"].is_a?(Integer) && !strike["damage"].negative? && strike["damage_type"].is_a?(String)
     end
 
     def label_errors(label)

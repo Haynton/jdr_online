@@ -12,6 +12,7 @@
 <% owner_key = "npc-#{character.id}" %>
 <% conditions_offered = room_combat_strip.conditions.any? %>
 <div class="@container" data-controller="fighter-card" data-fighter-card-name-value="<%= character.name %>"
+     data-fighter-card-character-id-value="<%= character.id %>"
      data-fighter-card-conditions-url-value="<%= fighter_conditions_path(character) if conditions_offered %>">
   <div class="flex flex-col gap-4 @md:flex-row @md:items-center @md:gap-6">
     <div class="flex shrink-0 items-center gap-4">

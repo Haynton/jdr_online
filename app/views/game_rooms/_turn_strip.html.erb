@@ -82,7 +82,8 @@
                                        played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
   <% if game_master %>
     <% if room_combat_strip.conditions.any? %>
-      <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions %>
+      <%= render "game_rooms/conditions_dialog", conditions: room_combat_strip.conditions,
+                                                    sources: room_combat_strip.condition_sources %>
     <% end %>
   <% end %>
   <%= render "game_rooms/fighters_window", game_room: game_room %>

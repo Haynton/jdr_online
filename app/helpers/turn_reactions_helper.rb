@@ -33,10 +33,10 @@ module TurnReactionsHelper
   end
 
   # The weapons of an attack of opportunity: those of melee, each with its place in the list of the weapons, which
-  # the attack names (TurnAttacks::WeaponAttack)
+  # the attack names (TurnAttacks::WeaponAttack); never a strike of a bonus action (its own turn_action)
   def opportunity_attack_lines(token)
     CharacterSheets::WeaponAttacks.new(token.character).call.each_with_index
-                                  .reject { |line, _index| line["ranged"] }
+                                  .reject { |line, _index| line["ranged"] || line["turn_action"] }
                                   .map { |line, index| [TurnAttacks.in_melee_only(line), index] }
   end
 

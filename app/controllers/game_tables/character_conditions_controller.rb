@@ -10,7 +10,13 @@ module GameTables
     before_action { find_character_of_table(params[:character_vital_id]) }
 
     def create
-      @character.add_condition(params[:key].to_s)
+      @character.add_condition(params[:key].to_s, source_id: params[:source_id])
+      save_and_share
+    end
+
+    # One level up or down (exhaustion)
+    def update
+      @character.change_condition_level(params[:key].to_s, params[:step].to_i.clamp(-1, 1))
       save_and_share
     end
 
