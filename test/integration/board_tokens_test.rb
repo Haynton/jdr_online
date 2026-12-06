@@ -160,7 +160,7 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     aria_token, goblin_token = JSON.parse(css_select("#game-room-board-tokens-game-master").first["data-tokens"])
     assert_equal "participation-#{@aria.participation_id}", aria_token["video_identity"]
     assert_nil goblin_token["video_identity"]
-    assert_select "[data-room-board-target=tokenAsideButton][hidden]", text: /Parler en aparté/
+    assert_select "[data-room-board-target=tokenAsideButton][hidden][data-start-label=?]", "Parler en aparté"
   end
 
   test "a player changes or removes the picture of their character: its token changes at once for the whole table" do
@@ -215,8 +215,8 @@ class BoardTokensTest < ActionDispatch::IntegrationTest
     end
 
     assert_empty @tavern.board_tokens.reload
-    # The game rooms refreshed and the tokens without theirs (ParticipationBroadcasts: the cameras, the strip)
-    assert_equal %w[refresh replace], players_broadcasts.pluck("action")
+    # The tokens without theirs; the cameras and the strip by PartySender, never a refresh
+    assert_equal %w[replace], players_broadcasts.pluck("action")
   end
 
   test "shown to the players, the creature goes live to them; hidden again, it leaves them" do

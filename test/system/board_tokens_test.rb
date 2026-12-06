@@ -29,13 +29,13 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector game_master_token("[data-hidden=true]"), visible: :all
     using_session(:player) { assert_no_selector "[data-board-token-id]", visible: :all }
 
-    find(game_master_token, visible: :all).click
+    find(game_master_token, visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") { click_on "Montrer aux joueurs" }
 
     assert_selector game_master_token("[data-hidden=false]"), visible: :all
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Gobelin]", visible: :all }
 
-    find(game_master_token, visible: :all).click
+    find(game_master_token, visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") { click_on "Retirer du plateau" }
 
     assert_no_selector game_master_token, visible: :all
@@ -78,7 +78,10 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     @game_table.board_game_map.board_tokens.create!(character: goblin, column: 3, row: 3, hidden: false)
     open_room_as("maitre")
 
+    # A left click leaves the menu closed: it opens on a right click (decision of Anthony, 6 December)
     find(game_master_token, visible: :all).click
+    assert_no_selector "[data-room-board-target=tokenMenu]"
+    find(game_master_token, visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") do
       assert_button "Cacher aux joueurs"
       assert_button "Retirer du plateau"
@@ -103,7 +106,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     find("button[data-combat-strip-target=portrait][aria-label^=Aria]").click
     assert_selector "#character-sheet-dialog[open] button[aria-disabled=true][data-room-board-kind-param=pc]"
     send_keys :escape
-    find(game_master_token("[data-name=Aria]"), visible: :all).click
+    find(game_master_token("[data-name=Aria]"), visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") do
       assert_button "Cacher aux joueurs"
       assert_no_button "Renommer"
@@ -117,7 +120,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     open_room_as("maitre")
 
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria][data-hidden=false]", visible: :all }
-    find(game_master_token("[data-name=Aria]"), visible: :all).click
+    find(game_master_token("[data-name=Aria]"), visible: :all).right_click
     within("[data-room-board-target=tokenMenu]") { click_on "Cacher aux joueurs" }
 
     using_session(:player) { assert_selector "[data-board-token-id][data-name=Aria][data-hidden=true]", visible: :all }
@@ -148,7 +151,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     board_map.board_tokens.create!(character: @game_table.characters.find_by!(name: "Gobelin"), column: 5, row: 5)
     open_room_as("maitre")
     goblin = game_master_token("[data-name=Gobelin]")
-    find(goblin, visible: :all).click
+    find(goblin, visible: :all).right_click
     assert_selector "[data-room-board-target=tokenMenu]", text: "Gobelin"
     page.execute_script("document.querySelector(arguments[0]).dataset.drawnBefore = ''", goblin)
 
