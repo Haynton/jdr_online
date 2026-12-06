@@ -37,6 +37,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
       assert_select "#game-room-story-card h2", text: "Aria"
       assert_select "#game-room-story-card button[data-panel-id='game-room-panel-character']"
       assert_select "#game-room-story-card a[data-panel-id='game-room-panel-character']"
+      assert_select "#game-room-story-card a[aria-label=Inventaire][data-game-room-panels-tab-param='game-room-panel-inventory']"
       assert_select "#character-#{@aria.id}-story-stats"
       assert_select "ol[data-party-fit-target=list]", count: 2
       assert_select "[data-party-fit-target=more][hidden] button[aria-controls]", count: 2

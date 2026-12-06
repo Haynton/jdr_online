@@ -49,7 +49,7 @@
           <%= render "game_rooms/turn_panel/reaction", token: reaction_token %>
           <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
         <% end %>
-        <% story_card_panels(game_room).each do |panel| %>
+        <% story_card_squares(game_room).each do |panel| %>
           <%= render story_card_square_partial(panel), game_room: game_room, panel: panel %>
         <% end %>
       </div>

@@ -53,7 +53,9 @@ module FieldParameters
     "grid" => :fixed,
     # Shown only for some values of a list of the same part: { "field" => "category", "values" => [...] } (the damage
     # of an item for a weapon only, in the window of a catalog entry)
-    "shown_with" => :fixed
+    "shown_with" => :fixed,
+    # Other bounds of a number for some values of lists of the sheet (the height of each species)
+    "bounds_by" => :fixed
   }.freeze
 
   # What the game master tunes on a template duplicated from a working one (decision: the window of a field asks only

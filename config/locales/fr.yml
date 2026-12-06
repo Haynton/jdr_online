@@ -466,6 +466,7 @@ fr:
           invalid_class_slots_label: "%{part} › %{field} › %{option} : le libellé des emplacements de sorts doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_class_slots_recovery: "%{part} › %{field} › %{option} : les emplacements reviennent d'une de ces façons : %{recoveries}"
           invalid_step_key: "L'étape « %{step} » : la clé « %{key} » doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
+          invalid_bounds_by: "%{part} › %{field} : « bounds_by » doit donner, pour des options de listes de la fiche, un minimum et un maximum entiers"
           labels_not_matching_options: "%{part} › %{field} : « labels » doit donner un nom à chaque option (%{count})"
           invalid_step_label: "L'étape « %{step} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_step_intro: "L'étape « %{step} » : la phrase d'introduction doit être un texte sur une ligne, de %{count} caractères au plus"
@@ -546,6 +547,7 @@ fr:
       range: "Portée %{normal}/%{long}"
       reach: "Allonge %{distance}"
     compact_summary:
+      labelled_choice: "%{label} : %{value}"
       level: "niveau %{level}"
       save: "Sauv."
       spells: "Sorts"
@@ -1455,6 +1457,9 @@ fr:
       section:
         hint: "Le groupe de la fiche où le champ s'affiche."
         label: "Section"
+      bounds_by:
+        hint: "D'autres bornes pour certaines valeurs de listes de la fiche (la taille de chaque espèce)."
+        label: "Bornes selon des listes"
       shown_with:
         hint: "Le champ n'apparaît que pour certaines valeurs d'une liste (les dégâts d'un objet, seulement pour une arme)."
         label: "Montré selon une liste"

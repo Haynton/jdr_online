@@ -1,6 +1,6 @@
 <%# A section of short choices and texts (the Details step, decision of 28 November after the prototype « Détails »), in
-    three bands across the width: the lists and the picks side by side (the alignment, the languages), the short texts
-    on one line (age, height...: six from 1024 px), then the long texts in three columns, each under its label and its
+    three bands across the width: the table and the picks side by side (the alignment, the languages), the short fields
+    on one line (age, height, eyes...: six from 1024 px; a number as in a plain form), then the long texts in three columns, each under its label and its
     questions (its help), kept low so that the page holds in the screen, the whole centered in 1152 px. Each list and pick keeps the look of its type
     (sheet_field_partial), the picks drawn as pills. One column on a phone %>
 <% bands = details_bands(fields) %>
@@ -11,7 +11,7 @@
   <% if bands[:choices].any? %>
     <div class="grid gap-x-16 gap-y-2 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
       <% bands[:choices].each do |field| %>
-        <div class="min-w-0 <%= "max-w-xs" if sheet_flow_group(field) == :lists && !field["grid"] %>">
+        <div class="min-w-0">
           <%= render sheet_field_partial(field),
                      character: character, field: field, computed: computed, all_fields: all_fields, pills: true %>
         </div>
@@ -21,7 +21,7 @@
   <% if bands[:shorts].any? %>
     <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-6 [&_.group]:mb-0">
       <% bands[:shorts].each do |field| %>
-        <%= render "character_sheets/fields/input", character: character, field: field, computed: computed %>
+        <%= render FieldTypes.of(field).form_partial_for(field), character: character, field: field, computed: computed %>
       <% end %>
     </div>
   <% end %>
