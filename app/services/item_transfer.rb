@@ -13,6 +13,7 @@ class ItemTransfer
 
   def initialize(item, receiver:, quantity:)
     @item = item
+    @giver_id = item.character_id
     @receiver = receiver
     @quantity = quantity.to_i.clamp(1, item.quantity)
   end
@@ -22,6 +23,10 @@ class ItemTransfer
   def call
     InventoryItem.transaction do
       @item.lock!
+      # Handed over meanwhile (the same gift twice, the game master at the same time): who may give it was checked
+      # before the lock
+      raise ActiveRecord::RecordNotFound unless @item.character_id == @giver_id
+
       @quantity = @quantity.clamp(1, @item.quantity)
       same_item = same_item_carried
       next add_to(same_item) if same_item
