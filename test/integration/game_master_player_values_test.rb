@@ -31,8 +31,11 @@ class GameMasterPlayerValuesTest < ActionDispatch::IntegrationTest
                   game_table_character_vital_path(@game_table, @character)
 
     assert_turbo_stream_broadcasts @game_table do
-      patch game_table_character_vital_path(@game_table, @character),
-            params: { adjust: "max_hp_bonus", adjust_delta: 5 }, as: :turbo_stream
+      # Under a lock: a change of the player at the same time is never overwritten
+      assert_queries_match(/FOR UPDATE/) do
+        patch game_table_character_vital_path(@game_table, @character),
+              params: { adjust: "max_hp_bonus", adjust_delta: 5 }, as: :turbo_stream
+      end
     end
     assert_equal({ "current" => 25, "max" => 33 }, @character.reload.sheet["hp"])
     assert_select "turbo-stream[action=replace][targets=?]", "#character-#{@character.id}-hit-points", text: %r{25/33}

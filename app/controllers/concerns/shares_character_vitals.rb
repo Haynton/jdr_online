@@ -5,12 +5,22 @@
 module SharesCharacterVitals
   extend ActiveSupport::Concern
 
+  included do
+    around_action :hold_the_character
+  end
+
   private
+
+  # The character is read under a lock until the action ends: two quick clicks on − each start from the value the
+  # other left, and a change of the game master never overwrites one of the player
+  def hold_the_character(&)
+    Character.transaction(&)
+  end
 
   def find_character_of_table(character_id)
     @participation = current_user.participations.accepted.find_by!(game_table_id: params[:game_table_id])
     @game_table = @participation.game_table
-    @character = @game_table.characters.pc.find(character_id)
+    @character = @game_table.characters.pc.lock.find(character_id)
     own_character = @character.participation_id == @participation.id
     raise ActiveRecord::RecordNotFound unless @participation.game_master? || own_character
 

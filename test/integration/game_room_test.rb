@@ -317,7 +317,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
 
     # The purse goes to the table too: the window of the game master shows it
     broadcasts = capture_turbo_stream_broadcasts(@game_table) do
-      patch game_table_purse_path(@game_table), params: { coin: "silver", amount: 3 }, as: :turbo_stream
+      assert_queries_match(/FOR UPDATE/) do
+        patch game_table_purse_path(@game_table), params: { coin: "silver", amount: 3 }, as: :turbo_stream
+      end
     end
     assert_equal 5, @character.reload.sheet["silver"]
     assert_select "turbo-stream[action=replace][target=game-room-inventory]"
@@ -368,7 +370,10 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_equal([["replace", InventorySender::INVENTORY_ID]],
                  broadcasts.map { |element| [element["action"], element["target"]] })
 
-    post game_table_money_gift_path(@game_table), params: { character_ids: [@character.id], coin: "silver", amount: 1 }
+    # Read under a lock: two gifts at once never start from the same purse
+    assert_queries_match(/FOR UPDATE/) do
+      post game_table_money_gift_path(@game_table), params: { character_ids: [@character.id], coin: "silver", amount: 1 }
+    end
     assert_redirected_to game_table_path(@game_table)
 
     sign_in @player
@@ -406,7 +411,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_equal 2, @character.reload.sheet["gold"]
     assert_select "turbo-stream[action=replace][target=game-room-inventory]"
 
-    patch game_table_inventory_value_path(@game_table, "gold"), params: { amount: 3 }, as: :turbo_stream
+    assert_queries_match(/FOR UPDATE/) do
+      patch game_table_inventory_value_path(@game_table, "gold"), params: { amount: 3 }, as: :turbo_stream
+    end
 
     assert_response :unprocessable_content
     assert_select "#inventory-value-gold-error", text: "Indiquez une somme de 1 à 2."

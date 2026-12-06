@@ -15,7 +15,7 @@ module GameTables
       field = character&.complete? && character.currency_field(params[:coin])
       raise ActiveRecord::RecordNotFound unless field
 
-      error = change_money(character, field)
+      error = Character.transaction { change_money(character, field) }
       locals = { game_room: GameRoom.new(participation), purse_error: error, purse_coin: field["key"] }
       render turbo_stream: turbo_stream.replace("game-room-inventory", partial: "game_rooms/panels/inventory",
                                                                        locals: locals),
@@ -29,6 +29,7 @@ module GameTables
       amount = Integer(params[:amount].to_s, exception: false)
       return t(".invalid_amount") unless amount&.positive?
 
+      character.lock!
       error = character.change_money(field, -amount)
       return money_error(error, character, field) if error
 
