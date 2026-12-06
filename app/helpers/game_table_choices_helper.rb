@@ -78,6 +78,15 @@ module GameTableChoicesHelper
   end
 
   # The template is required: once refused, its radio buttons are marked invalid and point to the message
+  # Another template removes what was prepared for this one (SheetTemplateChoice): asked first
+  def template_change_confirm_data(game_table)
+    return {} unless game_table.sheet_template_id_in_database && game_table.prepared_content?
+
+    { controller: "template-change-confirm", action: "change->template-change-confirm#ask",
+      template_change_confirm_question_value: t("game_tables.details_form.template_change_question"),
+      confirm_button: t("game_tables.details_form.template_change_confirm"), confirm_variant: "danger" }
+  end
+
   def sheet_template_choice_aria(game_table)
     return {} unless game_table.errors.include?(:sheet_template)
 

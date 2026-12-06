@@ -7,6 +7,7 @@
 <% if game_table.draft? %>
   <%# The templates of one language at a time, the one of the table once chosen (decision of 2 December) %>
   <% language = template_language(game_table) %>
+  <%= tag.div data: template_change_confirm_data(game_table) do %>
   <%= render layout: "game_tables/choice_row",
              locals: { legend: safe_join([t(in_creation ? "game_tables.details_form.game_template" : "game_tables.details_form.sheet_template"),
                                           t("simple_form.required.html")], " "),
@@ -46,6 +47,7 @@
         <%= render "game_tables/deco_choice_marks" %>
       <% end %>
     <% end %>
+  <% end %>
   <% end %>
 <% else %>
   <%= render "game_tables/frozen_sheet_template", game_table: game_table %>

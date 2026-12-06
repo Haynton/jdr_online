@@ -1941,7 +1941,6 @@ en:
       end_turns: "End turn by turn"
       leave_turns: "Leave turn by turn"
       end_turns_confirm: "End turn by turn? The order and the rounds are cleared, hit points and conditions stay."
-      full_sheet: "See the whole sheet"
       hit_points: "Hit points"
       increase: "Give 1 HP back to %{name}"
       initiative_label: "Init."
@@ -3132,6 +3131,8 @@ en:
       sheet_template: "Sheet template"
       sheet_template_deleted: "This template has been deleted since: the table keeps its copy."
       sheet_template_frozen_hint: "It no longer changes once the table is ready: the characters are made with it."
+      template_change_confirm: "Change template"
+      template_change_question: "Change the template? The NPCs, enemies and catalog prepared for this table will be removed."
       sheet_template_hint: "It sets the character sheets, the NPCs, the items, the rules and the language of the whole table. You can change it while the table is in preparation."
       table: "Your table"
       template_origins:
