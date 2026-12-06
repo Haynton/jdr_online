@@ -14,6 +14,8 @@ class User < ApplicationRecord
   USERNAME_LENGTH = 3..20
   # Letters (accents included), digits, dash and underscore: no space, so it reads the same everywhere
   USERNAME_FORMAT = /\A[[:alnum:]_-]*\z/
+  # Zero-width spaces and joiners, the byte order mark: pasted with an address, never seen
+  INVISIBLE_CHARACTERS = /[\u200B-\u200D\u2060\uFEFF]/
 
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
@@ -23,6 +25,9 @@ class User < ApplicationRecord
   # A blank locale means "no choice yet": store it as nil so there is only one way to say it
   normalizes :locale, with: lambda(&:presence)
   normalizes :username, with: lambda(&:strip)
+  # Two addresses that look the same are the same account: full-width letters folded (NFKC), invisible characters
+  # removed. Devise already lowercases and strips it (case_insensitive_keys, strip_whitespace_keys)
+  normalizes :email, with: ->(email) { email.unicode_normalize(:nfkc).gsub(INVISIBLE_CHARACTERS, "").strip.downcase }
 
   validates :locale, inclusion: { in: I18n.available_locales.map(&:to_s) }, allow_nil: true
   # allow_blank on the length: an empty username only gets the "can't be blank" message
