@@ -20,7 +20,7 @@ class BoardMapChanger
 
   # The whole board only when the page shows another map: it closes the map editor and starts the view again
   def self.current_streams(game_room, shown)
-    return [] if shown[:board_map].to_s == game_room.board_map&.id.to_s
+    return [] if shown[:board_map].to_s == game_room.board_map&.board_key.to_s
 
     [{ action: :replace, target: board_id(game_master: game_room.game_master?), partial: "game_rooms/board",
        locals: { game_table: game_room.game_table, game_master: game_room.game_master? } }]
