@@ -1,6 +1,7 @@
 module LiveStreamJournal
-  # The messages of a stream that follow the last one a page has shown, in order. When some of them are no longer kept
-  # (or too many to send again), the page is told to draw the room again (expired)
+  # The messages of a stream that follow the last one a page has shown, in order, those undone by a later one left out
+  # (SupersededMessages). When some of them are no longer kept (or too many to send again), the page is told to draw
+  # the room again (expired)
   class CatchUp
     MOST_MESSAGES = 200
 
@@ -15,7 +16,8 @@ module LiveStreamJournal
       last_position = LiveStreamMessage.last_position(@stream_name)
       return { expired: true, last_position: } if expired?(messages, last_position)
 
-      { messages: messages.map { |position, content| { position:, content: } }, last_position: }
+      kept = SupersededMessages.new(messages).call
+      { messages: kept.map { |position, content| { position:, content: } }, last_position: }
     end
 
     private
