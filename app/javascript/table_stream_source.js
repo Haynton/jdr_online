@@ -4,6 +4,7 @@ const TurboCableStreamSource = customElements.get("turbo-cable-stream-source")
 // What plays when it comes in, and is shown at once when it comes from a catch-up (data-caught-up): the dice of a roll
 // The number of a message, in a comment before its turbo streams (LiveStreamJournal.numbered)
 const POSITION_COMMENT = /^<!-- live-stream-position: (\d+) -->/
+const CATCH_UP_TIMEOUT = 10000
 const PLAYED_ON_ARRIVAL = '[data-controller~="dice-roll-animation"]'
 
 // The elements that play on arrival, marked in the turbo streams of a message and in the templates they hold
@@ -60,7 +61,8 @@ class TableStreamSource extends TurboCableStreamSource {
   }
 
   show(position, content, { caughtUp = false } = {}) {
-    if (position <= this.lastPosition) return
+    // Out of the page (moved by Turbo), nobody hears it: the catch-up of its next connection shows it
+    if (position <= this.lastPosition || !this.isConnected) return
 
     this.lastPosition = position
     this.setAttribute("position", position) // a copy kept by Turbo for « Back » starts from there
@@ -71,7 +73,9 @@ class TableStreamSource extends TurboCableStreamSource {
     const url = new URL(this.getAttribute("catch-up-url"), window.location.href)
     url.searchParams.set("signed_stream_name", this.getAttribute("signed-stream-name"))
     url.searchParams.set("after", this.lastPosition)
-    const response = await fetch(url, { headers: { Accept: "application/json" } })
+    // A request stuck on a bad network would hold every message that follows
+    const signal = AbortSignal.timeout(CATCH_UP_TIMEOUT)
+    const response = await fetch(url, { headers: { Accept: "application/json" }, signal })
     if (!response.ok) return
 
     const { messages, last_position: lastPosition, expired } = await response.json()
