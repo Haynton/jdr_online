@@ -104,6 +104,17 @@ class DeathAndSurvivalTest < ActionDispatch::IntegrationTest
     assert_equal 3, @brunhild.reload.death_save_failures
   end
 
+  test "S4.05 bis a critical hit at 0 that the temporary hit points take whole counts no failure" do
+    knock_out
+    @brunhild.give_temporary_hit_points(50)
+    @brunhild.save!
+    start_the_turns(@ogre_token, @brunhild_token)
+    creature_attack(@ogre_token, @brunhild_token, "hit", 12, 12)
+    creature_attack(@ogre_token, @brunhild_token, "damage", 1, 1, 1, 1)
+
+    assert_equal 0, @brunhild.reload.death_save_failures
+  end
+
   test "S4.06 what is left of a hit after 0 that reaches the maximum kills at once" do
     wound(@brunhild, @brunhild.hit_points["current"] + @brunhild.hit_points["max"])
 
