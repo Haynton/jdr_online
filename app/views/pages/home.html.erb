@@ -6,12 +6,15 @@
   <main>
     <%= render "shared/flashes" %>
     <section class="px-4 pt-14 pb-10 text-center sm:px-8 md:pt-24 md:pb-14" aria-labelledby="home-title">
-      <h1 id="home-title" class="mx-auto max-w-3xl text-4xl leading-tight font-extrabold tracking-tight text-balance text-ink md:text-6xl">
+      <h1 id="home-title" class="mx-auto max-w-5xl text-4xl leading-tight font-extrabold tracking-tight text-balance text-ink md:text-6xl lg:text-7xl lg:leading-[1.05] xl:text-8xl">
         <%= t(".title") %>
       </h1>
-      <p class="mx-auto mt-5 max-w-xl text-base text-ink/75 dark:text-muted md:text-lg"><%= t(".description") %></p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <%= link_to t(".start_adventure"), new_user_registration_path, class: button_classes(:primary) %>
+      <div class="mt-12 flex justify-center md:mt-16">
+        <%= link_to new_user_registration_path,
+                    class: "#{button_classes(:primary, size: :hero)} group shadow-lg hover:shadow-xl motion-safe:transition-[background-color,box-shadow,translate] motion-safe:hover:-translate-y-0.5" do %>
+          <%= render "pages/rolling_die" %>
+          <%= t(".start_adventure") %>
+        <% end %>
       </div>
     </section>
 
@@ -113,8 +116,8 @@
         <% end %>
       </div>
       <div class="mt-8 flex justify-center">
-        <button type="button" class="<%= button_classes(:secondary) %> gap-2" data-action="replay-on-sight#play">
-          <%= render "shared/icons/d20", css_class: "size-5" %>
+        <button type="button" class="<%= button_classes(:secondary) %> group gap-2" data-action="replay-on-sight#play">
+          <%= render "pages/rolling_die" %>
           <%= t(".dice.roll_again") %>
         </button>
       </div>

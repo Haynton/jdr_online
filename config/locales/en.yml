@@ -846,7 +846,6 @@ en:
         zoom_group: "Map zoom"
         zoom_in: "Zoom in"
         zoom_out: "Zoom out"
-      description: "Character sheets, dice, map and game log shared live, to play online or around a real table."
       automation:
         description: "A template, a ready-made map, an invitation link: the game can start tonight. And you choose how much the application counts for you."
         title: "Play tonight, with nothing prepared"

@@ -817,7 +817,6 @@ fr:
         zoom_group: "Zoom de la carte"
         zoom_in: "Zoomer"
         zoom_out: "Dézoomer"
-      description: "Fiches de personnage, dés, carte et fil de jeu partagés en direct, pour jouer en ligne ou autour d'une vraie table."
       automation:
         description: "Un modèle, une carte toute faite, un lien d’invitation : la partie peut commencer ce soir. Et c’est vous qui choisissez jusqu’où l’application compte pour vous."
         title: "Jouez ce soir, sans rien préparer"
