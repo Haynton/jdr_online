@@ -52,8 +52,6 @@
       <%= render "map_templates/tool", kind: "eraser", key: "eraser", label: t("#{editor_scope}.eraser"), in_column: true,
                                        controller: "room-map-editor", icon: render("shared/icons/eraser", css_class: "size-5 shrink-0") %>
     </div>
-    <%= render "map_templates/tool", kind: "blocker", key: "blocker", label: t("#{editor_scope}.blocked_zones"), in_column: true,
-                                     controller: "room-map-editor", icon: render("shared/icons/ban", css_class: "size-5 shrink-0") %>
     <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-room-map-editor-target="brushButton"
             data-brush-sizes="<%= map_brush_sizes.to_json %>" data-action="room-map-editor#nextBrushSize"
             data-brush-label="<%= t("#{editor_scope}.brush", size: "__size__") %>" data-brush-hint="<%= t("#{editor_scope}.brush_hint", size: "__size__") %>"

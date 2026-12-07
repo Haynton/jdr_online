@@ -40,7 +40,7 @@ module MapEditorLayoutHelper
   ].join(" ").freeze
   # The icons of the tabs, written in full: a search for a partial finds them
   PANEL_TAB_ICON_PARTIALS = {
-    "build" => "shared/icons/pickaxe", "scene" => "shared/icons/users_round"
+    "build" => "shared/icons/pickaxe", "block" => "shared/icons/ban", "scene" => "shared/icons/users_round"
   }.freeze
   # The size of the brush in the bar of tools, written in the place of an icon (« 2×2 »), in a frame of its size
   BRUSH_SIZE_MARK_CLASSES = %w[

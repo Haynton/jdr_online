@@ -37,7 +37,7 @@ import { tableLanguageHeaders } from "table_language"
 const mainButton = 0
 const clickTolerance = 5
 const noTool = { kind: "none" }
-const toolsLeftByClickingAgain = ["eraser", "remover", "blocker"]
+const toolsLeftByClickingAgain = ["eraser", "remover", "blocker", "side_blocker"]
 const menuRoom = 8
 const smallestFittingScreen = 768
 

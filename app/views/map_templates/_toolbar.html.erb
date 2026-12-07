@@ -1,8 +1,7 @@
 <%# The bar of tools of the map editor (map_templates/_editor, and the editor of the home page, help: false, with its
     own place: classes) %>
 <%# The bar of tools: Undo and Redo (Anthony's request: with the other tools), the tools of the drawing (not on a map
-    played on a picture: data-picture, set by the editor), the brush of the blocked zones of a map of a table, the size
-    of the brush beside the tools it changes, Clear all, then the zoom %>
+    played on a picture: data-picture, set by the editor), the size of the brush, Clear all, then the zoom %>
 <nav class="<%= local_assigns.fetch(:classes, MapEditorLayoutHelper::TOOLBAR_CLASSES) %>" role="toolbar" aria-orientation="vertical"
      aria-label="<%= t("map_templates.editor.tools_label") %>" data-floating-side="left">
   <% if local_assigns.fetch(:help, true) %>
@@ -41,13 +40,6 @@
     <%= render "map_templates/tool", kind: "eraser", key: "eraser", label: t("map_templates.editor.eraser"), in_column: true,
                                      icon: render("shared/icons/eraser", css_class: "size-5 shrink-0") %>
   </div>
-  <%# A map of a table only: the brush that paints the cells no token stands on, drawn or on a picture (Anthony's
-      decision: the game master paints them, nothing else blocks but the empty ground and the walls of rooms and
-      stones). Clicked again, it gives back the tool used before %>
-  <% if blocking %>
-    <%= render "map_templates/tool", kind: "blocker", key: "blocker", label: t("map_templates.editor.blocked_zones"), in_column: true,
-                                     icon: render("shared/icons/ban", css_class: "size-5 shrink-0") %>
-  <% end %>
   <%# The size of the brush of the floors, the blocked zones, the eraser and Take object away (Anthony's requests: in
       the bar of tools, beside the tools it changes), each click the next size. Hidden on a picture when nothing there
       paints (no blocked zones) %>

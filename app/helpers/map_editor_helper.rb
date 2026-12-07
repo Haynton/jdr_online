@@ -35,7 +35,7 @@ module MapEditorHelper
   # floors, the walls, the objects, or the picture of the map), and for a map of a table « Mise en scène » (its
   # characters, its non-player characters and enemies, its events to come)
   def map_editor_tabs(map)
-    tabs = [["build", t("map_templates.editor.build_tab")]]
+    tabs = [["build", t("map_templates.editor.build_tab")], ["block", t("map_templates.editor.blocked_zones")]]
     map_of_table?(map) ? tabs + [["scene", t("map_templates.editor.scene_tab")]] : tabs
   end
 

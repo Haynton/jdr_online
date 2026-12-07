@@ -6,7 +6,7 @@ import MapLayout from "map_editor/map_layout"
 import { renderMap } from "map_editor/map_renderer"
 import { renderPicture } from "map_editor/picture_renderer"
 import { readEdgeColor } from "map_editor/picture_color"
-import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
+import { renderBlockedCells, renderBlockedSides, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
 import { renderTokens } from "map_editor/token_renderer"
 import { renderEvents } from "map_editor/event_renderer"
@@ -49,7 +49,9 @@ const deletingReach = 6
 const noTool = { kind: "none" }
 // The tools that only take away: clicked again, they give back the tool used before them (Anthony's request)
 // The tools of the bar left by clicking them again: the tool used before comes back
-const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker"]
+const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker", "side_blocker"]
+// What blocks by itself shows while one of these is in hand
+const blockingTools = ["blocker", "side_blocker"]
 // The narrowest screen a blank map takes the shape of: from 768 px, where the panel stands on the right
 const smallestFittingScreen = 768
 const deletingKeys = ["Delete", "Backspace"]
@@ -312,9 +314,8 @@ export default class extends Controller {
     this.pointerMarksTarget.replaceChildren()
     this.isPointerOverBoard = Boolean(this.pointerCell) && !this.pointerOnlyMovesTheMap()
     this.showBoardCursor()
-    // What blocks by itself shows while the blocked zones are painted
-    if (tool.kind === "blocker" || this.wasPaintingBlocked) this.render()
-    this.wasPaintingBlocked = tool.kind === "blocker"
+    if (blockingTools.includes(tool.kind) || this.wasPaintingBlocked) this.render()
+    this.wasPaintingBlocked = blockingTools.includes(tool.kind)
   }
 
   // H chooses the hand, or leaves it (Anthony's request: with a mouse, holding space was a chore). Not while typing
@@ -819,11 +820,12 @@ export default class extends Controller {
       renderMap(this.drawingTarget, { grid: this.grid, floors: this.layout.floors, edges: this.layout.edges,
                                       objects: this.layout.objects })
     }
-    if (this.tool.kind === "blocker" && !this.layout.isPicture()) {
+    if (blockingTools.includes(this.tool.kind) && !this.layout.isPicture()) {
       renderNaturalBlocks(this.drawingTarget, this.grid, naturalBlocks({ grid: this.grid, floors: this.layout.floors,
                                                                           edges: this.layout.edges }))
     }
     renderBlockedCells(this.drawingTarget, this.layout.blocked)
+    renderBlockedSides(this.drawingTarget, this.layout.blockedSides)
     renderEvents(this.drawingTarget, this.layout.events)
     renderTokens(this.drawingTarget, this.layout.tokens, this.tokenCharactersValue)
     showPlacedCharacters(this.toolTargets, this.layout.tokens)

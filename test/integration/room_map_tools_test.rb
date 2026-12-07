@@ -28,12 +28,13 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     drawing = crypt_layout.except("tokens")
                           .merge("floors" => crypt_layout["floors"].merge("2,2" => "water"),
                                  "objects" => [{ "key" => "chair", "column" => 3, "row" => 3, "rotation" => 0 }],
-                                 "blocked" => %w[1,1 5,5])
+                                 "blocked" => %w[1,1 5,5], "blocked_sides" => ["2,2|3,2"])
 
     patch game_table_board_map_layout_path(@game_table), params: { layout: drawing.to_json }
 
     assert_response :ok
     layout = @crypt.reload.layout
+    assert_equal ["2,2|3,2"], layout["blocked_sides"]
     assert_equal "water", layout["floors"]["2,2"]
     assert_equal ["chair"], layout["objects"].pluck("key")
     assert_equal %w[1,1], layout["blocked"]
@@ -43,7 +44,7 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
 
   test "a saved drawing goes to the table and to the game master, without the blocked zones for the players" do
     sign_in @game_master
-    drawing = crypt_layout.except("tokens").merge("blocked" => %w[2,2])
+    drawing = crypt_layout.except("tokens").merge("blocked" => %w[2,2], "blocked_sides" => ["2,2|3,2"])
 
     assert_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
       patch game_table_board_map_layout_path(@game_table), params: { layout: drawing.to_json }
@@ -53,6 +54,7 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     end
     assert sent
     assert_not_includes sent.to_html, "&quot;blocked&quot;"
+    assert_not_includes sent.to_html, "&quot;blocked_sides&quot;"
   end
 
   test "the traps put or taken away in the editor are saved with the drawing" do
@@ -362,12 +364,12 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
 
     assert_select "button[data-action='room-map-editor#open'][aria-label='Éditeur de carte']"
     assert_select "[data-room-map-editor-target=editor][hidden] turbo-frame#room-map-editor-build[loading=lazy]"
-    assert_select "[data-room-map-editor-target=editor] button[data-tool-kind=blocker]"
     assert_select "[data-room-map-editor-target=editor] button[data-tool-kind=floor]", count: 0
 
     get game_table_board_map_editor_path(@game_table)
     assert_response :ok
     assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
+    assert_select "#room-map-editor-panel-block button[data-tool-kind=side_blocker][data-action='room-map-editor#chooseTool']"
   end
 
   test "the map editor of the room offers every character of the players, their presence by a dot, like « Préparer »" do

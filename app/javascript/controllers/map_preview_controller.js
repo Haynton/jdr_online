@@ -5,7 +5,7 @@ import { renderPicture } from "map_editor/picture_renderer"
 import { addMapPatterns } from "map_editor/patterns"
 import { createSvgElement } from "map_editor/svg"
 import { voidGround } from "map_editor/palette"
-import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
+import { renderBlockedCells, renderBlockedSides, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
 import { renderTokens } from "map_editor/token_renderer"
 import { renderEvents } from "map_editor/event_renderer"
@@ -88,6 +88,7 @@ export default class extends Controller {
 
   drawWhatIsPut() {
     renderBlockedCells(this.drawing, new Set(this.layoutValue.blocked || []))
+    renderBlockedSides(this.drawing, new Set(this.layoutValue.blocked_sides || []))
     renderEvents(this.drawing, this.layoutValue.events || [])
     renderTokens(createSvgElement("g", {}, this.drawing), this.layoutValue.tokens || [], this.tokenCharactersValue)
   }
@@ -104,7 +105,7 @@ export default class extends Controller {
   }
 }
 
-function addSharedPatternsOnce() {
+const addSharedPatternsOnce = () => {
   if (document.getElementById("map-pattern-wood")) return
 
   const patternsHolder = createSvgElement("svg", { id: "map-patterns", width: 0, height: 0, "aria-hidden": "true",

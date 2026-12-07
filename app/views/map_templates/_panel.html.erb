@@ -27,6 +27,9 @@
         <%= render "map_templates/picture_tools", map_template: map_template %>
       </div>
     </section>
+    <section id="map-editor-panel-block" role="tabpanel" aria-labelledby="map-editor-tab-block" data-tabs-target="panel">
+      <%= render "map_templates/block_tools" %>
+    </section>
     <% if blocking %>
       <section id="map-editor-panel-scene" role="tabpanel" aria-labelledby="map-editor-tab-scene" data-tabs-target="panel">
         <%= render "map_templates/token_tools", map_template: map_template, prefix: "scene" %>

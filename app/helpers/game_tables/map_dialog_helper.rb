@@ -29,7 +29,8 @@ module GameTables
     # what there is
     def game_map_setup_counts(game_map)
       layout = game_map.layout.to_h
-      counts = { tokens: layout.fetch("tokens", []).size, blocked: layout.fetch("blocked", []).size }
+      blocked = layout.fetch("blocked", []).size + layout.fetch("blocked_sides", []).size
+      counts = { tokens: layout.fetch("tokens", []).size, blocked: }
       counts.select { |_, count| count.positive? }
     end
 

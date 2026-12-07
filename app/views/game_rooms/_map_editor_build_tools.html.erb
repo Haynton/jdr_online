@@ -28,6 +28,9 @@
           <%= render "game_rooms/map_editor_picture" %>
         </div>
       </section>
+      <section id="room-map-editor-panel-block" role="tabpanel" aria-labelledby="room-map-editor-tab-block" data-tabs-target="panel">
+        <%= render "map_templates/block_tools", controller: "room-map-editor" %>
+      </section>
       <section id="room-map-editor-panel-scene" role="tabpanel" aria-labelledby="room-map-editor-tab-scene" data-tabs-target="panel">
         <%= render "map_templates/token_tools", map_template: board_map, prefix: "room-scene", controller: "room-map-editor" %>
       </section>

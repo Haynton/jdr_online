@@ -76,6 +76,13 @@ module MapTemplatesHelper
     MapEdges.keys.map { |key| [key, t("map_templates.edges.#{key}")] }
   end
 
+  # The tools of the tab « Zones bloquantes », kinds of the registry map_tools
+  BLOCK_TOOLS = %w[blocker side_blocker].freeze
+
+  def map_block_tools
+    BLOCK_TOOLS.map { |kind| [kind, t("map_templates.block_tools.#{kind}")] }
+  end
+
   # The objects of a family: [[key, name, size]], the size written only for an object of more than one cell (« 2×1 »)
   def map_object_tools(family)
     MapObjects.of_family(family).map do |map_object|
