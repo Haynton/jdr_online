@@ -62,6 +62,13 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates (the reset password link of Devise): the address of the
   # app on Heroku, an environment variable (APP_HOST, see .env.example)
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "localhost"), protocol: "https" }
+  # The one address of the site (SiteHost): config/routes.rb sends any other there. Mistyped, it sends nothing: say so
+  config.x.site_host = ENV.fetch("APP_HOST", nil)
+  config.after_initialize do
+    if SiteHost.current.mistyped?
+      Rails.logger.warn("APP_HOST #{ENV.fetch('APP_HOST').inspect} is not a bare host name: no address is redirected")
+    end
+  end
   # The same address for what is drawn outside a request (a live update): its pictures pointed to http://example.org
   Rails.application.routes.default_url_options = config.action_mailer.default_url_options
 
