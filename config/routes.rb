@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   # One address for the site (SiteHost), so a session is never split. 308 keeps the method and the data of a form sent
   constraints(->(request) { SiteHost.current.sends_away?(request) }) do
     to_the_site_host = ->(status) { redirect(status:) { |_params, request| SiteHost.current.url_for(request) } }
-    match "(*path)", to: to_the_site_host.call(301), via: %i[get head], format: false
+    match "(*path)", to: to_the_site_host.call(301), via: :get, format: false
     match "(*path)", to: to_the_site_host.call(308), via: %i[post put patch delete], format: false
   end
 

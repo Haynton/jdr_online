@@ -2454,3 +2454,8 @@ Fait dans `fix/p3-hit-die-feed-line` (erreur 500 en ligne le 7 décembre, juste 
 - **Correction** : le texte des soins ne lit `healed` que si c'est une liste ; la ligne du dé de vie garde sa phrase. Les deux autres lectures de `healed` (`FeedUndos::Base#take_back_the_healed`, `SharesSpellHealing#share_the_healed`) ne lisent que des lignes de sort et d'objet
 - À savoir : une même clé de `event_params` peut avoir un autre sens d'une ligne à l'autre ; un texte ajouté à toutes les lignes vérifie la forme de ce qu'il lit
 - Test : S4.09 (une ligne de dé de vie dans le fil, le joueur ouvre la salle ; échouait comme en ligne sans la correction)
+
+Fait dans `fix/p3-head-requests` (toutes les requêtes HEAD répondaient 404 depuis `fix/p3-canonical-host`, y compris sur `www.fumblequest.com` : un contrôle de disponibilité ou un aperçu de lien voyait le site hors ligne) :
+
+- **La redirection vers l'adresse du site ne nomme plus HEAD** (`config/routes.rb`, `via: :get`) : Rails répond à une requête HEAD avec la route GET, sauf quand une route déclare HEAD elle-même ; il ne regarde alors que celles-là, et la contrainte de `SiteHost` qui répond « non » sur la bonne adresse laissait la requête sans route. Une requête HEAD est toujours renvoyée depuis une autre adresse, en 301, par la même route GET
+- Test : une requête HEAD répond 200 sur l'adresse du site et 301 depuis l'adresse Heroku (`canonical_host_test.rb`, échouait en 404 sans la correction)
