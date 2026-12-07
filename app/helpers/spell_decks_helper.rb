@@ -2,11 +2,19 @@
 module SpellDecksHelper
   # The targets of a spell that heals and how many it heals at most; « Tous » when those it reaches all fit
   SpellDeckTargets = Data.define(:most, :targets) do
-    def whole_group? = most > 1 && targets.count(&:reached).between?(2, most)
+    def whole_group? = most > 1 && targets.count(&:offered?).between?(2, most)
   end
-  SpellDeckTarget = Data.define(:character, :reached)
+  # unavailable: why it is greyed (UNAVAILABLE_TARGET_LABELS), nil when it may be chosen
+  SpellDeckTarget = Data.define(:character, :unavailable) do
+    def offered? = unavailable.nil?
+  end
+  UNAVAILABLE_TARGET_LABELS = { dead: "game_rooms.spell_deck.dead", out_of_range: "game_rooms.spell_deck.out_of_range" }
+                              .freeze
   DECK_ID = "game-room-spell-deck".freeze
   FORM_ID = "game-room-spell-deck-form".freeze
+  # Why a cast was refused (TurnSpells::Cast::Refused#reason), as its big card says it
+  REFUSED_MESSAGES = { refused: "game_rooms.spell_deck.refused", no_target: "game_rooms.spell_deck.no_target",
+                       dead_targets: "game_rooms.spell_deck.dead_targets" }.freeze
   # The square of the card that opens the deck, in place of the panel « Sorts » out of a fight
   DECK_PANEL = "spells".freeze
   # The cards of a pile side by side, 8 px apart, when they fit within the width of the card of the player (512 px less
@@ -87,15 +95,15 @@ module SpellDecksHelper
   end
 
   # Who a spell that heals may be cast on (SpellCasting#healing_of): the characters of the players, the caster first;
-  # on a turn, those that fight on the board, out of its range greyed (TurnSpells::Reach). nil for a spell that heals
-  # nothing
+  # on a turn, those that fight on the board. The dead greyed (TurnSpells::Healing never heals them), and on a turn
+  # those out of its range (TurnSpells::Reach). nil for a spell that heals nothing
   def spell_deck_healing_targets(character, spell, token)
     healing = character.game_table.spell_casting.healing_of(spell, spell["level"])
     return unless healing
 
     characters = character.game_table.characters.pc.complete.order(:name)
                           .sort_by { |target| target == character ? 0 : 1 }
-    targets = characters.map { |target| SpellDeckTarget.new(target, true) } unless token
+    targets = characters.map { |target| spell_deck_target(target, reached: true) } unless token
     SpellDeckTargets.new(healing.targets, targets || spell_deck_targets_on_the_board(characters, token, spell))
   end
 
@@ -103,8 +111,22 @@ module SpellDecksHelper
     tokens = token.game_map.board_tokens.where(character_id: characters.map(&:id)).index_by(&:character_id)
     reach = TurnSpells::Reach.new(token, spell)
     characters.filter_map do |target|
-      SpellDeckTarget.new(target, reach.reaches?(tokens[target.id])) if tokens[target.id]
+      spell_deck_target(target, reached: reach.reaches?(tokens[target.id])) if tokens[target.id]
     end
+  end
+
+  def spell_deck_target(character, reached:)
+    return SpellDeckTarget.new(character, :dead) if character.dead?
+
+    SpellDeckTarget.new(character, (:out_of_range unless reached))
+  end
+
+  def spell_deck_unavailable_label(target)
+    t(UNAVAILABLE_TARGET_LABELS.fetch(target.unavailable)) unless target.offered?
+  end
+
+  def spell_deck_refused_message(reason)
+    t(REFUSED_MESSAGES.fetch(reason, REFUSED_MESSAGES[:refused]))
   end
 
   def spell_deck_card_id(spell)

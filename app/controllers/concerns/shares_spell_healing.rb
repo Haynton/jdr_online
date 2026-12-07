@@ -9,6 +9,11 @@ module SharesSpellHealing
     Array(params.dig(:targets, spell_key))
   end
 
+  # Why the card of the spell says it was refused (SpellDecksHelper::REFUSED_MESSAGES)
+  def refused_reason(error)
+    error.is_a?(TurnSpells::Cast::Refused) ? error.reason : :refused
+  end
+
   def share_the_healed(line)
     healed_ids = Array(line.event_params["healed"]).pluck("character_id")
     caster_id = line.event_params["character_id"] || @token&.character_id

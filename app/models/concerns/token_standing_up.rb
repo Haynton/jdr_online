@@ -9,6 +9,9 @@ module TokenStandingUp
     left && cost ? [left - cost, 0].max : left
   end
 
+  # Whether its last walk made it stand up: its conditions go to the pages that show them
+  def stood_up? = @stood_up || false
+
   private
 
   # Whether it may move. The character locked after the token (the order of the attacks)
@@ -22,6 +25,7 @@ module TokenStandingUp
     update!(movement_spent: movement_spent + cost) if cost
     character.lock!.remove_condition(condition["key"])
     character.save!
+    @stood_up = true
   end
 
   def standing_up_cost

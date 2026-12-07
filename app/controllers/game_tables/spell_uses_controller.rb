@@ -15,8 +15,9 @@ module GameTables
 
       share_the_healed(cast(character))
       render turbo_stream: [render_the_deck(character), share_the_new_values(character.reload)].join
-    rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing
-      render turbo_stream: render_the_deck(character, refused_spell: params[:spell].to_s),
+    rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing => error
+      render turbo_stream: render_the_deck(character, refused_spell: params[:spell].to_s,
+                                                      refused_reason: refused_reason(error)),
              status: :unprocessable_content
     end
 
@@ -27,9 +28,10 @@ module GameTables
       TurnSpells::NarrationCast.new(character, spell, params[:slot]).healing(chosen_targets(spell)).call
     end
 
-    def render_the_deck(character, refused_spell: nil)
+    def render_the_deck(character, refused_spell: nil, refused_reason: nil)
       turbo_stream.replace(SpellDecksHelper::DECK_ID, partial: "game_rooms/spell_deck",
-                                                      locals: { character:, token: nil, refused_spell: })
+                                                      locals: { character:, token: nil, refused_spell:,
+                                                                refused_reason: })
     end
   end
 end

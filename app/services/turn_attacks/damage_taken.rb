@@ -28,7 +28,7 @@ module TurnAttacks
       defended = @character.damage_defenses.apply(rolled_total, @damage_type)
       before = remaining
       lose_hit_points(defended.total)
-      @character.follow_a_critical_hit_at_zero if critical && @character.pc? && before.first.zero?
+      @character.follow_a_critical_hit_at_zero if critical && wounded_at_zero?(before, defended.total)
       @ended_stance = @character.stance_ended_by_fall if @character.pc?
       @character.save!
       damage_params(defended, rolled_total).merge(taken_since(before))
@@ -44,6 +44,11 @@ module TurnAttacks
     end
 
     private
+
+    # A player's character already at 0 that some of the damage reached, past its defenses and temporary hit points
+    def wounded_at_zero?(before, damage)
+      @character.pc? && before.first.zero? && damage > before.last - remaining.last
+    end
 
     def lose_hit_points(damage)
       @character.pc? ? @character.change_hit_points(-damage) : @token.change_hit_points(-damage)

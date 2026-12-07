@@ -107,6 +107,14 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert_equal "Avantage", @game_table.chat_messages.last.event_params["mode"]
   end
 
+  test "the weapons keep their rank once one is changed: the line sent is the weapon shown" do
+    grom = @grom_token.character
+    grom.inventory_items.find_by!(name: "Hache").update!(description: "Affûtée")
+
+    assert_equal ["Hache", "Arc court"], grom.reload.equipped_items.map(&:name)
+    assert_equal "Arc court", CharacterSheets::WeaponAttacks.new(grom).call[1]["name"]
+  end
+
   test "the advantage chosen and the disadvantage of a long range cancel out: one die" do
     give_the_table_advantage
     start_the_turns

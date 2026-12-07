@@ -1944,6 +1944,7 @@ en:
         other: "Targets (%{count} at most)"
       whole_group: "All"
       out_of_range: "Out of range"
+      dead: "Dead"
       level: "Lv. %{level}"
       cantrips: "Cantrips"
       cantrips_name: "Cantrips"
@@ -1959,6 +1960,8 @@ en:
       not_on_a_turn: "This spell is not cast with an action of the turn: ask the GM."
       spent: "This action of the turn is already used."
       refused: "This spell cannot be used now."
+      no_target: "Choose at least one target to heal."
+      dead_targets: "A dead character cannot be healed."
       ends_concentration: "Ends your concentration on “%{spell}”."
     out_of_fight:
       add: "Add"

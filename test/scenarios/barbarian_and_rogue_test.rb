@@ -174,6 +174,31 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     assert_includes @pip.reload.conditions, "prone"
   end
 
+  test "S3.09 quinquies standing up by walking, the rogue's conditions reach the whole table" do
+    start_the_turns(@pip_token, *@bandit_tokens)
+    @pip.add_condition("prone")
+    @pip.save!
+    sign_in @pip_player
+
+    streams = capture_turbo_stream_broadcasts(@game_table) do
+      patch game_table_board_token_move_path(@game_table, @pip_token), params: { column: 18, row: 11 },
+                                                                       as: :turbo_stream
+    end
+
+    assert(streams.any? { |stream| stream["targets"] == "#character-#{@pip.id}-conditions" })
+  end
+
+  test "S3.09 sexies prone, dropped on her own cell, the rogue stays prone, her speed unspent" do
+    start_the_turns(@pip_token, *@bandit_tokens)
+    @pip.add_condition("prone")
+    @pip.save!
+    sign_in @pip_player
+    patch game_table_board_token_move_path(@game_table, @pip_token), params: { column: 12, row: 11 }, as: :turbo_stream
+
+    assert_equal 0, @pip_token.reload.movement_spent.to_i
+    assert_includes @pip.reload.conditions, "prone"
+  end
+
   test "S3.09 ter prone on its turn, the zone the page draws keeps half the speed for standing up" do
     start_the_turns(@pip_token, *@bandit_tokens)
     @pip.add_condition("prone")
@@ -192,6 +217,26 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
 
     FeedUndos.of(last_line).new(last_line).call
     assert_not_includes @pip.reload.conditions, "dodging"
+  end
+
+  test "S3.06 quater the dodge of the companion undone: its conditions go to the game master alone" do
+    wolf = creatures("wolf").first
+    wolf.update!(kind: "companion", owner_character: @pip)
+    wolf_token = place(wolf, 14, 11)
+    start_the_turns(wolf_token, *@bandit_tokens)
+    GeneralActions::Take.new(wolf_token, "dodge").call
+    sign_in @game_master
+
+    table_streams = []
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      table_streams = capture_turbo_stream_broadcasts(@game_table) do
+        post game_table_chat_message_undoing_path(@game_table, last_line), as: :turbo_stream
+      end
+    end
+
+    assert_not_includes wolf.reload.conditions, "dodging"
+    assert(game_master_streams.any? { |stream| stream["target"] == "npc-#{wolf.id}-conditions" })
+    assert_not(table_streams.any? { |stream| stream["targets"] == "#character-#{wolf.id}-conditions" })
   end
 
   test "S3.10 the mastery of the great axe (Cleave) acts on a hit" do

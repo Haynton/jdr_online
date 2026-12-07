@@ -32,7 +32,8 @@ module FeedUndos
 
     private
 
-    # What a spell or a potion gave back (TurnSpells::Healing), taken back; the characters it lowered.
+    # What a spell or a potion gave back (TurnSpells::Healing), taken back with the death saving throws it cleared; the
+    # characters it lowered.
     # already_locked: the character the undo holds, never locked twice
     def take_back_the_healed(already_locked)
       Array(@params["healed"]).sort_by { |healed| healed["character_id"].to_i }.filter_map do |healed|
@@ -41,6 +42,7 @@ module FeedUndos
         next unless target
 
         lower_the_hit_points(target, healed["hit_points_healed"].to_i)
+        target.put_back_death_saves(healed["death_saves"])
         target.save!
         target
       end

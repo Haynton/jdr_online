@@ -23,11 +23,12 @@ module CharacterEquipment
   end
 
   # What it wears and holds: its inventory once complete; while a draft, its starting equipment as it will be
-  # equipped. Nothing for a creature of the game master
+  # equipped, in the order they came in: « Attaquer » sends a weapon by its rank. Nothing for a creature of the game
+  # master
   def equipped_items
     return [] unless pc?
 
-    items = complete? ? inventory_items.to_a : starting_inventory
+    items = complete? ? inventory_items.sort_by(&:id) : starting_inventory
     items.select(&:equipped)
   end
 

@@ -26,7 +26,8 @@
   <% else %>
     <% spells.each do |spell| %>
       <%= render "game_rooms/spell_deck_big_card", spell: spell, character: character, token: token,
-                                                   refused: spell["key"] == refused_spell, read_only: read_only %>
+                                                   refused: spell["key"] == refused_spell, read_only: read_only,
+                                                   refused_reason: local_assigns[:refused_reason] %>
     <% end %>
     <div class="flex justify-center pt-5" data-spell-deck-target="fan">
       <% piles.each do |level, pile| %>

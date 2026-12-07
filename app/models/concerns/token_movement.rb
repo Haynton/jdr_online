@@ -108,10 +108,11 @@ module TokenMovement
     (speed / cell_length.to_d).floor if speed && cell_length
   end
 
-  # The way is found before it stands up, and a cell taken meanwhile undoes it: a refused move leaves it prone
+  # The way is found before it stands up, and a cell taken meanwhile undoes it: a refused move, or one that leaves it on
+  # its cell, leaves it prone
   def walk_and_stop(column, row, on_its_turn:)
     walk = walk_for_a_player(column, row, on_its_turn:)
-    return unless walk && leave_the_condition_left_by_moving(spending: on_its_turn)
+    return unless walk && (walk.size == 1 || leave_the_condition_left_by_moving(spending: on_its_turn))
 
     # Shown to the game master until the next move of the token (game_rooms/_board_tokens), the cost in cells
     self.last_walk = ({ "cells" => walk.map(&:cell), "cost" => walk.last.cost } if walk.size > 1)

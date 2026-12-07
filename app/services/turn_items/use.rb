@@ -32,10 +32,11 @@ module TurnItems
       @token.character.lock!
       result = DiceRolls::Roller.new(count: dice.count, sides: dice.sides, bonus: dice.bonus, random: @random).call
       before = @token.hit_points["current"]
+      death_saves = @token.character.death_saves_cleared_by_healing
       @token.change_hit_points(result.total)
       @token.save_hit_points
       { "character_id" => @token.character.id, "target" => @token.displayed_name, "notation" => result.notation,
-        "hit_points_healed" => @token.hit_points["current"] - before }
+        "hit_points_healed" => @token.hit_points["current"] - before, "death_saves" => death_saves }.compact
     end
   end
 end

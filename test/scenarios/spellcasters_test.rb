@@ -110,6 +110,31 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_equal goblin.hit_points["max"] - 3, current_hit_points(goblin)
   end
 
+  test "S2.05 nonies Healing Word sent without a target is refused: no slot nor action spent, the card says why" do
+    wound(@ilvara, 10)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    post game_table_board_token_spell_cast_path(@game_table, @mirelle_token),
+         params: { spell: "healing-word", slot: "1" }, as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "Choisissez au moins une cible à soigner."
+    assert_empty @mirelle_token.reload.turn_actions_spent
+    assert_equal 0, @mirelle.reload.spell_slots_used.to_h["1"].to_i
+  end
+
+  test "S2.05 decies Healing Word sent on Ilvara dead alone is refused: the card says a dead character is not healed" do
+    wound(@ilvara, @ilvara.hit_points["current"] + @ilvara.hit_points["max"])
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    post game_table_board_token_spell_cast_path(@game_table, @mirelle_token),
+         params: { spell: "healing-word", slot: "1", targets: { "healing-word" => [@ilvara.id] } }, as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "Un personnage mort ne peut pas être soigné."
+    assert_equal 0, @mirelle.reload.spell_slots_used.to_h["1"].to_i
+  end
+
   test "S2.05 ter Healing Word heals one creature, not two" do
     start_the_turns(@mirelle_token, @ilvara_token)
 
@@ -148,6 +173,18 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
 
     targets = "#spell-deck-card-healing-word input[name='targets[healing-word][]']"
     assert_select "#{targets}[value='#{@ilvara.id}'][disabled]"
+    assert_select "#{targets}[value='#{@mirelle.id}']:not([disabled])"
+  end
+
+  test "S2.05 undecies on the card of Healing Word, Ilvara dead beside Mirelle is greyed and said dead" do
+    wound(@ilvara, @ilvara.hit_points["current"] + @ilvara.hit_points["max"])
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    get game_table_path(@game_table)
+
+    targets = "#spell-deck-card-healing-word input[name='targets[healing-word][]']"
+    assert_select "#{targets}[value='#{@ilvara.id}'][disabled]"
+    assert_select "#spell-deck-card-healing-word label[title='Mort']", text: /Ilvara/
     assert_select "#{targets}[value='#{@mirelle.id}']:not([disabled])"
   end
 
