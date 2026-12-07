@@ -2487,3 +2487,9 @@ Fait dans `feature/p3-live-stream-journal` (décision d'Anthony du 7 décembre :
   - **La page d'attente lit son numéro d'abord** (`WaitingRoomsController#show`, puis la table relue) : une création finie entre la lecture de la table et celle du numéro n'était ni montrée, ni redemandée
   - **Le numéro montré est écrit sur l'élément** (`position`) : une page rouverte par « Précédent » redemandait tout depuis son premier affichage
   - **Un envoi vers une table supprimée au même moment ne fait plus d'erreur** (`InvalidForeignKey` ignorée : plus personne ne l'écoute ; `belongs_to :game_table, optional: true`, la clé étrangère vérifie, sans une requête par message)
+- **Seconde relecture, indépendante** :
+  - **La salle relit sa table et son personnage après ses numéros** (`GameTablesController#show`, `participation.reload`) : chargés avant pour savoir où mener la personne, un changement fait entre ces lectures et celle des numéros n'était ni montré, ni redemandé
+  - **Un message rattrapé pendant que Turbo déplace l'élément du flux** (une salle revisitée) n'est pas compté comme montré : personne ne l'écoutait, le rattrapage de la connexion suivante le montre (`isConnected`)
+  - **Un rattrapage abandonne après 10 s** (`AbortSignal.timeout`) : une requête bloquée sur un mauvais réseau retenait tous les messages suivants
+  - **Le nettoyage du journal ne fait jamais échouer une action** : son erreur est écrite dans les journaux du serveur
+  - Écarté pour l'instant : charger le contenu des messages d'un rattrapage seulement après avoir écarté ceux qui sont remplacés (jusqu'à 201 messages en mémoire) ; à mesurer en ligne
