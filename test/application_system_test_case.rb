@@ -15,6 +15,14 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # its controllers, past the 2 s Capybara waits by default, and tests failed at random (seen in the CI and on main)
   Capybara.default_max_wait_time = 5
 
+  # A room left open keeps its live streams and their timers (the presence in the room, every 5 s) running in the
+  # server of the tests, which shares its database connection with the next test: a timer caught in a transaction
+  # blocked the whole suite. Closed once Capybara has left the page, so that nothing connects again
+  def after_teardown
+    super
+    ActionCable.server.restart
+  end
+
   private
 
   # A click before the Stimulus controller of an element is connected does nothing: wait for it first
