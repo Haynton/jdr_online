@@ -50,6 +50,20 @@ class LiveStreamCatchUpLiveTest < ApplicationSystemTestCase
     assert_selector "#game-room-chat-feed li", text: "Un bruit sourd.", count: 1
   end
 
+  test "a room whose missed messages are no longer kept draws again what it missed, the name of the table too" do
+    open_room_as_the_player
+    drop_what_the_streams_receive
+    @game_table.update!(name: "La Crypte oubliée")
+    TableFaceSender.new(@game_table).show_the_name
+    Turbo::StreamsChannel.broadcast_remove_to(@game_table, target: "nothing")
+    wait_until_dropped
+    LiveStreamMessage.where(game_table: @game_table).where("content LIKE ?", "%game-room-name%").delete_all
+
+    connect_the_streams_again
+
+    assert_selector "#game-room-name", text: "La Crypte oubliée", visible: :all
+  end
+
   test "the waiting page whose missed messages are no longer kept is visited again: the table ready, Aria joins it" do
     @game_table.update!(status: GameTable::DRAFT_STATUS)
     sign_in_as_the_player

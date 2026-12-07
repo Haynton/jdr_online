@@ -5,7 +5,7 @@
     on the board, it says so before); the defeated folded at the foot (game_tables/npcs/_defeated_group). Replaced as
     a whole when a creature is added from the bestiary (id game-room-npc-list, GameTables::NpcsController
     #add_from_bestiary), by the map editor of the room or when a creature is defeated or brought back (NpcListSender) %>
-<div id="game-room-npc-list">
+<div id="<%= NpcListSender::LIST_ID %>">
   <%= render "game_rooms/panels/player_tokens", players: room_token_players(game_table) %>
   <% if npcs.empty? %>
     <p class="mt-4 text-sm text-muted"><%= t("game_rooms.panels.npcs.empty") %></p>

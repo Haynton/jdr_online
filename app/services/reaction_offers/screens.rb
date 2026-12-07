@@ -3,6 +3,14 @@ module ReactionOffers
   # it is offered and when it is answered (then empty), and « En attente de la réaction de Mirelle » under the attacks
   # of the creature (game_rooms/_reaction_wait), sent to the game master; in the language of the table
   class Screens
+    # The window of a player hit while their reaction waits; the wait of the game master is in the strip
+    def self.current_streams(game_room, _shown)
+      return [] if game_room.game_master?
+
+      [{ action: :replace, target: ReactionPromptsHelper::PROMPT_ID, partial: "game_rooms/reaction_prompt",
+         locals: { line: ReactionOffers.awaited_line_for(game_room.participation) } }]
+    end
+
     def initialize(game_table)
       @game_table = game_table
     end

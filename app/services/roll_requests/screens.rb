@@ -4,6 +4,19 @@ module RollRequests
   # closed, every player of the table gets their window again: the one of a request just closed goes. Rolled, only
   # the player who rolled sees their result: the window of another one, maybe closed, stays as it is
   class Screens
+    # The window of a player while a roll waits for them; the follow-up of the game master
+    def self.current_streams(game_room, _shown)
+      helpers = ApplicationController.helpers
+      if game_room.game_master?
+        return [{ action: :replace, target: RollRequestsHelper::TRACKER_ID, method: :morph,
+                  partial: "game_rooms/roll_request_tracker",
+                  locals: { request: helpers.followed_roll_request(game_room) } }]
+      end
+
+      [{ action: :replace, target: RollRequestsHelper::PROMPT_ID, partial: "game_rooms/roll_request_prompt",
+         locals: { answer: helpers.awaited_roll_answer(game_room) } }]
+    end
+
     def initialize(game_table)
       @game_table = game_table
     end

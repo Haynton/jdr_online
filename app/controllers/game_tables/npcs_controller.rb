@@ -123,8 +123,8 @@ module GameTables
     def bestiary_streams(notice)
       [
         turbo_stream.replace("cast-list", partial: "game_tables/casts/list", locals: { npcs: @game_table.npcs }),
-        turbo_stream.replace("game-room-npc-list", partial: "game_rooms/panels/npc_list",
-                                                   locals: { game_table: @game_table, npcs: @game_table.npcs }),
+        turbo_stream.replace(NpcListSender::LIST_ID, partial: "game_rooms/panels/npc_list",
+                                                     locals: { game_table: @game_table, npcs: @game_table.npcs }),
         preparation_tiles_stream,
         turbo_stream.update("bestiary-status", notice)
       ]
