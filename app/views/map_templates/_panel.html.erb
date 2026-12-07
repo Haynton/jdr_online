@@ -26,6 +26,9 @@
       <div <%= "hidden" unless picture %> class="px-3.5 py-3" data-map-editor-target="picturePanel">
         <%= render "map_templates/picture_tools", map_template: map_template %>
       </div>
+      <div class="border-t border-line px-3 pb-2">
+        <%= render "map_templates/block_tools" %>
+      </div>
     </section>
     <% if blocking %>
       <section id="map-editor-panel-scene" role="tabpanel" aria-labelledby="map-editor-tab-scene" data-tabs-target="panel">

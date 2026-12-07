@@ -224,6 +224,7 @@ fr:
               unknown_mode: "contient une façon de faire la carte inconnue : %{mode}"
               invalid_picture: "contient un calage de l'image qui n'a pas la forme attendue"
               invalid_blocked: "contient des zones bloquantes qui n'ont pas la forme attendue"
+              invalid_blocked_sides: "contient des murs bloquants qui n'ont pas la forme attendue"
               tokens_without_table: "contient des jetons, alors qu'elle n'appartient à aucune table"
               invalid_token: "contient un jeton qui n'a pas la forme attendue"
               unknown_token_character: "contient le jeton d'un personnage qui n'est ni un PNJ, ni un ennemi, ni un personnage terminé de la table"
@@ -1031,6 +1032,10 @@ fr:
     update:
       saved: "Personnage enregistré."
   map_templates:
+    block_tools:
+      blocker: "Case bloquante"
+      hint: "Les pions ne traversent ni ces cases ni ces murs. Les joueurs ne les voient pas : ils s'y heurtent."
+      side_blocker: "Mur bloquant"
     build_tools:
       no_match: "Rien ne porte ce nom."
       search: "Chercher un sol, un mur, un objet"
@@ -1070,7 +1075,7 @@ fr:
           one: "%{count} mur"
           other: "%{count} murs"
       hand: "Main (H)"
-      help_html: "<b>Sols</b> : glissez pour peindre. <b>Pinceau</b>, dans la barre d'outils : la taille du carré que peignent les sols, les zones bloquantes, la gomme et le retrait d'objets ; un clic pour la changer. <b>Murs et portes</b> : visez le bord entre deux cases, repassez dessus pour l'enlever ; une salle, la pierre et un enclos se murent seuls du côté du vide. <b>Gomme</b> : près d'un bord, enlève son mur ; sinon, ce qui est sur la case et son sol.<br><b>Zoom</b> : molette ou pincement, autour du pointeur. <b>Déplacer</b> : la main (<kbd>H</kbd>) puis glisser, deux doigts sur le pavé tactile ou l'écran, <kbd>Espace</kbd> enfoncée et glisser, ou clic du milieu. <kbd>Ctrl</kbd> <kbd>Z</kbd> pour annuler.<br><b>Objets</b> : <kbd>R</kbd> choisit le sens, un clic sur un objet posé le tourne ; un objet se pose sur un sol, jamais sur un autre. <b>Retirer</b> : <kbd>Suppr</kbd> sur un objet ou un mur. <b>Clic droit</b> ou <kbd>Échap</kbd> : lâche l'outil en main ; sans outil, un clic sur un objet posé le reprend en main, le clic suivant le pose ailleurs."
+      help_html: "<b>Sols</b> : glissez pour peindre. <b>Pinceau</b>, dans la barre d'outils : la taille du carré que peignent les sols, les zones bloquantes, la gomme et le retrait d'objets ; un clic pour la changer. <b>Murs et portes</b> : visez le bord entre deux cases, repassez dessus pour l'enlever ; une salle, la pierre et un enclos se murent seuls du côté du vide. <b>Gomme</b> : près d'un bord, enlève son mur ; sinon, ce qui est sur la case et son sol. <b>Zones bloquantes</b> : dans Construire, section Zones bloquantes, les cases et les murs que les pions ne traversent pas, invisibles pour les joueurs.<br><b>Zoom</b> : molette ou pincement, autour du pointeur. <b>Déplacer</b> : la main (<kbd>H</kbd>) puis glisser, deux doigts sur le pavé tactile ou l'écran, <kbd>Espace</kbd> enfoncée et glisser, ou clic du milieu. <kbd>Ctrl</kbd> <kbd>Z</kbd> pour annuler.<br><b>Objets</b> : <kbd>R</kbd> choisit le sens, un clic sur un objet posé le tourne ; un objet se pose sur un sol, jamais sur un autre. <b>Retirer</b> : <kbd>Suppr</kbd> sur un objet ou un mur. <b>Clic droit</b> ou <kbd>Échap</kbd> : lâche l'outil en main ; sans outil, un clic sur un objet posé le reprend en main, le clic suivant le pose ailleurs."
       more_columns: "Une colonne de plus"
       remove_object: "Retirer objet"
       rotate: "Pivoter (R) · %{degrees}°"
@@ -1088,7 +1093,7 @@ fr:
       shrink_question: "Réduire la grille ? Ce qui est dessiné hors de la nouvelle grille sera retiré."
       tabs_label: "Outils"
       copy_failed: "La créature n'a pas pu être ajoutée. Réessayez."
-      table_help_html: "<b>Carte de votre table</b> : préparez ici le début de la partie. <b>Jetons</b> : dans l'onglet Mise en scène, choisissez un PNJ ou un ennemi, puis cliquez sur les cases où il se tient (autant de fois que vous voulez pour une bande).<br><b>Zones bloquantes</b> : cet outil, dans la barre d'outils, peint les cases que les pions ne traversent pas ; les murs des salles et des pierres, et le vide, bloquent déjà : ils s'affichent en rouge pendant que vous peignez."
+      table_help_html: "<b>Carte de votre table</b> : préparez ici le début de la partie. <b>Jetons</b> : dans l'onglet Mise en scène, choisissez un PNJ ou un ennemi, puis cliquez sur les cases où il se tient (autant de fois que vous voulez pour une bande).<br><b>Zones bloquantes</b> : dans Construire, section Zones bloquantes, peignez les cases et les murs que les pions ne traversent pas ; les murs des salles et des pierres, et le vide, bloquent déjà : ils s'affichent en rouge pendant que vous peignez."
       undo: "Annuler"
       undo_keys: "Ctrl ou Cmd + Z"
       whole_map: "Afficher toute la carte"

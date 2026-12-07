@@ -1,17 +1,8 @@
-# What stops a token on a drawn map of a table, for the board (Anthony's decisions: the map editor does not restrain
-# the game master; breaking a wall or swimming is decided by the game master during the game). Read from the layout
-# of the map, ready to use:
+# What stops a token on a map of a table, read from its layout (cells counted from 0). Low walls, doors, water and
+# objects are crossed: the game master decides during the game (decisions of Anthony).
 #
-#   blocked_cells: [[column, row], ...]   # a cell no token stands on: the empty ground (a drawn map), and the cells
-#                                         # painted by the game master with the brush « Zones bloquantes »
-#   blocked_sides: ["3,4|4,4", ...]       # a side no token crosses, two cells written like the edges of the layout:
-#                                         # the walls a room or stones draw by themselves (MapFloors#walls_block?),
-#                                         # and the walls put by hand (MapEdges#blocks_tokens?)
-#
-# The low walls and the doors put by hand, the water, the objects are crossed (decision of Anthony, 6 December: the
-# walls inside a map stop the tokens, but at their doors). A door put in the wall of a floor is its way in. On a map
-# played on a picture, only the cells painted are blocked. Cells counted from 0.
-# Its moves step by step: MapPassage::Steps
+#   blocked_cells: [[column, row], ...]   # the empty ground of a drawn map, the cells painted in « Zones bloquantes »
+#   blocked_sides: ["3,4|4,4", ...]       # the walls of rooms and stones, the walls by hand, the sides painted
 class MapPassage
   DOOR = "door".freeze
   # The four neighbours of a cell
@@ -34,10 +25,11 @@ class MapPassage
   end
 
   def blocked_sides
-    return [] if on_picture?
+    painted = Array(@layout["blocked_sides"])
+    return painted.uniq.sort if on_picture?
 
     walled_by_floors = floors.flat_map { |cell_key, floor| blocked_sides_of(cell_position(cell_key), floor) }
-    (walled_by_floors + walls_put_by_hand).uniq.sort
+    (walled_by_floors + walls_put_by_hand + painted).uniq.sort
   end
 
   private
@@ -74,9 +66,7 @@ class MapPassage
     end
   end
 
-  # Like map_editor/map_renderer.js (collectSides): towards open air, a floor walls itself unless it is open air or
-  # water itself. Two other floors side by side are never walled (fixed on 29 November: a paving next to a room
-  # stopped a token, while no wall is drawn between them)
+  # Like map_editor/map_renderer.js (collectSides): only the walls drawn, so two floors side by side are never walled
   def walled?(floor, neighbour)
     return floor.walls_block? if neighbour.open? && !floor.air?
     return neighbour.walls_block? if floor.open? && !neighbour.air?

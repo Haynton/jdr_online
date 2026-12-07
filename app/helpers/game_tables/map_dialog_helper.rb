@@ -1,6 +1,5 @@
-# The step Maps of a table: its list (game_tables/map_lists/edit) and the window of one map (game_tables/game_maps).
-# Like the window of an NPC, a link loads its page into the frame of its window, which frame_dialog_controller.js opens
-# once it has arrived; opened directly, or without JavaScript, each address stays a whole page
+# The step Maps of a table: its list and the window of one map, loaded into the frame of its window like the window
+# of an NPC; opened directly, or without JavaScript, each address stays a whole page
 module GameTables
   module MapDialogHelper
     MAP_FRAME = "map_dialog".freeze
@@ -29,7 +28,8 @@ module GameTables
     # what there is
     def game_map_setup_counts(game_map)
       layout = game_map.layout.to_h
-      counts = { tokens: layout.fetch("tokens", []).size, blocked: layout.fetch("blocked", []).size }
+      blocked = layout.fetch("blocked", []).size + layout.fetch("blocked_sides", []).size
+      counts = { tokens: layout.fetch("tokens", []).size, blocked: }
       counts.select { |_, count| count.positive? }
     end
 
