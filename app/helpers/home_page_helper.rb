@@ -27,6 +27,8 @@ module HomePageHelper
   HOME_EDITOR_MAP = "sketch".freeze
   # Big enough for a finger: on a phone, the map opens zoomed in to cells of this size
   HOME_EDITOR_OPENING_CELL_PIXELS = 24
+  # From a computer, the map opens on the rows of its drawing, around its middle
+  HOME_EDITOR_OPENING_ROWS = 20
   # The bar of tools and the panel of the editor of the home page, centered, at the height of the bar's tools
   HOME_EDITOR_ISLAND_HEIGHT = "md:h-[32.375rem]".freeze
   # On a phone, the panel lies under the map instead of over it, and the bar of tools at the foot of the map; from
@@ -103,7 +105,7 @@ module HomePageHelper
       map_editor_rows_value: map.rows, map_editor_figure_labels_value: map_editor_figure_labels.to_json,
       map_editor_token_characters_value: {}.to_json, map_editor_event_labels_value: {}.to_json,
       map_editor_page_scrolls_value: true, map_editor_opening_cell_pixels_value: HOME_EDITOR_OPENING_CELL_PIXELS,
-      **map_editor_texts }
+      map_editor_opening_rows_value: HOME_EDITOR_OPENING_ROWS, **map_editor_texts }
   end
 
   def home_editor_map

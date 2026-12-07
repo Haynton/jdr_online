@@ -67,7 +67,7 @@ export default class extends Controller {
                     figureLabels: Object, rotationLabel: String, brushLabel: String, brushHint: String, savingLabel: String, savedLabel: String,
                     shrinkQuestion: String, clearQuestion: String, pictureUrl: String,
                     tokenCharacters: Object, eventLabels: Object, creatureUrl: String, copyFailedMessage: String,
-                    pageScrolls: Boolean, openingCellPixels: Number }
+                    pageScrolls: Boolean, openingCellPixels: Number, openingRows: Number }
 
   connect() {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
@@ -171,12 +171,14 @@ export default class extends Controller {
     this.zoomInOnOpening()
   }
 
-  // On a small board (the home page on a phone), cells too small to draw on with a finger: the map opens zoomed in
+  // The home page opens on its drawing, whatever the height of the screen (openingRows), in cells big enough for a
+  // finger on a phone (openingCellPixels)
   zoomInOnOpening() {
     if (this.openedZoomedIn || !this.openingCellPixelsValue) return
 
     this.openedZoomedIn = true
-    this.navigation.zoomInForCellsOf(this.openingCellPixelsValue)
+    const cellPixelsForTheRows = this.openingRowsValue ? this.boardTarget.clientHeight / this.openingRowsValue : 0
+    this.navigation.zoomInForCellsOf(Math.max(this.openingCellPixelsValue, cellPixelsForTheRows))
   }
 
   // A map still empty, drawn, takes the shape of the room it is shown in the first time it is drawn (decision of
