@@ -8,7 +8,8 @@ import { diceAnimationTurnedOn } from "dice_animation"
 // then they stop on the faces the server gave (data-final), the total shows, and the card fades away, unless it stays
 // (the error pages). Each die sounds as it lands (dice_sound.js), when the card has a sound. A device that asks
 // for less motion sees the result at once, with a single sound. A player who turned « Animation des dés » off sees no
-// card at all (the panel and the chat say the result); the error pages keep theirs, part of the page
+// card at all (the panel and the chat say the result); the error pages keep theirs, part of the page. A roll missed
+// while the connection was down and caught up (data-caught-up, table_stream_source.js) shows its result, silent
 const FIRST_FACE_DELAY = 40
 const FACE_DELAY_GROWTH = 1.3
 const FACE_CHANGE_DURATION = 110
@@ -28,7 +29,9 @@ export default class extends Controller {
       return
     }
 
-    if (this.prefersLessMotion) {
+    if (this.element.hasAttribute("data-caught-up")) {
+      this.settle()
+    } else if (this.prefersLessMotion) {
       this.playSound([{ after: 0 }])
       this.settle()
     } else {

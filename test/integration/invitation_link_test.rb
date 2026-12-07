@@ -123,7 +123,7 @@ class InvitationLinkTest < ActionDispatch::IntegrationTest
     assert_select "[role=status]", text: /Julien prépare encore la table/
     # Nothing to do but wait: no button nor link under the text
     assert_select "section[aria-labelledby=waiting-room-title] a", count: 0
-    assert_select "turbo-cable-stream-source[channel=GameTableChannel]"
+    assert_select "table-stream-source[channel=GameTableChannel]"
   end
 
   test "a waiting player is kept off their character and the game room until the table is ready" do

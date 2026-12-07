@@ -1,7 +1,7 @@
 require "test_helper"
 
-# What the game room shows someone, asked again by their page after a lost connection: the strip, the window of the
-# roll for a player, the initiative of the panel « Dés »
+# What the game room shows someone, asked again by their page once its missed messages are no longer kept: every piece
+# sent live, each to who may see it (RoomResync::SENDERS)
 class RoomStatesTest < ActionDispatch::IntegrationTest
   setup do
     @game_master = create_user("maitre")
@@ -160,6 +160,58 @@ class RoomStatesTest < ActionDispatch::IntegrationTest
 
     assert_select "li#chat_message_#{hidden.id}", count: 0
     assert_select "li#chat_message_#{whisper.id}", count: 0
+  end
+
+  test "a player gets the values of every character, their inventory, their windows and who is in the room" do
+    lyra = @game_table.participations.create!(user: create_user("barde"), role: :player)
+                      .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Lyra")
+    aria = @game_table.characters.find_by!(name: "Aria")
+    sign_in @player
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    [aria, lyra].each do |character|
+      assert_select "turbo-stream[action=replace][targets='#character-#{character.id}-temporary-hit-points']"
+    end
+    assert_select "turbo-stream[action=replace][method=morph][target=#{InventorySender::INVENTORY_ID}]"
+    assert_select "turbo-stream[action=update][target=#{LevelGrantSender::LEVEL_UP_CALL_ID}]"
+    assert_select "turbo-stream[target=#{RollRequestsHelper::PROMPT_ID}]"
+    assert_select "turbo-stream[target=#{ReactionPromptsHelper::PROMPT_ID}]"
+    assert_select "turbo-stream[target=game-room-settings-participants]"
+    assert_select "turbo-stream[target=game-room-name]"
+    player = @game_table.participations.find_by!(user: @player)
+    assert_select "turbo-stream[target=#{RoomPresences.marker_id(player, :video)}]"
+  end
+
+  test "a player never gets what play changed on a creature, nor the pieces of the game master" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin", visible_to_players: false)
+    sign_in @player
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    assert_select "turbo-stream[target=npc-#{goblin.id}-conditions]", count: 0
+    assert_select "turbo-stream[target=#{NpcListSender::LIST_ID}]", count: 0
+    assert_select "turbo-stream[target=#{RollRequestsHelper::TRACKER_ID}]", count: 0
+    assert_select "turbo-stream[target=game-room-money-gift]", count: 0
+    assert_not_includes response.body, "Gobelin"
+  end
+
+  test "the game master gets the creatures, the levels given, the follow-up of a roll, never a player's windows" do
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
+    aria = @game_table.characters.find_by!(name: "Aria")
+    sign_in @game_master
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    assert_select "turbo-stream[target=#{NpcListSender::LIST_ID}] template", text: /Gobelin/
+    assert_select "turbo-stream[target=npc-#{goblin.id}-conditions]"
+    assert_select "turbo-stream[action=update][target=#{ApplicationController.helpers.level_grant_id(aria)}]"
+    assert_select "turbo-stream[target=#{RollRequestsHelper::TRACKER_ID}]"
+    assert_select "turbo-stream[target=game-room-money-gift]"
+    [InventorySender::INVENTORY_ID, LevelGrantSender::LEVEL_UP_CALL_ID, RollRequestsHelper::PROMPT_ID,
+     ReactionPromptsHelper::PROMPT_ID].each do |target|
+      assert_select "turbo-stream[target=#{target}]", count: 0
+    end
   end
 
   private

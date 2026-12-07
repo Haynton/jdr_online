@@ -43,8 +43,10 @@ class GameTablesController < ApplicationController
     return if redirect_if_waiting_for_table(participation)
     return redirect_to new_game_table_character_path(participation.game_table) if participation.needs_character?
 
-    @game_table = participation.game_table
     @game_room = GameRoom.new(participation)
+    @game_room.stream_positions
+    participation.reload # its table and character read after their numbers: a change meanwhile is asked again
+    @game_table = participation.game_table
     # The game room replaces the navigation of the app with its own bar, by role (decision)
     render layout: "game_room"
   end

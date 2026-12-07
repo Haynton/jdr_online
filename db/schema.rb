@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_210001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -246,6 +246,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_210001) do
     t.jsonb "sentience"
     t.index ["character_id"], name: "index_inventory_items_on_character_id"
     t.check_constraint "quantity > 0", name: "inventory_items_quantity_positive"
+  end
+
+  create_table "live_stream_messages", force: :cascade do |t|
+    t.bigint "game_table_id", null: false
+    t.string "stream_name", null: false
+    t.bigint "position", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.index ["game_table_id", "created_at"], name: "index_live_stream_messages_on_game_table_id_and_created_at"
+    t.index ["stream_name", "position"], name: "index_live_stream_messages_on_stream_name_and_position", unique: true
   end
 
   create_table "map_templates", force: :cascade do |t|
@@ -550,6 +560,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_210001) do
   add_foreign_key "game_tables", "game_maps", column: "board_game_map_id", on_delete: :nullify
   add_foreign_key "game_tables", "sheet_templates", on_delete: :nullify
   add_foreign_key "inventory_items", "characters"
+  add_foreign_key "live_stream_messages", "game_tables", on_delete: :cascade
   add_foreign_key "map_templates", "users", column: "owner_id"
   add_foreign_key "participations", "game_tables"
   add_foreign_key "participations", "users"

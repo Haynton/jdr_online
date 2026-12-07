@@ -8,7 +8,7 @@ class GameTableStreamsHelperTest < ActionView::TestCase
 
     render html: game_table_stream_from(game_table, game_master_only: true)
 
-    assert_select "turbo-cable-stream-source[channel=GameTableChannel]" do |sources|
+    assert_select "table-stream-source[channel=GameTableChannel]" do |sources|
       signed_stream_name = sources.first["signed-stream-name"]
       assert_equal "#{game_table.to_gid_param}:game_master",
                    Turbo.signed_stream_verifier.verified(signed_stream_name, purpose: GameTableChannel::SIGNATURE_PURPOSE)

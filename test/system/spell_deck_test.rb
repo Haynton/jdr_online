@@ -27,7 +27,7 @@ class SpellDeckTest < ApplicationSystemTestCase
     find("input[type=submit]").click
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
   end
 
@@ -73,7 +73,7 @@ class SpellDeckTest < ApplicationSystemTestCase
   test "on the turn, « Sorts » opens the deck too, and « Lancer » spends the action of the turn" do
     start_the_turns
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
 
     find("#game-room-turn-panel button[aria-controls=game-room-spell-deck]").click
@@ -93,7 +93,7 @@ class SpellDeckTest < ApplicationSystemTestCase
     find("input[type=submit]").click
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
 
     find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click

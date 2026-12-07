@@ -10,6 +10,8 @@ module GameTables
     def show
       @participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
       @game_table = @participation.game_table
+      @stream_position = LiveStreamMessage.last_position(GameTableChannel.stream_name_for(@game_table))
+      @game_table.reload # read after its number: a creation finished meanwhile is shown, or asked again by the page
       redirect_to new_game_table_character_path(@game_table) unless @participation.waiting_for_table?
     end
   end

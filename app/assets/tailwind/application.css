@@ -476,6 +476,13 @@
   }
 }
 
+/* The dice of a roll caught up after a lost connection (table_stream_source.js, data-caught-up) stand on their result,
+   without falling again. Out of the layers of Tailwind, to win over its animate-* utilities */
+[data-caught-up],
+[data-caught-up] * {
+  animation: none;
+}
+
 /* An element given the focus back by a script after the mouse (a window closed by its cross or a click beside it,
    details_dialog_controller.js) shows no ring: it looked like a chosen line (Anthony's request). focus({ focusVisible:
    false }) is only a hint that a browser may ignore. The script removes the mark as soon as a key is pressed or the

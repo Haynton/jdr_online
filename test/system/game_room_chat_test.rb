@@ -3,6 +3,8 @@ require "application_system_test_case"
 # The chat of the game room, live: a message written by one person shows at once in the room of the others
 # (GameTableChannel), with its line breaks (Shift + Enter; Enter sends), the field is emptied and keeps the focus. Two browsers, one per person
 class GameRoomChatLiveTest < ApplicationSystemTestCase
+  include LostLiveMessages
+
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
@@ -125,18 +127,28 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
   test "a line lost while the connection was down comes back once the page is connected again, only once" do
     open_room_as("joueur")
     ChatMessage.post(@game_table, @game_master, "La porte grince.")
-    line = ChatMessage.post(@game_table, @game_master, "Un bruit sourd.")
-    assert_selector "#chat_message_#{line.id}"
+    assert_selector "#game-room-chat-feed li", text: "La porte grince."
+    drop_what_the_streams_receive
+    ChatMessage.post(@game_table, @game_master, "Un bruit sourd.")
+    wait_until_dropped
+    assert_no_selector "#game-room-chat-feed li", text: "Un bruit sourd."
 
-    execute_script(<<~JS)
-      document.getElementById("chat_message_#{line.id}").remove()
-      const streams = document.querySelectorAll("turbo-cable-stream-source")
-      streams.forEach((stream) => stream.removeAttribute("connected"))
-      setTimeout(() => streams.forEach((stream) => stream.setAttribute("connected", "")), 50)
-    JS
+    connect_the_streams_again
 
     assert_selector "#game-room-chat-feed li", text: "Un bruit sourd.", count: 1
     assert_selector "#game-room-chat-feed li", text: "La porte grince.", count: 1
+  end
+
+  test "a line lost and no longer kept: the page asks for the room again" do
+    open_room_as("joueur")
+    drop_what_the_streams_receive
+    ChatMessage.post(@game_table, @game_master, "Un bruit sourd.")
+    wait_until_dropped
+    LiveStreamMessage.where(game_table: @game_table).delete_all
+
+    connect_the_streams_again
+
+    assert_selector "#game-room-chat-feed li", text: "Un bruit sourd.", count: 1
   end
 
   private
@@ -154,6 +166,6 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
   end
 end

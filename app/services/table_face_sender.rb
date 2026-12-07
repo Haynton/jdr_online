@@ -1,6 +1,10 @@
 # What the pages open on a table show of its face, sent again when it changes, never by reloading them: its name in
 # the game rooms, its name and its game master on the waiting page
 class TableFaceSender
+  def self.current_streams(game_room, _shown)
+    [{ streams: "game_rooms/table_name_streams", locals: { game_table: game_room.game_table } }]
+  end
+
   def initialize(game_table)
     @game_table = game_table
   end
