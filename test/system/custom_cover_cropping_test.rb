@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 # The cover of their own a game master gives a new table (CustomCover): a picture of any shape is framed in the
 # window of avatar_cropper_controller.js, then sent in the shape of the covers of the app, 1600 x 640
-class CustomCoverTest < ApplicationSystemTestCase
+class CustomCoverCroppingTest < ApplicationSystemTestCase
   setup do
     User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     @sheet_template = SheetTemplate.create!(name: "Fantasy héroïque", locale: "fr",

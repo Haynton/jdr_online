@@ -3,7 +3,7 @@
   "locale": "en",
   "icon": "skull",
   "banner_color": "arcane",
-  "description": "Investigators facing the unspeakable: percentile skills, sanity, and a sheet on a single page.",
+  "description": "Powered by BRP · ORC license.",
   "character_fields": {
     "grid": {"cell_length": 5, "unit": "ft"},
     "fields": [

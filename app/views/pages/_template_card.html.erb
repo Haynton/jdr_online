@@ -1,0 +1,18 @@
+<%# A card of a provided template on the home page: the card of "My templates" (sheet_templates/_tile), its name and
+    its description as they are, an illustration in place of its icon (HomePageHelper::TEMPLATE_ILLUSTRATIONS) %>
+<div class="<%= SheetTemplatesHelper::TEMPLATE_TILE_CLASSES %>">
+  <span class="relative block aspect-video w-full overflow-hidden bg-well" aria-hidden="true">
+    <% if (map = template_illustration_map(sheet_template)) %>
+      <svg class="absolute inset-0 size-full" viewBox="<%= template_map_view_box(map) %>" preserveAspectRatio="xMidYMid slice"
+           <%= tag.attributes(data: { controller: "map-preview", map_preview_layout_value: map.layout.to_json,
+                                      map_preview_columns_value: map.columns, map_preview_rows_value: map.rows,
+                                      map_preview_ground_dots_value: false }) %>></svg>
+    <% else %>
+      <%= image_tag template_illustration(sheet_template), alt: "", loading: "lazy", class: "size-full object-cover" %>
+    <% end %>
+  </span>
+  <span class="flex flex-col gap-1 px-4 pt-3 pb-4">
+    <span class="truncate font-semibold text-ink" title="<%= sheet_template.name %>"><%= sheet_template.name %></span>
+    <span class="line-clamp-2 min-h-[2lh] text-sm break-words text-ink"><%= sheet_template.description %></span>
+  </span>
+</div>

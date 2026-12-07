@@ -1,0 +1,13 @@
+<%# At the bottom left, one island (decision of 29 November: the help and the state had two sizes): the help, whose
+    bubble opens over the bar of tools (z-40), then when the drawing was saved (a failed save in red, said to screen
+    readers) and its figures, hidden while they have nothing to show %>
+<%# On a phone the island gives way (contents): the help opens from its button in the row of tools, its bubble at the
+    top of the screen, and the state is left out. help: false for none (the editor of the home page) %>
+<div class="<%= MapEditorLayoutHelper::ISLAND_CLASSES %> absolute bottom-3 left-3 z-40 flex items-center gap-1 p-1.5 max-md:contents" data-floating-side="bottom">
+  <%= render "map_templates/help", table: blocking if local_assigns.fetch(:help, true) %>
+  <div class="pointer-events-none pr-2 <%= "py-1 pl-2" unless local_assigns.fetch(:help, true) %> text-[11px] leading-snug max-md:hidden [&:not(:has(p:not([hidden]):not(:empty)))]:hidden" data-state>
+    <p class="text-muted empty:hidden" data-map-editor-target="saveState"></p>
+    <p class="text-error-ink empty:hidden" role="status" data-map-editor-target="status"></p>
+    <p class="text-muted" data-map-editor-target="figures"></p>
+  </div>
+</div>

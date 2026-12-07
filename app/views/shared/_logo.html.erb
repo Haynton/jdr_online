@@ -5,9 +5,6 @@
     mark_only: true always (the bar of the game room, 80 px wide).
     The name stays for screen readers, so a logo link keeps its name (logo_name_visibility_classes) %>
 <span class="flex items-center gap-3">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" aria-hidden="true" class="size-8 shrink-0 text-brass">
-    <rect x="7" y="7" width="20" height="20" rx="4" transform="rotate(45 17 17)" fill="none" stroke="currentColor" stroke-width="2.4"></rect>
-    <rect x="12.5" y="12.5" width="9" height="9" rx="1.5" transform="rotate(45 17 17)" fill="currentColor"></rect>
-  </svg>
+  <%= render "shared/logo_mark", css_class: "size-8 shrink-0 text-brass" %>
   <span class="<%= logo_name_visibility_classes(local_assigns) %> text-[17px] font-extrabold whitespace-nowrap text-ink"><%= t("app_name") %></span>
 </span>

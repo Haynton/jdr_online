@@ -767,12 +767,76 @@ fr:
     table_invitation:
       text_html: "%{username} vous invite à la table « %{name} »."
   pages:
+    automation_rail:
+      legend: "Ce que l’application fait pour vous"
+      levels:
+        free:
+          items:
+            - "Cartes toutes faites ou dessinées en direct"
+            - "Dés lancés pour tous, ou vos vrais dés"
+            - "Aucune règle imposée"
+          name: "Liberté totale"
+          text: "Une carte, des jetons, des dés : vous décidez de tout."
+        automated:
+          items:
+            - "Initiative et ordre des tours"
+            - "Déplacements comptés en mètres"
+            - "Dégâts retirés des points de vie"
+          name: "Clé en main"
+          text: "Tours, déplacements, dégâts : l’application compte tout."
+        assisted:
+          items:
+            - "Bonus et jets calculés depuis la fiche"
+            - "Points de vie et états changés d’un clic"
+            - "Montée de niveau donnée par le MJ"
+          name: "Coup de pouce"
+          text: "Les fiches font les calculs, et vous menez la partie."
+    map_editor_demo:
+      board_label: "Carte d’essai à dessiner"
     home:
-      create_account: "Créer un compte"
+      board:
+        chat:
+          game_master: "MJ"
+          goblins: "Vous entendez des grognements du côté de l’escalier… Glissez la charnière vers la gauche pour voir ce que voit le MJ."
+          moved: "%{name} avance de %{distance}."
+          start: "Bienvenue à l’étage de l’auberge. Glissez la sorcière ou le druide pour avancer."
+        chat_title: "Fil de jeu"
+        distance: "%{distance} m"
+        game_master_side: "Côté MJ"
+        hinge: "Partage entre le côté MJ et le côté joueurs"
+        label: "Une partie d’essai, côté MJ et côté joueurs"
+        players_side: "Côté joueurs"
+        tokens:
+          druid: "Le druide"
+          goblin_chief: "Chef gobelin"
+          goblin_right: "Gobelin"
+          goblin_shouting: "Gobelin hurleur"
+          goblin_sly: "Gobelin sournois"
+          witch: "La sorcière"
+        whole_map: "Voir toute la carte"
+        zoom_group: "Zoom de la carte"
+        zoom_in: "Zoomer"
+        zoom_out: "Dézoomer"
       description: "Fiches de personnage, dés, carte et fil de jeu partagés en direct, pour jouer en ligne ou autour d'une vraie table."
-      eyebrow: "Jeu de rôle entre amis"
-      log_in: "Se connecter"
-      title: "Votre table de jeu, où que soient vos joueurs."
+      automation:
+        description: "Un modèle, une carte toute faite, un lien d’invitation : la partie peut commencer ce soir. Et c’est vous qui choisissez jusqu’où l’application compte pour vous."
+        title: "Jouez ce soir, sans rien préparer"
+      start_adventure: "Commencer l’aventure"
+      start:
+        button: "Commencer une campagne"
+        description: "Créez votre compte, invitez vos amis et posez la première carte."
+        title: "Votre prochaine campagne commence ici"
+      maps:
+        description: "Sols, murs, portes et objets se posent au pinceau, puis la carte part dans votre partie. Prenez le pinceau : cette carte n’attend que vous."
+        title: "Dessinez vos propres cartes"
+      dice:
+        description: "Les dés sont lancés par le serveur et roulent sous les yeux de toute la table, avec leur son. Et quand le 1 tombe, tout le monde le voit."
+        roll_again: "Relancer le dé"
+        title: "Même vos échecs critiques ont du style"
+      templates:
+        description: "Fantasy, horreur ou simple plateau : chaque modèle apporte sa fiche de personnage, ses règles et sa façon de créer un personnage."
+        title: "Jouez à votre jeu de rôle préféré"
+      title: "Contez vos histoires, où que vous soyez."
   settings:
     accounts:
       show:
@@ -1066,6 +1130,9 @@ fr:
       camp:
         description: "Une clairière boisée : tente et feu de camp, bassin, rochers et coffre caché."
         name: "Campement"
+      sketch:
+        description: "Une carte à peine commencée : une clairière, une mare et une pièce dont les murs restent à finir."
+        name: "La carte à finir"
       river_cabin:
         description: "Une rivière et un étang, deux ponts, une cabane en pierre avec four, cheminée et autel."
         name: "La cabane de la rivière"
@@ -1078,6 +1145,9 @@ fr:
       manor:
         description: "Une salle de banquet à colonnes, un trésor piégé, une cour aux fontaines, une chambre et des escaliers."
         name: "Le manoir mystérieux"
+      upper_floor:
+        description: "L'étage d'une auberge : une cheminée, des tables, un tapis, une cage et des statues, et l'escalier qui descend."
+        name: "L'étage"
     index:
       delete_button: "Supprimer"
       delete_confirmation: "Supprimer la carte « %{name} » ? Les tables qui l'utilisent gardent leur copie."

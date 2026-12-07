@@ -796,12 +796,76 @@ en:
     table_invitation:
       text_html: "%{username} invites you to the table “%{name}”."
   pages:
+    automation_rail:
+      legend: "What the application does for you"
+      levels:
+        free:
+          items:
+            - "Ready-made maps or maps drawn live"
+            - "Dice rolled for everyone, or your real dice"
+            - "No rules imposed"
+          name: "Total freedom"
+          text: "A map, tokens, dice: you decide everything."
+        automated:
+          items:
+            - "Initiative and turn order"
+            - "Movement counted in meters"
+            - "Damage taken off hit points"
+          name: "All handled"
+          text: "Turns, movement, damage: the application counts it all."
+        assisted:
+          items:
+            - "Bonuses and rolls worked out from the sheet"
+            - "Hit points and conditions changed in a click"
+            - "Level ups given by the GM"
+          name: "A little help"
+          text: "The sheets do the maths, and you run the game."
+    map_editor_demo:
+      board_label: "Practice map to draw on"
     home:
-      create_account: "Create an account"
+      board:
+        chat:
+          game_master: "GM"
+          goblins: "You hear growls over by the stairs… Slide the hinge to the left to see what the GM sees."
+          moved: "%{name} moves %{distance}."
+          start: "Welcome to the upper floor of the inn. Drag the witch or the druid to move."
+        chat_title: "Game feed"
+        distance: "%{distance} m"
+        game_master_side: "GM side"
+        hinge: "Split between the GM side and the players’ side"
+        label: "A sample game, GM side and players’ side"
+        players_side: "Players’ side"
+        tokens:
+          druid: "The druid"
+          goblin_chief: "Goblin chief"
+          goblin_right: "Goblin"
+          goblin_shouting: "Shouting goblin"
+          goblin_sly: "Sly goblin"
+          witch: "The witch"
+        whole_map: "Show the whole map"
+        zoom_group: "Map zoom"
+        zoom_in: "Zoom in"
+        zoom_out: "Zoom out"
       description: "Character sheets, dice, map and game log shared live, to play online or around a real table."
-      eyebrow: "Role-playing with friends"
-      log_in: "Log in"
-      title: "Your game table, wherever your players are."
+      automation:
+        description: "A template, a ready-made map, an invitation link: the game can start tonight. And you choose how much the application counts for you."
+        title: "Play tonight, with nothing prepared"
+      start_adventure: "Start the adventure"
+      start:
+        button: "Start a campaign"
+        description: "Create your account, invite your friends and lay down the first map."
+        title: "Your next campaign starts here"
+      maps:
+        description: "Floors, walls, doors and objects go down with a brush, then the map goes into your game. Pick up the brush: this map is waiting for you."
+        title: "Draw your own maps"
+      dice:
+        description: "The server rolls the dice, and they tumble before the whole table, with their sound. And when the 1 comes up, everyone sees it."
+        roll_again: "Roll again"
+        title: "Even your critical failures look good"
+      templates:
+        description: "Fantasy, horror or a plain board: each template brings its character sheet, its rules and its way of making a character."
+        title: "Play your favourite role-playing game"
+      title: "Tell your stories, wherever you are."
   settings:
     accounts:
       show:
@@ -1095,6 +1159,9 @@ en:
       camp:
         description: "A wooded clearing: a tent and a campfire, a pond, rocks and a hidden chest."
         name: "Camp"
+      sketch:
+        description: "A map barely started: a clearing, a pond and a room whose walls are still to finish."
+        name: "The map to finish"
       river_cabin:
         description: "A river and a pond, two bridges, a stone cabin with an oven, a fireplace and an altar."
         name: "The river cabin"
@@ -1107,6 +1174,9 @@ en:
       manor:
         description: "A banquet hall with columns, a trapped treasure, a yard with fountains, a bedroom and stairs."
         name: "The mysterious manor"
+      upper_floor:
+        description: "The upper floor of an inn: a fireplace, tables, rugs, a cage and statues, and the stairs going down."
+        name: "The upper floor"
     index:
       delete_button: "Delete"
       delete_confirmation: "Delete the map “%{name}”? The tables that use it keep their copy."

@@ -15,10 +15,13 @@ class ThemeTest < ApplicationSystemTestCase
     assert dark_theme_applied?
   end
 
-  test "a new visitor follows the system theme" do
+  # Day and night only on the visitor pages: the choice pressed is the theme the device shows
+  test "a new visitor follows the theme of their device" do
     visit new_user_session_path
+    device_theme = page.evaluate_script("matchMedia('(prefers-color-scheme: dark)').matches") ? "dark" : "light"
 
-    assert_selector "[data-theme-choice-param='system'][aria-pressed='true']"
+    assert_selector "[data-theme-choice-param='#{device_theme}'][aria-pressed='true']"
+    assert_no_selector "[data-theme-choice-param='system']"
   end
 
   private

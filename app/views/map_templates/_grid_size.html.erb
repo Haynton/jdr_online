@@ -1,7 +1,9 @@
 <%# The size of the grid, in the bar at the top of the editor (decision of 29 November: a field of the bar rather than a
     bubble at the bottom of the map): « Grille », the columns in a pill between « − » and « + », still typed if one
     wants, then the rows, which follow (map_editor_controller.js#resizeGrid). Rendered hidden and shown by the editor:
-    it does nothing without JavaScript %>
+    it does nothing without JavaScript. columns and rows: a map not saved (the editor of the home page) %>
+<% columns = local_assigns.fetch(:columns) { map_template.columns_in_database } %>
+<% rows = local_assigns.fetch(:rows) { map_template.rows_in_database } %>
 <div hidden role="group" aria-labelledby="map-grid-size-title" data-map-editor-target="gridSize"
      class="flex shrink-0 items-center gap-2 @max-[34rem]/bar:flex-1">
   <p id="map-grid-size-title" class="max-xl:sr-only text-[11px] font-semibold tracking-wider text-brass uppercase"><%= t(".title") %></p>
@@ -11,7 +13,7 @@
       <%= render "shared/icons/minus", css_class: "size-3.5" %>
     </button>
     <label for="map-columns" class="sr-only"><%= t("map_templates.editor.columns_label") %></label>
-    <input type="number" id="map-columns" value="<%= map_template.columns_in_database %>"
+    <input type="number" id="map-columns" value="<%= columns %>"
            min="<%= MapTemplate::GRID_SIZES.min %>" max="<%= MapTemplate::GRID_SIZES.max %>"
            class="<%= MapTemplatesHelper::MAP_COLUMNS_FIELD_CLASSES %>"
            data-map-editor-target="columnsInput" data-action="change->map-editor#resizeGrid"
@@ -22,7 +24,7 @@
     </button>
   </div>
   <p class="text-[13px] whitespace-nowrap text-muted">
-    <span aria-hidden="true">×</span> <span class="font-semibold text-ink tabular-nums" data-map-editor-target="rowsCount"><%= map_template.rows_in_database %></span>
+    <span aria-hidden="true">×</span> <span class="font-semibold text-ink tabular-nums" data-map-editor-target="rowsCount"><%= rows %></span>
     <%= t("map_templates.editor.cells") %>
   </p>
 </div>

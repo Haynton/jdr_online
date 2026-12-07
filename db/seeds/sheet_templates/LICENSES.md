@@ -40,6 +40,7 @@ D'après le moteur Basic Roleplaying de Chaosium, sous licence ORC. Mention, tel
 
 Choix faits pour rester dans la licence :
 
+- La description du modèle est la formule de crédit demandée par Chaosium, « Powered by BRP », suivie de la licence (« Powered by BRP · Licence ORC. »), comme « Compatible 5e édition » pour Fantasy héroïque (demande d’Anthony du 6 décembre 2026)
 - Les marques de Chaosium ne sont jamais utilisées
 - La santé mentale est une simple ressource qui baisse face à l'horreur, sans crises ni folies graduées
 - Les créatures (goule, profond, mi-go) viennent des récits de H. P. Lovecraft, dans le domaine public en Europe. Leurs valeurs et leurs descriptions sont les nôtres

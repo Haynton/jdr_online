@@ -1,0 +1,25 @@
+<%# A few spell cards of « Fantasy héroïque » fanned on one side of the die (HomePageHelper::SPELL_FANS), as the Spells step draws them
+    (game_tables/character_steps/spells/_card): decoration only, the cards take no click %>
+<% return if spells.empty? %>
+<ul class="absolute top-1/2 hidden h-60 -translate-y-1/4 lg:block <%= fan[:frame] %> <%= fan[:position] %>" aria-hidden="true">
+  <% spells.each_with_index do |spell, index| %>
+    <li class="<%= spell_card_tone(spell, sheet_template) %> <%= fan[:places][index] %> absolute w-36 origin-bottom">
+      <div class="relative flex h-[190px] flex-col items-center overflow-hidden rounded-[14px] border border-line bg-surface px-3.5 pt-3.5 text-center text-ink shadow-sm [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)]">
+        <span class="pointer-events-none absolute inset-1.5 rounded-[10px] border border-(--line-art)"></span>
+        <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :small %>
+        <%= render "game_tables/character_steps/spells/card_fan", css_class: "mt-2.5 w-10" %>
+        <span class="mt-1.5 text-[9.5px] font-bold tracking-[0.14em] text-(--tone) uppercase"><%= spell.properties["school"] %></span>
+        <span class="mt-1.5 line-clamp-2 w-full text-sm leading-[1.15] font-extrabold text-balance"><%= spell_card_name(spell) %></span>
+        <span class="mt-auto flex w-full flex-col gap-[3px] px-1.5 pb-9 text-left">
+          <% spell_card_marks(spell).each do |_label, value, icon| %>
+            <span class="<%= CharacterSheets::SpellCardsHelper::MARK_CLASSES %>">
+              <%= render icon, css_class: "mt-px size-3 text-(--tone)" %>
+              <span class="line-clamp-1"><%= value %></span>
+            </span>
+          <% end %>
+        </span>
+        <span class="absolute bottom-4 left-1/2 -ml-[5.5px] size-[11px] rotate-45 rounded-[2px] border-[1.5px] border-brass bg-surface"></span>
+      </div>
+    </li>
+  <% end %>
+</ul>

@@ -7,7 +7,7 @@ const systemDarkQuery = "(prefers-color-scheme: dark)"
 const themeChangedEvent = "theme:changed"
 
 export default class extends Controller {
-  // choiceButton: the three choices (light, dark, system) of shared/_theme_selector
+  // choiceButton: the choices (light, dark, and system unless day_and_night) of shared/_theme_selector
   static targets = ["choiceButton"]
 
   connect() {
@@ -35,11 +35,18 @@ export default class extends Controller {
 
   applyTheme() {
     const savedChoice = this.readSavedChoice()
-    document.documentElement.classList.toggle("dark", this.isDark(savedChoice))
+    const isDark = this.isDark(savedChoice)
+    document.documentElement.classList.toggle("dark", isDark)
+    const shownChoice = this.offersSystem() ? savedChoice : (isDark ? "dark" : "light")
     this.choiceButtonTargets.forEach((choiceButton) => {
-      const isSelected = choiceButton.dataset.themeChoiceParam === savedChoice
+      const isSelected = choiceButton.dataset.themeChoiceParam === shownChoice
       choiceButton.setAttribute("aria-pressed", String(isSelected))
     })
+  }
+
+  // Without « Système » (day and night only, the bar of the visitors), the theme the device shows is the one pressed
+  offersSystem() {
+    return this.choiceButtonTargets.some((choiceButton) => choiceButton.dataset.themeChoiceParam === "system")
   }
 
   isDark(choice) {

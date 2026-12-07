@@ -1,0 +1,34 @@
+<%# How much the application counts for the table, from total freedom to automated: a rail of diamonds, like the steps
+    of a creation, real radios (keyboard and screen readers), the text of the stop chosen shown by CSS alone
+    (AutomationRailHelper::LEVELS). The three texts share one cell of a grid, the others invisible, each in its middle: the card keeps
+    the height of the longest %>
+<fieldset class="group mx-auto mt-16 max-w-2xl min-w-0 md:mt-20">
+  <legend class="sr-only"><%= t(".legend") %></legend>
+  <div class="relative grid grid-cols-3">
+    <span class="absolute top-3 right-[16.67%] left-[16.67%] h-px bg-chosen-line" aria-hidden="true"></span>
+    <% AutomationRailHelper::LEVELS.each_key do |level| %>
+      <label class="relative flex cursor-pointer flex-col items-center gap-4 px-1 text-center">
+        <input type="radio" name="home_automation" value="<%= level %>" id="home-automation-<%= level %>" class="peer sr-only"
+               <%= "checked" if level == AutomationRailHelper::FIRST_LEVEL %>>
+        <span class="size-6 rotate-45 rounded-[4px] border-2 border-chosen-line bg-page transition-colors peer-checked:border-brass peer-checked:bg-brass peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus-ring motion-reduce:transition-none" aria-hidden="true"></span>
+        <span class="text-sm font-semibold text-ink/75 peer-checked:text-ink dark:text-muted dark:peer-checked:text-ink md:text-base"><%= t(".levels.#{level}.name") %></span>
+      </label>
+    <% end %>
+  </div>
+
+  <div class="relative mx-auto mt-14 grid max-w-xl md:mt-16" aria-live="polite">
+    <%= render "pages/deco_frame" %>
+    <% AutomationRailHelper::LEVELS.each do |level, shown_when_checked| %>
+      <div class="<%= shown_when_checked %> invisible relative col-start-1 row-start-1 self-center px-7 py-8 md:px-9">
+        <p class="text-ink"><%= t(".levels.#{level}.text") %></p>
+        <ul class="mt-4 flex flex-col gap-2.5 text-sm text-ink">
+          <% t(".levels.#{level}.items").each do |item| %>
+            <li class="flex items-center gap-3">
+              <span class="size-2 shrink-0 rotate-45 rounded-[1px] bg-brass" aria-hidden="true"></span><%= item %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</fieldset>

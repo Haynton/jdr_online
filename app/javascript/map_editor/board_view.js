@@ -34,6 +34,14 @@ export default class BoardView {
     this.centerY = this.grid.height / 2
   }
 
+  // Zoomed in around the middle of the map until a cell takes at least that many pixels of the board
+  zoomInForCellsOf(pixels) {
+    const cellPixels = this.grid.width / this.grid.columns / this.unitsPerPixel()
+    if (cellPixels >= pixels) return
+
+    this.zoomAround([this.grid.width / 2, this.grid.height / 2], pixels / cellPixels)
+  }
+
   // How many units of the map one pixel of the board shows, the whole map at a zoom of 1
   unitsPerPixel() {
     return Math.max(this.grid.width / this.boardWidth, this.grid.height / this.boardHeight) / this.zoom

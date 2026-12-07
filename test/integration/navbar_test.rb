@@ -2,13 +2,13 @@ require "test_helper"
 
 # The top bar of the visitor pages. A signed in user gets the side navigation (side_nav_test.rb)
 class NavbarTest < ActionDispatch::IntegrationTest
-  test "a visitor gets the three theme choices as icons, their text kept for screen readers" do
+  test "a visitor gets day and night as icons, their text kept for screen readers" do
     get root_path, headers: { "Accept-Language" => "fr" }
 
     assert_select "nav [role=group][aria-label=?][data-controller=theme]", "Thème" do
       assert_select "button[aria-pressed=false][title=?] svg[aria-hidden=true] + span.sr-only", "Clair", text: "Clair"
       assert_select "button[title=?]", "Sombre"
-      assert_select "button[title=?]", "Système"
+      assert_select "button[title=?]", "Système", count: 0
     end
   end
 

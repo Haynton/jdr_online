@@ -27,8 +27,10 @@ class SignInLocaleTest < ActionDispatch::IntegrationTest
     delete destroy_user_session_path
     follow_redirect!
 
-    assert_select ".sr-only [role=status]", count: 1
-    assert_select "[role=status]", count: 1
+    signed_out = I18n.t("devise.sessions.signed_out", locale: :en)
+    assert_select ".sr-only [role=status]", text: signed_out, count: 1
+    # The home page has statuses of its own (the board, the map editor): only the message is counted
+    assert_select "[role=status]", text: signed_out, count: 1
   end
 
   test "the sign out message follows the browser, like the page that shows it" do
