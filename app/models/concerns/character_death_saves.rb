@@ -56,6 +56,12 @@ module CharacterDeathSaves
     add_death_save("failures_from", 1) && :failure
   end
 
+  # A critical hit taken at 0 counts critical_hit_failures (two) in place of the one follow_death_saves counted
+  def follow_a_critical_hit_at_zero
+    more = death_saves_settings&.dig("critical_hit_failures").to_i - 1
+    add_death_save("failures_from", more) if more.positive? && at_zero_hit_points? && !dead?
+  end
+
   private
 
   def dead_by?(sheet_values)

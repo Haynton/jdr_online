@@ -3,11 +3,12 @@ module SheetTemplates
   # them: a label, only the settings it knows, a die the room can roll, whole numbers for the roll that succeeds,
   # how many end it, the roll that counts twice as a failure (critical_failure) and the one that gives back 1 hit point
   # (critical_success), the two number fields of the character sheet that keep the successes and the failures, and
-  # the condition of the template a character at 0 hit points falls in (condition: unconscious)
+  # the condition of the template a character at 0 hit points falls in (condition: unconscious) and how many failures a
+  # critical hit taken at 0 counts (critical_hit_failures: 2)
   class DeathSavesCheck < Check
     # The settings that name a number field of the character sheet
     REFERENCES = %w[successes_from failures_from].freeze
-    NUMBERS = %w[success_from needed critical_failure critical_success].freeze
+    NUMBERS = %w[success_from needed critical_failure critical_success critical_hit_failures].freeze
     PARAMETERS = (REFERENCES + NUMBERS + %w[label help sides massive_damage condition]).freeze
     REQUIRED_PARAMETERS = (%w[label sides success_from needed] + REFERENCES).freeze
 

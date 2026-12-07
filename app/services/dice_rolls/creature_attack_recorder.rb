@@ -10,7 +10,9 @@ module DiceRolls
   # of the creature and of its target (TurnAttacks::ConditionModes, Anthony's bug 11 of 6 December), as for a player,
   # less what the levels of its conditions take (exhaustion). The damage against a target that has hit points is taken
   # from them at once (TurnAttacks::DamageTaken, decision of Anthony, 5 December), its own line (creature_damage_dealt)
-  # keeping what it took, for the game master to give it back from the feed. Raises Roller::InvalidRoll for a damage
+  # keeping what it took, for the game master to give it back from the feed. A critical hit (critical_hit, or up close
+  # on a target its conditions make it critical, decision of Anthony, 7 December) is kept on its line (critical), and
+  # the damage of the same creature that follows it rolls its dice twice. Raises Roller::InvalidRoll for a damage
   # without dice to roll
   class CreatureAttackRecorder
     PARTS = %w[hit damage].freeze
@@ -18,6 +20,8 @@ module DiceRolls
     EVENT_KEYS = { hit: "creature_attack_hit", missed: "creature_attack_missed" }.freeze
     # The lines of a damage: rolled alone, or taken from the hit points of its target
     DAMAGE_EVENT_KEYS = { rolled: "creature_damage_rolled", dealt: "creature_damage_dealt" }.freeze
+    # The lines of a creature that a damage follows: its last one says whether it is critical
+    ATTACK_EVENT_KEYS = (%w[creature_attack_rolled] + EVENT_KEYS.values + DAMAGE_EVENT_KEYS.values).freeze
 
     # attack: a line of the attacks of the sheet of the token (name, to_hit, damage); part: "hit" or "damage"; target:
     # a TurnAttacks::CreatureTargets::Target, or nil
@@ -42,11 +46,24 @@ module DiceRolls
       result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i - penalty.value, mode:,
                           random: @random).call
       armor_class = @target&.armor_class
-      return record(:creature_attack_rolled, result, **mode_params(mode, status)) unless armor_class
+      details = mode_params(mode, status)
+      return record(:creature_attack_rolled, result, **details, **critical_params(result, :hit)) unless armor_class
 
-      token = @target.token
-      record(EVENT_KEYS.fetch(outcome_of(result, armor_class)), result, **mode_params(mode, status),
-             target: token.numbered_name, target_token_id: token.id, armor_class:, creature_token_id: @token.id)
+      outcome = outcome_of(result, armor_class)
+      record(EVENT_KEYS.fetch(outcome), result, **details, **critical_params(result, outcome),
+             target: @target.token.numbered_name, target_token_id: @target.token.id, armor_class:)
+    end
+
+    def critical_params(result, outcome)
+      { critical: (true if outcome == :hit && critical?(result)) }.compact
+    end
+
+    # Its natural critical_hit, or a hit up close on a target its conditions make critical (unconscious)
+    def critical?(result)
+      return true if result.kept.first == @game_table.weapon_attack_rules["critical_hit"]
+
+      @target.present? &&
+        TurnAttacks::ConditionModes.new(@game_table).critical_up_close?(@target.token, @target.distance)
     end
 
     # The mode of its d20 and the conditions that gave it and that took from it, kept on the line
@@ -81,11 +98,22 @@ module DiceRolls
       dice = CreatureDamage.parse(@attack["damage"])
       raise Roller::InvalidRoll, "no dice in the damage: #{@attack['damage']}" unless dice
 
-      result = Roller.new(count: dice.count, sides: dice.sides, bonus: dice.bonus, random: @random).call
+      critical = after_a_critical_hit?
+      result = Roller.new(count: dice.count * (critical ? 2 : 1), sides: dice.sides, bonus: dice.bonus,
+                          random: @random).call
       token = wounded_target
-      return record(DAMAGE_EVENT_KEYS[:rolled], result, damage_kind: dice.kind) unless token
+      details = { damage_kind: dice.kind, critical: (true if critical) }.compact
+      return record(DAMAGE_EVENT_KEYS[:rolled], result, **details) unless token
 
-      deal_damage(token, result, dice.kind)
+      deal_damage(token, result, details)
+    end
+
+    # The last line of this creature still standing is a critical hit: no damage rolled after it yet
+    def after_a_critical_hit?
+      last = @game_table.chat_messages.where(event_key: ATTACK_EVENT_KEYS, undone_at: nil)
+                        .where("event_params ->> 'creature_token_id' = ?", @token.id.to_s).order(:id).last
+      last.present? && last.event_key.in?(%w[creature_attack_rolled creature_attack_hit]) &&
+        last.event_params["critical"] == true
     end
 
     def damage_type(damage_kind)
@@ -99,18 +127,18 @@ module DiceRolls
       @target.token if @target && TurnAttacks::DamageTaken.applies_to?(@target.token)
     end
 
-    def deal_damage(token, result, damage_kind)
-      damage = TurnAttacks::DamageTaken.new(token, damage_type(damage_kind))
-      taken = damage.take(result.total)
-      line = record(DAMAGE_EVENT_KEYS[:dealt], result, damage_kind:, target: token.numbered_name,
-                                                       target_token_id: token.id, creature_token_id: @token.id, **taken)
+    def deal_damage(token, result, details)
+      damage = TurnAttacks::DamageTaken.new(token, damage_type(details[:damage_kind]))
+      taken = damage.take(result.total, critical: details[:critical] == true)
+      line = record(DAMAGE_EVENT_KEYS[:dealt], result,
+                    **details, target: token.numbered_name, target_token_id: token.id, **taken)
       damage.record_death_saves
       line
     end
 
     def record(event_key, result, **details)
       ChatMessage.record_event(@game_table, event_key, game_master_only: true,
-                                                       creature: @token.displayed_name,
+                                                       creature: @token.displayed_name, creature_token_id: @token.id,
                                                        attack: @attack["name"].to_s,
                                                        notation: result.notation, **details,
                                                        **Animation.params(result))
