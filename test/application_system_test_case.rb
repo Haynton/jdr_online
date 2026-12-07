@@ -15,15 +15,23 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # its controllers, past the 2 s Capybara waits by default, and tests failed at random (seen in the CI and on main)
   Capybara.default_max_wait_time = 5
 
-  # A room left open keeps its live streams and their timers (the presence in the room, every 5 s) running in the
-  # server of the tests, which shares its database connection with the next test: a timer caught in a transaction
-  # blocked the whole suite. Closed once Capybara has left the page, so that nothing connects again
-  def after_teardown
+  # Called once Capybara has left the pages, before the transaction of the test is rolled back: a room still connected
+  # after it wrote its presence for real (CableHeartbeat), and the beat tests of the same process failed
+  def teardown_fixtures
+    close_the_live_connections
     super
-    ActionCable.server.restart
   end
 
   private
+
+  # Each closed page ends its subscriptions and their timers; what they queued runs before the rollback
+  def close_the_live_connections
+    deadline = 3.seconds.from_now
+    sleep 0.02 while ActionCable.server.connections.any? && Time.current < deadline
+    worker_pool = ActionCable.server.worker_pool
+    ActionCable.server.restart
+    worker_pool.executor.wait_for_termination(3)
+  end
 
   # A click before the Stimulus controller of an element is connected does nothing: wait for it first
   def wait_for_controller(selector, identifier)

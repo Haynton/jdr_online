@@ -12,7 +12,10 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
   # database is emptied after each test instead
   self.use_transactional_tests = false
 
-  teardown do
+  # Once the rooms are closed (ApplicationSystemTestCase): emptied before, their presence wrote the beat again
+  # (CableHeartbeat), kept for the next tests of the process
+  def teardown_fixtures
+    super
     connection = ActiveRecord::Base.connection
     connection.truncate_tables(*(connection.tables - %w[schema_migrations ar_internal_metadata]))
   end
