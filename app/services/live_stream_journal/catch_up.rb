@@ -25,7 +25,11 @@ module LiveStreamJournal
     def expired?(messages, last_position)
       return @after > last_position if messages.empty?
 
-      messages.size > MOST_MESSAGES || messages.first.first != @after + 1
+      messages.size > MOST_MESSAGES || messages.first.first != @after + 1 || gap_between?(messages)
+    end
+
+    def gap_between?(messages)
+      messages.each_cons(2).any? { |(position, _), (next_position, _)| next_position != position + 1 }
     end
   end
 end

@@ -39,6 +39,14 @@ class LiveStreamMessagesTest < ActionDispatch::IntegrationTest
     assert_equal @first + 3, response.parsed_body["last_position"]
   end
 
+  test "expired when a message between two kept ones is missing" do
+    LiveStreamMessage.of_stream(GameTableChannel.stream_name_for(@game_table)).where(position: @first + 2).delete_all
+    sign_in @player
+    ask_for_the_table_stream(after: @first)
+
+    assert response.parsed_body["expired"]
+  end
+
   test "a player never reads the stream of the game master" do
     sign_in @player
     get live_stream_messages_path, params: { signed_stream_name: signed_name(game_master_only: true), after: 0 }
