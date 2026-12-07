@@ -1,3 +1,8 @@
+<%# The pieces of the room drawn again (RoomResync): one stream each, or a partial of streams (streams:) %>
 <% @streams.each do |stream| %>
-  <%= turbo_stream.action(stream[:action], stream[:target], **stream.except(:action, :target)) %>
+  <% if stream[:streams] %>
+    <%= render partial: stream[:streams], formats: [:turbo_stream], locals: stream[:locals] %>
+  <% else %>
+    <%= turbo_stream.action(stream[:action], stream[:target], **stream.except(:action, :target)) %>
+  <% end %>
 <% end %>

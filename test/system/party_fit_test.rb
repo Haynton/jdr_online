@@ -16,7 +16,7 @@ class PartyFitTest < ApplicationSystemTestCase
     NAMES.each { |name| create_character(create_user(name.downcase), name) }
     sign_in_as("aria@example.com")
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("#game-room-combat-strip [data-controller~=party-fit]", "party-fit")
   end
 

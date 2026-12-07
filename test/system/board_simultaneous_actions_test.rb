@@ -12,7 +12,10 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
   # database is emptied after each test instead
   self.use_transactional_tests = false
 
-  teardown do
+  # Once the rooms are closed (ApplicationSystemTestCase): emptied before, their presence wrote the beat again
+  # (CableHeartbeat), kept for the next tests of the process
+  def teardown_fixtures
+    super
     connection = ActiveRecord::Base.connection
     connection.truncate_tables(*(connection.tables - %w[schema_migrations ar_internal_metadata]))
   end
@@ -251,7 +254,7 @@ class BoardSimultaneousActionsTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
     delay_each_message_at_random
   end

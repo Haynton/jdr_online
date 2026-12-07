@@ -3,6 +3,13 @@
 class InventorySender
   INVENTORY_ID = "game-room-inventory".freeze
 
+  def self.current_streams(game_room, _shown)
+    return [] unless game_room.own_character&.pc?
+
+    [{ action: :replace, target: INVENTORY_ID, method: :morph, partial: "game_rooms/panels/inventory",
+       locals: { game_room: } }]
+  end
+
   def initialize(character)
     @character = character
   end

@@ -76,7 +76,7 @@ class RoomMapEditorObjectsTest < ApplicationSystemTestCase
   def open_map_editor
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("[data-controller~=room-map-editor]", "room-map-editor")
     find("button[aria-label='Éditeur de carte']").click
     assert_selector "[data-editing-map]"

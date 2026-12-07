@@ -51,6 +51,6 @@ class BoardMapLiveTest < ApplicationSystemTestCase
     find("input[type=submit]").click
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: streams
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: streams
   end
 end

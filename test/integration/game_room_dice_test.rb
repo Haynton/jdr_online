@@ -133,11 +133,11 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
   test "the room of the game master listens to their own stream, not the room of a player" do
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_select "turbo-cable-stream-source[channel=GameTableChannel]", count: 2
+    assert_select "table-stream-source[channel=GameTableChannel]", count: 2
 
     sign_in @player
     get game_table_path(@game_table)
-    player_streams = css_select("turbo-cable-stream-source[channel=GameTableChannel]").map do |source|
+    player_streams = css_select("table-stream-source[channel=GameTableChannel]").map do |source|
       Turbo.signed_stream_verifier.verified(source["signed-stream-name"], purpose: GameTableChannel::SIGNATURE_PURPOSE)
     end
     assert_not_includes player_streams, "#{@game_table.to_gid_param}:#{GameTableChannel::GAME_MASTER_AUDIENCE}"

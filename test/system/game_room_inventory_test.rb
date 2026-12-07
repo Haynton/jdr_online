@@ -84,7 +84,7 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
     open_inventory
     find("#game-room-inventory button[aria-label='Donner Potion à un autre joueur']").click
     assert_selector "#game-room-inventory dialog[open]"
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
 
     @character.inventory_items.create!(key: "rope", name: "Corde", quantity: 1)
     InventorySender.new(@character).to_its_player
@@ -99,7 +99,7 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
 
   test "a sheet changed from the window of the room comes back in « Ma fiche », the room and its tab left as they are" do
     open_room_as("joueur")
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     page.execute_script("document.body.dataset.beforeChange = 'yes'")
     find("#game-room-story-card a[data-panel-id=game-room-panel-character]").click
     within("#game-room-panel-character[data-open]") { click_on "Modifier ma fiche" }

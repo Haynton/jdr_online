@@ -2,6 +2,17 @@
 # that show who plays (the strip of the fighters, the places of the video call, the people of the settings, the
 # receivers of a gift), never a reload of the room
 class PartySender
+  # Who plays, and who is in the room (RoomPresences)
+  def self.current_streams(game_room, _shown)
+    markers = game_room.game_table.participations.accepted.flat_map do |participation|
+      RoomPresences::PLACES.map do |place|
+        { action: :replace, target: RoomPresences.marker_id(participation, place),
+          partial: "game_rooms/presence_marker", locals: { participation:, place: } }
+      end
+    end
+    [{ streams: "game_rooms/party_streams", locals: { game_room: } }, *markers]
+  end
+
   # Read afresh: drawing the rooms loads the participations and their characters, never those of the caller
   def initialize(game_table)
     @game_table = GameTable.find(game_table.id)

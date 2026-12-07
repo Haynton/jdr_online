@@ -3,7 +3,7 @@
     29 November: there is nothing to do but wait, so no link under it either; the logo of the page leads back to
     « Mes tables »). It listens to the table: when the game master finishes its creation, the page refreshes
     (GameTable#finish_creation!) and its controller sends the player on to their character %>
-<%= game_table_stream_from @game_table %>
+<%= game_table_stream_from @game_table, position: @stream_position %>
 <section class="flex flex-col items-center text-center" aria-labelledby="waiting-room-title">
   <span class="relative mb-8 flex size-12 items-center justify-center" aria-hidden="true">
     <span class="absolute size-8 rotate-45 rounded-[5px] bg-brass/30 motion-safe:animate-ping"></span>

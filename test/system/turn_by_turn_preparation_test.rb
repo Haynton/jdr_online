@@ -1,12 +1,14 @@
 require "application_system_test_case"
 
 class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
+  include LostLiveMessages
+
   setup do
     create_user("maitre")
     player = create_user("joueur")
     sheet_template = EquipmentSpellsTemplateBuilder.create_template
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
-                                    template_snapshot: sheet_template.snapshot)
+                                    template_snapshot: sheet_template.snapshot, locale: "fr")
     @game_table.participations.create!(user: User.find_by(username: "maitre"), role: :game_master)
     aria = @game_table.participations.create!(user: player, role: :player)
                       .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
@@ -50,16 +52,29 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     assert_no_selector "dialog[aria-labelledby=initiative-prompt-title]", visible: :all
   end
 
-  test "a page whose connection came back asks for the turn by turn again: the strip follows what it missed" do
+  test "a page whose connection came back asks for what it missed: the strip follows" do
     open_room_as("maitre")
-    TurnByTurns::Ready.new(@game_table.reload).call
-    assert_selector "[data-combat-strip-state-value=preparing]"
+    drop_what_the_streams_receive
+    start_the_fight_from_another_tab
+    wait_until_dropped
+    assert_no_selector "[data-combat-strip-state-value=running]"
 
-    execute_script(<<~JS)
-      const streams = document.querySelectorAll("turbo-cable-stream-source")
-      streams.forEach((stream) => stream.removeAttribute("connected"))
-      setTimeout(() => streams.forEach((stream) => stream.setAttribute("connected", "")), 50)
-    JS
+    connect_the_streams_again
+
+    assert_selector "[data-combat-strip-state-value=running]"
+    assert_selector "#game-room-turn-card button", text: "Tour suivant"
+  end
+
+  test "a message lost on the way is asked again when the next one comes" do
+    open_room_as("maitre")
+    drop_what_the_streams_receive
+    start_the_fight_from_another_tab
+    wait_until_dropped
+    assert_no_selector "[data-combat-strip-state-value=running]"
+    stop_dropping
+
+    Turbo::StreamsChannel.broadcast_remove_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE, target: "nothing")
+    Turbo::StreamsChannel.broadcast_remove_to(@game_table, target: "nothing")
 
     assert_selector "[data-combat-strip-state-value=running]"
     assert_selector "#game-room-turn-card button", text: "Tour suivant"
@@ -129,6 +144,15 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
   end
 
+  # « Prêt » clicked in another tab of the game master: the strip sent to the table (TurnByTurnsController#update)
+  def start_the_fight_from_another_tab
+    TurnByTurns::Ready.new(@game_table.reload).call
+    TurnByTurns::InitiativePromptsSender.new(@game_table).call
+    strips = TurnByTurns::StripSender.new(@game_table)
+    strips.to_game_master
+    strips.to_players
+  end
+
   def open_room_as(username)
     visit_room_as(username)
     assert_selector "[data-combat-strip-state-value=preparing]"
@@ -144,7 +168,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     page.driver.browser.logs.get(:browser)
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
   end
 
   def click_board_at_cell(column, row)

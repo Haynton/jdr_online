@@ -70,7 +70,7 @@ class TurnEndTest < ApplicationSystemTestCase
     find("input[type=submit]").click
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("#game-room-turn-panel", "turn-end")
   end
 end

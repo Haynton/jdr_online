@@ -18,6 +18,8 @@ Rails.application.routes.draw do
     match status.to_s, to: "errors#show", via: :all, defaults: { status: status }
   end
   get "legal", to: "legal_notices#show", as: :legal_notice
+  # What a page missed on a live stream of a game table (LiveStreamJournal)
+  resources :live_stream_messages, only: :index
   resources :game_tables, only: %i[index new create show edit destroy] do
     # The steps of the creation of a draft (app/controllers/game_tables/). The first one of a new table is
     # GameTablesController#new; the maps come with their milestone

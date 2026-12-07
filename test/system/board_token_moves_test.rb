@@ -346,7 +346,7 @@ class BoardTokenMovesLiveTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 

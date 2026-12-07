@@ -38,7 +38,7 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
   test "the window « Donner » gives to several at once, then closes, the panel « Objets » and the room left as they are" do
     @game_table.characters.create!(kind: :monster, name: "Gobelin")
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     page.execute_script("document.body.dataset.beforeGift = 'yes'")
     find("a[aria-label='Objets']").click
     first("#game-room-panel-items button[data-action='item-gift#open']").click
@@ -61,7 +61,7 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
         .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Bran")
     @game_table.characters.create!(kind: :monster, name: "Gobelin")
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     find("a[aria-label='Objets']").click
     first("#game-room-panel-items button[data-action='item-gift#open']").click
 
@@ -106,7 +106,7 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
   test "a receiver picked at the bottom of a long list leaves the window « Donner » where it was" do
     12.times { |index| @game_table.characters.create!(kind: :monster, name: "Gobelin #{index + 1}") }
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     find("a[aria-label='Objets']").click
     first("#game-room-panel-items button[data-action='item-gift#open']").click
 
@@ -185,6 +185,6 @@ class GameRoomPanelsLiveTest < ApplicationSystemTestCase
     find("input[type=submit]").click
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
   end
 end

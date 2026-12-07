@@ -17,7 +17,7 @@ class PersonalStreamLiveTest < ApplicationSystemTestCase
     participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
     log_in_as("joueur")
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
 
     participation.destroy!
 
@@ -69,7 +69,7 @@ class PersonalStreamLiveTest < ApplicationSystemTestCase
     friendship = Friendship.create!(requester: @player, addressee: @game_master)
     log_in_as("joueur")
     visit settings_friends_path
-    assert_selector "turbo-cable-stream-source[connected]", visible: false
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false
     assert_text(/en attente/i)
 
     friendship.accepted!
@@ -87,7 +87,7 @@ class PersonalStreamLiveTest < ApplicationSystemTestCase
     @game_table.participations.create!(user: newcomer, role: :player)
     log_in_as("joueur")
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     assert_selector "#game-room-video-places", text: "nouveau"
 
     newcomer.update!(username: "conteur")
@@ -109,6 +109,6 @@ class PersonalStreamLiveTest < ApplicationSystemTestCase
     fill_in "user_password", with: TEST_PASSWORD
     find("input[type=submit]").click
     assert_selector "#side-nav"
-    assert_selector "turbo-cable-stream-source[connected]", visible: false
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false
   end
 end
