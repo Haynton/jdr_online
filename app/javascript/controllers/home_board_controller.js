@@ -37,6 +37,7 @@ export default class extends Controller {
 
   disconnect() {
     this.resizeObserver.disconnect()
+    clearTimeout(this.goblinsWarning)
   }
 
   maps() {
@@ -330,7 +331,8 @@ export default class extends Controller {
 
   warnOfTheGoblins() {
     this.warned = true
-    setTimeout(() => this.say(this.messagesValue.goblins, { fromTheGameMaster: true }), goblinsWarningDelay)
+    this.goblinsWarning = setTimeout(() => this.say(this.messagesValue.goblins, { fromTheGameMaster: true }),
+                                     goblinsWarningDelay)
   }
 
   say(text, { fromTheGameMaster = false } = {}) {

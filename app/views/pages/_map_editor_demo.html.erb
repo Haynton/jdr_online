@@ -4,7 +4,8 @@
     (page-scrolls) %>
 <div class="relative md:h-[44rem] md:overflow-hidden" <%= tag.attributes(data: home_map_editor_data) %>>
   <div class="relative h-[28rem] overflow-hidden md:absolute md:inset-0 md:h-auto">
-    <%= render "map_templates/board", label: t(".board_label"), css_class: "edge-fade-y" %>
+    <%# On a phone, a finger going up or down scrolls the page: the map takes most of the screen %>
+    <%= render "map_templates/board", label: t(".board_label"), css_class: "edge-fade-y max-md:touch-pan-y" %>
     <%# What the editor writes there (the grid, the figures), kept out of sight: simpler, more room for the map %>
     <div class="hidden">
       <%= render "map_templates/grid_size", columns: home_editor_map.columns, rows: home_editor_map.rows %>

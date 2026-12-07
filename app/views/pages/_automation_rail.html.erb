@@ -11,7 +11,7 @@
         <input type="radio" name="home_automation" value="<%= level %>" id="home-automation-<%= level %>" class="peer sr-only"
                <%= "checked" if level == AutomationRailHelper::FIRST_LEVEL %>>
         <span class="size-6 rotate-45 rounded-[4px] border-2 border-chosen-line bg-page transition-colors peer-checked:border-brass peer-checked:bg-brass peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus-ring motion-reduce:transition-none" aria-hidden="true"></span>
-        <span class="text-sm font-semibold text-muted peer-checked:text-ink md:text-base"><%= t(".levels.#{level}.name") %></span>
+        <span class="text-sm font-semibold text-ink/75 peer-checked:text-ink dark:text-muted dark:peer-checked:text-ink md:text-base"><%= t(".levels.#{level}.name") %></span>
       </label>
     <% end %>
   </div>

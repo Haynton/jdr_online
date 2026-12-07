@@ -9,7 +9,7 @@
       <h1 id="home-title" class="mx-auto max-w-3xl text-4xl leading-tight font-extrabold tracking-tight text-balance text-ink md:text-6xl">
         <%= t(".title") %>
       </h1>
-      <p class="mx-auto mt-5 max-w-xl text-base text-muted md:text-lg"><%= t(".description") %></p>
+      <p class="mx-auto mt-5 max-w-xl text-base text-ink/75 dark:text-muted md:text-lg"><%= t(".description") %></p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <%= link_to t(".start_adventure"), new_user_registration_path, class: button_classes(:primary) %>
       </div>
@@ -25,7 +25,8 @@
             <span class="absolute top-20 -right-[3px] h-10 w-[3px] rounded-r-sm bg-logo-bg opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>
             <span class="absolute top-32 -right-[3px] h-10 w-[3px] rounded-r-sm bg-logo-bg opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>
             <span class="absolute top-[calc(0.5rem*(1-var(--grow))-3px)] left-1/2 size-1.5 -translate-x-1/2 rounded-full tablet-camera opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>
-            <div class="relative isolate aspect-[29/21] w-full touch-none overflow-hidden rounded-[calc(1.25rem*(1-var(--grow)))] bg-well select-none [--split:72%] md:aspect-auto md:h-full"
+            <%# On a phone, a finger going up or down scrolls the page, as on the editor below %>
+            <div class="relative isolate aspect-[29/21] w-full touch-none overflow-hidden max-md:touch-pan-y rounded-[calc(1.25rem*(1-var(--grow)))] bg-well select-none [--split:72%] md:aspect-auto md:h-full"
                  data-home-board-target="scene">
               <svg class="absolute inset-0 size-full" viewBox="<%= home_board_view_box %>" aria-hidden="true"
                    <%= tag.attributes(data: home_board_map_data(game_master_side: true)) %>></svg>
@@ -78,7 +79,7 @@
       <h2 id="home-templates-title" class="text-center text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl">
         <%= t(".templates.title") %>
       </h2>
-      <p class="mx-auto mt-4 max-w-xl text-center text-muted"><%= t(".templates.description") %></p>
+      <p class="mx-auto mt-4 max-w-xl text-center text-ink/75 dark:text-muted"><%= t(".templates.description") %></p>
       <ul class="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 sm:mx-auto sm:grid sm:max-w-4xl sm:grid-cols-3 sm:gap-6 lg:max-w-5xl lg:gap-8 sm:overflow-visible sm:px-0">
         <% @sheet_templates.each do |sheet_template| %>
           <li class="w-[62%] shrink-0 snap-start sm:w-auto"><%= render "pages/template_card", sheet_template: sheet_template %></li>
@@ -91,7 +92,7 @@
       <h2 id="home-automation-title" class="text-center text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl">
         <%= t(".automation.title") %>
       </h2>
-      <p class="mx-auto mt-4 max-w-xl text-center text-muted"><%= t(".automation.description") %></p>
+      <p class="mx-auto mt-4 max-w-xl text-center text-ink/75 dark:text-muted"><%= t(".automation.description") %></p>
       <%= render "pages/automation_rail" %>
     </section>
 
@@ -101,7 +102,7 @@
       <h2 id="home-dice-title" class="text-center text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl">
         <%= t(".dice.title") %>
       </h2>
-      <p class="mx-auto mt-4 max-w-xl text-center text-muted"><%= t(".dice.description") %></p>
+      <p class="mx-auto mt-4 max-w-xl text-center text-ink/75 dark:text-muted"><%= t(".dice.description") %></p>
       <template data-replay-on-sight-target="template">
         <%= render "shared/dice_roll_card", roll: ErrorsController::FUMBLE, stays: true, shows_total: false, sound: false %>
       </template>
@@ -124,7 +125,7 @@
       <h2 id="home-maps-title" class="px-4 text-center text-3xl font-extrabold tracking-tight text-balance text-ink md:text-4xl">
         <%= t(".maps.title") %>
       </h2>
-      <p class="mx-auto mt-4 max-w-xl px-4 text-center text-muted"><%= t(".maps.description") %></p>
+      <p class="mx-auto mt-4 max-w-xl px-4 text-center text-ink/75 dark:text-muted"><%= t(".maps.description") %></p>
       <div class="mt-10">
         <%= render "pages/map_editor_demo" %>
       </div>
@@ -135,7 +136,7 @@
       <h2 id="home-start-title" class="mx-auto max-w-3xl text-3xl font-extrabold tracking-tight text-balance text-ink md:text-5xl">
         <%= t(".start.title") %>
       </h2>
-      <p class="mx-auto mt-4 max-w-xl text-muted"><%= t(".start.description") %></p>
+      <p class="mx-auto mt-4 max-w-xl text-ink/75 dark:text-muted"><%= t(".start.description") %></p>
       <%= link_to t(".start.button"), new_user_registration_path, class: "#{button_classes(:primary)} mt-8" %>
     </section>
 
