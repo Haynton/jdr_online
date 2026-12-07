@@ -4,12 +4,14 @@
 # failures, critical_success gives back 1 hit point. needed successes: stable; needed failures: dead. A hit taken at 0
 # hit points is a failure, and with massive_damage, what is left of a hit after 0 that reaches the maximum of the hit
 # points kills at once. Hit points again above 0 (a heal, a rest), the successes and the failures go. They are kept in
-# two number fields of the sheet (successes_from, failures_from)
+# two number fields of the sheet (successes_from, failures_from). Its condition (condition: unconscious) is put as it
+# falls to 0 hit points and taken off as they come back above 0
 module CharacterDeathSaves
   extend ActiveSupport::Concern
 
   included do
     before_save :clear_death_saves, if: :death_saves_to_clear?
+    before_save :follow_the_fall_condition, if: :will_save_change_to_sheet?
   end
 
   def death_saves_settings
@@ -94,6 +96,17 @@ module CharacterDeathSaves
 
   def killed_at_once?(previous_hit_points, damage)
     death_saves_settings["massive_damage"] && damage - previous_hit_points >= hit_points["max"]
+  end
+
+  def follow_the_fall_condition
+    key = death_saves_settings&.dig("condition")
+    return if key.nil? || hit_points.nil? || at_zero_hit_points? == down_before_this_save?
+
+    at_zero_hit_points? ? add_condition(key) : remove_condition(key)
+  end
+
+  def down_before_this_save?
+    sheet_in_database.to_h.dig(hit_points_field["key"], "current")&.zero? || false
   end
 
   def death_saves_to_clear?

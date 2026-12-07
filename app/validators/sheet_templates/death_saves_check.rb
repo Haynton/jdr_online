@@ -2,12 +2,13 @@ module SheetTemplates
   # The death saving throws of the template (character_fields.death_saves, CharacterDeathSaves), when it declares
   # them: a label, only the settings it knows, a die the room can roll, whole numbers for the roll that succeeds,
   # how many end it, the roll that counts twice as a failure (critical_failure) and the one that gives back 1 hit point
-  # (critical_success), and the two number fields of the character sheet that keep the successes and the failures
+  # (critical_success), the two number fields of the character sheet that keep the successes and the failures, and
+  # the condition of the template a character at 0 hit points falls in (condition: unconscious)
   class DeathSavesCheck < Check
     # The settings that name a number field of the character sheet
     REFERENCES = %w[successes_from failures_from].freeze
     NUMBERS = %w[success_from needed critical_failure critical_success].freeze
-    PARAMETERS = (REFERENCES + NUMBERS + %w[label help sides massive_damage]).freeze
+    PARAMETERS = (REFERENCES + NUMBERS + %w[label help sides massive_damage condition]).freeze
     REQUIRED_PARAMETERS = (%w[label sides success_from needed] + REFERENCES).freeze
 
     def call
@@ -15,7 +16,8 @@ module SheetTemplates
       return [] if death_saves.nil?
       return [[:invalid_death_saves, {}]] unless death_saves.is_a?(Hash)
 
-      parameter_errors(death_saves) + value_errors(death_saves) + reference_errors(death_saves)
+      parameter_errors(death_saves) + value_errors(death_saves) + reference_errors(death_saves) +
+        condition_errors(death_saves["condition"])
     end
 
     private
@@ -41,6 +43,17 @@ module SheetTemplates
       return [] if sides.nil? || DiceRolls::Roller::SIDES.include?(sides)
 
       [[:invalid_death_saves_sides, { sides: DiceRolls::Roller::SIDES.join(", ") }]]
+    end
+
+    def condition_errors(key)
+      declared = Array(character_fields_conditions).filter_map { |condition| condition["key"] if condition.is_a?(Hash) }
+      return [] if key.nil? || declared.include?(key)
+
+      [[:invalid_death_saves_condition, { condition: key.to_s.truncate(60) }]]
+    end
+
+    def character_fields_conditions
+      @sheet_template.character_fields.to_h["conditions"]
     end
 
     def reference_errors(death_saves)
