@@ -11,11 +11,15 @@ module HomePageHelper
     { id: "goblin_sly", kind: "monster", picture: "home/tokens/goblin-sly.webp", column: 8, row: 14 }
   ].freeze
   HOME_BOARD_BLOCKED_CELLS = %w[11,6 15,14 22,6 7,13].freeze
+  # When the board comes into view, the witch walks around the round table, stopped by a trap only the game master sees
+  HOME_BOARD_OPENING_WALK = [[17, 8], [16, 9], [15, 10], [14, 10], [13, 10], [12, 10]].freeze
+  HOME_BOARD_TRAP = { "column" => 12, "row" => 10, "hidden" => true, "damage" => 6 }.freeze
+  HOME_BOARD_GAME_MASTER_LAYOUT = { "blocked" => HOME_BOARD_BLOCKED_CELLS, "events" => [HOME_BOARD_TRAP] }.freeze
   # A turn of a hero of « Fantasy héroïque »: 9 m in cells of 1,5 m, 30 ft in cells of 5 ft
   HOME_BOARD_SPEED = 6
   # When the template is not in the base (an empty one)
   HOME_BOARD_DEFAULT_GRID = { "cell_length" => 1.5, "unit" => "m" }.freeze
-  CHAT_MESSAGES = %i[game_master moved goblins].freeze
+  CHAT_MESSAGES = %i[game_master moved goblins trap revealed hidden_again].freeze
   # The illustration of a provided template, by its icon: a cover of the tables, or a map ready to play for the board
   # without rules
   TEMPLATE_ILLUSTRATIONS = { "swords" => "covers/dragon.webp", "skull" => "covers/lovecraft.webp" }.freeze
@@ -55,15 +59,16 @@ module HomePageHelper
     map = home_board_map
     grid = sheet_template&.character_fields.to_h["grid"] || HOME_BOARD_DEFAULT_GRID
     { controller: "home-board", home_board_tokens_value: home_board_tokens.to_json,
-      home_board_blocked_cells_value: HOME_BOARD_BLOCKED_CELLS.to_json, home_board_layout_value: map.layout.to_json,
+      home_board_layout_value: map.layout.to_json, home_board_blocked_cells_value: HOME_BOARD_BLOCKED_CELLS.to_json,
+      home_board_trap_value: HOME_BOARD_TRAP.to_json, home_board_opening_walk_value: HOME_BOARD_OPENING_WALK.to_json,
       home_board_columns_value: map.columns, home_board_rows_value: map.rows,
       home_board_cell_length_value: grid["cell_length"], home_board_messages_value: home_board_messages(grid).to_json }
   end
 
-  # The game master sees the blocked zones, the players do not
+  # The game master sees the blocked zones and the trap, the players do not
   def home_board_map_data(game_master_side: false)
     map = home_board_map
-    layout = game_master_side ? map.layout.merge("blocked" => HOME_BOARD_BLOCKED_CELLS) : map.layout
+    layout = game_master_side ? map.layout.merge(HOME_BOARD_GAME_MASTER_LAYOUT) : map.layout
     { controller: "map-preview", map_preview_layout_value: layout.to_json, map_preview_columns_value: map.columns,
       map_preview_rows_value: map.rows, map_preview_ground_dots_value: false,
       home_board_target: game_master_side ? "gameMasterMap" : "playersMap",
@@ -72,9 +77,7 @@ module HomePageHelper
               "gesturestart->home-board#startGesture gesturechange->home-board#zoomWithGesture" }
   end
 
-  def home_board_view_box
-    home_map_view_box(home_board_map)
-  end
+  def home_board_view_box = home_map_view_box(home_board_map)
 
   def home_map_view_box(map)
     "0 0 #{map.columns * MapEditorHelper::MAP_CELL_SIZE} #{map.rows * MapEditorHelper::MAP_CELL_SIZE}"
@@ -108,15 +111,11 @@ module HomePageHelper
       map_editor_opening_rows_value: HOME_EDITOR_OPENING_ROWS, **map_editor_texts }
   end
 
-  def home_editor_map
-    @home_editor_map ||= MapPresets.find(HOME_EDITOR_MAP)
-  end
+  def home_editor_map = (@home_editor_map ||= MapPresets.find(HOME_EDITOR_MAP))
 
   private
 
-  def home_board_map
-    @home_board_map ||= MapPresets.find(HOME_BOARD_MAP)
-  end
+  def home_board_map = (@home_board_map ||= MapPresets.find(HOME_BOARD_MAP))
 
   def home_board_tokens
     HOME_BOARD_TOKENS.map do |token|
@@ -128,6 +127,7 @@ module HomePageHelper
   # The distance is written by the board as the token moves: its place is kept for it
   def home_board_messages(grid)
     distance = t("pages.home.board.distance", distance: "__distance__", unit: grid["unit"])
-    CHAT_MESSAGES.index_with { |key| t("pages.home.board.chat.#{key}") }.merge(distance:)
+    damage = t("pages.home.board.damage", amount: HOME_BOARD_TRAP["damage"])
+    CHAT_MESSAGES.index_with { |key| t("pages.home.board.chat.#{key}") }.merge(distance:, damage:)
   end
 end

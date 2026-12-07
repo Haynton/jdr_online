@@ -19,25 +19,32 @@
     </section>
 
     <section class="relative px-4 pb-16 [--grow:0] md:h-[220vh] md:px-0 md:pb-0" aria-label="<%= t(".board.label") %>"
-             data-controller="grow-on-scroll">
+             data-controller="grow-on-scroll" data-grow-on-scroll-grown-at-value="0.8">
       <div class="md:sticky md:top-0 md:flex md:h-dvh md:items-center md:justify-center">
         <div class="relative md:h-[calc(min(1040px,88vw)*0.72+(100dvh-min(1040px,88vw)*0.72)*var(--grow))] md:w-[calc(min(1040px,88vw)+(100vw-min(1040px,88vw))*var(--grow))]"
-             <%= tag.attributes(data: home_board_data(@fanned_spells_template)) %>>
+             <%= tag.attributes(data: home_board_data(@fanned_spells_template)) %>
+             data-action="grow-on-scroll:grown@window->home-board#startTheOpeningWalk">
           <div class="tablet-bezel relative rounded-[calc(2.25rem*(1-var(--grow)))] p-[calc(1rem*(1-var(--grow)))] md:h-full">
             <span class="absolute -top-[3px] right-16 h-[3px] w-12 rounded-t-sm bg-logo-bg opacity-[calc(1-var(--grow))] md:right-24" aria-hidden="true"></span>
             <span class="absolute top-20 -right-[3px] h-10 w-[3px] rounded-r-sm bg-logo-bg opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>
             <span class="absolute top-32 -right-[3px] h-10 w-[3px] rounded-r-sm bg-logo-bg opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>
             <span class="absolute top-[calc(0.5rem*(1-var(--grow))-3px)] left-1/2 size-1.5 -translate-x-1/2 rounded-full tablet-camera opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>
             <%# On a phone, a finger going up or down scrolls the page, as on the editor below %>
-            <div class="relative isolate aspect-[29/21] w-full touch-none overflow-hidden max-md:touch-pan-y rounded-[calc(1.25rem*(1-var(--grow)))] bg-well select-none [--split:72%] md:aspect-auto md:h-full"
-                 data-home-board-target="scene">
+            <div class="relative isolate aspect-[29/21] w-full touch-none overflow-hidden max-md:touch-pan-y rounded-[calc(1.25rem*(1-var(--grow)))] bg-well select-none [--split:50%] md:aspect-auto md:h-full"
+                 data-home-board-target="scene" data-action="pointerdown->home-board#stopTheOpeningWalk">
               <svg class="absolute inset-0 size-full" viewBox="<%= home_board_view_box %>" aria-hidden="true"
                    <%= tag.attributes(data: home_board_map_data(game_master_side: true)) %>></svg>
-              <svg class="absolute inset-0 size-full [clip-path:inset(0_calc(100%-var(--split))_0_0)]" viewBox="<%= home_board_view_box %>"
+              <svg class="absolute inset-0 size-full [clip-path:inset(0_0_0_var(--split))]" viewBox="<%= home_board_view_box %>"
                    aria-hidden="true" <%= tag.attributes(data: home_board_map_data) %>></svg>
+              <%# A light gold over the game master's side: what only he sees %>
+              <div class="pointer-events-none absolute inset-y-0 left-0 w-(--split) bg-brass/15" aria-hidden="true"></div>
 
-              <span class="pointer-events-none absolute top-3 left-3 rounded-full bg-surface/90 px-3 py-1 text-xs font-semibold text-ink shadow"><%= t(".board.players_side") %></span>
-              <span class="pointer-events-none absolute top-3 right-3 rounded-full bg-surface/90 px-3 py-1 text-xs font-semibold text-ink shadow"><%= t(".board.game_master_side") %></span>
+              <span class="pointer-events-none absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-soft-ink shadow ring-1 ring-inset ring-primary-soft-ink/50">
+                <%= render "shared/icons/eye_off", css_class: "size-3.5 shrink-0" %><%= t(".board.game_master_side") %>
+              </span>
+              <span class="pointer-events-none absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1 text-xs font-semibold text-ink shadow">
+                <%= render "shared/icons/eye", css_class: "size-3.5 shrink-0" %><%= t(".board.players_side") %>
+              </span>
 
               <div role="group" aria-label="<%= t(".board.zoom_group") %>"
                    class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute bottom-3 left-3 hidden gap-0.5 p-1 md:flex">
@@ -49,11 +56,11 @@
                 <% end %>
               </div>
 
-              <input type="range" min="6" max="94" value="72" class="peer sr-only" aria-label="<%= t(".board.hinge") %>"
+              <input type="range" min="6" max="94" value="50" class="peer sr-only" aria-label="<%= t(".board.hinge") %>"
                      data-home-board-target="split" data-action="input->home-board#moveHinge">
               <div class="absolute inset-y-0 left-(--split) w-0 peer-focus-visible:[&>span]:outline-2 peer-focus-visible:[&>span]:outline-offset-2 peer-focus-visible:[&>span]:outline-focus-ring">
                 <div class="absolute inset-y-0 -left-[3px] w-[6px] bg-logo-bg"></div>
-                <span class="absolute top-1/2 left-0 grid size-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center rounded-full bg-surface text-ink shadow-lg ring-2 ring-logo-bg"
+                <span class="absolute top-1/2 left-0 grid size-11 max-md:top-3/4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize place-items-center rounded-full bg-surface text-ink shadow-lg ring-2 ring-logo-bg"
                       data-action="pointerdown->home-board#pressHinge pointermove->home-board#dragHinge pointerup->home-board#releaseHinge pointercancel->home-board#releaseHinge"
                       aria-hidden="true">
                   <%= render "shared/icons/chevrons_left_right", css_class: "size-5" %>

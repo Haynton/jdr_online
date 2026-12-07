@@ -826,10 +826,14 @@ en:
       board:
         chat:
           game_master: "GM"
-          goblins: "You hear growls over by the stairs… Slide the hinge to the left to see what the GM sees."
+          goblins: "You hear growls over by the stairs… On the GM side, tap a goblin to show it to the players."
+          hidden_again: "%{name} slips back into the shadows."
           moved: "%{name} moves %{distance}."
+          revealed: "%{name} steps out of the shadows: the players see it."
           start: "Welcome to the upper floor of the inn. Drag the witch or the druid to move."
+          trap: "Click! %{name} is stopped by a trap only the GM could see."
         chat_title: "Game feed"
+        damage: "−%{amount} HP"
         distance: "%{distance} %{unit}"
         game_master_side: "GM side"
         hinge: "Split between the GM side and the players’ side"

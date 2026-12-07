@@ -5,6 +5,8 @@ import { renderBoardTokens } from "map_editor/token_renderer"
 import { naturalBlocks } from "map_editor/passage"
 import { passageOf, walkTowards, reachableCells, sameCell } from "map_editor/board_moves"
 import { renderReachVeil } from "map_editor/reach_renderer"
+import { renderEvents } from "map_editor/event_renderer"
+import { floatDamage } from "map_editor/damage_float"
 import { cellUnderCentre, heldCorner, placeTokenAt, motionReduced, fadeIn, leaveGhostAtStart } from "map_editor/token_drag"
 import BoardView from "map_editor/board_view"
 import BoardNavigation from "map_editor/board_navigation"
@@ -13,13 +15,18 @@ const clickMovementTolerance = 5
 const snapDuration = 100
 const goblinsWarningDelay = 900
 const chatLinesKept = 3
+const pauseBeforeTheReach = 300
+const pauseBeforeTheWalk = 500
+// Slower than a token moved by another player in the game room: the eye has the time to follow her
+const openingStepDuration = 260
 
 // The board of the home page: a real map drawn twice (map_preview_controller.js), the game master's side under the
 // players' one, split by the hinge. The moves are those of the game room (token_drag.js, board_moves.js), nothing is sent
 export default class extends Controller {
   static targets = ["scene", "gameMasterMap", "playersMap", "split", "chat", "moveBubble"]
   static values = { tokens: Array, blockedCells: Array, layout: Object, columns: Number, rows: Number,
-                    cellLength: Number, messages: Object }
+                    cellLength: Number, messages: Object, trap: Object,
+                    openingWalk: Array }
 
   connect() {
     this.tokens = this.tokensValue.map((token) => ({ ...token }))
@@ -33,11 +40,98 @@ export default class extends Controller {
     this.moveHinge()
     this.resizeObserver = new ResizeObserver(() => this.fitToBoard())
     this.resizeObserver.observe(this.sceneTarget)
+    this.watchForTheOpeningWalk()
   }
 
   disconnect() {
     this.resizeObserver.disconnect()
+    this.stopTheOpeningWalk()
     clearTimeout(this.goblinsWarning)
+  }
+
+  // Once, when the board is in view and the tablet at its full size: a hero walks her way to the trap, her reach shown,
+  // as on a player's turn
+  watchForTheOpeningWalk() {
+    if (motionReduced()) return
+
+    this.viewObserver = new IntersectionObserver(([entry]) => {
+      this.boardSeen = entry.isIntersecting
+      this.startTheOpeningWalk()
+    }, { threshold: 0.6 })
+    this.viewObserver.observe(this.sceneTarget)
+  }
+
+  // Also on grow-on-scroll:grown, sent by the section of the tablet (grow_on_scroll_controller.js)
+  startTheOpeningWalk() {
+    if (this.openingWalkPlayed || !this.boardSeen || !this.element.closest("[data-grown]")) return
+
+    this.openingWalkPlayed = true
+    this.viewObserver.disconnect()
+    this.walkToTheTrap()
+  }
+
+  async walkToTheTrap() {
+    const way = this.openingWalkValue
+    const walk = { walker: this.tokens.find((token) => sameCell([token.column, token.row], way[0])), timers: [] }
+    this.openingWalk = walk
+    if (!await this.waitDuringTheWalk(walk, pauseBeforeTheReach)) return
+
+    const reach = this.reachOf(walk.walker)
+    this.maps().forEach((map) => fadeIn(renderReachVeil(map, reach, [this.columnsValue, this.rowsValue])))
+    if (!await this.waitDuringTheWalk(walk, pauseBeforeTheWalk)) return
+
+    for (const cell of way.slice(1)) {
+      if (!await this.stepTo(walk, cell)) return
+    }
+    this.openingWalk = null
+    this.removeReachVeils()
+    this.tellTheMoveOf(walk.walker, reach.get(way.at(-1).join(",")), way)
+  }
+
+  // One cell, slid on both sides; the token stands there once it has arrived, where a touch would stop it
+  async stepTo(walk, [column, row]) {
+    this.maps().forEach((map) => {
+      const tokenGroup = this.tokenGroupOf(walk.walker, map)
+      if (!tokenGroup) return
+
+      tokenGroup.getBoundingClientRect()
+      tokenGroup.style.transition = `transform ${openingStepDuration}ms linear`
+      placeTokenAt(tokenGroup, walk.walker, [column * cellSize, row * cellSize])
+    })
+    const arrived = await this.waitDuringTheWalk(walk, openingStepDuration)
+    Object.assign(walk.walker, { column, row })
+    this.clearTransforms(walk.walker)
+    this.drawTokens()
+    return arrived
+  }
+
+  // Resolves false once the walk was stopped: the rest of it is not played
+  waitDuringTheWalk(walk, duration) {
+    return new Promise((resolve) => {
+      walk.timers.push(setTimeout(() => resolve(this.openingWalk === walk), duration))
+    })
+  }
+
+  // Any touch on the board: the visitor plays, the walk stops where it is
+  stopTheOpeningWalk() {
+    this.openingWalkPlayed = true
+    this.viewObserver?.disconnect()
+    const walk = this.openingWalk
+    if (!walk) return
+
+    this.openingWalk = null
+    walk.timers.forEach((timer) => clearTimeout(timer))
+    this.removeReachVeils()
+    this.clearTransforms(walk.walker)
+    this.drawTokens()
+  }
+
+  removeReachVeils() {
+    this.maps().forEach((map) => map.querySelector("[data-reach-veil]")?.remove())
+  }
+
+  trapCell() {
+    return [this.trapValue.column, this.trapValue.row]
   }
 
   maps() {
@@ -130,6 +224,7 @@ export default class extends Controller {
 
   // On a token, its drag; elsewhere the map moves; two fingers zoom
   press(event) {
+    this.stopTheOpeningWalk()
     const map = event.currentTarget
     this.pointers.set(event.pointerId, [event.clientX, event.clientY])
     map.setPointerCapture(event.pointerId)
@@ -196,13 +291,16 @@ export default class extends Controller {
   // As in the game room on a player's turn: a hero sees where its speed takes it, the rest of the map darkened, and
   // stops at its edge; the game master's creatures only an indication, lighter, he may go further
   showReach(drag) {
-    const size = [this.columnsValue, this.rowsValue]
-    const playersPassage = this.playersPassage(drag.token)
-    const reach = reachableCells(drag.start, playersPassage, size, drag.token.speed)
+    const reach = this.reachOf(drag.token)
     const byTheRules = drag.map === this.playersMapTarget
     if (byTheRules) drag.reach = reach
     drag.costs = reach
-    fadeIn(renderReachVeil(drag.map, reach, size, { indicative: !byTheRules }))
+    fadeIn(renderReachVeil(drag.map, reach, [this.columnsValue, this.rowsValue], { indicative: !byTheRules }))
+  }
+
+  reachOf(token) {
+    return reachableCells([token.column, token.row], this.playersPassage(token), [this.columnsValue, this.rowsValue],
+                          token.speed)
   }
 
   showDraggedToken(drag) {
@@ -238,7 +336,7 @@ export default class extends Controller {
   async dropToken() {
     const drag = this.tokenDrag
     this.endTokenDrag(drag)
-    if (!drag.started) return
+    if (!drag.started) return this.showOrHide(drag)
 
     const target = this.cellHoldsAnotherToken(drag.cell, drag.token) ? drag.start : drag.cell
     await this.slideTokenTo(drag, target)
@@ -323,10 +421,45 @@ export default class extends Controller {
     return [Math.min(Math.max(column, 0), this.columnsValue - 1), Math.min(Math.max(row, 0), this.rowsValue - 1)]
   }
 
+  // A click of the game master on one of his creatures shows it to the players, or hides it again
+  showOrHide({ token, map }) {
+    if (map !== this.gameMasterMapTarget || token.kind === "pc") return
+
+    token.hidden = !token.hidden
+    this.drawTokens()
+    if (!token.hidden) fadeIn(this.tokenGroupOf(token, this.playersMapTarget))
+    const message = token.hidden ? this.messagesValue.hidden_again : this.messagesValue.revealed
+    this.say(message.replace("%{name}", token.name), { fromTheGameMaster: true })
+  }
+
   tellTheMove(drag) {
-    const cells = drag.costs.get(drag.cell.join(",")) ?? this.straightCells(drag)
-    this.say(this.messagesValue.moved.replace("%{name}", drag.token.name).replace("%{distance}", this.distanceText(cells)))
-    if (drag.token.kind === "pc" && !this.warned) this.warnOfTheGoblins()
+    this.tellTheMoveOf(drag.token, drag.costs.get(drag.cell.join(",")) ?? this.straightCells(drag))
+  }
+
+  tellTheMoveOf(token, cells, way = [[token.column, token.row]]) {
+    this.say(this.messagesValue.moved.replace("%{name}", token.name).replace("%{distance}", this.distanceText(cells)))
+    if (token.kind !== "pc") return
+
+    this.springTheTrap(token, way)
+    if (!this.warned) this.warnOfTheGoblins()
+  }
+
+  // Only the game master saw it: the players learn of it from him
+  springTheTrap(token, way) {
+    if (this.trapSprung || !way.some((cell) => sameCell(cell, this.trapCell()))) return
+
+    this.trapSprung = true
+    this.say(this.messagesValue.trap.replace("%{name}", token.name), { fromTheGameMaster: true })
+    this.maps().forEach((map) => floatDamage(map, [token.column, token.row], this.messagesValue.damage))
+    this.showTheTrapToThePlayers()
+  }
+
+  showTheTrapToThePlayers() {
+    const tokensLayer = this.layers.get(this.playersMapTarget)
+    const trapLayer = createSvgElement("g", {}, this.playersMapTarget)
+    tokensLayer.before(trapLayer)
+    renderEvents(trapLayer, [{ ...this.trapValue, hidden: false }])
+    fadeIn(trapLayer)
   }
 
   warnOfTheGoblins() {

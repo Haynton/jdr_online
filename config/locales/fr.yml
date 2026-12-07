@@ -797,10 +797,14 @@ fr:
       board:
         chat:
           game_master: "MJ"
-          goblins: "Vous entendez des grognements du côté de l’escalier… Glissez la charnière vers la gauche pour voir ce que voit le MJ."
+          goblins: "Vous entendez des grognements du côté de l’escalier… Côté MJ, touchez un gobelin pour le montrer aux joueurs."
+          hidden_again: "%{name} retourne dans l’ombre."
           moved: "%{name} avance de %{distance}."
+          revealed: "%{name} sort de l’ombre : les joueurs le voient."
           start: "Bienvenue à l’étage de l’auberge. Glissez la sorcière ou le druide pour avancer."
+          trap: "Clic ! %{name} s’arrête sur un piège que seul le MJ voyait."
         chat_title: "Fil de jeu"
+        damage: "−%{amount} PV"
         distance: "%{distance} %{unit}"
         game_master_side: "Côté MJ"
         hinge: "Partage entre le côté MJ et le côté joueurs"
