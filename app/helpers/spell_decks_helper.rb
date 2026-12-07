@@ -7,6 +7,8 @@ module SpellDecksHelper
   SpellDeckTarget = Data.define(:character, :reached)
   DECK_ID = "game-room-spell-deck".freeze
   FORM_ID = "game-room-spell-deck-form".freeze
+  # Why a cast was refused (SharesSpellHealing#refused_reason), as its big card says it
+  REFUSED_MESSAGES = { refused: "game_rooms.spell_deck.refused", no_target: "game_rooms.spell_deck.no_target" }.freeze
   # The square of the card that opens the deck, in place of the panel « Sorts » out of a fight
   DECK_PANEL = "spells".freeze
   # The cards of a pile side by side, 8 px apart, when they fit within the width of the card of the player (512 px less
@@ -105,6 +107,10 @@ module SpellDecksHelper
     characters.filter_map do |target|
       SpellDeckTarget.new(target, reach.reaches?(tokens[target.id])) if tokens[target.id]
     end
+  end
+
+  def spell_deck_refused_message(reason)
+    t(REFUSED_MESSAGES.fetch(reason, REFUSED_MESSAGES[:refused]))
   end
 
   def spell_deck_card_id(spell)

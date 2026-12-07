@@ -19,16 +19,17 @@ module GameTables
         shared = share_the_new_values(@token.character.reload)
         share_the_healed(line)
         render turbo_stream: [render_to_string(:create, formats: :turbo_stream), render_the_deck, shared].join
-      rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing
-        render turbo_stream: render_the_deck(refused_spell: params[:spell].to_s), status: :unprocessable_content
+      rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing => error
+        render turbo_stream: render_the_deck(refused_spell: params[:spell].to_s, refused_reason: refused_reason(error)),
+               status: :unprocessable_content
       end
 
       private
 
-      def render_the_deck(refused_spell: nil)
+      def render_the_deck(refused_spell: nil, refused_reason: nil)
         turbo_stream.replace(SpellDecksHelper::DECK_ID, partial: "game_rooms/spell_deck",
                                                         locals: { character: @token.character, token: @token,
-                                                                  refused_spell: })
+                                                                  refused_spell:, refused_reason: })
       end
     end
   end

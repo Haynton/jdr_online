@@ -16,7 +16,8 @@ module TurnSpells
     # What each target got back, kept on the line of the cast to take it back ({ character_id, target, notation,
     # hit_points_healed }); none for a spell that heals nothing
     def call
-      return [] unless @healing && @targets.any?
+      return [] unless @healing
+      raise Cast::NoTarget if @targets.empty?
       raise Cast::Refused if @targets.size > @healing.targets
 
       @targets.map { |target| heal(target) }

@@ -1959,6 +1959,7 @@ en:
       not_on_a_turn: "This spell is not cast with an action of the turn: ask the GM."
       spent: "This action of the turn is already used."
       refused: "This spell cannot be used now."
+      no_target: "Choose at least one target to heal."
       ends_concentration: "Ends your concentration on “%{spell}”."
     out_of_fight:
       add: "Add"

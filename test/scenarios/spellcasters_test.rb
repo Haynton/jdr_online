@@ -110,6 +110,19 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_equal goblin.hit_points["max"] - 3, current_hit_points(goblin)
   end
 
+  test "S2.05 nonies Healing Word sent without a target is refused: no slot nor action spent, the card says why" do
+    wound(@ilvara, 10)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    post game_table_board_token_spell_cast_path(@game_table, @mirelle_token),
+         params: { spell: "healing-word", slot: "1" }, as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "Choisissez au moins une cible à soigner."
+    assert_empty @mirelle_token.reload.turn_actions_spent
+    assert_equal 0, @mirelle.reload.spell_slots_used.to_h["1"].to_i
+  end
+
   test "S2.05 ter Healing Word heals one creature, not two" do
     start_the_turns(@mirelle_token, @ilvara_token)
 

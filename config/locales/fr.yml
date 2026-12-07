@@ -1930,6 +1930,7 @@ fr:
       not_on_a_turn: "Ce sort ne se lance pas avec une action du tour : demandez au MJ."
       spent: "Cette action du tour est déjà utilisée."
       refused: "Ce sort ne peut pas être utilisé maintenant."
+      no_target: "Choisissez au moins une cible à soigner."
       ends_concentration: "Met fin à votre concentration sur « %{spell} »."
     out_of_fight:
       add: "Ajouter"

@@ -5,6 +5,8 @@ module TurnSpells
     include Spending
 
     class Refused < StandardError; end
+    # A spell that heals sent without a target: nothing spent, the card says to choose one
+    class NoTarget < Refused; end
 
     def initialize(token, spell_key, slot = nil, reaction_to: nil, out_of_turn: false)
       @token = token
