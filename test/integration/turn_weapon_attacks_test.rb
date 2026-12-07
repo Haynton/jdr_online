@@ -234,7 +234,7 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
   end
 
   def attack(dice, **chosen)
-    @grom_token.update!(turn_actions_spent: [])
+    @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
     TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).with_choices(choices(**chosen)).call
   end
 

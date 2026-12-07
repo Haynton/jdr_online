@@ -1,0 +1,168 @@
+require "test_helper"
+
+# Scenario 2, the spellcasters (Obsidian note « Scénarios de partie D&D »): Ilvara, an elf wizard of level 5
+# (Intelligence 16: save DC 14, +6 to hit), and Mirelle, a human cleric of the Life Domain (Wisdom 16), against four
+# goblin warriors. A rule the server does not work out yet is skipped with its gap
+class SpellcastersTest < ActionDispatch::IntegrationTest
+  include RuleScenarioTable
+
+  SCORES = { strength: 8, dexterity: 14, constitution: 14, intelligence: 16, wisdom: 12, charisma: 10 }.freeze
+
+  setup do
+    build_the_table(starting_level: 5)
+    _, @ilvara = add_hero("Ilvara", class_name: "Magicien", subclass: "Évocateur", background: "Sage", species: "Elfe",
+                                    scores: SCORES, spellbook: %w[fireball magic-missile shield web],
+                                    spell_keys: %w[fire-bolt fireball magic-missile shield web])
+    @mirelle_player, @mirelle = add_hero("Mirelle", class_name: "Clerc", subclass: "Domaine de la Vie", background: "Acolyte",
+                                      species: "Humain", scores: SCORES.merge(intelligence: 10, wisdom: 16),
+                                      spell_keys: %w[sacred-flame healing-word guiding-bolt])
+    @goblins = creatures("goblin-warrior", quantity: 4)
+    @ilvara_token = place(@ilvara, 5, 5)
+    @mirelle_token = place(@mirelle, 6, 5)
+    @goblin_tokens = @goblins.each_with_index.map do |goblin, index|
+      place(goblin, 12 + (index % 2), 5 + (index / 2), number: index + 1)
+    end
+  end
+
+  test "S2.01 Fireball spends a slot of level 3 and the action" do
+    start_the_turns(@ilvara_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@ilvara_token, "fireball", "3").call
+
+    assert_includes @ilvara_token.reload.turn_actions_spent, "action"
+    assert_equal 1, @ilvara.reload.spell_slots_used.to_h["3"].to_i
+  end
+
+  test "S2.02 Fireball asks each goblin for a Dexterity save and takes 8d6, half on a success" do
+    skip "Gap: the damage and the save of a spell are text"
+    start_the_turns(@ilvara_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@ilvara_token, "fireball", "3").call
+
+    assert(@game_table.roll_requests.any? || @goblins.any? { |goblin| goblin.reload.hit_points["current"] < 7 })
+  end
+
+  test "S2.03 Magic Missile always hits, three darts of 1d4+1" do
+    skip "Gap: the damage of a spell is text"
+    start_the_turns(@ilvara_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@ilvara_token, "magic-missile", "1").call
+
+    assert_operator current_hit_points(@goblins.first), :<, 10
+  end
+
+  test "S2.04 Fire Bolt rolls a spell attack against the armour class" do
+    skip "Gap: a spell attack is not rolled"
+    start_the_turns(@ilvara_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@ilvara_token, "fire-bolt").call
+
+    assert_match(/touché|raté/i, feed_text)
+  end
+
+  test "S2.05 Healing Word gives back 2d4 and the Wisdom modifier" do
+    wound(@ilvara, 10)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@ilvara.id], random: FixedDice.new(3, 1)).call
+
+    assert_equal @ilvara.hit_points["max"] - 3, current_hit_points(@ilvara)
+    assert_equal "Mirelle lance Mot de guérison (niveau 1) : Ilvara récupère 7 PV (2d4+3)", feed_text
+  end
+
+  test "S2.05 bis cast with a slot of level 2, Healing Word rolls 4d4; undone, the hit points are taken back" do
+    wound(@ilvara, 20)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    TurnSpells::Cast.new(@mirelle_token, "healing-word", "2").healing([@ilvara.id], random: FixedDice.new(1, 1, 1, 1)).call
+    assert_equal @ilvara.hit_points["max"] - 13, current_hit_points(@ilvara)
+
+    FeedUndos.of(last_line).new(last_line).call
+    assert_equal @ilvara.hit_points["max"] - 20, current_hit_points(@ilvara)
+  end
+
+  test "S2.05 quater from her deck, Mirelle chooses Ilvara on the card of Healing Word" do
+    wound(@ilvara, 10)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    post game_table_board_token_spell_cast_path(@game_table, @mirelle_token),
+         params: { spell: "healing-word", slot: "1", targets: { "healing-word" => [@ilvara.id] } }, as: :turbo_stream
+
+    assert_response :success
+    assert_operator current_hit_points(@ilvara), :>, @ilvara.hit_points["max"] - 10
+    assert_includes response.body, "Cible"
+  end
+
+  test "S2.05 ter Healing Word heals one creature, not two" do
+    start_the_turns(@mirelle_token, @ilvara_token)
+
+    assert_raises(TurnSpells::Cast::Refused) do
+      TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@ilvara.id, @mirelle.id]).call
+    end
+  end
+
+  test "S2.06 Bless held, then Web: each caster holds the spell they cast" do
+    start_the_turns(@mirelle_token, @ilvara_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@mirelle_token, "bless", "1").call
+    give_the_turn_to(@ilvara_token)
+    TurnSpells::Cast.new(@ilvara_token, "web", "2").call
+
+    assert_equal ["Bénédiction", "Toile d'araignée"], [@mirelle.reload.concentration_spell, @ilvara.reload.concentration_spell]
+  end
+
+  test "S2.07 Bless gives its targets 1d4 to their attacks and saves" do
+    skip "Gap: the effect of a spell that lasts is not worked out (play_state)"
+    start_the_turns(@mirelle_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@mirelle_token, "bless", "1").call
+
+    assert @ilvara.reload.conditions.present?
+  end
+
+  test "S2.08 concentration ends with the duration of its spell" do
+    skip "Gap: the duration of a spell is not counted (play_state)"
+    start_the_turns(@mirelle_token, @goblin_tokens.first)
+    TurnSpells::Cast.new(@mirelle_token, "bless", "1").call
+    22.times { TurnByTurns::NextTurn.new(@game_table, random: FixedDice.new(*Array.new(50, 10))).call }
+
+    assert_nil @mirelle.reload.concentration_spell
+  end
+
+  test "S2.09 a goblin hits Ilvara who concentrates: a concentration save of DC 10 is asked" do
+    start_the_turns(@goblin_tokens.first, @ilvara_token)
+    @goblin_tokens.first.update!(column: 6, row: 6)
+    @ilvara.update!(concentration_spell: "Toile d'araignée")
+    creature_attack(@goblin_tokens.first, @ilvara_token, "hit", 18)
+    damage_line = creature_attack(@goblin_tokens.first, @ilvara_token, "damage", 3)
+    RollRequests::ConcentrationSave.new(@ilvara.reload, damage_line.event_params["damage"]).call
+
+    assert_equal 10, @game_table.roll_requests.last.difficulty
+  end
+
+  test "S2.10 hit by a goblin, Ilvara is offered Shield" do
+    start_the_turns(@goblin_tokens.first, @ilvara_token)
+    @goblin_tokens.first.update!(column: 6, row: 6)
+    hit_line = creature_attack(@goblin_tokens.first, @ilvara_token, "hit", 10)
+
+    assert_equal ReactionOffers::AWAITED, hit_line.reload.event_params["reaction"]
+  end
+
+  test "S2.11 Shield turns a hit of 14 into a miss against 12 + 5: no damage" do
+    skip "Gap: Shield is cast, the game master still judges the miss"
+    start_the_turns(@goblin_tokens.first, @ilvara_token)
+    @goblin_tokens.first.update!(column: 6, row: 6)
+    hit_line = creature_attack(@goblin_tokens.first, @ilvara_token, "hit", 10)
+    TurnSpells::Cast.new(@ilvara_token, "shield", "1", reaction_to: hit_line).call
+    before = current_hit_points(@ilvara)
+    creature_attack(@goblin_tokens.first, @ilvara_token, "damage", 3)
+
+    assert_equal before, current_hit_points(@ilvara)
+  end
+
+  test "S2.12 Guiding Bolt gives advantage to the next attack against its target" do
+    skip "Gap: the effect of a spell that lasts is not worked out (play_state)"
+    start_the_turns(@mirelle_token, *@goblin_tokens)
+    TurnSpells::Cast.new(@mirelle_token, "guiding-bolt", "1").call
+
+    assert(@goblins.any? { |goblin| goblin.reload.conditions.present? })
+  end
+
+  test "S2.13 the spell save DC and attack of Ilvara are 14 and +6" do
+    values = @ilvara.computed_sheet_values[:values]
+
+    assert_equal [14, 6], values.values_at("spell_save_dc", "spell_attack_bonus").map(&:to_i)
+  end
+end
