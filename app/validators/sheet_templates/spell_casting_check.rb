@@ -9,10 +9,11 @@ module SheetTemplates
   # after a damage (decision of Anthony, 5 December), a field of the sheet that rolls (field), its difficulty the damage
   # divided (damage_divisor), never under minimum nor over maximum (SpellCasting#concentration_save_difficulty).
   # healing: the fields of the spells that heal (SpellCasting#healing_of), their dice and those a higher slot adds
-  # (text), whether the spellcasting modifier is added (yes or no) and how many targets (number)
+  # (text), whether the spellcasting modifier is added (yes or no) and how many targets (number). range_from: the number
+  # field of the spells that says how far they reach, in the unit of the grid (SpellCasting#range_of)
   class SpellCastingCheck < Check
     PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label
-                    concentration_save healing].freeze
+                    concentration_save healing range_from].freeze
     # The healing setting that names each field of the spells, with the type of that field
     HEALING_FIELD_TYPES = { "dice_from" => "text", "per_slot_level_from" => "text", "adds_modifier_from" => "boolean",
                             "targets_from" => "number" }.freeze
@@ -33,6 +34,7 @@ module SheetTemplates
     def settings_errors(spell_casting)
       errors = (spell_casting.keys - PARAMETERS).map { |parameter| [:unknown_spell_casting_parameter, { parameter: }] }
       errors << [:invalid_spell_casting_time_from, {}] unless spell_field?(spell_casting["casting_time_from"], "text")
+      errors << [:invalid_spell_range_from, {}] unless optional_spell_field?(spell_casting["range_from"], "number")
       concentration = spell_casting["concentration_from"]
       unless concentration.nil? || spell_field?(concentration, "boolean")
         errors << [:invalid_spell_concentration_from, {}]
@@ -75,6 +77,8 @@ module SheetTemplates
 
       [[:invalid_spell_other_casting_times_label, { count: LABEL_MAX_LENGTH }]]
     end
+
+    def optional_spell_field?(key, type) = key.nil? || spell_field?(key, type)
 
     def spell_field?(key, type)
       keys_of_type(fields_of("spell_fields"), type).include?(key)

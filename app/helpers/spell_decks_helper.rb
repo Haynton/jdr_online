@@ -6,7 +6,11 @@
 # character (summary_spell_entry)
 module SpellDecksHelper
   # Who a spell that heals may be cast on, and how many at most (one: a radio button, more: boxes to tick)
-  SpellDeckTargets = Data.define(:most, :characters)
+  # The targets of a spell that heals, at most most; « Tous » ticks those it reaches when they all fit
+  SpellDeckTargets = Data.define(:most, :targets) do
+    def whole_group? = most > 1 && targets.count(&:reached).between?(2, most)
+  end
+  SpellDeckTarget = Data.define(:character, :reached)
   DECK_ID = "game-room-spell-deck".freeze
   FORM_ID = "game-room-spell-deck-form".freeze
   # The square of the card that opens the deck, in place of the panel « Sorts » out of a fight
@@ -89,14 +93,24 @@ module SpellDecksHelper
   end
 
   # Who a spell that heals may be cast on (SpellCasting#healing_of): the characters of the players, the caster first;
-  # on a turn, those that fight on the board. nil for a spell that heals nothing
+  # on a turn, those that fight on the board, out of its range greyed (TurnSpells::Reach). nil for a spell that heals
+  # nothing
   def spell_deck_healing_targets(character, spell, token)
     healing = character.game_table.spell_casting.healing_of(spell, spell["level"])
     return unless healing
 
     characters = character.game_table.characters.pc.complete.order(:name)
-    characters = characters.where(id: token.game_map.board_tokens.select(:character_id)) if token
-    SpellDeckTargets.new(healing.targets, characters.sort_by { |target| target == character ? 0 : 1 })
+                          .sort_by { |target| target == character ? 0 : 1 }
+    targets = characters.map { |target| SpellDeckTarget.new(target, true) } unless token
+    SpellDeckTargets.new(healing.targets, targets || spell_deck_targets_on_the_board(characters, token, spell))
+  end
+
+  def spell_deck_targets_on_the_board(characters, token, spell)
+    tokens = token.game_map.board_tokens.where(character_id: characters.map(&:id)).index_by(&:character_id)
+    reach = TurnSpells::Reach.new(token, spell)
+    characters.filter_map do |target|
+      SpellDeckTarget.new(target, reach.reaches?(tokens[target.id])) if tokens[target.id]
+    end
   end
 
   def spell_deck_card_id(spell)

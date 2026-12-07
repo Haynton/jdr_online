@@ -42,7 +42,7 @@ module TurnSpells
         spend(turn_action_of(spell))
         slot_level = spend_a_slot(spell)
         ended = hold_concentration(spell)
-        healed = heal(spell, slot_level || spell["level"], targets)
+        healed = heal(spell, slot_level || spell["level"], targets(spell))
         @character.save!
         record(spell, slot_level, ended, healed)
       end
@@ -50,11 +50,16 @@ module TurnSpells
 
     private
 
-    def targets
+    # The characters chosen that have a token on the board; one out of the range of the spell is refused (Reach)
+    def targets(spell)
       board = @game_table.board_game_map
       return [] if @target_ids.empty? || board.nil?
 
-      @game_table.characters.where(id: @target_ids).where(id: board.board_tokens.select(:character_id)).to_a
+      tokens = board.board_tokens.includes(:character).where(character_id: @target_ids).to_a
+      reach = Reach.new(@token, spell)
+      raise Refused unless tokens.all? { |token| reach.reaches?(token) }
+
+      tokens.map(&:character).uniq
     end
 
     def lock_the_turn
