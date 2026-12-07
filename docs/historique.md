@@ -2431,6 +2431,11 @@ Fait dans `fix/p3-play-rules` (demande d'Anthony du 7 décembre, après des part
 - Après fusion : `bin/rails sheet_templates:load` en ligne (modèles et catalogues changés)
 - Tests : `test/scenarios/*` (S2.05 soins par HTTP avec cibles, portée, « Guérison », S4.04 critique d'une créature, S3.09 ter zone à terre, S3.01 attaque supplémentaire et son annulation, S3.06, S3.08, S3.09 états, S4.01, S4.05, S4.07, S4.08 inconscient et jets contre la mort, S5.07 sort hors combat), tests des modèles fournis et des registres mis à jour
 
+Fait dans `docs/p3-claude-md-maps-resync` (mises à jour de `CLAUDE.md` demandées par les PR #272 et #273 de Julien, reportées par Anthony le 7 décembre) :
+
+- Règle `map_tools` : « zones bloquantes » devient « case bloquante, mur bloquant » ; « Ce qui existe aujourd'hui », Cartes : zones bloquantes dans tous les éditeurs, copiées avec la carte (la décision du 24 novembre, pinceau réservé aux cartes de table, est remplacée)
+- Nouvelle règle dans « La salle de jeu ne se recharge jamais » : un morceau envoyé en direct se rattrape après une coupure (`RoomResync::SENDERS`, `room_state`, `RoomResync::SHOWN`) ; ligne « Temps réel » ; la suite du rattrapage dans « Plus tard »
+
 Fait dans `fix/p3-play-rules-review` (six bugs relevés à la relecture de `fix/p3-play-rules`, PR #276, signalés par Anthony le 7 décembre) :
 
 - **Se relever prévient la table** : un jeton qui se relève en marchant le retient (`TokenStandingUp#stood_up?`), et `MovesController#send_the_new_place` envoie ses états : à toute la table pour un personnage de joueur, au MJ seul pour un compagnon. Cet envoi est écrit une fois, dans un nouveau concern, `SharesConditions#share_the_conditions` (décision d'Anthony : à part de `SharesCreatureVitals`, qui ne parle que des créatures et qu'il inclut), lu aussi par « Esquiver » (`GeneralActionsController`, d'où il vient)
