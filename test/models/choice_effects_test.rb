@@ -10,7 +10,7 @@ class ChoiceEffectsTest < ActiveSupport::TestCase
 
   test "the registry lists every effect, once, in the order of the summary of the choices" do
     assert_equal %w[hit_die hit_points_per_level proficient skill_choices expertise_choices ability_score_improvement weapon_mastery fighting_style class_choices spellcasting feature_save_dc always_prepared_spells
-                    ability_bonus_choices origin_feat feat_choice set unarmored_defense unarmored_defense_without_shield martial_arts attacks_per_action training tools features_by_level resources traits
+                    spell_healing_bonus ability_bonus_choices origin_feat feat_choice set unarmored_defense unarmored_defense_without_shield martial_arts attacks_per_action training tools features_by_level resources traits
                     damage_defenses starting_equipment multiclass], ChoiceEffects.keys
     assert_equal ChoiceEffects.keys, SheetTemplate::CHOICE_EFFECTS
     assert_nil ChoiceEffects.find("flight")
@@ -42,6 +42,18 @@ class ChoiceEffectsTest < ActiveSupport::TestCase
       assert_equal [["Points de vie", "+1 par niveau"]], facts("hit_points_per_level", 1)
       assert_empty facts("features_by_level", { "3" => [{ "key" => "frenzy", "name" => "Frénésie" }] })
       assert_empty facts("origin_feat", { "key" => "alert", "name" => "Vigilance" })
+    end
+  end
+
+  test "Disciple of Life adds 2 and the level of the slot, only with a slot, and is said in the summary" do
+    effect = ChoiceEffects.find("spell_healing_bonus")
+    value = { "bonus" => 2, "per_slot_level" => 1 }
+
+    assert_equal [5, 0], [effect.bonus(value, 3), effect.bonus(value, 0)]
+    assert_empty effect.value_errors(value)
+    assert_not_empty effect.value_errors({ "bonus" => "2" })
+    I18n.with_locale(:fr) do
+      assert_equal [["Soins des sorts", "+2 PV et le niveau de l'emplacement, avec un emplacement"]], facts("spell_healing_bonus", value)
     end
   end
 

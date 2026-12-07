@@ -56,20 +56,20 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_match(/touché|raté/i, feed_text)
   end
 
-  test "S2.05 Healing Word gives back 2d4 and the Wisdom modifier" do
-    wound(@ilvara, 10)
+  test "S2.05 Healing Word gives back 2d4, the Wisdom modifier and Disciple of Life (2 + the level of the slot)" do
+    wound(@ilvara, 12)
     start_the_turns(@mirelle_token, @ilvara_token)
     TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@ilvara.id], random: FixedDice.new(3, 1)).call
 
-    assert_equal @ilvara.hit_points["max"] - 3, current_hit_points(@ilvara)
-    assert_equal "Mirelle lance Mot de guérison (niveau 1) : Ilvara récupère 7 PV (2d4+3)", feed_text
+    assert_equal @ilvara.hit_points["max"] - 2, current_hit_points(@ilvara)
+    assert_equal "Mirelle lance Mot de guérison (niveau 1) : Ilvara récupère 10 PV (2d4+6)", feed_text
   end
 
   test "S2.05 bis cast with a slot of level 2, Healing Word rolls 4d4; undone, the hit points are taken back" do
     wound(@ilvara, 20)
     start_the_turns(@mirelle_token, @ilvara_token)
     TurnSpells::Cast.new(@mirelle_token, "healing-word", "2").healing([@ilvara.id], random: FixedDice.new(1, 1, 1, 1)).call
-    assert_equal @ilvara.hit_points["max"] - 13, current_hit_points(@ilvara)
+    assert_equal @ilvara.hit_points["max"] - 9, current_hit_points(@ilvara)
 
     FeedUndos.of(last_line).new(last_line).call
     assert_equal @ilvara.hit_points["max"] - 20, current_hit_points(@ilvara)
@@ -93,6 +93,49 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_raises(TurnSpells::Cast::Refused) do
       TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@ilvara.id, @mirelle.id]).call
     end
+  end
+
+  test "S2.05 quinquies Healing Word reaches 18 metres: Ilvara 21 metres away is refused" do
+    @ilvara_token.update!(column: 20, row: 5)
+    start_the_turns(@mirelle_token, @ilvara_token)
+
+    assert_raises(TurnSpells::Cast::Refused) do
+      TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@ilvara.id], random: FixedDice.new(3, 1)).call
+    end
+  end
+
+  test "S2.05 sexies Cure Wounds touches: Ilvara beside Mirelle is healed, two cells away she is not" do
+    wound(@ilvara, 10)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    TurnSpells::Cast.new(@mirelle_token, "cure-wounds", "1").healing([@ilvara.id], random: FixedDice.new(4, 4)).call
+    assert_equal @ilvara.hit_points["max"], current_hit_points(@ilvara)
+
+    @ilvara_token.update!(column: 4, row: 5)
+    @mirelle_token.update!(turn_actions_spent: [])
+    assert_raises(TurnSpells::Cast::Refused) do
+      TurnSpells::Cast.new(@mirelle_token, "cure-wounds", "1").healing([@ilvara.id], random: FixedDice.new(4, 4)).call
+    end
+  end
+
+  test "S2.05 septies on the card of Healing Word, Ilvara out of range is greyed, Mirelle may be chosen" do
+    @ilvara_token.update!(column: 20, row: 5)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    get game_table_path(@game_table)
+
+    targets = "#spell-deck-card-healing-word input[name='targets[healing-word][]']"
+    assert_select "#{targets}[value='#{@ilvara.id}'][disabled]"
+    assert_select "#{targets}[value='#{@mirelle.id}']:not([disabled])"
+  end
+
+  test "S2.05 octies Heal gives back 70 hit points and 10 more for each slot above the 6th, without a die" do
+    entry = Catalogs::TableCatalog.new(@game_table).entries("spell").find_by!(key: "heal")
+    heal = { "key" => "heal", "level" => 6, "properties" => entry.properties }
+    wound(@ilvara, 30)
+
+    healed = TurnSpells::Healing.new(@mirelle, heal, 8, [@ilvara.reload], random: FixedDice.new).call
+    assert_equal "90+10", healed.sole["notation"], "Disciple of Life: 2 + 8"
+    assert_equal @ilvara.hit_points["max"], current_hit_points(@ilvara)
   end
 
   test "S2.06 Bless held, then Web: each caster holds the spell they cast" do

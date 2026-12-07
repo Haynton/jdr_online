@@ -69,11 +69,11 @@ class ExplorationTest < ActionDispatch::IntegrationTest
   end
 
   test "S5.07 out of the turn by turn, Mirelle casts Healing Word on Pip" do
-    wound(@pip, 8)
+    wound(@pip, 12)
     TurnSpells::NarrationCast.new(@mirelle, "healing-word", "1").healing([@pip.id], random: FixedDice.new(2, 2)).call
 
     assert_equal 1, @mirelle.reload.spell_slots_used.to_h["1"].to_i
-    assert_equal @pip.hit_points["max"] - 1, current_hit_points(@pip)
+    assert_equal @pip.hit_points["max"] - 2, current_hit_points(@pip), "2 + 2, Wisdom +3, Disciple of Life +3"
   end
 
   private

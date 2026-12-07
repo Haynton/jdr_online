@@ -61,22 +61,38 @@ class DeathAndSurvivalTest < ActionDispatch::IntegrationTest
     assert_operator @brunhild.reload.death_save_successes + @brunhild.death_save_failures, :>, 0
   end
 
-  test "S4.04 the ogre hits Brunhild unconscious beside it: a critical hit" do
-    skip "Gap: a creature never makes a critical hit (a 20, or up close against an unconscious target)"
+  test "S4.04 the ogre hits Brunhild unconscious beside it: a critical hit, its 2d8 rolled twice" do
     knock_out
     start_the_turns(@ogre_token, @brunhild_token)
     creature_attack(@ogre_token, @brunhild_token, "hit", 12, 12)
+    assert_match(/touché \(coup critique\)/, feed_text)
 
-    assert_match(/critique/i, feed_text)
+    creature_attack(@ogre_token, @brunhild_token, "damage", 1, 1, 1, 1)
+    damage_line = @game_table.chat_messages.where(event_key: "creature_damage_dealt").last
+    assert_equal "4d8+4", damage_line.event_params["notation"]
+    assert_match(/dégâts 4d8\+4 \(coup critique\)/, feed_text(damage_line))
   end
 
-  test "S4.05 a hit taken at 0 hit points is a failure" do
+  test "S4.04 bis a natural 20 of the ogre is critical, offers no Shield, and only its next damage is doubled" do
+    start_the_turns(@ogre_token, @brunhild_token)
+    creature_attack(@ogre_token, @brunhild_token, "hit", 20)
+    assert last_line.event_params["critical"]
+    assert_nil last_line.event_params["reaction"]
+
+    creature_attack(@ogre_token, @brunhild_token, "damage", 1, 1, 1, 1)
+    creature_attack(@ogre_token, @brunhild_token, "damage", 1, 1)
+    assert_equal "2d8+4", last_line.event_params["notation"]
+  end
+
+  test "S4.05 a hit taken at 0 hit points is a failure, a critical hit two" do
     knock_out
+    wound(@brunhild, 3)
+    assert_equal 1, @brunhild.reload.death_save_failures
+
     start_the_turns(@ogre_token, @brunhild_token)
     creature_attack(@ogre_token, @brunhild_token, "hit", 12, 12)
-    creature_attack(@ogre_token, @brunhild_token, "damage", 1, 1)
-
-    assert_operator @brunhild.reload.death_save_failures, :>=, 1
+    creature_attack(@ogre_token, @brunhild_token, "damage", 1, 1, 1, 1)
+    assert_equal 3, @brunhild.reload.death_save_failures
   end
 
   test "S4.06 what is left of a hit after 0 that reaches the maximum kills at once" do

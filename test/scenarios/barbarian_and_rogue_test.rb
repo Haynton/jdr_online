@@ -137,6 +137,17 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     assert_includes @pip.reload.conditions, "prone"
   end
 
+  test "S3.09 ter prone on its turn, the zone the page draws keeps half the speed for standing up" do
+    start_the_turns(@pip_token, *@bandit_tokens)
+    @pip.add_condition("prone")
+    @pip.save!
+    sign_in @pip_player
+    get game_table_path(@game_table)
+
+    speed = @pip_token.reload.speed_cells
+    assert_select "#turn-movement-#{@pip_token.id}[data-remaining-cells='#{speed - (speed / 2.0).ceil}']"
+  end
+
   test "S3.06 bis Esquiver gives the condition until the next turn; undone from the feed, it is taken away" do
     start_the_turns(@pip_token, *@bandit_tokens)
     GeneralActions::Take.new(@pip_token, "dodge").call
