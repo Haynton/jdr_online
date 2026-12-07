@@ -1,10 +1,9 @@
 Rails.application.routes.draw do
-  # One address for the site: the Heroku one (later fumblequest.com too) sends to APP_HOST, so a session is never split.
-  # Production only: in development, APP_HOST may carry a port and the page would send to itself
-  other_host = ->(request) { Rails.env.production? && ENV["APP_HOST"].present? && request.host != ENV["APP_HOST"] }
-  constraints(other_host) do
-    match "(*path)", to: redirect { |_params, request| "https://#{ENV.fetch('APP_HOST')}#{request.fullpath}" },
-                     via: :all, format: false
+  # One address for the site (SiteHost), so a session is never split. 308 keeps the method and the data of a form sent
+  constraints(->(request) { SiteHost.current.sends_away?(request) }) do
+    to_the_site_host = ->(status) { redirect(status:) { |_params, request| SiteHost.current.url_for(request) } }
+    match "(*path)", to: to_the_site_host.call(301), via: %i[get head], format: false
+    match "(*path)", to: to_the_site_host.call(308), via: %i[post put patch delete], format: false
   end
 
   devise_for :users, controllers: {
