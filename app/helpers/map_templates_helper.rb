@@ -76,7 +76,7 @@ module MapTemplatesHelper
     MapEdges.keys.map { |key| [key, t("map_templates.edges.#{key}")] }
   end
 
-  # The tools of the tab « Zones bloquantes », kinds of the registry map_tools
+  # The tools of the section « Zones bloquantes » of Construire, kinds of the registry map_tools
   BLOCK_TOOLS = %w[blocker side_blocker].freeze
 
   def map_block_tools
