@@ -1,7 +1,8 @@
 require "application_system_test_case"
 
 # What a page caught up after a lost connection shows (LiveStreamJournal, table_stream_source.js): the dice of a roll
-# missed stand on their result, without falling again; a page seen again asks for what it missed
+# missed stand on their result, without falling again; a page seen again asks for what it missed; the waiting page,
+# whose missed messages are no longer kept, is visited again
 class LiveStreamCatchUpLiveTest < ApplicationSystemTestCase
   include LostLiveMessages
 
@@ -47,6 +48,23 @@ class LiveStreamCatchUpLiveTest < ApplicationSystemTestCase
     execute_script("document.dispatchEvent(new Event('visibilitychange'))")
 
     assert_selector "#game-room-chat-feed li", text: "Un bruit sourd.", count: 1
+  end
+
+  test "the waiting page whose missed messages are no longer kept is visited again: the table ready, Aria joins it" do
+    @game_table.update!(status: GameTable::DRAFT_STATUS)
+    sign_in_as_the_player
+    visit game_table_waiting_room_path(@game_table)
+    assert_selector "table-stream-source[connected]", visible: false, count: 1
+    drop_what_the_streams_receive
+    @game_table.finish_creation!
+    refresh = LiveStreamMessage.where(game_table: @game_table).order(:position).last
+    Turbo::StreamsChannel.broadcast_remove_to(@game_table, target: "nothing")
+    wait_until_dropped
+    refresh.delete
+
+    connect_the_streams_again
+
+    assert_current_path game_table_path(@game_table)
   end
 
   private

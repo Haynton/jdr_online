@@ -7,7 +7,8 @@ import { tableLanguageHeaders } from "table_language"
 export default class extends Controller {
   static values = { url: String }
 
-  async askAgain() {
+  async askAgain(event) {
+    event.preventDefault()
     const url = `${this.urlValue}?${this.shownPieces()}`
     const response = await fetch(url, { headers: { Accept: "text/vnd.turbo-stream.html", ...tableLanguageHeaders() } }).catch(() => null)
     if (response?.ok) Turbo.renderStreamMessage(await response.text())
