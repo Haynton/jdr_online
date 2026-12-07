@@ -19,11 +19,11 @@ module FeedUndos
       undo_the_line
       give_back_the_action(fighter)
       character = fighter&.character&.lock!
-      take_back_the_healed(character)
-      return Result.new(fighter:, character:) unless character && @params["consumed"]
+      healed = take_back_the_healed(character)
+      return Result.new(fighter:, character:, healed:) unless character && @params["consumed"]
 
       give_back_the_item(character)
-      Result.new(fighter:, character:)
+      Result.new(fighter:, character:, healed:)
     end
 
     def give_back_the_item(character)

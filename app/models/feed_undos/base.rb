@@ -7,9 +7,10 @@ module FeedUndos
   # texts under SCOPE: question, confirm, keep). Raises Refused for a line already undone
   class Base
     # What came back, for the pages that show it: the fighter whose action of the turn came back, the token whose hit
-    # points came back, the character whose values or bag changed, the other lines undone with it
-    Result = Data.define(:fighter, :target, :character, :lines) do
-      def initialize(fighter: nil, target: nil, character: nil, lines: []) = super
+    # points came back, the character whose values or bag changed, the other lines undone with it, the characters whose
+    # healing was taken back
+    Result = Data.define(:fighter, :target, :character, :lines, :healed) do
+      def initialize(fighter: nil, target: nil, character: nil, lines: [], healed: []) = super
     end
 
     # A line written before it kept the action of the turn it spent is never offered
@@ -35,17 +36,17 @@ module FeedUndos
 
     private
 
-    # Hit points a line gave back, taken back: neither from the temporary ones nor counted as a hit at 0
-    # What a spell or a potion gave back (healed on its line, TurnSpells::Healing); already_locked: the character the
-    # undo holds, never locked twice
+    # What a spell or a potion gave back (TurnSpells::Healing), taken back; the characters it lowered.
+    # already_locked: the character the undo holds, never locked twice
     def take_back_the_healed(already_locked)
-      Array(@params["healed"]).sort_by { |healed| healed["character_id"].to_i }.each do |healed|
+      Array(@params["healed"]).sort_by { |healed| healed["character_id"].to_i }.filter_map do |healed|
         id = healed["character_id"]
         target = id == already_locked&.id ? already_locked : healed_character(id)
         next unless target
 
         lower_the_hit_points(target, healed["hit_points_healed"].to_i)
         target.save!
+        target
       end
     end
 
@@ -53,6 +54,7 @@ module FeedUndos
       Character.lock.find_by(id: character_id, game_table_id: @line.game_table_id)
     end
 
+    # Neither from the temporary ones nor counted as a hit at 0
     def lower_the_hit_points(character, amount)
       points = character.hit_points
       return unless points && amount.positive?

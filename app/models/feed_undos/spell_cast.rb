@@ -31,8 +31,8 @@ module FeedUndos
       give_back_the_slot(character)
       ended_line = give_back_the_concentration(character)
       character.save!
-      take_back_the_healed(character)
-      Result.new(fighter:, character:, lines: [ended_line].compact)
+      healed = take_back_the_healed(character)
+      Result.new(fighter:, character:, lines: [ended_line].compact, healed:)
     end
 
     # Out of a fight, the character that used the spell, among those of the table
