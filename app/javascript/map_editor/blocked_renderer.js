@@ -6,6 +6,9 @@ import { refusedMark } from "map_editor/palette"
 
 // Three lines across a cell
 const hatchingCount = 3
+// The red line of a side no token crosses, the same for the walls of the rooms and the walls painted
+const blockedSideLine = { fill: "none", stroke: refusedMark, "stroke-width": 3, "stroke-opacity": 0.75,
+                          "stroke-linecap": "round" }
 
 export const renderBlockedCells = (group, blockedCells) => {
   if (blockedCells.size === 0) return
@@ -39,19 +42,15 @@ export const renderNaturalBlocks = (group, grid, { emptyCells, sides }) => {
     const { start, end } = grid.side(column, row, sideIndex)
     walls += `M${start[0]} ${start[1]} L${end[0]} ${end[1]} `
   })
-  if (walls) {
-    createSvgElement("path", { d: walls, fill: "none", stroke: refusedMark, "stroke-width": 3, "stroke-opacity": 0.75,
-                               "stroke-linecap": "round" }, layer)
-  }
+  if (walls) createSvgElement("path", { d: walls, ...blockedSideLine }, layer)
 }
 
-// A side "column,row|column,row" is drawn on the line between its two cells, dashed to tell it from a drawn wall
+// A side "column,row|column,row" is drawn on the line between its two cells
 export const renderBlockedSides = (group, blockedSides) => {
   if (blockedSides.size === 0) return
 
   const lines = [...blockedSides].map((key) => sideLine(key.split("|").map(cellPosition))).join(" ")
-  createSvgElement("path", { d: lines, fill: "none", stroke: refusedMark, "stroke-width": 3, "stroke-opacity": 0.85,
-                             "stroke-dasharray": "5 3", "pointer-events": "none" }, group)
+  createSvgElement("path", { d: lines, ...blockedSideLine, "pointer-events": "none" }, group)
 }
 
 const sideLine = ([[firstColumn, firstRow], [secondColumn, secondRow]]) => {

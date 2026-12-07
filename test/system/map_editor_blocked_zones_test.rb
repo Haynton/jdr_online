@@ -18,7 +18,9 @@ class MapEditorBlockedZonesTest < ApplicationSystemTestCase
     find("#map-editor-panel-build button[data-tool-kind=side_blocker]", text: "Mur bloquant").click
     click_near_the_right_side_of(3, 3)
     wait_for_saved_layout { |layout| layout["blocked_sides"] == ["3,3|4,3"] }
-    assert_selector "[data-map-editor-target=drawing] path[stroke-dasharray='5 3']", visible: :all
+    # The same red line as the walls of the rooms; a room on every cell has none of its own here
+    painted_wall = "[data-map-editor-target=drawing] path[stroke-linecap=round][stroke-opacity='0.75']"
+    assert_selector painted_wall, count: 1, visible: :all
 
     find("#map-editor-panel-build button[data-tool-kind=blocker]", text: "Case bloquante").click
     click_board_cell(6, 6)
