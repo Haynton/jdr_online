@@ -23,8 +23,11 @@ module TokenTurnActions
     key if declared_turn_action?(key)
   end
 
-  # How many attacks the action « Attaquer » of a creature makes: the number its sheet gives, 1 without it
+  # How many attacks the action « Attaquer » makes: the Extra Attack of a player's character
+  # (CharacterSheets::AttacksPerAction), the number the sheet of a creature gives, 1 without it
   def attacks_per_action
+    return CharacterSheets::AttacksPerAction.new(character).count if character.pc?
+
     attacks_field = character.game_table.npc_sheet_fields.find { |field| field["type"] == FieldTypes::Attacks::KEY }
     key = attacks_field&.dig("per_action_from")
     [key ? sheet_in_play[key].to_i : 0, 1].max
@@ -38,9 +41,40 @@ module TokenTurnActions
   # Its first attack while that action is left, the next ones while its « Attaques multiples » allow them
   def creature_attack_left?
     return true unless creature_attacks_counted?
+
+    action_attack_left?
+  end
+
+  # Its first attack while the action of an attack is left, the next ones while its attacks per action allow them
+  def action_attack_left?
     return !turn_action_spent?(attack_turn_action) if attacks_made.zero?
 
     attacks_made < attacks_per_action
+  end
+
+  # Whether an attack that spends key may still be made: the action of an attack counts its attacks
+  def attack_left_with?(key)
+    key == attack_turn_action ? action_attack_left? : !turn_action_spent?(key)
+  end
+
+  # key spent by an attack, counted when it is the action of an attack (Extra Attack); false when none is left
+  def spend_for_an_attack(key)
+    return false unless attack_left_with?(key)
+    return count_an_attack if key == attack_turn_action
+
+    update!(turn_actions_spent: turn_actions_spent + [key])
+  end
+
+  # One attack of its action counted, its action spent with the first
+  def count_an_attack
+    update!(attacks_made: attacks_made + 1, turn_actions_spent: turn_actions_spent | [attack_turn_action])
+  end
+
+  # One attack undone: the action comes back with the last one
+  def take_back_an_attack
+    attacks = attacks_made - 1
+    spent = attacks.zero? ? turn_actions_spent - [attack_turn_action] : turn_actions_spent
+    update!(attacks_made: attacks, turn_actions_spent: spent)
   end
 
   def turn_action_spent?(key)

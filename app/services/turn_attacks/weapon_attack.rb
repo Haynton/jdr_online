@@ -81,9 +81,7 @@ module TurnAttacks
       raise Refused if @opportunity && key.nil?
       return unless key
 
-      raise Refused if @attacker.turn_action_spent?(key)
-
-      @attacker.update!(turn_actions_spent: @attacker.turn_actions_spent + [key])
+      raise Refused unless @attacker.spend_for_an_attack(key)
     end
 
     def take_the_condition

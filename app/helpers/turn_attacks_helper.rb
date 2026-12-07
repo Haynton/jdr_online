@@ -37,7 +37,7 @@ module TurnAttacksHelper
 
   def turn_attack_line_spent?(token, line)
     key = line["turn_action"] || token.character.game_table.weapon_attack_rules["turn_action"]
-    key.present? && token.turn_action_spent?(key)
+    key.present? && !token.attack_left_with?(key)
   end
 
   # « +5 · 1d8+3 tranchants »

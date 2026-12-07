@@ -30,6 +30,12 @@ module FeedUndos
       Result.new(fighter: attacker, target: give_back_the_hit_points(target))
     end
 
+    # An attack of the action takes back only its own count (Extra Attack)
+    def give_back_the_action(attacker)
+      counted = attacker && @params["turn_action"] == attacker.attack_turn_action && attacker.attacks_made.positive?
+      counted ? attacker.take_back_an_attack : super
+    end
+
     def give_back_the_hit_points(target)
       return target if target.nil?
 
