@@ -19,9 +19,16 @@ module LiveStreamJournal
     def keep_and_send
       message = keep
       ActionCable.server.broadcast(@stream_name, LiveStreamJournal.numbered(message.position, @content))
-      Trimmer.new.call if (message.id % TRIMMED_EVERY).zero?
+      trim_the_journal if (message.id % TRIMMED_EVERY).zero?
     rescue ActiveRecord::InvalidForeignKey
       nil # the table was deleted meanwhile: nobody listens to it any more
+    end
+
+    # Housekeeping, after the change is saved and sent: its failure never fails the action
+    def trim_the_journal
+      Trimmer.new.call
+    rescue ActiveRecord::ActiveRecordError => error
+      Rails.logger.error("LiveStreamJournal::Trimmer failed: #{error.class}: #{error.message}")
     end
 
     def keep
