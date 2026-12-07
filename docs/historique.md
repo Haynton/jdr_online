@@ -2430,3 +2430,8 @@ Fait dans `fix/p3-play-rules` (demande d'Anthony du 7 décembre, après des part
 - **Reste** : « Soins de groupe » (700 PV à répartir) et « Mot de guérison suprême » (tous les PV) ; « Guérison suprême » du domaine de la Vie (dés au maximum, niveau 17) ; annuler un dégât depuis le fil rend les PV mais pas les échecs aux jets contre la mort ; un état donné en plein tour ne redessine la zone qu'au déplacement suivant
 - Après fusion : `bin/rails sheet_templates:load` en ligne (modèles et catalogues changés)
 - Tests : `test/scenarios/*` (S2.05 soins par HTTP avec cibles, portée, « Guérison », S4.04 critique d'une créature, S3.09 ter zone à terre, S3.01 attaque supplémentaire et son annulation, S3.06, S3.08, S3.09 états, S4.01, S4.05, S4.07, S4.08 inconscient et jets contre la mort, S5.07 sort hors combat), tests des modèles fournis et des registres mis à jour
+
+Fait dans `docs/p3-claude-md-maps-resync` (mises à jour de `CLAUDE.md` demandées par les PR #272 et #273 de Julien, reportées par Anthony le 7 décembre) :
+
+- Règle `map_tools` : « zones bloquantes » devient « case bloquante, mur bloquant » ; « Ce qui existe aujourd'hui », Cartes : zones bloquantes dans tous les éditeurs, copiées avec la carte (la décision du 24 novembre, pinceau réservé aux cartes de table, est remplacée)
+- Nouvelle règle dans « La salle de jeu ne se recharge jamais » : un morceau envoyé en direct se rattrape après une coupure (`RoomResync::SENDERS`, `room_state`, `RoomResync::SHOWN`) ; ligne « Temps réel » ; la suite du rattrapage dans « Plus tard »
