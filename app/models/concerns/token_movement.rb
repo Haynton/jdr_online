@@ -108,21 +108,22 @@ module TokenMovement
     (speed / cell_length.to_d).floor if speed && cell_length
   end
 
+  # The way is found before it stands up, and a cell taken meanwhile undoes it: a refused move leaves it prone
   def walk_and_stop(column, row, on_its_turn:)
-    return unless leave_the_condition_left_by_moving(spending: on_its_turn)
-
     walk = walk_for_a_player(column, row, on_its_turn:)
-    return unless walk
+    return unless walk && leave_the_condition_left_by_moving(spending: on_its_turn)
 
     # Shown to the game master until the next move of the token (game_rooms/_board_tokens), the cost in cells
     self.last_walk = ({ "cells" => walk.map(&:cell), "cost" => walk.last.cost } if walk.size > 1)
-    walk.map(&:cell) if stop_on(walk.last, spending: on_its_turn)
+    return walk.map(&:cell) if stop_on(walk.last, spending: on_its_turn)
+
+    raise ActiveRecord::Rollback
   end
 
   def forget_the_last_walk = self.last_walk = nil
 
   def within_what_is_left(way)
-    left = remaining_cells
+    left = cells_left_to_walk
     left ? way.take_while { |point| point.cost <= left } : way
   end
 

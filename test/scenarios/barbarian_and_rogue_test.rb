@@ -137,6 +137,16 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     assert_includes @pip.reload.conditions, "prone"
   end
 
+  test "S3.09 quater prone, a move no way leads to leaves the rogue prone, her speed unspent" do
+    start_the_turns(@pip_token, *@bandit_tokens)
+    @pip.add_condition("prone")
+    @pip.save!
+
+    assert_nil @pip_token.walk_as_a_player(99, 99)
+    assert_equal 0, @pip_token.reload.movement_spent.to_i
+    assert_includes @pip.reload.conditions, "prone"
+  end
+
   test "S3.09 ter prone on its turn, the zone the page draws keeps half the speed for standing up" do
     start_the_turns(@pip_token, *@bandit_tokens)
     @pip.add_condition("prone")
