@@ -1,0 +1,57 @@
+require "application_system_test_case"
+
+# What a page caught up after a lost connection shows (LiveStreamJournal, table_stream_source.js): the dice of a roll
+# missed stand on their result, without falling again, and a piece sent several times shows its last state once
+class LiveStreamCatchUpLiveTest < ApplicationSystemTestCase
+  include LostLiveMessages
+
+  setup do
+    @player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
+    sheet_template = EquipmentSpellsTemplateBuilder.create_template
+    @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
+                                    template_snapshot: sheet_template.snapshot, locale: "fr")
+    game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD)
+    @game_table.participations.create!(user: game_master, role: :game_master)
+    @participation = @game_table.participations.create!(user: @player, role: :player)
+    @participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
+  end
+
+  test "the dice of a roll missed stand on their result once caught up" do
+    open_room_as_the_player
+    drop_what_the_streams_receive
+    send_dice_to_the_player
+    wait_until_dropped
+    assert_no_selector "##{DiceRollCardsHelper::STAGE_ID} *", visible: :all
+
+    connect_the_streams_again
+
+    assert_selector "##{DiceRollCardsHelper::STAGE_ID} [data-caught-up][data-settled]", visible: :all
+  end
+
+  test "the dice of a roll received live still fall" do
+    open_room_as_the_player
+    send_dice_to_the_player
+
+    assert_selector "##{DiceRollCardsHelper::STAGE_ID} [data-controller~=dice-roll-animation]", visible: :all
+    assert_no_selector "##{DiceRollCardsHelper::STAGE_ID} [data-caught-up]", visible: :all
+  end
+
+  private
+
+  def send_dice_to_the_player
+    roll = DiceRolls::Animation.params(DiceRolls::Roller.new(count: 2, sides: 6).call).stringify_keys
+    html = ApplicationController.render(partial: "shared/dice_roll_card", locals: { roll:, stays: true },
+                                        formats: [:html])
+    Turbo::StreamsChannel.broadcast_update_to(@game_table, @participation, target: DiceRollCardsHelper::STAGE_ID, html:)
+  end
+
+  def open_room_as_the_player
+    visit new_user_session_path
+    fill_in "user_email", with: "joueur@example.com"
+    fill_in "user_password", with: TEST_PASSWORD
+    find("input[type=submit]").click
+    assert_selector "#side-nav"
+    visit game_table_path(@game_table)
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+  end
+end
