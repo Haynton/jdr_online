@@ -859,7 +859,7 @@ en:
         description: "Floors, walls, doors and objects go down with a brush, then the map goes into your game. Pick up the brush: this map is waiting for you."
         title: "Draw your own maps"
       dice:
-        description: "The server rolls the dice, and they tumble before the whole table, with their sound. And when the 1 comes up, everyone sees it."
+        description: "One click, and the dice tumble before the whole table. The total adds itself up. And when the 1 comes up, everyone sees it."
         roll_again: "Roll again"
         title: "Even your critical failures look good"
       templates:

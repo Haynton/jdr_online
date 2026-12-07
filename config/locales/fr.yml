@@ -830,7 +830,7 @@ fr:
         description: "Sols, murs, portes et objets se posent au pinceau, puis la carte part dans votre partie. Prenez le pinceau : cette carte n’attend que vous."
         title: "Dessinez vos propres cartes"
       dice:
-        description: "Les dés sont lancés par le serveur et roulent sous les yeux de toute la table, avec leur son. Et quand le 1 tombe, tout le monde le voit."
+        description: "Un clic, et les dés roulent sous les yeux de toute la table. Le total se calcule tout seul. Et quand le 1 tombe, tout le monde le voit."
         roll_again: "Relancer le dé"
         title: "Même vos échecs critiques ont du style"
       templates:
