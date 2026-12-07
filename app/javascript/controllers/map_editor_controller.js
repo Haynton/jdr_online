@@ -52,7 +52,7 @@ export default class extends Controller {
                     figureLabels: Object, rotationLabel: String, brushLabel: String, brushHint: String, savingLabel: String, savedLabel: String,
                     shrinkQuestion: String, clearQuestion: String, pictureUrl: String,
                     tokenCharacters: Object, eventLabels: Object, creatureUrl: String, copyFailedMessage: String,
-                    pageScrolls: Boolean, openingCellPixels: Number }
+                    pageScrolls: Boolean, openingCellPixels: Number, openingRows: Number }
 
   connect() {
     this.grid = new SquareGrid(this.columnsValue, this.rowsValue)
@@ -152,12 +152,14 @@ export default class extends Controller {
     this.zoomInOnOpening()
   }
 
-  // On a small board (the home page on a phone), cells too small to draw on with a finger: the map opens zoomed in
+  // The home page opens on its drawing, whatever the height of the screen (openingRows), in cells big enough for a
+  // finger on a phone (openingCellPixels)
   zoomInOnOpening() {
     if (this.openedZoomedIn || !this.openingCellPixelsValue) return
 
     this.openedZoomedIn = true
-    this.navigation.zoomInForCellsOf(this.openingCellPixelsValue)
+    const cellPixelsForTheRows = this.openingRowsValue ? this.boardTarget.clientHeight / this.openingRowsValue : 0
+    this.navigation.zoomInForCellsOf(Math.max(this.openingCellPixelsValue, cellPixelsForTheRows))
   }
 
   // An empty map takes the shape of its board the first time (the map left empty bands on its sides); never on a phone
@@ -225,9 +227,9 @@ export default class extends Controller {
   }
 
   // The space bar held over the board moves the map instead of drawing, as in drawing apps. Not while typing, nor
-  // while the pointer is elsewhere: space still presses a focused button
+  // while the pointer is elsewhere: space still presses a focused button. In a page that scrolls, space scrolls it
   holdSpace(event) {
-    if (!this.isPointerOverBoard || isTyping(event)) return
+    if (this.pageScrollsValue || !this.isPointerOverBoard || isTyping(event)) return
 
     event.preventDefault()
     this.isSpaceHeld = true
@@ -267,10 +269,19 @@ export default class extends Controller {
   // Julien's request. A field, a window, the help, the menu of a cell and a drag keep the key for themselves
   dropToolWithEscape(event) {
     if (event.key !== "Escape" || isTyping(event) || this.tokenMenuCell || this.press) return
+    if (this.keysBelongToThePage()) return
     if (document.querySelector("dialog[open]") || this.isHelpOpen()) return
 
     this.finishStroke()
     this.useTool(noTool)
+  }
+
+  // In a page that scrolls (the home page), the editor is one part of it: its keys act only while it is pointed at
+  // or holds the focus, Cmd + Z elsewhere is left to the page
+  keysBelongToThePage() {
+    if (!this.pageScrollsValue) return false
+
+    return !this.element.matches(":hover") && !this.element.contains(document.activeElement)
   }
 
   // Read before the help closes itself on the same key (the action listens in the capture phase)
@@ -294,7 +305,7 @@ export default class extends Controller {
 
   // H chooses the hand, or leaves it (Anthony's request: with a mouse, holding space was a chore). Not while typing
   chooseHandWithKey(event) {
-    if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey) return
+    if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey || this.keysBelongToThePage()) return
 
     this.toolTargets.find((button) => button.dataset.toolKind === "hand")?.click()
   }
@@ -749,7 +760,7 @@ export default class extends Controller {
 
   // Ctrl or Cmd + Z undoes, with Shift (or Ctrl + Y) redoes. Not while typing: a field undoes its own text
   undoWithKeys(event) {
-    if (!(event.ctrlKey || event.metaKey) || isTyping(event)) return
+    if (!(event.ctrlKey || event.metaKey) || isTyping(event) || this.keysBelongToThePage()) return
 
     const key = event.key.toLowerCase()
     if (key !== "z" && key !== "y") return
@@ -810,7 +821,7 @@ export default class extends Controller {
   }
 
   rotateWithKey(event) {
-    if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey) return
+    if (isTyping(event) || event.ctrlKey || event.metaKey || event.altKey || this.keysBelongToThePage()) return
 
     this.rotatePlacement()
   }

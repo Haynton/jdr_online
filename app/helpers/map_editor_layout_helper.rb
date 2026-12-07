@@ -3,13 +3,14 @@
 module MapEditorLayoutHelper
   # An island over the map: the islands of the game room
   ISLAND_CLASSES = GameRoomHelper::ISLAND_CLASSES
-  # Unfolded on hover or with the keyboard to show the names; on a phone, a row at the bottom that scrolls sideways
-  TOOLBAR_CLASSES = [
-    ISLAND_CLASSES, "group/bar absolute z-30 flex gap-0.5 p-1.5 no-scrollbar",
-    "right-3 bottom-[calc(45dvh+1.5rem)] left-3 overflow-x-auto",
-    "md:top-1/2 md:right-auto md:bottom-auto md:w-15 md:max-h-[calc(100dvh-17rem)] md:-translate-y-1/2 md:flex-col",
+  # Unfolded on hover or with the keyboard to show the names; on a phone, a row at the bottom that scrolls sideways.
+  # Without its height and its place above the bottom of a phone, which depend on its page (TOOLBAR_CLASSES)
+  TOOLBAR_SHAPE_CLASSES = [
+    ISLAND_CLASSES, "group/bar absolute z-30 flex gap-0.5 p-1.5 no-scrollbar right-3 left-3 overflow-x-auto",
+    "md:top-1/2 md:right-auto md:bottom-auto md:w-15 md:-translate-y-1/2 md:flex-col",
     GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES
   ].join(" ").freeze
+  TOOLBAR_CLASSES = "#{TOOLBAR_SHAPE_CLASSES} bottom-[calc(45dvh+1.5rem)] md:max-h-[calc(100dvh-17rem)]".freeze
   # A line between two groups of tools: across the bar, upright in the row of a phone
   TOOLBAR_SEPARATOR_CLASSES = "mx-0.5 my-1.5 w-px shrink-0 bg-line md:mx-1.5 md:my-1 md:h-px md:w-auto".freeze
   # A tool of the bar: its icon, its name beside it once the bar unfolds; pressed while it is the tool in use

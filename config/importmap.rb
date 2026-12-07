@@ -25,4 +25,5 @@ pin_all_from "app/javascript/map_floors", under: "map_floors"
 pin_all_from "app/javascript/map_edges", under: "map_edges"
 pin_all_from "app/javascript/map_objects", under: "map_objects"
 pin_all_from "app/javascript/map_tools", under: "map_tools"
-pin "livekit-client" # @2.26.0
+# Loaded only when someone joins a call (video_call_room.js): never announced to the other pages
+pin "livekit-client", preload: false # @2.26.0
