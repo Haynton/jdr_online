@@ -15,12 +15,33 @@ merge_base=$(git merge-base "$base_sha" "$head_sha")
 fixed_paths='^(Gemfile|Gemfile\.lock|Procfile|\.rubocop\.yml|db/schema\.rb|db/migrate/|config/importmap\.rb|config/database\.yml|config/cable\.yml|config/puma\.rb|config/initializers/|app/channels/|\.github/|\.claude/)'
 javascript_registries='^app/javascript/[a-z_]+/index\.js$'
 
-# A Ruby registry: a module of app/models whose list of bricks is its constant ALL (FieldTypes::ALL, MapFloors::ALL...)
+# A Ruby registry: a module of app/models whose list of bricks is its constant ALL (FieldTypes::ALL, MapFloors::ALL...),
+# or a constant of app/models or app/services that lists classes of the app (RoomResync::SENDERS)
 ruby_registry() {
   local path="$1"
-  [[ "$path" =~ ^app/models/[a-z_]+\.rb$ ]] || return 1
-  git show "$head_sha:$path" 2>/dev/null | grep -qE '^\s*ALL\s*=' && return 0
-  git show "$merge_base:$path" 2>/dev/null | grep -qE '^\s*ALL\s*='
+  [[ "$path" =~ ^app/(models|services)/.+\.rb$ ]] || return 1
+  registry_at "$head_sha" "$path" || registry_at "$merge_base" "$path"
+}
+
+registry_at() {
+  local commit="$1"
+  local path="$2"
+  local file_text
+  file_text=$(git show "$commit:$path" 2>/dev/null) || return 1
+  if [[ "$path" =~ ^app/models/[a-z_]+\.rb$ ]] && grep -qE '^\s*ALL\s*=' <<< "$file_text"; then return 0; fi
+
+  for class_file in $(listed_class_files <<< "$file_text"); do
+    git cat-file -e "$commit:app/models/$class_file.rb" 2>/dev/null && return 0
+    git cat-file -e "$commit:app/services/$class_file.rb" 2>/dev/null && return 0
+  done
+  return 1
+}
+
+# The file of the first class of each constant written as a list of classes: « SENDERS = [BoardMapChanger, ... »
+# gives board_map_changer. A list of errors of Ruby (Timeout::Error) has no file in the app: no registry
+listed_class_files() {
+  perl -0777 -ne 'while (/^\s*[A-Z][A-Z0-9_]*\s*=\s*\[\s*((?:[A-Z][A-Za-z0-9]*::)*[A-Z][a-z][A-Za-z0-9]*)\b(?!::)/mg) {
+    (my $class_file = $1) =~ s/::/\//g; $class_file =~ s/([a-z0-9])([A-Z])/$1_$2/g; print lc($class_file), "\n" }'
 }
 
 # A folder of a domain that did not exist before the change
