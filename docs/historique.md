@@ -2340,3 +2340,9 @@ Fait dans `feature/p3-home-page` (la page d'accueil des visiteurs, demandes d'An
 - **L'accueil passe au gris** en sombre (plus `page-deep`, il n'a plus de grande couverture) ; la barre des visiteurs n'a plus de fond ni de trait ; le sélecteur de thème des visiteurs passe à jour et nuit (`day_and_night: true`) ; le cadre doré des réussites et échecs critiques de la carte d'un jet est retiré
 - **« Horreur cosmique »** : sa description devient la formule de crédit demandée par Chaosium, « Powered by BRP · Licence ORC. » (`LICENSES.md`). À recharger en ligne : `bin/rails sheet_templates:load`
 - Tests : barre des visiteurs (jour et nuit), fond de l'accueil, thème suivi de l'appareil, message de déconnexion compté parmi les statuts de l'accueil
+
+Fait dans `fix/p3-page-weight` (rapport Lighthouse de l'accueil, demande d'Anthony du 7 décembre : 228 fichiers et 1,1 Mo à la première visite, « JavaScript inutilisé : 132 Kio ») :
+
+- **LiveKit n'est plus préchargé** (`pin "livekit-client", preload: false`, `config/importmap.rb`) : l'importmap l'annonçait sur toutes les pages (154 Ko compressé), alors que `video_call_room.js` ne l'importe qu'en rejoignant l'appel (`await import`). Vérifié : l'import dynamique le trouve toujours
+- **Couvertures du thème chargées à la demande** (`shared/_theme_cover`, `loading: :lazy`) : la claire et la sombre se téléchargeaient toutes les deux (190 Ko) ; une image cachée et différée n'est pas téléchargée, seule celle du thème se charge, en arrivant en bas de l'accueil
+- Restent, notés sans être faits : la police Inter complète (344 Ko, préchargée partout ; une version latine seule pèserait 3 à 4 fois moins, outil de découpe à installer) ; les deux CSS et les deux petits scripts qui bloquent le premier affichage (voulus : thème et barre latérale posés avant l'affichage) ; le JavaScript non minifié de l'importmap (22 Kio)
