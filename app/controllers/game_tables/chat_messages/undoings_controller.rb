@@ -4,6 +4,7 @@ module GameTables
   module ChatMessages
     class UndoingsController < ApplicationController
       include SharesCharacterChanges
+      include SharesCreatureVitals
 
       def create
         @participation = current_user.participations.accepted.find_by!(game_table_id: params[:game_table_id])
@@ -41,7 +42,10 @@ module GameTables
         TurnByTurns::MovementSender.new(@game_table).after_undo(fighter)
       end
 
+      # A creature (a companion that dodged) to the game master alone
       def send_the_character(character)
+        return send_creature_vitals_to_the_game_master(character) unless character.pc?
+
         share_the_new_values(character)
         InventorySender.new(character).to_its_player
       end

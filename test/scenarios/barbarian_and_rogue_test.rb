@@ -219,6 +219,26 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     assert_not_includes @pip.reload.conditions, "dodging"
   end
 
+  test "S3.06 quater the dodge of the companion undone: its conditions go to the game master alone" do
+    wolf = creatures("wolf").first
+    wolf.update!(kind: "companion", owner_character: @pip)
+    wolf_token = place(wolf, 14, 11)
+    start_the_turns(wolf_token, *@bandit_tokens)
+    GeneralActions::Take.new(wolf_token, "dodge").call
+    sign_in @game_master
+
+    table_streams = []
+    game_master_streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      table_streams = capture_turbo_stream_broadcasts(@game_table) do
+        post game_table_chat_message_undoing_path(@game_table, last_line), as: :turbo_stream
+      end
+    end
+
+    assert_not_includes wolf.reload.conditions, "dodging"
+    assert(game_master_streams.any? { |stream| stream["target"] == "npc-#{wolf.id}-conditions" })
+    assert_not(table_streams.any? { |stream| stream["targets"] == "#character-#{wolf.id}-conditions" })
+  end
+
   test "S3.10 the mastery of the great axe (Cleave) acts on a hit" do
     skip "Gap: a weapon mastery is only named"
     start_the_turns(@grom_token, *@bandit_tokens)
