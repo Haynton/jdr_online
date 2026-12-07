@@ -1915,6 +1915,7 @@ fr:
         other: "Cibles (%{count} au plus)"
       whole_group: "Tous"
       out_of_range: "Hors de portée"
+      dead: "Mort"
       level: "Niv. %{level}"
       cantrips: "Mineurs"
       cantrips_name: "Sorts mineurs"

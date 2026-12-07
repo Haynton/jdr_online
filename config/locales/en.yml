@@ -1944,6 +1944,7 @@ en:
         other: "Targets (%{count} at most)"
       whole_group: "All"
       out_of_range: "Out of range"
+      dead: "Dead"
       level: "Lv. %{level}"
       cantrips: "Cantrips"
       cantrips_name: "Cantrips"
