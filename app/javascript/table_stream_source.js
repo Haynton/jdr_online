@@ -2,6 +2,8 @@ import { Turbo } from "@hotwired/turbo-rails"
 
 const TurboCableStreamSource = customElements.get("turbo-cable-stream-source")
 // What plays when it comes in, and is shown at once when it comes from a catch-up (data-caught-up): the dice of a roll
+// The number of a message, in a comment before its turbo streams (LiveStreamJournal.numbered)
+const POSITION_COMMENT = /^<!-- live-stream-position: (\d+) -->/
 const PLAYED_ON_ARRIVAL = '[data-controller~="dice-roll-animation"]'
 
 // The elements that play on arrival, marked in the turbo streams of a message and in the templates they hold
@@ -17,10 +19,8 @@ const caughtUpContent = (content) => {
   return holder.innerHTML
 }
 
-// A live stream of a game table whose messages are numbered (LiveStreamJournal): each one is shown in order, and one
-// missed (the connection down, a message lost on the way, sent while the page was drawn) is asked again before the
-// next one, and when the page is seen again (a phone put to sleep loses messages without a word). When they are no
-// longer kept, the page is told to draw the room again (table-stream:expired), else it is visited again
+// Messages shown in their order (LiveStreamJournal); one missed is asked again before the next one, and when the page
+// is seen again (a phone put to sleep loses messages without a word)
 class TableStreamSource extends TurboCableStreamSource {
   connectedCallback() {
     this.lastPosition ??= Number(this.getAttribute("position"))
@@ -37,8 +37,11 @@ class TableStreamSource extends TurboCableStreamSource {
     return super.disconnectedCallback()
   }
 
-  dispatchMessageEvent({ position, content }) {
-    this.inTurn(() => this.receive(position, content))
+  dispatchMessageEvent(message) {
+    const position = message.match(POSITION_COMMENT)?.[1]
+    if (position === undefined) return super.dispatchMessageEvent(message)
+
+    this.inTurn(() => this.receive(Number(position), message))
   }
 
   subscriptionConnected() {
@@ -60,6 +63,7 @@ class TableStreamSource extends TurboCableStreamSource {
     if (position <= this.lastPosition) return
 
     this.lastPosition = position
+    this.setAttribute("position", position) // a copy kept by Turbo for « Back » starts from there
     super.dispatchMessageEvent(caughtUp ? caughtUpContent(content) : content)
   }
 
@@ -79,6 +83,7 @@ class TableStreamSource extends TurboCableStreamSource {
   // A page that draws itself again calls preventDefault (stream_resync_controller.js); any other one is visited again
   startOver(lastPosition) {
     this.lastPosition = lastPosition
+    this.setAttribute("position", lastPosition)
     const expired = new CustomEvent("table-stream:expired", { bubbles: true, cancelable: true })
     if (this.dispatchEvent(expired)) Turbo.visit(window.location.href, { action: "replace" })
   }

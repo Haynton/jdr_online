@@ -1,7 +1,10 @@
-# The journal of the live streams of a game table: every message sent to one of them is numbered and kept for a while,
-# so that a page that missed some (a lost connection, a message lost on the way) asks for them again
-# (table_stream_source.js) instead of drawing the whole room again. Fed by every broadcast of Turbo to a table
-# (config/initializers/live_stream_journal.rb)
+# The live messages of a game table, numbered and kept a while, so that a page that missed some asks for them again
+# (table_stream_source.js) instead of drawing the whole room again
 module LiveStreamJournal
   KEPT_FOR = 1.hour
+
+  # The number rides in a comment before the turbo streams: a page loaded before the journal still reads the message
+  def self.numbered(position, content)
+    "<!-- live-stream-position: #{position} -->#{content}"
+  end
 end
