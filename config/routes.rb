@@ -1,4 +1,12 @@
 Rails.application.routes.draw do
+  # One address for the site: the Heroku one (later fumblequest.com too) sends to APP_HOST, so a session is never split.
+  # Production only: in development, APP_HOST may carry a port and the page would send to itself
+  other_host = ->(request) { Rails.env.production? && ENV["APP_HOST"].present? && request.host != ENV["APP_HOST"] }
+  constraints(other_host) do
+    match "(*path)", to: redirect { |_params, request| "https://#{ENV.fetch('APP_HOST')}#{request.fullpath}" },
+                     via: :all, format: false
+  end
+
   devise_for :users, controllers: {
     passwords: "users/passwords",
     registrations: "users/registrations",
