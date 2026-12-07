@@ -2448,6 +2448,13 @@ Fait dans `fix/p3-play-rules-review` (six bugs relevés à la relecture de `fix/
 - Tests : S3.09 quinquies et sexies, S3.06 quater, S2.05 nonies, S4.05 bis, S4.07 bis, S4.08 ter (chacun échoue sans sa correction)
 - **Les armes gardent leur rang** (la CI de la PR a échoué sur `TurnWeaponAttacksTest`, comme `WeaponMasteriesTest` en local) : `CharacterEquipment#equipped_items` lisait les objets sans ordre, et PostgreSQL renvoie souvent une ligne modifiée après les autres. « Attaquer » envoie une arme par son rang et le serveur recalcule la liste : un joueur pouvait attaquer avec une autre arme que celle choisie. Les objets équipés se lisent maintenant dans l'ordre où ils sont arrivés (`sort_by(&:id)`, sans requête de plus ; l'armure portée aussi, `WornArmorClass` prend la première). Test : une hache modifiée reste l'arme n° 0 (échouait 3 fois sur 3 sans la correction)
 
+Fait dans `fix/p3-hit-die-feed-line` (erreur 500 en ligne le 7 décembre, juste après le déploiement de `fix/p3-play-rules` : la salle de la table 167 ne s'ouvrait plus) :
+
+- **Cause** : le texte des soins ajouté au fil (`ChatEventAddedTextsHelper#chat_healing_text`, PR #276) lisait la clé `healed` de chaque ligne comme une liste de soins. La ligne « dépense un dé de vie » (`hit_die_spent`, depuis le 26 novembre) garde sous la même clé un nombre, les PV rendus : toute salle dont le fil en montrait une plantait au rendu (`symbolize_keys` sur un entier), pour tout le monde
+- **Correction** : le texte des soins ne lit `healed` que si c'est une liste ; la ligne du dé de vie garde sa phrase. Les deux autres lectures de `healed` (`FeedUndos::Base#take_back_the_healed`, `SharesSpellHealing#share_the_healed`) ne lisent que des lignes de sort et d'objet
+- À savoir : une même clé de `event_params` peut avoir un autre sens d'une ligne à l'autre ; un texte ajouté à toutes les lignes vérifie la forme de ce qu'il lit
+- Test : S4.09 (une ligne de dé de vie dans le fil, le joueur ouvre la salle ; échouait comme en ligne sans la correction)
+
 Fait dans `fix/p3-head-requests` (toutes les requêtes HEAD répondaient 404 depuis `fix/p3-canonical-host`, y compris sur `www.fumblequest.com` : un contrôle de disponibilité ou un aperçu de lien voyait le site hors ligne) :
 
 - **La redirection vers l'adresse du site ne nomme plus HEAD** (`config/routes.rb`, `via: :get`) : Rails répond à une requête HEAD avec la route GET, sauf quand une route déclare HEAD elle-même ; il ne regarde alors que celles-là, et la contrainte de `SiteHost` qui répond « non » sur la bonne adresse laissait la requête sans route. Une requête HEAD est toujours renvoyée depuis une autre adresse, en 301, par la même route GET
