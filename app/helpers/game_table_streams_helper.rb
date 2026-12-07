@@ -1,8 +1,5 @@
-# The live streams of a game table in a page, through GameTableChannel (never turbo_stream_from, see the channel), each
-# with the number of the last message of its journal the page shows (LiveStreamJournal, table_stream_source.js).
-# room_presence: the stream of the whole table, heard from the game room, says who is in the room (RoomPresences).
-# permanent: an id kept from one page to the next; a refresh of the game room keeps the stream listening, instead of
-# leaving it and subscribing again (decision of 1 December: a second without it, and the broadcasts of that second lost)
+# Through GameTableChannel, never turbo_stream_from. permanent: a refresh of the room keeps the stream listening
+# (decision of 1 December: subscribing again lost the messages of that second)
 module GameTableStreamsHelper
   # audience: game_master_only: true, or participation: (GameTableChannel.stream_name_for)
   def game_table_stream_from(game_table, room_presence: false, permanent: nil, position: nil, **audience)

@@ -1,6 +1,5 @@
-# Who may hear a live stream of a game table: its game master and its accepted players; the stream of the game master
-# to them alone, the stream of one participation to its owner alone. Read by GameTableChannel at each subscription and
-# by the catch-up of the journal (LiveStreamMessagesController), which must refuse the same people
+# Who may hear a stream of a table, read by the channel and by the catch-up of the journal: both must refuse the same
+# people
 class TableStreamAccess
   def initialize(user)
     @user = user
