@@ -1,24 +1,20 @@
-# Checks the drawing of a map (its layout, JSONB, written by the map editor) against its grid: JSONB has no check of
-# its own in the database, and a layout sent by hand must not break the editor nor the board.
-#
+# Checks the drawing of a map against its grid: JSONB has no check of its own, and a layout sent by hand must not
+# break the editor nor the board. Only "version", "floors" and "edges" are required:
 #   { "version" => 1,
 #     "floors" => { "3,4" => "room" },            # a cell "column,row" and its floor (MapFloors)
 #     "edges" => { "3,4|4,4" => "wall" },         # two neighbouring cells, in sorted order, and their edge (MapEdges)
 #     "objects" => [{ "key" => "table", "column" => 3, "row" => 4, "rotation" => 1 }],    # MapLayouts::ObjectsCheck
 #     "mode" => "picture",                                     # drawn (draw) or played on a picture: PictureCheck
 #     "picture" => { "cells_wide" => 28, "offset_x" => 0, "offset_y" => 0, "opacity" => 1 },
-#     "blocked" => ["3,4"],         # cells painted with the brush « Zones bloquantes » (a map of a table: MapPassage)
+#     "blocked" => ["3,4"],               # cells no token stands on, painted in « Zones bloquantes » (MapPassage)
+#     "blocked_sides" => ["3,4|4,4"],     # sides no token crosses, unseen by the players (MapPassage)
 #     "tokens" => [{ "character_id" => 12, "column" => 3, "row" => 4 }],    # a map of a table: TokensCheck
 #     "events" => [{ "key" => "hidden_pit", "column" => 3, "row" => 4, "hidden" => true }] }    # EventsCheck
 #
-# "objects" may be missing (a drawing saved before the objects), "mode" and "picture" too (a map drawn), "blocked",
-# "tokens" and "events" too (nothing painted or put, and every map of « Mes cartes »).
-#
-# The errors go on :layout. Only the first wrong cell and the first wrong edge are told: a broken layout could hold
-# hundreds of them
+# Only the first wrong cell and the first wrong edge are told: a broken layout could hold hundreds of them
 class MapLayoutValidator < ActiveModel::Validator
   CURRENT_VERSION = 1
-  LAYOUT_KEYS = %w[version floors edges objects mode picture blocked tokens events].freeze
+  LAYOUT_KEYS = %w[version floors edges objects mode picture blocked blocked_sides tokens events].freeze
   CELL_FORMAT = /\A(\d+),(\d+)\z/
 
   def validate(map)
@@ -32,7 +28,7 @@ class MapLayoutValidator < ActiveModel::Validator
     validate_edges(map, layout["edges"])
     validate_objects(map, layout.fetch("objects", []))
     validate_picture(map, layout)
-    validate_blocked(map, layout.fetch("blocked", []))
+    validate_blocked_zones(map, layout)
     validate_tokens(map, layout.fetch("tokens", []))
     validate_events(map, layout.fetch("events", []))
   end
@@ -61,6 +57,11 @@ class MapLayoutValidator < ActiveModel::Validator
     map.errors.add(:layout, :unknown_edge, edge:)
   end
 
+  def validate_blocked_zones(map, layout)
+    validate_blocked(map, layout.fetch("blocked", []))
+    validate_blocked_sides(map, layout.fetch("blocked_sides", []))
+  end
+
   # A list of cells of the grid, each one once
   def validate_blocked(map, blocked_cells)
     unless blocked_cells.is_a?(Array) && blocked_cells.uniq == blocked_cells
@@ -69,6 +70,15 @@ class MapLayoutValidator < ActiveModel::Validator
 
     cell = blocked_cells.find { |cell_key| !inside?(map, cell_key) }
     map.errors.add(:layout, :cell_outside_grid, cell:) if cell
+  end
+
+  def validate_blocked_sides(map, blocked_sides)
+    unless blocked_sides.is_a?(Array) && blocked_sides.uniq == blocked_sides
+      return map.errors.add(:layout, :invalid_blocked_sides)
+    end
+
+    side = blocked_sides.find { |side_key| !valid_side?(map, side_key) }
+    map.errors.add(:layout, :invalid_edge_side, side:) if side
   end
 
   def validate_picture(map, layout)

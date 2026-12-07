@@ -1,9 +1,7 @@
-# The drawing of the map of the board, for the audience of a page (decisions of 29 November): the game master gets it
-# whole but its tokens of the layout (where the game begins: the board has its own, board_tokens); a player without
-# the blocked zones (they would tell where nothing can go) nor the traps the game master hides. Read by the board at
-# first (BoardHelper) and sent again when the game master changes it during the game (BoardLayoutSender)
+# The drawing of the map of the board for the audience of a page: the players never get the blocked zones, which
+# would tell where nothing can go, nor the hidden traps
 module BoardLayoutHelper
-  KEPT_FROM_PLAYERS = %w[tokens blocked].freeze
+  KEPT_FROM_PLAYERS = %w[tokens blocked blocked_sides].freeze
   KEPT_FROM_GAME_MASTER = %w[tokens].freeze
 
   # A player gets the events the game master shows only (decision of 29 November: the game master chooses): those he
