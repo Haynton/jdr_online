@@ -130,6 +130,35 @@ class DeathAndSurvivalTest < ActionDispatch::IntegrationTest
     assert_not_includes @brunhild.conditions, "unconscious"
   end
 
+  test "S4.07 bis Healing Word undone, Brunhild is back at 0 with her death saving throws" do
+    knock_out
+    @brunhild.take_death_save(12)
+    @brunhild.take_death_save(5)
+    @brunhild.take_death_save(4)
+    @brunhild.save!
+    start_the_turns(@mirelle_token, @brunhild_token)
+    TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@brunhild.id]).call
+    assert_equal [0, 0], [@brunhild.reload.death_save_successes, @brunhild.death_save_failures]
+
+    FeedUndos.of(last_line).new(last_line).call
+    @brunhild.reload
+    assert_equal [0, 1, 2], [@brunhild.hit_points["current"], @brunhild.death_save_successes,
+                             @brunhild.death_save_failures]
+    assert_includes @brunhild.conditions, "unconscious"
+  end
+
+  test "S4.08 ter a potion drunk at 0 then undone gives back the failures it cleared" do
+    potion = give(@brunhild, "potion-of-healing")
+    knock_out
+    @brunhild.take_death_save(5)
+    @brunhild.save!
+    start_the_turns(@brunhild_token, @ogre_token)
+    TurnItems::Use.new(@brunhild_token, potion.id, random: FixedDice.new(3, 1)).call
+    FeedUndos.of(last_line).new(last_line).call
+
+    assert_equal 1, @brunhild.reload.death_save_failures
+  end
+
   test "S4.08 a potion of healing drunk with the bonus action gives back 2d4 + 2" do
     potion = give(@brunhild, "potion-of-healing")
     wound(@brunhild, 10)

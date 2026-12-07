@@ -56,6 +56,23 @@ module CharacterDeathSaves
     add_death_save("failures_from", 1) && :failure
   end
 
+  # The successes and failures a heal from 0 clears, kept on the line of the heal; nil above 0 or with none
+  def death_saves_cleared_by_healing
+    return unless death_saves_settings && at_zero_hit_points?
+
+    counts = { "successes" => death_save_successes, "failures" => death_save_failures }
+    counts if counts.values.any?(&:positive?)
+  end
+
+  # A heal undone back to 0: the death saving throws it cleared come back
+  def put_back_death_saves(counts)
+    return unless counts && death_saves_settings && at_zero_hit_points?
+
+    { "successes_from" => counts["successes"], "failures_from" => counts["failures"] }.each do |parameter, count|
+      add_death_save(parameter, count.to_i) if count.to_i.positive?
+    end
+  end
+
   # A critical hit taken at 0 counts critical_hit_failures (two) in place of the one follow_death_saves counted
   def follow_a_critical_hit_at_zero
     more = death_saves_settings&.dig("critical_hit_failures").to_i - 1
