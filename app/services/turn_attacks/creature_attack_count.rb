@@ -19,16 +19,8 @@ module TurnAttacks
       return false unless @token.creature_attacks_counted?
       raise Refused unless @token.creature_attack_left?
 
-      @token.update!(attacks_made: @token.attacks_made + 1, turn_actions_spent: turn_actions_spent)
+      @token.count_an_attack
       true
-    end
-
-    private
-
-    def turn_actions_spent
-      return @token.turn_actions_spent unless @token.attacks_made.zero?
-
-      @token.turn_actions_spent + [@token.attack_turn_action]
     end
   end
 end

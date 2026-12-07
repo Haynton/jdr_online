@@ -6,11 +6,37 @@
 # casting time is spent out of its turn (out_of_turn: « Réaction », offered when a creature hits the character,
 # ReactionOffers)
 class SpellCasting
+  # What a spell gives back to each target: its dice (those of a higher slot added), whether the spellcasting modifier
+  # is added, how many targets at most
+  Healing = Data.define(:count, :sides, :bonus, :adds_modifier, :targets)
+
   def initialize(settings)
     @settings = settings.to_h
   end
 
   def offered? = @settings.present?
+
+  # Its healing cast with a slot of slot_level (healing: the fields of the spells that say it, in dice or a number:
+  # « 70 » for Heal, no die rolled), nil for a spell that heals nothing the server can work out
+  def healing_of(spell, slot_level)
+    fields = @settings["healing"].to_h
+    properties = spell["properties"].to_h
+    dice = healing_dice(properties[fields["dice_from"]]) if fields["dice_from"]
+    return unless dice
+
+    levels = [slot_level.to_i - spell["level"].to_i, 0].max
+    higher = higher_slot_healing(properties[fields["per_slot_level_from"]], dice)
+    Healing.new(count: dice.count + (higher.count * levels), sides: dice.sides,
+                bonus: dice.bonus + (higher.bonus * levels),
+                adds_modifier: properties[fields["adds_modifier_from"]] == true,
+                targets: [properties[fields["targets_from"]].to_i, 1].max)
+  end
+
+  # How far it reaches in the unit of the grid (range_from), nil without a limit
+  def range_of(spell)
+    value = spell.dig("properties", @settings["range_from"]) if @settings["range_from"]
+    BigDecimal(value.to_s) if value.is_a?(Numeric)
+  end
 
   # « Action bonus », in the words of the spell
   def casting_time_of(spell)
@@ -46,6 +72,21 @@ class SpellCasting
   def out_of_turn_actions = casting_times.select { |time| time["out_of_turn"] }.pluck("turn_action").compact.uniq
 
   private
+
+  # What each slot above the level of the spell adds: dice of the same die, or a number (« 10 » for Heal)
+  def higher_slot_healing(text, dice)
+    higher = healing_dice(text)
+    higher&.sides == dice.sides ? higher : CreatureDamage::Dice.new(count: 0, sides: dice.sides, bonus: 0, kind: "")
+  end
+
+  # Dice (« 2d4 »), or a whole number of hit points without dice (« 70 »: no die, sides 0)
+  def healing_dice(text)
+    dice = CreatureDamage.parse(text)
+    return dice if dice
+
+    number = Integer(text.to_s.strip, 10, exception: false)
+    CreatureDamage::Dice.new(count: 0, sides: 0, bonus: number, kind: "") if number&.positive?
+  end
 
   def casting_times = @settings["casting_times"].to_a
 

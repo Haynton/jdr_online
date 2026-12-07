@@ -2,7 +2,7 @@ module ReactionOffers
   # A creature has just hit a player's character (a line creature_attack_hit): while the turns run, when the character
   # has a spell to cast out of its turn (Choices: « Bouclier »), the line waits for the answer of its player, the
   # window is sent to them, on their own stream, and the wait to the game master. A hit still awaited on the same
-  # character is let go: the window shows the last one only
+  # character is let go: the window shows the last one only. A critical hit offers none: no reaction makes it miss
   class Offer
     def initialize(line)
       @line = line
@@ -23,6 +23,7 @@ module ReactionOffers
 
     def target_token
       return unless @line.event_key == DiceRolls::CreatureAttackRecorder::EVENT_KEYS[:hit]
+      return if @line.event_params["critical"]
 
       token = BoardToken.find_by(id: @line.event_params["target_token_id"])
       token if token&.character&.pc?

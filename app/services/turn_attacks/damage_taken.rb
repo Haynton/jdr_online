@@ -4,8 +4,9 @@ module TurnAttacks
   # its death saving throws followed (CharacterVitals), or a companion, its hit points on its sheet (TokenHitPoints).
   # As a player's attack on a creature (WeaponAttack): once the defenses of the target applied to the type of the
   # attack (DamageDefenses, with those granted to a player's character: CharacterDamageDefenses), at once, the game
-  # master giving it back from the feed (FeedUndos::CreatureDamage). Locks the character of the target: two damages
-  # at once never read the same hit points
+  # master giving it back from the feed (FeedUndos::CreatureDamage). A critical hit taken at 0 counts its failures
+  # (CharacterDeathSaves#follow_a_critical_hit_at_zero). Locks the character of the target: two damages at once never
+  # read the same hit points
   class DamageTaken
     # A target that has hit points to lose: the others (a template without them) keep the roll alone
     def self.applies_to?(token)
@@ -21,12 +22,13 @@ module TurnAttacks
 
     # The params of the line of the feed: the damage taken, what was rolled when a defense changed it (as the feed says
     # it, DamageDefensesHelper), what it really took of the hit points and of the temporary hit points
-    def take(rolled_total)
+    def take(rolled_total, critical: false)
       @character.lock!
       @death_save_events = CharacterSheets::DeathSaveEvents.new(@character) if @character.pc?
       defended = @character.damage_defenses.apply(rolled_total, @damage_type)
       before = remaining
       lose_hit_points(defended.total)
+      @character.follow_a_critical_hit_at_zero if critical && @character.pc? && before.first.zero?
       @ended_stance = @character.stance_ended_by_fall if @character.pc?
       @character.save!
       damage_params(defended, rolled_total).merge(taken_since(before))

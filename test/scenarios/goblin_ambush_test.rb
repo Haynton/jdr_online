@@ -1,0 +1,121 @@
+require "test_helper"
+
+# Scenario 1, the goblin ambush (Obsidian note « Scénarios de partie D&D »): Brunhild, a human fighter of level 3
+# (Strength 16, Dexterity 14), long sword, longbow, chain mail and shield, against three goblin warriors. A rule the
+# server does not work out yet is skipped with its gap: its fix takes the skip away
+class GoblinAmbushTest < ActionDispatch::IntegrationTest
+  include RuleScenarioTable
+
+  setup do
+    build_the_table(starting_level: 3)
+    @player, @brunhild = add_hero("Brunhild", class_name: "Guerrier", subclass: "Champion", background: "Soldat",
+                                              species: "Humain", items: %w[longsword longbow chain-mail shield],
+                                              scores: { strength: 16, dexterity: 14, constitution: 14,
+                                                        intelligence: 10, wisdom: 12, charisma: 8 })
+    @arrows = give(@brunhild, "arrows", quantity: 20)
+    @goblins = creatures("goblin-warrior", quantity: 3)
+    @brunhild_token = place(@brunhild, 10, 10)
+    @goblin_tokens = [place(@goblins[0], 11, 10, number: 1), place(@goblins[1], 20, 10, number: 2),
+                      place(@goblins[2], 21, 10, number: 3)]
+  end
+
+  test "S1.01 the initiative of a goblin is a d20 and its Dexterity modifier" do
+    TurnByTurns::Starter.new(@game_table, with_initiative: true, random: FixedDice.new(*Array.new(3, 10))).call
+
+    assert_equal [12, 12, 12], @goblin_tokens.map { |token| token.reload.initiative }
+  end
+
+  test "S1.02 chain mail and a shield make an armour class of 18" do
+    assert_equal 18, @brunhild.computed_sheet_values[:values]["armor_class"].to_i
+  end
+
+  test "S1.03 the long sword hits at +5 (Strength +3, proficiency +2) for 1d8+3" do
+    line = CharacterSheets::WeaponAttacks.new(@brunhild).call[weapon_line(@brunhild, "Épée longue")]
+
+    assert_equal 5, line["to_hit"]
+    assert_match(/\A1d8\+3/, line["damage"])
+  end
+
+  test "S1.04 a total that reaches the armour class hits, and its damage is taken" do
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 10, 5)
+
+    assert_equal 2, current_hit_points(@goblins[0])
+  end
+
+  test "S1.05 a 20 doubles the dice, and the goblin defeated leaves the order" do
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 20, 4, 6)
+
+    assert @goblins[0].reload.defeated?
+    assert_nil @goblin_tokens[0].reload.turn_position
+  end
+
+  test "S1.06 a Champion scores a critical hit on a 19" do
+    skip "Gap: Improved Critical of the Champion is not worked out"
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 19, 4, 6)
+
+    assert_equal "weapon_attack_critical", last_line.event_key
+  end
+
+  test "S1.07 a ranged attack with an enemy within reach has disadvantage" do
+    skip "Gap: an enemy beside the shooter gives no disadvantage"
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    weapon_attack(@brunhild_token, "Arc long", @goblin_tokens[1], 15, 3, 4)
+
+    assert_match(/désavantage/i, feed_text)
+  end
+
+  test "S1.08 an arrow shot leaves the quiver" do
+    skip "Gap: the ammunition of a ranged weapon is not counted"
+    @goblin_tokens[0].update!(column: 0, row: 0)
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    weapon_attack(@brunhild_token, "Arc long", @goblin_tokens[1], 15, 3)
+
+    assert_equal 19, @arrows.reload.quantity
+  end
+
+  test "S1.09 a goblin hits Brunhild: 14 against 18 misses, 18 hits and its damage is taken" do
+    start_the_turns(@goblin_tokens[0], @brunhild_token)
+    creature_attack(@goblin_tokens[0], @brunhild_token, "hit", 10)
+    assert_equal "creature_attack_missed", last_line.event_key
+
+    before = current_hit_points(@brunhild)
+    creature_attack(@goblin_tokens[0], @brunhild_token, "hit", 14)
+    creature_attack(@goblin_tokens[0], @brunhild_token, "damage", 4)
+
+    assert_equal before - 6, current_hit_points(@brunhild)
+  end
+
+  test "S1.10 walking away from a goblin within reach offers its attack of opportunity" do
+    skip "Gap: leaving the reach of an enemy offers nothing to the game master"
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    sign_in @player
+    patch game_table_board_token_move_path(@game_table, @brunhild_token), params: { column: 7, row: 10 },
+                                                                          as: :turbo_stream
+
+    assert(@game_table.chat_messages.any? { |line| feed_text(line) =~ /opportunité/i })
+  end
+
+  test "S1.11 Second Wind gives back 1d10 and the level in hit points" do
+    skip "Gap: Second Wind spends a use and heals nothing"
+    wound(@brunhild, 15)
+    sign_in @player
+    patch game_table_character_vital_resource_path(@game_table, @brunhild, "second_wind"),
+          params: { resource_change: "spend" }
+
+    assert_operator current_hit_points(@brunhild), :>, @brunhild.hit_points["max"] - 15
+  end
+
+  test "S1.12 Action Surge gives back the action of the turn" do
+    skip "Gap: Action Surge spends a use and the action stays spent"
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 2)
+    sign_in @player
+    patch game_table_character_vital_resource_path(@game_table, @brunhild, "action_surge"),
+          params: { resource_change: "spend" }
+
+    assert_not_includes @brunhild_token.reload.turn_actions_spent, "action"
+  end
+end
