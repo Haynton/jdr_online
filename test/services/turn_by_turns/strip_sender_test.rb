@@ -35,11 +35,61 @@ class TurnByTurnStripSenderTest < ActiveSupport::TestCase
     assert_includes broadcasts.first.to_html, "src=\"http://example.com/rails/active_storage/"
   end
 
+  test "the strips of everyone read the tokens of the board once" do
+    put_a_hidden_lurker_on_the_board
+    second_player = User.create!(email: "joueuse@example.com", username: "joueuse", password: TEST_PASSWORD)
+    @game_table.participations.create!(user: second_player, role: :player)
+               .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Brune")
+
+    token_reads = count_queries_on("board_tokens") { TurnByTurns::StripSender.new(@game_table.reload).to_everyone }
+
+    assert_equal 1, token_reads
+  end
+
+  test "a token hidden from the players stays out of their strips, drawn after the game master's by the same sender" do
+    put_a_hidden_lurker_on_the_board
+
+    sent_to_the_game_master = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      sent_to_the_player = capture_turbo_stream_broadcasts([@game_table, @participation]) do
+        TurnByTurns::StripSender.new(@game_table.reload).to_everyone
+      end
+      assert_not_includes sent_to_the_player.first.to_html, "Rôdeur"
+    end
+
+    assert_includes sent_to_the_game_master.first.to_html, "Rôdeur"
+  end
+
   test "out of a turn by turn, a change of the board reaches the strips of the players too" do
     @game_table.turn_by_turn.destroy!
 
     assert_turbo_stream_broadcasts([@game_table, @participation]) do
       TurnByTurns::StripSender.new(@game_table.reload).after_board_change
     end
+  end
+
+  private
+
+  # A map on the board, shown to the players, with the token of Aria and a creature hidden from them
+  def put_a_hidden_lurker_on_the_board
+    game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD)
+    @game_table.participations.create!(user: game_master, role: :game_master)
+    crypt = @game_table.game_maps.create!(name: "Crypte", columns: 10, rows: 10, layout: open_floor)
+    BoardMapChanger.new(@game_table, crypt).call
+    @game_table.update_column(:board_map_shown, true)
+    crypt.board_tokens.create!(character: @participation.character, column: 1, row: 1, hidden: false)
+    lurker = @game_table.characters.create!(kind: :monster, name: "Rôdeur")
+    crypt.board_tokens.create!(character: lurker, column: 5, row: 5, hidden: true)
+  end
+
+  def open_floor
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    MapTemplate::BLANK_LAYOUT.merge("floors" => floors)
+  end
+
+  def count_queries_on(table_name, &)
+    count = 0
+    counter = ->(*, payload) { count += 1 if !payload[:cached] && payload[:sql].match?(/FROM "#{table_name}"/) }
+    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &)
+    count
   end
 end

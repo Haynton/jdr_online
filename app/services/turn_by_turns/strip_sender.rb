@@ -1,11 +1,13 @@
 # The strip of the fighters drawn again for each person in the room. Each strip drawn is kept (drawn_for): the page
 # that asked for the change gets the same one in its answer, without drawing it a second time (the strip of the game
-# master holds a quick sheet for every fighter: drawn seven times at each turn for a table of five players, before)
+# master holds a quick sheet for every fighter: drawn seven times at each turn for a table of five players, before).
+# The strips of a sender read the tokens and work out each fighter once (CombatStrip::Roster)
 module TurnByTurns
   class StripSender
     def initialize(game_table)
       @game_table = game_table
       @drawn = {}
+      @combat_roster = CombatStrip::Roster.new(game_table)
     end
 
     # The strip already drawn for this participation by this sender, nil when none was
@@ -55,7 +57,7 @@ module TurnByTurns
 
     def draw_for(participation, rolled)
       ApplicationController.render(partial: "game_rooms/combat_strip", locals: { rolled: }, formats: [:html],
-                                   assigns: { game_room: GameRoom.new(participation) })
+                                   assigns: { game_room: GameRoom.new(participation, combat_roster: @combat_roster) })
     end
 
     # Read afresh before drawing: the table of the participation may be another copy in memory
