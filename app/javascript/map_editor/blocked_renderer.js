@@ -1,7 +1,5 @@
-// The cells painted with the brush « Zones bloquantes » (a map of a table: no token stands on them, MapPassage), drawn
-// over the map in the editor only: a red veil, hatched, so that they show on any floor and on any picture. While they
-// are painted, what blocks by itself shows too (map_editor/passage.js): the empty ground in a paler veil, without
-// hatching, the walls that stop a token in a red line
+// What stops a token, drawn over the map for the game master only: the zones painted in red, hatched so that they show
+// on any floor and any picture; while they are painted, what blocks by itself too (map_editor/passage.js)
 import { cellSize, cellPosition } from "map_editor/square_grid"
 import { createSvgElement } from "map_editor/svg"
 import { refusedMark } from "map_editor/palette"
@@ -9,7 +7,7 @@ import { refusedMark } from "map_editor/palette"
 // Three lines across a cell
 const hatchingCount = 3
 
-export function renderBlockedCells(group, blockedCells) {
+export const renderBlockedCells = (group, blockedCells) => {
   if (blockedCells.size === 0) return
 
   let veil = ""
@@ -28,7 +26,7 @@ export function renderBlockedCells(group, blockedCells) {
 }
 
 // grid: to find the ends of a side. A side is { column, row, sideIndex }
-export function renderNaturalBlocks(group, grid, { emptyCells, sides }) {
+export const renderNaturalBlocks = (group, grid, { emptyCells, sides }) => {
   const layer = createSvgElement("g", { "pointer-events": "none" }, group)
   let veil = ""
   emptyCells.forEach(([column, row]) => {
@@ -47,8 +45,24 @@ export function renderNaturalBlocks(group, grid, { emptyCells, sides }) {
   }
 }
 
+// A side "column,row|column,row" is drawn on the line between its two cells, dashed to tell it from a drawn wall
+export const renderBlockedSides = (group, blockedSides) => {
+  if (blockedSides.size === 0) return
+
+  const lines = [...blockedSides].map((key) => sideLine(key.split("|").map(cellPosition))).join(" ")
+  createSvgElement("path", { d: lines, fill: "none", stroke: refusedMark, "stroke-width": 3, "stroke-opacity": 0.85,
+                             "stroke-dasharray": "5 3", "pointer-events": "none" }, group)
+}
+
+const sideLine = ([[firstColumn, firstRow], [secondColumn, secondRow]]) => {
+  const [column, row] = [Math.max(firstColumn, secondColumn), Math.max(firstRow, secondRow)]
+  if (firstRow === secondRow) return `M${column * cellSize} ${row * cellSize} v${cellSize}`
+
+  return `M${column * cellSize} ${row * cellSize} h${cellSize}`
+}
+
 // Lines from the bottom left to the top right, each one inside the cell
-function cellHatching(left, top) {
+const cellHatching = (left, top) => {
   const step = (cellSize * 2) / (hatchingCount + 1)
   let path = ""
   for (let line = 1; line <= hatchingCount; line++) {

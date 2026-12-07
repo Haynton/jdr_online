@@ -1,11 +1,5 @@
-// The drawing of a map while it is edited: its floors ("column,row" → floor key), its edges ("cell|cell" → edge key)
-// and its objects ({ key, column, row, rotation }), and what a stroke of the editor may change. Also how the map is
-// made (mode: "draw", or "picture" for a picture of one's own) and how its picture sits under the grid (picture:
-// { cells_wide, offset_x, offset_y, opacity }). On a map of a table, the cells painted with the brush « Zones
-// bloquantes » (blocked: no token stands on them, MapPassage) and the tokens of its non-player characters and enemies
-// ({ character_id, column, row }, where the game begins), and the events of its template put on its cells (events:
-// { key, column, row, hidden }, a trap: the game master is told when a token of a player walks on it). Sent to the server as the layout that MapLayoutValidator
-// checks
+// The drawing of a map while it is edited, and what a stroke of the editor may change. Sent to the server as the
+// layout that MapLayoutValidator checks, which describes each of its keys
 import { cellKey, cellPosition, cellSize, sideKey } from "map_editor/square_grid"
 import { doorKey } from "map_edges"
 import { objectOf, footprintSize } from "map_objects"
@@ -15,8 +9,8 @@ export const layoutVersion = 1
 const eraserReach = 5
 
 export default class MapLayout {
-  constructor({ floors = {}, edges = {}, objects = [], mode = "draw", picture = null, blocked = [], tokens = [],
-                events = [] } = {}, grid) {
+  constructor({ floors = {}, edges = {}, objects = [], mode = "draw", picture = null, blocked = [],
+                blocked_sides: blockedSides = [], tokens = [], events = [] } = {}, grid) {
     this.grid = grid
     this.floors = new Map(Object.entries(floors))
     this.edges = new Map(Object.entries(edges))
@@ -24,16 +18,18 @@ export default class MapLayout {
     this.mode = mode
     this.picture = picture && { ...picture }
     this.blocked = new Set(blocked)
+    this.blockedSides = new Set(blockedSides)
     this.tokens = tokens.map((token) => ({ ...token }))
     this.events = events.map((event) => ({ ...event }))
   }
 
-  // The blocked cells and the tokens only once there are some: a map of « Mes cartes » never has any
+  // What is painted or put only once there is some, as the server keeps it
   toJSON() {
     const drawing = { version: layoutVersion, floors: Object.fromEntries(this.floors),
                       edges: Object.fromEntries(this.edges), objects: this.objects, mode: this.mode }
     if (this.picture) drawing.picture = this.picture
     if (this.blocked.size > 0) drawing.blocked = [...this.blocked]
+    if (this.blockedSides.size > 0) drawing.blocked_sides = [...this.blockedSides]
     if (this.tokens.length > 0) drawing.tokens = this.tokens
     if (this.events.length > 0) drawing.events = this.events
     return drawing
@@ -50,14 +46,16 @@ export default class MapLayout {
 
   // Gives back the size of the grid of the copy: the editor makes its grid again when it changed
   restore(snapshot) {
-    const { layout: { floors, edges, objects, mode = "draw", picture = null, blocked = [], tokens = [], events = [] },
-            columns, rows } = JSON.parse(snapshot)
+    const { layout, columns, rows } = JSON.parse(snapshot)
+    const { floors, edges, objects, mode = "draw", picture = null, blocked = [], blocked_sides: blockedSides = [],
+            tokens = [], events = [] } = layout
     this.floors = new Map(Object.entries(floors))
     this.edges = new Map(Object.entries(edges))
     this.objects = objects
     this.mode = mode
     this.picture = picture
     this.blocked = new Set(blocked)
+    this.blockedSides = new Set(blockedSides)
     this.tokens = tokens
     this.events = events
     return { columns, rows }
@@ -73,6 +71,7 @@ export default class MapLayout {
       [...this.edges.keys()].some((key) => key.split("|").some((cell) => isOutside(cellPosition(cell)))) ||
       this.objects.some((placedObject) => this.cellsOf(placedObject).some(isOutside)) ||
       [...this.blocked].some((key) => isOutside(cellPosition(key))) ||
+      [...this.blockedSides].some((key) => key.split("|").some((cell) => isOutside(cellPosition(cell)))) ||
       this.tokens.some((token) => isOutside([token.column, token.row])) ||
       this.events.some((event) => isOutside([event.column, event.row]))
   }
@@ -96,6 +95,7 @@ export default class MapLayout {
     this.objects = this.objects.map((placedObject) => ({ ...placedObject, column: placedObject.column + columnShift,
                                                           row: placedObject.row + rowShift }))
     this.blocked = new Set([...this.blocked].map((key) => cellKey(...moved(key))))
+    this.blockedSides = new Set([...this.blockedSides].map((key) => sideKey(...key.split("|").map(moved))))
     this.tokens = this.tokens.map((token) => ({ ...token, column: token.column + columnShift, row: token.row + rowShift }))
     this.events = this.events.map((event) => ({ ...event, column: event.column + columnShift, row: event.row + rowShift }))
     if (this.picture) {
@@ -126,6 +126,9 @@ export default class MapLayout {
     this.edges = new Map([...this.edges].filter(([key]) => !key.split("|").some((cell) => isOutside(cellPosition(cell)))))
     this.objects = this.objects.filter((placedObject) => !this.cellsOf(placedObject).some(isOutside))
     this.blocked = new Set([...this.blocked].filter((key) => !isOutside(cellPosition(key))))
+    this.blockedSides = new Set([...this.blockedSides].filter((key) => {
+      return !key.split("|").some((cell) => isOutside(cellPosition(cell)))
+    }))
     this.tokens = this.tokens.filter((token) => !isOutside([token.column, token.row]))
     this.events = this.events.filter((event) => !isOutside([event.column, event.row]))
     this.grid = grid
@@ -133,7 +136,7 @@ export default class MapLayout {
 
   isEmpty() {
     return this.floors.size === 0 && this.edges.size === 0 && this.objects.length === 0 && this.blocked.size === 0 &&
-      this.tokens.length === 0 && this.events.length === 0
+      this.blockedSides.size === 0 && this.tokens.length === 0 && this.events.length === 0
   }
 
   // Every token taken off the map (Anthony's decision of 2 December, when the map changes between drawn and picture:
@@ -147,6 +150,7 @@ export default class MapLayout {
     this.edges.clear()
     this.objects = []
     this.blocked.clear()
+    this.blockedSides.clear()
     this.tokens = []
     this.events = []
   }
@@ -248,6 +252,21 @@ export default class MapLayout {
 
   unblock(column, row) {
     return this.blocked.delete(cellKey(column, row))
+  }
+
+  isSideBlocked(side) {
+    return this.blockedSides.has(keyOfSide(side))
+  }
+
+  blockSide(side) {
+    if (this.isSideBlocked(side)) return false
+
+    this.blockedSides.add(keyOfSide(side))
+    return true
+  }
+
+  unblockSide(side) {
+    return this.blockedSides.delete(keyOfSide(side))
   }
 
   // true when the cell changed
@@ -378,14 +397,12 @@ export default class MapLayout {
   }
 }
 
-function keyOfSide({ column, row, neighbourColumn, neighbourRow }) {
+const keyOfSide = ({ column, row, neighbourColumn, neighbourRow }) => {
   return sideKey([column, row], [neighbourColumn, neighbourRow])
 }
 
-// The cells added before the drawing (or taken away before it, negative) when a side of the grid goes from one size to
-// another: half of them. An odd one goes before the drawing from an even size, after it from an odd one, so that the
-// grid grown or shrunk one cell at a time (« + », « − ») alternates its sides, and comes back the same
-function centeringShift(oldSize, newSize) {
+// Half of the cells added before the drawing; an odd one alternates sides, so that « + » then « − » comes back the same
+const centeringShift = (oldSize, newSize) => {
   const change = newSize - oldSize
   if (change >= 0) return Math.floor((change + (oldSize % 2 === 0 ? 1 : 0)) / 2)
 
