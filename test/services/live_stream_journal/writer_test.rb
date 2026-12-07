@@ -21,8 +21,8 @@ class LiveStreamJournalWriterTest < ActiveSupport::TestCase
     assert_equal [1, 2], LiveStreamMessage.of_stream(@table_stream).order(:position).pluck(:position)
     assert_equal game_master_last + 1, LiveStreamMessage.last_position(@game_master_stream)
     sent = ActionCable.server.pubsub.broadcasts(@table_stream).map { |payload| JSON.parse(payload) }
-    assert_equal [1, 2], sent.pluck("position")
-    assert_includes sent.first["content"], 'target="token"'
+    assert_equal [1, 2], sent.map { |message| message[/live-stream-position: (\d+)/, 1].to_i }
+    assert_match(/\A<!-- live-stream-position: 1 --><turbo-stream action="remove" target="token">/, sent.first)
   end
 
   test "a message of a change rolled back is neither kept nor sent" do
@@ -44,11 +44,32 @@ class LiveStreamJournalWriterTest < ActiveSupport::TestCase
     assert_equal 1, broadcasts(@table_stream).size
   end
 
-  test "the old messages are trimmed, the last one always kept" do
-    stale_messages(LiveStreamJournal::Writer::TRIMMED_EVERY - 1)
+  test "the old messages of every stream are trimmed, the last of each emptied" do
+    stale_messages(3)
+    other_stream = "#{@table_stream}:other"
+    LiveStreamMessage.create!(game_table: @game_table, stream_name: other_stream, position: 7, content: "old",
+                              created_at: (LiveStreamJournal::KEPT_FOR + 1.minute).ago)
+
+    LiveStreamJournal::Trimmer.new.call
+
+    assert_equal [[3, ""]], LiveStreamMessage.of_stream(@table_stream).pluck(:position, :content)
+    assert_equal [[7, ""]], LiveStreamMessage.of_stream(other_stream).pluck(:position, :content)
+  end
+
+  test "the recent messages are kept" do
+    Turbo::StreamsChannel.broadcast_remove_to(@game_table, target: "token")
     Turbo::StreamsChannel.broadcast_remove_to(@game_table, target: "token")
 
-    assert_equal [LiveStreamJournal::Writer::TRIMMED_EVERY], LiveStreamMessage.of_stream(@table_stream).pluck(:position)
+    LiveStreamJournal::Trimmer.new.call
+
+    assert_equal 2, LiveStreamMessage.of_stream(@table_stream).where.not(content: "").count
+  end
+
+  test "a message to a table deleted meanwhile is neither kept nor sent" do
+    deleted_table = GameTable.new(id: GameTable.maximum(:id) + 1)
+
+    assert_nothing_raised { Turbo::StreamsChannel.broadcast_remove_to(deleted_table, target: "token") }
+    assert_empty broadcasts(GameTableChannel.stream_name_for(deleted_table))
   end
 
   test "a stream of another object is sent as Turbo sends it, without a number" do
