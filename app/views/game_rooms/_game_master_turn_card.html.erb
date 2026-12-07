@@ -14,7 +14,7 @@
     (game_tables/board_tokens/attack_rolls/new and _roll_window, game_rooms/_turn_attack_dialog); « Fiche », its window too;
     « Inventaire » for an NPC or an enemy, what it carries in its window (GameTables::NpcInventoryItemsController), as a
     player has the panel « Inventaire »;
-    « Sorts » for a player with spells, their deck read above the card (game_rooms/_spell_deck, read_only: the tabs of
+    « Sorts » for a player with spells, their deck read above the card (game_rooms/_spell_deck_on_opening, read only: the tabs of
     their slots and their small cards, each read big; decision of Anthony, 6 December: « en tant que MJ je n'ai aucun
     moyen de vérifier les sorts »); « Demander un jet »; « Tour suivant » %>
 <% fighter = group.fighters.first %>
@@ -66,7 +66,7 @@
       a player %>
   <div class="contents" data-controller="spell-deck"
        data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place">
-  <%= render "game_rooms/spell_deck", character: fighter.character, read_only: true if spells_read %>
+  <%= render "game_rooms/spell_deck_on_opening", character: fighter.character if spells_read %>
   <div class="flex flex-wrap items-center gap-1.5">
     <%# The actions of the turn first, in gold, before the line (as on a player's card; decision of Anthony,
         5 December: icons alone, their names in their tooltips, there is no room for them): « Attaquer » for a creature,

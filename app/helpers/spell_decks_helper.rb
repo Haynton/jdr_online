@@ -42,6 +42,21 @@ module SpellDecksHelper
     [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)]
   ].join(" ").freeze
 
+  # The frame that holds the deck once it is opened (game_rooms/_spell_deck_on_opening)
+  CONTENT_FRAME_ID = "game-room-spell-deck-content".freeze
+
+  # The deck above the card, hidden until « Sorts » opens it (open: drawn again open on a refused spell)
+  def spell_deck_region(open: false, &)
+    tag.div(id: DECK_ID, hidden: !open, role: "region", aria: { label: t("game_rooms.spell_deck.title") },
+            class: "absolute inset-x-0 bottom-full z-30 flex flex-col items-center gap-3",
+            data: { spell_deck_target: "deck" }, &)
+  end
+
+  # Where the frame of the deck asks for it: the character, and on their turn the token that casts
+  def spell_deck_frame_url(character, token: nil)
+    game_table_spell_deck_path(character.game_table, character_id: character.id, board_token_id: token&.id)
+  end
+
   def spell_deck_spells(character)
     castable_spell_groups(character).flat_map { |_title, spells| spells }
   end

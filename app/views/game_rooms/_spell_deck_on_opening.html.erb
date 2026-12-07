@@ -1,0 +1,8 @@
+<%# The deck above the card, filled once « Sorts » shows it (GameTables::SpellDecksController): drawn whole, it weighed
+    up to 370 KB at each change of the strip. The frame keeps a box: a lazy frame without one never loads %>
+<%= spell_deck_region do %>
+  <%= turbo_frame_tag SpellDecksHelper::CONTENT_FRAME_ID, src: spell_deck_frame_url(character, token: local_assigns[:token]),
+                                                         loading: :lazy, class: "flex w-full flex-col items-center gap-3" do %>
+    <p class="<%= GameRoomHelper::ISLAND_CLASSES %> px-4 py-3 text-sm text-muted"><%= t("game_rooms.spell_deck.loading") %></p>
+  <% end %>
+<% end %>

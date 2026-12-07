@@ -161,6 +161,8 @@ Rails.application.routes.draw do
       resource :hand_over_receivers, only: :show
       # A player changes the spells of their character, from the game room (whenever they like, said in the chat)
       resource :spell_choice, only: %i[edit update]
+      # The deck of spells of a character, loaded once « Sorts » opens it (game_rooms/_spell_deck_on_opening)
+      resource :spell_deck, only: :show
       # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
       resource :spell_use, only: :create
       resource :spellbook_copy, only: :create

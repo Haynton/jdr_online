@@ -1936,6 +1936,7 @@ en:
       title: "My spells"
       cards: "My spell cards"
       empty: "No spell to use for now."
+      loading: "Loading my spells…"
       change: "Change my spells"
       levels: "Spell levels and slots"
       slot: "Slot"

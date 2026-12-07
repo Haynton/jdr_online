@@ -4,6 +4,7 @@ require "test_helper"
 # (Intelligence 16: save DC 14, +6 to hit), and Mirelle, a human cleric of the Life Domain (Wisdom 16), against four
 # goblin warriors. A rule the server does not work out yet is skipped with its gap
 class SpellcastersTest < ActionDispatch::IntegrationTest
+  include SpellDeckFrame
   include RuleScenarioTable
 
   SCORES = { strength: 8, dexterity: 14, constitution: 14, intelligence: 16, wisdom: 12, charisma: 10 }.freeze
@@ -169,7 +170,7 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     @ilvara_token.update!(column: 20, row: 5)
     start_the_turns(@mirelle_token, @ilvara_token)
     sign_in @mirelle_player
-    get game_table_path(@game_table)
+    open_the_room_and_its_spell_deck
 
     targets = "#spell-deck-card-healing-word input[name='targets[healing-word][]']"
     assert_select "#{targets}[value='#{@ilvara.id}'][disabled]"
@@ -180,7 +181,7 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     wound(@ilvara, @ilvara.hit_points["current"] + @ilvara.hit_points["max"])
     start_the_turns(@mirelle_token, @ilvara_token)
     sign_in @mirelle_player
-    get game_table_path(@game_table)
+    open_the_room_and_its_spell_deck
 
     targets = "#spell-deck-card-healing-word input[name='targets[healing-word][]']"
     assert_select "#{targets}[value='#{@ilvara.id}'][disabled]"
