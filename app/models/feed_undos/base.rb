@@ -35,6 +35,33 @@ module FeedUndos
 
     private
 
+    # Hit points a line gave back, taken back: neither from the temporary ones nor counted as a hit at 0
+    # What a spell or a potion gave back (healed on its line, TurnSpells::Healing); already_locked: the character the
+    # undo holds, never locked twice
+    def take_back_the_healed(already_locked)
+      Array(@params["healed"]).sort_by { |healed| healed["character_id"].to_i }.each do |healed|
+        id = healed["character_id"]
+        target = id == already_locked&.id ? already_locked : healed_character(id)
+        next unless target
+
+        lower_the_hit_points(target, healed["hit_points_healed"].to_i)
+        target.save!
+      end
+    end
+
+    def healed_character(character_id)
+      Character.lock.find_by(id: character_id, game_table_id: @line.game_table_id)
+    end
+
+    def lower_the_hit_points(character, amount)
+      points = character.hit_points
+      return unless points && amount.positive?
+
+      current = (points["current"] - amount).clamp(0, points["max"])
+      key = character.hit_points_field["key"]
+      character.sheet = character.sheet.to_h.merge(key => points.merge("current" => current))
+    end
+
     def locked_token(param)
       BoardToken.lock.find_by(id: @params[param])
     end

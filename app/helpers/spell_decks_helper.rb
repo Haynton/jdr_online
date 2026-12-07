@@ -5,6 +5,8 @@
 # spells: those the character may cast (castable_spell_groups, the order of the panel), each from its copy in the
 # character (summary_spell_entry)
 module SpellDecksHelper
+  # Who a spell that heals may be cast on, and how many at most (one: a radio button, more: boxes to tick)
+  SpellDeckTargets = Data.define(:most, :characters)
   DECK_ID = "game-room-spell-deck".freeze
   FORM_ID = "game-room-spell-deck-form".freeze
   # The square of the card that opens the deck, in place of the panel « Sorts » out of a fight
@@ -84,6 +86,17 @@ module SpellDecksHelper
   # A spell that needs concentration while another one is held: casting it ends the one held
   def spell_deck_ends_concentration?(character, spell)
     character.concentration_spell.present? && character.game_table.spell_casting.concentration?(spell)
+  end
+
+  # Who a spell that heals may be cast on (SpellCasting#healing_of): the characters of the players, the caster first;
+  # on a turn, those that fight on the board. nil for a spell that heals nothing
+  def spell_deck_healing_targets(character, spell, token)
+    healing = character.game_table.spell_casting.healing_of(spell, spell["level"])
+    return unless healing
+
+    characters = character.game_table.characters.pc.complete.order(:name)
+    characters = characters.where(id: token.game_map.board_tokens.select(:character_id)) if token
+    SpellDeckTargets.new(healing.targets, characters.sort_by { |target| target == character ? 0 : 1 })
   end
 
   def spell_deck_card_id(spell)

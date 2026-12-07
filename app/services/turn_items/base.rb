@@ -7,8 +7,9 @@ module TurnItems
   class Base
     class Refused < StandardError; end
 
-    def initialize(token, item_id)
+    def initialize(token, item_id, random: Random.new)
       @token = token
+      @random = random
       @item_id = item_id
       @game_table = token.character.game_table
       @item_uses = @game_table.item_uses

@@ -1,7 +1,8 @@
 module TurnSpells
   # What casting a spell spends of the character, on a turn (TurnSpells::Cast) or out of a fight
-  # (TurnSpells::NarrationCast): the slot the player chose, and the concentration. Reads @character, @slot and
-  # @spell_casting; raises Cast::Refused for a slot that cannot pay the spell
+  # (TurnSpells::NarrationCast): the slot the player chose, the concentration, and the hit points it gives back to its
+  # targets (Healing). Reads @character, @slot, @spell_casting and @random; raises Cast::Refused for a slot that cannot
+  # pay the spell
   module Spending
     private
 
@@ -16,6 +17,14 @@ module TurnSpells
       raise Cast::Refused if refused
 
       slot_level
+    end
+
+    # What it gave back to its targets, kept on its line ({} when it healed none). The caster among them is its own
+    # object, already locked and saved with the slot
+    def heal(spell, slot_level, targets)
+      targets = targets.sort_by(&:id).map { |target| target.id == @character.id ? @character : target.lock! }
+      healed = Healing.new(@character, spell, slot_level, targets, random: @random).call
+      healed.any? ? { healed: } : {}
     end
 
     # The name of the spell it ends, if any

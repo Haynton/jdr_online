@@ -6,11 +6,29 @@
 # casting time is spent out of its turn (out_of_turn: « Réaction », offered when a creature hits the character,
 # ReactionOffers)
 class SpellCasting
+  # What a spell gives back to each target: its dice (those of a higher slot added), whether the spellcasting modifier
+  # is added, how many targets at most
+  Healing = Data.define(:count, :sides, :bonus, :adds_modifier, :targets)
+
   def initialize(settings)
     @settings = settings.to_h
   end
 
   def offered? = @settings.present?
+
+  # Its healing cast with a slot of slot_level (healing: the fields of the spells that say it), nil for a spell that
+  # heals nothing the server can roll
+  def healing_of(spell, slot_level)
+    fields = @settings["healing"].to_h
+    properties = spell["properties"].to_h
+    dice = CreatureDamage.parse(properties[fields["dice_from"]]) if fields["dice_from"]
+    return unless dice
+
+    higher = higher_slot_dice(properties[fields["per_slot_level_from"]], dice, spell, slot_level)
+    Healing.new(count: dice.count + higher, sides: dice.sides, bonus: dice.bonus,
+                adds_modifier: properties[fields["adds_modifier_from"]] == true,
+                targets: [properties[fields["targets_from"]].to_i, 1].max)
+  end
 
   # « Action bonus », in the words of the spell
   def casting_time_of(spell)
@@ -46,6 +64,14 @@ class SpellCasting
   def out_of_turn_actions = casting_times.select { |time| time["out_of_turn"] }.pluck("turn_action").compact.uniq
 
   private
+
+  # The dice of the same die each slot above the level of the spell adds
+  def higher_slot_dice(text, dice, spell, slot_level)
+    extra = CreatureDamage.parse(text)
+    return 0 unless extra && extra.sides == dice.sides
+
+    extra.count * [slot_level.to_i - spell["level"].to_i, 0].max
+  end
 
   def casting_times = @settings["casting_times"].to_a
 

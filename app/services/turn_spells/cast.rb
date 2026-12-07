@@ -8,7 +8,8 @@ module TurnSpells
   # Out of its turn, in answer to a creature that hit the character (reaction_to: the line of the hit, ReactionOffers):
   # a spell whose casting time spends an action out of the turn (« Réaction »), while the line still waits. Out of
   # its turn too, from the window « Réaction » of the card of the player (out_of_turn: true, decision of Anthony,
-  # 5 December): such a spell, cast before anyone hits (« Contresort »)
+  # 5 December): such a spell, cast before anyone hits (« Contresort »). A spell that heals gives back its hit points to
+  # the characters of the table chosen that fight on the board (healing, Healing)
   class Cast
     include Spending
 
@@ -16,6 +17,8 @@ module TurnSpells
 
     def initialize(token, spell_key, slot = nil, reaction_to: nil, out_of_turn: false)
       @token = token
+      @target_ids = []
+      @random = Random.new
       @spell_key = spell_key.to_s
       @slot = slot.to_s
       @reaction_to = reaction_to
@@ -25,6 +28,13 @@ module TurnSpells
       @spell_casting = @game_table.spell_casting
     end
 
+    # The characters a spell that heals is cast on (Healing), and the dice it rolls
+    def healing(target_ids, random: Random.new)
+      @target_ids = Array(target_ids)
+      @random = random
+      self
+    end
+
     def call
       ActiveRecord::Base.transaction do
         lock_the_turn
@@ -32,12 +42,20 @@ module TurnSpells
         spend(turn_action_of(spell))
         slot_level = spend_a_slot(spell)
         ended = hold_concentration(spell)
+        healed = heal(spell, slot_level || spell["level"], targets)
         @character.save!
-        record(spell, slot_level, ended)
+        record(spell, slot_level, ended, healed)
       end
     end
 
     private
+
+    def targets
+      board = @game_table.board_game_map
+      return [] if @target_ids.empty? || board.nil?
+
+      @game_table.characters.where(id: @target_ids).where(id: board.board_tokens.select(:character_id)).to_a
+    end
 
     def lock_the_turn
       turn_by_turn = TurnByTurn.lock.find_by(game_table_id: @game_table.id)
@@ -64,10 +82,10 @@ module TurnSpells
       @token.update!(turn_actions_spent: @token.turn_actions_spent + [key])
     end
 
-    def record(spell, slot_level, ended)
+    def record(spell, slot_level, ended, healed)
       fighter = @token.displayed_name
       ended_line = record_cast("concentration_ended", fighter:, spell: ended) if ended
-      details = undo_details(spell, ended, ended_line)
+      details = undo_details(spell, ended, ended_line).merge(healed)
       return record_cast("spell_cast", fighter:, spell: spell["name"], **details) unless slot_level
 
       record_cast("spell_cast_with_slot", fighter:, spell: spell["name"], level: slot_level, slot: @slot, **details)

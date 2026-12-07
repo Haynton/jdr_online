@@ -2,9 +2,10 @@ module SheetTemplates
   # What using an item of the bag spends on a turn, from the window « Objets » (character_fields.item_uses,
   # decisions of 4 December, ItemUses): the action of the turn of every item (turn_action), and by category of item
   # (the « category » of its catalog entry, in the words of the game: « Potion ») another action of the turn and
-  # whether one is used up (consumed); and the action of the turn a weapon drawn or stowed spends (weapon_swap)
+  # whether one is used up (consumed); the action of the turn a weapon drawn or stowed spends (weapon_swap); and the
+  # text field of the items whose dice give back hit points to who uses it (healing_from: a potion)
   class ItemUsesCheck < Check
-    PARAMETERS = %w[turn_action categories weapon_swap].freeze
+    PARAMETERS = %w[turn_action categories weapon_swap healing_from].freeze
     CATEGORY_PARAMETERS = %w[category turn_action consumed].freeze
     MAX_CATEGORIES = 32
 
@@ -23,7 +24,13 @@ module SheetTemplates
       errors << [:invalid_item_use_turn_action, {}] unless turn_action?(item_uses["turn_action"])
       swap = item_uses["weapon_swap"]
       errors << [:invalid_item_use_weapon_swap, {}] unless swap.nil? || turn_action?(swap)
-      errors
+      errors + healing_errors(item_uses["healing_from"])
+    end
+
+    def healing_errors(key)
+      return [] if key.nil? || keys_of_type(fields_of("item_fields"), "text").include?(key)
+
+      [[:invalid_item_use_healing_from, { type: type_name("text") }]]
     end
 
     def categories_errors(categories)

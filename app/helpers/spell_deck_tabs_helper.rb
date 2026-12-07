@@ -49,6 +49,13 @@ module SpellDeckTabsHelper
     tabular-nums transition-colors hover:bg-surface-raised data-chosen:border-chosen-line data-chosen:bg-primary-soft
     data-chosen:text-primary-soft-ink
   ].join(" ").freeze
+  # A target of a spell that heals, its box hidden inside (sr-only): the look of a level of slot, chosen while ticked
+  TARGET_CHOICE_CLASSES = %w[
+    relative flex h-8 cursor-pointer items-center rounded-lg border border-line px-2.5 text-xs font-bold text-ink
+    transition-colors hover:bg-surface-raised has-checked:border-chosen-line has-checked:bg-primary-soft
+    has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2
+    has-focus-visible:outline-focus-ring
+  ].join(" ").freeze
   SLOT_DIAMOND_CLASSES = {
     true => "size-[7px] shrink-0 rotate-45 rounded-[1px] bg-brass",
     false => "size-[7px] shrink-0 rotate-45 rounded-[1px] ring-1 ring-field-line ring-inset"

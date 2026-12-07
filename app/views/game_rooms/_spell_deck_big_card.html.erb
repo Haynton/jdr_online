@@ -3,7 +3,8 @@
     the frame and the face of the big card of the Spells step (spells/_card_big_face: its fan, its school and level,
     its name, its marks, its details that scroll), then at its foot what it ends of the concentration held, why it
     cannot be cast now, the levels of slot that may pay it (labels of the tabs of the band, which it covers: the radio
-    buttons stay in the form of the deck), and « Utiliser » (out of a fight) or « Lancer » (on the turn), which sends
+    buttons stay in the form of the deck), who a spell that heals is cast on (its own names, so that a card put away
+    sends none), and « Utiliser » (out of a fight) or « Lancer » (on the turn), which sends
     the spell itself to the form of the deck (name and value of the button, form=). refused: drawn again open, saying
     it was refused. read_only: read by the game master, its face alone (game_rooms/_spell_deck) %>
 <% entry = summary_spell_entry(spell) %>
@@ -42,6 +43,19 @@
             <label for="<%= spell_deck_tab_id(option) %>" class="<%= SpellDeckTabsHelper::SLOT_CHOICE_CLASSES %>"
                    title="<%= spell_deck_slot_name(option) %>" data-spell-deck-target="slotChoice" data-value="<%= option.value %>">
               <%= spell_deck_slot_choice_label(option) %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
+      <% targets = spell_deck_healing_targets(character, spell, token) %>
+      <% if targets&.characters.present? %>
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="<%= card_id %>-targets">
+          <span id="<%= card_id %>-targets" class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.targets", count: targets.most) %></span>
+          <% targets.characters.each do |target| %>
+            <label class="<%= SpellDeckTabsHelper::TARGET_CHOICE_CLASSES %>">
+              <%= tag.input type: targets.most == 1 ? "radio" : "checkbox", name: "targets[#{spell["key"]}][]",
+                            value: target.id, form: SpellDecksHelper::FORM_ID, class: "sr-only" %>
+              <%= target.name %>
             </label>
           <% end %>
         </div>

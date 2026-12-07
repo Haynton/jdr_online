@@ -7,10 +7,15 @@ module SheetTemplates
   # its action), and the label of the pill of the others
   # (other_casting_times_label: « Plus long »). concentration_save: the saving throw asked to keep the concentration
   # after a damage (decision of Anthony, 5 December), a field of the sheet that rolls (field), its difficulty the damage
-  # divided (damage_divisor), never under minimum nor over maximum (SpellCasting#concentration_save_difficulty)
+  # divided (damage_divisor), never under minimum nor over maximum (SpellCasting#concentration_save_difficulty).
+  # healing: the fields of the spells that heal (SpellCasting#healing_of), their dice and those a higher slot adds
+  # (text), whether the spellcasting modifier is added (yes or no) and how many targets (number)
   class SpellCastingCheck < Check
     PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label
-                    concentration_save].freeze
+                    concentration_save healing].freeze
+    # The healing setting that names each field of the spells, with the type of that field
+    HEALING_FIELD_TYPES = { "dice_from" => "text", "per_slot_level_from" => "text", "adds_modifier_from" => "boolean",
+                            "targets_from" => "number" }.freeze
     CASTING_TIME_PARAMETERS = %w[casting_time turn_action out_of_turn].freeze
     CONCENTRATION_SAVE_PARAMETERS = %w[field minimum damage_divisor maximum].freeze
     MAX_CASTING_TIMES = 8
@@ -33,7 +38,18 @@ module SheetTemplates
         errors << [:invalid_spell_concentration_from, {}]
       end
       errors + other_casting_times_errors(spell_casting["other_casting_times_label"]) +
-        concentration_save_errors(spell_casting["concentration_save"])
+        concentration_save_errors(spell_casting["concentration_save"]) + healing_errors(spell_casting["healing"])
+    end
+
+    def healing_errors(healing)
+      return [] if healing.nil? || valid_healing?(healing)
+
+      [[:invalid_spell_healing, {}]]
+    end
+
+    def valid_healing?(healing)
+      healing.is_a?(Hash) && healing.key?("dice_from") && (healing.keys - HEALING_FIELD_TYPES.keys).empty? &&
+        healing.all? { |parameter, key| spell_field?(key, HEALING_FIELD_TYPES[parameter]) }
     end
 
     def concentration_save_errors(save)
