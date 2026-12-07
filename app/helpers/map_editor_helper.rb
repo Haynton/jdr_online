@@ -32,7 +32,7 @@ module MapEditorHelper
   # The tabs of the panel, named like the menus of a city builder (decision of 29 November); « Mise en scène » only on a
   # map of a table
   def map_editor_tabs(map)
-    tabs = [["build", t("map_templates.editor.build_tab")], ["block", t("map_templates.editor.blocked_zones")]]
+    tabs = [["build", t("map_templates.editor.build_tab")]]
     map_of_table?(map) ? tabs + [["scene", t("map_templates.editor.scene_tab")]] : tabs
   end
 

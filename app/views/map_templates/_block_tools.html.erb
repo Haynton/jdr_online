@@ -1,10 +1,10 @@
-<%# The tab « Zones bloquantes » of the map editors: what stops a token, never seen by the players (MapPassage) %>
-<% controller = local_assigns.fetch(:controller, "map-editor") %>
-<div class="px-3.5 py-3">
+<%# What stops a token, never seen by the players (MapPassage): after the drawing, so that it is offered on a picture too %>
+<%= render layout: "map_templates/panel_section", locals: { title: t("map_templates.editor.blocked_zones"), group: "map-build" } do %>
   <p class="mb-3 text-xs text-muted"><%= t("map_templates.block_tools.hint") %></p>
   <ul class="grid grid-cols-2 gap-1.5">
     <% map_block_tools.each do |kind, label| %>
-      <li><%= render "map_templates/tool", kind: kind, key: kind, label: label, controller: controller %></li>
+      <li><%= render "map_templates/tool", kind: kind, key: kind, label: label,
+                                           controller: local_assigns.fetch(:controller, "map-editor") %></li>
     <% end %>
   </ul>
-</div>
+<% end %>

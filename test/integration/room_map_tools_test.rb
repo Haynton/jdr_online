@@ -369,7 +369,7 @@ class RoomMapToolsTest < ActionDispatch::IntegrationTest
     get game_table_board_map_editor_path(@game_table)
     assert_response :ok
     assert_select "turbo-frame#room-map-editor-build button[data-tool-kind=floor][data-action='room-map-editor#chooseTool']"
-    assert_select "#room-map-editor-panel-block button[data-tool-kind=side_blocker][data-action='room-map-editor#chooseTool']"
+    assert_select "#room-map-editor-panel-build button[data-tool-kind=side_blocker][data-action='room-map-editor#chooseTool']"
   end
 
   test "the map editor of the room offers every character of the players, their presence by a dot, like « Préparer »" do

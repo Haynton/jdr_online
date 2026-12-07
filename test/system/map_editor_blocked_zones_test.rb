@@ -11,16 +11,16 @@ class MapEditorBlockedZonesTest < ApplicationSystemTestCase
     sign_in_as_game_master
   end
 
-  test "a map of « Mes cartes » gets its blocked cells and walls from the tab Zones bloquantes" do
+  test "a map of « Mes cartes » gets its blocked cells and walls from Construire, under Nature" do
     open_editor
-    find("#map-editor-tab-block").click
+    open_blocked_zones
 
-    find("#map-editor-panel-block button[data-tool-kind=side_blocker]", text: "Mur bloquant").click
+    find("#map-editor-panel-build button[data-tool-kind=side_blocker]", text: "Mur bloquant").click
     click_near_the_right_side_of(3, 3)
     wait_for_saved_layout { |layout| layout["blocked_sides"] == ["3,3|4,3"] }
     assert_selector "[data-map-editor-target=drawing] path[stroke-dasharray='5 3']", visible: :all
 
-    find("#map-editor-panel-block button[data-tool-kind=blocker]", text: "Case bloquante").click
+    find("#map-editor-panel-build button[data-tool-kind=blocker]", text: "Case bloquante").click
     click_board_cell(6, 6)
     wait_for_saved_layout { |layout| layout["blocked"] == ["6,6"] }
   end
@@ -28,12 +28,25 @@ class MapEditorBlockedZonesTest < ApplicationSystemTestCase
   test "a blocked wall clicked again in the same stroke goes away" do
     @tavern.update!(layout: @tavern.layout.merge("blocked_sides" => ["3,3|4,3"]))
     open_editor
-    find("#map-editor-tab-block").click
+    open_blocked_zones
 
-    find("#map-editor-panel-block button[data-tool-kind=side_blocker]").click
+    find("#map-editor-panel-build button[data-tool-kind=side_blocker]").click
     click_near_the_right_side_of(3, 3)
 
     wait_for_saved_layout { |layout| layout["blocked_sides"].nil? }
+  end
+
+  test "on a map played on a picture, the blocked zones stay offered under the settings of the picture" do
+    @tavern.picture.attach(io: file_fixture("wide.jpg").open, filename: "wide.jpg")
+    @tavern.update!(layout: @tavern.layout.merge("mode" => "picture"))
+    open_editor
+    assert_selector "[data-map-editor-target=drawingPanel]", visible: :hidden
+    open_blocked_zones
+
+    find("#map-editor-panel-build button[data-tool-kind=side_blocker]").click
+    click_near_the_right_side_of(3, 3)
+
+    wait_for_saved_layout { |layout| layout["blocked_sides"] == ["3,3|4,3"] }
   end
 
   private
@@ -52,6 +65,10 @@ class MapEditorBlockedZonesTest < ApplicationSystemTestCase
     wait_for_controller("[data-controller~=map-editor]", "map-editor")
     find("body").send_keys(:escape)
     assert_no_selector "#map-editor-help"
+  end
+
+  def open_blocked_zones
+    find("#map-editor-panel-build summary", text: /zones bloquantes/i).click
   end
 
   # Two units inside the cell: the side nearest to the pointer is the one the tool takes

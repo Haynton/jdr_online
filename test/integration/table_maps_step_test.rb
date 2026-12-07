@@ -81,7 +81,7 @@ class TableMapsStepTest < ActionDispatch::IntegrationTest
                   game_table_game_map_layout_path(@game_table, game_map)
     assert_select "header input[name='game_map[name]'][value=Taverne]"
     assert_select "header a[href=?]", game_table_preparation_path(@game_table, tab: "maps"), text: /Cartes de la table/
-    assert_select "#map-editor-panel-block button[data-tool-kind=side_blocker]", text: "Mur bloquant"
+    assert_select "#map-editor-panel-build button[data-tool-kind=side_blocker]", text: "Mur bloquant"
 
     new_drawing = drawing.merge("edges" => { "1,1|2,1" => "door" }, "blocked" => ["5,5"])
     patch game_table_game_map_layout_path(@game_table, game_map), params: { layout: new_drawing.to_json, columns: "30" }

@@ -17,9 +17,10 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
                   map_template_layout_path(@map_template)
     assert_includes css_select("main[data-controller=map-editor]").first["data-map-editor-layout-value"], '"1,1":"room"'
     assert_select "header h1", text: "La taverne"
-    assert_select "#map-editor-tab-block", text: "Zones bloquantes"
-    assert_select "#map-editor-panel-block button[data-tool-kind=blocker]", text: "Case bloquante"
-    assert_select "#map-editor-panel-block button[data-tool-kind=side_blocker]", text: "Mur bloquant"
+    # Under Nature, and also under the settings of a picture: outside the panel of the drawing
+    assert_select "#map-editor-panel-build > div:not([data-map-editor-target]) details summary", text: /Zones bloquantes/
+    assert_select "#map-editor-panel-build button[data-tool-kind=blocker]", text: "Case bloquante"
+    assert_select "#map-editor-panel-build button[data-tool-kind=side_blocker]", text: "Mur bloquant"
     assert_select "[aria-orientation=vertical] button[data-tool-kind=blocker]", count: 0
     assert_select "#map-editor-tab-tokens", count: 0
     # Undo and redo with the tools of the drawing, in a column over the board (decisions of 29 November), each with
@@ -46,7 +47,7 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     # « Mes cartes » is the way back of the bar: not again in the panel (Anthony's request)
     assert_select "aside a[href=?]", map_templates_path, count: 0
     assert_select "[data-controller=map-help][hidden] button[aria-controls=map-editor-help][aria-label=?]", "Aide"
-    assert_select "aside [role=tablist][hidden] button[role=tab][id^=map-editor-tab-]", count: 2
+    assert_select "aside [role=tablist][hidden] button[role=tab][id^=map-editor-tab-]", count: 1
     # How the map is made, in the bar: drawn here, the drawing panel shown, the panel of the picture hidden
     assert_select "header input[name=map-making][value=draw][checked]"
     assert_select "header input[name=map-making][value=picture]:not([checked])"
@@ -59,12 +60,11 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] input[name=_method][value=delete]", map_template_path(@map_template), count: 0
   end
 
-  test "a map of « Mes cartes » has the tabs Construire and Zones bloquantes, never folded; no maps ready" do
+  test "the panel of a map of « Mes cartes » has the tab Construire only, searched, never folded; no maps ready to use" do
     get edit_map_template_path(@map_template)
 
-    assert_select "aside[data-controller~=tabs] [role=tab]", count: 2
+    assert_select "aside[data-controller~=tabs] [role=tab]", count: 1
     assert_select "#map-editor-tab-build", text: "Construire"
-    assert_select "#map-editor-tab-block", text: "Zones bloquantes"
     assert_select "#map-editor-panel-build [data-catalog-search-target=tools][hidden] input[type=search]"
     # No more fold button: the map zooms out far enough (decision of 29 November)
     assert_select "button[aria-controls=map-editor-panel-content]", count: 0
@@ -76,7 +76,8 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     get edit_map_template_path(@map_template)
 
     assert_select "#map-editor-panel-build details[name=map-build][open] summary", text: /Sols/
-    assert_select "#map-editor-panel-build details[name=map-build]", count: 2 + MapObjects::FAMILIES.size
+    # Floors, walls and doors, the families of objects, then the blocked zones
+    assert_select "#map-editor-panel-build details[name=map-build]", count: 2 + MapObjects::FAMILIES.size + 1
     assert_select "#map-editor-panel-build details summary", text: /Mobilier/
     assert_select "#map-editor-panel-build button[data-tool-kind=object]", count: MapObjects::ALL.size
     assert_select "button[data-tool-key=bed] span[aria-hidden=true]", text: "2×1"
