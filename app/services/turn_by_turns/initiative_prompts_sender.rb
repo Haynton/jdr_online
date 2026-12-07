@@ -22,7 +22,21 @@ module TurnByTurns
       end
     end
 
+    def current_streams(game_room)
+      dice_initiative = { action: :replace, target: GameRoomDiceHelper::INITIATIVE_ID,
+                          partial: "game_rooms/panels/dice_initiative", locals: { game_room: } }
+      return [dice_initiative] if game_room.game_master?
+
+      [initiative_prompt(game_room.participation), dice_initiative]
+    end
+
     private
+
+    def initiative_prompt(participation)
+      { action: :replace, target: GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID,
+        partial: "game_rooms/initiative_prompt",
+        locals: { game_table: @game_table, awaited: PlayerInitiative.new(participation).awaited? } }
+    end
 
     def send_the_window(participation)
       Turbo::StreamsChannel.broadcast_replace_to(

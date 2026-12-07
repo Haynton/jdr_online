@@ -1,8 +1,8 @@
 require "test_helper"
 
-# What the turn by turn shows someone, asked again by their page after a lost connection: the strip, the window of the
+# What the game room shows someone, asked again by their page after a lost connection: the strip, the window of the
 # roll for a player, the initiative of the panel « Dés »
-class TurnByTurnStatesTest < ActionDispatch::IntegrationTest
+class RoomStatesTest < ActionDispatch::IntegrationTest
   setup do
     @game_master = create_user("maitre")
     @player = create_user("joueur")
@@ -25,7 +25,7 @@ class TurnByTurnStatesTest < ActionDispatch::IntegrationTest
   test "a player gets their strip, the window of their roll still awaited and the initiative of « Dés »" do
     sign_in @player
 
-    get game_table_turn_by_turn_state_path(@game_table), as: :turbo_stream
+    get game_table_room_state_path(@game_table), as: :turbo_stream
 
     assert_response :ok
     assert_select "turbo-stream[target=game-room-combat-strip] template [data-combat-strip-state-value=preparing]"
@@ -36,7 +36,7 @@ class TurnByTurnStatesTest < ActionDispatch::IntegrationTest
   test "the game master gets their strip, never the window of a player" do
     sign_in @game_master
 
-    get game_table_turn_by_turn_state_path(@game_table), as: :turbo_stream
+    get game_table_room_state_path(@game_table), as: :turbo_stream
 
     assert_select "turbo-stream[target=game-room-combat-strip] template [data-combat-strip-state-value=preparing]"
     assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}]", count: 0
@@ -45,7 +45,7 @@ class TurnByTurnStatesTest < ActionDispatch::IntegrationTest
   test "someone who is not at the table gets nothing" do
     sign_in create_user("autre")
 
-    get game_table_turn_by_turn_state_path(@game_table), as: :turbo_stream
+    get game_table_room_state_path(@game_table), as: :turbo_stream
 
     assert_response :not_found
   end
