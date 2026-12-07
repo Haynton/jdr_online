@@ -49,6 +49,11 @@ class GameMap < ApplicationRecord
     self.image = file
   end
 
+  # Changes with what draws the whole board again: another map, size, way of making it or picture
+  def board_key
+    [id, columns, rows, layout&.dig("mode"), image.attachment&.blob_id].join("-")
+  end
+
   # Played on its picture: the drawing says so (MapTemplate, mode "picture")
   def on_picture?
     drawn? && layout["mode"] == "picture"

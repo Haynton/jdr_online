@@ -1,0 +1,3 @@
+<% @streams.each do |stream| %>
+  <%= turbo_stream.action(stream[:action], stream[:target], **stream.except(:action, :target)) %>
+<% end %>

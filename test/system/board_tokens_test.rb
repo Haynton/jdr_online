@@ -165,6 +165,22 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector "#{goblin}[data-drawn-before]", visible: :all
   end
 
+  test "a page whose connection came back draws the tokens it missed, on the same board" do
+    open_room_as("joueur")
+    execute_script("document.querySelector('#game-room-board-player svg').dataset.sameBoard = ''")
+    goblin = @game_table.characters.find_by!(name: "Gobelin")
+    @game_table.board_game_map.board_tokens.create!(character: goblin, column: 4, row: 4, hidden: false)
+
+    execute_script(<<~JS)
+      const streams = document.querySelectorAll("turbo-cable-stream-source")
+      streams.forEach((stream) => stream.removeAttribute("connected"))
+      setTimeout(() => streams.forEach((stream) => stream.setAttribute("connected", "")), 50)
+    JS
+
+    assert_selector "[data-board-token-id][data-name=Gobelin]", visible: :all
+    assert_selector "#game-room-board-player svg[data-same-board]", visible: :all
+  end
+
   private
 
   def create_user(username)

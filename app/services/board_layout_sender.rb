@@ -10,6 +10,14 @@ class BoardLayoutSender
     game_master ? GAME_MASTER_LAYOUT_ID : PLAYER_LAYOUT_ID
   end
 
+  def self.current_streams(game_room, _shown)
+    board_map = game_room.board_map
+    return [] unless board_map&.drawn?
+
+    [{ action: :replace, target: layout_id(game_master: game_room.game_master?), partial: "game_rooms/board_layout",
+       locals: { game_map: board_map, game_master: game_room.game_master? } }]
+  end
+
   def initialize(game_table)
     @game_table = game_table
   end
