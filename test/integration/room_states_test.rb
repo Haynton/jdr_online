@@ -103,6 +103,55 @@ class RoomStatesTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=#{BoardTokensSender::PLAYER_TOKENS_ID}]", count: 0
   end
 
+  test "the chat gets only the lines after the last one the page shows, in their order" do
+    shown = ChatMessage.post(@game_table, @game_master, "La porte grince.")
+    first_missed = ChatMessage.post(@game_table, @game_master, "Un bruit sourd.")
+    second_missed = ChatMessage.post(@game_table, @player, "J'avance.")
+    sign_in @player
+
+    get game_table_room_state_path(@game_table, chat_after: shown.id), as: :turbo_stream
+
+    appended = css_select("turbo-stream[action=append][target=#{ChatMessage::FEED_TARGET}] template li")
+    assert_equal [first_missed.id, second_missed.id].map { |line| "chat_message_#{line}" }, appended.pluck("id")
+  end
+
+  test "a line the page shows is drawn again only once undone by the game master" do
+    undone = ChatMessage.post(@game_table, @player, "Je triche.")
+    kept = ChatMessage.post(@game_table, @player, "Je ne triche pas.")
+    undone.update!(undone_at: Time.current)
+    sign_in @player
+
+    get game_table_room_state_path(@game_table, chat_after: kept.id), as: :turbo_stream
+
+    assert_select "turbo-stream[action=replace][method=morph][target=chat_message_#{undone.id}]"
+    assert_select "turbo-stream[target=chat_message_#{kept.id}]", count: 0
+    assert_select "turbo-stream[action=append]", count: 0
+  end
+
+  test "a page without any line gets the whole feed" do
+    line = ChatMessage.post(@game_table, @game_master, "Bienvenue.")
+    sign_in @player
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    assert_select "turbo-stream[action=append] template li#chat_message_#{line.id}"
+  end
+
+  test "a player never gets a line for the game master only, nor a private message between two others" do
+    @game_table.participations.create!(user: create_user("barde"), role: :player)
+               .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Lyra")
+    hidden = ChatMessage.record_event(@game_table, :experience_given, game_master_only: true, character: "Aria",
+                                                                      count: 300)
+    whisper = ChatMessage.post(@game_table, @game_master, "/mp Lyra Un secret.")
+    assert whisper.persisted?
+    sign_in @player
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    assert_select "li#chat_message_#{hidden.id}", count: 0
+    assert_select "li#chat_message_#{whisper.id}", count: 0
+  end
+
   private
 
   def create_user(username)
