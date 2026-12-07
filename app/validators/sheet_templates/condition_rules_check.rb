@@ -2,7 +2,9 @@ module SheetTemplates
   # The rules of a condition about its source and its levels (Anthony's bug 11 of 6 December), checked with the rest of
   # the condition by ConditionsCheck: has_source and unseen, true or nothing; attacking_when (its attack modes only
   # while its source is in sight, or against another target than its source), on a condition that has a source; per
-  # level (d20_penalty, speed_penalty: numbers from 0), on a condition that has levels
+  # level (d20_penalty, speed_penalty: numbers from 0), on a condition that has levels. How it holds a fighter in place:
+  # stops_movement (its speed 0, true or nothing), left_by_moving_for (the part of its speed a move spends to leave it,
+  # above 0 up to 1: prone, half)
   class ConditionRulesCheck
     PER_LEVEL_PARAMETERS = %w[d20_penalty speed_penalty].freeze
 
@@ -12,7 +14,7 @@ module SheetTemplates
     end
 
     def errors
-      flag_errors + attacking_when_errors + per_level_errors
+      flag_errors + attacking_when_errors + per_level_errors + movement_errors
     end
 
     private
@@ -29,6 +31,13 @@ module SheetTemplates
       return [] if ConditionsCheck::ATTACKING_WHENS.include?(modes["attacking_when"]) && @condition["has_source"]
 
       [[:invalid_condition_attacking_when, { condition: @name }]]
+    end
+
+    def movement_errors
+      stops, part = @condition.values_at("stops_movement", "left_by_moving_for")
+      return [] if [nil, true].include?(stops) && (part.nil? || (part.is_a?(Numeric) && part.positive? && part <= 1))
+
+      [[:invalid_condition_movement, { condition: @name }]]
     end
 
     def per_level_errors

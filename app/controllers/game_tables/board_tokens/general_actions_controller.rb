@@ -16,6 +16,7 @@ module GameTables
         @token.reload
         TurnByTurns::TurnActionsSender.new(@game_table).after_click(@token, by_game_master: false)
         TurnByTurns::MovementSender.new(@game_table).to_game_master(@token)
+        CharacterValuesSender.new(@token.character.reload).to_the_table if @token.character.pc?
         render formats: :turbo_stream
       rescue GeneralActions::Take::Refused, ActionController::ParameterMissing
         @refused = true

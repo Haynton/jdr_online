@@ -1,6 +1,7 @@
 # How far a token moves on its turn during the turn by turn (decisions of 3 December): its speed, read in the number
 # field the grid of the template names (speed_from for a player's character, npc_speed_from for the others), slowed when
-# the character carries too much or by the levels of its conditions (exhaustion), in whole cells of the map. What it
+# the character carries too much or by the levels of its conditions (exhaustion), 0 while one holds it in place
+# (grappled), in whole cells of the map; a move first leaves a condition left by moving (TokenStandingUp). What it
 # spent this turn (movement_spent) and whether its next diagonal costs 2 (next_diagonal_doubled) are set back by
 # TurnByTurn when its turn starts, and so are the times it dashed (movement_dashes, « Foncer »: its speed once more each
 # time, GeneralActionEffects::Dash). No speed: no limit. A creature of the game master counts its moves too, never
@@ -108,6 +109,8 @@ module TokenMovement
   end
 
   def walk_and_stop(column, row, on_its_turn:)
+    return unless leave_the_condition_left_by_moving(spending: on_its_turn)
+
     walk = walk_for_a_player(column, row, on_its_turn:)
     return unless walk
 
@@ -116,9 +119,7 @@ module TokenMovement
     walk.map(&:cell) if stop_on(walk.last, spending: on_its_turn)
   end
 
-  def forget_the_last_walk
-    self.last_walk = nil
-  end
+  def forget_the_last_walk = self.last_walk = nil
 
   def within_what_is_left(way)
     left = remaining_cells
@@ -137,7 +138,7 @@ module TokenMovement
 
     value = character.encumbered_value_of(field) || sheet_in_play[field["key"]]
     speed = BigDecimal(value.to_s, exception: false) unless value.nil?
-    [speed - character.speed_lost_to_conditions.to_d, 0].max if speed
+    character.speed_left_by_conditions(speed) if speed
   end
 
   def speed_field

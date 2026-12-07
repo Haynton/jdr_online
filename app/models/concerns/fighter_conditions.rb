@@ -59,19 +59,32 @@ module FighterConditions
     penalty_of_levels("speed_penalty")
   end
 
+  # Held in place by one of its conditions (stops_movement: grappled, restrained): its speed is 0
+  def held_in_place_by_conditions? = held_conditions.any? { |condition| condition["stops_movement"] }
+
+  # The condition a move leaves for a part of its speed (left_by_moving_for: prone, half), nil without one
+  def condition_left_by_moving
+    held_conditions.find { |condition| condition["left_by_moving_for"] }
+  end
+
   # Its speed shown less what its conditions take, never under 0; any other field, or without a loss, as it is
   def value_slowed_by_conditions(field, value)
-    lost = speed_lost_to_conditions
-    return value if lost.zero? || value.nil? || !slowed_by_conditions?(field)
+    return value if value.nil? || !slowed_by_conditions?(field)
 
-    left = [value.to_d - lost.to_d, 0].max
+    left = speed_left_by_conditions(value.to_d)
     left == left.to_i ? left.to_i : left.to_f
+  end
+
+  # A speed less what its conditions take, never under 0; 0 while one holds it in place
+  def speed_left_by_conditions(speed)
+    held_in_place_by_conditions? ? 0 : [speed - speed_lost_to_conditions.to_d, 0].max
   end
 
   # The field of the speed the grid reads (speed_from, npc_speed_from), while its conditions take from it
   def slowed_by_conditions?(field)
     grid = conditions_game_table.grid
-    speed_lost_to_conditions.positive? && field["key"] == grid[pc? ? "speed_from" : "npc_speed_from"]
+    (speed_lost_to_conditions.positive? || held_in_place_by_conditions?) &&
+      field["key"] == grid[pc? ? "speed_from" : "npc_speed_from"]
   end
 
   # The conditions that take from its d20, with their level (« Épuisement 2 »)
@@ -100,10 +113,12 @@ module FighterConditions
       "source_name" => (conditions_game_table.characters.find_by(id: source_id)&.name if source_id) }.compact
   end
 
+  def held_conditions
+    conditions_game_table.conditions.select { |condition| conditions.include?(condition["key"]) }
+  end
+
   def leveled_conditions(penalty)
-    conditions_game_table.conditions.select do |condition|
-      conditions.include?(condition["key"]) && condition.dig("per_level", penalty)
-    end
+    held_conditions.select { |condition| condition.dig("per_level", penalty) }
   end
 
   def penalty_of_levels(penalty)
