@@ -6,21 +6,26 @@
 module GameTables
   class SpellUsesController < ApplicationController
     include SharesCharacterChanges
+    include SharesSpellHealing
 
     def create
       @participation = current_user.participations.accepted.player.find_by!(game_table_id: params[:game_table_id])
       character = @participation.character
       raise ActiveRecord::RecordNotFound unless character&.complete?
 
-      TurnSpells::NarrationCast.new(character, params.require(:spell), params[:slot]).call
-      shared = share_the_new_values(character.reload)
-      render turbo_stream: [render_the_deck(character), shared].join
+      share_the_healed(cast(character))
+      render turbo_stream: [render_the_deck(character), share_the_new_values(character.reload)].join
     rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing
       render turbo_stream: render_the_deck(character, refused_spell: params[:spell].to_s),
              status: :unprocessable_content
     end
 
     private
+
+    def cast(character)
+      spell = params.require(:spell)
+      TurnSpells::NarrationCast.new(character, spell, params[:slot]).healing(chosen_targets(spell)).call
+    end
 
     def render_the_deck(character, refused_spell: nil)
       turbo_stream.replace(SpellDecksHelper::DECK_ID, partial: "game_rooms/spell_deck",

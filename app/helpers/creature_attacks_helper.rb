@@ -25,7 +25,16 @@ module CreatureAttacksHelper
     params = chat_message.event_params
     t(RESULT_KEYS.fetch(chat_message.event_key), target: target&.token&.numbered_name, total: params["total"],
                                                  armor_class: params["armor_class"], kind: params["damage_kind"],
-                                                 damage: params["damage"])
+                                                 damage: params["damage"],
+                                                 critical: creature_critical_text(chat_message))
+  end
+
+  # A critical hit says its damage dice are rolled twice, its damage that it was one
+  def creature_critical_text(chat_message)
+    return "" unless chat_message.event_params["critical"]
+
+    key = creature_damage_line?(chat_message) ? "critical_damage" : "critical"
+    t("game_tables.board_tokens.attack_rolls.roll_window.#{key}")
   end
 
   # A line of its damage, rolled alone or taken from its target: nothing to roll after it

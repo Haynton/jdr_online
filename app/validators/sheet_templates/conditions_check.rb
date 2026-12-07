@@ -9,7 +9,7 @@ module SheetTemplates
   # of its source and of its levels: ConditionRulesCheck
   class ConditionsCheck < Check
     PARAMETERS = %w[key label description levels attack_modes taken_with_feature ends_at_turn_start has_source unseen
-                    per_level].freeze
+                    per_level stops_movement left_by_moving_for].freeze
     ATTACK_MODE_PARAMETERS = %w[attacking attacking_ability attacked attacked_from_afar attacking_when
                                 critical_up_close].freeze
     # Read by TurnAttacks::ConditionModes, only on a condition that names its source (has_source)

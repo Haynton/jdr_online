@@ -3,9 +3,11 @@
     the frame and the face of the big card of the Spells step (spells/_card_big_face: its fan, its school and level,
     its name, its marks, its details that scroll), then at its foot what it ends of the concentration held, why it
     cannot be cast now, the levels of slot that may pay it (labels of the tabs of the band, which it covers: the radio
-    buttons stay in the form of the deck), and « Utiliser » (out of a fight) or « Lancer » (on the turn), which sends
-    the spell itself to the form of the deck (name and value of the button, form=). refused: drawn again open, saying
-    it was refused. read_only: read by the game master, its face alone (game_rooms/_spell_deck) %>
+    buttons stay in the form of the deck), who a spell that heals is cast on (its own names, so that a card put away
+    sends none; out of its range on a turn, greyed; « Tous » ticks them all), and « Utiliser » (out of a fight) or
+    « Lancer » (on the turn), which sends the spell itself to the form of the deck (name and value of the button,
+    form=). refused: drawn again open, saying it was refused.
+    read_only: read by the game master, its face alone (game_rooms/_spell_deck) %>
 <% entry = summary_spell_entry(spell) %>
 <% refusal = spell_deck_refusal(character, spell, token) %>
 <% card_id = spell_deck_card_id(spell) %>
@@ -25,7 +27,7 @@
   <% if local_assigns[:read_only] %>
     <span class="block h-6.5 shrink-0" aria-hidden="true"></span>
   <% else %>
-    <div class="relative flex flex-col gap-2 px-5.5 pt-2.5 pb-6.5">
+    <div class="relative flex flex-col gap-1.5 px-5.5 pt-2 pb-6.5">
       <% if refused %>
         <p class="text-xs font-semibold text-error-ink" role="alert"><%= t("game_rooms.spell_deck.refused") %></p>
       <% elsif refusal %>
@@ -36,7 +38,7 @@
       <% end %>
       <% slots = spell_deck_slots(character, spell) %>
       <% if slots.any? %>
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1">
           <span class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.slot") %></span>
           <% slots.each do |option| %>
             <label for="<%= spell_deck_tab_id(option) %>" class="<%= SpellDeckTabsHelper::SLOT_CHOICE_CLASSES %>"
@@ -46,8 +48,28 @@
           <% end %>
         </div>
       <% end %>
+      <% targets = spell_deck_healing_targets(character, spell, token) %>
+      <% if targets&.targets.present? %>
+        <div class="flex flex-wrap items-center gap-1" role="group" aria-labelledby="<%= card_id %>-targets" data-controller="check-all">
+          <span id="<%= card_id %>-targets" class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.targets", count: targets.most) %></span>
+          <% if targets.whole_group? %>
+            <button type="button" aria-pressed="false" class="<%= SpellDeckTabsHelper::WHOLE_GROUP_CLASSES %>"
+                    data-check-all-target="button" data-action="check-all#toggle"><%= t("game_rooms.spell_deck.whole_group") %></button>
+          <% end %>
+          <% targets.targets.each do |target| %>
+            <label class="<%= SpellDeckTabsHelper::TARGET_CHOICE_CLASSES %>" title="<%= t("game_rooms.spell_deck.out_of_range") unless target.reached %>">
+              <%= tag.input type: targets.most == 1 ? "radio" : "checkbox", name: "targets[#{spell["key"]}][]",
+                            value: target.character.id, form: SpellDecksHelper::FORM_ID, class: "sr-only",
+                            disabled: !target.reached,
+                            data: { check_all_target: ("box" if target.reached), action: "check-all#showState" } %>
+              <%= target.character.name %>
+              <% unless target.reached %><span class="sr-only"><%= t("game_rooms.spell_deck.out_of_range") %></span><% end %>
+            </label>
+          <% end %>
+        </div>
+      <% end %>
       <button type="submit" form="<%= SpellDecksHelper::FORM_ID %>" name="spell" value="<%= spell["key"] %>"
-              class="<%= button_classes(:primary, full_width: true) %> gap-2" <%= "disabled" if refusal %>>
+              class="<%= button_classes(:primary, full_width: true) %> mt-2 gap-2" <%= "disabled" if refusal %>>
         <%= render "shared/icons/wand_sparkles", css_class: "size-4" %><%= spell_deck_submit_label(token) %>
       </button>
     </div>

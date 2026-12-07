@@ -45,9 +45,24 @@ module SpellDeckTabsHelper
   # A level on the big card that may pay its spell: a label of the tab of the band (its radio button), in gold once
   # chosen (data-chosen, spell_deck_controller.js#markChosen)
   SLOT_CHOICE_CLASSES = %w[
-    flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-bold text-ink
+    flex h-5 cursor-pointer items-center gap-1 rounded-md border border-line px-1.5 text-[10px] font-bold text-ink
     tabular-nums transition-colors hover:bg-surface-raised data-chosen:border-chosen-line data-chosen:bg-primary-soft
     data-chosen:text-primary-soft-ink
+  ].join(" ").freeze
+  # A target of a spell that heals, its box hidden inside (sr-only): as small as a level of slot (20 px, decisions of
+  # Anthony, 7 December: six players took three lines, the text of the spell had no room left), faded out of range
+  TARGET_CHOICE_CLASSES = %w[
+    relative flex h-5 cursor-pointer items-center rounded-md border border-line px-1.5 text-[10px] font-bold text-ink
+    transition-colors hover:bg-surface-raised has-checked:border-chosen-line has-checked:bg-primary-soft
+    has-checked:text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2
+    has-focus-visible:outline-focus-ring has-disabled:cursor-not-allowed has-disabled:opacity-50
+    has-disabled:hover:bg-transparent
+  ].join(" ").freeze
+  # « Tous », before the targets (check_all_controller.js): pressed while they all are ticked
+  WHOLE_GROUP_CLASSES = %w[
+    flex h-5 items-center rounded-md border border-dashed border-line px-1.5 text-[10px] font-bold text-ink
+    transition-colors not-scripted:hidden hover:bg-surface-raised aria-pressed:border-solid
+    aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
   ].join(" ").freeze
   SLOT_DIAMOND_CLASSES = {
     true => "size-[7px] shrink-0 rotate-45 rounded-[1px] bg-brass",

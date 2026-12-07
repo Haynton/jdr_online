@@ -106,6 +106,17 @@ module CharacterSheets
       picked_spellcasting&.first
     end
 
+    # [option, value of the effect] for each option picked that has this effect
+    # Also the options picked in the groups of choices of the class (the land of the circle and its spells)
+    def picked_options_with(effect_key)
+      from_lists = @game_table.character_sheet_fields.filter_map do |field|
+        option = @character.sheet[field["key"]]
+        value = field.dig("effects", option.to_s, effect_key)
+        [option, value] if value
+      end
+      from_lists + class_choice_options_with(effect_key)
+    end
+
     private
 
     # Its chosen spells still offered, at most as many per group as allowed (those copied by the server left out)
@@ -145,17 +156,6 @@ module CharacterSheets
     # The number of a table of the class at its level in that class (0 without the table)
     def table_at_level(table_key)
       spellcasting.dig(table_key, class_level - 1).to_i
-    end
-
-    # [option, value of the effect] for each option picked that has this effect
-    # Also the options picked in the groups of choices of the class (the land of the circle and its spells)
-    def picked_options_with(effect_key)
-      from_lists = @game_table.character_sheet_fields.filter_map do |field|
-        option = @character.sheet[field["key"]]
-        value = field.dig("effects", option.to_s, effect_key)
-        [option, value] if value
-      end
-      from_lists + class_choice_options_with(effect_key)
     end
 
     def class_choice_options_with(effect_key)

@@ -39,7 +39,7 @@ class ReactionOffersTest < ActionDispatch::IntegrationTest
     @grom_token.update!(turn_actions_spent: ["reaction"])
     assert_nil goblin_rolls(16).event_params["reaction"]
 
-    @grom_token.update!(turn_actions_spent: [])
+    @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
     @grom.update!(spell_slots_used: { "1" => 4, "2" => 2 })
     assert_nil goblin_rolls(16).event_params["reaction"]
 

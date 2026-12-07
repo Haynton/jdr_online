@@ -9,12 +9,15 @@ module GameTables
     class SpellCastsController < ApplicationController
       include TokenOfPlayer
       include SharesCharacterChanges
+      include SharesSpellHealing
 
       def create
-        TurnSpells::Cast.new(@token, params.require(:spell), params[:slot]).call
+        spell = params.require(:spell)
+        line = TurnSpells::Cast.new(@token, spell, params[:slot]).healing(chosen_targets(spell)).call
         @token.reload
         TurnByTurns::TurnActionsSender.new(@game_table).after_click(@token, by_game_master: false)
         shared = share_the_new_values(@token.character.reload)
+        share_the_healed(line)
         render turbo_stream: [render_to_string(:create, formats: :turbo_stream), render_the_deck, shared].join
       rescue TurnSpells::Cast::Refused, ActionController::ParameterMissing
         render turbo_stream: render_the_deck(refused_spell: params[:spell].to_s), status: :unprocessable_content
