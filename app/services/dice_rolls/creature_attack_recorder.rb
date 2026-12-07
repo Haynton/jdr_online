@@ -1,19 +1,6 @@
 module DiceRolls
-  # An attack of an NPC or an enemy rolled from its quick sheet by the game master (decision of Anthony, 2 December:
-  # « Toucher » and « Dégâts », two buttons, the damage only when the attack hits): rolled by the server (Roller),
-  # written in the feed for the game master alone (game_master_only: they say what hits and how much). To hit, a d20 and
-  # the bonus of the attack; the damage, the dice of its text (CreatureDamage) and its kind as it is written. With a
-  # target chosen before (TurnAttacks::CreatureTargets, decision of 4 December), the d20 is compared to its armour class
-  # like a player's attack (TurnAttacks::WeaponAttack: always a hit on critical_hit, never on critical_miss): « touche »
-  # or « rate ». A target without armour class: the roll alone, as before. The d20 takes the mode the template gives a
-  # long range (TurnAttacks::CreatureReach, decision of Anthony, 5 December: disadvantage) and those of the conditions
-  # of the creature and of its target (TurnAttacks::ConditionModes, Anthony's bug 11 of 6 December), as for a player,
-  # less what the levels of its conditions take (exhaustion). The damage against a target that has hit points is taken
-  # from them at once (TurnAttacks::DamageTaken, decision of Anthony, 5 December), its own line (creature_damage_dealt)
-  # keeping what it took, for the game master to give it back from the feed. A critical hit (critical_hit, or up close
-  # on a target its conditions make it critical, decision of Anthony, 7 December) is kept on its line (critical), and
-  # the damage of the same creature that follows it rolls its dice twice. Raises Roller::InvalidRoll for a damage
-  # without dice to roll
+  # An attack of a creature rolled by the server for the game master: to hit against the armour class of its target,
+  # its damage taken at once; a critical hit doubles the dice of the damage of the same attack that follows
   class CreatureAttackRecorder
     PARTS = %w[hit damage].freeze
     # The line of the feed of each outcome against a target, written once
@@ -108,12 +95,12 @@ module DiceRolls
       deal_damage(token, result, details)
     end
 
-    # The last line of this creature still standing is a critical hit: no damage rolled after it yet
+    # The last line of this creature still standing is a critical hit of this same attack, no damage rolled after it
     def after_a_critical_hit?
       last = @game_table.chat_messages.where(event_key: ATTACK_EVENT_KEYS, undone_at: nil)
                         .where("event_params ->> 'creature_token_id' = ?", @token.id.to_s).order(:id).last
       last.present? && last.event_key.in?(%w[creature_attack_rolled creature_attack_hit]) &&
-        last.event_params["critical"] == true
+        last.event_params["critical"] == true && last.event_params["attack"] == @attack["name"].to_s
     end
 
     def damage_type(damage_kind)

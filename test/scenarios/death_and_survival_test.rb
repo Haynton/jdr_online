@@ -84,6 +84,15 @@ class DeathAndSurvivalTest < ActionDispatch::IntegrationTest
     assert_equal "2d8+4", last_line.event_params["notation"]
   end
 
+  test "S4.04 ter after a critical hit, the damage of another attack of the ogre is not doubled" do
+    start_the_turns(@ogre_token, @brunhild_token)
+    creature_attack(@ogre_token, @brunhild_token, "hit", 20)
+    other_attack = { "name" => "Coup de pied", "to_hit" => 6, "damage" => "1d6+4 contondants" }
+    DiceRolls::CreatureAttackRecorder.new(@ogre_token, other_attack, "damage", random: FixedDice.new(1)).call
+
+    assert_equal "1d6+4", last_line.event_params["notation"]
+  end
+
   test "S4.05 a hit taken at 0 hit points is a failure, a critical hit two" do
     knock_out
     wound(@brunhild, 3)
