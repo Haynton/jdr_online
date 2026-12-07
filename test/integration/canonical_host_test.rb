@@ -34,6 +34,19 @@ class CanonicalHostTest < ActionDispatch::IntegrationTest
     end
   end
 
+  # Rails answers HEAD with the GET route: a route that names HEAD itself hid every other one from it (404)
+  test "a HEAD request is served at the site's address and sent away from another" do
+    with_site_host("www.fumblequest.com") do
+      host! "www.fumblequest.com"
+      head "/legal"
+      assert_response :ok
+
+      host! HEROKU_HOST
+      head "/legal"
+      assert_response :moved_permanently
+    end
+  end
+
   test "a mistyped site address sends nothing away" do
     with_site_host("https://www.fumblequest.com") do
       host! HEROKU_HOST
