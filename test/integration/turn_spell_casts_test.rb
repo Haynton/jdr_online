@@ -6,6 +6,7 @@ require "test_helper"
 # concentration is ended by hand by the player or the game master (TurnSpells::Cast,
 # GameTables::BoardTokens::SpellCastsController, GameTables::CharacterConcentrationsController)
 class TurnSpellCastsTest < ActionDispatch::IntegrationTest
+  include SpellDeckFrame
   include TurnAttackBoard
 
   TURN_ACTIONS = [{ "key" => "action", "label" => "Action" },
@@ -31,9 +32,11 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
 
   test "on the turn, « Sorts » opens the deck: each card says the action it spends, a reaction is refused" do
     get game_table_path(@game_table)
-
     assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
-    assert_select "##{SpellDecksHelper::DECK_ID} form[action=?]",
+
+    open_the_room_and_its_spell_deck
+
+    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID} form[action=?]",
                   game_table_board_token_spell_cast_path(@game_table, @grom_token)
     assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]", text: /Trait de feu\s+Action/m
     assert_select "button[data-spell-deck-target=card][data-key=misty-step]", text: /Action bonus/
@@ -46,15 +49,31 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
   test "on the turn of a player, the game master reads their deck on the card: the tabs and the cards, nothing to cast" do
     sign_in @game_master
     get game_table_path(@game_table)
-
     assert_select "#game-room-turn-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
-    assert_select "#game-room-turn-card ##{SpellDecksHelper::DECK_ID}" do
+    assert_select "#game-room-turn-card ##{SpellDecksHelper::DECK_ID} turbo-frame[src]"
+
+    open_the_room_and_its_spell_deck
+
+    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID}" do
       assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]"
       assert_select "button[data-spell-deck-target=card][data-refused]", count: 0
       assert_select "input[data-spell-deck-target=slot]", minimum: 1
       assert_select "article#spell-deck-card-fire-bolt", text: /Trait de feu/
       assert_select "button[name=spell]", count: 0
     end
+  end
+
+  test "a player never reads the deck of another player, nor casts with a token whose turn it is not" do
+    other = create_user("autre")
+    participation = @game_table.participations.create!(user: other, role: :player)
+    @game_table.characters.create!(kind: :pc, participation:, status: :complete, name: "Lia")
+
+    get game_table_spell_deck_path(@game_table, character_id: @grom.id, board_token_id: @goblin.id)
+    assert_response :not_found
+
+    sign_in other
+    get game_table_spell_deck_path(@game_table, character_id: @grom.id)
+    assert_response :not_found
   end
 
   test "a cantrip spends the action and no slot; a spell of level 1 then waits for the next turn" do

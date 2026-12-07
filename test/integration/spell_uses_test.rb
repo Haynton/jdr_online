@@ -5,6 +5,7 @@ require "test_helper"
 # concentration, a line in the feed the game master may undo (TurnSpells::NarrationCast,
 # GameTables::SpellUsesController, FeedUndos::SpellCast)
 class SpellUsesTest < ActionDispatch::IntegrationTest
+  include SpellDeckFrame
   include TurnAttackBoard
 
   TURN_ACTIONS = [{ "key" => "action", "label" => "Action" },
@@ -27,8 +28,14 @@ class SpellUsesTest < ActionDispatch::IntegrationTest
 
   test "the card of the player offers the deck of their spells, one pile a level, and the band of the levels" do
     get game_table_path(@game_table)
+    assert_select "#game-room-story-card ##{SpellDecksHelper::DECK_ID}[hidden] turbo-frame[src=?]",
+                  game_table_spell_deck_path(@game_table, character_id: @grom.id)
+    assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}]"
+    assert_select "button[data-spell-deck-target=card]", count: 0, message: "the cards wait for the deck to open"
 
-    assert_select "#game-room-story-card ##{SpellDecksHelper::DECK_ID}[hidden]" do
+    open_the_room_and_its_spell_deck
+
+    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID}" do
       assert_select "button[data-spell-deck-target=card]", count: SPELLS.size
       assert_select "ol[data-spell-deck-target=pile][data-level='2'][hidden] button[data-key=misty-step]"
       assert_select "form[action=?] input[name=slot][data-level]", game_table_spell_use_path(@game_table), count: 3
@@ -37,7 +44,6 @@ class SpellUsesTest < ActionDispatch::IntegrationTest
       assert_select "label[title=?]", "Niveau 1 : 4 sur 4"
       assert_select "article#spell-deck-card-bless button[name=spell][value=bless]", text: /Utiliser/
     end
-    assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}]"
   end
 
   test "a cantrip spends nothing; a spell spends the slot chosen; both written in the feed, no action of a turn" do

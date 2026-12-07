@@ -6,7 +6,7 @@
     (game_rooms/vitals/_concentration); then squares that open the panels of their sheet, the rules and the dice
     (decision of Anthony, 4 December: from 768 px the card takes them over from the bar, as compact as the mock-up
     turn-actions.html; each named when hovered and for screen readers); « Sorts » opens the deck of their spells above the card
-    (game_rooms/_spell_deck), out of a fight as on their turn: its tabs of the levels lie on the top edge of the card,
+    (game_rooms/_spell_deck_on_opening), out of a fight as on their turn: its tabs of the levels lie on the top edge of the card,
     from one side to the other, the top corners of the card square meanwhile (decision of Anthony, 4 December; the
     card 512 px wide, to give them room). On their turn (turn_token), what they have for
     it (game_rooms/_turn_panel), the squares of the turn standing for the inventory and the spells; while another
@@ -41,7 +41,7 @@
     <% if local_assigns[:turn_token] %>
       <%= render "game_rooms/turn_panel", token: turn_token, blocks: turn_panel_blocks(turn_token),
                                           game_room: game_room, panels: story_card_panels(game_room, on_turn: true) %>
-      <%= render "game_rooms/spell_deck", character: character, token: turn_token if spell_casts_offered?(turn_token) %>
+      <%= render "game_rooms/spell_deck_on_opening", character: character, token: turn_token if spell_casts_offered?(turn_token) %>
     <% else %>
       <div class="flex items-center gap-1.5">
         <%# While another fighter plays, « Réaction » first, set apart from the panels like the squares of the turn %>
@@ -53,7 +53,7 @@
           <%= render story_card_square_partial(panel), game_room: game_room, panel: panel %>
         <% end %>
       </div>
-      <%= render "game_rooms/spell_deck", character: character if story_card_deck?(game_room) %>
+      <%= render "game_rooms/spell_deck_on_opening", character: character if story_card_deck?(game_room) %>
     <% end %>
   </div>
 </section>

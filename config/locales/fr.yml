@@ -1907,6 +1907,7 @@ fr:
       title: "Mes sorts"
       cards: "Mes cartes de sort"
       empty: "Aucun sort à utiliser pour l'instant."
+      loading: "Chargement de mes sorts…"
       change: "Changer mes sorts"
       levels: "Niveaux de sort et emplacements"
       slot: "Emplacement"
