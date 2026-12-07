@@ -43,6 +43,16 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     assert_equal [0, []], @grom_token.reload.values_at(:attacks_made, :turn_actions_spent)
   end
 
+  test "S3.01 quater an attack of the last round undone leaves the attacks of the turn going on" do
+    start_the_turns(@grom_token, *@bandit_tokens)
+    old_line = weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2).chat_message
+    3.times { TurnByTurns::NextTurn.new(@game_table, random: FixedDice.new(*Array.new(20, 10))).call }
+    weapon_attack(@grom_token.reload, "Hache à deux mains", @bandit_tokens[0], 2)
+
+    undo(old_line)
+    assert_equal [1, ["action"]], @grom_token.reload.values_at(:attacks_made, :turn_actions_spent)
+  end
+
   test "S3.01 ter Extra Attacks of two classes do not add up, the fighter gets a third at level 11" do
     class_field = @grom.sheet_fields.find { |field| field["key"] == "class" }
     fighter_counts = class_field.dig("effects", "Guerrier", "attacks_per_action")
@@ -111,6 +121,23 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     patch game_table_board_token_move_path(@game_table, @pip_token), params: { column: 14, row: 11 }, as: :turbo_stream
 
     assert_equal 12, @pip_token.reload.column
+  end
+
+  test "S3.06 ter the companion of Pip dodges: its new condition reaches the window of the game master" do
+    wolf = creatures("wolf").first
+    wolf.update!(kind: "companion", owner_character: @pip)
+    wolf_token = place(wolf, 14, 11)
+    start_the_turns(wolf_token, *@bandit_tokens)
+    sign_in @pip_player
+
+    streams = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_board_token_general_action_path(@game_table, wolf_token), params: { choice: "dodge" },
+                                                                                as: :turbo_stream
+    end
+
+    assert_response :success
+    assert_includes wolf.reload.conditions, "dodging"
+    assert(streams.any? { |stream| stream["target"] == "npc-#{wolf.id}-conditions" })
   end
 
   test "S3.09 prone, standing up costs half the speed" do
