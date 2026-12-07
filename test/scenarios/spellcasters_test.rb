@@ -87,6 +87,29 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Cible"
   end
 
+  test "S2.05 bis undone, the healing taken back is sent with its target" do
+    wound(@ilvara, 20)
+    start_the_turns(@mirelle_token, @ilvara_token)
+    TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([@ilvara.id], random: FixedDice.new(1, 1)).call
+
+    assert_equal [@ilvara], FeedUndos.of(last_line).new(last_line).call.healed
+  end
+
+  test "S2.05 octies a goblin is never healed by a player, on the turn or out of a fight" do
+    goblin = @goblins.first
+    wound(goblin, 3)
+    start_the_turns(@mirelle_token, @goblin_tokens.first)
+
+    assert_raises(TurnSpells::Cast::Refused) do
+      TurnSpells::Cast.new(@mirelle_token, "healing-word", "1").healing([goblin.id], random: FixedDice.new(3, 1)).call
+    end
+    @game_table.turn_by_turn.destroy!
+    assert_raises(TurnSpells::Cast::Refused) do
+      TurnSpells::NarrationCast.new(@mirelle.reload, "healing-word", "1").healing([goblin.id], random: FixedDice.new(3, 1)).call
+    end
+    assert_equal goblin.hit_points["max"] - 3, current_hit_points(goblin)
+  end
+
   test "S2.05 ter Healing Word heals one creature, not two" do
     start_the_turns(@mirelle_token, @ilvara_token)
 

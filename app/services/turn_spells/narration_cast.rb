@@ -31,7 +31,7 @@ module TurnSpells
         spell = @character.spells.to_a.find { |known| known["key"] == @spell_key } or raise Cast::Refused
         slot_level = spend_a_slot(spell)
         ended = hold_concentration(spell)
-        healed = heal(spell, slot_level || spell["level"], @game_table.characters.where(id: @target_ids).to_a)
+        healed = heal(spell, slot_level || spell["level"], characters_of_the_players_chosen.to_a)
         @character.save!
         record(spell, slot_level, ended, healed)
       end

@@ -55,7 +55,7 @@ module TurnSpells
       board = @game_table.board_game_map
       return [] if @target_ids.empty? || board.nil?
 
-      tokens = board.board_tokens.includes(:character).where(character_id: @target_ids).to_a
+      tokens = board.board_tokens.includes(:character).where(character_id: characters_of_the_players_chosen).to_a
       reach = Reach.new(@token, spell)
       raise Refused unless tokens.all? { |token| reach.reaches?(token) }
 
