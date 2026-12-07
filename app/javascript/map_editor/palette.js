@@ -29,6 +29,8 @@ export const playerToken = "#6b4d10"
 export const tokenLetters = "#ffffff"
 // An event of the template put on a cell (a trap): a diamond of rust under the tokens, its sign in white
 export const eventMark = "#8a3412"
+// The hit points lost, rising over a token (damage_float.js), edged with paper
+export const damageNumber = "#b91c1c"
 // The colors of the objects, from the prototype: wood, stone, iron, gold, the fabrics, the flames
 export const wood = "#ecdcc2"
 export const objectShadow = "#ddd6ca"
