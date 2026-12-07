@@ -1,10 +1,6 @@
 module FeedUndos
-  # What every undo of a choice made on a turn shares (decisions of Anthony, 4 December): the line keeps what to put
-  # back (its event_params: the action of the turn it spent, the token that spent it), the line is struck through, and
-  # the action of the turn comes back if it is still spent (a turn gone by has already given it back). Under the lock
-  # of the turn by turn, then of the tokens, then of the line, then of what it put back: two clicks at once never give
-  # back twice. Each kind of line says what else it puts back (put_back), the question asked before (question, its
-  # texts under SCOPE: question, confirm, keep). Raises Refused for a line already undone
+  # What every undo from the feed shares: the line keeps what to put back and is struck through. Under the lock of
+  # the turn by turn, then of the tokens and of the line: two clicks never give back twice
   class Base
     # What came back, for the pages that show it: the fighter whose action of the turn came back, the token whose hit
     # points came back, the character whose values or bag changed, the other lines undone with it, the characters whose

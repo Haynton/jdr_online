@@ -1,9 +1,6 @@
 module FeedUndos
-  # A spell cast on a turn, undone by the game master (TurnSpells::Cast, decisions of Anthony, 4 December: everything
-  # back as before): the action of the turn, the slot spent, and the concentration it ended, held again while this
-  # spell is still held (or nothing is), its line « cesse de se concentrer » struck through with it. A spell used out of
-  # a fight (TurnSpells::NarrationCast) spent no action of a turn: its line keeps its character instead, and its
-  # question says nothing of an action (its texts under narration_…). The hit points it gave back are taken back
+  # A spell undone: its action of the turn, its slot, the concentration it ended and the hit points it gave back; one
+  # used out of a fight keeps its character instead of a token
   class SpellCast < Base
     EVENT_KEYS = %w[spell_cast spell_cast_with_slot].freeze
     SCOPE = "game_rooms.chat.undo.spell_cast".freeze

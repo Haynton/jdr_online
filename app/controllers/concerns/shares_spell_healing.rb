@@ -1,6 +1,5 @@
-# The targets of a spell that heals (TurnSpells::Healing), chosen on its big card of the deck (targets[<key of the
-# spell>][], game_rooms/_spell_deck_big_card), and their new values sent to the whole table, the caster left to its own
-# sending. Needs SharesCharacterChanges
+# The targets chosen on the big card of a spell that heals, and their new values sent to the table. Needs
+# SharesCharacterChanges
 module SharesSpellHealing
   extend ActiveSupport::Concern
 

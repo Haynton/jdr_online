@@ -1,9 +1,6 @@
 module TurnSpells
-  # The hit points a spell that heals gives back (SpellCasting#healing_of: Healing Word, 2d4 and the modifier of the
-  # spellcasting ability of the class it was chosen for), rolled by the server for each target: characters of the table
-  # that have hit points and are not dead, as many as the spell heals at most, with what the options of the caster add
-  # (SpellChoices#healing_bonus: Disciple of Life). Without a target, nothing is healed (the
-  # game master applies it). Raises Cast::Refused for more targets than the spell heals. Call it with the targets locked
+  # The hit points a spell gives back to each target, rolled by the server (SpellCasting#healing_of), with what the
+  # options of the caster add (Disciple of Life). Call it with the targets locked
   class Healing
     Fixed = Data.define(:total, :notation)
 

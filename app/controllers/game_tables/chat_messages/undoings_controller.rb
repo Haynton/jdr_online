@@ -1,10 +1,5 @@
-# « Annuler » of the game master on a line of the feed of the game room (FeedUndos, decision of Anthony): only the game
-# master of the table, on a line the registry knows and that keeps what to put back; anyone else, or another line, is
-# a 404. A line already undone is a 422. Undone, the line is drawn again, struck through, for everyone who reads it,
-# with the lines undone with it; what it put back goes to the pages that show it: the hit points of a target to the
-# game master, what is left of the turn of the fighter to both sides, the values of a character to the whole table
-# (SharesCharacterChanges, its slots and its card among them, and those whose healing was taken back) and its bag to
-# its player (InventorySender)
+# « Annuler » of the game master on a line of the feed (FeedUndos): the line struck through for everyone, and what
+# came back sent to the pages that show it
 module GameTables
   module ChatMessages
     class UndoingsController < ApplicationController

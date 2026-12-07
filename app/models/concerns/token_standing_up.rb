@@ -1,6 +1,4 @@
-# A condition a fighter leaves by moving (left_by_moving_for, SRD 5.2.1: prone, standing up costs half the speed):
-# its first move leaves it, spending that part of its speed on its turn; with less left, it may not move. Read by
-# TokenMovement#walk_and_stop, and by the zone the page draws on its turn (cells_left_to_walk)
+# Prone is left by moving: standing up spends half the speed on its turn (left_by_moving_for, SRD 5.2.1)
 module TokenStandingUp
   extend ActiveSupport::Concern
 

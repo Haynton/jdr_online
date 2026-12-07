@@ -1,10 +1,5 @@
 module TurnSpells
-  # « Utiliser » a spell from the deck of the card of a player out of a fight (decision of Anthony, 4 December: like
-  # the window « Sorts » of the turn): no action of a turn to spend, only the slot chosen and the concentration, and a
-  # line in the feed (« Elowen lance Soins (niveau 1) ») that the game master may undo (FeedUndos::SpellCast, by its
-  # character_id). Refused while a turn by turn runs: the spells are then cast on the turn. Under the lock of the turn
-  # by turn, then of the character. A spell that heals gives back its hit points to the characters of the table chosen
-  # (healing, Healing). Raises Cast::Refused when it may not be cast
+  # A spell used out of a fight: its slot, its concentration and its healing; refused while the turns run
   class NarrationCast
     include Spending
 

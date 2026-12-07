@@ -1,15 +1,6 @@
 module TurnSpells
-  # « Lancer » a spell from the window « Sorts » of the card of the turn (decisions of Anthony, 4 December): a spell
-  # of the character, whose casting time spends an action of the turn (SpellCasting); a spell of level 1 or more spends
-  # the slot the player chose (its level or higher, from a pool that has one left); a spell that needs concentration
-  # ends the one held, and is held in its place. Written in the feed (« Elowen lance Projectile magique (niveau 2) »);
-  # the game master applies the rest. Under the lock of the turn by turn, then of the token, then of the character:
-  # two clicks at once never spend one slot twice. Raises Refused when it may not be cast.
-  # Out of its turn, in answer to a creature that hit the character (reaction_to: the line of the hit, ReactionOffers):
-  # a spell whose casting time spends an action out of the turn (« Réaction »), while the line still waits. Out of
-  # its turn too, from the window « Réaction » of the card of the player (out_of_turn: true, decision of Anthony,
-  # 5 December): such a spell, cast before anyone hits (« Contresort »). A spell that heals gives back its hit points to
-  # the characters of the table chosen that fight on the board (healing, Healing)
+  # A spell cast on a turn, or out of it as a reaction: spends its action, its slot and the concentration, heals its
+  # targets. Under the lock of the turn by turn, then of the token and the character: a slot is never spent twice
   class Cast
     include Spending
 

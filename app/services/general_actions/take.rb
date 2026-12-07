@@ -1,11 +1,6 @@
 module GeneralActions
-  # A general action a player takes on their turn from the window « Actions » (decisions of Anthony, 4 December): one
-  # the template declares (character_fields.general_actions, by its key), or the improvised one, described in their own
-  # words (improvised_action). It spends the action of the turn it names, does what its effect does (« Foncer »: the
-  # speed once more, GeneralActionEffects), gives its fighter the condition it names (« Esquiver »: Esquive) and
-  # writes its line in the feed; the game master applies the rest of the
-  # rule. Under the lock of the turn by turn, then of the token (the order of TokenMovement): two clicks at once never
-  # spend one action twice. Raises Refused when it may not be taken
+  # A general action a player takes on their turn, from the template or improvised: spends its action of the turn and
+  # gives its condition (« Esquiver »). Under the lock of the turn by turn, then of the token
   class Take
     class Refused < StandardError; end
 

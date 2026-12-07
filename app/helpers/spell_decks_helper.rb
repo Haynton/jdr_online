@@ -1,12 +1,6 @@
-# The deck of spells of a player (game_rooms/_spell_deck, decisions of Anthony, 4 December), out of a fight as on
-# their turn: « Sorts » of their card shows the spells they may cast as the cards of the Spells step, smaller, one
-# pile a level, above the tabs of the levels set on the card (SpellDeckTabsHelper); one chosen opens big in the middle
-# of the screen, like the big card of the Spells step, « Utiliser » (out of a fight) or « Lancer » (on the turn). The
-# spells: those the character may cast (castable_spell_groups, the order of the panel), each from its copy in the
-# character (summary_spell_entry)
+# The deck of spells of a player, out of a fight and on their turn (game_rooms/_spell_deck)
 module SpellDecksHelper
-  # Who a spell that heals may be cast on, and how many at most (one: a radio button, more: boxes to tick)
-  # The targets of a spell that heals, at most most; « Tous » ticks those it reaches when they all fit
+  # The targets of a spell that heals and how many it heals at most; « Tous » when those it reaches all fit
   SpellDeckTargets = Data.define(:most, :targets) do
     def whole_group? = most > 1 && targets.count(&:reached).between?(2, most)
   end
