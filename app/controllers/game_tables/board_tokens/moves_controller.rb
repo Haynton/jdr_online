@@ -11,6 +11,7 @@ module GameTables
   module BoardTokens
     class MovesController < ApplicationController
       include BoardMapOfTable
+      include SharesConditions
 
       before_action :set_participation_and_token
 
@@ -64,12 +65,14 @@ module GameTables
                                                                        creature: creature.numbered_name)
       end
 
-      # What is left of the moves goes to the game master, his own drop too (the card of his creature's turn)
+      # What is left of the moves goes to the game master, his own drop too (the card of his creature's turn); a token
+      # that stood up, its conditions
       def send_the_new_place
         sender = BoardTokensSender.new(@game_table)
         sender.call([@token.character])
         sender.send_game_master_tokens unless @participation.game_master?
         TurnByTurns::MovementSender.new(@game_table).to_game_master(@token)
+        share_the_conditions(@token.character) if @token.stood_up?
       end
     end
   end

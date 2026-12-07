@@ -4,7 +4,7 @@ module GameTables
   module BoardTokens
     class GeneralActionsController < ApplicationController
       include TokenOfPlayer
-      include SharesCreatureVitals
+      include SharesConditions
 
       def new; end
 
@@ -18,15 +18,6 @@ module GameTables
       rescue GeneralActions::Take::Refused, ActionController::ParameterMissing
         @refused = true
         render :new, status: :unprocessable_content
-      end
-
-      private
-
-      # A condition it gave (« Esquive »): to the table for a character of a player, to the game master for a companion
-      def share_the_conditions(character)
-        return CharacterValuesSender.new(character).to_the_table if character.pc?
-
-        send_creature_vitals_to_the_game_master(character)
       end
     end
   end
