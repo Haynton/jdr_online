@@ -5,14 +5,13 @@ import { renderPicture } from "map_editor/picture_renderer"
 import { addMapPatterns } from "map_editor/patterns"
 import { createSvgElement } from "map_editor/svg"
 import { voidGround } from "map_editor/palette"
-import { renderBlockedCells, renderNaturalBlocks } from "map_editor/blocked_renderer"
+import { renderBlockedCells, renderBlockedSides, renderNaturalBlocks } from "map_editor/blocked_renderer"
 import { naturalBlocks } from "map_editor/passage"
 import { renderTokens } from "map_editor/token_renderer"
 import { renderEvents } from "map_editor/event_renderer"
 
-// The preview of a map on its card of « Mes cartes » (Anthony's request): its drawing, drawn like in the editor, or
-// its picture under its grid. A map of a table shows its blocked zones, its events and its tokens over it (tokenCharacters: who
-// they are). The textures of the floors are added once to the page, shared by every preview
+// The preview of a map, drawn like in the editor, with what is painted or put on it. The textures of the floors are
+// added once to the page, shared by every preview
 export default class extends Controller {
   static values = { layout: Object, columns: Number, rows: Number, pictureUrl: String, tokenCharacters: Object,
                     showNaturalBlocks: Boolean, groundDots: { type: Boolean, default: true } }
@@ -88,6 +87,7 @@ export default class extends Controller {
 
   drawWhatIsPut() {
     renderBlockedCells(this.drawing, new Set(this.layoutValue.blocked || []))
+    renderBlockedSides(this.drawing, new Set(this.layoutValue.blocked_sides || []))
     renderEvents(this.drawing, this.layoutValue.events || [])
     renderTokens(createSvgElement("g", {}, this.drawing), this.layoutValue.tokens || [], this.tokenCharactersValue)
   }
@@ -104,7 +104,7 @@ export default class extends Controller {
   }
 }
 
-function addSharedPatternsOnce() {
+const addSharedPatternsOnce = () => {
   if (document.getElementById("map-pattern-wood")) return
 
   const patternsHolder = createSvgElement("svg", { id: "map-patterns", width: 0, height: 0, "aria-hidden": "true",

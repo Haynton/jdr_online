@@ -200,8 +200,8 @@ Rails.application.routes.draw do
       resource :next_turn, only: :create
       # « Fin de tour » of a player, on the turn of their character or of one of its companions
       resource :turn_end, only: :create
-      # What the turn by turn shows someone, asked again by their page after a lost connection (stream_resync_controller.js)
-      resource :turn_by_turn_state, only: :show
+      # What the game room shows someone, asked again by their page after a lost connection (RoomResync)
+      resource :room_state, only: :show
       # The token that lets someone of the table into its video call (LiveKit, VideoCalls::AccessToken)
       resource :video_token, only: :create
       # The game master cuts the microphone of someone for the whole table (VideoCalls::RoomAdmin)

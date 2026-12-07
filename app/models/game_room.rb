@@ -16,6 +16,10 @@ class GameRoom
     ChatMessage.feed_of(game_table, game_master: game_master?, reader: participation.user)
   end
 
+  def board_map
+    game_table.board_map_seen_by(game_master: game_master?)
+  end
+
   # The bar of the room, its tools in groups (GameRoomTools)
   delegate :panels, :sheet_tabs, :sheet_tabs_of, :opens_a_mode?, :opens_a_window?, :coming_soon?, to: :tools
 

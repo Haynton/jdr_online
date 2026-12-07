@@ -2,10 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { tableLanguageHeaders } from "table_language"
 
-// The live streams of the game room (turbo-cable-stream-source, marked « connected » by turbo-rails while they are)
-// lose what is sent while their connection is down. Once all of them are connected again, the page asks the server
-// for what the turn by turn shows it (the strip, the window of the roll, the initiative of the panel « Dés »). The
-// first connection, when the page opens, asks for nothing: the page has just been rendered
+// A live stream of the game room loses what is sent while its connection is down: once all of them are connected again,
+// the page asks the room again (RoomResync). Never at the first connection: the page has just been rendered
 export default class extends Controller {
   static values = { url: String }
 
@@ -37,7 +35,17 @@ export default class extends Controller {
   }
 
   async askAgain() {
-    const response = await fetch(this.urlValue, { headers: { Accept: "text/vnd.turbo-stream.html", ...tableLanguageHeaders() } }).catch(() => null)
+    const url = `${this.urlValue}?${this.shownPieces()}`
+    const response = await fetch(url, { headers: { Accept: "text/vnd.turbo-stream.html", ...tableLanguageHeaders() } }).catch(() => null)
     if (response?.ok) Turbo.renderStreamMessage(await response.text())
+  }
+
+  // What the page shows, told by its elements (data-resync-name, data-resync-value): the last one of a name wins
+  shownPieces() {
+    const shown = new URLSearchParams()
+    document.querySelectorAll("[data-resync-name]").forEach((element) => {
+      shown.set(element.dataset.resyncName, element.dataset.resyncValue)
+    })
+    return shown
   }
 }

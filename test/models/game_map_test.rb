@@ -50,6 +50,17 @@ class GameMapTest < ActiveSupport::TestCase
     assert_not image_alone.drawn?
   end
 
+  test "the board key changes with the size or the way of making the map, never with a stroke of its drawing" do
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10, layout: MapTemplate::BLANK_LAYOUT)
+    key = tavern.board_key
+
+    tavern.update!(layout: MapTemplate::BLANK_LAYOUT.merge("floors" => { "1,1" => "room" }))
+    assert_equal key, tavern.board_key
+
+    tavern.update!(columns: 12)
+    assert_not_equal key, tavern.board_key
+  end
+
   private
 
   def cells_of(tokens)

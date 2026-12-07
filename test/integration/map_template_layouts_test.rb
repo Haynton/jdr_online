@@ -17,8 +17,11 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
                   map_template_layout_path(@map_template)
     assert_includes css_select("main[data-controller=map-editor]").first["data-map-editor-layout-value"], '"1,1":"room"'
     assert_select "header h1", text: "La taverne"
-    # The brush of the blocked zones is for a map of a table only
-    assert_select "button[data-tool-kind=blocker]", count: 0
+    # Under Nature, and also under the settings of a picture: outside the panel of the drawing
+    assert_select "#map-editor-panel-build > div:not([data-map-editor-target]) details summary", text: /Zones bloquantes/
+    assert_select "#map-editor-panel-build button[data-tool-kind=blocker]", text: "Case bloquante"
+    assert_select "#map-editor-panel-build button[data-tool-kind=side_blocker]", text: "Mur bloquant"
+    assert_select "[aria-orientation=vertical] button[data-tool-kind=blocker]", count: 0
     assert_select "#map-editor-tab-tokens", count: 0
     # Undo and redo with the tools of the drawing, in a column over the board (decisions of 29 November), each with
     # its name, then the size of the brush
@@ -73,7 +76,8 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     get edit_map_template_path(@map_template)
 
     assert_select "#map-editor-panel-build details[name=map-build][open] summary", text: /Sols/
-    assert_select "#map-editor-panel-build details[name=map-build]", count: 2 + MapObjects::FAMILIES.size
+    # Floors, walls and doors, the families of objects, then the blocked zones
+    assert_select "#map-editor-panel-build details[name=map-build]", count: 2 + MapObjects::FAMILIES.size + 1
     assert_select "#map-editor-panel-build details summary", text: /Mobilier/
     assert_select "#map-editor-panel-build button[data-tool-kind=object]", count: MapObjects::ALL.size
     assert_select "button[data-tool-key=bed] span[aria-hidden=true]", text: "2×1"
@@ -83,7 +87,7 @@ class MapTemplateLayoutsTest < ActionDispatch::IntegrationTest
     assert_select "[aria-orientation=vertical] button[data-tool-kind=remover]", text: "Retirer objet"
     # Only the tools of the panel have a swatch to draw: a swatch of another kind would stop the editor
     assert_select "header [data-map-editor-target=swatch]", count: 0
-    drawn_kinds = %w[floor edge object].map { |kind| ":not([data-tool-kind=#{kind}])" }.join
+    drawn_kinds = %w[floor edge object blocker side_blocker].map { |kind| ":not([data-tool-kind=#{kind}])" }.join
     assert_select "[data-map-editor-target=swatch]#{drawn_kinds}", count: 0
     assert_select "#map-editor-panel-build[role=tabpanel] button[data-tool-kind=floor]", count: MapFloors.keys.size
     assert_select "#map-editor-panel-build button[data-tool-kind=edge]", count: MapEdges.keys.size

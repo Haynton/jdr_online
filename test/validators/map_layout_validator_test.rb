@@ -52,6 +52,21 @@ class MapLayoutValidatorTest < ActiveSupport::TestCase
     end
   end
 
+  test "the blocked walls are sides between two neighbouring cells of the grid, each one once" do
+    accepted = MapTemplate.new(name: "Carte", owner: @owner, columns: 10, rows: 10,
+                               layout: MapTemplate::BLANK_LAYOUT.merge("blocked_sides" => ["0,0|1,0", "8,9|9,9"]))
+    assert accepted.valid?
+
+    refused = { ["0,0|2,0"] => :invalid_edge_side, ["1,0|0,0"] => :invalid_edge_side,
+                ["9,9|9,10"] => :invalid_edge_side, ["0,0|1,0", "0,0|1,0"] => :invalid_blocked_sides,
+                "0,0|1,0" => :invalid_blocked_sides }
+    refused.each do |blocked_sides, error|
+      map = MapTemplate.new(name: "Carte", owner: @owner, columns: 10, rows: 10,
+                            layout: MapTemplate::BLANK_LAYOUT.merge("blocked_sides" => blocked_sides))
+      assert map.tap(&:validate).errors.of_kind?(:layout, error), blocked_sides.inspect
+    end
+  end
+
   test "a floor the registry does not know is refused" do
     map = map_with(floors: { "0,0" => "lava" })
 

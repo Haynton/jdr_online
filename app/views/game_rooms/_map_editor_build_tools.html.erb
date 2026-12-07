@@ -1,9 +1,5 @@
-<%# The panel of the map editor of the room, loaded in a lazy frame when the editor opens
-    (GameTables::BoardMaps::EditorsController): the tabs of the map editor, « Construire » (floors, walls and doors,
-    objects; on a map played on a picture, its picture) and « Mise en scène » (the player characters, the non-player
-    characters and enemies of the table and the bestiary, the traps; Anthony's request: placed from the editor too), held by
-    room_map_editor_controller.js, which also reads here the map they were loaded for: the characters of its tokens,
-    where to copy a creature of the bestiary %>
+<%# The panel of the map editor of the room, loaded only when the editor opens: the room stays light for those who
+    change nothing. Also tells room_map_editor_controller.js the characters of the tokens, where to copy a creature %>
 <%= turbo_frame_tag "room-map-editor-build", class: "flex min-h-0 flex-1 flex-col" do %>
   <div class="flex min-h-0 flex-1 flex-col" data-controller="tabs" data-room-map-editor-target="scene"
        data-game-map-id="<%= board_map.id %>" data-token-characters="<%= map_token_characters(board_map).to_json %>"
@@ -26,6 +22,9 @@
         </div>
         <div class="hidden group-data-picture/map-editor:block">
           <%= render "game_rooms/map_editor_picture" %>
+        </div>
+        <div class="border-t border-line px-3 pb-2">
+          <%= render "map_templates/block_tools", controller: "room-map-editor" %>
         </div>
       </section>
       <section id="room-map-editor-panel-scene" role="tabpanel" aria-labelledby="room-map-editor-tab-scene" data-tabs-target="panel">

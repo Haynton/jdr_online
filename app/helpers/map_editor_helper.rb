@@ -1,6 +1,4 @@
-# What the map editor reads from the page (map_editor_controller.js) and how its panel opens: the drawing and the
-# picture of the map, its texts, the way it is made, the maps ready to use (MapPresets). The look of the editor (the
-# classes of its tools, its bar): MapTemplatesHelper
+# What the map editor reads from the page (map_editor_controller.js). Its look: MapEditorLayoutHelper
 module MapEditorHelper
   # The size of a cell of a drawn map, in units of its SVG (map_editor/square_grid.js, cellSize)
   MAP_CELL_SIZE = 24
@@ -31,16 +29,14 @@ module MapEditorHelper
     map.is_a?(GameMap) ? [map.game_table, map] : [map]
   end
 
-  # The tabs of the panel (decision of 29 November, named like the menus of a city builder): « Construire » (the
-  # floors, the walls, the objects, or the picture of the map), and for a map of a table « Mise en scène » (its
-  # characters, its non-player characters and enemies, its events to come)
+  # The tabs of the panel, named like the menus of a city builder (decision of 29 November); « Mise en scène » only on a
+  # map of a table
   def map_editor_tabs(map)
     tabs = [["build", t("map_templates.editor.build_tab")]]
     map_of_table?(map) ? tabs + [["scene", t("map_templates.editor.scene_tab")]] : tabs
   end
 
-  # A map of a table (GameMap), not of « Mes cartes »: it knows its table, so its game. Only there the tab « Mise en
-  # scène » (its characters, its events), the brush « Zones bloquantes » (where tokens will move, MapPassage)
+  # A map of a table (GameMap), not of « Mes cartes »: it knows its table, so its characters for « Mise en scène »
   def map_of_table?(map)
     map.is_a?(GameMap)
   end

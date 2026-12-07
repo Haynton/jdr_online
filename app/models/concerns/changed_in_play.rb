@@ -1,16 +1,7 @@
-# What the game master changes on the map of the board during the game (decision of 29 November: the drawing of the
-# map of the table changes for good, never the map of « Mes cartes » it was copied from; the editor of the map then
-# shows the same). From the map editor of the game room: its floors, walls, doors, objects, blocked zones and traps,
-# the way it is made (drawn or on a picture) and how its picture sits, the size of its grid and its picture itself
-# (Anthony's requests); what the room cannot change is kept as the server has it (the tokens where the game begins),
-# but those are taken away when the grid gets smaller (Anthony's decision of 30 November: the editor of the room does
-# not move them with the drawing, one left outside the grid would refuse the map for good), and no blocked zone stays
-# under a token of the layout (the layout would no longer be valid). And whether each event
-# (a trap) is shown to the players, from the menu of its cell, and where it stands, dragged on the board. The tokens
-# in play (board_tokens) are not touched here (BoardTokensEditor). Each change is saved, and checked again by
-# MapLayoutValidator; false when nothing could be saved
+# What the game master changes on the map of the board during the game: the copy of the table changes for good, never
+# the map of « Mes cartes ». The starting tokens stay as the server has them (BoardTokensEditor moves those in play)
 module ChangedInPlay
-  CHANGED_IN_PLAY = %w[floors edges objects blocked events mode picture].freeze
+  CHANGED_IN_PLAY = %w[floors edges objects blocked blocked_sides events mode picture].freeze
 
   # columns, rows: the size of the grid, when it changed; picture: a file sent for the map played on a picture
   def change_drawing_in_play(drawing, columns: nil, rows: nil, picture: nil)

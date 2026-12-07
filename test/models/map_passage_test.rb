@@ -54,6 +54,16 @@ class MapPassageTest < ActiveSupport::TestCase
     assert_empty passage.blocked_sides
   end
 
+  test "a side painted blocked stops a token, on a drawn map as on a picture" do
+    drawn = passage_of(floors: room_floors(2, 1), blocked_sides: ["0,0|1,0"], size: [2, 1])
+    on_picture = passage_of(floors: {}, blocked_sides: ["0,0|1,0"], mode: "picture", size: [2, 1])
+
+    [drawn, on_picture].each do |passage|
+      assert_equal ["0,0|1,0"], passage.blocked_sides
+      assert_nil passage.step_cost([0, 0], [1, 0])
+    end
+  end
+
   test "a step to the side costs 1, never into a blocked cell nor across a wall" do
     passage = passage_of(floors: room_floors(3, 3, walled: { "1,1" => "open_air" }), blocked: ["2,0"], size: [3, 3])
 
@@ -147,8 +157,9 @@ class MapPassageTest < ActiveSupport::TestCase
     (0...columns).to_a.product((0...rows).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }.merge(walled)
   end
 
-  def passage_of(floors:, edges: {}, blocked: [], mode: "draw", size: [2, 2])
-    layout = MapTemplate::BLANK_LAYOUT.merge("floors" => floors, "edges" => edges, "blocked" => blocked, "mode" => mode)
+  # drawing: edges, blocked, blocked_sides or mode, as the layout writes them
+  def passage_of(floors:, size: [2, 2], **drawing)
+    layout = MapTemplate::BLANK_LAYOUT.merge("floors" => floors, "mode" => "draw", **drawing.transform_keys(&:to_s))
     MapPassage.new(GameMap.new(columns: size.first, rows: size.last, layout:))
   end
 end

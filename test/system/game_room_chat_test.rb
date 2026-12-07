@@ -122,6 +122,23 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     assert_selector "[data-chat-feed-target=newMessagesButton]", visible: :hidden
   end
 
+  test "a line lost while the connection was down comes back once the page is connected again, only once" do
+    open_room_as("joueur")
+    ChatMessage.post(@game_table, @game_master, "La porte grince.")
+    line = ChatMessage.post(@game_table, @game_master, "Un bruit sourd.")
+    assert_selector "#chat_message_#{line.id}"
+
+    execute_script(<<~JS)
+      document.getElementById("chat_message_#{line.id}").remove()
+      const streams = document.querySelectorAll("turbo-cable-stream-source")
+      streams.forEach((stream) => stream.removeAttribute("connected"))
+      setTimeout(() => streams.forEach((stream) => stream.setAttribute("connected", "")), 50)
+    JS
+
+    assert_selector "#game-room-chat-feed li", text: "Un bruit sourd.", count: 1
+    assert_selector "#game-room-chat-feed li", text: "La porte grince.", count: 1
+  end
+
   private
 
   def create_user(username)
