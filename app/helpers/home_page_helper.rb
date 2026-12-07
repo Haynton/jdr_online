@@ -37,8 +37,7 @@ module HomePageHelper
     HOME_EDITOR_ISLAND_HEIGHT
   ].join(" ").freeze
   HOME_EDITOR_TOOLBAR_CLASSES = [
-    MapEditorLayoutHelper::TOOLBAR_CLASSES.sub("bottom-[calc(45dvh+1.5rem)]", "bottom-3")
-                                          .sub("md:max-h-[calc(100dvh-17rem)]", "md:max-h-[calc(100%-7rem)]"),
+    MapEditorLayoutHelper::TOOLBAR_SHAPE_CLASSES, "bottom-3 md:max-h-[calc(100%-7rem)]",
     HOME_EDITOR_ISLAND_HEIGHT
   ].join(" ").freeze
   SPELL_FANS = {
