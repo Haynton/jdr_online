@@ -18,6 +18,14 @@ class BoardMapChanger
     end
   end
 
+  # The whole board only when the page shows another map: it closes the map editor and starts the view again
+  def self.current_streams(game_room, shown)
+    return [] if shown[:board_map].to_s == game_room.board_map&.id.to_s
+
+    [{ action: :replace, target: board_id(game_master: game_room.game_master?), partial: "game_rooms/board",
+       locals: { game_table: game_room.game_table, game_master: game_room.game_master? } }]
+  end
+
   # shown: false puts the map on the board hidden from the players (a new map drawn in the map editor of the room, until
   # « Terminer »)
   def initialize(game_table, game_map, shown: true)

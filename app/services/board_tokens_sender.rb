@@ -7,6 +7,25 @@ class BoardTokensSender
     game_master ? GAME_MASTER_TOKENS_ID : PLAYER_TOKENS_ID
   end
 
+  def self.current_streams(game_room, _shown)
+    [*board_tokens(game_room), *own_tokens(game_room)]
+  end
+
+  def self.board_tokens(game_room)
+    return [] unless game_room.board_map
+
+    [{ action: :replace, target: tokens_id(game_master: game_room.game_master?), partial: "game_rooms/board_tokens",
+       locals: { game_map: game_room.board_map, game_master: game_room.game_master? } }]
+  end
+
+  def self.own_tokens(game_room)
+    return [] if game_room.game_master?
+
+    [{ action: :replace, target: OWN_TOKENS_ID, partial: "game_rooms/board_own_tokens",
+       locals: { game_table: game_room.game_table, participation: game_room.participation } }]
+  end
+  private_class_method :board_tokens, :own_tokens
+
   def initialize(game_table)
     @game_table = game_table
   end

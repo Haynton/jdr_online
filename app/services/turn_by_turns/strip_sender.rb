@@ -38,7 +38,7 @@ module TurnByTurns
       end
     end
 
-    def current_streams(_game_room)
+    def self.current_streams(_game_room, _shown)
       [{ action: :replace, target: "game-room-combat-strip", partial: "game_rooms/combat_strip",
          locals: { rolled: nil } }]
     end

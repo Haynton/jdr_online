@@ -35,7 +35,17 @@ export default class extends Controller {
   }
 
   async askAgain() {
-    const response = await fetch(this.urlValue, { headers: { Accept: "text/vnd.turbo-stream.html", ...tableLanguageHeaders() } }).catch(() => null)
+    const url = `${this.urlValue}?${this.shownPieces()}`
+    const response = await fetch(url, { headers: { Accept: "text/vnd.turbo-stream.html", ...tableLanguageHeaders() } }).catch(() => null)
     if (response?.ok) Turbo.renderStreamMessage(await response.text())
+  }
+
+  // What the page shows, told by its elements (data-resync-name, data-resync-value): the last one of a name wins
+  shownPieces() {
+    const shown = new URLSearchParams()
+    document.querySelectorAll("[data-resync-name]").forEach((element) => {
+      shown.set(element.dataset.resyncName, element.dataset.resyncValue)
+    })
+    return shown
   }
 }

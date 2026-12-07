@@ -15,10 +15,10 @@ class RoomStatesTest < ActionDispatch::IntegrationTest
     aria = @game_table.participations.create!(user: @player, role: :player)
                       .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
-    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
-                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
-    BoardMapChanger.new(@game_table, tavern).call
-    tavern.board_tokens.create!(character: aria, column: 1, row: 1, hidden: false)
+    @tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, @tavern).call
+    @tavern.board_tokens.create!(character: aria, column: 1, row: 1, hidden: false)
     TurnByTurns::Starter.new(@game_table.reload, with_initiative: true).call
   end
 
@@ -48,6 +48,59 @@ class RoomStatesTest < ActionDispatch::IntegrationTest
     get game_table_room_state_path(@game_table), as: :turbo_stream
 
     assert_response :not_found
+  end
+
+  test "a page that still shows the map of the board gets its drawing and its tokens, never the whole board" do
+    sign_in @player
+
+    get game_table_room_state_path(@game_table, board_map: @tavern.id), as: :turbo_stream
+
+    assert_select "turbo-stream[target=#{BoardLayoutSender::PLAYER_LAYOUT_ID}]"
+    assert_select "turbo-stream[target=#{BoardTokensSender::PLAYER_TOKENS_ID}]"
+    assert_select "turbo-stream[target=#{BoardTokensSender::OWN_TOKENS_ID}]"
+    assert_select "turbo-stream[target=#{BoardMapChanger::PLAYER_BOARD_ID}]", count: 0
+  end
+
+  test "a page that shows another map, or none, gets the whole board" do
+    sign_in @player
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    board = "turbo-stream[target=#{BoardMapChanger::PLAYER_BOARD_ID}]"
+    assert_select "#{board} template svg[data-resync-value='#{@tavern.id}']"
+  end
+
+  test "a player never gets the pieces of the game master" do
+    sign_in @player
+
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+
+    [BoardMapChanger::GAME_MASTER_BOARD_ID, BoardLayoutSender::GAME_MASTER_LAYOUT_ID,
+     BoardTokensSender::GAME_MASTER_TOKENS_ID].each do |target|
+      assert_select "turbo-stream[target=#{target}]", count: 0
+    end
+  end
+
+  test "the game master gets the drawing and the tokens of the game master, never the own tokens of a player" do
+    sign_in @game_master
+
+    get game_table_room_state_path(@game_table, board_map: @tavern.id), as: :turbo_stream
+
+    assert_select "turbo-stream[target=#{BoardLayoutSender::GAME_MASTER_LAYOUT_ID}]"
+    assert_select "turbo-stream[target=#{BoardTokensSender::GAME_MASTER_TOKENS_ID}]"
+    assert_select "turbo-stream[target=#{BoardTokensSender::OWN_TOKENS_ID}]", count: 0
+  end
+
+  test "a map hidden from the players gives them an empty board, nor its drawing nor its tokens" do
+    @game_table.update!(board_map_shown: false)
+    sign_in @player
+
+    get game_table_room_state_path(@game_table, board_map: @tavern.id), as: :turbo_stream
+
+    assert_select "turbo-stream[target=#{BoardMapChanger::PLAYER_BOARD_ID}] template svg[data-resync-name]", count: 0
+    assert_select "turbo-stream[target=#{BoardMapChanger::PLAYER_BOARD_ID}]"
+    assert_select "turbo-stream[target=#{BoardLayoutSender::PLAYER_LAYOUT_ID}]", count: 0
+    assert_select "turbo-stream[target=#{BoardTokensSender::PLAYER_TOKENS_ID}]", count: 0
   end
 
   private
