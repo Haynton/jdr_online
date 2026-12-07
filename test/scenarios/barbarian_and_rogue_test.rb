@@ -188,6 +188,17 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     assert(streams.any? { |stream| stream["targets"] == "#character-#{@pip.id}-conditions" })
   end
 
+  test "S3.09 sexies prone, dropped on her own cell, the rogue stays prone, her speed unspent" do
+    start_the_turns(@pip_token, *@bandit_tokens)
+    @pip.add_condition("prone")
+    @pip.save!
+    sign_in @pip_player
+    patch game_table_board_token_move_path(@game_table, @pip_token), params: { column: 12, row: 11 }, as: :turbo_stream
+
+    assert_equal 0, @pip_token.reload.movement_spent.to_i
+    assert_includes @pip.reload.conditions, "prone"
+  end
+
   test "S3.09 ter prone on its turn, the zone the page draws keeps half the speed for standing up" do
     start_the_turns(@pip_token, *@bandit_tokens)
     @pip.add_condition("prone")
