@@ -159,6 +159,16 @@ class DeathAndSurvivalTest < ActionDispatch::IntegrationTest
     assert_equal 1, @brunhild.reload.death_save_failures
   end
 
+  test "S4.09 a hit die spent in the feed: the room opens, its line says the hit points given back" do
+    ChatMessage.record_event(@game_table, :hit_die_spent, character: "Brunhild", sides: 10, roll: 6, modifier: "+2",
+                                                          healed: 8)
+    sign_in @player
+    get game_table_path(@game_table)
+
+    assert_response :success
+    assert_equal "Brunhild dépense un dé de vie (d10) : 6 +2 → 8 PV rendus.", feed_text
+  end
+
   test "S4.08 a potion of healing drunk with the bonus action gives back 2d4 + 2" do
     potion = give(@brunhild, "potion-of-healing")
     wound(@brunhild, 10)

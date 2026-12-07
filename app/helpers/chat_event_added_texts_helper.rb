@@ -8,9 +8,13 @@ module ChatEventAddedTextsHelper
       "critical_text" => (params["critical"] ? t("game_rooms.chat.critical") : "") }
   end
 
-  # « : Brunhild récupère 7 PV (2d4+3) », nothing when it healed none
+  # « : Brunhild récupère 7 PV (2d4+3) », nothing when it healed none. A hit die spent keeps a number under the same key
+  # (its own sentence says it): only a list of healings is read here
   def chat_healing_text(params)
-    healings = Array(params["healed"]).map { |healed| t("game_rooms.chat.healing_of", **healed.symbolize_keys) }
+    healed = params["healed"]
+    return "" unless healed.is_a?(Array)
+
+    healings = healed.map { |healing| t("game_rooms.chat.healing_of", **healing.symbolize_keys) }
     healings.empty? ? "" : t("game_rooms.chat.healing", healings: healings.to_sentence)
   end
 end
