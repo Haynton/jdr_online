@@ -1,19 +1,5 @@
-<%# The map editor (map_editor_controller.js), on the whole screen (decision of 29 November, Anthony's request,
-    inspired by the city builders and by Figma): the map takes the whole screen, on a deeper background (well), and
-    floats over it, like the islands of the game room (MapEditorLayoutHelper):
-    - at the top left, the way back (« Mes cartes », or the maps of the table) as a diamond and the name of the map;
-      beside them, the way of making the map (Draw or a picture) and the size of the grid;
-    - on the left, the bar of tools, centred on the height: Undo and Redo, the tools of the drawing, the size of the
-      brush, the zoom, icons whose names show when the bar is hovered (the bar of the game room);
-    - at the bottom left, the help, then what was saved and the figures of the drawing;
-    - on the right, the panel (it no longer folds: the map zooms out far enough, Anthony's decision of 29 November),
-      its tabs « Construire » (the floors, the
-      walls, the objects, searched by name, in sections that fold) and, on a map of a table, « Mise en scène » (its
-      characters, non-player characters and enemies, the events to come).
-    The maps ready to use are in « Mes cartes » (decision: a tab less). How far the map moves past its edges is how
-    far the floating pieces reach over it (data-floating-side, map_editor_controller.js#floatingInsets). The map keeps
-    the colors of its drawing in the dark theme, like a picture. Board and tools are rendered hidden and shown by the
-    controller: without JavaScript there is nothing to draw with %>
+<%# The map editor on the whole screen, its pieces floating over the map like the islands of the game room (decision
+    of 29 November, inspired by the city builders and Figma). Rendered hidden and shown by its controller %>
 <% blocking = map_of_table?(map_template) %>
 <main class="group/editor relative h-dvh overflow-hidden bg-well" <%= tag.attributes(data: map_editor_data(map_template)) %>>
   <%= render "shared/flashes" %>
@@ -25,13 +11,8 @@
   </div>
   <%= render "map_templates/token_menu" if blocking %>
 
-  <%# At the top left, one island never under the panel (decision of 29 November: two islands side by side did not
-      have the same width): the way back as a diamond, its name in a tooltip (its name was too long for the bar), the
-      name, changed right here, how the map is made (Draw or a picture) and the size of its grid. Where the room left
-      to it holds not one line (under 34rem, 544 px, a container query on the header: a phone, or between 768 and 900 px
-      beside the panel), it is ordered on two lines on the whole width: the way back and the name, then the way of
-      making the map and the grid, which share the second line (Anthony's request; the room it has, not the screen).
-      Under 768 px, where the panel lies at the bottom, it takes the whole width, on one line or two %>
+  <%# One island never under the panel (two islands side by side did not have the same width), on two lines when its
+      room holds not one: a container query, the room it has and not the screen (Anthony's request) %>
   <header class="pointer-events-none absolute top-3 right-3 left-3 z-20 flex items-start @container/bar md:right-[21.5rem]" data-floating-side="top">
     <div class="<%= MapEditorLayoutHelper::ISLAND_CLASSES %> pointer-events-auto flex min-h-14 max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-2.5 pr-3 pl-3 max-md:w-full @max-[34rem]/bar:w-full @max-[34rem]/bar:gap-y-3 @max-[34rem]/bar:py-3">
       <div class="flex min-w-0 items-center gap-2 max-md:@min-[34rem]/bar:flex-1 @max-[34rem]/bar:w-full">

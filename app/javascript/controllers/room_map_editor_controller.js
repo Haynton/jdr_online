@@ -20,20 +20,6 @@ import { fitsKeepalive } from "map_editor/save_body"
 import { defaultPicture, fittedPicture, isFitted, sliders } from "map_editor/picture_settings"
 import { tableLanguageHeaders } from "table_language"
 
-// The map editor of the game room, for the game master (decisions of 29 November: the tools of the map editor in the
-// game), on the frame of the room, beside the zoom (board_zoom_controller.js), the tokens (room_board_controller.js) and
-// the map outside the editor (room_map_tools_controller.js). « Éditeur de carte » of the bar opens it
-// (game_rooms/_map_editor): the tools of the map editor (map_tools), over the board; the room gives way
-// (data-editing-map). The drawing changes in this page only, undone and redone like in the editor, and is saved at
-// « Terminer », when the players see it all at once; when the page is left with changes, they are saved too.
-// « Annuler » drops them, asked first. While it is open, the board has data-map-tool: a click acts with the tool
-// instead of opening the menu of a token. The hand, Space and the middle button still move the map.
-// Its tab « Mise en scène » puts and takes away the tokens in play (map_editor/play_tokens.js: the board hides its own
-// while the editor draws them) and the traps; with no tool in hand, a token is dragged to another cell, and a click on
-// a token or a trap opens the menu of its cell, shown or hidden from the players (Anthony's request: like the map
-// editor). Its bar also changes the way the map is made (drawn or on a picture) and the size of its grid, and its tab
-// « Construire » the picture (Anthony's requests), shown here at once; at « Terminer », the board is then drawn again
-// on every page
 const mainButton = 0
 const clickTolerance = 5
 const noTool = { kind: "none" }
@@ -41,6 +27,8 @@ const toolsLeftByClickingAgain = ["eraser", "remover", "blocker", "side_blocker"
 const menuRoom = 8
 const smallestFittingScreen = 768
 
+// The map editor of the game room, for the game master: the tools of the map editor (map_tools) over the board. The
+// drawing changes in this page only and is saved at « Terminer », when the players see it all at once
 export default class extends Controller {
   static targets = ["map", "layout", "editor", "tool", "swatch", "undoButton", "redoButton", "rotationLabel",
                     "brushButton", "state", "finishButton", "saveFailedMessage", "createFailedMessage",
@@ -67,9 +55,8 @@ export default class extends Controller {
     requestAnimationFrame(() => this.open())
   }
 
-  // The tokens in play sent again by the server (a player moved a pawn, game_rooms/_board_tokens): while the editor is
-  // open, the pawns the game master left where they were follow (map_editor/followed_moves.js); not in the middle of
-  // a stroke or a drag, but once it ends
+  // The pawns moved by the players while the editor is open follow it (map_editor/followed_moves.js), once a stroke or
+  // a drag ends
   boardTokensTargetConnected() {
     if (!this.editing) return
 
@@ -163,10 +150,8 @@ export default class extends Controller {
     this.layoutAtOpening = this.mapTarget.dataset.mapPreviewLayoutValue
   }
 
-  // A new map, still empty and hidden from the players, takes the shape of the screen (Anthony's request, like the map
-  // editor of « Mes cartes »): its cells across kept, its rows following the proportions of the board. Never a step to
-  // undo, nor a change to give up; sent at « Terminer » with the rest. Not on a narrow screen (a phone in portrait
-  // would make it a tall strip)
+  // An empty map takes the shape of the screen, like in « Mes cartes »; sent at « Terminer », never a step to undo.
+  // Never on a phone in portrait, where it would become a tall strip
   fitBlankMapToScreen() {
     if (!this.hiddenFromPlayers() || this.layout.isPicture() || !this.layout.isEmpty()) return
     if (window.innerWidth < smallestFittingScreen) return
@@ -279,9 +264,8 @@ export default class extends Controller {
     this.mapTarget.dataset.mapPreviewLayoutValue = sent?.dataset.layout ?? this.layoutAtOpening
   }
 
-  // A refresh of the room sent by the server while the map is being edited (a level given, the creation of the table
-  // finished: broadcast_refresh_to) would replace the page: the editor closed and its changes lost (found on 30
-  // November). It waits: refused here, and asked again once the editor closes, with what was saved
+  // A refresh of the room would replace the page and lose the changes of the editor (found on 30 November): it waits
+  // for the editor to close
   holdRefreshWhileEditing(event) {
     if (!this.editing || new URL(event.detail.url, window.location.href).href !== window.location.href) return
 
@@ -503,9 +487,8 @@ export default class extends Controller {
 
   // The way and the grid --------------------------------------------------------------------------------------------
 
-  // Drawn or on a picture: the drawing is kept either way, the tokens are taken off, those in play too (decision of
-  // Anthony, 2 December: a token could be left beyond the walls), all undone like a stroke. On a picture, the grid is
-  // laid over it in the same step
+  // The tokens are taken off when the map changes between drawn and picture, those in play too: a token could be left
+  // beyond the walls (decision of Anthony, 2 December)
   async chooseMaking(event) {
     const before = this.layout.snapshot()
     const leavesTheDrawing = event.target.value === "picture" && !this.layout.isPicture()
@@ -519,9 +502,8 @@ export default class extends Controller {
     this.keepChange(before)
   }
 
-  // Back to Draw (Anthony's report of 5 December: the grid stayed the one of the picture): the grid and the drawing as
-  // they were before the picture, what was laid on the picture kept where it holds, in the same step. Remembered while
-  // the editor stays open (Anthony's decision), kept after an undo: the map may go on the picture and back again
+  // The grid and the drawing as they were before the picture, in the same step: remembered while the editor stays open
+  // (decision of Anthony), so the map may go on the picture and back again
   takeDrawingBack(before) {
     const { columns, rows } = this.drawingBeforePicture
     this.layout.takeDrawingBack(this.drawingBeforePicture, new SquareGrid(columns, rows))
@@ -529,9 +511,8 @@ export default class extends Controller {
     this.keepChange(before)
   }
 
-  // The radios, the panel and the tools of the drawing follow the way the map is made (after an undo too). On a
-  // picture, a tool of the drawing in hand is put down: its panel gives way, it would do nothing, and the tokens could
-  // no longer be dragged (Anthony's report)
+  // On a picture, a tool of the drawing in hand is put down: it would do nothing, and the tokens could no longer be
+  // dragged (Anthony's report)
   showMaking() {
     if (!this.toolActsHere() && this.tool !== noTool) this.useTool(noTool)
     this.makingChoiceTargets.forEach((choice) => { choice.checked = choice.value === this.layout.mode })
@@ -697,9 +678,8 @@ export default class extends Controller {
 
   // The strokes -------------------------------------------------------------------------------------------------------
 
-  // With no tool in hand, a press on a token, a trap or an object: it is dragged; a click on a token or a trap opens the
-  // menu of its cell. A second finger is a pinch of the board (board_zoom_controller.js): the stroke or the drag stops
-  // there
+  // With no tool in hand, a press drags a token, a trap or an object, and a click opens the menu of its cell. A second
+  // finger is a pinch of the board (board_zoom_controller.js): the stroke stops there
   startStroke(event) {
     this.pressedPointers.add(event.pointerId)
     if (this.pressedPointers.size > 1) return this.stopForPinch()
@@ -952,9 +932,8 @@ export default class extends Controller {
     if (this.hasCellMenuTarget) this.cellMenuTarget.hidden = true
   }
 
-  // A creature of the bestiary, copied into the table by the server at each token put (like in the map editor): its
-  // copy joins the enemies of the panel, its token is put, the creature of the bestiary stays the tool. One copy at a
-  // time
+  // The server copies the creature into the table at each token put: one creature, one sheet. The creature of the
+  // bestiary stays the tool
   async copyCreature(creatureKey, column, row) {
     if (this.isCopying || !this.hasSceneTarget) return
 

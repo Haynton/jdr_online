@@ -25,30 +25,11 @@ import CarriedObject from "map_editor/carried_object"
 import { gridSizeFor } from "map_editor/grid_size"
 import { fitsKeepalive } from "map_editor/save_body"
 
-// The map editor (the page of a map in « Mes cartes », laid out like the prototype): the game master picks a tool (a
-// floor, a wall or a door, the eraser), then paints the cells or the sides of the board with the pointer. Each stroke
-// is saved in the background once the pointer is released (MapTemplates::LayoutsController), one save at a time; only a
-// failure is said, on the bar. The board fills its room and shows the whole map at first; the wheel (or a pinch of the
-// touchpad, or of two fingers) zooms around the pointer, the space bar held or the middle button (or two fingers) moves
-// the map, the buttons of the bar zoom too. Undo and Redo (and their keys) go back through the strokes, Clear
-// everything empties the board (undone like a stroke). An object is put with a click, in the direction chosen by Turn
-// (R); a click on an object put turns it; Take object away or Delete takes it (or a wall) away; a right click or Escape
-// puts the tool down, and with no tool in hand an object put is dragged elsewhere. The number of columns of the bar
-// resizes the grid, the rows following to keep its proportions (Anthony's request): cells added or taken away on the
-// right and at the bottom, asked first when something drawn would go, undone like a stroke. The bar says when the
-// drawing was saved. On a map of a table, the brush « Zones bloquantes » paints the cells no token stands on, drawn or
-// on a picture (the first cell of the stroke says whether it paints or takes the paint away), and the tab Jetons puts
-// the tokens of its non-player characters and enemies (one a cell, never on a cell blocked or without floor, each
-// creature once a map; a token clicked again goes), or of any creature of the bestiary, copied into the table at each
-// token put (the server copies it: one creature, one sheet, docs/fiches-creatures.md). The board and the tools are
-// rendered hidden and shown here: without JavaScript there is nothing to draw with
-// The tools that act on a map played on a picture: elsewhere, dragging on it moves the map
 // How close to a side Delete must be to take its wall away
 const deletingReach = 6
 // No tool in hand, after a right click (Anthony's request: a chair put, no more chairs): a click does nothing
 const noTool = { kind: "none" }
 // The tools that only take away: clicked again, they give back the tool used before them (Anthony's request)
-// The tools of the bar left by clicking them again: the tool used before comes back
 const toolsLeftByClickingAgain = ["eraser", "remover", "hand", "blocker", "side_blocker"]
 // What blocks by itself shows while one of these is in hand
 const blockingTools = ["blocker", "side_blocker"]
@@ -59,6 +40,8 @@ const deletingKeys = ["Delete", "Backspace"]
 const floatingRoom = 8
 const clickTolerance = 5
 
+// The map editor of « Mes cartes » and of a map of a table: the tool in hand changes the drawing (map_tools), each
+// stroke saved in the background, one save at a time. Without JavaScript, nothing to draw with
 export default class extends Controller {
   static targets = ["board", "drawing", "pointerMarks", "toolbar", "tool", "swatch", "status", "figures",
                      "undoButton", "redoButton", "clearButton", "rotationLabel", "columnsInput", "rowsCount",
@@ -90,12 +73,8 @@ export default class extends Controller {
     this.drawEverything()
   }
 
-  // The proportions of the picture of the map, known once it is loaded: it is drawn then. Also when a new picture
-  // comes back with the page refreshed by morphing (sent from the tab Image), which does not connect the editor again.
-  // Once it is loaded, a grid that is not laid over it yet is laid over it at once (decision of 29 November: before,
-  // only a new picture did, and an editor opened on a picture whose grid did not follow it waited for a click on « + »
-  // or « − »); on opening, only when nothing would fall out of the new grid, so that opening a map never takes away a
-  // token or a blocked zone
+  // Once the picture is loaded, its grid is laid over it; on opening, only when nothing would fall out of the new grid,
+  // so that opening a map never takes away a token or a blocked zone
   pictureUrlValueChanged() {
     this.pictureRatio = null
     this.pictureWidthInPixels = null
@@ -181,11 +160,8 @@ export default class extends Controller {
     this.navigation.zoomInForCellsOf(this.openingCellPixelsValue)
   }
 
-  // A map still empty, drawn, takes the shape of the room it is shown in the first time it is drawn (decision of
-  // 29 November: the map left empty bands on the sides of the board): its cells across kept, its rows following the
-  // proportions of the board. Saved, never a step to undo; once something is drawn, its size changes only with
-  // « Grille ». Not on a narrow screen (a phone in portrait would make it a tall strip, kept on a computer too).
-  // Whether it was resized
+  // An empty map takes the shape of its board the first time (the map left empty bands on its sides); never on a phone
+  // in portrait, where it would become a tall strip. Whether it was resized
   fitBlankMapToBoard() {
     if (this.blankMapChecked) return false
     this.blankMapChecked = true
@@ -202,10 +178,8 @@ export default class extends Controller {
     return true
   }
 
-  // How far the map may move past its edges: as far as the floating pieces reach over it (data-floating-side, each
-  // from the side it stands against: the islands at the top, the bar of tools on the left, the panel on the right, the
-  // grid and the help at the bottom), a little room beyond them so that a cell is not drawn against their edge. The
-  // same margin on the four sides (decision: any cell can come out from under any of them)
+  // The map may move past its edges as far as the floating pieces reach over it, so that any cell can come out from
+  // under any of them
   floatingInsets() {
     const board = this.boardTarget.getBoundingClientRect()
     const reach = (piece) => {
@@ -633,9 +607,8 @@ export default class extends Controller {
     this.keepChange(before)
   }
 
-  // Back to Draw (Anthony's report of 5 December: the grid stayed the one of the picture): the grid and the drawing as
-  // they were before the picture, what was laid on the picture kept where it holds, in the same step. Remembered while
-  // the editor stays open (Anthony's decision), kept after an undo: the map may go on the picture and back again
+  // The grid and the drawing as they were before the picture, in the same step: remembered while the editor stays open
+  // (decision of Anthony), so the map may go on the picture and back again
   takeDrawingBack(before) {
     const { columns, rows } = this.drawingBeforePicture
     this.layout.takeDrawingBack(this.drawingBeforePicture, new SquareGrid(columns, rows))
@@ -727,12 +700,8 @@ export default class extends Controller {
     this.changeGridSize(Number.parseInt(this.columnsInputTarget.value, 10))
   }
 
-  // The columns given, the rows following the proportions, both within the bounds of a grid. A drawing stays in the
-  // middle: the grid grows, or shrinks, on every side, and something that would go out is asked first. On a picture,
-  // the grid grows from its top left corner and the picture with it, over the whole grid: nothing asked (Anthony's
-  // request: the picture is never cut), what goes out (tokens, painted zones, the drawing kept for Draw) is taken out
-  // all the same, Undo brings it back. before: the state the step starts from (choosing to play on a picture lays the
-  // grid in the same step). Whether the grid was changed
+  // A drawing stays in the middle, and what would go out is asked first. On a picture, the grid grows from its top left
+  // corner and nothing is asked, the picture is never cut (Anthony's request); Undo brings back what went out
   async changeGridSize(typedColumns, before = this.layout.snapshot()) {
     const { columns, rows } = this.sizeFor(typedColumns)
     const pictureToFit = this.pictureFollowsGrid() && !isFitted(this.layout.picture, columns)

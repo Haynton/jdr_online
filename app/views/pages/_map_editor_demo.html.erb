@@ -1,7 +1,5 @@
-<%# The map editor of « Mes cartes » (map_templates/_editor) on the whole width of the home page: the same board,
-    bar of tools and tools of « Construire », without the help, the grid and the figures, on a map ready to use
-    (HomePageHelper::HOME_EDITOR_MAP), nothing saved (no url). The wheel scrolls the page, a pinch or Ctrl zooms the map
-    (page-scrolls) %>
+<%# The map editor of « Mes cartes » on the home page, without the help, the grid and the figures, nothing saved. The
+    wheel scrolls the page, a pinch or Ctrl zooms the map %>
 <div class="relative md:h-[44rem] md:overflow-hidden" <%= tag.attributes(data: home_map_editor_data) %>>
   <div class="relative h-[28rem] overflow-hidden md:absolute md:inset-0 md:h-auto">
     <%# On a phone, a finger going up or down scrolls the page: the map takes most of the screen %>

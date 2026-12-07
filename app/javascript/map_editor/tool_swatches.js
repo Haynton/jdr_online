@@ -1,6 +1,5 @@
-// The small picture of a tool of the map editor in its tile (map_templates/_tool): a sample of its floor, its wall or
-// door, its object, the token of a character, the mark of an event. Shared by the map editor and the map editor of
-// the game room. characters: { id => { name, kind } }, the characters of the tokens of the table
+// The small picture of a tool of the map editors in its tile (map_templates/_tool). characters: { id => { name,
+// kind } }, the characters of the tokens of the table
 import { drawFloorSample } from "map_editor/floor_sample"
 import { drawToken } from "map_editor/token_renderer"
 import { drawEventMark } from "map_editor/event_renderer"

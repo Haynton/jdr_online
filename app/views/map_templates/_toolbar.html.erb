@@ -22,9 +22,8 @@
     <% end %>
     <span class="<%= MapEditorLayoutHelper::TOOLBAR_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
   </div>
-  <%# The hand: the main button moves the map instead of drawing (Anthony's request: with a mouse, holding space
-      was a chore), on a picture too (his request: dragging there does nothing else only while no tool is in hand).
-      Clicked again, or H, gives back the tool used before %>
+  <%# The main button moves the map instead of drawing (Anthony's request: holding space was a chore). Clicked again,
+      or H, gives back the tool used before %>
   <%= render "map_templates/tool", kind: "hand", key: "hand", label: t("map_templates.editor.hand"), in_column: true,
                                    icon: render("shared/icons/hand", css_class: "size-5 shrink-0") %>
   <div class="contents data-picture:hidden" data-map-editor-target="drawingTools">
@@ -40,9 +39,8 @@
     <%= render "map_templates/tool", kind: "eraser", key: "eraser", label: t("map_templates.editor.eraser"), in_column: true,
                                      icon: render("shared/icons/eraser", css_class: "size-5 shrink-0") %>
   </div>
-  <%# The size of the brush of the floors, the blocked zones, the eraser and Take object away (Anthony's requests: in
-      the bar of tools, beside the tools it changes), each click the next size. Hidden on a picture when nothing there
-      paints (no blocked zones) %>
+  <%# Each click the next size (Anthony's request: in the bar, beside the tools it changes). Hidden on a picture when
+      nothing there paints %>
   <button type="button" class="<%= MapEditorLayoutHelper::TOOLBAR_TOOL_CLASSES %>" data-map-editor-target="brushButton"
           data-brush-sizes="<%= map_brush_sizes.to_json %>" data-action="map-editor#nextBrushSize"
           aria-label="<%= t("map_templates.editor.brush", size: 1) %>" title="<%= t("map_templates.editor.brush_hint", size: 1) %>">

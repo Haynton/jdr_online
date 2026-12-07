@@ -1,15 +1,5 @@
-<%# The map editor of the room, for the game master (decision of 29 November: the tools of the map editor in the game),
-    rendered hidden and opened by « Éditeur de carte » of the bar (room_map_editor_controller.js). Opened, the bar of
-    tools of the room, the strip of the fighters and the chat give way (data-editing-map on the room), and come:
-    - on the left, the bar of tools of the map editor (MapEditorLayoutHelper): Undo and Redo, the hand, Turn, Take
-      object away, the eraser, the blocked zones, the size of the brush, then the zoom (Anthony's request: in the bar,
-      like in the map editor; the buttons of the board give way); not Clear all (decision: in the
-      middle of a game they would move or wipe the map under the tokens). On a map played on a picture, the blocked
-      zones alone;
-    - on the right, the tabs « Construire » (floors, walls and doors, objects) and « Mise en scène » (characters,
-      creatures of the bestiary, traps; Anthony's request), loaded only now (a lazy frame);
-    - at the bottom, what is going on and « Annuler » or « Terminer »: the players see the changes all at once, at
-      « Terminer » (decision of 29 November) %>
+<%# The map editor of the room, for the game master, opened by « Éditeur de carte ». No « Tout effacer »: in the middle
+    of a game it would wipe the map under the tokens. The players see the changes at « Terminer » (decision of 29 November) %>
 <% scope = "game_rooms.panels.map_editor" %>
 <% editor_scope = "map_templates.editor" %>
 <div hidden class="<%= RoomMapToolsHelper::EDITOR_CLASSES %>" data-room-map-editor-target="editor">
@@ -90,12 +80,8 @@
       its grid (Anthony's request: like in the map editor), Cancel and Finish %>
   <div id="room-map-editor-bar" class="<%= RoomMapToolsHelper::BAR_CLASSES %>"
        role="group" aria-labelledby="room-map-editor-title">
-    <%# The editor and the changes waiting to be shown (cut with « … » when the room is short), the way the map is made
-        and the grid, Cancel and Finish, in a grid of two columns: from 1024 px, the title alone on the first line, the
-        controls and the buttons on the second (Anthony's request: on one line when there is room); below, the buttons
-        beside the title and the controls under them (on one line with the controls, the buttons went to a third line).
-        On a phone, across the top of the screen, the title for the screen readers only, the buttons across the bar
-        and the controls on one line under them (« bah quand même Claude ! », Anthony, 5 December: on three lines) %>
+    <%# Laid out by the room it has: the title alone above from 1024 px, the buttons beside it below; on a phone, the
+        buttons across the top (« bah quand même Claude ! », Anthony, 5 December: on three lines) %>
     <p class="col-start-1 row-start-1 min-w-0 truncate px-1 text-xs text-muted max-md:sr-only lg:col-span-2">
       <span id="room-map-editor-title" class="font-semibold text-ink"><%= t("#{scope}.label") %></span>
       <span aria-hidden="true">·</span>

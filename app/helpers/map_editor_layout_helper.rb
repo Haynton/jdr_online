@@ -1,13 +1,9 @@
-# The frame of the map editor (map_templates/_editor, decision of 29 November): the map on the whole screen and,
-# floating over it like the islands of the game room, the name and the way of making the map at the top, a bar of
-# tools on the left whose names show on hover (the bar of the game room), and a panel on the right that folds, with
-# its tabs and its sections that fold, like the panels of Figma. Its classes, written once
+# The classes of the map editor, written once: the map on the whole screen and, floating over it like the islands of
+# the game room, its bars and its panel (decision of 29 November)
 module MapEditorLayoutHelper
   # An island over the map: the islands of the game room
   ISLAND_CLASSES = GameRoomHelper::ISLAND_CLASSES
-  # The bar of tools on the left, centred on the height of the screen: 60 px wide folded, unfolded on hover or with
-  # the keyboard to show the names (GameRoomToolbarHelper::TOOLBAR_WIDTH_CLASSES). On a phone, a row at the bottom of
-  # the screen, just over the panel, which scrolls sideways when its tools do not hold in it
+  # Unfolded on hover or with the keyboard to show the names; on a phone, a row at the bottom that scrolls sideways
   TOOLBAR_CLASSES = [
     ISLAND_CLASSES, "group/bar absolute z-30 flex gap-0.5 p-1.5 no-scrollbar",
     "right-3 bottom-[calc(45dvh+1.5rem)] left-3 overflow-x-auto",
@@ -29,9 +25,7 @@ module MapEditorLayoutHelper
     ISLAND_CLASSES, "absolute right-3 bottom-3 left-3 z-20 flex max-h-[45dvh] flex-col overflow-hidden",
     "md:top-3 md:left-auto md:max-h-none md:w-80"
   ].join(" ").freeze
-  # A tab of the panel (decision of 29 November: plain words did not read as tabs): its icon and its name, half the
-  # width of the head each, 56 px high, a line of brass under the open one, like the tabs of the creation of a
-  # character
+  # A tab of the panel, an icon beside its name: plain words did not read as tabs (decision of 29 November)
   PANEL_TAB_CLASSES = %w[
     -mb-px flex h-14 min-w-0 flex-1 items-center justify-center gap-2 border-b-2 border-transparent px-2 text-[13px]
     font-medium text-muted transition-colors hover:bg-surface-raised hover:text-ink aria-selected:border-chosen-line
