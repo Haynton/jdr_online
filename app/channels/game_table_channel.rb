@@ -21,8 +21,12 @@ class GameTableChannel < Turbo::StreamsChannel
   periodically :keep_room_presence, every: ROOM_PRESENCE_EVERY
 
   def self.signed_stream_name_for(game_table, game_master_only: false, participation: nil)
-    streamables = streamables_for(game_table, game_master_only:, participation:)
-    Turbo.signed_stream_verifier.generate(stream_name_from(streamables), purpose: SIGNATURE_PURPOSE)
+    stream_name = stream_name_for(game_table, game_master_only:, participation:)
+    Turbo.signed_stream_verifier.generate(stream_name, purpose: SIGNATURE_PURPOSE)
+  end
+
+  def self.stream_name_for(game_table, game_master_only: false, participation: nil)
+    stream_name_from(streamables_for(game_table, game_master_only:, participation:))
   end
 
   def self.streamables_for(game_table, game_master_only:, participation:)
@@ -32,8 +36,8 @@ class GameTableChannel < Turbo::StreamsChannel
   end
 
   def subscribed
-    stream_name = Turbo.signed_stream_verifier.verified(params[:signed_stream_name], purpose: SIGNATURE_PURPOSE)
-    return reject unless stream_name && may_listen_to?(stream_name)
+    stream_name = access.stream_name_heard(params[:signed_stream_name])
+    return reject unless stream_name
 
     stream_from stream_name
     enter_room(stream_name) if params[:room_presence]
@@ -41,22 +45,12 @@ class GameTableChannel < Turbo::StreamsChannel
 
   private
 
-  # The stream name is the table (its GlobalID), then the audience: the game master, or one participation (its GlobalID)
-  def may_listen_to?(stream_name)
-    game_table_id, audience = stream_name.split(":", 2)
-    participation = participation_at(GlobalID::Locator.locate(game_table_id, only: GameTable))
-    return false unless participation
-
-    audience.nil? || audience == participation.to_gid_param ||
-      (audience == GAME_MASTER_AUDIENCE && participation.game_master?)
-  end
-
   # Only the stream of the whole table counts (the one of the game master or of a player comes with it)
   def enter_room(stream_name)
     game_table_id, audience = stream_name.split(":", 2)
     return if audience
 
-    @room_participation = participation_at(GlobalID::Locator.locate(game_table_id, only: GameTable))
+    @room_participation = access.participation_at(GlobalID::Locator.locate(game_table_id, only: GameTable))
     RoomPresences::Arrival.new(@room_participation).call
   end
 
@@ -69,10 +63,7 @@ class GameTableChannel < Turbo::StreamsChannel
     @room_participation = nil
   end
 
-  # Accepted only: an invitation not answered yet does not let one in
-  def participation_at(game_table)
-    return unless game_table
-
-    current_user.participations.accepted.find_by(game_table: game_table)
+  def access
+    @access ||= TableStreamAccess.new(current_user)
   end
 end
