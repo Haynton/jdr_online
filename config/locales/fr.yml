@@ -797,11 +797,15 @@ fr:
       board:
         chat:
           game_master: "MJ"
-          goblins: "Vous entendez des grognements du côté de l’escalier… Glissez la charnière vers la gauche pour voir ce que voit le MJ."
+          goblins: "Vous entendez des grognements du côté de l’escalier… Côté MJ, touchez un gobelin pour le montrer aux joueurs."
+          hidden_again: "%{name} retourne dans l’ombre."
           moved: "%{name} avance de %{distance}."
+          revealed: "%{name} sort de l’ombre : les joueurs le voient."
           start: "Bienvenue à l’étage de l’auberge. Glissez la sorcière ou le druide pour avancer."
+          trap: "Clic ! %{name} s’arrête sur un piège que seul le MJ voyait."
         chat_title: "Fil de jeu"
-        distance: "%{distance} m"
+        damage: "−%{amount} PV"
+        distance: "%{distance} %{unit}"
         game_master_side: "Côté MJ"
         hinge: "Partage entre le côté MJ et le côté joueurs"
         label: "Une partie d’essai, côté MJ et côté joueurs"
@@ -817,7 +821,6 @@ fr:
         zoom_group: "Zoom de la carte"
         zoom_in: "Zoomer"
         zoom_out: "Dézoomer"
-      description: "Fiches de personnage, dés, carte et fil de jeu partagés en direct, pour jouer en ligne ou autour d'une vraie table."
       automation:
         description: "Un modèle, une carte toute faite, un lien d’invitation : la partie peut commencer ce soir. Et c’est vous qui choisissez jusqu’où l’application compte pour vous."
         title: "Jouez ce soir, sans rien préparer"
@@ -830,7 +833,7 @@ fr:
         description: "Sols, murs, portes et objets se posent au pinceau, puis la carte part dans votre partie. Prenez le pinceau : cette carte n’attend que vous."
         title: "Dessinez vos propres cartes"
       dice:
-        description: "Les dés sont lancés par le serveur et roulent sous les yeux de toute la table, avec leur son. Et quand le 1 tombe, tout le monde le voit."
+        description: "Un clic, et les dés roulent sous les yeux de toute la table. Le total se calcule tout seul. Et quand le 1 tombe, tout le monde le voit."
         roll_again: "Relancer le dé"
         title: "Même vos échecs critiques ont du style"
       templates:

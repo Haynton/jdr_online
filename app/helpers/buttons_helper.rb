@@ -26,13 +26,16 @@ module ButtonsHelper
   # leave more room to the window), another exception.
   # row: 32 px high, a button on each line of a long list (« Donner » in the panel « Objets »; decision of Anthony,
   # 5 December: at 40 px the button towered over its line, which one it belonged to was hard to tell), the third
+  # hero: the one call of the banner of the home page (Anthony's request, 7 December), the only one larger: 48 px high
+  # on a phone, 56 px from 768 px
   BUTTON_SIZE_CLASSES = {
     normal: "h-10 px-4 text-sm",
     compact: "h-10 px-3 text-sm",
     compact_icon: "size-10",
     arrow: "size-8",
     close: "size-8",
-    row: "h-8 px-2.5 text-xs"
+    row: "h-8 px-2.5 text-xs",
+    hero: "h-12 px-5 text-sm md:h-14 md:px-7 md:text-base"
   }.freeze
 
   def button_classes(variant, size: :normal, full_width: false)

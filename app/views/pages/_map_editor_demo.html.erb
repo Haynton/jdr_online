@@ -2,10 +2,10 @@
     bar of tools and tools of « Construire », without the help, the grid and the figures, on a map ready to use
     (HomePageHelper::HOME_EDITOR_MAP), nothing saved (no url). The wheel scrolls the page, a pinch or Ctrl zooms the map
     (page-scrolls) %>
-<div class="relative md:h-[44rem] md:overflow-hidden" <%= tag.attributes(data: home_map_editor_data) %>>
-  <div class="relative h-[28rem] overflow-hidden md:absolute md:inset-0 md:h-auto">
+<div class="relative md:h-dvh md:min-h-[44rem] md:overflow-hidden" <%= tag.attributes(data: home_map_editor_data) %>>
+  <div class="relative h-[28rem] overflow-hidden drop-shadow-[0_4px_8px_rgb(0_0_0/0.12)] dark:drop-shadow-[0_10px_18px_rgb(0_0_0/0.35)] md:absolute md:inset-x-0 md:inset-y-8 md:h-auto">
     <%# On a phone, a finger going up or down scrolls the page: the map takes most of the screen %>
-    <%= render "map_templates/board", label: t(".board_label"), css_class: "edge-fade-y max-md:touch-pan-y" %>
+    <%= render "map_templates/board", label: t(".board_label"), css_class: "torn-edges-y max-md:touch-pan-y" %>
     <%# What the editor writes there (the grid, the figures), kept out of sight: simpler, more room for the map %>
     <div class="hidden">
       <%= render "map_templates/grid_size", columns: home_editor_map.columns, rows: home_editor_map.rows %>

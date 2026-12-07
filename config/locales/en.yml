@@ -826,11 +826,15 @@ en:
       board:
         chat:
           game_master: "GM"
-          goblins: "You hear growls over by the stairs… Slide the hinge to the left to see what the GM sees."
+          goblins: "You hear growls over by the stairs… On the GM side, tap a goblin to show it to the players."
+          hidden_again: "%{name} slips back into the shadows."
           moved: "%{name} moves %{distance}."
+          revealed: "%{name} steps out of the shadows: the players see it."
           start: "Welcome to the upper floor of the inn. Drag the witch or the druid to move."
+          trap: "Click! %{name} is stopped by a trap only the GM could see."
         chat_title: "Game feed"
-        distance: "%{distance} m"
+        damage: "−%{amount} HP"
+        distance: "%{distance} %{unit}"
         game_master_side: "GM side"
         hinge: "Split between the GM side and the players’ side"
         label: "A sample game, GM side and players’ side"
@@ -846,7 +850,6 @@ en:
         zoom_group: "Map zoom"
         zoom_in: "Zoom in"
         zoom_out: "Zoom out"
-      description: "Character sheets, dice, map and game log shared live, to play online or around a real table."
       automation:
         description: "A template, a ready-made map, an invitation link: the game can start tonight. And you choose how much the application counts for you."
         title: "Play tonight, with nothing prepared"
@@ -859,7 +862,7 @@ en:
         description: "Floors, walls, doors and objects go down with a brush, then the map goes into your game. Pick up the brush: this map is waiting for you."
         title: "Draw your own maps"
       dice:
-        description: "The server rolls the dice, and they tumble before the whole table, with their sound. And when the 1 comes up, everyone sees it."
+        description: "One click, and the dice tumble before the whole table. The total adds itself up. And when the 1 comes up, everyone sees it."
         roll_again: "Roll again"
         title: "Even your critical failures look good"
       templates:
