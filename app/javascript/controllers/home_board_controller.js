@@ -228,7 +228,7 @@ export default class extends Controller {
     const counted = cells ?? this.straightCells(this.tokenDrag)
     const language = document.documentElement.lang || "en"
     const distance = new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(counted * this.cellLengthValue)
-    return this.messagesValue.distance.replace("%{distance}", distance)
+    return this.messagesValue.distance.replace("__distance__", distance)
   }
 
   straightCells({ start, cell }) {

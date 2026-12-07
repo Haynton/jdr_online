@@ -19,7 +19,7 @@
              data-controller="grow-on-scroll">
       <div class="md:sticky md:top-0 md:flex md:h-dvh md:items-center md:justify-center">
         <div class="relative md:h-[calc(min(1040px,88vw)*0.72+(100dvh-min(1040px,88vw)*0.72)*var(--grow))] md:w-[calc(min(1040px,88vw)+(100vw-min(1040px,88vw))*var(--grow))]"
-             <%= tag.attributes(data: home_board_data) %>>
+             <%= tag.attributes(data: home_board_data(@fanned_spells_template)) %>>
           <div class="tablet-bezel relative rounded-[calc(2.25rem*(1-var(--grow)))] p-[calc(1rem*(1-var(--grow)))] md:h-full">
             <span class="absolute -top-[3px] right-16 h-[3px] w-12 rounded-t-sm bg-logo-bg opacity-[calc(1-var(--grow))] md:right-24" aria-hidden="true"></span>
             <span class="absolute top-20 -right-[3px] h-10 w-[3px] rounded-r-sm bg-logo-bg opacity-[calc(1-var(--grow))]" aria-hidden="true"></span>

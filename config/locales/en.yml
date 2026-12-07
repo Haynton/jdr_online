@@ -830,7 +830,7 @@ en:
           moved: "%{name} moves %{distance}."
           start: "Welcome to the upper floor of the inn. Drag the witch or the druid to move."
         chat_title: "Game feed"
-        distance: "%{distance} m"
+        distance: "%{distance} %{unit}"
         game_master_side: "GM side"
         hinge: "Split between the GM side and the players’ side"
         label: "A sample game, GM side and players’ side"

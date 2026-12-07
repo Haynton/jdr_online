@@ -801,7 +801,7 @@ fr:
           moved: "%{name} avance de %{distance}."
           start: "Bienvenue à l’étage de l’auberge. Glissez la sorcière ou le druide pour avancer."
         chat_title: "Fil de jeu"
-        distance: "%{distance} m"
+        distance: "%{distance} %{unit}"
         game_master_side: "Côté MJ"
         hinge: "Partage entre le côté MJ et le côté joueurs"
         label: "Une partie d’essai, côté MJ et côté joueurs"

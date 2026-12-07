@@ -11,9 +11,10 @@ module HomePageHelper
     { id: "goblin_sly", kind: "monster", picture: "home/tokens/goblin-sly.webp", column: 8, row: 14 }
   ].freeze
   HOME_BOARD_BLOCKED_CELLS = %w[11,6 15,14 22,6 7,13].freeze
-  # A turn of a hero of « Fantasy héroïque »: 9 m, in cells of 1,5 m
+  # A turn of a hero of « Fantasy héroïque »: 9 m in cells of 1,5 m, 30 ft in cells of 5 ft
   HOME_BOARD_SPEED = 6
-  HOME_BOARD_CELL_LENGTH = 1.5
+  # When the template is not in the base (an empty one)
+  HOME_BOARD_DEFAULT_GRID = { "cell_length" => 1.5, "unit" => "m" }.freeze
   CHAT_MESSAGES = %i[game_master moved goblins].freeze
   # The illustration of a provided template, by its icon: a cover of the tables, or a map ready to play for the board
   # without rules
@@ -49,12 +50,13 @@ module HomePageHelper
   }.freeze
   FANNED_SPELL_KEYS = SPELL_FANS.values.flat_map { |fan| fan[:keys] }.freeze
 
-  def home_board_data
+  def home_board_data(sheet_template)
     map = home_board_map
+    grid = sheet_template&.character_fields.to_h["grid"] || HOME_BOARD_DEFAULT_GRID
     { controller: "home-board", home_board_tokens_value: home_board_tokens.to_json,
       home_board_blocked_cells_value: HOME_BOARD_BLOCKED_CELLS.to_json, home_board_layout_value: map.layout.to_json,
       home_board_columns_value: map.columns, home_board_rows_value: map.rows,
-      home_board_cell_length_value: HOME_BOARD_CELL_LENGTH, home_board_messages_value: home_board_messages.to_json }
+      home_board_cell_length_value: grid["cell_length"], home_board_messages_value: home_board_messages(grid).to_json }
   end
 
   # The game master sees the blocked zones, the players do not
@@ -122,7 +124,9 @@ module HomePageHelper
     end
   end
 
-  def home_board_messages
-    CHAT_MESSAGES.index_with { |key| t("pages.home.board.chat.#{key}") }.merge(distance: t("pages.home.board.distance"))
+  # The distance is written by the board as the token moves: its place is kept for it
+  def home_board_messages(grid)
+    distance = t("pages.home.board.distance", distance: "__distance__", unit: grid["unit"])
+    CHAT_MESSAGES.index_with { |key| t("pages.home.board.chat.#{key}") }.merge(distance:)
   end
 end
