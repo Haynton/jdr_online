@@ -2391,3 +2391,9 @@ Fait dans `chore/p3-architecture-registries` (relecture de la PR #273 de Julien 
 
 - **Un registre Ruby, c'est aussi une constante qui liste des classes de l'application** (`.github/scripts/architecture_files.sh`, `ruby_registry`) : dans `app/models/` ou `app/services/`, sous-dossiers compris, une constante écrite comme une liste qui commence par une classe (`SENDERS = [BoardMapChanger, …]`), dont le fichier existe dans `app/models/` ou `app/services/`. L'ancienne règle reste (`ALL` dans un fichier de `app/models/`, même écrit autrement qu'en liste). Écartés par la vérification du fichier : une liste d'erreurs de Ruby (`VideoCalls::RoomAdmin::NETWORK_ERRORS`) et une liste de constantes (`EVENT_KEYS` de `FeedUndos::CreatureDamage`)
 - Vérifié : sur tout le code, les mêmes 17 fichiers qu'avant ; sur les 30 dernières PR fusionnées, la même sortie qu'avant (aucune PR ordinaire bloquée en plus) ; sur la PR #273, `app/services/room_resync.rb` est repéré
+
+Fait dans `fix/p3-canonical-host` (l'adresse Heroku `fumble-quest-66f12d3412f1.herokuapp.com` servait tout le site au lieu de renvoyer vers `www.fumblequest.com` : le site existait à deux adresses, et une session ouverte sur l'une ne valait pas sur l'autre) :
+
+- **Une seule adresse pour le site** : en tête de `config/routes.rb`, toute requête dont l'adresse n'est pas `APP_HOST` est renvoyée pour de bon (301) vers `https://` + `APP_HOST`, chemin et paramètres gardés. Seulement en production et si `APP_HOST` est posée : en développement, `APP_HOST` peut porter un port et la page se renverrait vers elle-même. Servira aussi à `fumblequest.com` sans www une fois les DNS chez Cloudflare (Prochaines tâches)
+- Écartés : `config.hosts` (refuse la requête, 403, au lieu de la renvoyer) et un module à part (trois lignes suffisent)
+- Test : `test/integration/canonical_host_test.rb` (l'adresse Heroku renvoyée vers `APP_HOST`, `APP_HOST` servie, rien hors de la production)
