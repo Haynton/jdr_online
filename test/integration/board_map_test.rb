@@ -130,11 +130,11 @@ class BoardMapTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
 
     participation = @game_table.participations.find_by!(user: @player)
-    streams = css_select("turbo-cable-stream-source[channel=GameTableChannel]").map do |source|
+    streams = css_select("table-stream-source[channel=GameTableChannel]").map do |source|
       Turbo.signed_stream_verifier.verified(source["signed-stream-name"], purpose: GameTableChannel::SIGNATURE_PURPOSE)
     end
     assert_equal [@game_table.to_gid_param, "#{@game_table.to_gid_param}:#{participation.to_gid_param}"], streams
-    assert_select "#game-room-chat-body turbo-cable-stream-source", count: 0
+    assert_select "#game-room-chat-body table-stream-source", count: 0
   end
 
   private

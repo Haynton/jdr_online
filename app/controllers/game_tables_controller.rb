@@ -45,6 +45,7 @@ class GameTablesController < ApplicationController
 
     @game_table = participation.game_table
     @game_room = GameRoom.new(participation)
+    @game_room.stream_positions # read before the room is drawn: what is sent meanwhile is asked again
     # The game room replaces the navigation of the app with its own bar, by role (decision)
     render layout: "game_room"
   end

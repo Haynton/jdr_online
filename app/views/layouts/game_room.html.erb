@@ -24,8 +24,8 @@
          <%= tag.attributes(data: board_move_data(@game_room)) %>
          <%= tag.attributes(data: room_map_tools_data(@game_room.game_table)) if @game_room.game_master? %>
          data-action="keydown.esc@window->game-room-panels#askToLeave keydown.esc->game-room-panels#close keydown.esc@window->room-board#dropCreatureWithKeys keydown.esc@window->room-map-tools#closeEventMenu keydown.esc@window->room-map-tools#cancelTrapDrag keydown.esc@window->room-map-editor#dropWithKeys board-zoom:hand->room-map-tools#showHand board-zoom:hand->room-map-editor#showDraggableCursor keydown@window->room-map-editor#useKeys click@window->room-map-tools#closeEventMenuOutside turbo:before-render@document->game-room-panels#keepScroll turbo:before-stream-render@document->room-board#skipOlderTokens turbo:before-stream-render@document->game-room-panels#fitAfterStream resize@window->game-room-panels#fitOpenPanel click@window->game-room-panels#closeOnOutsideClick turbo:before-visit@document->room-map-editor#holdRefreshWhileEditing pagehide@window->room-map-editor#saveWhenLeaving beforeunload@window->room-map-editor#warnBeforeLeaving room-map-editor:opened->room-board#dropCreature room-map-editor:opened->game-room-panels#closeFromBoard room-map-editor:opened->room-map-tools#closeEventMenu room-board:plain-click->game-room-panels#closeFromBoard room-board:creature-taken->game-room-panels#closeFromBoard turn-attack:aim@window->room-board#aim">
-      <%# A message sent while the connection is down is lost: once connected again, the page asks for the room again %>
-      <div class="contents" data-controller="stream-resync"
+      <%# A message missed and no longer kept: the page asks for the room again %>
+      <div class="contents" data-controller="stream-resync" data-action="table-stream:expired->stream-resync#askAgain"
            data-stream-resync-url-value="<%= game_table_room_state_path(@game_room.game_table) %>">
         <%= game_room_streams(@game_room) %>
       </div>

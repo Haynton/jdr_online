@@ -11,6 +11,15 @@ class GameRoom
     @participation = participation
   end
 
+  # The number of the last message of each of its two streams (LiveStreamJournal): read before the room is drawn, so
+  # that a message sent while it is drawn is asked again by the page, never missed
+  def stream_positions
+    @stream_positions ||= {
+      table: LiveStreamMessage.last_position(GameTableChannel.stream_name_for(game_table)),
+      own: LiveStreamMessage.last_position(own_stream_name)
+    }
+  end
+
   # The last lines of the feed of the table, the oldest first (the chat); the hidden rolls for the game master only
   def chat_feed
     ChatMessage.feed_of(game_table, game_master: game_master?, reader: participation.user)
@@ -145,5 +154,11 @@ class GameRoom
 
   def tools
     @tools ||= GameRoomTools.new(self)
+  end
+
+  def own_stream_name
+    return GameTableChannel.stream_name_for(game_table, game_master_only: true) if game_master?
+
+    GameTableChannel.stream_name_for(game_table, participation:)
   end
 end

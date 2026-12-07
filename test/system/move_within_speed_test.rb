@@ -141,7 +141,7 @@ class MoveWithinSpeedTest < ApplicationSystemTestCase
     find("input[type=submit]").click
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 

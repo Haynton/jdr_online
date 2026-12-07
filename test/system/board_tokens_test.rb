@@ -1,6 +1,8 @@
 require "application_system_test_case"
 
 class BoardTokensLiveTest < ApplicationSystemTestCase
+  include LostLiveMessages
+
   setup do
     create_user("maitre")
     player = create_user("joueur")
@@ -169,13 +171,12 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     open_room_as("joueur")
     execute_script("document.querySelector('#game-room-board-player svg').dataset.sameBoard = ''")
     goblin = @game_table.characters.find_by!(name: "Gobelin")
+    drop_what_the_streams_receive
     @game_table.board_game_map.board_tokens.create!(character: goblin, column: 4, row: 4, hidden: false)
+    BoardTokensSender.new(@game_table).call([goblin])
+    wait_until_dropped
 
-    execute_script(<<~JS)
-      const streams = document.querySelectorAll("turbo-cable-stream-source")
-      streams.forEach((stream) => stream.removeAttribute("connected"))
-      setTimeout(() => streams.forEach((stream) => stream.setAttribute("connected", "")), 50)
-    JS
+    connect_the_streams_again
 
     assert_selector "[data-board-token-id][data-name=Gobelin]", visible: :all
     assert_selector "#game-room-board-player svg[data-same-board]", visible: :all
@@ -195,7 +196,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     # The stream of the table, the one of the game master or of the player, and the personal one
-    assert_selector "turbo-cable-stream-source[connected]", visible: false, count: 3
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     assert_selector "#game-room-view-tools button[aria-label='Zoomer']"
   end
 

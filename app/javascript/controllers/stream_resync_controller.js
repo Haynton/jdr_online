@@ -2,37 +2,10 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 import { tableLanguageHeaders } from "table_language"
 
-// A live stream of the game room loses what is sent while its connection is down: once all of them are connected again,
-// the page asks the room again (RoomResync). Never at the first connection: the page has just been rendered
+// A stream of the game room asks for the messages it missed (table_stream_source.js); when they are no longer kept,
+// the page asks for the room again (RoomResync)
 export default class extends Controller {
   static values = { url: String }
-
-  connect() {
-    this.hasConnectedOnce = this.allConnected()
-    this.observer = new MutationObserver(() => this.followTheStreams())
-    this.observer.observe(this.element, { subtree: true, attributes: true, attributeFilter: ["connected"] })
-  }
-
-  disconnect() {
-    this.observer.disconnect()
-  }
-
-  followTheStreams() {
-    if (!this.allConnected()) {
-      if (this.hasConnectedOnce) this.wasDropped = true
-      return
-    }
-
-    this.hasConnectedOnce = true
-    if (!this.wasDropped) return
-
-    this.wasDropped = false
-    this.askAgain()
-  }
-
-  allConnected() {
-    return [...this.element.querySelectorAll("turbo-cable-stream-source")].every((stream) => stream.hasAttribute("connected"))
-  }
 
   async askAgain() {
     const url = `${this.urlValue}?${this.shownPieces()}`
