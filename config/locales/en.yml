@@ -1960,6 +1960,7 @@ en:
       spent: "This action of the turn is already used."
       refused: "This spell cannot be used now."
       no_target: "Choose at least one target to heal."
+      dead_targets: "A dead character cannot be healed."
       ends_concentration: "Ends your concentration on “%{spell}”."
     out_of_fight:
       add: "Add"

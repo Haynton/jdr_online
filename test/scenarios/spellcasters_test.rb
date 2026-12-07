@@ -123,6 +123,18 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_equal 0, @mirelle.reload.spell_slots_used.to_h["1"].to_i
   end
 
+  test "S2.05 decies Healing Word sent on Ilvara dead alone is refused: the card says a dead character is not healed" do
+    wound(@ilvara, @ilvara.hit_points["current"] + @ilvara.hit_points["max"])
+    start_the_turns(@mirelle_token, @ilvara_token)
+    sign_in @mirelle_player
+    post game_table_board_token_spell_cast_path(@game_table, @mirelle_token),
+         params: { spell: "healing-word", slot: "1", targets: { "healing-word" => [@ilvara.id] } }, as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "Un personnage mort ne peut pas être soigné."
+    assert_equal 0, @mirelle.reload.spell_slots_used.to_h["1"].to_i
+  end
+
   test "S2.05 ter Healing Word heals one creature, not two" do
     start_the_turns(@mirelle_token, @ilvara_token)
 

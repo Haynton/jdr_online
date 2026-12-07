@@ -11,7 +11,7 @@ module SharesSpellHealing
 
   # Why the card of the spell says it was refused (SpellDecksHelper::REFUSED_MESSAGES)
   def refused_reason(error)
-    error.is_a?(TurnSpells::Cast::NoTarget) ? :no_target : :refused
+    error.is_a?(TurnSpells::Cast::Refused) ? error.reason : :refused
   end
 
   def share_the_healed(line)

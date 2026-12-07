@@ -4,9 +4,20 @@ module TurnSpells
   class Cast
     include Spending
 
-    class Refused < StandardError; end
-    # A spell that heals sent without a target: nothing spent, the card says to choose one
-    class NoTarget < Refused; end
+    # Why it was refused, as the card of the spell says it (SpellDecksHelper::REFUSED_MESSAGES)
+    class Refused < StandardError
+      def reason = :refused
+    end
+
+    # A spell that heals sent without a target
+    class NoTarget < Refused
+      def reason = :no_target
+    end
+
+    # A spell that heals sent on dead characters alone
+    class DeadTargets < Refused
+      def reason = :dead_targets
+    end
 
     def initialize(token, spell_key, slot = nil, reaction_to: nil, out_of_turn: false)
       @token = token

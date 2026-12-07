@@ -7,6 +7,7 @@ module TurnSpells
     def initialize(caster, spell, slot_level, targets, random:)
       @caster = caster
       @spell = spell
+      @chosen = targets
       @targets = targets.select(&:hit_points).reject(&:dead?)
       @healing = caster.game_table.spell_casting.healing_of(spell, slot_level)
       @slot_level = slot_level
@@ -17,7 +18,8 @@ module TurnSpells
     # hit_points_healed, death_saves }); none for a spell that heals nothing
     def call
       return [] unless @healing
-      raise Cast::NoTarget if @targets.empty?
+      raise Cast::NoTarget if @chosen.empty?
+      raise Cast::DeadTargets if @targets.empty?
       raise Cast::Refused if @targets.size > @healing.targets
 
       @targets.map { |target| heal(target) }

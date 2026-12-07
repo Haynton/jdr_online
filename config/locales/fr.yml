@@ -1931,6 +1931,7 @@ fr:
       spent: "Cette action du tour est déjà utilisée."
       refused: "Ce sort ne peut pas être utilisé maintenant."
       no_target: "Choisissez au moins une cible à soigner."
+      dead_targets: "Un personnage mort ne peut pas être soigné."
       ends_concentration: "Met fin à votre concentration sur « %{spell} »."
     out_of_fight:
       add: "Ajouter"
