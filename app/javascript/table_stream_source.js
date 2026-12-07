@@ -19,12 +19,22 @@ const caughtUpContent = (content) => {
 
 // A live stream of a game table whose messages are numbered (LiveStreamJournal): each one is shown in order, and one
 // missed (the connection down, a message lost on the way, sent while the page was drawn) is asked again before the
-// next one. When they are no longer kept, the page is told to draw the room again (table-stream:expired)
+// next one, and when the page is seen again (a phone put to sleep loses messages without a word). When they are no
+// longer kept, the page is told to draw the room again (table-stream:expired)
 class TableStreamSource extends TurboCableStreamSource {
   connectedCallback() {
     this.lastPosition ??= Number(this.getAttribute("position"))
     this.steps ??= Promise.resolve()
+    this.catchUpWhenSeenAgain ??= () => {
+      if (document.visibilityState === "visible" && this.hasAttribute("connected")) this.inTurn(() => this.catchUp())
+    }
+    document.addEventListener("visibilitychange", this.catchUpWhenSeenAgain)
     return super.connectedCallback()
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener("visibilitychange", this.catchUpWhenSeenAgain)
+    return super.disconnectedCallback()
   }
 
   dispatchMessageEvent({ position, content }) {
