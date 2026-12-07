@@ -1,8 +1,5 @@
 module FeedUndos
-  # A weapon attack undone by the game master (TurnAttacks::WeaponAttack, decision of 4 December): the target gets
-  # back the hit points and the temporary hit points it really lost (kept on the line), the attacker the action of
-  # the turn it spent, if it is still spent. A token removed since is left out. The attacker and the target are locked
-  # in the order of the attack
+  # A weapon attack undone: the target gets back what it lost, the attacker its attack when made on the turn going on
   class WeaponAttack < Base
     EVENT_KEYS = TurnAttacks::WeaponAttack::EVENT_KEYS.values.freeze
     SCOPE = "game_rooms.chat.undo.weapon_attack".freeze
@@ -30,10 +27,20 @@ module FeedUndos
       Result.new(fighter: attacker, target: give_back_the_hit_points(target))
     end
 
-    # An attack of the action takes back only its own count (Extra Attack)
+    # An attack of the action takes back only its own count (Extra Attack), and only on the turn it was made
     def give_back_the_action(attacker)
-      counted = attacker && @params["turn_action"] == attacker.attack_turn_action && attacker.attacks_made.positive?
-      counted ? attacker.take_back_an_attack : super
+      return super unless attacker && @params["turn_action"] == attacker.attack_turn_action
+      return false unless made_on_the_turn_going_on?(attacker)
+
+      attacker.attacks_made.positive? ? attacker.take_back_an_attack : super
+    end
+
+    # A line written before it kept its round counts as one of the turn going on
+    def made_on_the_turn_going_on?(attacker)
+      return true unless @params.key?("round")
+
+      turn_by_turn = TurnByTurn.find_by(game_table_id: @line.game_table_id)
+      turn_by_turn&.round == @params["round"] && turn_by_turn.current_board_token_id == attacker.id
     end
 
     def give_back_the_hit_points(target)

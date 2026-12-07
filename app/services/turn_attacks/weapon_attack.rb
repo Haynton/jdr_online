@@ -1,19 +1,6 @@
 module TurnAttacks
-  # A weapon attack of a player on their turn, from the drawer « Attaquer » (decisions of Anthony, 4 December): a line
-  # of their weapons (CharacterSheets::WeaponAttacks, by its place) against a creature within reach (Targets). The
-  # server rolls the d20 and the bonus to hit, with the mode the template gives a long range (long_range_mode:
-  # disadvantage); it hits when the total reaches the armour class of the target, always on critical_hit (its damage
-  # dice rolled twice), never on critical_miss. A hit rolls the damage and takes it from the hit points of the target
-  # at once (the game master undoes it from the feed), once the defenses of the target applied to the type of the
-  # weapon (DamageDefenses, decision of Anthony, 5 December). The attack spends the action of the turn the template
-  # names
-  # (turn_action). Under the lock of the turn by turn, then of the attacker and of the target (the order of
-  # TokenMovement): two clicks at once never attack twice with one action. Raises Refused when it may not attack.
-  # An attack of opportunity (opportunity: true, from the window « Réaction » of the card of the player, decision of
-  # Anthony, 5 December): out of its turn only, with a melee weapon, against a creature within its reach, spending
-  # the action the template names for it (opportunity_turn_action: « Réaction »). Its d20: ToHitRoll, with what the
-  # player chose (RollChoices); its dice, the armour class and the dice of the damage kept on the line, for the window
-  # of dice (weapon_attacks/_roll_window)
+  # A weapon attack of a player, on their turn or of opportunity: rolled by the server, its damage taken at once.
+  # Under the lock of the turn by turn, then of the tokens: two clicks never attack twice with one action
   class WeaponAttack
     class Refused < StandardError; end
 
@@ -56,6 +43,8 @@ module TurnAttacks
       raise Refused unless turn_by_turn&.running?
       # On its own turn for an attack, out of it for an attack of opportunity
       raise Refused unless (turn_by_turn.current_board_token_id == @attacker.id) != @opportunity
+
+      @round = turn_by_turn.round
     end
 
     def line
@@ -139,7 +128,7 @@ module TurnAttacks
         to_hit: to_hit.total, damage_kind: CreatureDamage.parse(line["damage"])&.kind || line["damage_kind"].to_s,
         **damage_params,
         target_token_id: target.token.id, attacker_token_id: @attacker.id,
-        turn_action:, long_range: target.status == :long, **to_hit.params, **{ armor_class: @armor_class }.compact
+        turn_action:, round: @round, long_range: target.status == :long, **to_hit.params, armor_class: @armor_class
       )
     end
 
