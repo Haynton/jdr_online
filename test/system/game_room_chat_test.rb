@@ -131,6 +131,7 @@ class GameRoomChatLiveTest < ApplicationSystemTestCase
     drop_what_the_streams_receive
     ChatMessage.post(@game_table, @game_master, "Un bruit sourd.")
     wait_until_dropped
+    assert_no_selector "#game-room-chat-feed li", text: "Un bruit sourd."
 
     connect_the_streams_again
 

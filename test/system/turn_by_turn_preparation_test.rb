@@ -57,6 +57,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     drop_what_the_streams_receive
     start_the_fight_from_another_tab
     wait_until_dropped
+    assert_no_selector "[data-combat-strip-state-value=running]"
 
     connect_the_streams_again
 
@@ -69,6 +70,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     drop_what_the_streams_receive
     start_the_fight_from_another_tab
     wait_until_dropped
+    assert_no_selector "[data-combat-strip-state-value=running]"
     stop_dropping
 
     Turbo::StreamsChannel.broadcast_remove_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE, target: "nothing")

@@ -175,6 +175,7 @@ class BoardTokensLiveTest < ApplicationSystemTestCase
     @game_table.board_game_map.board_tokens.create!(character: goblin, column: 4, row: 4, hidden: false)
     BoardTokensSender.new(@game_table).call([goblin])
     wait_until_dropped
+    assert_no_selector "[data-board-token-id][data-name=Gobelin]", visible: :all
 
     connect_the_streams_again
 
