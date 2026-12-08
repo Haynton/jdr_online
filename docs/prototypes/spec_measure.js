@@ -1,11 +1,5 @@
 // Measures every element tagged data-spec, in the mockup or in the application, so the two can be compared in numbers.
-// Paste it in the browser console (or run it with the browser tool), then:
-//   const mockup = specMeasure();            in the mockup
-//   const app = specMeasure();               in the application, same width, same theme, same situation
-//   specCompare(mockup, app);                lists every difference beyond half a pixel
-// Colours are read as the site's named colours (« ink », « primary-soft », « ink/72 » for 72 % of ink): the light and the
-// dark theme then give the same names, and a raw colour that is no named colour shows as it is.
-// The mockup's stage is scaled to fit the window: sizes are read without that scale (offsetWidth, not the drawn box).
+// How to use it: docs/prototypes/turn-card-handoff.md (specMeasure() on each side, then specCompare(mockup, app)).
 
 const MEASURED_STYLES = [
   "font-family", "font-size", "font-weight", "line-height", "letter-spacing", "text-transform", "color",
@@ -41,6 +35,7 @@ const readColour = (value) => {
   return { red, green, blue, alpha };
 };
 
+// Colours are said as the site's named colours (« ink/72 »): both themes then give the same names
 const namedColours = () => {
   const rootStyle = getComputedStyle(document.documentElement);
   const names = [];
@@ -75,6 +70,8 @@ const describeElement = (element, rootBox, scale, colours) => {
   styles["box-shadow"] = styles["box-shadow"].replace(/rgba?\([^)]*\)|color\(srgb[^)]*\)/g, (colour) => nameColour(colour, colours));
   if (parseFloat(styles["border-top-width"]) === 0) delete styles["border-top-color"];
   return {
+    shown: element.getClientRects().length > 0,
+    // The mockup's stage is scaled to fit the window: offsetWidth is the size without that scale (none on an SVG)
     width: element.offsetWidth ?? Math.round(box.width / scale),
     height: element.offsetHeight ?? Math.round(box.height / scale),
     left: Math.round((box.left - rootBox.left) / scale),
@@ -88,8 +85,9 @@ const describeElement = (element, rootBox, scale, colours) => {
 const specMeasure = ({ root = "turn-card" } = {}) => {
   const rootElement = document.querySelector(`[data-spec="${root}"]`);
   if (!rootElement) throw new Error(`Nothing tagged data-spec="${root}" on this page`);
+  if (!rootElement.offsetWidth) throw new Error(`data-spec="${root}" is not shown: nothing to measure`);
   const rootBox = rootElement.getBoundingClientRect();
-  const scale = rootBox.width / rootElement.offsetWidth || 1;
+  const scale = rootBox.width / rootElement.offsetWidth;
   const colours = namedColours();
   const measures = {};
   document.querySelectorAll("[data-spec]").forEach((element) => {
