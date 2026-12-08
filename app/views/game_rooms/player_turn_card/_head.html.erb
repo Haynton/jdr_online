@@ -6,10 +6,10 @@
                  aria: { label: sheet_name, controls: game_room_panel_id("character") },
                  data: { game_room_panels_target: "opener", panel_id: game_room_panel_id("character"),
                          action: "game-room-panels#toggle", **spec_tag("turn-card.portrait-button") } do %>
-    <span class="<%= 'opacity-60 grayscale' if situation == :down %> flex" <%= tag.attributes(data: spec_tag("turn-card.portrait")) %>>
-      <%= render "characters/avatar", character: character, initials: true, css_class: PlayerTurnCardsHelper::PORTRAIT_CLASSES,
-                                      corner_class: "rounded-[10px]", initials_class: "text-[13px]" %>
-    </span>
+    <%= render "characters/avatar", character: character, initials: true,
+                                    css_class: "#{PlayerTurnCardsHelper::PORTRAIT_CLASSES} #{'opacity-60 grayscale' if situation == :down}",
+                                    corner_class: "rounded-[10px]", initials_class: "text-[13px]",
+                                    data: spec_tag("turn-card.portrait") %>
     <span class="<%= PlayerTurnCardsHelper::PORTRAIT_RING_CLASSES %>" aria-hidden="true"></span>
     <span class="<%= PlayerTurnCardsHelper::SHEET_BADGE_CLASSES %>" aria-hidden="true" <%= tag.attributes(data: spec_tag("turn-card.sheet-badge")) %>>
       <%= render "shared/icons/venetian_mask", css_class: "size-3" %>

@@ -4,10 +4,10 @@
 # changes. Sent whole to its player alone, by morphing, when something on it changes (TurnByTurns::TurnCardSender)
 module PlayerTurnCardsHelper
   CARD_ID = "game-room-player-turn-card".freeze
-  # 456 px (D7); the border in gold while it is my turn. The deck of the spells lies on its top edge when open
+  # 456 px (D7); the border in gold while it is my turn. The hand of spells floats 16 px above it
   CARD_CLASSES = %w[
     pointer-events-auto relative flex w-114 max-w-full min-w-0 flex-col rounded-xl border bg-surface px-3.5 py-3
-    shadow-lg has-[#game-room-spell-deck:not([hidden])]:rounded-t-none
+    shadow-lg
   ].join(" ").freeze
   CARD_BORDER_CLASSES = { playing: "border-chosen-line", waiting: "border-line", down: "border-line" }.freeze
   # At least 40 px: a template without short words for its actions writes them on two lines, which grow it
@@ -26,8 +26,11 @@ module PlayerTurnCardsHelper
     absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-ink
   ].join(" ").freeze
   NAME_CLASSES = "truncate text-[15px] leading-5 font-bold text-ink".freeze
-  # What is left of the turn: a gem and a word, the spent ones hollow and muted (D2: 12 px instead of 11.5)
-  RESERVES_CLASSES = "mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-semibold text-ink".freeze
+  # What is left of the turn: a gem and a word, the spent ones hollow and muted (D2: 12 px instead of 11.5, its line
+  # kept at 14 px like the mockup)
+  RESERVES_CLASSES = %w[
+    mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs leading-3.5 font-semibold text-ink
+  ].join(" ").freeze
   RESERVE_CLASSES = {
     left: "inline-flex items-center gap-1.25 whitespace-nowrap",
     spent: "inline-flex items-center gap-1.25 whitespace-nowrap font-medium text-muted",
@@ -40,18 +43,28 @@ module PlayerTurnCardsHelper
   }.freeze
   # A left action is a button: a click marks it played in the story (decision of 4 December)
   RESERVE_BUTTON_CLASSES = "cursor-pointer underline-offset-4 hover:underline".freeze
-  STAT_VALUE_CLASSES = "block text-[17px] leading-tight font-extrabold tabular-nums".freeze
-  STAT_LABEL_CLASSES = "text-[9px] tracking-wider text-muted uppercase".freeze
+  # The figures as wide as they are written, like the mockup; the word 4 px under them, where its line set it there
+  STAT_VALUE_CLASSES = "block text-[17px] leading-[1.1] font-extrabold".freeze
+  STAT_LABEL_CLASSES = "mt-1 text-[9px] leading-[normal] tracking-wider text-muted uppercase".freeze
   STATES_CLASSES = "mt-2 flex h-5.5 min-w-0 items-center gap-1".freeze
   FOOT_CLASSES = "mt-2.5 flex items-center gap-2".freeze
   # « Finir mon tour », « Réagir »: the size of the site's compact buttons, their text 12 px (D2)
   FOOT_BUTTON_CLASSES = %w[
-    ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface
-    px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface-raised
-    aria-expanded:border-chosen-line aria-expanded:bg-primary-soft aria-expanded:text-primary-soft-ink
-    disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface
+    ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center rounded-lg border text-xs font-semibold
+    whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-50
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
+  FOOT_BUTTON_TONE_CLASSES = %w[
+    border-line bg-surface text-ink hover:bg-surface-raised disabled:hover:bg-surface
+    aria-expanded:border-chosen-line aria-expanded:bg-primary-soft aria-expanded:text-primary-soft-ink
+  ].join(" ").freeze
+  # Its chevron close to the word; once every verb is spent, the plate of the main button: all that is left to do
+  END_TURN_CLASSES = {
+    left: "#{FOOT_BUTTON_CLASSES} #{FOOT_BUTTON_TONE_CLASSES} gap-0.5 pr-2 pl-3",
+    nothing_left: "#{FOOT_BUTTON_CLASSES} gap-0.5 pr-2 pl-3 border-transparent bg-primary text-primary-ink " \
+                  "hover:bg-primary-hover"
+  }.freeze
+  REACT_CLASSES = "#{FOOT_BUTTON_CLASSES} #{FOOT_BUTTON_TONE_CLASSES} gap-1.5 px-3".freeze
   WHO_PLAYS_CLASSES = "inline-flex h-10 min-w-0 items-center gap-1.5 text-xs font-semibold text-muted".freeze
   DEATH_SAVES_CLASSES = "inline-flex h-10 items-center gap-2 text-xs text-muted".freeze
   DEATH_PIP_CLASSES = {
@@ -81,13 +94,17 @@ module PlayerTurnCardsHelper
     content = safe_join([tag.span(class: GEM_CLASSES.fetch(state), aria: { hidden: true }),
                          player_turn_reserve_name(turn_action)])
     if state == :spent
-      return tag.span(content, class: RESERVE_CLASSES.fetch(state), title: turn_action_name(turn_action, state))
+      return tag.span(content, class: RESERVE_CLASSES.fetch(state), title: turn_action_name(turn_action, state),
+                               data: spec_tag("turn-card.reserve-spent"))
     end
+    player_turn_reserve_button(token, turn_action, content)
+  end
 
+  def player_turn_reserve_button(token, turn_action, content)
     button_to(turn_action_path(token, turn_action, :left),
               class: "#{RESERVE_CLASSES.fetch(:left)} #{RESERVE_BUTTON_CLASSES}", form: { class: "contents" },
               title: t(TurnPanelHelper::TURN_ACTION_TITLE_KEYS.fetch(:left)),
-              aria: { label: turn_action_name(turn_action, :left) }) { content }
+              aria: { label: turn_action_name(turn_action, :left) }, data: spec_tag("turn-card.reserve")) { content }
   end
 
   # « Mirelle joue », or « ? joue » for a creature the player does not see named

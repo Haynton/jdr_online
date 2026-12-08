@@ -1,0 +1,27 @@
+<%# The bottom of a player's room while the turns run (mockup turn-bottom.html, « Essai »; TurnCardsHelper): their
+    card alone above (their own on every turn; a companion's on its turn; without a place of their own, the card of
+    the one who plays), then one row, the round pill and every fighter in the order of the round, the one who plays
+    ringed in gold, those who have played faded. The card is no place of the row: its fighter has its portrait
+    there. It keeps the id and the controller of the strip of the fighters,
+    which the server sends again at each turn (TurnByTurns::StripSender) %>
+<% middle = turn_strip.middle %>
+<div id="game-room-combat-strip" class="<%= TurnCardsHelper::PLAYER_BOTTOM_CLASSES %>"
+     data-controller="combat-strip fighters-window" <%= tag.attributes(data: combat_turn_data(game_room)) %>
+     data-first-group-key="<%= turn_strip.first_key %>"
+     data-action="turbo:before-stream-render@document->combat-strip#notePositions">
+  <% if combat_own_place?(game_room, middle) %>
+    <%= render "game_rooms/player_turn_card", game_room: game_room, group: middle %>
+  <% else %>
+    <%= render "game_rooms/turn_card", group: middle, turn_token: player_turn_token(game_room) %>
+  <% end %>
+  <div class="<%= TurnCardsHelper::PLAYER_ORDER_ROW_CLASSES %>" <%= tag.attributes(data: spec_tag("strip-row")) %>>
+    <p class="<%= TurnCardsHelper::PLAYER_ROUND_PILL_CLASSES %>" data-strip-part="status" <%= tag.attributes(data: spec_tag("round")) %>>
+      <%= render "shared/icons/swords", css_class: "size-3.5 shrink-0" %>
+      <span class="truncate"><%= turn_strip_status_text(game_room, turn_strip) %></span>
+    </p>
+    <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.in_fight,
+                                         out_of_fight: turn_strip.out_of_fight, side_classes: "min-w-0 pb-2.5 max-md:w-full",
+                                         played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
+  </div>
+  <%= render "game_rooms/fighters_window", game_room: game_room %>
+</div>

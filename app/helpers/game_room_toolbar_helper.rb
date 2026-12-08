@@ -1,9 +1,11 @@
 # The classes of the bar of tools of the game room (game_rooms/_toolbar), written
 # once: its width that slides, its tools, their names
 module GameRoomToolbarHelper
-  # From 768 px, while the card of a player is at the bottom of the room (game_rooms/_story_card, decision of Anthony,
-  # 4 December): the card opens their panels, and the bar goes (the zoom has its own island, game_rooms/_view_tools)
-  GIVEN_TO_CARD_CLASSES = "md:group-has-[#game-room-story-card]/room:hidden".freeze
+  # The bar goes while a card of the player opens their panels (decisions of Anthony, 4 and 8 December; the zoom has
+  # its own island): the story card from 768 px, the turn card on a phone too, like the mockup
+  GIVEN_TO_CARD_CLASSES = %w[
+    md:group-has-[#game-room-story-card]/room:hidden group-has-[#game-room-player-turn-card]/room:hidden
+  ].join(" ").freeze
 
   # The bar of tools from 768 px (game_rooms/_toolbar): 60 px wide while folded, like the islands at the top are high
   # (decision), its icons centred; it unfolds to

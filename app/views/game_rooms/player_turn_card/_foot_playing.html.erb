@@ -10,9 +10,11 @@
       <% end %>
     <% end %>
   <% end %>
+  <% nothing_left = player_turn_nothing_left?(verbs) %>
   <%= button_to game_table_turn_end_path(token.character.game_table), params: { from: token.id },
-                class: PlayerTurnCardsHelper::FOOT_BUTTON_CLASSES, form_class: "ml-auto shrink-0",
-                data: spec_tag("turn-card.end-turn"),
+                class: PlayerTurnCardsHelper::END_TURN_CLASSES.fetch(nothing_left ? :nothing_left : :left),
+                form_class: "ml-auto shrink-0",
+                data: spec_tag(nothing_left ? "turn-card.end-turn-nothing-left" : "turn-card.end-turn"),
                 form: { data: { action: "submit->turn-end#askIfSomethingIsLeft",
                                 confirm_button: t("game_rooms.turn_panel.end_turn_confirm_button") } } do %>
     <%= t("game_rooms.player_turn_card.end_turn") %>

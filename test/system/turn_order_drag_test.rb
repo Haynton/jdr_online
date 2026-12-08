@@ -71,58 +71,24 @@ class TurnOrderDragTest < ApplicationSystemTestCase
     assert evaluate_script("document.activeElement?.closest('#npc-dialog') !== null"), "the focus stays in the window"
   end
 
-  # The strip turns around the card (TurnCardsHelper): with four fighters, the third and the fourth on the left of
-  # the card, the second on its right; the order saved is read again from the first
-  test "while the turns run, a thumbnail dragged within its side of the card: the new order is saved" do
+  # The game master's strip is one row in the order of the round, the one who plays ringed in it (TurnCardsHelper,
+  # game_rooms/_game_master_turn_bottom): no side of a card any more
+  test "while the turns run, a thumbnail dragged before the one in front of it: the new order is saved" do
     tavern = @game_table.game_maps.first
     tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
                                 turn_position: 3)
     TurnByTurns::Ready.new(@game_table.reload).call
     fighters = open_the_room
-    assert_selector "#game-room-combat-strip section[data-token-id='#{fighters.first.id}']"
+    assert_selector "#game-room-combat-strip li[data-token-id='#{fighters.first.id}'] [data-current]"
+    assert_no_selector "ol[data-ends-at-card]"
+    assert_equal fighters.map { |fighter| fighter.id.to_s },
+                 all("#game-room-combat-strip ol[data-drop-list] > li[data-token-id]").map { |place| place["data-token-id"] }
 
     hold_the_last_fighter_dragged_left(fighters)
     page.driver.browser.action.release.perform
 
     moved = [fighters[0], fighters[1], fighters[3], fighters[2]]
     page.document.synchronize { raise Capybara::ExpectationNotMet, "not saved yet" unless saved_order == moved }
-  end
-
-  # Four fighters: the third and the fourth on the left of the card, the second on its right
-  test "while the turns run, a thumbnail of the right side dropped on the left side: the new order is saved" do
-    tavern = @game_table.game_maps.first
-    tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
-                                turn_position: 3)
-    TurnByTurns::Ready.new(@game_table.reload).call
-    fighters = open_the_room
-    second = find("li[data-token-id='#{fighters[1].id}'] [data-combat-strip-target=portrait]")
-    fourth = find("li[data-token-id='#{fighters[3].id}'] [data-combat-strip-target=portrait]")
-
-    page.driver.browser.action.move_to(second.native).click_and_hold.move_by(-20, 0).move_by(-200, 0)
-        .move_to(fourth.native, -40, 0).move_to(fourth.native, -20, 0).release.perform
-
-    moved = [fighters[0], fighters[2], fighters[1], fighters[3]]
-    page.document.synchronize { raise Capybara::ExpectationNotMet, "not saved yet" unless saved_order == moved }
-    assert_selector "ol[data-ends-at-card] li[data-token-id='#{fighters[1].id}']"
-  end
-
-  # The far left one goes round to the right side at once, before the server answers (here, it never does)
-  test "while the turns run, a thumbnail dropped on the left side pushes the far left one to the right side at once" do
-    tavern = @game_table.game_maps.first
-    tavern.board_tokens.create!(character: @game_table.characters.first, column: 3, row: 4, hidden: false,
-                                turn_position: 3)
-    TurnByTurns::Ready.new(@game_table.reload).call
-    fighters = open_the_room
-    assert_selector "ol[data-ends-at-card] li[data-token-id='#{fighters[2].id}']"
-    page.execute_script("window.fetch = () => new Promise(() => {})")
-    second = find("li[data-token-id='#{fighters[1].id}'] [data-combat-strip-target=portrait]")
-    fourth = find("li[data-token-id='#{fighters[3].id}'] [data-combat-strip-target=portrait]")
-
-    page.driver.browser.action.move_to(second.native).click_and_hold.move_by(-20, 0).move_by(-200, 0)
-        .move_to(fourth.native, -40, 0).move_to(fourth.native, -20, 0).release.perform
-
-    assert_selector "ol[data-drop-list]:not([data-ends-at-card]) li[data-token-id='#{fighters[2].id}']"
-    assert_selector "ol[data-ends-at-card] li[data-token-id]", count: 2
   end
 
   test "in the window of the fighters, a picture dragged saves the whole order, the window stays; a click opens a window" do

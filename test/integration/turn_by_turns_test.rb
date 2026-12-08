@@ -175,7 +175,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
 
-    assert_select "#game-room-turn-card button", text: "Tour suivant"
+    assert_select "#game-room-turn-card"
+    assert_select "#game-room-combat-strip [data-controller~=act-window] button", text: "Tour suivant"
     assert_select "[data-strip-part=preparation]", count: 0
     assert_select "button", text: "Lancer le tour par tour", count: 0
   end

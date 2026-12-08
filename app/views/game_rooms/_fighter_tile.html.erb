@@ -1,15 +1,13 @@
-<%# The square picture of a fighter, as in the mock-up of Anthony (5 December): a frame in the colour of the panels (surface, light or dark with the theme: the light one of the mock-up was an example), round corners, the
-    picture (or its initials, group:), and under it, inside the frame, the band of its hit points
-    (game_rooms/_combat_bar), cut by the same frame. The band was laid over the picture and cut by its own round
-    corners, which did not hold: it ran out of the corner (« un problème de débordement de la barre de vie »). Used by
-    the portraits of the strip (game_rooms/_combat_portrait_picture), the card of the turn of the game master and the
-    card of a player. with_id: false for a copy (the window of the fighters) %>
+<%# The square portrait of a fighter (mockup turn-bottom.html, its portraits): 44 px, corners of 10 px, the picture
+    or its initials on the colour of its side, and the thin gauge of its hit points laid inside it, 4 px from its
+    sides (game_rooms/_combat_bar). Used by the strip (game_rooms/_combat_portrait_picture), the card of the turn of
+    the game master and the story card. with_id: false for a copy (the window of the fighters) %>
 <% group = local_assigns[:group] %>
-<span class="flex size-12 shrink-0 flex-col overflow-hidden rounded-xl border-2 border-surface bg-surface shadow-md">
+<span class="relative flex size-11 shrink-0 overflow-hidden rounded-[10px] shadow-md">
   <% if group.nil? || combat_picture?(group) %>
-    <%= render "characters/avatar", character: character, css_class: "min-h-0 w-full flex-1 rounded-none!", icon_class: "size-5" %>
+    <%= render "characters/avatar", character: character, css_class: "size-full rounded-none!", icon_class: "size-5" %>
   <% else %>
-    <span class="flex min-h-0 w-full flex-1 items-center justify-center text-base font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
+    <span class="flex size-full items-center justify-center text-[13px] font-extrabold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
   <% end %>
   <% if local_assigns[:percent] %>
     <%= render "game_rooms/combat_bar", group_key: bar_key, percent: percent, with_id: local_assigns.fetch(:with_id, true) %>

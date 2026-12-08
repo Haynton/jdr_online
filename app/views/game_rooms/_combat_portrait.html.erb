@@ -12,11 +12,10 @@
 <% tile = local_assigns[:tile] %>
 <% portrait = render "game_rooms/combat_portrait_picture", game_room: game_room, group: group, tile: tile,
                                                          fresh_rolls: local_assigns[:fresh_rolls] %>
-<%# The one whose turn it is: a ring of gold on a round portrait; a square one is lifted 16 px above the others,
-    a gold glow under it (« pas assez visible », then « pas ouf l'indicateur avec le contour »; a diamond above it,
-    tried then left: « le losange au-dessus finalement pas », Anthony, 4 December) %>
-<% current_classes = tile ? "data-current:-translate-y-4 data-current:shadow-[0_10px_22px_-4px_var(--color-brass)]" : "data-current:outline-2 data-current:outline-brass" %>
-<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-xl" : "rounded-full"} outline-offset-2 transition-opacity select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab" %>
+<%# The one whose turn it is: a ring of gold, and on a square portrait « joue » above it (mockup turn-bottom.html,
+    validated on 8 December; it was lifted 16 px before) %>
+<% current_classes = "data-current:outline-2 data-current:outline-brass" %>
+<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-[10px]" : "rounded-full"} outline-offset-2 transition-opacity select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab" %>
 <% if combat_own_place?(game_room, group) %>
   <%# A player's own portrait: the panel « Ma fiche » (game_room_panels_controller.js), like its tool in the bar %>
   <button type="button" class="<%= portrait_classes %> cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
@@ -36,4 +35,7 @@
 <% else %>
   <span class="<%= portrait_classes %>" role="img" aria-label="<%= label %>" title="<%= label %>"
         <%= "data-current" if current %> data-combat-strip-target="portrait" data-group-key="<%= group.key %>"><%= portrait %></span>
+<% end %>
+<% if tile && current %>
+  <span class="<%= CombatStripHelper::PLAYING_NOW_CLASSES %>" aria-hidden="true"><%= t("game_rooms.combat_strip.playing_now") %></span>
 <% end %>

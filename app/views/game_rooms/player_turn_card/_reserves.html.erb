@@ -13,7 +13,7 @@
   <% spent = token && turn_reaction_offered?(token) && turn_reaction_spent?(token) %>
   <p class="<%= PlayerTurnCardsHelper::RESERVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.reserves")) %>>
     <% if token && turn_reaction_offered?(token) %>
-      <span class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[spent ? :spent : :left] %>">
+      <span class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[spent ? :spent : :left] %>" <%= tag.attributes(data: spec_tag(spent ? "turn-card.reserve-spent" : "turn-card.reserve")) %>>
         <span class="<%= PlayerTurnCardsHelper::GEM_CLASSES[spent ? :spent : :left] %>" aria-hidden="true"></span><%= t("game_rooms.player_turn_card.#{spent ? 'reaction_used' : 'reaction_left'}") %>
       </span>
     <% end %>

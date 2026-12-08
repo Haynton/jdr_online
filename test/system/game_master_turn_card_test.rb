@@ -28,6 +28,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
 
   test "the card of the one whose turn it is; its picture opens the window of the character, no quick sheet" do
     open_room_as_game_master
+    open_the_card
 
     within("#game-room-turn-card") do
       assert_selector "h2", text: "Aria"
@@ -52,8 +53,10 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
 
   test "« Tour suivant » moves the card on; the round pill ends the turns" do
     open_room_as_game_master
+    open_the_card
 
-    within("#game-room-turn-card") { click_on "Tour suivant" }
+    within("[data-controller~=act-window]") { click_on "Tour suivant" }
+    # The window of « Agir » never closes by itself: it shows the one who plays next
     assert_selector "#game-room-turn-card h2", text: "Gobelin"
 
     find("button[data-strip-part=status]").click
@@ -78,9 +81,10 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
 
   test "when the turn passes, the card changes without a move and the one who has played shows at its place" do
     open_room_as_game_master
+    open_the_card
     note_the_animations
 
-    within("#game-room-turn-card") { click_on "Tour suivant" }
+    within("[data-controller~=act-window]") { click_on "Tour suivant" }
     assert_selector "#game-room-turn-card h2", text: "Gobelin"
 
     animated = page.evaluate_script("window.animatedElements")
@@ -89,6 +93,13 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
   end
 
   private
+
+  # « Agir » opens the card of the one who plays above the buttons of the game master
+  def open_the_card
+    wait_for_controller("[data-controller~=act-window]", "act-window")
+    click_on "Agir"
+    assert_selector "#game-room-turn-card"
+  end
 
   # Every element given an animation: by its id, a place of the strip by the name of its fighter
   def note_the_animations

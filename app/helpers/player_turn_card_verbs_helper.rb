@@ -6,6 +6,11 @@ module PlayerTurnCardVerbsHelper
     [attack_verb(token), spells_verb(token), general_actions_verb(token), item_uses_verb(token)].compact
   end
 
+  # Every verb greyed: « Finir mon tour » is all that is left to do (the mockup's nothing-left)
+  def player_turn_nothing_left?(verbs)
+    verbs.any? && verbs.all? { |verb| verb[:spent] }
+  end
+
   private
 
   def attack_verb(token)

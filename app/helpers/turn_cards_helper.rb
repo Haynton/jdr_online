@@ -13,7 +13,7 @@
 # with the first. When the turn passes, every picture slides one place to the left. first_key: the first of the
 # order, from which the page reads the circle back when the game master drags a place (combat_strip_controller.js)
 module TurnCardsHelper
-  TurnStrip = Data.define(:before, :middle, :after, :out_of_fight, :playing, :played_keys, :first_key)
+  TurnStrip = Data.define(:before, :middle, :after, :in_fight, :out_of_fight, :playing, :played_keys, :first_key)
   # The round pill (« Tour 2 · Pip joue »), in gold tonal like the badge « MJ » (primary-soft-ink on primary-soft:
   # 6,05 in light, 8,24 in dark), its contour in brass; it glows three times when it comes, at each turn, since the
   # server sends the strip again then (decision of Anthony, 4 December: « pas assez visible »). Never wider than its
@@ -23,8 +23,8 @@ module TurnCardsHelper
     pointer-events-auto absolute right-0 bottom-full mb-3 max-w-full max-md:static max-md:mb-0
   ].join(" ").freeze
   TURN_STATUS_PILL_CLASSES = %w[
-    flex h-9 max-w-full items-center gap-2 rounded-xl border border-chosen-line bg-primary-soft px-3.5 @max-[8rem]:gap-1
-    @max-[8rem]:px-2.5 text-sm
+    flex h-8 max-w-full items-center gap-1.5 rounded-full border border-chosen-line bg-primary-soft px-3
+    @max-[8rem]:gap-1 @max-[8rem]:px-2.5 text-xs
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
   # The game master's pill is a button which ends the turns (game_rooms/_turn_strip): its border in full brass, thicker,
@@ -48,6 +48,35 @@ module TurnCardsHelper
   TURN_STRIP_ON_PHONE_CLASSES = %w[
     max-md:top-16 max-md:bottom-auto max-md:flex max-md:flex-col max-md:items-stretch max-md:gap-2
   ].join(" ").freeze
+  # The bottom of a player (mockup turn-bottom.html, « Essai »): their card alone, centred, set above one row, the round
+  # pill then every fighter in the order of the round (« Ma carte se pose au-dessus, jamais dedans »). Only the card and
+  # the row take the pointer: the box, wider, covered the foot of the windows
+  PLAYER_BOTTOM_CLASSES = %w[
+    pointer-events-none absolute right-4 bottom-4 left-4 z-30 flex flex-col items-center gap-2.5 md:left-22
+    has-[#game-room-out-of-fight:not([hidden])]:z-50 group-data-editing-map/room:hidden!
+    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-80 max-md:right-2 max-md:bottom-21 max-md:left-2
+  ].join(" ").freeze
+  PLAYER_ORDER_ROW_CLASSES = %w[
+    flex max-w-full min-w-0 items-end gap-2 max-md:w-full max-md:flex-col max-md:items-start max-md:gap-0
+  ].join(" ").freeze
+  # « Tour 2 · Pip joue », on the line of the foot of the portraits
+  PLAYER_ROUND_PILL_CLASSES = "pointer-events-auto mb-1.5 shrink-0 #{TURN_STATUS_PILL_CLASSES}".freeze
+
+  # The bottom of the game master (mockup turn-bottom.html): no card of a fighter, one row, the pill which ends the
+  # turns and every fighter in the order, then three buttons stacked in their island, 220 px (« Agir », « Demander un
+  # jet », « Tour suivant »); on a phone, the row then the buttons on one line
+  GAME_MASTER_ROW_CLASSES = %w[
+    flex max-w-full min-w-0 items-end gap-2.5 max-md:w-full max-md:flex-col max-md:items-stretch max-md:gap-2
+  ].join(" ").freeze
+  GAME_MASTER_DOCK_CLASSES = %w[
+    pointer-events-auto relative flex w-55 shrink-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-2
+    shadow-lg max-md:w-full max-md:flex-row
+  ].join(" ").freeze
+  # « Agir »: the card of the one who plays, as a window above the row, the island of the dock its anchor
+  GAME_MASTER_ACT_WINDOW_CLASSES = %w[
+    pointer-events-auto absolute right-0 bottom-full mb-2 max-w-[calc(100vw-1rem)] max-md:right-auto max-md:left-0
+  ].join(" ").freeze
+
   # « +N » beside the pill on a phone, like the one at the end of a side of the card (game_rooms/_story_party_more)
   PHONE_OTHERS_BUTTON_CLASSES = %w[
     pointer-events-auto flex h-9 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border
@@ -66,8 +95,9 @@ module TurnCardsHelper
 
     half = in_fight.size / 2
     around = in_fight.rotate(turn_strip_middle_index(game_room, in_fight, current_index) - half)
-    TurnStrip.new(before: around.first(half), middle: around[half], after: around.drop(half + 1), out_of_fight:,
-                  playing: in_fight[current_index], played_keys: in_fight.first(current_index).map(&:key),
+    TurnStrip.new(before: around.first(half), middle: around[half], after: around.drop(half + 1), in_fight:,
+                  out_of_fight:, playing: in_fight[current_index],
+                  played_keys: in_fight.first(current_index).map(&:key),
                   first_key: in_fight.first.key)
   end
 

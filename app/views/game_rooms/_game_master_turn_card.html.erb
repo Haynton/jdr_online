@@ -16,7 +16,8 @@
     player has the panel « Inventaire »;
     « Sorts » for a player with spells, their deck read above the card (game_rooms/_spell_deck_on_opening, read only: the tabs of
     their slots and their small cards, each read big; decision of Anthony, 6 December: « en tant que MJ je n'ai aucun
-    moyen de vérifier les sorts »); « Demander un jet »; « Tour suivant » %>
+    moyen de vérifier les sorts »). It opens above « Agir » of the game master's bottom (game_rooms/_game_master_turn_bottom),
+    which also holds « Demander un jet » and « Tour suivant » %>
 <% fighter = group.fighters.first %>
 <% player = fighter.side == :player %>
 <% token = fighter.token %>
@@ -68,24 +69,10 @@
        data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place">
   <%= render "game_rooms/spell_deck_on_opening", character: fighter.character if spells_read %>
   <div class="flex flex-wrap items-center gap-1.5">
-    <%# The actions of the turn first, in gold, before the line (as on a player's card; decision of Anthony,
-        5 December: icons alone, their names in their tooltips, there is no room for them): « Attaquer » for a creature,
-        then « Demander un jet » on every turn, the player whose turn it is chosen (Athletics to climb, Perception to
-        search), the whole table on a creature's (the saving throws of its targets) %>
-    <div class="flex shrink-0 gap-1.5 <%= TurnPanelHelper::TURN_ACTIONS_ON_PHONE_CLASSES %>">
-      <% if attacks_offered %>
-        <%= render "game_rooms/turn_card_attack", token: token %>
-      <% end %>
-      <% asked_player = roll_request_sheet_player(game_room, fighter) %>
-      <button type="button" class="<%= TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES %>" aria-haspopup="dialog"
-              aria-label="<%= t("game_rooms.combat_strip.ask_roll") %>" title="<%= t("game_rooms.combat_strip.ask_roll") %>"
-              data-roll-request-opener <%= tag.attributes(data: { participation_id: asked_player&.id,
-                                                                    creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter),
-                                                                    creature_name: (fighter.character.name unless fighter.side == :player) }) %>>
-        <%= render "shared/icons/dices", css_class: "size-5" %>
-      </button>
-    </div>
-    <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <% if attacks_offered %>
+      <%= render "game_rooms/turn_card_attack", token: token %>
+      <span class="<%= TurnPanelHelper::TURN_TOOLS_SEPARATOR_CLASSES %>" aria-hidden="true"></span>
+    <% end %>
     <button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %>"
             aria-label="<%= t(".sheet") %>" title="<%= t(".sheet") %>"
             <%= tag.attributes(**combat_sheet_opener_attributes(game_room, group)) %> data-group-key="<%= group.key %>"
@@ -106,11 +93,6 @@
                   aria: { label: t(".inventory", name: name), haspopup: "dialog" }, title: t(".inventory", name: name) do %>
         <%= render "shared/icons/adventurer_pack", css_class: "size-5" %>
       <% end %>
-    <% end %>
-    <%= button_to game_table_next_turn_path(game_room.game_table), params: { from: combat_current_token_id(game_room) },
-                  class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap", form_class: "ml-auto shrink-0" do %>
-      <%= t("game_rooms.combat_strip.next_turn") %>
-      <%= render "shared/icons/chevron_right", css_class: "size-4" %>
     <% end %>
   </div>
   </div>

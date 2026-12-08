@@ -3,6 +3,11 @@
 # an enemy, and their own place opens their panel « Ma fiche »)
 module CombatStripHelper
   # The color of its token on the board (decision of Anthony, 6 December)
+  # « joue » above the square portrait of the one who plays (mockup turn-bottom.html)
+  PLAYING_NOW_CLASSES = %w[
+    pointer-events-none absolute -top-4.5 left-1/2 -translate-x-1/2 rounded-full bg-primary-soft px-1.5 py-px
+    text-[10px] leading-[normal] font-bold whitespace-nowrap text-primary-soft-ink
+  ].join(" ").freeze
   PORTRAIT_SIDE_CLASSES = {
     player: "bg-player-token text-token-letters", npc: "bg-npc-token text-token-letters",
     enemy: "bg-enemy-token text-token-letters"

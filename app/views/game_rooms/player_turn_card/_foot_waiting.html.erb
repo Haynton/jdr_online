@@ -8,13 +8,13 @@
   <% if token && turn_reaction_offered?(token) %>
     <% name = t("game_rooms.player_turn_card.react") %>
     <% if turn_reaction_spent?(token) %>
-      <%= tag.button type: "button", class: PlayerTurnCardsHelper::FOOT_BUTTON_CLASSES, disabled: true,
+      <%= tag.button type: "button", class: PlayerTurnCardsHelper::REACT_CLASSES, disabled: true,
                      title: t("game_rooms.turn_panel.reaction.spent"), data: spec_tag("turn-card.react-spent") do %>
         <%= render "shared/icons/shield", css_class: "size-3.5" %><%= name %>
       <% end %>
     <% else %>
       <%= link_to new_game_table_board_token_reaction_path(token.character.game_table, token),
-                  class: PlayerTurnCardsHelper::FOOT_BUTTON_CLASSES,
+                  class: PlayerTurnCardsHelper::REACT_CLASSES,
                   data: { turbo_frame: TurnReactionsHelper::FRAME, **spec_tag("turn-card.react") } do %>
         <%= render "shared/icons/shield", css_class: "size-3.5" %><%= name %>
       <% end %>

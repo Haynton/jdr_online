@@ -1,6 +1,8 @@
 require "test_helper"
 
 class PlayerTurnCardsHelperTest < ActionView::TestCase
+  include PlayerTurnCardVerbsHelper
+
   FakeCharacter = Struct.new(:death_saves_settings, :at_zero_hit_points, keyword_init: true) do
     def at_zero_hit_points? = at_zero_hit_points
   end
@@ -28,6 +30,17 @@ class PlayerTurnCardsHelperTest < ActionView::TestCase
     assert_equal "Bonus", player_turn_reserve_name({ "label" => "Action bonus", "short" => "Bonus" })
     assert_equal "Action", player_turn_reserve_name({ "label" => "Action", "short" => "" })
     assert_equal "Réaction", player_turn_reserve_name({ "label" => "Réaction" })
+  end
+
+  test "nothing is left once every verb is spent, never without a verb" do
+    assert player_turn_nothing_left?([{ spent: "Action utilisée" }, { spent: "Action bonus utilisée" }])
+    assert_not player_turn_nothing_left?([{ spent: "Action utilisée" }, { spent: nil }])
+    assert_not player_turn_nothing_left?([])
+  end
+
+  test "the end of the turn takes the plate of the main button once nothing is left" do
+    assert_includes PlayerTurnCardsHelper::END_TURN_CLASSES.fetch(:nothing_left).split, "bg-primary"
+    assert_not_includes PlayerTurnCardsHelper::END_TURN_CLASSES.fetch(:left).split, "bg-primary"
   end
 
   test "the border is gold on my turn only" do

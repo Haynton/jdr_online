@@ -62,7 +62,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     connect_the_streams_again
 
     assert_selector "[data-combat-strip-state-value=running]"
-    assert_selector "#game-room-turn-card button", text: "Tour suivant"
+    assert_selector "#game-room-combat-strip button", text: "Tour suivant"
   end
 
   test "a message lost on the way is asked again when the next one comes" do
@@ -77,7 +77,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     Turbo::StreamsChannel.broadcast_remove_to(@game_table, target: "nothing")
 
     assert_selector "[data-combat-strip-state-value=running]"
-    assert_selector "#game-room-turn-card button", text: "Tour suivant"
+    assert_selector "#game-room-combat-strip button", text: "Tour suivant"
   end
 
   test "the window of the roll comes back modal after Back, without an error" do

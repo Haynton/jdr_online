@@ -1934,6 +1934,20 @@ en:
       roll_for_them: "Roll for them"
       success: "Success"
       waiting: "Waiting"
+    spell_hand:
+      title: "My hand"
+      grimoire: "Grimoire"
+      prepared:
+        one: "1 prepared"
+        other: "%{count} prepared"
+      held:
+        one: "%{count} spell out of %{most}"
+        other: "%{count} spells out of %{most}"
+      hint: "A spell can be cast from here, even when it is not in your hand."
+      hint_full: "Your hand is full: take a spell out to put another one in."
+      pin: "Put %{name} in my hand"
+      unpin: "Take %{name} out of my hand"
+      close: "Close the grimoire"
     spell_deck:
       title: "My spells"
       cards: "My spell cards"
@@ -2027,6 +2041,7 @@ en:
     action_dock:
       label: "Game master actions"
     combat_strip:
+      act: "Act"
       ask_roll: "Ask for a roll"
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -2065,6 +2080,7 @@ en:
       raise_condition_level: "Raise the level of %{label}"
       round: "Round %{count}"
       round_playing: "Round %{count} · %{name} plays"
+      playing_now: "plays"
       slot: "Level %{level} slot %{number} used"
       slots_left: "%{left} of %{total}"
       spell_level: "Level %{level}"

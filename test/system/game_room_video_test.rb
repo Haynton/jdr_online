@@ -26,11 +26,11 @@ class GameRoomVideoTest < ApplicationSystemTestCase
     assert_cameras_shown
   end
 
-  test "opened in the middle while the turns run, the call ends above the card of the turn" do
+  test "opened in the middle while the turns run, the call ends above the strip of the turns" do
     start_the_turns_with_a_wolf(@first_table)
     sign_in_as_game_master
     visit game_table_path(@first_table)
-    assert_selector "#game-room-turn-card"
+    assert_selector "#game-room-combat-strip"
     assert_cameras_shown
 
     stage_button = "[data-video-island-target=controls] [data-action='video-island#enterStage']"

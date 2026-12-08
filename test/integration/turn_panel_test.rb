@@ -31,11 +31,13 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-combat-strip #game-room-player-turn-card[data-current][data-player-turn-card=playing]" do
+    assert_select "#game-room-combat-strip #game-room-player-turn-card[data-player-turn-card=playing]" do
       assert_select "#turn-card-walk-#{@aria_token.id}[data-remaining-cells='6'][data-next-diagonal-doubled=false]" \
                     "[title=?]", "Déplacement : 9 m sur 9 m", text: /9 m/
       assert_select "button", text: "Finir mon tour"
     end
+    assert_select "#game-room-combat-strip [data-current]", count: 1
+    assert_select "#game-room-combat-strip ol [data-current][data-group-key]", count: 1
   end
 
   test "on the turn of a companion, its own speed, under its name" do
@@ -107,11 +109,14 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
       # Its picture and « Fiche » open the window of the character (decision of Anthony, 6 December)
       assert_select "button[data-window-url=?]",
                     game_table_character_sheet_path(@game_table, @aria_token.character), minimum: 2
-      assert_select "button", text: "Tour suivant"
       assert_select "button[aria-label=Attaquer]", count: 0
-      # A roll asked of this player alone
-      assert_select "button[data-roll-request-opener][aria-label='Demander un jet'][data-participation-id=?]",
-                    @aria_token.character.participation.id.to_s
+    end
+    # « Agir » opens the card; « Demander un jet » (of this player alone) and « Tour suivant » beside it
+    assert_select "#game-room-combat-strip [data-controller~=act-window]" do
+      assert_select "button[aria-controls=game-room-act-window]", text: "Agir"
+      assert_select "button[data-roll-request-opener][data-participation-id=?]", @aria_token.character.participation.id.to_s,
+                    text: "Demander un jet"
+      assert_select "button", text: "Tour suivant"
     end
     assert_select "section[data-turn-sheet]", count: 0
     assert_select "#game-room-turn-panel", count: 0
@@ -126,11 +131,9 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-turn-card" do
-      assert_select "#turn-movement-#{@goblin_token.id}", text: /6 m sur 6 m/
-      # On an enemy's turn, the whole table (its targets' saving throws)
-      assert_select "[data-roll-request-opener]:not([data-participation-id])", count: 1
-    end
+    assert_select "#game-room-turn-card #turn-movement-#{@goblin_token.id}", text: /6 m sur 6 m/
+    # On an enemy's turn, the whole table (its targets' saving throws)
+    assert_select "#game-room-combat-strip [data-roll-request-opener]:not([data-participation-id])", count: 1
   end
 
   test "the game master's drops spend his creature's moves on its turn, never stopped by them" do

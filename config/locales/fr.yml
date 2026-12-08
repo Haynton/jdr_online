@@ -1905,6 +1905,20 @@ fr:
       roll_for_them: "Lancer pour eux"
       success: "Réussite"
       waiting: "En attente"
+    spell_hand:
+      title: "Ma main"
+      grimoire: "Grimoire"
+      prepared:
+        one: "1 préparé"
+        other: "%{count} préparés"
+      held:
+        one: "%{count} sort sur %{most}"
+        other: "%{count} sorts sur %{most}"
+      hint: "Un sort se lance d'ici, même hors de votre main."
+      hint_full: "Votre main est pleine : retirez un sort pour en mettre un autre."
+      pin: "Mettre %{name} dans ma main"
+      unpin: "Retirer %{name} de ma main"
+      close: "Fermer le grimoire"
     spell_deck:
       title: "Mes sorts"
       cards: "Mes cartes de sort"
@@ -1998,6 +2012,7 @@ fr:
     action_dock:
       label: "Actions du MJ"
     combat_strip:
+      act: "Agir"
       ask_roll: "Demander un jet"
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
@@ -2036,6 +2051,7 @@ fr:
       raise_condition_level: "Monter le niveau de %{label}"
       round: "Tour %{count}"
       round_playing: "Tour %{count} · %{name} joue"
+      playing_now: "joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"
