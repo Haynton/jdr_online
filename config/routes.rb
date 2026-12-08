@@ -213,6 +213,8 @@ Rails.application.routes.draw do
       resource :turn_end, only: :create
       # What the game room shows someone, asked again by their page after a lost connection (RoomResync)
       resource :room_state, only: :show
+      # The music the game master plays to the table (JukeboxPlayer)
+      resource :jukebox, only: :update
       # The token that lets someone of the table into its video call (LiveKit, VideoCalls::AccessToken)
       resource :video_token, only: :create
       # The game master cuts the microphone of someone for the whole table (VideoCalls::RoomAdmin)

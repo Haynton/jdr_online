@@ -20,4 +20,11 @@ module JukeboxTracks
   def self.find(key)
     ALL.find { |track| track.key == key }
   end
+
+  # The track a source of the jukebox names (JukeboxPlayer), nil when nothing plays
+  def self.from(source)
+    return unless source && source["kind"] == "library"
+
+    find(source["key"])
+  end
 end

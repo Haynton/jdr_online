@@ -18,6 +18,7 @@ class JukeboxPlayer
     @game_table.with_lock do
       @game_table.update!(jukebox: new_state(command, @game_table.jukebox, track_key, loop))
     end
+    JukeboxSender.new(@game_table).call
   end
 
   private

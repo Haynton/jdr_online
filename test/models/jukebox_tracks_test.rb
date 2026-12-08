@@ -47,6 +47,13 @@ class JukeboxTracksTest < ActiveSupport::TestCase
     end
   end
 
+  test "a source of the library names its track, nothing that plays names none" do
+    assert_equal "epic_boss_battle",
+                 JukeboxTracks.from({ "kind" => "library", "key" => "epic_boss_battle" }).key
+    assert_nil JukeboxTracks.from(nil)
+    assert_nil JukeboxTracks.from({ "kind" => "upload", "id" => 42 })
+  end
+
   test "an unknown key finds nothing" do
     assert_nil JukeboxTracks.find("song_of_the_sirens")
     assert_equal "combat", JukeboxTracks.find("epic_boss_battle").mood
