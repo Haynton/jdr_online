@@ -103,6 +103,13 @@
                                                          data: { number_stepper_target: "input" }) %>
       <button type="button" class="<%= button_classes(:primary) %> flex-1">Box, beside a button</button>
     </div>
+    <div class="flex items-center justify-between gap-4">
+      <span class="text-sm text-ink">Compact box, in a small window of the turn</span>
+      <%= render "shared/quantity_stepper", label: "Bonus", shape: :box, size: :compact,
+                 input: number_field_tag(:gallery_compact, 0, aria: { label: "Bonus" },
+                                                             class: QuantitySteppersHelper::COMPACT_QUANTITY_INPUT_CLASSES,
+                                                             data: { number_stepper_target: "input" }) %>
+    </div>
   </div>
 </section>
 
