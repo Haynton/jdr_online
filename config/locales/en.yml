@@ -2029,11 +2029,15 @@ en:
       what: "Which roll"
       who: "To whom"
     initiative_prompt:
+      close: "Close"
       intro: "The GM starts the turn by turn. Roll your die here, or roll a real die and type its result."
       intro_roll_here: "The GM starts the turn by turn. Roll your die here."
+      modifier: "Your bonus: %{value}"
       or: "or"
+      reason: "The fight begins"
       roll: "Roll the die (d%{sides})"
-      title: "%{label}: your roll"
+      rolled: "The GM puts the fighters in order."
+      total: "Total: %{total}."
       typed_die: "Result of your die (1 to %{sides})"
       validate: "Validate"
     initiative_tracker:

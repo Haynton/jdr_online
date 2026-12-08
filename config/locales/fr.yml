@@ -2000,11 +2000,15 @@ fr:
       what: "Quel jet"
       who: "À qui"
     initiative_prompt:
+      close: "Fermer"
       intro: "Le MJ lance le tour par tour. Lancez votre dé ici, ou lancez un vrai dé et tapez son résultat."
       intro_roll_here: "Le MJ lance le tour par tour. Lancez votre dé ici."
+      modifier: "Votre bonus : %{value}"
       or: "ou"
+      reason: "Le combat commence"
       roll: "Lancer le dé (d%{sides})"
-      title: "%{label} : à vous de lancer"
+      rolled: "Le MJ range les combattants dans l'ordre."
+      total: "Total : %{total}."
       typed_die: "Résultat de votre dé (1 à %{sides})"
       validate: "Valider"
     initiative_tracker:

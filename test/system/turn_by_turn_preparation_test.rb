@@ -49,6 +49,8 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
     end
 
     click_on "Lancer le dé (d20)"
+    assert_selector "dialog[open][aria-labelledby=initiative-prompt-title] [role=status]"
+    click_on "Fermer"
     assert_no_selector "dialog[aria-labelledby=initiative-prompt-title]", visible: :all
   end
 

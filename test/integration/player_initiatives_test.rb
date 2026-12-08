@@ -42,7 +42,7 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
 
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "##{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID} dialog[data-controller=initiative-prompt]" do
+    assert_select "##{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID} dialog[data-controller=roll-request-prompt]" do
       assert_select "button", text: "Lancer le dé (d20)"
       assert_select "input[name='player_initiative[typed_die]'][min='1'][max='20']"
     end
@@ -52,7 +52,7 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
     assert_select "##{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}", count: 0
   end
 
-  test "the player rolls with the server: the token gets its initiative, the prompt goes, on their other pages too" do
+  test "the player rolls with the server: the token gets its initiative, the window shows the die, on every page" do
     start_with_initiative
     sign_in @player
 
@@ -60,13 +60,21 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
       post game_table_player_initiative_path(@game_table), as: :turbo_stream
     end
 
-    assert @aria_token.reload.initiative
+    total = @aria_token.reload.initiative
+    assert total
     prompt = own_stream.find { |stream| stream["target"] == GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID }
-    assert_nil prompt.at_css("dialog"), "closed on every tab and device of the player"
-    assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog", count: 0
+    assert prompt.at_css("dialog[data-roll-request-prompt-awaited-value=false]"), "the die on every tab and device"
+    assert_select "turbo-stream[target=#{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID}] template dialog" do
+      assert_select "[role=status]", text: /Total : #{total}\./
+      assert_select "button[data-action='roll-request-prompt#close']", text: "Fermer"
+      assert_select "form[action=?]", game_table_player_initiative_path(@game_table), count: 0
+    end
     assert_select "turbo-stream[target=#{GameRoomDiceHelper::INITIATIVE_ID}] template" do
       assert_select "button[name='dice_roll[initiative]']", count: 0
     end
+
+    get game_table_path(@game_table)
+    assert_select "##{GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID} dialog", count: 0
   end
 
   test "a player who rolls sends the strip to the game master at once, on the stream of the game master" do

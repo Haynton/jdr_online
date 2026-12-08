@@ -9,11 +9,11 @@ module TurnByTurns
     end
 
     # One player only: the window of another one, maybe typing a roll, stays as it is. The initiative of their panel
-    # « Dés » goes with it: both are there while the roll is awaited
-    def to(participation)
+    # « Dés » goes with it: both are there while the roll is awaited. Once rolled, the window shows the die (rolled:)
+    def to(participation, rolled: nil)
       forget_the_turn_by_turn(participation)
       @game_table.in_its_language do
-        send_the_window(participation)
+        send_the_window(participation, rolled)
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, participation,
           target: GameRoomDiceHelper::INITIATIVE_ID, partial: "game_rooms/panels/dice_initiative",
@@ -33,18 +33,19 @@ module TurnByTurns
     def self.initiative_prompt(game_room)
       { action: :replace, target: GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID,
         partial: "game_rooms/initiative_prompt",
-        locals: { game_table: game_room.game_table,
+        locals: { game_table: game_room.game_table, participation: game_room.participation,
                   awaited: PlayerInitiative.new(game_room.participation).awaited? } }
     end
     private_class_method :initiative_prompt
 
     private
 
-    def send_the_window(participation)
+    def send_the_window(participation, rolled)
       Turbo::StreamsChannel.broadcast_replace_to(
         @game_table, participation,
         target: GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID, partial: "game_rooms/initiative_prompt",
-        locals: { game_table: @game_table, awaited: PlayerInitiative.new(participation).awaited? }
+        locals: { game_table: @game_table, participation:, rolled:,
+                  awaited: PlayerInitiative.new(participation).awaited? }
       )
     end
 
