@@ -12,6 +12,9 @@ module ActionWindowsHelper
     font-medium whitespace-nowrap transition-colors hover:border-field-line
   ].join(" ").freeze
   CHIP_CLASSES = { left: "#{CHIP_SHAPE} text-ink", spent: "#{CHIP_SHAPE} text-muted line-through" }.freeze
+  # What is left of its moves, a chip of the same shape: its footprint, not a bar (as on the card of a player)
+  WALK_CHIP_CLASSES = "inline-flex h-5.5 items-center gap-1 rounded-full border border-line px-1.5 text-[10.5px] " \
+                      "font-semibold whitespace-nowrap text-ink tabular-nums".freeze
   CHIP_DIAMOND_SHAPE = "size-1.5 shrink-0 rotate-45 rounded-[1.5px] border-[1.5px]".freeze
   CHIP_DIAMOND_CLASSES = {
     left: "#{CHIP_DIAMOND_SHAPE} border-brass", spent: "#{CHIP_DIAMOND_SHAPE} border-muted bg-muted"

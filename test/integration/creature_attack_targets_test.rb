@@ -29,14 +29,15 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_select "#npc-window-panel-in_play form[action$='/attack_roll']", count: 0
   end
 
-  test "on its turn, its window of actions has a tile per attack, which opens its window, and leaves its hit points to its sheet" do
+  test "on its turn, its window of actions has a tile per attack, which opens its window, and its hit points to read" do
     start_the_turns
     @game_table.turn_by_turn.update!(current_board_token: @goblin)
 
     get game_table_board_token_action_window_path(@game_table, @goblin)
 
     assert_select "turbo-frame##{ActionWindowsHelper::FRAME}" do
-      assert_select "#token-#{@goblin.id}-hit-points", count: 0
+      assert_select "#token-#{@goblin.id}-hit-points", count: 1
+      assert_select "form[action$='/hit_points']", count: 0
       assert_select "span[style^='width']", count: 0
       attack_window = new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 0)
       assert_select "a[aria-label='Attaquer avec Cimeterre'][href='#{attack_window}']", text: "Cimeterre"

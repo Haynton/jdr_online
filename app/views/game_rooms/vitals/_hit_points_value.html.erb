@@ -1,3 +1,4 @@
 <%# The hit points of a fighter, « 7/12 », replaced at once when they change: a player's character for the whole table
-    (owner_key "character-5"), a creature for the game master (owner_key "token-9", its token) %>
-<span id="<%= owner_key %>-hit-points" class="min-w-14 px-1 text-center text-base font-bold whitespace-nowrap text-ink tabular-nums" aria-live="polite"><%= points["current"] %>/<%= points["max"] %></span>
+    (owner_key "character-5"), a creature for the game master (owner_key "token-9", its token). Its maximum apart
+    (data-hit-points-max), left out where the cards show the current alone (the game master's window of actions) %>
+<span id="<%= owner_key %>-hit-points" class="min-w-14 px-1 text-center text-base font-bold whitespace-nowrap text-ink tabular-nums" aria-live="polite"><%= points["current"] %><span data-hit-points-max>/<%= points["max"] %></span></span>

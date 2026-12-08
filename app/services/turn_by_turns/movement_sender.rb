@@ -10,7 +10,7 @@ module TurnByTurns
     end
 
     def to_game_master(token)
-      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE) if token.moves_counted_on_its_turn?
+      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE, game_master: true) if token.moves_counted_on_its_turn?
     end
 
     def after_player_drop(token)
@@ -23,8 +23,8 @@ module TurnByTurns
       return unless token.moves_counted_on_its_turn?
 
       player = TurnByTurns::TurnActionsSender.player_of(token.character)
-      send_to(token, player) if player
-      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE)
+      send_to(token, player, game_master: false) if player
+      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE, game_master: true)
       TurnCardSender.new(@game_table).to_player_of(token.character)
     end
 
@@ -32,18 +32,19 @@ module TurnByTurns
       token = TurnByTurn.find_by(game_table_id: @game_table.id)&.current_board_token
       return unless token&.character_id == character.id && token.moves_counted_on_its_turn?
 
-      send_to(token, character.participation)
-      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE)
+      send_to(token, character.participation, game_master: false)
+      send_to(token, GameTableChannel::GAME_MASTER_AUDIENCE, game_master: true)
     end
 
     private
 
-    def send_to(token, audience)
+    # game_master: the chip of his window of actions (game_rooms/turn_panel/_movement)
+    def send_to(token, audience, game_master:)
       @game_table.in_its_language do
         Turbo::StreamsChannel.broadcast_replace_to(
           @game_table, audience,
           target: "turn-movement-#{token.id}", attributes: { method: :morph },
-          partial: "game_rooms/turn_panel/movement", locals: { token: }
+          partial: "game_rooms/turn_panel/movement", locals: { token:, game_master: }
         )
       end
     end
