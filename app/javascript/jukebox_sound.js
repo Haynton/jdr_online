@@ -84,8 +84,11 @@ const loadTrack = async (currentPlayer, url) => {
   currentPlayer.trackUrl = url
 }
 
-// A browser plays a sound only once the page has been touched: until then, the button « Activer la musique »
+// A browser plays a sound only once the page has been touched: until then, the button « Activer la musique ». A track
+// that already plays may still be silent, the sound of the page asleep: it is woken up the same way
 const soundAllowed = async ({ audio, context }) => {
+  if (!audio.paused && context.state === "running") return true
+
   try {
     await audio.play()
   } catch {
@@ -98,9 +101,9 @@ const soundAllowed = async ({ audio, context }) => {
 
 // While the music plays, the volume always heads for the one chosen: from silence, or from a fade left halfway
 const playFrom = async (request, position) => {
-  const { audio, context } = player
+  const { audio } = player
   if (audio.paused || Math.abs(audio.currentTime - position) > ALLOWED_DRIFT_SECONDS) audio.currentTime = position
-  const allowed = audio.paused ? await soundAllowed(player) : context.state === "running"
+  const allowed = await soundAllowed(player)
   if (allowed && request === latestRequest) fadeTo(player, readMusicVolume() / 100)
   return allowed
 }

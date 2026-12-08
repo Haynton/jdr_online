@@ -19,6 +19,18 @@ module JukeboxAudio
     page.execute_script(WATCH_AUDIO_SCRIPT)
   end
 
+  # Before the scripts of the next pages, for a page that makes its <audio> as soon as it opens; until forget_audio
+  def watch_audio_from_the_start
+    source = "document.addEventListener('DOMContentLoaded', () => { #{WATCH_AUDIO_SCRIPT} })"
+    @audio_watch = page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source:)["identifier"]
+  end
+
+  def forget_audio
+    return unless @audio_watch
+
+    page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @audio_watch)
+  end
+
   def music_state(started_at:, paused_at: nil, loop: true)
     { url: ActionController::Base.helpers.asset_path(TRACK.file), started_at: started_at.utc.iso8601(3),
       paused_at: paused_at&.utc&.iso8601(3), loop:, server_now: Time.current.utc.iso8601(3) }.as_json

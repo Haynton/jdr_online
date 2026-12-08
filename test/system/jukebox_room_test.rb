@@ -38,6 +38,19 @@ class JukeboxRoomTest < ApplicationSystemTestCase
     end
   end
 
+  test "a page never touched asks for the music, and one click on « Activer la musique » lets it be heard" do
+    JukeboxPlayer.new(@game_table, now: 20.seconds.ago).call("play", track_key: TRACK.key)
+    watch_audio_from_the_start
+    open_room
+
+    find("[data-controller=jukebox-prompt] button", text: "Activer la musique").click
+
+    assert_selector "[data-controller=jukebox-prompt]", visible: :hidden
+    assert_operator page.evaluate_script("window.jukeboxGain.gain.value"), :>, 0
+  ensure
+    forget_audio
+  end
+
   private
 
   def open_room(as: "joueur@example.com")
