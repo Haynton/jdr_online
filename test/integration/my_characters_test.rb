@@ -103,7 +103,7 @@ class MyCharactersTest < ActionDispatch::IntegrationTest
       } } }
     end
     assert_not_includes broadcasts.pluck("action"), "refresh"
-    assert_includes broadcasts.pluck("target"), "character-#{@character.id}-story-stats"
+    assert_includes broadcasts.pluck("target"), "character-#{@character.id}-story-badges"
 
     assert_redirected_to character_path(@character)
     @character.reload

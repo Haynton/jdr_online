@@ -358,6 +358,14 @@
   /* The bar of the hit points above half of them (below, error-ink): a frank green, the success-ink of the dark theme
      looked blue (decision of 1 December). 4.0 on field (its track), 5.06 on surface */
   --color-health: #3d7a4b;
+  /* The small squares of the player's card out of the turns, one color each like the buttons of a video game (Anthony,
+     8 December), toned down so as not to shout; their icon in hud-ink: 5.87 to 6.62, 5.78 to 6.51 on surface */
+  --color-hud-sheet: #8a4b45;
+  --color-hud-inventory: #7a6040;
+  --color-hud-spells: #675a84;
+  --color-hud-rules: #4a647d;
+  --color-hud-dice: #4b6b55;
+  --color-hud-ink: #ffffff;
   --color-error-bg: #fbe9e4;
   --color-error-ink: #9b2c1f;
   /* The tokens of the board, the same in both themes like the drawing of the map (map_editor/palette.js: change both
@@ -449,6 +457,13 @@
     --color-success-ink: #a7e3d4;
     /* 5.49 on field, 6.92 on surface */
     --color-health: #5cbf6e;
+    /* Lighter, a dark icon on them: 7.9 to 9.59, 6.81 to 8.27 on surface */
+    --color-hud-sheet: #cf9e97;
+    --color-hud-inventory: #cdb28d;
+    --color-hud-spells: #b5a9d1;
+    --color-hud-rules: #a0b7cd;
+    --color-hud-dice: #a2c3a9;
+    --color-hud-ink: #101513;
     --color-error-bg: #3b1d1d;
     --color-error-ink: #f87171;
     /* ink 11.9 to 13.22 on each background, its accent 7.86 to 8.99; the accent on page 8.82 to 10.58 */

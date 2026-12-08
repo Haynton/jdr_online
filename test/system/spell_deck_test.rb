@@ -29,7 +29,7 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
   end
 
   test "a card chosen opens big, the band offers the levels that pay it, and « Utiliser » spends the one chosen" do

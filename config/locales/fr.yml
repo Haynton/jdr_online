@@ -2317,6 +2317,8 @@ fr:
       label: "Outils de la partie"
     player_turn_card:
       act: "Agir"
+      open: "Ouvrir"
+      out_of_fight: "Hors combat"
       all_states: "Tous vos états, dans Ma fiche"
       concentration: "Concentration"
       death_saves: "Jets contre la mort : %{successes} réussite(s) et %{failures} échec(s) sur %{needed}."

@@ -18,7 +18,8 @@
   <div class="min-w-0 flex-1">
     <h2 id="<%= PlayerTurnCardsHelper::CARD_ID %>-name" class="<%= PlayerTurnCardsHelper::NAME_CLASSES %>"
         title="<%= group.name %>" <%= tag.attributes(data: spec_tag("turn-card.name")) %>><%= group.name %></h2>
-    <%= render "game_rooms/player_turn_card/reserves", character: character, token: token, situation: situation %>
+    <%= render "game_rooms/player_turn_card/reserves", character: character, token: token, situation: situation,
+                                                       group: group %>
   </div>
   <% unless character.active_stance %>
     <%= render "game_rooms/vitals/stance", character: character %>

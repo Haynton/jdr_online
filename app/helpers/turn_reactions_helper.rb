@@ -8,15 +8,6 @@ module TurnReactionsHelper
 
   def turn_reaction_button_id(token) = "#{BUTTON_ID_PREFIX}#{token.id}"
 
-  # The token of the player's own card while another fighter plays and a reaction is offered to it; nil otherwise
-  def card_reaction_token(game_room, group)
-    token = group.fighters.first.token
-    turn_by_turn = game_room.game_table.turn_by_turn
-    return unless token && turn_by_turn&.running? && turn_by_turn.current_board_token_id != token.id
-
-    token if turn_reaction_offered?(token)
-  end
-
   def turn_reaction_offered?(token)
     token.character.pc? &&
       (opportunity_attack_offered?(token) || reaction_spells_known?(token) || described_reaction_offered?(token))

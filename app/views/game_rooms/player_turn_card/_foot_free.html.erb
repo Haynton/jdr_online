@@ -1,0 +1,13 @@
+<%# Out of the turns (mockup turn-bottom.html, « Hors combat »): what the card already opened in the narration, small
+    squares of an icon each, full and of one color each, its name in the tooltip (Anthony, 8 December: « des petits
+    boutons avec icônes », « comme un jeu vidéo », « pleins et colorés »; no new behaviour), then « Hors combat » %>
+<div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
+  <div class="flex items-center gap-1.5" role="group" aria-label="<%= t("game_rooms.player_turn_card.open") %>">
+    <% story_card_squares(game_room).each do |panel| %>
+      <%= render story_card_square_partial(panel), game_room: game_room, panel: panel,
+                                                  classes: story_card_square_classes(panel), icon_class: "size-4.5",
+                                                  deck_classes: story_card_square_classes(panel, shown: false) %>
+    <% end %>
+  </div>
+  <span class="<%= StoryCardsHelper::FREE_NOTE_CLASSES %>"><%= t("game_rooms.player_turn_card.out_of_fight") %></span>
+</div>

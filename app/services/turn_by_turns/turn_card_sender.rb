@@ -1,7 +1,8 @@
 module TurnByTurns
   # The turn card of a player (game_rooms/_player_turn_card), sent whole to them alone, by morphing, when something on
-  # it changes between two turns: an action played, a move, a state, the hit points. A new turn comes with the strip
-  # (TurnByTurns::StripSender); nothing is sent when the middle of their strip is another's card
+  # it changes: an action played, a move, a state, the hit points; in the narration too, where it is their card alone.
+  # A new turn comes with the strip (TurnByTurns::StripSender); nothing is sent during the preparation, nor when the
+  # middle of their strip is another's card
   class TurnCardSender
     def self.to_player_of(character)
       new(character.game_table).to_player_of(character)
@@ -16,7 +17,6 @@ module TurnByTurns
       return unless participation
 
       [@game_table, participation.game_table].uniq(&:object_id).each(&:forget_the_turn_by_turn)
-      return unless @game_table.turns_running?
 
       @game_table.in_its_language do
         html = draw_for(participation)

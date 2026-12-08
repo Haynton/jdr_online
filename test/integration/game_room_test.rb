@@ -177,9 +177,8 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
 
     assert_select "#game-room-combat-strip" do
-      assert_select "#game-room-story-card button[data-panel-id=game-room-panel-character]" \
+      assert_select "##{PlayerTurnCardsHelper::CARD_ID} button[data-panel-id=game-room-panel-character]" \
                     "[data-action='game-room-panels#toggle'][aria-controls=game-room-panel-character]", count: 1
-      assert_select "[role=img][data-combat-strip-target=portrait][aria-label^=?]", "Borin"
       assert_select "section[data-combat-strip-target=sheet]", count: 0
       assert_select "button[data-start-turns]", count: 0
     end
@@ -367,7 +366,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=append][targets=body] template [role=status]"
     assert_equal 12, @character.reload.sheet["silver"]
     assert_equal({ "count" => 12, "coin" => "pa", "character" => "Aria" }, ChatMessage.last.event_params)
-    assert_equal([["replace", InventorySender::INVENTORY_ID]],
+    assert_equal([["replace", PlayerTurnCardsHelper::CARD_ID], ["replace", InventorySender::INVENTORY_ID]],
                  broadcasts.map { |element| [element["action"], element["target"]] })
 
     # Read under a lock: two gifts at once never start from the same purse

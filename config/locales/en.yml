@@ -2346,6 +2346,8 @@ en:
       label: "Tools of the game"
     player_turn_card:
       act: "Act"
+      open: "Open"
+      out_of_fight: "Out of combat"
       all_states: "All your conditions, in My sheet"
       concentration: "Concentration"
       death_saves: "Death saving throws: %{successes} success(es) and %{failures} failure(s) out of %{needed}."

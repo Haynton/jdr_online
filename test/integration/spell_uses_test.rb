@@ -28,9 +28,9 @@ class SpellUsesTest < ActionDispatch::IntegrationTest
 
   test "the card of the player offers the deck of their spells, one pile a level, and the band of the levels" do
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card ##{SpellDecksHelper::DECK_ID}[hidden] turbo-frame[src=?]",
+    assert_select "##{PlayerTurnCardsHelper::CARD_ID} ##{SpellDecksHelper::DECK_ID}[hidden] turbo-frame[src=?]",
                   game_table_spell_deck_path(@game_table, character_id: @grom.id)
-    assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}]"
+    assert_select "##{PlayerTurnCardsHelper::CARD_ID} button[aria-controls=#{SpellDecksHelper::DECK_ID}]"
     assert_select "button[data-spell-deck-target=card]", count: 0, message: "the cards wait for the deck to open"
 
     open_the_room_and_its_spell_deck

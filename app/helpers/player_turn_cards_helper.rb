@@ -9,7 +9,9 @@ module PlayerTurnCardsHelper
     pointer-events-auto relative flex w-114 max-w-full min-w-0 flex-col rounded-xl border bg-surface px-3.5 py-3
     shadow-lg
   ].join(" ").freeze
-  CARD_BORDER_CLASSES = { playing: "border-chosen-line", waiting: "border-line", down: "border-line" }.freeze
+  CARD_BORDER_CLASSES = {
+    playing: "border-chosen-line", waiting: "border-line", down: "border-line", free: "border-line"
+  }.freeze
   # At least 40 px: a template without short words for its actions writes them on two lines, which grow it
   HEAD_CLASSES = "flex min-h-10 items-center gap-2.5 max-md:min-h-14".freeze
   # The portrait opens « Ma fiche », its mask in the corner saying so (D4: 36 px, corners of 10 px)

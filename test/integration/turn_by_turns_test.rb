@@ -122,7 +122,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_nil @game_table.reload.turn_by_turn
     assert_equal [nil, nil], @wolf_token.reload.values_at(:initiative, :turn_position)
     players_strip = players_strips.find { |stream| stream["target"] == "game-room-combat-strip" }
-    assert players_strip.at_css("#game-room-story-card"), "the players go back to their card of the narration"
+    assert players_strip.at_css("##{PlayerTurnCardsHelper::CARD_ID}[data-player-turn-card=free]"),
+           "the players go back to their card of the narration"
   end
 
   test "the game master saves the order by hand; a wrong list is refused; a player never" do

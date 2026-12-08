@@ -2,7 +2,7 @@
 # « Réaction », 320 px, beside the card of the player (above the card of the game master's « Agir »), the board
 # left in use behind them, moved by their title; on a phone, the whole width above the card
 module TurnWindowsHelper
-  PLAYER_ANCHOR = "#game-room-story-card, #game-room-player-turn-card".freeze
+  PLAYER_ANCHOR = "#game-room-player-turn-card".freeze
   WINDOW_CLASSES = %w[
     fixed z-40 m-0 max-h-[calc(100dvh-2rem)] w-80 flex-col overflow-hidden rounded-2xl border border-line bg-surface
     p-0 text-ink shadow-lg outline-none open:flex max-md:w-[calc(100vw-1rem)]

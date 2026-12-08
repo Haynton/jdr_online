@@ -1,5 +1,5 @@
 <%# What a player has for the turn of their character or of one of its companions (decisions of 3 December), in the
-    card in the middle of the bottom of the room (game_rooms/_story_card, _turn_card), as compact as the card of the
+    card in the middle of the bottom of the room (game_rooms/_player_turn_card, _turn_card), as compact as the card of the
     mock-up turn-actions.html (decision of Anthony, 4 December; no line above it, « on pourrait enlever ça »): its
     title for screen readers, the blocks of TurnPanelHelper, then the squares of the windows of the turn, those of the
     panels of the card (panels: and game_room:, on the card of the player) and « Fin de tour » on one line, compact, at its end (decision of Anthony, 4 December: on
@@ -18,7 +18,7 @@
     <% if turn_drawers_offered?(token) %>
       <%= render "game_rooms/turn_panel/drawers", token: token %>
     <% end %>
-    <%# The panels of the card of the player beside them (game_rooms/_story_card): « Ma fiche », the rules, the dice,
+    <%# The panels of the card of the player beside them (game_rooms/_player_turn_card): « Ma fiche », the rules, the dice,
         after a line that sets them apart from the actions (TurnPanelHelper::TURN_DRAWER_BUTTON_CLASSES) %>
     <% panels = local_assigns.fetch(:panels, []) %>
     <% if turn_tools_separated?(token, panels) %>

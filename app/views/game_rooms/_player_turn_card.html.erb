@@ -1,12 +1,12 @@
-<%# The card of a player during the turns, above the row of the order (game_rooms/_player_turn_bottom), the same shape on my
-    turn, while another plays and when down (PlayerTurnCardsHelper, mockup turn-bottom.html): the head, the line of
+<%# The card of a player during the turns, above the row of the order (game_rooms/_player_turn_bottom), and alone in
+    the narration (game_rooms/_story_strip, situation :free), the same shape on my turn, while another plays and when down (PlayerTurnCardsHelper, mockup turn-bottom.html): the head, the line of
     the states, kept even when empty so that nothing moves, then the foot of the situation. Sent whole to its player
     alone, by morphing, when something on it changes (TurnByTurns::TurnCardSender), with the hand of spells that
     « Sorts » opens above it (game_rooms/_spell_hand_region) %>
 <% fighter = group.fighters.first %>
 <% character = fighter.character %>
 <% token = fighter.token %>
-<% situation = player_turn_card_situation(character, token) %>
+<% situation = local_assigns[:situation] || player_turn_card_situation(character, token) %>
 <%= tag.section id: PlayerTurnCardsHelper::CARD_ID, class: player_turn_card_classes(situation),
                 aria: { labelledby: "#{PlayerTurnCardsHelper::CARD_ID}-name" },
                 data: { player_turn_card: situation, controller: "turn-end",
@@ -22,6 +22,8 @@
     <%= render "game_rooms/player_turn_card/foot_#{situation}", game_room: game_room, character: character, token: token %>
     <% if situation == :playing && spell_casts_offered?(token) %>
       <%= render "game_rooms/spell_hand_region", character: character, token: token %>
+    <% elsif situation == :free && story_card_deck?(game_room) %>
+      <%= render "game_rooms/spell_deck_on_opening", character: character %>
     <% end %>
   </div>
 <% end %>

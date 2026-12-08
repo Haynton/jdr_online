@@ -31,7 +31,7 @@ class ItemGiftsTest < ActionDispatch::IntegrationTest
                   text: /3 × « Dague » donnés à Aria./
     item = @character.inventory_items.last
     assert_equal ["dagger", "Dague", 3], [item.key, item.name, item.quantity]
-    assert_equal([["replace", InventorySender::INVENTORY_ID]],
+    assert_equal([["replace", PlayerTurnCardsHelper::CARD_ID], ["replace", InventorySender::INVENTORY_ID]],
                  broadcasts.map { |element| [element["action"], element["target"]] })
   end
 
