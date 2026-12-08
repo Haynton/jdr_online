@@ -474,4 +474,11 @@ Maquette (`renderBottom` hors combat) : le MJ n'a que son dock, « Agir », « D
 - [x] Joueur : **c'est l'ancienne carte** (`_story_card`), au milieu de la rangée des vignettes ; la maquette montre la carte du tour, seule
 - [x] Joueur : **portrait en pointillés** (avatar vide) au lieu des **initiales**, et **barre de PV sous le portrait** en trop (les PV sont déjà dans les valeurs)
 - [x] Joueur : boutons en icônes seules (fiche, inventaire, sorts, dés) au lieu des boutons de la carte du tour : le rail de la carte du tour, avec ce que la carte ouvrait déjà (décision d'Anthony : aucun comportement nouveau)
+- [x] Joueur : petits boutons d'icône **pleins et colorés**, « comme un jeu vidéo », aux couleurs adoucies
+- [x] **Panneaux « Dés » et « Règles » déplaçables** par leur titre, comme les petites fenêtres du tour
+- [x] **Plus d'icône de dés** sur « Lancer » du panneau « Dés » (ni sur les autres « Lancer… » de la salle)
+
+#### Étape 2, lancement et initiative
+
+- [x] Joueur : **la fenêtre d'initiative est la belle fenêtre des jets**, avec les dés du site qui roulent ; le joueur voit son dé et son total (décision d'Anthony), même hauteur avant et après le jet
 
