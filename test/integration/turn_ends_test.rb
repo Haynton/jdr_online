@@ -27,7 +27,8 @@ class TurnEndsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal @wolf_token.id, @game_table.reload.turn_by_turn.current_board_token_id
-    assert_select "turbo-stream[action=replace][target=game-room-combat-strip]"
+    assert_select "turbo-stream[action=replace][target=#{TurnCardsHelper::PLAYER_ORDER_ID}]"
+    assert_select "turbo-stream[action=replace][target=#{TurnCardsHelper::PLAYER_MIDDLE_ID}]"
   end
 
   test "a hit waiting for its damage keeps the turn: the player rolls them first" do

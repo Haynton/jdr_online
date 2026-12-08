@@ -239,7 +239,7 @@ class PlayerInitiativesTest < ActionDispatch::IntegrationTest
 
   # The strip turns around the card of the player (TurnCardsHelper): the order of the fight read back from its first
   def fight_order_player_token_ids
-    strip = css_select("#game-room-combat-strip").first
+    strip = css_select("#game-room-combat-strip [data-first-group-key]").first
     places = css_select("#game-room-combat-strip [data-side][data-token-id]").to_a
     first_index = places.index { |place| group_key_of(place) == strip["data-first-group-key"] }
     places.rotate(first_index).select { |place| place["data-side"] == "player" }.map { |place| place["data-token-id"] }

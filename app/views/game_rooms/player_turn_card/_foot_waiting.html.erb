@@ -1,9 +1,10 @@
-<%# Another plays: who, with the hourglass (« ? » for a creature not named to me), then « Réagir », which loads the
+<%# Another plays: who, with the hourglass (« ? » for a creature not named to me; the name alone sent to the whole
+    table at each turn, TurnByTurns::StripSender, the card staying), then « Réagir », which loads the
     window of my reaction (game_rooms/_turn_reaction_dialog), greyed once it is used this round %>
 <div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
   <p class="<%= PlayerTurnCardsHelper::WHO_PLAYS_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.who-plays")) %>>
     <%= render "shared/icons/hourglass", css_class: "size-3.5 shrink-0 text-brass" %>
-    <span class="truncate"><%= t("game_rooms.player_turn_card.plays_html", name: tag.span(player_turn_who_plays(game_room), class: "text-ink")) %></span>
+    <span class="truncate"><%= t("game_rooms.player_turn_card.plays_html", name: tag.span(player_turn_who_plays(game_room), id: TurnCardsHelper::WHO_PLAYS_ID, class: "text-ink")) %></span>
   </p>
   <% if token && turn_reaction_offered?(token) %>
     <% name = t("game_rooms.player_turn_card.react") %>

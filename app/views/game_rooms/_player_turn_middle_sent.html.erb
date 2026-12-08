@@ -1,0 +1,4 @@
+<%# The card above the row of a player, drawn alone for TurnByTurns::StripSender %>
+<% if (turn_strip = room_turn_strip(@game_room)) %>
+  <%= render "game_rooms/player_turn_middle", game_room: @game_room, turn_strip: turn_strip %>
+<% end %>

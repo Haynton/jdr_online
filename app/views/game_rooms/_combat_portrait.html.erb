@@ -2,7 +2,7 @@
     board (a player, an NPC or an enemy alike), in the ring of what is left of its hit points (never for a player
     looking at an NPC or an enemy), its number for a numbered creature (« Guerrier gobelin 2 »), a crossed eye on a
     creature while the fight is prepared (hidden from the players), the presence dot of a player. For a player, their
-    own portrait opens the panel « Ma fiche »; for the game master, a button that opens its quick sheet (online too);
+    own portrait opens the panel « Ma fiche », the other players' are greyed buttons; for the game master, a button that opens its quick sheet (online too);
     anyone else's, a picture alone. tile: true, at the bottom of a player's room (game_rooms/_story_party), a square
     of 48 px (smaller than the 64 px of the mock-up turn-actions.html, decision of Anthony, 4 December: nothing too
     big), its hit points in a band at its bottom instead of a ring (game_rooms/_fighter_tile), without the presence dot (decision of Anthony, 4 December:
@@ -16,12 +16,17 @@
     8 December: no ring nor « joue » above it) %>
 <% current_classes = "data-current:-translate-y-2" %>
 <% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-[10px]" : "rounded-full"} outline-offset-2 transition-[opacity,translate] select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab" %>
-<% if combat_own_place?(game_room, group) %>
-  <%# A player's own portrait: the panel « Ma fiche » (game_room_panels_controller.js), like its tool in the bar %>
-  <button type="button" class="<%= portrait_classes %> cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
-          aria-label="<%= t("game_rooms.combat_strip.open_own_panel", name: group.name) %>" title="<%= group.name %>"
+<% if !game_room.game_master? && (owner_id = combat_place_owner_id(group)) %>
+  <%# A player's character, for a player: their own portrait opens the panel « Ma fiche » (game_room_panels_controller.js),
+      like its tool in the bar, the others' are greyed buttons; the row drawn once for all the players
+      (a participation of no one, combat_shared_by_the_players?) is made right for each page by own_portrait_controller.js %>
+  <% own = combat_own_place?(game_room, group) %>
+  <% own_label = t("game_rooms.combat_strip.open_own_panel", name: group.name) %>
+  <button type="button" class="<%= portrait_classes %> enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-focus-ring"
+          aria-label="<%= own ? own_label : label %>" title="<%= own ? group.name : label %>" <%= "disabled" unless own %>
           aria-controls="<%= game_room_panel_id("character") %>" <%= "data-current" if current %>
           data-combat-strip-target="portrait" data-group-key="<%= group.key %>"
+          data-own-of="<%= owner_id %>" data-own-label="<%= own_label %>" data-other-label="<%= label %>" data-name="<%= group.name %>"
           data-game-room-panels-target="opener" data-panel-id="<%= game_room_panel_id("character") %>"
           data-action="game-room-panels#toggle"><%= portrait %></button>
 <% elsif game_room.game_master? %>

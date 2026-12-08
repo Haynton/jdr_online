@@ -40,7 +40,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
       assert_select "#{CARD} button[data-panel-id='game-room-panel-character']"
       assert_select "#{CARD} [role=group] a[data-panel-id='game-room-panel-character'][aria-label='Ma fiche']"
       assert_select "#{CARD} [role=group] a[aria-label=Inventaire][data-game-room-panels-tab-param='game-room-panel-inventory']"
-      assert_select CARD, text: /Hors combat/
+      assert_select CARD, text: /Hors combat/, count: 0
       assert_select "#{CARD} [data-spec='turn-card.end-turn']", count: 0
       assert_select "ol[data-party-fit-target=list]", count: 0
       assert_select "[title=Brom]", count: 0

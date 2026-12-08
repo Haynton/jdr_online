@@ -66,9 +66,20 @@ module CombatStripHelper
 
   # The place of a player's own character: its portrait opens the panel « Ma fiche »
   def combat_own_place?(game_room, group)
-    return false if game_room.game_master?
+    return false if game_room.game_master? || combat_shared_by_the_players?(game_room)
 
     group.fighters.any? { |fighter| fighter.character.participation_id == game_room.participation.id }
+  end
+
+  # The row drawn once for all the players (TurnByTurns::StripSender): a participation of no one, never saved, so that
+  # no place is anyone's own; each page makes its own portrait an opener (own_portrait_controller.js)
+  def combat_shared_by_the_players?(game_room)
+    game_room.participation.new_record?
+  end
+
+  # The participation of the player whose character holds this place; nil for a creature
+  def combat_place_owner_id(group)
+    group.fighters.filter_map { |fighter| fighter.character.participation_id }.first if group.side == :player
   end
 
   # The place of a player's own character in the strip (the panel « Ma fiche »), nil for the game master
