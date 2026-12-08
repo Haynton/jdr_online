@@ -448,3 +448,30 @@ Anthony a jugé la carte du tour « mal pensée » sur quatre points : les état
   - pousser et ouvrir la PR du correctif 1, quand Anthony le dit ;
   - décider si la branche vide `feature/p3-fighters-window-on-opening` est abandonnée au profit de la barre commune ;
   - la liste des états écrite une fois dans la salle, possible à part.
+
+## Simulation pas à pas du 8 décembre (avec Anthony)
+
+Table locale « Scénario — L'antre du dragon » : Grom (guerrier Champion), Ilvara (magicienne Évocatrice), Mirelle (clerc de la Vie) et Pip (roublard Voleur), niveau 11, contre un jeune dragon rouge, deux guerriers hobgobelins et une gargouille cachée. Chaque étape est jouée dans le navigateur ; ce qui manque est noté ici.
+
+### Points à faire relevés
+
+- [x] **Carte du joueur hors combat** : la carte du tour, situation « Hors combat »
+- [ ] **« Agir » hors combat du MJ** (`exploreActWindow`) : Repos, Expérience, Montrer, Donner au même endroit ; aujourd'hui dispersés (onglet « En jeu » de la fenêtre d'un personnage, menu d'un jeton, panneau « Objets »)
+- [ ] **Marquer un jeton hors du combat** (idée d'Anthony, à la place d'une fenêtre au lancement) : un réglage sur le jeton, que « Lancer le tour par tour » respecte
+- [ ] **Réactions proposées au déplacement** : un pion qui quitte la portée d'un ennemi propose l'attaque d'opportunité, au MJ comme au joueur (aujourd'hui seule une créature qui touche un joueur lui propose « Bouclier »)
+- [ ] **Annuler depuis le fil** ce qui ne s'annule pas encore : un déplacement, un jet libre, un objet donné, un changement de tour
+- [ ] **Sorts sur la carte** : zone prévisualisée, sauvegardes demandées, dégâts retirés ; un sort qui dure plusieurs tours (dégâts répétés, durée décomptée), au-delà de la seule concentration
+- [ ] **Retirer les comportements ajoutés sans demande** (liste en attente du tri d'Anthony) : fenêtre d'action qui suit le tour, nom d'« Agir » qui change, position gardée d'une fenêtre déplacée, puces marquées d'un clic, « En attente de la réaction de… », actions du modèle recopiées dans les anciennes tables
+
+#### Étape 1, narration (avant le combat)
+
+Maquette (`renderBottom` hors combat) : le MJ n'a que son dock, « Agir », « Demander un jet », « Lancer le combat » ; le joueur n'a que sa carte, celle de son tour sans l'économie d'actions (en-tête, états, boutons des actions, « Hors combat »), sans la rangée des vignettes.
+
+- [x] MJ : **« +2 » plus petit qu'une vignette** de combattant (à la taille d'une vignette)
+- [x] MJ : **icône de dés encore sur « Demander un jet »** du dock en narration (retirée seulement du cadre des tours)
+- [ ] MJ : **pas de bouton « Agir »** dans le dock hors combat
+- [x] MJ : la rangée des vignettes reste en narration (la maquette n'a que le dock) : **gardée chez le MJ** (décision d'Anthony)
+- [x] Joueur : **c'est l'ancienne carte** (`_story_card`), au milieu de la rangée des vignettes ; la maquette montre la carte du tour, seule
+- [x] Joueur : **portrait en pointillés** (avatar vide) au lieu des **initiales**, et **barre de PV sous le portrait** en trop (les PV sont déjà dans les valeurs)
+- [x] Joueur : boutons en icônes seules (fiche, inventaire, sorts, dés) au lieu des boutons de la carte du tour : le rail de la carte du tour, avec ce que la carte ouvrait déjà (décision d'Anthony : aucun comportement nouveau)
+
