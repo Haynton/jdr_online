@@ -25,7 +25,13 @@ module GeneralActionsHelper
     (game_table.general_actions + [game_table.improvised_action].compact).pluck("turn_action").uniq
   end
 
-  # « Action », in the words of the template
+  # On the right of its line, what it spends (decision of Anthony, 8 December: no badge, but the cost seen without a
+  # pointer): « Action bonus », « Action utilisée » once spent
+  def general_action_side_text(game_table, action, spent:)
+    key = action["turn_action"]
+    spent ? turn_window_spent_text(game_table, key) : turn_window_action_name(game_table, key)
+  end
+
   # Its help and what it spends, or why it is greyed: « Gagne un second déplacement. · Action »
   def general_action_tooltip(game_table, action, spent:)
     [action["help"].presence, general_action_tooltip_cost(game_table, action, spent:)].compact.join(" · ")

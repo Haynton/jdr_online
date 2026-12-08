@@ -1,7 +1,6 @@
 <%# The window « Actions » (GameTables::BoardTokens::GeneralActionsController), a small window of the turn as the mockup
-    draws it (turn-bottom.html, family A): what to do now, the general actions of the template in tiles of a line, two
-    by two, their help and what they spend in the tooltip (greyed once that action is used), then the improvised one
-    on the whole width, its words for the game master asked only once it is chosen. general_action_form_controller.js
+    draws it (turn-bottom.html, family A): what to do now, the general actions of the template one per line, what they
+    spend on the right (greyed once that action is used), their help in the tooltip, then the improvised one, its words for the game master asked only once it is chosen. general_action_form_controller.js
     lets « Faire » go once an action is chosen, and the improvised one once its words are written %>
 <%= turbo_frame_tag GeneralActionsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
@@ -25,7 +24,7 @@
         <%= render "shared/icons/chevron_right", css_class: "size-4 shrink-0" %>
         <span data-general-action-form-target="step"><%= t(".step.pick") %></span>
       </p>
-      <fieldset class="grid min-w-0 grid-cols-2 gap-1.5">
+      <fieldset class="flex min-w-0 flex-col gap-1">
         <legend class="sr-only"><%= t(".actions") %></legend>
         <% @game_table.general_actions.each do |action| %>
           <% spent = @token.turn_action_spent?(action["turn_action"]) %>
@@ -34,17 +33,19 @@
                                  disabled: spent, data: { action: "general-action-form#choose" } %>
             <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
             <span class="min-w-0 truncate"><%= action["label"] %></span>
+            <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_side_text(@game_table, action, spent:) %></span>
           </label>
         <% end %>
         <% improvised = @game_table.improvised_action %>
         <% if improvised %>
           <% spent = @token.turn_action_spent?(improvised["turn_action"]) %>
-          <label class="<%= TurnWindowsHelper::TILE_CLASSES %> col-span-2"
+          <label class="<%= TurnWindowsHelper::TILE_CLASSES %>"
                  title="<%= general_action_tooltip(@game_table, improvised.merge("help" => t(".improvised_help")), spent:) %>">
             <%= radio_button_tag :choice, GeneralActions::Take::IMPROVISED, false, id: "general-action-improvised",
                                  class: "peer sr-only", disabled: spent, data: { action: "general-action-form#choose" } %>
             <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
             <span class="min-w-0 truncate"><%= t(".improvised_tile") %></span>
+            <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_side_text(@game_table, improvised, spent:) %></span>
           </label>
         <% end %>
       </fieldset>
