@@ -46,6 +46,13 @@ class JukeboxHelperTest < ActionView::TestCase
     end
   end
 
+  test "a loop turned off gives the moment, which says the last pass" do
+    JukeboxPlayer.new(@game_table, now: Time.utc(2026, 12, 8, 20)).call("play", track_key: "epic_boss_battle")
+    JukeboxPlayer.new(@game_table, now: Time.utc(2026, 12, 8, 20, 5)).call("loop", loop: false)
+
+    assert_equal "2026-12-08T20:05:00.000Z", jukebox_page_state(@game_table)["loop_off_at"]
+  end
+
   test "nothing that plays gives only the time of the server" do
     travel_to Time.utc(2026, 12, 8, 20) do
       assert_equal({ "server_now" => "2026-12-08T20:00:00.000Z" }, jukebox_page_state(@game_table))

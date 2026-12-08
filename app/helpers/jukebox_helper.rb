@@ -11,7 +11,7 @@ module JukeboxHelper
     track = JukeboxTracks.from(game_table.jukebox["source"])
     return server_now unless track
 
-    game_table.jukebox.slice("started_at", "paused_at", "loop")
+    game_table.jukebox.slice("started_at", "paused_at", "loop", "loop_off_at")
               .merge("url" => asset_path(track.file)).merge(server_now)
   end
 

@@ -71,6 +71,16 @@ class JukeboxTest < ApplicationSystemTestCase
     assert_in_delta 20, music_time.first, 0.1
   end
 
+  test "a loop turned off during the third pass lets the track end that pass" do
+    open_page_with_audio_watched
+    started_at = 300.seconds.ago
+
+    play_music(started_at:, loop_off_at: started_at + 250.seconds, loop: false)
+
+    assert_not page.evaluate_script("window.jukeboxAudio.paused")
+    assert_in_delta 300 % 123.4, music_time.first, 1.5
+  end
+
   test "a track that does not loop and has ended stays silent" do
     open_page_with_audio_watched
 
@@ -78,31 +88,5 @@ class JukeboxTest < ApplicationSystemTestCase
 
     assert page.evaluate_script("window.jukeboxAudio.paused")
     assert_in_delta 0, audio_position, 0.1
-  end
-
-  private
-
-  def open_page_with_audio_watched
-    visit new_user_session_path
-    find("h1").click
-    watch_audio
-  end
-
-  def music_time
-    page.evaluate_async_script(<<~JS).values_at("elapsed", "duration")
-      const [done] = arguments
-      import("jukebox_sound").then(({ musicTime }) => done(musicTime()))
-    JS
-  end
-
-  def play_music(started_at: nil, started_seconds_ago: nil, paused_at: nil, loop: true)
-    state = music_state(started_at: started_at || started_seconds_ago.seconds.ago, paused_at:, loop:)
-    page.evaluate_async_script(<<~JS, state)
-      const [state, done] = arguments
-      import("jukebox_sound").then(({ noteServerTime, playMusic }) => {
-        noteServerTime(state.server_now)
-        playMusic(state).then(() => done())
-      })
-    JS
   end
 end

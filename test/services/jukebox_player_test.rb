@@ -12,7 +12,7 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
     command("play", at: @start, track_key: "epic_boss_battle")
 
     expected = { "source" => { "kind" => "library", "key" => "epic_boss_battle" },
-                 "started_at" => "2026-12-08T20:00:00.000Z", "paused_at" => nil, "loop" => true }
+                 "started_at" => "2026-12-08T20:00:00.000Z", "paused_at" => nil, "loop" => true, "loop_off_at" => nil }
     assert_equal expected, jukebox
   end
 
@@ -63,14 +63,23 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
 
   test "the loop is turned off and on, and kept when another track starts" do
     command("play", at: @start, track_key: "epic_boss_battle")
-    command("loop", at: @start, loop: false)
-    assert_equal false, jukebox["loop"]
+    command("loop", at: @start + 5.minutes, loop: false)
+    assert_equal [false, "2026-12-08T20:05:00.000Z"], jukebox.values_at("loop", "loop_off_at")
 
-    command("play", at: @start + 1.minute, track_key: "epic_boss_battle")
-    assert_equal false, jukebox["loop"]
+    command("play", at: @start + 6.minutes, track_key: "epic_boss_battle")
+    assert_equal [false, "2026-12-08T20:06:00.000Z"], jukebox.values_at("loop", "loop_off_at")
 
-    command("loop", at: @start + 2.minutes, loop: true)
-    assert_equal true, jukebox["loop"]
+    command("loop", at: @start + 7.minutes, loop: true)
+    assert_equal [true, nil], jukebox.values_at("loop", "loop_off_at")
+  end
+
+  test "resuming moves on the moment the loop was turned off too, so the track ends the same pass" do
+    command("play", at: @start, track_key: "epic_boss_battle")
+    command("loop", at: @start + 5.minutes, loop: false)
+    command("pause", at: @start + 6.minutes)
+    command("resume", at: @start + 10.minutes)
+
+    assert_equal %w[2026-12-08T20:04:00.000Z 2026-12-08T20:09:00.000Z], jukebox.values_at("started_at", "loop_off_at")
   end
 
   test "the loop is not written while nothing plays" do

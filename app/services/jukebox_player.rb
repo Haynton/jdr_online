@@ -36,8 +36,9 @@ class JukeboxPlayer
   def playing(track_key, state)
     raise UnknownTrack, track_key unless JukeboxTracks.find(track_key)
 
+    loop = state.fetch("loop", true)
     { "source" => { "kind" => "library", "key" => track_key }, "started_at" => timestamp(@now),
-      "paused_at" => nil, "loop" => state.fetch("loop", true) }
+      "paused_at" => nil, "loop" => loop, "loop_off_at" => (timestamp(@now) unless loop) }
   end
 
   def paused(state)
@@ -46,19 +47,21 @@ class JukeboxPlayer
     state.merge("paused_at" => timestamp(@now))
   end
 
-  # The track goes on where it was paused: its start moves on by the time of the pause
+  # The track goes on where it was paused: its start, and the moment its loop was turned off, move on by the pause
   def resumed(state)
     return state unless state["paused_at"]
 
     time_paused = @now - Time.iso8601(state["paused_at"])
-    started_at = Time.iso8601(state["started_at"]) + time_paused
-    state.merge("started_at" => timestamp(started_at), "paused_at" => nil)
+    moved = state.slice("started_at", "loop_off_at").compact
+                 .transform_values { |moment| timestamp(Time.iso8601(moment) + time_paused) }
+    state.merge(moved, "paused_at" => nil)
   end
 
+  # A loop turned off lets the track end its pass (jukebox_sound.js): the moment says which pass
   def looping(state, loop)
     return state if state.empty?
 
-    state.merge("loop" => loop)
+    state.merge("loop" => loop, "loop_off_at" => (timestamp(@now) unless loop))
   end
 
   def timestamp(time)

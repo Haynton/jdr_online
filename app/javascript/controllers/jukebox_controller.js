@@ -22,7 +22,11 @@ export default class extends Controller {
 
   async play() {
     noteServerTime(this.stateValue.server_now)
-    const heard = await playMusic(this.stateValue)
-    this.dispatch(heard ? "heard" : "blocked", { target: window })
+    try {
+      const heard = await playMusic(this.stateValue)
+      this.dispatch(heard ? "heard" : "blocked", { target: window })
+    } catch {
+      // The track could not be loaded (the network): asked again at the next change of the music
+    }
   }
 }

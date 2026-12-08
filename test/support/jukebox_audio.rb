@@ -31,12 +31,38 @@ module JukeboxAudio
     page.driver.browser.execute_cdp("Page.removeScriptToEvaluateOnNewDocument", identifier: @audio_watch)
   end
 
-  def music_state(started_at:, paused_at: nil, loop: true)
+  def music_state(started_at:, paused_at: nil, loop: true, loop_off_at: nil)
     { url: ActionController::Base.helpers.asset_path(TRACK.file), started_at: started_at.utc.iso8601(3),
-      paused_at: paused_at&.utc&.iso8601(3), loop:, server_now: Time.current.utc.iso8601(3) }.as_json
+      paused_at: paused_at&.utc&.iso8601(3), loop:, loop_off_at: loop_off_at&.utc&.iso8601(3),
+      server_now: Time.current.utc.iso8601(3) }.as_json
   end
 
   def audio_position
     page.evaluate_script("window.jukeboxAudio.currentTime")
+  end
+
+  # A page touched (a browser plays a sound only then), its <audio> watched
+  def open_page_with_audio_watched
+    visit new_user_session_path
+    find("h1").click
+    watch_audio
+  end
+
+  def music_time
+    page.evaluate_async_script(<<~JS).values_at("elapsed", "duration")
+      const [done] = arguments
+      import("jukebox_sound").then(({ musicTime }) => done(musicTime()))
+    JS
+  end
+
+  def play_music(started_at: nil, started_seconds_ago: nil, **)
+    state = music_state(started_at: started_at || started_seconds_ago.seconds.ago, **)
+    page.evaluate_async_script(<<~JS, state)
+      const [state, done] = arguments
+      import("jukebox_sound").then(({ noteServerTime, playMusic }) => {
+        noteServerTime(state.server_now)
+        playMusic(state).then(() => done())
+      })
+    JS
   end
 end

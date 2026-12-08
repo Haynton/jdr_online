@@ -18,8 +18,8 @@ let serverClockAhead = -Infinity
 
 export const readMusicVolume = () => {
   try {
-    const stored = localStorage.getItem(MUSIC_VOLUME_KEY)
-    return stored === null ? DEFAULT_VOLUME : Number(stored)
+    const volume = Number(localStorage.getItem(MUSIC_VOLUME_KEY) ?? DEFAULT_VOLUME)
+    return Number.isFinite(volume) ? Math.min(Math.max(volume, 0), 100) : DEFAULT_VOLUME
   } catch {
     return DEFAULT_VOLUME
   }
@@ -47,12 +47,15 @@ export const noteServerTime = (serverNow) => {
 
 const serverTime = () => Date.now() + serverClockAhead
 
-// Where the track is, in seconds; null once a track that does not loop has ended
-const trackPosition = ({ started_at: startedAt, paused_at: pausedAt, loop }, duration) => {
-  const until = pausedAt ? Date.parse(pausedAt) : serverTime()
-  const elapsed = Math.max(0, (until - Date.parse(startedAt)) / 1000)
+// Where the track is, in seconds; null once a track that does not loop has ended. A loop turned off lets the track
+// play to the end of the pass it was in
+const trackPosition = ({ started_at: startedAt, paused_at: pausedAt, loop, loop_off_at: loopOffAt }, duration) => {
+  const start = Date.parse(startedAt)
+  const elapsed = Math.max(0, ((pausedAt ? Date.parse(pausedAt) : serverTime()) - start) / 1000)
   if (loop) return elapsed % duration
-  return elapsed < duration ? elapsed : null
+
+  const passesBefore = Math.floor(Math.max(0, (Date.parse(loopOffAt ?? startedAt) - start) / 1000) / duration)
+  return elapsed < (passesBefore + 1) * duration ? elapsed % duration : null
 }
 
 const musicPlayer = () => {
@@ -67,21 +70,31 @@ const musicPlayer = () => {
   return player
 }
 
-// The whole file first, then played from the memory of the page: a server that cannot send part of a file (Sprockets,
-// in development) would leave the music unable to start in the middle
-const loadTrack = async (currentPlayer, url) => {
-  if (currentPlayer.trackUrl === url) return
-
+const downloadedFile = async (url) => {
   const response = await fetch(url)
   if (!response.ok) throw new Error(response.statusText)
-  const file = await response.blob()
-  if (currentPlayer.audio.src.startsWith("blob:")) URL.revokeObjectURL(currentPlayer.audio.src)
-  await new Promise((resolve, reject) => {
-    currentPlayer.audio.addEventListener("loadedmetadata", resolve, { once: true })
-    currentPlayer.audio.addEventListener("error", reject, { once: true })
-    currentPlayer.audio.src = URL.createObjectURL(file)
-  })
-  currentPlayer.trackUrl = url
+  return response.blob()
+}
+
+const putInPlayer = (audio, file) => new Promise((resolve, reject) => {
+  if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src)
+  audio.addEventListener("loadedmetadata", resolve, { once: true })
+  audio.addEventListener("error", reject, { once: true })
+  audio.src = URL.createObjectURL(file)
+})
+
+// The whole file first, then played from the memory of the page: a server that cannot send part of a file (Sprockets,
+// in development) would leave the music unable to start in the middle. A track asked again while it loads waits for
+// the same load; one left for another before it is loaded never goes into the player
+const loadTrack = (currentPlayer, url) => {
+  if (currentPlayer.track?.url === url) return currentPlayer.track.ready
+
+  const track = { url }
+  track.ready = downloadedFile(url)
+    .then((file) => (currentPlayer.track === track ? putInPlayer(currentPlayer.audio, file) : null))
+  track.ready.catch(() => { if (currentPlayer.track === track) currentPlayer.track = null })
+  currentPlayer.track = track
+  return track.ready
 }
 
 // A browser plays a sound only once the page has been touched: until then, the button « Activer la musique ». A track
@@ -163,3 +176,10 @@ export const wakeMusic = () => {
   player.context.resume().catch(() => {})
   player.audio.play().catch(() => {})
 }
+
+// Not once only: Safari puts the sound of the page to sleep when the call takes it
+["pointerdown", "keydown"].forEach((eventName) => {
+  document.addEventListener(eventName, () => {
+    if (player && player.context.state !== "running") player.context.resume().catch(() => {})
+  }, { capture: true })
+})
