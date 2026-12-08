@@ -54,6 +54,7 @@
       <% end %>
       <%= render "game_rooms/video", game_room: @game_room %>
       <%= render "game_rooms/jukebox", game_table: @game_room.game_table %>
+      <%= render "game_rooms/jukebox_prompt" %>
       <%= render "game_rooms/chat", game_room: @game_room %>
       <%= render "game_rooms/settings_dialog", game_room: @game_room %>
       <%= render "shared/details_dialog" unless @game_room.game_master? %>

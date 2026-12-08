@@ -2070,6 +2070,8 @@ fr:
       give: "Donner"
       receiver: "À qui ?"
       title: "Donner de l'argent"
+    jukebox_prompt:
+      allow: "Activer la musique"
     panel:
       close: "Fermer %{name}"
       loading: "Chargement…"
@@ -2258,6 +2260,9 @@ fr:
         remove_with_character_question: "Retirer %{username} de la table ? Son personnage « %{character} » est supprimé, et %{username} quitte la partie et la visio."
       rules:
         save: "Enregistrer les règles"
+      music_volume:
+        volume: "Volume de la musique"
+        volume_hint: "La musique lancée par le MJ, sur cet appareil. Gardé sur cet appareil."
       video:
         call: "Caméra, micro et son"
         description: "Caméra, micro et son de la visio de la partie."

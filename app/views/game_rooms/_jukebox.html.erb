@@ -1,3 +1,4 @@
-<%# What the jukebox of the table plays (JukeboxSender), read by jukebox_controller.js: nothing to see %>
+<%# What the jukebox of the table plays (JukeboxSender), played by jukebox_controller.js: nothing to see %>
 <%= tag.div id: JukeboxSender::ELEMENT_ID, hidden: true,
-            data: { jukebox_state_value: jukebox_page_state(game_table).to_json } %>
+            data: { controller: "jukebox", action: "jukebox:allow@window->jukebox#allow",
+                    jukebox_state_value: jukebox_page_state(game_table).to_json } %>

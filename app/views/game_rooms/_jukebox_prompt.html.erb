@@ -1,0 +1,9 @@
+<%# « Activer la musique », under the island at the top right: shown while the browser keeps the music of the table
+    silent (jukebox_prompt_controller.js) %>
+<div hidden class="absolute top-16 right-3 z-20 md:top-18 md:right-4" data-controller="jukebox-prompt"
+     data-action="jukebox:blocked@window->jukebox-prompt#show jukebox:heard@window->jukebox-prompt#hide">
+  <button type="button" class="<%= button_classes(:attention) %> gap-2 shadow-lg" data-action="jukebox-prompt#allow">
+    <%= render "shared/icons/music", css_class: "size-4" %>
+    <%= t(".allow") %>
+  </button>
+</div>

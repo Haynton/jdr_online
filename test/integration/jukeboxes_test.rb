@@ -68,7 +68,17 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "##{JukeboxSender::ELEMENT_ID}[hidden][data-jukebox-state-value*=?]", "epic_boss_battle"
+    assert_select "[data-controller=jukebox][data-jukebox-state-value*=?]", "epic_boss_battle"
+    assert_select "[data-controller=jukebox-prompt][hidden] button", text: /Activer la musique/
+  end
+
+  test "each player sets the volume of the music in « Visio et son », even at a table without a call" do
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-settings-section-video label[for=game-room-music-volume]", text: "Volume de la musique"
+    assert_select "#game-room-settings-section-video [data-controller=music-volume] input[type=range]"
   end
 
   test "the game master has « Jukebox »: one track per mood, what plays" do

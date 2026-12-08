@@ -2099,6 +2099,8 @@ en:
       give: "Give"
       receiver: "To whom?"
       title: "Give money"
+    jukebox_prompt:
+      allow: "Turn the music on"
     panel:
       close: "Close %{name}"
       loading: "Loading…"
@@ -2287,6 +2289,9 @@ en:
         remove_with_character_question: "Remove %{username} from the table? Their character « %{character} » is deleted, and %{username} leaves the game and the video call."
       rules:
         save: "Save the rules"
+      music_volume:
+        volume: "Music volume"
+        volume_hint: "The music the GM plays, on this device. Kept on this device."
       video:
         call: "Camera, microphone and sound"
         description: "Camera, microphone and sound of the video call of the game."
