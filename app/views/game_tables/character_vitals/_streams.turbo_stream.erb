@@ -32,6 +32,7 @@
 <%= turbo_stream.replace_all "#character-#{id}-concentration", partial: "game_rooms/vitals/concentration", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-concentration-badge", partial: "game_rooms/vitals/concentration_badge", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-stance", partial: "game_rooms/vitals/stance", locals: { character: } %>
+<%= turbo_stream.replace_all "#character-#{id}-stance-chip", partial: "game_rooms/vitals/stance_chip", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-damage-defenses", partial: "game_rooms/vitals/damage_defenses", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-armor-class", partial: "game_rooms/vitals/armor_class", locals: { character: } %>
 <%= turbo_stream.replace_all "#character-#{id}-attacks", partial: "game_rooms/vitals/attacks", locals: { character: } %>

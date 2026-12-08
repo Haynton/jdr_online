@@ -6,7 +6,7 @@ module PlayerTurnCardsHelper
   CARD_ID = "game-room-player-turn-card".freeze
   # 456 px (D7); the border in gold while it is my turn. The hand of spells floats 16 px above it
   CARD_CLASSES = %w[
-    pointer-events-auto relative flex w-114 max-w-full min-w-0 flex-col rounded-xl border bg-surface px-3.5 py-3
+    pointer-events-auto relative flex w-128 max-w-full min-w-0 flex-col rounded-xl border bg-surface px-3.5 py-3
     shadow-lg
   ].join(" ").freeze
   CARD_BORDER_CLASSES = {
@@ -14,6 +14,8 @@ module PlayerTurnCardsHelper
   }.freeze
   # At least 40 px: a template without short words for its actions writes them on two lines, which grow it
   HEAD_CLASSES = "flex min-h-10 items-center gap-2.5 max-md:min-h-14".freeze
+  # In the game master's window, the head moves the window (window_drag_controller.js)
+  MOVED_HEAD_CLASSES = "touch-none md:cursor-grab md:active:cursor-grabbing".freeze
   # The portrait opens « Ma fiche », its mask in the corner saying so (D4: 36 px, corners of 10 px)
   PORTRAIT_CLASSES = "size-9 rounded-[10px]".freeze
   PORTRAIT_BUTTON_CLASSES = %w[
@@ -48,7 +50,8 @@ module PlayerTurnCardsHelper
   # The figures as wide as they are written, like the mockup; the word 4 px under them, where its line set it there
   STAT_VALUE_CLASSES = "block text-[17px] leading-[1.1] font-extrabold".freeze
   STAT_LABEL_CLASSES = "mt-1 text-[9px] leading-[normal] tracking-wider text-muted uppercase".freeze
-  STATES_CLASSES = "mt-2 flex h-5.5 min-w-0 items-center gap-1".freeze
+  STATES_CLASSES = "mt-2 flex h-5.5 min-w-0 items-center gap-2".freeze
+  STATES_LIST_CLASSES = "flex min-w-0 items-center gap-1".freeze
   FOOT_CLASSES = "mt-2.5 flex items-center gap-2".freeze
   # « Finir mon tour », « Réagir »: the size of the site's compact buttons, their text 12 px (D2)
   FOOT_BUTTON_CLASSES = %w[

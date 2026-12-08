@@ -44,10 +44,11 @@ module GameTables
     # The stance as it stands, greyed with its reason, in place of a button the page had kept: the action of the turn
     # spent from its case meanwhile, or the use spent from another page
     def refuse
-      render turbo_stream: turbo_stream.replace("character-#{@character.id}-stance",
-                                                partial: "game_rooms/vitals/stance",
-                                                locals: { character: @character.reload }),
-             status: :unprocessable_content
+      character = @character.reload
+      streams = TurnByTurns::TurnActionsSender::STANCE_PARTS.map do |part, partial|
+        turbo_stream.replace("character-#{character.id}-#{part}", partial:, locals: { character: })
+      end
+      render turbo_stream: streams, status: :unprocessable_content
     end
 
     def send_the_turn_actions

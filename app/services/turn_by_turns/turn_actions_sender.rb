@@ -6,6 +6,9 @@ module TurnByTurns
   # (TurnByTurns::StripSender). The stance of the character follows, on the cards of the whole table, and the turn card
   # of its player (TurnCardSender)
   class TurnActionsSender
+    # The stance to take, on the quick sheet and in the states of the turn card: the end of its id, its partial
+    STANCE_PARTS = { "stance" => "game_rooms/vitals/stance", "stance-chip" => "game_rooms/vitals/stance_chip" }.freeze
+
     # A companion is played by the player of the character it follows
     def self.player_of(character)
       (character.companion? ? character.owner_character : character).participation
@@ -56,9 +59,10 @@ module TurnByTurns
       return unless character.pc? && character.stances.any?
 
       @game_table.in_its_language do
-        Turbo::StreamsChannel.broadcast_replace_to(@game_table, target: "character-#{character.id}-stance",
-                                                                partial: "game_rooms/vitals/stance",
-                                                                locals: { character: })
+        STANCE_PARTS.each do |part, partial|
+          Turbo::StreamsChannel.broadcast_replace_to(@game_table, target: "character-#{character.id}-#{part}",
+                                                                  partial:, locals: { character: })
+        end
       end
     end
 

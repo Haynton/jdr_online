@@ -1,12 +1,9 @@
-<%# The stance of a player's character (decisions of Anthony, 5 December: « interrupteur en rage sur la card du
-    barbare », then « juste rage avec la possibilité d'activer l'état depuis la card », in the room left beside the
-    numbers: the card never grows, each pixel of height hides the board), CharacterStances. Shaped as the numbers of
-    the card (game_rooms/player_turn_card/_stats), before them, on the card of the player, on the card of the turn of the game
-    master and on their quick sheet: the flame and the uses left, its name under them. A click takes it (a use, and the
-    action of the turn it declares in a fight), greyed with the reason when it cannot (CharacterStances#stance_refusal,
-    sent again when the actions of the turn change: TurnByTurns::TurnActionsSender); while it lasts, red, a click ends
-    it, asked first. Its defenses are read in the line of the defenses (game_rooms/vitals/_damage_defenses), never on the card. Always in the page, empty without a stance to
-    take, so that it comes back (game_tables/character_vitals/_streams) %>
+<%# The stance of a player's character (decisions of Anthony, 5 December), CharacterStances, on their quick sheet,
+    shaped as its numbers: the flame and the uses left, its name under them (on the turn card, a chip in the line of the
+    states: game_rooms/vitals/_stance_chip). A click takes it (a use, and the action of the turn it declares in a
+    fight), greyed with the reason when it cannot (CharacterStances#stance_refusal, sent again when the actions of the
+    turn change: TurnByTurns::TurnActionsSender); while it lasts, red, a click ends it, asked first. Always in the page,
+    empty without a stance to take, so that it comes back (game_tables/character_vitals/_streams) %>
 <% active = character.active_stance %>
 <% stances = active ? [] : character.stances %>
 <div id="character-<%= character.id %>-stance" class="flex shrink-0 gap-1 empty:hidden"><% if active || stances.any? %><% if active %>

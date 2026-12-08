@@ -1,11 +1,13 @@
 <%# The states on one line, always there (« Aucun état » when empty): one arriving or ending moves nothing. What the
     player keeps up first, in gold, ended from its cross (asked first); then those the game master tells; past three,
-    « +N » opens « Ma fiche », where they are all listed %>
+    « +N » opens « Ma fiche », where they are all listed; at the end, the stance to take (the rage). With an id in the
+    game master's window, sent again with a creature's values %>
 <% states = player_turn_states(character) %>
+<div <%= tag.attributes(id: local_assigns[:id]) %> class="<%= PlayerTurnCardsHelper::STATES_CLASSES %>">
 <% if states[:shown].empty? %>
-  <p class="<%= PlayerTurnCardsHelper::STATES_CLASSES %> text-xs text-muted" <%= tag.attributes(data: spec_tag("turn-card.states-empty")) %>><%= t("game_rooms.player_turn_card.no_states") %></p>
+  <p class="text-xs text-muted" <%= tag.attributes(data: spec_tag("turn-card.states-empty")) %>><%= t("game_rooms.player_turn_card.no_states") %></p>
 <% else %>
-  <ul class="<%= PlayerTurnCardsHelper::STATES_CLASSES %>" aria-label="<%= t("game_rooms.player_turn_card.states") %>"
+  <ul class="<%= PlayerTurnCardsHelper::STATES_LIST_CLASSES %>" aria-label="<%= t("game_rooms.player_turn_card.states") %>"
       <%= tag.attributes(data: spec_tag("turn-card.states")) %>>
     <% states[:shown].each do |state| %>
       <%= tag.li class: card_chip_classes(state[:tone], with_details: state[:details].present?), title: state[:label],
@@ -36,3 +38,7 @@
     <% end %>
   </ul>
 <% end %>
+<% if character.pc? %>
+  <%= render "game_rooms/vitals/stance_chip", character: character %>
+<% end %>
+</div>

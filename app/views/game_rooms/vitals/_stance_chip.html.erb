@@ -1,0 +1,17 @@
+<%# The stance to take, at the end of the line of the states of the turn card (Anthony, 9 December: « la rage dans
+    les états », the head kept for the economy of the turn): the flame, its name and the uses left. Greyed with the
+    reason like the stance of the quick sheet (game_rooms/vitals/_stance); while it lasts, a state ended from its
+    cross (PlayerTurnCardStatesHelper). Always in the page, empty then, sent again with it %>
+<% stances = character.active_stance ? [] : character.stances %>
+<div id="character-<%= character.id %>-stance-chip" class="ml-auto flex shrink-0 gap-1 empty:hidden"><% stances.each do |stance| %>
+  <% resource = character.resource(stance["resource"]) %>
+  <% refusal_text = stance_refusal_text(character, stance) %>
+  <%= button_to game_table_character_vital_stance_path(character.game_table, character, key: stance["key"]),
+                class: FighterConditionsHelper::CARD_CHIP_STANCE_CLASSES, disabled: refusal_text.present?,
+                title: refusal_text || stance["help"], form: { class: "contents" },
+                aria: { label: [t("game_rooms.vitals.stance.take", stance: stance["label"], left: resource.left, total: resource.total), refusal_text].compact.join(". ") },
+                data: spec_tag("turn-card.stance") do %>
+    <%= render "shared/icons/flame", css_class: "size-3.5 shrink-0 text-brass" %>
+    <span><%= stance["label"] %></span><span class="tabular-nums"><%= resource.left %></span>
+  <% end %>
+<% end %></div>
