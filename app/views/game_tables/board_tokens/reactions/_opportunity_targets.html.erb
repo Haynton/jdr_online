@@ -1,0 +1,23 @@
+<%# The target of the attack of opportunity, chosen on the board as in « Attaquer »: per melee weapon, the creatures
+    it reaches, the one clicked shown in a gold pill (turn_attack_form_controller.js); out of the flow while nothing
+    is chosen, their radio buttons still reached by the keyboard %>
+<% game_table = token.character.game_table %>
+<% weapon_targets = TurnAttacks::Targets.new(token) %>
+<% lines.each_with_index do |(line, index), position| %>
+  <fieldset class="<%= TurnAttacksHelper::TARGET_PANEL_CLASSES %> <%= "hidden" unless position.zero? %>"
+            data-turn-attack-form-target="panel" data-line="<%= index %>">
+    <legend class="<%= TurnWindowsHelper::LEGEND_CLASSES %> sr-only group-has-checked/target:not-sr-only">
+      <%= t("game_tables.board_tokens.weapon_attacks.new.target") %>
+    </legend>
+    <% weapon_targets.call(line).select(&:reachable?).each do |target| %>
+      <label class="<%= TurnWindowsHelper::AIMED_CLASSES %> hidden has-checked:flex has-focus-visible:flex">
+        <%= radio_button_tag :target, target.token.id, false, id: "turn-reaction-#{index}-target-#{target.token.id}",
+                             class: "sr-only", disabled: !position.zero?,
+                             data: { reachable: true, action: "turn-attack-form#chooseTarget" } %>
+        <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %>
+        <span class="min-w-0 truncate font-bold"><%= target.token.numbered_name %></span>
+        <span class="ml-auto pl-2 text-[11px] whitespace-nowrap"><%= turn_attack_aimed_text(game_table, target) %></span>
+      </label>
+    <% end %>
+  </fieldset>
+<% end %>

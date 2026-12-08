@@ -10,7 +10,8 @@ class TurnItemUsesTest < ActionDispatch::IntegrationTest
   TURN_ACTIONS = [{ "key" => "action", "label" => "Action" }, { "key" => "bonus_action", "label" => "Action bonus" },
                   { "key" => "interaction", "label" => "Interaction" }].freeze
   ITEM_USES = { "turn_action" => "action", "weapon_swap" => "interaction",
-                "categories" => [{ "category" => "Potion", "turn_action" => "bonus_action", "consumed" => true }] }.freeze
+                "categories" => [{ "category" => "Potion", "turn_action" => "bonus_action",
+                                   "consumed" => true }] }.freeze
 
   setup do
     build_the_table
@@ -18,7 +19,7 @@ class TurnItemUsesTest < ActionDispatch::IntegrationTest
     start_the_turns
     sign_in @player
     @potion = @grom_token.character.inventory_items.create!(name: "Potion de soins", quantity: 2,
-                                                             properties: { "category" => "Potion" })
+                                                            properties: { "category" => "Potion" })
     @rope = @grom_token.character.inventory_items.create!(name: "Corde", properties: { "category" => "Équipement" })
     @axe = @grom_token.character.inventory_items.find_by!(name: "Hache")
   end
@@ -27,8 +28,8 @@ class TurnItemUsesTest < ActionDispatch::IntegrationTest
     get new_game_table_board_token_item_use_path(@game_table, @grom_token)
 
     assert_response :ok
-    assert_select "label", text: /×2\s+Potion de soins\s+Potion · un exemplaire en moins\s+Action bonus/m
-    assert_select "label", text: /Corde\s+Équipement\s+Action/m
+    assert_select "label[title='Potion · un exemplaire en moins']", text: /Potion de soins\s+×.2 · Action bonus/m
+    assert_select "label[title='Équipement']", text: /Corde\s+×.1 · Action/m
     assert_select "input[type=radio][value='#{@axe.id}']", count: 0
     assert_select "form[action$='weapon_swap'] button[aria-label='Ranger « Hache »']"
   end

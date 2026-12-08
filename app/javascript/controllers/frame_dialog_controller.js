@@ -31,10 +31,24 @@ export default class extends Controller {
   // the new page, out of the top layer: open, but no longer a window over the page. It opens as one again (the
   // attribute removed, not close(), which would empty its frame)
   connect() {
+    this.watchTheSize()
     if (!this.modalValue || !this.element.open || this.element.matches(":modal")) return
 
     this.element.removeAttribute("open")
     this.element.showModal()
+  }
+
+  disconnect() {
+    this.sizeWatcher?.disconnect()
+  }
+
+  // A window beside the card grows as it is used (a target chosen, « Bonus… » unfolded): placed again, its foot stays
+  // at the foot of the card instead of going below it
+  watchTheSize() {
+    if (this.modalValue || this.sideValue !== "left") return
+
+    this.sizeWatcher = new ResizeObserver(() => this.place())
+    this.sizeWatcher.observe(this.element)
   }
 
   // showModal focuses the first button, the close cross: the window takes the focus itself instead

@@ -8,21 +8,19 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
 
   setup { build_the_table }
 
-  test "the window lists the weapons held and the creatures, nearest first, with how each weapon reaches them" do
+  test "the window lists the weapons held, one line each, and only the creatures each reaches, chosen on the board" do
     start_the_turns
     sign_in @player
 
     get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
 
     assert_response :ok
-    assert_select "label", text: /Hache.*\+3 · 1d8\+3 tranchants · Corps à corps 1,5 m/m
-    assert_select "label", text: %r{Arc court.*24/96 m}m
-    assert_select "[data-line='0'] label", count: 2 do |labels|
-      assert_match(/Gobelin\s.*1,5 m · À portée/m, labels.first.text)
-      assert_match(/Gobelin 2.*45 m · Hors de portée/m, labels.last.text)
-    end
-    assert_select "[data-line='1'] label", text: /Gobelin 2.*45 m · Longue portée : désavantage/m
-    assert_select "#turn-attack-0-target-#{@far_goblin.id}[disabled]"
+    assert_select "label[title='+3 · 1d8+3 tranchants']", text: /Hache\s*1,5 m/m
+    assert_select "label", text: /Arc court\s*24 m/m
+    assert_select "p[role=status]", text: "Cliquez sur le plateau une créature allumée."
+    assert_select "[data-line='0'] label", count: 1, text: /Gobelin\s.*1,5 m/m
+    assert_select "#turn-attack-0-target-#{@far_goblin.id}", count: 0
+    assert_select "[data-line='1'] label", text: /Gobelin 2.*45 m · désavantage/m
   end
 
   test "a hit takes the hit points of the creature and spends the action; a second attack is refused" do

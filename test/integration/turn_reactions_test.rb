@@ -30,21 +30,23 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{reaction_path}']", count: 0
   end
 
-  test "the window: the melee weapons and the creatures within their reach, then the spells cast out of the turn" do
+  test "the window: one list, the attack of opportunity with each melee weapon, then the spells cast out of the turn" do
     sign_in @player
 
     get new_game_table_board_token_reaction_path(@game_table, @grom_token)
 
     assert_response :ok
-    assert_select "h3", text: "Attaque d'opportunité"
-    assert_select "label", text: /Hache/
+    assert_select "[role=status]", text: "Cliquez sur le plateau une créature allumée."
+    assert_select "label", text: /Attaque d'opportunité\s+Hache · 1,5 m/m
     assert_select "label", text: /Arc court/, count: 0
-    assert_select "[data-line='0'] label", text: /Gobelin\s.*1,5 m · À portée/m
-    assert_select "#turn-reaction-0-target-#{@far_goblin.id}[disabled]"
+    assert_select "[data-line='0'] label", text: /Gobelin\s.*1,5 m/m
+    assert_select "#turn-reaction-0-target-#{@far_goblin.id}", count: 0, message: "only the creatures within reach"
     assert_select "input[type=radio][name=bonus_die][value='-1d4']"
     assert_select "input[name=situational_bonus]"
-    assert_select "button", text: "Lancer Bouclier"
-    assert_select "button", text: "Lancer Projectile magique", count: 0
+    assert_select "button[formaction*='reaction_cast'][formaction*='spell=']", text: /Lancer Bouclier/
+    assert_select "button", text: /Lancer Projectile magique/, count: 0
+    assert_select "button[type=submit][disabled]", text: "Réagir"
+    assert_select "button", text: "Annuler", count: 0
   end
 
   test "an attack of opportunity hits with the reaction; a second one, a bow or a creature far away is refused" do

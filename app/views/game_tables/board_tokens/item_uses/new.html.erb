@@ -1,8 +1,9 @@
-<%# The window « Objets » (GameTables::BoardTokens::ItemUsesController, decisions of 4 December): the items of the
-    bag to use, one per line, with how many, their category and the action of the turn each spends (greyed once it is
-    used), then the weapons to draw or stow, each with its own button (WeaponSwapsController). Those buttons are forms
-    of their own: they stay next to the form « Utiliser », never inside it (a form inside a form is dropped), and
-    « Utiliser » reaches its form by form=. item_use_form_controller.js lets it go once an item is chosen %>
+<%# The window « Objets » (GameTables::BoardTokens::ItemUsesController), a small window of the turn as the mockup draws
+    it (turn-bottom.html, family A): what to do now, the items of the bag to use one per line, how many and the action
+    of the turn each spends on the right (greyed once it is used, its category in the tooltip), then, in the same list, the
+    weapons to draw or stow, each a line that acts at once (WeaponSwapsController). Those are forms of their own: they stay next
+    to the form « Utiliser », never inside it (a form inside a form is dropped), and « Utiliser » reaches its form by
+    form=. item_use_form_controller.js lets it go once an item is chosen %>
 <%= turbo_frame_tag ItemUsesHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <% character = @token.character %>
   <% item_uses = @game_table.item_uses %>
@@ -17,64 +18,56 @@
     <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
   </header>
   <div class="flex min-h-0 flex-1 flex-col" data-controller="item-use-form">
-    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+    <div class="<%= TurnWindowsHelper::BODY_CLASSES %>">
       <% if @refused %>
         <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
         <% refused = t(".refused") %>
         <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
       <% end %>
-      <%= form_with url: game_table_board_token_item_use_path(@game_table, @token), id: "turn-item-use-form" do %>
-        <fieldset class="flex min-w-0 flex-col gap-2.5">
-          <legend class="<%= roll_request_legend_classes %>"><%= t(".use") %></legend>
-          <% if items.empty? %>
-            <p class="text-sm text-muted"><%= t(".nothing_to_use") %></p>
-          <% end %>
-          <% items.each do |item| %>
-            <% spent = @token.turn_action_spent?(item_uses.turn_action_of(item)) %>
-            <label class="<%= ItemUsesHelper::ITEM_TILE_CLASSES %>" title="<%= t(".spent") if spent %>">
-              <%= radio_button_tag :item_id, item.id, false, id: "item-use-#{item.id}", class: "peer sr-only",
-                                   disabled: spent, data: { action: "item-use-form#choose" } %>
-              <span class="<%= ItemUsesHelper::QUANTITY_CLASSES %> pt-0.5"><%= t(".quantity", count: item.quantity) %></span>
-              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span class="truncate pt-0.5 font-semibold"><%= item.name %></span>
-                <% details = item_use_details(@game_table, item) %>
-                <% if details.present? %>
-                  <span class="text-xs text-muted"><%= details %></span>
-                <% end %>
-              </span>
-              <span class="<%= badge_classes(:cost) %> shrink-0"><%= general_action_cost(@game_table, item_uses.turn_action_of(item)) %></span>
-            </label>
-          <% end %>
-        </fieldset>
+      <% if items.any? %>
+        <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status" data-item-use-form-target="banner">
+          <%= render "shared/icons/chevron_right", css_class: "size-4 shrink-0" %><span><%= t(".step") %></span>
+        </p>
       <% end %>
-      <% if weapons.any? %>
-        <section class="flex min-w-0 flex-col gap-2.5" aria-labelledby="turn-item-uses-weapons">
-          <h3 id="turn-item-uses-weapons" class="<%= roll_request_legend_classes %>"><%= t(".weapons") %></h3>
-          <% weapons.each do |weapon| %>
-            <% refusal = weapon_swap_refusal(@token, weapon) %>
-            <div class="<%= ItemUsesHelper::WEAPON_LINE_CLASSES %>">
-              <span class="flex min-w-0 flex-1 flex-col gap-0.5 text-[13px] leading-tight">
-                <span class="truncate font-semibold text-ink"><%= weapon.name %></span>
-                <span class="text-xs text-muted"><%= weapon.equipped? ? t(".in_hand") : t(".in_the_bag") %></span>
-              </span>
-              <span class="<%= badge_classes(:cost) %> shrink-0"><%= general_action_cost(@game_table, item_uses.weapon_swap) %></span>
-              <% label = weapon.equipped? ? t(".stow") : t(".draw") %>
-              <%= button_to label, game_table_board_token_weapon_swap_path(@game_table, @token), params: { item_id: weapon.id },
-                            class: button_classes(:secondary, size: :compact), disabled: refusal.present?, title: refusal,
-                            form: { class: "shrink-0" },
-                            aria: { label: t(weapon.equipped? ? ".stow_label" : ".draw_label", name: weapon.name) } %>
-            </div>
-          <% end %>
-        </section>
-      <% end %>
+      <div class="flex min-w-0 flex-col gap-1">
+        <%= form_with url: game_table_board_token_item_use_path(@game_table, @token), id: "turn-item-use-form" do %>
+          <fieldset class="flex min-w-0 flex-col gap-1">
+            <legend class="sr-only"><%= t(".use") %></legend>
+            <% if items.empty? %>
+              <p class="text-xs text-muted"><%= t(".nothing_to_use") %></p>
+            <% end %>
+            <% items.each do |item| %>
+              <% spent = @token.turn_action_spent?(item_uses.turn_action_of(item)) %>
+              <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= item_use_details(@game_table, item) %>">
+                <%= radio_button_tag :item_id, item.id, false, id: "item-use-#{item.id}", class: "peer sr-only",
+                                     disabled: spent, data: { action: "item-use-form#choose" } %>
+                <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+                <span class="min-w-0 truncate"><%= item.name %></span>
+                <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= item_use_side_text(@token, item, spent:) %></span>
+              </label>
+            <% end %>
+          </fieldset>
+        <% end %>
+        <% if weapons.any? %>
+          <section class="flex min-w-0 flex-col gap-1" aria-labelledby="turn-item-uses-weapons">
+            <h3 id="turn-item-uses-weapons" class="sr-only"><%= t(".weapons") %></h3>
+            <% weapons.each do |weapon| %>
+              <% refusal = weapon_swap_refusal(@token, weapon) %>
+              <%= button_to game_table_board_token_weapon_swap_path(@game_table, @token), params: { item_id: weapon.id },
+                            class: TurnWindowsHelper::BUTTON_TILE_CLASSES, disabled: refusal.present?, title: refusal,
+                            aria: { label: t(weapon.equipped? ? ".stow_label" : ".draw_label", name: weapon.name) } do %>
+                <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+                <span class="min-w-0 truncate"><%= t(weapon.equipped? ? ".stow_line" : ".draw_line", name: weapon.name) %></span>
+                <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= weapon_swap_side_text(@token) %></span>
+              <% end %>
+            <% end %>
+          </section>
+        <% end %>
+      </div>
     </div>
-    <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
-      <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="frame-dialog#close"><%= t(".cancel") %></button>
-      <button type="submit" form="turn-item-use-form" class="<%= button_classes(:primary, full_width: true) %> gap-2" disabled
-              data-item-use-form-target="submit">
-        <%= render "shared/icons/check", css_class: "size-4" %><%= t(".submit") %>
-      </button>
+    <footer class="<%= TurnWindowsHelper::FOOT_CLASSES %>">
+      <button type="submit" form="turn-item-use-form" class="<%= button_classes(:primary, size: :compact) %> ml-auto" disabled
+              data-item-use-form-target="submit"><%= t(".submit") %></button>
     </footer>
   </div>
 <% end %>

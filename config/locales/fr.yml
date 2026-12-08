@@ -1672,7 +1672,8 @@ fr:
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
     attack_roll_choices:
-      die: "Dé"
+      mode: "Dé"
+      die: "Dé en plus"
       die_help: "Bénédiction : +1d4. Fléau : −1d4."
       dice:
         none: "Aucun"
@@ -2011,6 +2012,8 @@ fr:
       waiting: "En attente"
     action_dock:
       label: "Actions du MJ"
+    turn_windows:
+      spent: "%{action} utilisée"
     combat_strip:
       act: "Agir"
       ask_roll: "Demander un jet"
@@ -2466,7 +2469,6 @@ fr:
       general_actions:
         new:
           title: "Actions"
-          each_costs: "Chacune utilise :"
           close: "Fermer les actions"
           actions: "Actions générales"
           spent: "Cette action du tour est déjà utilisée."
@@ -2475,8 +2477,10 @@ fr:
           improvised_help: "Décrivez au MJ ce que vous tentez : il décide de la suite."
           improvised_label: "Ce que vous tentez"
           improvised_placeholder: "Grimper sur la table pour atteindre le lustre…"
+          step:
+            pick: "Choisissez une action."
+            describe: "Décrivez ce que vous tentez, puis validez."
           refused: "Cette action n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'action improvisée n'est pas décrite."
-          cancel: "Annuler"
           take: "Faire"
       item_uses:
         new:
@@ -2485,19 +2489,17 @@ fr:
           use: "Utiliser un objet"
           nothing_to_use: "Rien à utiliser dans le sac."
           quantity:
-            one: "×%{count}"
-            other: "×%{count}"
+            one: "× %{count}"
+            other: "× %{count}"
           consumed: "un exemplaire en moins"
           spent: "Cette action du tour est déjà utilisée."
           weapons: "Changer d'arme"
-          in_hand: "En main"
-          in_the_bag: "Dans le sac"
-          draw: "Prendre en main"
-          stow: "Ranger"
           draw_label: "Prendre en main « %{name} »"
           stow_label: "Ranger « %{name} »"
+          draw_line: "Prendre « %{name} »"
+          stow_line: "Ranger « %{name} »"
+          step: "Choisissez un objet."
           refused: "Ce n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'objet n'est plus dans le sac."
-          cancel: "Annuler"
           submit: "Utiliser"
       reactions:
         new:
@@ -2505,18 +2507,14 @@ fr:
           close: "Fermer"
           refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, ou la cible n'est plus à portée."
           nothing: "Rien à jouer en réaction pour l'instant : aucun sort de réaction ne vous reste."
-          cancel: "Annuler"
+          step: "Choisissez une réaction."
+          submit: "Réagir"
         opportunity_attack:
           title: "Attaque d'opportunité"
-          hint: "Quand une créature à votre portée s'éloigne de vous."
-          weapon: "Avec"
-          target: "Qui"
           no_weapon: "Aucune arme de corps à corps en main."
-          no_target: "Aucune créature sur le plateau."
-          attack: "Attaquer"
         spells:
-          title: "Sorts"
           cast: "Lancer %{spell}"
+          slot: "niv. %{level}"
       attack_rolls:
         header:
           title: "Attaquer · %{name}"
@@ -2545,23 +2543,26 @@ fr:
           critical_damage: " (coup critique)"
       weapon_attacks:
         new:
-          spent_line: "déjà utilisée ce tour"
+          long_short: "désavantage"
+          more: "Bonus…"
+          less: "Moins"
+          step:
+            pick: "Cliquez sur le plateau une créature allumée."
+            change: "Cliquez un autre jeton pour changer de cible."
+            nobody: "Personne à portée : déplacez-vous ou choisissez autre chose."
           title: "Attaquer"
           close: "Fermer"
           weapon: "Avec"
-          target: "Qui"
+          target: "Cible"
           no_weapon: "Aucune arme en main. Équipez-en une depuis l'inventaire."
-          no_target: "Aucune créature sur le plateau."
-          on_the_board: "Ou cliquez sur une créature allumée du plateau."
           refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
-          cancel: "Annuler"
           attack: "Attaquer"
-          melee: "Corps à corps %{distance} %{unit}"
-          range: "%{normal}/%{long} %{unit}"
           status:
             normal: "À portée"
             long: "Longue portée : désavantage"
             out: "Hors de portée"
+        condition_offers:
+          with_the_attack: "Avec l'attaque"
         roll_window:
           against: "contre %{target}"
           close: "Fermer"

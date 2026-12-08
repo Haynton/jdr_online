@@ -38,6 +38,7 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
     find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
     assert_selector "dialog[open] [data-controller~=turn-attack-form]"
     find("[data-board-token-id='#{@goblin.id}']").click
+    find("dialog[open] [data-action='unfold#toggle']").click
     find("dialog[open] [data-action='number-stepper#increase']").click
     assert_field "situational_bonus", with: "1"
     find("label", text: "+1d4").click

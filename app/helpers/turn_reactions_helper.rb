@@ -45,7 +45,60 @@ module TurnReactionsHelper
     !opportunity_attack_offered?(token) && reaction_choices(token).empty?
   end
 
+  # The window opens on the attack of opportunity when there is one, else on the spells (each its own formaction)
+  def turn_reaction_form_url(token, opportunity)
+    game_table = token.character.game_table
+    return game_table_board_token_opportunity_attack_path(game_table, token) if opportunity
+
+    game_table_board_token_reaction_cast_path(game_table, token)
+  end
+
+  # The target chosen on the board and « Bonus… », as in « Attaquer »; nothing to aim at without a melee weapon
+  def turn_reaction_form_data(token, lines, words)
+    return {} if lines.empty?
+
+    { controller: "turn-attack-form unfold", turn_attack_form_attacker_value: token.id,
+      turn_attack_form_words_value: words,
+      unfold_more_label_value: t("game_tables.board_tokens.weapon_attacks.new.more"),
+      unfold_less_label_value: t("game_tables.board_tokens.weapon_attacks.new.less"),
+      action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" }
+  end
+
+  def turn_reaction_first_step(token, lines, words)
+    return t("game_tables.board_tokens.reactions.new.step") if lines.empty?
+
+    reachable = TurnAttacks::Targets.new(token).call(lines.first.first).any?(&:reachable?)
+    reachable ? words[:pick] : words[:nobody]
+  end
+
+  def opportunity_attack_spent?(token)
+    token.turn_action_spent?(opportunity_turn_action(token))
+  end
+
+  # On the right of its line: « Rapière · 1,5 m », or « Réaction utilisée »
+  def opportunity_attack_side_text(token, line, spent:)
+    return turn_window_spent_text(token.character.game_table, opportunity_turn_action(token)) if spent
+
+    [line["name"], turn_attack_side_text(token, line, spent: false)].compact_blank.join(" · ")
+  end
+
+  def reaction_cast_url(token, choice)
+    game_table_board_token_reaction_cast_path(token.character.game_table, token,
+                                              spell: choice.spell["key"], slot: choice.slot)
+  end
+
+  # On the right of a spell: « Réaction · niv. 1 », the slot left out for a cantrip
+  def reaction_spell_side_text(token, choice)
+    game_table = token.character.game_table
+    slot = (t("game_tables.board_tokens.reactions.spells.slot", level: choice.slot_level) if choice.slot_level)
+    [turn_window_action_name(game_table, choice.turn_action), slot].compact.join(" · ")
+  end
+
   private
+
+  def opportunity_turn_action(token)
+    token.character.game_table.weapon_attack_rules["opportunity_turn_action"]
+  end
 
   def reaction_spells_known?(token)
     spell_casting = token.character.game_table.spell_casting

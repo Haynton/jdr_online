@@ -1,12 +1,8 @@
-# The window « Objets » of the card of a player's turn (game_tables/board_tokens/item_uses/new, decisions of
-# 4 December): the items of the bag to use, one per line, with how many, their category and the action of the turn
-# each spends (ItemUses), then the weapons to draw or stow. The tiles of « Actions » (GeneralActionsHelper)
+# The window « Objets » of the card of a player's turn (game_tables/board_tokens/item_uses/new): the items of the bag
+# to use, one per line, how many and the action of the turn each spends (ItemUses), then the weapons to draw or stow
+# (the tiles of TurnWindowsHelper)
 module ItemUsesHelper
   FRAME = "turn-item-uses".freeze
-  ITEM_TILE_CLASSES = "flex items-start gap-3 #{GeneralActionsHelper::TILE_STATE_CLASSES}".freeze
-  # « ×2 » before the name, the width of « ×99 »
-  QUANTITY_CLASSES = "w-8 shrink-0 text-sm font-semibold text-muted tabular-nums".freeze
-  WEAPON_LINE_CLASSES = "flex items-center gap-3 rounded-lg border border-line px-3 py-2".freeze
 
   # The button « Objets » of the card of the turn: a player's character of a template that says how items are used
   def item_uses_offered?(token)
@@ -31,6 +27,25 @@ module ItemUsesHelper
   def item_use_details(game_table, item)
     consumed = t("game_tables.board_tokens.item_uses.new.consumed") if game_table.item_uses.consumed?(item)
     [item.properties.to_h["category"], consumed].compact_blank.join(" · ")
+  end
+
+  # On the right of its line: « ×2 · Action », or « Action utilisée »
+  def item_use_side_text(token, item, spent:)
+    game_table = token.character.game_table
+    key = game_table.item_uses.turn_action_of(item)
+    return turn_window_spent_text(game_table, key) if spent
+
+    [t("game_tables.board_tokens.item_uses.new.quantity", count: item.quantity),
+     turn_window_action_name(game_table, key)].compact.join(" · ")
+  end
+
+  # On the right of a weapon to draw or stow: the action of the turn it takes, or that it is used
+  def weapon_swap_side_text(token)
+    game_table = token.character.game_table
+    key = game_table.item_uses.weapon_swap
+    return turn_window_spent_text(game_table, key) if token.turn_action_spent?(key)
+
+    turn_window_action_name(game_table, key)
   end
 
   # Unavailable: its action of the turn used, or a cursed weapon in hand (it stays there)

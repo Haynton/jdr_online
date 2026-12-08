@@ -1701,7 +1701,8 @@ en:
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
     attack_roll_choices:
-      die: "Die"
+      mode: "Die"
+      die: "Extra die"
       die_help: "Bless: +1d4. Bane: −1d4."
       dice:
         none: "None"
@@ -2040,6 +2041,8 @@ en:
       waiting: "Waiting"
     action_dock:
       label: "Game master actions"
+    turn_windows:
+      spent: "%{action} used"
     combat_strip:
       act: "Act"
       ask_roll: "Ask for a roll"
@@ -2495,7 +2498,6 @@ en:
       general_actions:
         new:
           title: "Actions"
-          each_costs: "Each one uses:"
           close: "Close the actions"
           actions: "General actions"
           spent: "This action of the turn is already used."
@@ -2504,8 +2506,10 @@ en:
           improvised_help: "Describe to the GM what you attempt: they decide what follows."
           improvised_label: "What you attempt"
           improvised_placeholder: "Climb onto the table to reach the chandelier…"
+          step:
+            pick: "Choose an action."
+            describe: "Describe what you attempt, then confirm."
           refused: "This action is no longer possible: your turn has passed, its action is already used, or the improvised action is not described."
-          cancel: "Cancel"
           take: "Do it"
       item_uses:
         new:
@@ -2514,19 +2518,17 @@ en:
           use: "Use an item"
           nothing_to_use: "Nothing to use in the bag."
           quantity:
-            one: "×%{count}"
-            other: "×%{count}"
+            one: "× %{count}"
+            other: "× %{count}"
           consumed: "one fewer"
           spent: "This action of the turn is already used."
           weapons: "Swap weapons"
-          in_hand: "In hand"
-          in_the_bag: "In the bag"
-          draw: "Draw"
-          stow: "Stow"
           draw_label: "Draw “%{name}”"
           stow_label: "Stow “%{name}”"
+          draw_line: "Draw “%{name}”"
+          stow_line: "Stow “%{name}”"
+          step: "Choose an item."
           refused: "This is no longer possible: your turn has passed, its action is already used, or the item is no longer in the bag."
-          cancel: "Cancel"
           submit: "Use"
       reactions:
         new:
@@ -2534,18 +2536,14 @@ en:
           close: "Close"
           refused: "The reaction could not go: it is your turn, your reaction is used, or the target is out of reach."
           nothing: "Nothing to play as a reaction for now: no reaction spell is left to you."
-          cancel: "Cancel"
+          step: "Choose a reaction."
+          submit: "React"
         opportunity_attack:
           title: "Opportunity attack"
-          hint: "When a creature within your reach moves away from you."
-          weapon: "With"
-          target: "Who"
           no_weapon: "No melee weapon in hand."
-          no_target: "No creature on the board."
-          attack: "Attack"
         spells:
-          title: "Spells"
           cast: "Cast %{spell}"
+          slot: "level %{level}"
       attack_rolls:
         header:
           title: "Attack · %{name}"
@@ -2574,23 +2572,26 @@ en:
           critical_damage: " (critical hit)"
       weapon_attacks:
         new:
-          spent_line: "already used this turn"
+          long_short: "disadvantage"
+          more: "Bonus…"
+          less: "Less"
+          step:
+            pick: "Click a lit creature on the board."
+            change: "Click another token to change the target."
+            nobody: "Nobody in reach: move or choose something else."
           title: "Attack"
           close: "Close"
           weapon: "With"
-          target: "Who"
+          target: "Target"
           no_weapon: "No weapon in hand. Equip one from the inventory."
-          no_target: "No creature on the board."
-          on_the_board: "Or click a lit creature on the board."
           refused: "The attack could not go: it is no longer your turn, your action is used or the target is out of reach."
-          cancel: "Cancel"
           attack: "Attack"
-          melee: "Melee %{distance} %{unit}"
-          range: "%{normal}/%{long} %{unit}"
           status:
             normal: "In reach"
             long: "Long range: disadvantage"
             out: "Out of reach"
+        condition_offers:
+          with_the_attack: "With the attack"
         roll_window:
           against: "against %{target}"
           close: "Close"
