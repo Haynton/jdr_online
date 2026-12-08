@@ -449,6 +449,7 @@ en:
           unknown_spell_casting_parameter: "The casting of spells: unknown setting “%{parameter}”"
           invalid_spell_range_from: "The casting of spells: the range (range_from) must name a number field of the spells"
           invalid_spell_healing: "The casting of spells: the healing must name the text field of the healing dice of the spells (dice_from), and each of its other settings a field of the spells of the right type"
+          invalid_spell_area: "The casting of spells: the area must name the list field of the shape of the spells (shape_from) and the number field of its size (size_from), its width and height number fields, and give each option of the shape a known geometry (cone, cube, cylinder, emanation, line, sphere)"
           invalid_spell_casting_time_from: "The casting of spells must name the text field of the spells that says their casting time"
           invalid_spell_concentration_from: "The casting of spells: concentration must be read in a yes or no field of the spells"
           invalid_spell_concentration_save: "The casting of spells: the concentration saving throw needs a field of the sheet that rolls (field) and positive whole numbers (minimum, damage_divisor, maximum)"

@@ -9,6 +9,10 @@ class SpellCasting
   # What a spell gives back to each target: its dice (those of a higher slot added), whether the spellcasting modifier
   # is added, how many targets at most
   Healing = Data.define(:count, :sides, :bonus, :adds_modifier, :targets)
+  # The area a spell hits on the map, in the unit of the grid: size is the radius of a sphere, a cylinder or an
+  # emanation, the length of a cone or a line, the side of a cube
+  Area = Data.define(:geometry, :size, :width, :height)
+  AREA_GEOMETRIES = %w[cone cube cylinder emanation line sphere].freeze
 
   def initialize(settings)
     @settings = settings.to_h
@@ -36,6 +40,18 @@ class SpellCasting
   def range_of(spell)
     value = spell.dig("properties", @settings["range_from"]) if @settings["range_from"]
     BigDecimal(value.to_s) if value.is_a?(Numeric)
+  end
+
+  # Its area (area: the fields of the spells that say it), nil for a spell that aims at targets
+  def area_of(spell)
+    area = @settings["area"].to_h
+    properties = spell["properties"].to_h
+    geometry = area["shapes"].to_a.find { |shape| shape["shape"] == properties[area["shape_from"]] }&.dig("geometry")
+    size = properties[area["size_from"]]
+    return unless geometry && size.is_a?(Numeric)
+
+    Area.new(geometry:, size: BigDecimal(size.to_s), width: area_number(properties[area["width_from"]]),
+             height: area_number(properties[area["height_from"]]))
   end
 
   # « Action bonus », in the words of the spell
@@ -72,6 +88,8 @@ class SpellCasting
   def out_of_turn_actions = casting_times.select { |time| time["out_of_turn"] }.pluck("turn_action").compact.uniq
 
   private
+
+  def area_number(value) = (BigDecimal(value.to_s) if value.is_a?(Numeric))
 
   # What each slot above the level of the spell adds: dice of the same die, or a number (« 10 » for Heal)
   def higher_slot_healing(text, dice)

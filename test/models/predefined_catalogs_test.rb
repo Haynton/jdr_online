@@ -25,6 +25,24 @@ class PredefinedCatalogsTest < ActiveSupport::TestCase
     end
   end
 
+  # A grid square is 5 feet or 1,5 metre: an area keeps its squares from one language to the other
+  test "the areas of the heroic fantasy spells are the same in feet and in metres" do
+    areas = %w[en fr].map do |locale|
+      catalog_file = Rails.root.join("db/seeds/catalogs/heroic_fantasy_spells.#{locale}.json")
+      spell_casting = SpellCasting.new(create_template_of(catalog_file).character_fields["spell_casting"])
+      read_json(catalog_file)["entries"].to_h { |spell| [spell["key"], spell_casting.area_of(spell)] }
+    end
+
+    assert_equal 72, areas.first.values.compact.size
+    areas.first.each do |key, area_in_feet|
+      area_in_metres = areas.last[key]
+      next assert_nil area_in_metres, key if area_in_feet.nil?
+
+      assert_equal area_in_feet.geometry, area_in_metres.geometry, key
+      assert_equal measures_of(area_in_feet).map { |feet| feet&.*(BigDecimal("0.3")) }, measures_of(area_in_metres), key
+    end
+  end
+
   # Two classes may each have a feature of the same name (Extra Attack, Epic Boon): only their keys differ
   test "keys and names are unique in a file" do
     each_catalog do |catalog_file, catalog|
@@ -201,6 +219,8 @@ class PredefinedCatalogsTest < ActiveSupport::TestCase
     template_file = Rails.root.join("db/seeds/sheet_templates/#{template_name.sub(/_[a-z]+\z/, '')}.#{locale}.json")
     SheetTemplate.find_or_create_by!(read_json(template_file))
   end
+
+  def measures_of(area) = [area.size, area.width, area.height]
 
   def read_json(file)
     JSON.parse(file.read(encoding: "UTF-8"))
