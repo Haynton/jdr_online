@@ -40,7 +40,7 @@ Sur téléphone (simplifié, décision) : la barre d'outils en bas, un panneau p
 
 - **La barre garde les aides, le dock les actions** (décision du 5 décembre, « il faut distinguer les actions des aides ») : les outils qui ouvrent un panneau (consulter, préparer) sont dans la barre ; les actions de jeu du MJ (« Demander un jet », « Lancer le tour par tour », « Prêt » et « Annuler », la pastille du tour et son menu) sont dans son **dock d'actions**, une île en bas à droite, contre le chat, au bout des combattants (`game_rooms/_action_dock`) ; **le zoom** est dans une petite île en haut à gauche, en ligne (`game_rooms/_view_tools`).
 - Outils en **groupes séparés d'un trait**, le nom du groupe lu par les lecteurs d'écran seulement (décision du 5 décembre : une barre plus compacte, voir plus bas) :
-  - MJ : **Carte** (Cartes, Éditeur de carte), **Biblio.** (Personnages, Objets, Rencontre, **Référence** : les règles et les prix en deux onglets), **Dés** (Dés, avec le jet d'initiative dans le même panneau).
+  - MJ : **Carte** (Cartes, Éditeur de carte), **Biblio.** (Personnages, Objets, Rencontre, **Référence** : les règles et les prix en deux onglets, **Jukebox**), **Dés** (Dés, avec le jet d'initiative dans le même panneau).
   - Joueur : **Fiche** (Ma fiche), **Biblio.** (Règles : seulement les fiches que le modèle montre aux joueurs, `"players": true` : jouer, actions, combat, dégâts et soins, exploration, glossaire ; décision du 28 novembre), **Dés**.
 - **Un outil sans contenu n'est pas montré, et un groupe vide disparaît avec son nom** (`GameRoomTools`, décision du 1er décembre pour « Plateau libre ») : « Objets » (MJ) et « Inventaire » (joueur) seulement quand la table a des objets (`TablePreparation#offers_catalog?`), « Biblio. » du joueur seulement avec des fiches de règles. Le panneau « Jetons » n'a « Ajouter depuis le bestiaire » que si la table propose des créatures (`offers_bestiary?`, sinon « Créer » est le bouton principal) ; la fiche rapide n'a « Repos court » et « Repos long » que si le modèle déclare ses repos (`rest_rules`, `TemplateCopy#takes_rests?`).
 - Repliée : icônes seules, centrées, 60 px de large. **Elle se déplie au survol** (après 150 ms) ou quand le clavier y entre avec un focus visible : seule sa largeur glisse (60 → 240 px, 200 ms), les noms apparaissent en fondu. Outils de 40 px de haut : la barre tient en un peu plus de 300 px, centrée en hauteur, et finit au-dessus des combattants, qui partent du bord gauche pendant les tours.
@@ -119,6 +119,12 @@ Les capacités, traits et dons du personnage (`CharacterSheets::Features`), **pa
 **Tout le reste de la fiche**, calculé et non écrit à la main (`PlayerSheetPanelsHelper#own_detail_sections`) : ce que montre la fiche complète, moins ce qu'un autre panneau montre déjà. Rangé par section du modèle, avec les cases du récapitulatif : en fantasy, taille, alignement, langues et niveau, puis l'apparence physique (âge, taille, poids, yeux, cheveux, peau). **Les longs textes** (apparence, traits, histoire, capacités) **n'y sont pas** (décision du 26 novembre : trop longs pour un panneau étroit, peu utiles en partie) : ils se lisent et se changent dans « Modifier ma fiche ». Vérifié sur les douze personnages du seed : à part ces textes, rien de la fiche ne manque aux panneaux.
 
 Dans Inventaire et Sorts, chaque objet et chaque sort ouvre **ses détails dans une fenêtre** (la même que sur la fiche, une seule pour la salle) ; Échap la ferme et laisse le panneau ouvert. Tout est en lecture seule, sauf les PV, les états, les emplacements et le retrait d'un objet (enregistrés).
+
+### Jukebox (MJ)
+- La liste des ambiances fournies par l'application (`JukeboxTracks`, une musique par ambiance, seulement « Combat » pour l'instant), chacune avec **« Jouer »**. Leur titre, auteur et licence sont crédités dans les Mentions légales, pas dans la salle.
+- **« En cours »** : l'ambiance et son minuteur, « titre » · auteur, « En pause », puis Pause ou Reprendre, Arrêter, Boucle (enfoncée quand elle est en boucle, par défaut).
+- **Toute la table entend la même musique au même moment** : l'état est enregistré (`game_tables.jukebox`) et envoyé en direct (`JukeboxSender`) ; chaque page place la musique d'après l'heure du serveur (2 s d'écart tolérées). Fondus de 0,5 s. Un navigateur qui bloque le son montre **« Activer la musique »** en haut à droite.
+- Le volume se règle par chacun (Paramètres › Visio et son). **La musique s'arrête quand le MJ quitte la salle** (après 15 s). Serveur : MJ de la table, sinon 404 (`GameTables::JukeboxesController`).
 
 ### Dés (MJ et joueur)
 
@@ -343,7 +349,7 @@ Aucun élément de la salle ne lit un champ par sa clé (`armor_class`, `class`.
 
 ## Paramètres de la partie (fenêtre)
 
-Rubriques : Participants (et lien d'invitation pour le MJ), Règles de la partie (MJ, si le modèle en a), Visio et son, Affichage (thème, déplier la barre au survol, afficher le chat, animation et son des dés). **Pas de langue** (décision du 2 décembre) : la salle joue dans la langue de sa table, celle de son modèle.
+Rubriques : Participants (et lien d'invitation pour le MJ), Règles de la partie (MJ, si le modèle en a), Visio et son (avec le volume de la musique), Affichage (thème, déplier la barre au survol, afficher le chat, animation et son des dés). **Pas de langue** (décision du 2 décembre) : la salle joue dans la langue de sa table, celle de son modèle.
 
 ## Réglages gardés dans le navigateur
 
@@ -354,6 +360,7 @@ Rubriques : Participants (et lien d'invitation pour le MJ), Règles de la partie
 | `game_room_chat_seen_<id de la table>` | Dernier message vu du chat de cette table (non lus) |
 | `game_room_video_size`, `game_room_video_folded`, `game_room_video_hidden`, `game_room_video_stage` | Taille, repli, caméras cachées, visio au centre |
 | `game_room_video_camera`, `game_room_video_microphone` | Caméra et micro choisis pour l'appel |
+| `game_room_music_volume` | Volume de la musique du juke-box (0 à 100, 60 par défaut) |
 
 `sessionStorage` : `game_room_panel:<adresse>` (le panneau ouvert, par onglet).
 
