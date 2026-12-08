@@ -1,10 +1,11 @@
 module RoomPresences
   # Who has left the game room of a table: their room has not said it was open for GRACE (a refresh of the page, a
-  # short cut of the network come back sooner and say nothing). Their dot goes off (RoomPresences.show); nothing is
-  # written in the chat. Looked for every few seconds by the rooms still open (GameTableChannel), and when someone
-  # comes in (Arrival). Right after an outage of all the servers (CableHeartbeat: a
-  # deployment, the daily restart of Heroku), everyone was cut at once: nobody counts as gone before GRACE has passed
-  # since it ended, the rooms that come back within it say nothing (Julien's review of 1 December)
+  # short cut of the network come back sooner and say nothing). Their dot goes off (RoomPresences.show), and the music
+  # stops when the game master is the one gone (JukeboxPlayer); nothing is written in the chat. Looked for every few
+  # seconds by the rooms still open (GameTableChannel), and when someone comes in (Arrival). Right after an outage of
+  # all the servers (CableHeartbeat: a deployment, the daily restart of Heroku), everyone was cut at once: nobody counts
+  # as gone before GRACE has passed since it ended, the rooms that come back within it say nothing (Julien's review of
+  # 1 December)
   class Departures
     GRACE = 15.seconds
 
@@ -27,14 +28,23 @@ module RoomPresences
       outage_ended_at.present? && outage_ended_at > @now - GRACE
     end
 
-    # Checked again under the lock: two rooms may look at the same time, only one writes it
+    # Checked again under the lock: two rooms may look at the same time, only one writes it. The music of a game
+    # master who has left stops with them, once their lock is let go
     def announce_departure(participation)
-      participation.with_lock do
-        next unless participation.in_room? && participation.room_seen_at < @now - GRACE
+      departed = participation.with_lock do
+        next false unless participation.in_room? && participation.room_seen_at < @now - GRACE
 
         participation.update!(in_room: false)
         RoomPresences.show(participation)
+        true
       end
+      stop_the_music if departed && participation.game_master?
+    end
+
+    def stop_the_music
+      return if @game_table.reload.jukebox.blank?
+
+      JukeboxPlayer.new(@game_table, now: @now).call("stop")
     end
   end
 end
