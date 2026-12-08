@@ -22,15 +22,13 @@ module SpellDecksHelper
   CARD_WIDTH = 96
   DECK_WIDTH = 488
   MOST_SHOWN = CARD_WIDTH + 8
-  # A card of the deck: the art of the cards of the step, smaller (96 × 117, the ratio 41/50), its words centred like
-  # those of the big card (decision of Anthony, 4 December: the cost centred under words on the left looked off); it
-  # rises on hover and once chosen, over its neighbours; one that cannot be cast now, its words faded on a card still
-  # opaque (data-refused; the whole card faded let the board show through)
+  # A card of the deck, 96 × 117, its words centred like the big card's; it rises on hover as in the mockup and once
+  # chosen; one that cannot be cast now fades its words only (a faded card let the board show through)
   DECK_CARD_CLASSES = %w[
     group/face relative flex aspect-[41/50] w-24 shrink-0 cursor-pointer flex-col items-center overflow-hidden
     rounded-[11px] border border-line bg-surface px-2 pt-2.5 pb-4 text-center text-ink shadow-md
-    [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] motion-safe:transition motion-safe:duration-150
-    hover:z-10 hover:-translate-y-3 hover:border-field-line aria-pressed:z-10 aria-pressed:-translate-y-5
+    [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] motion-safe:transition duration-180 ease-out hover:z-10
+    hover:-translate-y-3.5 hover:border-field-line aria-pressed:z-10 aria-pressed:-translate-y-5
     aria-pressed:border-chosen-line aria-pressed:[--line-art:var(--color-brass)] data-refused:*:opacity-45
     focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze

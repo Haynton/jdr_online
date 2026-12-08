@@ -4,7 +4,8 @@ module SpellPeeksHelper
   # 232 px in the tarot ratio of the cards of the site (7/12); placed by the classes of its place, fixed or absolute
   CARD_CLASSES = %w[
     flex aspect-[7/12] w-58 flex-col items-center overflow-hidden rounded-[18px] border border-line bg-surface
-    px-4.5 pt-5.5 pb-5 text-center text-ink shadow-2xl
+    px-4.5 pt-5.5 pb-5 text-center text-ink shadow-[0_14px_30px_rgb(39_33_26/0.16)]
+    dark:shadow-[0_14px_30px_rgb(0_0_0/0.5)]
   ].join(" ").freeze
   # Above the card of the hand, growing from its foot; never on a phone (no pointer to rest)
   HAND_PEEK_CLASSES = "pointer-events-none fixed z-50 hidden origin-bottom motion-safe:animate-spell-peek " \
