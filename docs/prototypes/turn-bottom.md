@@ -20,7 +20,7 @@ Notes de travail de la maquette `docs/prototypes/turn-bottom.html` (ouverte par 
 
 ### Les correctifs, du plus sûr au plus risqué
 
-1. **Calculer les combattants une seule fois par envoi** : **fait**, branche `refactor/p3-shared-strip-fighters`, commitée et **pas encore poussée**. Les commits sont `02a7cb49` (code et tests) et `bb63e49f` (historique).
+1. **Calculer les combattants une seule fois par envoi** : **fait**, fusionné dans `main` (commit `02a7cb49`).
    - `CombatStrip::Roster` (`app/models/combat_strip/roster.rb`) lit une seule fois les personnages, les jetons et les valeurs de chaque combattant. `TurnByTurns::StripSender` le donne aux barres du MJ et de chaque joueur.
    - Gain : 134 → 102 ms pour les 6 barres (−24 %).
    - **Décision d'architecture à valider par Anthony** : le nouveau dossier `app/models/combat_strip/`.
@@ -43,10 +43,13 @@ Notes de travail de la maquette `docs/prototypes/turn-bottom.html` (ouverte par 
 - **Une barre du MJ légère** : des portraits et trois boutons, plus de carte de combattant. Elle ne change presque plus d'un tour à l'autre.
 - **La liste des états est écrite une seule fois dans la salle**, au lieu de repartir à chaque tour. C'est un petit changement sûr, faisable à part.
 - **Le coût d'un tour ne dépend plus du nombre de joueurs** : 4 dessins au plus, au lieu de 1 + un par joueur.
-- À prévoir :
-  - le rattrapage de la barre commune (`RoomResync`) ;
-  - des tests système avec plusieurs joueurs ;
-  - les envoyeurs existants à reprendre (`TurnActionsSender`, `MovementSender`).
+- **Fait le 9 décembre** (branche `feature/p3-turn-card-integration`) :
+  - le bas d'un joueur est coupé en deux morceaux : sa carte (`game-room-turn-middle`) et la rangée de l'ordre (`game-room-turn-order`) ;
+  - au « Tour suivant », la rangée et le nom de « X joue » partent **une fois sur le flux de la table** (`StripSender#to_players_on_a_new_turn`, dessinés pour une participation de personne, jamais enregistrée (`combat_shared_by_the_players?`)) ; chaque page rend son propre portrait cliquable (`own_portrait_controller.js`) ;
+  - la carte ne part qu'à ceux dont elle change : le joueur dont le tour finit, celui dont il commence (personnage ou compagnon), un joueur lancé en route, et ceux sans place à eux dans l'ordre ;
+  - la liste des états est écrite une seule fois dans la salle (`layouts/game_room`, `conditions_dialog_controller.js`) ; les sources possibles restent dans la barre, en `<template>`, copiées à l'ouverture ;
+  - le rattrapage (`RoomResync`) redessine tout le bas, comme avant ; `TurnActionsSender` et `MovementSender` visent des morceaux de la carte, inchangés.
+  - **mesure** (test jetable, 5 joueurs, 3 gobelins, en local) : envoi aux joueurs d'un « Tour suivant » 30,2 ms → 13,6 ms, 21,8 Ko → 17,8 Ko en tout ; le temps ne grandit plus avec le nombre de joueurs (seuls ceux sans place à eux reçoivent une carte à chaque tour).
 - **Écarté : n'envoyer que « le tour a changé »** et laisser la page redessiner la barre. Toute la mise en place de la barre serait en double, en JavaScript.
 
 ## 2. Le bas de l'écran
@@ -99,7 +102,7 @@ Le principe : **montrer seulement ce qui sert au bon moment**, des éléments **
   - **Place** : celle du MJ s'ouvre au-dessus de ses boutons, celle du joueur à gauche de sa carte (au-dessus de la carte, elle cachait les créatures visées).
   - **Déplacement** : elle se déplace par son titre et garde sa place pour les ouvertures suivantes.
   - **Téléphone** : elle ne se déplace pas, et prend toute la largeur au-dessus de la carte.
-- **Les cibles sont les jetons**, jamais une liste dans la fenêtre :
+- **Les cibles sont les jetons**, jamais une liste dans la fenêtre (fait pour le joueur, et pour une créature le 9 décembre) :
   - une créature à portée s'allume en pointillés dorés, avec son étiquette de distance (« 4,5 m ») ; une créature trop loin reste pâle (« · trop loin ») ;
   - pour un soin, les alliés s'allument en vert ;
   - un clic sur le jeton choisit la cible, qui passe en rouge ;
@@ -481,4 +484,26 @@ Maquette (`renderBottom` hors combat) : le MJ n'a que son dock, « Agir », « D
 #### Étape 2, lancement et initiative
 
 - [x] Joueur : **la fenêtre d'initiative est la belle fenêtre des jets**, avec les dés du site qui roulent ; le joueur voit son dé et son total (décision d'Anthony), même hauteur avant et après le jet
+
+Maquette : MJ « Initiative » dans « On me demande », vue MJ ; application : table 234 en préparation.
+
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **la fenêtre qui suit les jets** est le grand panneau « Initiative des joueurs » (sablier et « En attente » sur chaque ligne, « Lancer pour eux » sur toute la largeur) ; la maquette a la petite fenêtre de 320 px dans notre DA (titre et losange, lignes serrées, « attend » en italique, pied « 1 en attente » et un petit « Lancer pour eux »), déplaçable
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **le dock devient « Préparation · 3 joueurs en attente », « Prêt » et « Annuler »** ; la maquette garde les trois boutons (Agir, Demander un jet, Tour suivant) et passe en combat dès « Demander l'initiative », sans étape de préparation
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **qui est attendu ne se voit ni sur son portrait ni sur son jeton** (portraits des joueurs estompés ou rangés derrière « +3 ») ; la maquette : pointillés dorés qui respirent et « attend » au-dessus du portrait, bulle « attend » sur le jeton
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **les pastilles des jets** (21, 20, 11, 5) sous les portraits pendant la préparation ; la maquette n'en montre pas, la valeur est dans la fenêtre
+- [ ] Joueur : **la fenêtre est modale, au milieu, la salle voilée** ; la maquette prévoit une petite carte dorée de 288 px au-dessus de la carte du joueur, le plateau visible, déplaçable (seuls les jets contre la mort restent au milieu)
+
+#### Étape 3, le premier tour
+
+Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature joue (Mirelle), contre la maquette à 1440 × 900.
+
+- [ ] Joueur : **« Réaction disponible » et « Réagir » toujours là quand un autre joue**, même sans rien qui la déclenche (question d'Anthony : « pourquoi ça propose à Grom une réaction ? »). La maquette fait pareil ; l'application ne sait pas encore voir un déclencheur (un ennemi qui quitte sa portée : « Réactions proposées au déplacement »)
+- [ ] Joueur : **les boutons du tour sont un rail de mots** (Attaquer, Sorts, Actions, Objets) et « Finir mon tour » en secondaire ; la maquette : des tuiles icône et nom (avec « Ma fiche ») et « Finir mon tour » en plaque foncée. Hors combat, la carte a pris de petits boutons d'icône colorés (choix d'Anthony) : les deux cartes ne se ressemblent plus
+- [ ] Plateau : **pas d'anneau doré sur le jeton de celui qui joue** (la maquette l'entoure), et pas de « joue » au-dessus de son portrait (un trait dessous à la place)
+- [ ] Joueur : **pas de bandeau « À vous, Pip »** sur le plateau au début de son tour (à vérifier : il peut n'apparaître qu'au changement de tour)
+- [x] MJ : le cadre en forme de carte de joueur (« Tour 1 », « Fin du tour par tour », « Tour suivant ») est la décision d'Anthony du 8 décembre ; « Faire réagir » et « Demander un jet » en boutons pleins colorés avec leur nom, sans anneau doré
+- [x] Joueur : la pastille « Tour 1 · Guerrier hobgobelin joue » retirée (« le joueur n'a pas besoin de savoir les tours »)
+- [x] MJ : **la fenêtre d'action est la carte du joueur**, mêmes morceaux (tête, états, rail) ; « Attaquer » ouvre la fenêtre de toutes ses attaques (le cas le plus fourni, un dragon, ne tenait pas en cases)
+- [x] MJ : **« Jouer ennemi » retiré** : la carte de la créature qui joue s'ouvre seule ; fermée, son portrait dans l'ordre la rouvre
+- [ ] Joueur : **« Réagir » seulement sur un vrai déclencheur** (décision d'Anthony du 9 décembre, « vrais déclencheurs seuls ») : un ennemi qui quitte son allonge, un coup reçu (déjà fait, Bouclier), des dégâts subis, un sort lancé à portée, une chute ; chantier à part
 
