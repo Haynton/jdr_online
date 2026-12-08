@@ -97,6 +97,15 @@ const loadTrack = (currentPlayer, url) => {
   return track.ready
 }
 
+// Another track: the one playing fades out first, so that the new one fades in
+const leaveTrack = async (currentPlayer, url) => {
+  if (currentPlayer.track?.url === url || currentPlayer.audio.paused) return
+
+  fadeTo(currentPlayer, 0)
+  await new Promise((resolve) => { setTimeout(resolve, FADE_SECONDS * 1000) })
+  currentPlayer.audio.pause()
+}
+
 // A browser plays a sound only once the page has been touched: until then, the button « Activer la musique ». A track
 // that already plays may still be silent, the sound of the page asleep: it is woken up the same way
 const soundAllowed = async ({ audio, context }) => {
@@ -145,6 +154,9 @@ export const playMusic = async (state) => {
   latestRequest += 1
   const request = latestRequest
   const currentPlayer = musicPlayer()
+  await leaveTrack(currentPlayer, state.url)
+  if (request !== latestRequest) return true
+
   await loadTrack(currentPlayer, state.url)
   if (request !== latestRequest) return true
 

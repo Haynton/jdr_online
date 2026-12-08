@@ -46,7 +46,9 @@ class JukeboxRoomTest < ApplicationSystemTestCase
     find("[data-controller=jukebox-prompt] button", text: "Activer la musique").click
 
     assert_selector "[data-controller=jukebox-prompt]", visible: :hidden
-    assert_operator page.evaluate_script("window.jukeboxGain.gain.value"), :>, 0
+    page.document.synchronize do
+      raise Capybara::ExpectationNotMet unless page.evaluate_script("window.jukeboxGain.gain.value").positive?
+    end
   ensure
     forget_audio
   end
