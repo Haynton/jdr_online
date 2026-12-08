@@ -1,0 +1,26 @@
+<%# What the jukebox plays, for the game master: sent again on each change, to the game master only (JukeboxSender) %>
+<% track = jukebox_playing_track(game_table) %>
+<section id="<%= JukeboxSender::NOW_PLAYING_ID %>" aria-labelledby="<%= JukeboxSender::NOW_PLAYING_ID %>-title"
+         class="rounded-lg border border-line p-3">
+  <h3 id="<%= JukeboxSender::NOW_PLAYING_ID %>-title" class="text-xs font-semibold tracking-wide text-muted uppercase">
+    <%= t(".title") %>
+  </h3>
+  <% if track %>
+    <p class="mt-1 truncate font-semibold text-ink"><%= jukebox_track_name(track) %></p>
+    <% if jukebox_paused?(game_table) %>
+      <p class="text-xs text-muted"><%= t(".paused") %></p>
+    <% end %>
+    <div class="mt-3 flex gap-2">
+      <% if jukebox_paused?(game_table) %>
+        <%= jukebox_command_button(game_table, "resume") %>
+      <% else %>
+        <%= jukebox_command_button(game_table, "pause") %>
+      <% end %>
+      <%= jukebox_command_button(game_table, "stop") %>
+      <%= jukebox_command_button(game_table, "loop", params: { loop: !jukebox_looping?(game_table) },
+                                         pressed: jukebox_looping?(game_table)) %>
+    </div>
+  <% else %>
+    <p class="mt-1 text-sm text-muted"><%= t(".nothing") %></p>
+  <% end %>
+</section>

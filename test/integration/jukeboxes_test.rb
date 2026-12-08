@@ -71,6 +71,52 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
     assert_select "##{JukeboxSender::ELEMENT_ID}[hidden][data-jukebox-state-value*=?]", "epic_boss_battle"
   end
 
+  test "the game master has « Jukebox »: one track per mood, its credits, what plays" do
+    JukeboxPlayer.new(@game_table).call("play", track_key: "epic_boss_battle")
+    sign_in @game_master
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-panel-jukebox" do
+      assert_select "##{JukeboxSender::NOW_PLAYING_ID}", text: /Combat/
+      assert_select "button[aria-pressed=true][aria-label=?][title=?]", "En boucle", "En boucle"
+      assert_select "button[aria-label=?]:not([aria-pressed])", "Pause"
+      assert_select "a[href=?]", "https://opengameart.org/content/boss-battle-music"
+      assert_select "button[aria-label=?]", "Jouer « Combat »"
+    end
+  end
+
+  test "a player has no « Jukebox »" do
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-panel-jukebox", count: 0
+    assert_select "##{JukeboxSender::NOW_PLAYING_ID}", count: 0
+  end
+
+  test "what plays in « Jukebox » goes to the game master only" do
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      JukeboxPlayer.new(@game_table).call("play", track_key: "epic_boss_battle")
+    end
+    table_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+      JukeboxPlayer.new(@game_table).call("pause")
+    end
+
+    assert(broadcasts.any? { |broadcast| broadcast["target"] == JukeboxSender::NOW_PLAYING_ID })
+    assert(table_broadcasts.none? { |broadcast| broadcast["target"] == JukeboxSender::NOW_PLAYING_ID })
+  end
+
+  test "after a lost connection, the game master gets what plays in « Jukebox », a player does not" do
+    sign_in @game_master
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+    assert_select "turbo-stream[target=#{JukeboxSender::NOW_PLAYING_ID}][method=morph]"
+
+    sign_in @player
+    get game_table_room_state_path(@game_table), as: :turbo_stream
+    assert_select "turbo-stream[target=#{JukeboxSender::NOW_PLAYING_ID}]", count: 0
+  end
+
   test "a page that lost its connection gets what plays again" do
     JukeboxPlayer.new(@game_table).call("play", track_key: "epic_boss_battle")
     sign_in @player

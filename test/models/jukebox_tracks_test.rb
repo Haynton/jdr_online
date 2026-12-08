@@ -25,10 +25,8 @@ class JukeboxTracksTest < ActiveSupport::TestCase
     end
   end
 
-  test "each mood has at least one track" do
-    JukeboxTracks::MOODS.each do |mood|
-      assert JukeboxTracks::ALL.any? { |track| track.mood == mood }, "#{mood} has no track"
-    end
+  test "each mood has exactly one track, which is named by it" do
+    assert_equal JukeboxTracks::MOODS.sort, JukeboxTracks::ALL.map(&:mood).sort
   end
 
   test "each track has its credits" do
@@ -39,9 +37,8 @@ class JukeboxTracksTest < ActiveSupport::TestCase
     end
   end
 
-  test "each track and each mood has its name in both languages" do
-    names = JukeboxTracks::ALL.map { |track| "jukebox.tracks.#{track.key}" } +
-            JukeboxTracks::MOODS.map { |mood| "jukebox.moods.#{mood}" }
+  test "each mood has its name in both languages" do
+    names = JukeboxTracks::MOODS.map { |mood| "jukebox.moods.#{mood}" }
     names.product(%i[fr en]).each do |name, locale|
       assert I18n.exists?(name, locale), "#{locale}: #{name}"
     end

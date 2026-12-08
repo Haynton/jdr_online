@@ -1,0 +1,22 @@
+<%# « Jukebox » of the game master: what plays (sent again on each change, JukeboxSender), then the tracks of the
+    library, one per mood, each with its credits %>
+<% game_table = game_room.game_table %>
+<%= render "game_rooms/panels/jukebox_now_playing", game_table: game_table %>
+<ul class="mt-4">
+  <% JukeboxTracks::ALL.each do |track| %>
+    <li class="<%= PlayerSheetPanelsHelper::ITEM_ROW_CLASSES %>">
+      <div class="min-w-0">
+        <p class="truncate text-sm text-ink"><%= jukebox_track_name(track) %></p>
+        <p class="text-xs text-muted">
+          <%= t(".credit", title: track.title, author: track.author, license: track.license) %>
+          · <%= link_to t(".source"), track.source_url, target: "_blank", rel: "noopener",
+                        class: "font-medium text-link hover:underline" %>
+        </p>
+      </div>
+      <%= button_to t(".play"), game_table_jukebox_path(game_table), method: :patch,
+                    params: { command: "play", track_key: track.key }, form_class: "shrink-0",
+                    class: button_classes(:secondary, size: :row),
+                    aria: { label: t(".play_track", name: jukebox_track_name(track)) } %>
+    </li>
+  <% end %>
+</ul>

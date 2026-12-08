@@ -20,6 +20,23 @@ class JukeboxHelperTest < ActionView::TestCase
     end
   end
 
+  test "what plays, named by its mood, paused or not, looping or not" do
+    I18n.with_locale(:fr) do
+      assert_nil jukebox_playing_track(@game_table)
+
+      JukeboxPlayer.new(@game_table).call("play", track_key: "epic_boss_battle")
+      track = jukebox_playing_track(@game_table)
+      assert_equal "Combat", jukebox_track_name(track)
+      assert_not jukebox_paused?(@game_table)
+      assert jukebox_looping?(@game_table)
+
+      JukeboxPlayer.new(@game_table).call("pause")
+      JukeboxPlayer.new(@game_table).call("loop", loop: false)
+      assert jukebox_paused?(@game_table)
+      assert_not jukebox_looping?(@game_table)
+    end
+  end
+
   test "nothing that plays gives only the time of the server" do
     travel_to Time.utc(2026, 12, 8, 20) do
       assert_equal({ "server_now" => "2026-12-08T20:00:00.000Z" }, jukebox_page_state(@game_table))

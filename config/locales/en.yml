@@ -759,8 +759,6 @@ en:
   jukebox:
     moods:
       combat: "Combat"
-    tracks:
-      epic_boss_battle: "Epic Battle"
   layouts:
     settings:
       back_to_settings: "Settings"
@@ -2244,6 +2242,20 @@ en:
         rules: "Rules"
         tabs: "Parts of the reference"
         title: "Reference"
+      jukebox:
+        credit: "“%{title}”, %{author}, %{license}"
+        play: "Play"
+        play_track: "Play “%{name}”"
+        source: "Source"
+        title: "Jukebox"
+      jukebox_now_playing:
+        loop: "Loop"
+        nothing: "Nothing is playing. Pick a track below."
+        pause: "Pause"
+        paused: "Paused"
+        resume: "Resume"
+        stop: "Stop"
+        title: "Now playing"
       rules:
         no_match: "No rule matches this search."
         search: "Search a rule"
