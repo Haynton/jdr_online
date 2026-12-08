@@ -18,17 +18,14 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     sign_in @game_master
   end
 
-  test "the window greys a character out of the reach of the attack chosen, and says when it is at long range" do
+  test "a character out of the reach of the attack chosen is not offered; at long range, the pill says so" do
     move_grom_away
 
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
 
-    assert_select "fieldset[data-attack='0']" do
-      assert_select "input[name=target][value='#{@grom_token.id}'][disabled]:not([checked])"
-      assert_select "label", text: /Hors de portée/
-      assert_select "p", text: "Aucun personnage à portée de cette attaque."
-    end
-    assert_select "fieldset[data-attack='1'] label", text: /Longue portée : désavantage/
+    assert_select "fieldset[data-line='0'] input[name=target][value='#{@grom_token.id}']", count: 0
+    assert_select "[data-turn-attack-form-target=step]", text: "Personne à portée de cette attaque."
+    assert_select "fieldset[data-line='1'] label", text: /désavantage/
     assert_select "button[name=part][value=hit][disabled]"
   end
 
@@ -64,7 +61,7 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_response :ok
     @goblin.reload
     assert_equal [1, ["action"]], [@goblin.attacks_made, @goblin.turn_actions_spent]
-    assert_select "turbo-stream[action=replace][target=turn-card-attack-#{@goblin.id}] button[disabled]"
+    assert_select "turbo-stream[action=replace][target=action-window-verbs-#{@goblin.id}] button[disabled]"
     assert_select "turbo-stream[action=replace][target=turn-actions-#{@goblin.id}]"
 
     attack_grom
@@ -79,13 +76,13 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Attaque 1 sur 2"
 
     attack_grom
-    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label^='Attaquer avec']"
+    assert_select "turbo-stream[target=action-window-verbs-#{@goblin.id}] a[href$='/attack_roll/new']"
     attack_grom(part: "damage")
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
     assert_select "p", text: "Attaque 2 sur 2"
 
     attack_grom
-    assert_select "turbo-stream[action=replace][target=turn-card-attack-#{@goblin.id}] button[disabled]"
+    assert_select "turbo-stream[action=replace][target=action-window-verbs-#{@goblin.id}] button[disabled]"
     attack_grom
     assert_response :unprocessable_content
   end
@@ -98,7 +95,7 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
 
     delete game_table_board_token_turn_action_path(@game_table, @goblin, "action"), as: :turbo_stream
-    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label^='Attaquer avec']"
+    assert_select "turbo-stream[target=action-window-verbs-#{@goblin.id}] a[href$='/attack_roll/new']"
     attack_grom
     assert_response :ok
 

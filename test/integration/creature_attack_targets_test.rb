@@ -29,29 +29,30 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_select "#npc-window-panel-in_play form[action$='/attack_roll']", count: 0
   end
 
-  test "on its turn, its window of actions has a tile per attack, which opens its window, and its hit points to read" do
+  test "on its turn, its card has « Attaquer », which opens the window of all its attacks, and its hit points" do
     start_the_turns
     @game_table.turn_by_turn.update!(current_board_token: @goblin)
 
     get game_table_board_token_action_window_path(@game_table, @goblin)
 
     assert_select "turbo-frame##{ActionWindowsHelper::FRAME}" do
-      assert_select "#token-#{@goblin.id}-hit-points", count: 1
+      assert_select "#turn-card-stats-#{@goblin.id} dd", text: @goblin.hit_points["current"].to_s
       assert_select "form[action$='/hit_points']", count: 0
-      assert_select "span[style^='width']", count: 0
-      attack_window = new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 0)
-      assert_select "a[aria-label='Attaquer avec Cimeterre'][href='#{attack_window}']", text: "Cimeterre"
+      attack_window = new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+      assert_select "#action-window-verbs-#{@goblin.id} a[href='#{attack_window}']", text: "Attaquer"
     end
   end
 
-  test "the window « Attaquer »: its attacks, then the players' characters, the nearest chosen, « Toucher » alone" do
+  test "the window « Attaquer »: its attacks, the target clicked on the board (no list), « Toucher » alone" do
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
 
     assert_response :ok
     assert_select "label", text: /Cimeterre \+4/
     assert_select "input[name=attack][value='0'][checked]"
-    assert_select "input[name=target][value='#{@grom_token.id}'][checked]"
-    assert_select "label", text: /Grom\s+1,5 m/
+    assert_select "[data-turn-attack-form-target=step]", text: "Cliquez sur le plateau un personnage allumé."
+    assert_select "input[name=target][value='#{@grom_token.id}']:not([checked])"
+    assert_select "label.hidden", text: /Grom\s+1,5 m/
+    assert_select "button[name=part][value=hit][disabled]"
     assert_select "turbo-frame#turn-attack button[type=submit]", count: 1
     assert_select "button[name=part][value=hit]", text: /Toucher/
   end
@@ -63,7 +64,7 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 1)
     assert_select "input[name=attack][value='1'][checked]"
     assert_select "input[name=attack][value='0']:not([checked])"
-    assert_select "input[name=target][value='#{@grom_token.id}'][checked]:not([disabled])"
+    assert_select "fieldset[data-line='1'] input[name=target][value='#{@grom_token.id}']:not([disabled])"
 
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 7)
     assert_select "input[name=attack][value='0'][checked]"

@@ -2054,7 +2054,6 @@ en:
       spent: "%{action} used"
     combat_strip:
       make_react: "Call a reaction"
-      play_creature: "Play %{name}"
       act: "Act"
       reacting_hint: "Pick the creature that reacts: a token or a portrait"
       ask_roll: "Ask for a roll"
@@ -2094,7 +2093,6 @@ en:
       lower_condition_level: "Lower the level of %{label}"
       raise_condition_level: "Raise the level of %{label}"
       round: "Round %{count}"
-      round_playing: "Round %{count} · %{name} plays"
       slot: "Level %{level} slot %{number} used"
       slots_left: "%{left} of %{total}"
       spell_level: "Level %{level}"
@@ -2351,7 +2349,6 @@ en:
     player_turn_card:
       act: "Act"
       open: "Open"
-      out_of_fight: "Out of combat"
       all_states: "All your conditions, in My sheet"
       concentration: "Concentration"
       death_saves: "Death saving throws: %{successes} success(es) and %{failures} failure(s) out of %{needed}."
@@ -2370,10 +2367,8 @@ en:
       walk: "Movement: %{left} of %{total}"
     turn_card:
       their_turn: "It's their turn."
-    turn_card_attack:
+    action_window_verbs:
       no_attack_left: "No attack left this turn"
-      attack_with: "Attack with %{name}"
-      title: "Actions"
     turn_panel:
       your_turn: "Your turn"
       companion_turn: "%{name}'s turn"
@@ -2508,11 +2503,8 @@ en:
         results: "Results of the dice: %{results}."
     board_tokens:
       action_windows:
-        plays: "plays"
-        reacts: "reaction"
         show:
           played_by_player: "Their actions are played by their player."
-          close: "Close the action window"
           sheet: "%{name}'s sheet"
       general_actions:
         new:
@@ -2576,10 +2568,12 @@ en:
         choose:
           attack: "Attack"
           attack_count: "Attack %{number} of %{count}"
+          step:
+            pick: "Click a lit character on the board."
+            change: "Click another token to change the target."
+            nobody: "Nobody within reach of this attack."
+            untargeted: "No character on the board: the roll has no target."
           target: "Target"
-          no_target: "No character of the players on the board: the roll goes without a target."
-          none_in_reach: "No character within reach of this attack."
-          on_the_board: "Or click a lit character on the board."
           hit: "To hit"
         roll_window:
           against: "against %{target}"

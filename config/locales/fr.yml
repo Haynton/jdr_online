@@ -2025,7 +2025,6 @@ fr:
       spent: "%{action} utilisée"
     combat_strip:
       make_react: "Faire réagir"
-      play_creature: "Jouer %{name}"
       act: "Agir"
       reacting_hint: "Choisissez la créature qui réagit : un jeton ou un portrait"
       ask_roll: "Demander un jet"
@@ -2065,7 +2064,6 @@ fr:
       lower_condition_level: "Baisser le niveau de %{label}"
       raise_condition_level: "Monter le niveau de %{label}"
       round: "Tour %{count}"
-      round_playing: "Tour %{count} · %{name} joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"
@@ -2322,7 +2320,6 @@ fr:
     player_turn_card:
       act: "Agir"
       open: "Ouvrir"
-      out_of_fight: "Hors combat"
       all_states: "Tous vos états, dans Ma fiche"
       concentration: "Concentration"
       death_saves: "Jets contre la mort : %{successes} réussite(s) et %{failures} échec(s) sur %{needed}."
@@ -2341,10 +2338,8 @@ fr:
       walk: "Déplacement : %{left} sur %{total}"
     turn_card:
       their_turn: "C'est son tour."
-    turn_card_attack:
+    action_window_verbs:
       no_attack_left: "Plus d'attaque à ce tour"
-      attack_with: "Attaquer avec %{name}"
-      title: "Actions"
     turn_panel:
       your_turn: "Votre tour"
       companion_turn: "Tour de %{name}"
@@ -2479,11 +2474,8 @@ fr:
         results: "Résultats des dés : %{results}."
     board_tokens:
       action_windows:
-        plays: "joue"
-        reacts: "réaction"
         show:
           played_by_player: "Ses actions sont jouées par son joueur."
-          close: "Fermer la fenêtre d'action"
           sheet: "Fiche de %{name}"
       general_actions:
         new:
@@ -2547,10 +2539,12 @@ fr:
         choose:
           attack: "Attaque"
           attack_count: "Attaque %{number} sur %{count}"
+          step:
+            pick: "Cliquez sur le plateau un personnage allumé."
+            change: "Cliquez un autre jeton pour changer de cible."
+            nobody: "Personne à portée de cette attaque."
+            untargeted: "Aucun personnage sur le plateau : le jet se fait sans cible."
           target: "Cible"
-          no_target: "Aucun personnage des joueurs sur le plateau : le jet se fait sans cible."
-          none_in_reach: "Aucun personnage à portée de cette attaque."
-          on_the_board: "Ou cliquez sur un personnage allumé du plateau."
           hit: "Toucher"
         roll_window:
           against: "contre %{target}"

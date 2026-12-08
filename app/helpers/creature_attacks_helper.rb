@@ -56,17 +56,15 @@ module CreatureAttacksHelper
     end
   end
 
-  # The nearest it reaches, chosen when its attack is
-  def creature_attack_first_reachable(targets)
-    targets.find(&:reachable?)
+  # What to do now, as for a player: the characters it reaches lit on the board, the one clicked chosen
+  def creature_attack_step_words
+    %i[pick change nobody untargeted].index_with { |key| t("game_tables.board_tokens.attack_rolls.choose.step.#{key}") }
   end
 
-  # « Toucher » ready for the first attack: no character on the board (the roll alone), or one within its reach
-  def creature_attack_ready?(targets, attacks)
-    first_attack, = attacks.first
-    return false unless first_attack
+  def creature_attack_first_step(words, untargeted, reachable)
+    return words[:untargeted] if untargeted
 
-    targets.empty? || creature_attack_first_reachable(creature_attack_targets(targets, first_attack)).present?
+    reachable.empty? ? words[:nobody] : words[:pick]
   end
 
   # « Attaque 2 sur 3 », on its turn only, for a creature that makes several; nil otherwise

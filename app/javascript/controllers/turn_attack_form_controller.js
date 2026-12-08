@@ -6,10 +6,11 @@ import { Controller } from "@hotwired/stimulus"
 // The board shows them too (decision of Anthony, 4 December, as in the mock-up turn-actions.html): the creatures within
 // reach of the weapon lit, the one chosen aimed at from the attacker (turn-attack:aim on window, read by
 // room_board_controller.js); a creature within reach clicked on the board is chosen here (room-board:aim-token).
-// Closed, the board shows nothing any more
+// Closed, the board shows nothing any more. The window of a creature (attack_rolls/_choose) uses it too; with no
+// character on the board (untargeted), it rolls without a target
 export default class extends Controller {
   static targets = ["panel", "submit", "step"]
-  static values = { attacker: Number, words: Object }
+  static values = { attacker: Number, words: Object, untargeted: Boolean }
 
   connect() {
     this.tellTheBoard()
@@ -30,7 +31,7 @@ export default class extends Controller {
         if (!chosen) input.checked = false
       })
     })
-    this.submitTarget.disabled = true
+    this.submitTarget.disabled = !this.untargetedValue
     this.tellTheBoard()
   }
 
@@ -55,6 +56,7 @@ export default class extends Controller {
 
   sayWhatToDo({ reachable, chosen }) {
     if (!this.hasStepTarget || !reachable) return
+    if (this.untargetedValue) return
 
     const key = reachable.length === 0 ? "nobody" : chosen ? "change" : "pick"
     this.stepTarget.textContent = this.wordsValue[key]
