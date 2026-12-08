@@ -17,4 +17,13 @@ namespace :sheet_templates do
     changed = SheetTemplates::FieldLabelRefresher.new(arguments.fetch(:field_key)).call
     puts "#{changed} table(s) changed"
   end
+
+  # After the actions of a turn changed in a template (sheet_templates:load first), for the tables made before.
+  # bin/rails sheet_templates:refresh_turn_actions, or on Heroku:
+  # heroku run bin/rails sheet_templates:refresh_turn_actions -a fumble-quest
+  desc "Copy the actions of a turn from their template into the tables made before"
+  task refresh_turn_actions: :environment do
+    changed = SheetTemplates::TurnActionsRefresher.new.call
+    puts "#{changed} table(s) changed"
+  end
 end
