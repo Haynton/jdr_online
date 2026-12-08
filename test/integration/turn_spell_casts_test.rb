@@ -32,7 +32,7 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
 
   test "on the turn, « Sorts » opens the deck: each card says the action it spends, a reaction is refused" do
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
+    assert_select "#game-room-player-turn-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]", text: "Sorts"
 
     open_the_room_and_its_spell_deck
 

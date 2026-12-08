@@ -1,0 +1,21 @@
+<%# My turn: the verbs of the turn in one rail (shared rail, segmented_buttons), each greyed once all it would spend
+    is used, then « Finir mon tour », asked first while something is left (turn_end_controller.js). On a phone, the
+    verbs keep their icon only %>
+<div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
+  <% verbs = player_turn_verbs(token) %>
+  <% if verbs.any? %>
+    <%= segmented_buttons(label: t("game_rooms.player_turn_card.act"), spec: "turn-card.verb-rail") do %>
+      <% verbs.each do |verb| %>
+        <%= render "game_rooms/player_turn_card/verb", verb: verb %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= button_to game_table_turn_end_path(token.character.game_table), params: { from: token.id },
+                class: PlayerTurnCardsHelper::FOOT_BUTTON_CLASSES, form_class: "ml-auto shrink-0",
+                data: spec_tag("turn-card.end-turn"),
+                form: { data: { action: "submit->turn-end#askIfSomethingIsLeft",
+                                confirm_button: t("game_rooms.turn_panel.end_turn_confirm_button") } } do %>
+    <%= t("game_rooms.player_turn_card.end_turn") %>
+    <%= render "shared/icons/chevron_right", css_class: "size-3.5" %>
+  <% end %>
+</div>

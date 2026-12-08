@@ -1,0 +1,104 @@
+# The card of a player during the turns (game_rooms/_player_turn_card, mockup docs/prototypes/turn-bottom.html, its
+# measures in turn-card-handoff.md): the same shape in its three situations, my turn, another plays, down. What is
+# left of the turn is read on one line (a gem and a word), the verbs are the only buttons of the turn, the foot alone
+# changes. Sent whole to its player alone, by morphing, when something on it changes (TurnByTurns::TurnCardSender)
+module PlayerTurnCardsHelper
+  CARD_ID = "game-room-player-turn-card".freeze
+  # 456 px (D7); the border in gold while it is my turn. The deck of the spells lies on its top edge when open
+  CARD_CLASSES = %w[
+    pointer-events-auto relative flex w-114 max-w-full min-w-0 flex-col rounded-xl border bg-surface px-3.5 py-3
+    shadow-lg has-[#game-room-spell-deck:not([hidden])]:rounded-t-none
+  ].join(" ").freeze
+  CARD_BORDER_CLASSES = { playing: "border-chosen-line", waiting: "border-line", down: "border-line" }.freeze
+  # At least 40 px: a template without short words for its actions writes them on two lines, which grow it
+  HEAD_CLASSES = "flex min-h-10 items-center gap-2.5 max-md:min-h-14".freeze
+  # The portrait opens « Ma fiche », its mask in the corner saying so (D4: 36 px, corners of 10 px)
+  PORTRAIT_CLASSES = "size-9 rounded-[10px]".freeze
+  PORTRAIT_BUTTON_CLASSES = %w[
+    group/portrait relative shrink-0 cursor-pointer rounded-[10px]
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  PORTRAIT_RING_CLASSES = %w[
+    pointer-events-none absolute -inset-1 rounded-[13px] ring-2 ring-chosen-line opacity-0 transition-opacity
+    group-hover/portrait:opacity-100
+  ].join(" ").freeze
+  SHEET_BADGE_CLASSES = %w[
+    absolute -bottom-1.5 -left-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-ink
+  ].join(" ").freeze
+  NAME_CLASSES = "truncate text-[15px] leading-5 font-bold text-ink".freeze
+  # What is left of the turn: a gem and a word, the spent ones hollow and muted (D2: 12 px instead of 11.5)
+  RESERVES_CLASSES = "mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-semibold text-ink".freeze
+  RESERVE_CLASSES = {
+    left: "inline-flex items-center gap-1.25 whitespace-nowrap",
+    spent: "inline-flex items-center gap-1.25 whitespace-nowrap font-medium text-muted",
+    down: "inline-flex items-center gap-1.25 whitespace-nowrap text-error-ink"
+  }.freeze
+  GEM_CLASSES = {
+    left: "size-1.75 shrink-0 rotate-45 bg-brass",
+    spent: "size-1.75 shrink-0 rotate-45 ring-[1.5px] ring-field-line ring-inset",
+    down: "size-1.75 shrink-0 rotate-45 bg-error-ink"
+  }.freeze
+  # A left action is a button: a click marks it played in the story (decision of 4 December)
+  RESERVE_BUTTON_CLASSES = "cursor-pointer underline-offset-4 hover:underline".freeze
+  STAT_VALUE_CLASSES = "block text-[17px] leading-tight font-extrabold tabular-nums".freeze
+  STAT_LABEL_CLASSES = "text-[9px] tracking-wider text-muted uppercase".freeze
+  STATES_CLASSES = "mt-2 flex h-5.5 min-w-0 items-center gap-1".freeze
+  FOOT_CLASSES = "mt-2.5 flex items-center gap-2".freeze
+  # « Finir mon tour », « Réagir »: the size of the site's compact buttons, their text 12 px (D2)
+  FOOT_BUTTON_CLASSES = %w[
+    ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface
+    px-3 text-xs font-semibold text-ink transition-colors hover:bg-surface-raised
+    aria-expanded:border-chosen-line aria-expanded:bg-primary-soft aria-expanded:text-primary-soft-ink
+    disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  WHO_PLAYS_CLASSES = "inline-flex h-10 min-w-0 items-center gap-1.5 text-xs font-semibold text-muted".freeze
+  DEATH_SAVES_CLASSES = "inline-flex h-10 items-center gap-2 text-xs text-muted".freeze
+  DEATH_PIP_CLASSES = {
+    empty: "size-2.75 rotate-45 rounded-[2px] ring-[1.5px] ring-field-line ring-inset",
+    successes: "size-2.75 rotate-45 rounded-[2px] bg-health",
+    failures: "size-2.75 rotate-45 rounded-[2px] bg-error-ink"
+  }.freeze
+
+  # :down at 0 hit points while the template counts death saves, :playing on its own turn, else :waiting
+  def player_turn_card_situation(character, token)
+    return :down if character.death_saves_settings && character.at_zero_hit_points?
+
+    token&.its_turn? ? :playing : :waiting
+  end
+
+  def player_turn_card_classes(situation)
+    "#{CARD_CLASSES} #{CARD_BORDER_CLASSES.fetch(situation)}"
+  end
+
+  # « Action bonus » said « Bonus » when the template gives a short word (short): one line from level 1 to 20
+  def player_turn_reserve_name(turn_action)
+    turn_action["short"].presence || turn_action["label"]
+  end
+
+  def player_turn_reserve(token, turn_action)
+    state = token.turn_action_spent?(turn_action["key"]) ? :spent : :left
+    content = safe_join([tag.span(class: GEM_CLASSES.fetch(state), aria: { hidden: true }),
+                         player_turn_reserve_name(turn_action)])
+    if state == :spent
+      return tag.span(content, class: RESERVE_CLASSES.fetch(state), title: turn_action_name(turn_action, state))
+    end
+
+    button_to(turn_action_path(token, turn_action, :left),
+              class: "#{RESERVE_CLASSES.fetch(:left)} #{RESERVE_BUTTON_CLASSES}", form: { class: "contents" },
+              title: t(TurnPanelHelper::TURN_ACTION_TITLE_KEYS.fetch(:left)),
+              aria: { label: turn_action_name(turn_action, :left) }) { content }
+  end
+
+  # « Mirelle joue », or « ? joue » for a creature the player does not see named
+  def player_turn_who_plays(game_room)
+    strip = room_turn_strip(game_room)
+    strip&.playing&.name || "?"
+  end
+
+  def player_turn_death_pips(character, kind, count)
+    Array.new(character.death_saves_needed) do |index|
+      tag.span(class: DEATH_PIP_CLASSES.fetch(index < count ? kind : :empty), aria: { hidden: true })
+    end
+  end
+end

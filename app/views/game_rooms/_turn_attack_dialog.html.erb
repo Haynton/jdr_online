@@ -7,7 +7,7 @@
     (attack_rolls/_roll_window) %>
 <dialog id="turn-attack-dialog" aria-labelledby="turn-attack-dialog-title" tabindex="-1" data-turbo-prefetch="false"
         class="fixed z-40 m-0 max-h-[calc(100dvh-2rem)] w-[min(480px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none open:flex"
-        data-controller="frame-dialog" data-frame-dialog-modal-value="false" data-frame-dialog-anchor-value="<%= local_assigns.fetch(:anchor, "#game-room-story-card") %>"
+        data-controller="frame-dialog" data-frame-dialog-modal-value="false" data-frame-dialog-anchor-value="<%= local_assigns.fetch(:anchor, "#game-room-story-card, #game-room-player-turn-card") %>"
         data-action="turbo:frame-load->frame-dialog#open close->frame-dialog#empty turbo:submit-end->frame-dialog#closeOnSuccess turbo:before-cache@document->frame-dialog#close keydown.esc@window->frame-dialog#closeWithEscape resize@window->frame-dialog#place">
   <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",
                                                 data: { frame_dialog_target: "frame" } %>

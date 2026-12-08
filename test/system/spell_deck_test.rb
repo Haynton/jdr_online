@@ -74,9 +74,9 @@ class SpellDeckTest < ApplicationSystemTestCase
     start_the_turns
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
 
-    find("#game-room-turn-panel button[aria-controls=game-room-spell-deck]").click
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
     find("button[data-key=fire-bolt]").click
     within("#spell-deck-card-fire-bolt") { click_on "Lancer" }
 

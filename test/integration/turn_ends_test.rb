@@ -67,15 +67,15 @@ class TurnEndsTest < ActionDispatch::IntegrationTest
     sign_in @player
 
     get game_table_path(@game_table)
-    assert_select "#game-room-turn-panel form[action='#{game_table_turn_end_path(@game_table)}']" do
+    assert_select "#game-room-player-turn-card form[action='#{game_table_turn_end_path(@game_table)}']" do
       assert_select "input[name=from][value='#{@aria_token.id}']", visible: :all
-      assert_select "button", text: "Fin de tour"
+      assert_select "button", text: "Finir mon tour"
     end
-    assert_select "#turn-movement-#{@aria_token.id}[data-turn-left]"
+    assert_select "#turn-card-walk-#{@aria_token.id}[data-turn-left]"
 
     @aria_token.update!(movement_spent: 6)
     get game_table_path(@game_table)
-    assert_select "#turn-movement-#{@aria_token.id}:not([data-turn-left])"
+    assert_select "#turn-card-walk-#{@aria_token.id}:not([data-turn-left])"
   end
 
   private

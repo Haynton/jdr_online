@@ -363,7 +363,7 @@ export default class extends Controller {
 
   // On its turn, what is left of its moves (the card of the turn); out of it, one turn of its speed
   indicativeMovesOf(token) {
-    const movement = document.getElementById(`turn-movement-${token.id}`)
+    const movement = this.turnMovementOf(token)
     if (movement) {
       return { cells: Number(movement.dataset.remainingCells),
                nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
@@ -481,11 +481,16 @@ export default class extends Controller {
   // What is left of the moves of a player's token on its turn, read in the panel of the turn (sent again after each
   // drop); none for the game master (his quick sheet shows it too), outside its turn, or without a speed
   movesLeftOf(token) {
-    const movement = !this.gameMasterValue && document.getElementById(`turn-movement-${token.id}`)
+    const movement = !this.gameMasterValue && this.turnMovementOf(token)
     if (!movement) return null
 
     return { cells: Number(movement.dataset.remainingCells),
              nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
+  }
+
+  // On the turn card of the player (game_rooms/player_turn_card/_reserves), or on the card of a companion
+  turnMovementOf(token) {
+    return document.getElementById(`turn-card-walk-${token.id}`) ?? document.getElementById(`turn-movement-${token.id}`)
   }
 
   // The game master passes everywhere; a player stops at a wall, before a blocked cell and goes around the enemies

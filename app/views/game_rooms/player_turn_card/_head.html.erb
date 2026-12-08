@@ -1,0 +1,27 @@
+<%# The head of the card of a player during the turns: the portrait, which opens « Ma fiche » (its mask says so), the
+    name, what is left of the turn on one line, the stance to take (the rage), the gold box and the hit points %>
+<% sheet_name = t("game_rooms.combat_strip.open_own_panel", name: group.name) %>
+<div class="<%= PlayerTurnCardsHelper::HEAD_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.head")) %>>
+  <%= tag.button type: "button", class: PlayerTurnCardsHelper::PORTRAIT_BUTTON_CLASSES, title: sheet_name,
+                 aria: { label: sheet_name, controls: game_room_panel_id("character") },
+                 data: { game_room_panels_target: "opener", panel_id: game_room_panel_id("character"),
+                         action: "game-room-panels#toggle", **spec_tag("turn-card.portrait-button") } do %>
+    <span class="<%= 'opacity-60 grayscale' if situation == :down %> flex" <%= tag.attributes(data: spec_tag("turn-card.portrait")) %>>
+      <%= render "characters/avatar", character: character, initials: true, css_class: PlayerTurnCardsHelper::PORTRAIT_CLASSES,
+                                      corner_class: "rounded-[10px]", initials_class: "text-[13px]" %>
+    </span>
+    <span class="<%= PlayerTurnCardsHelper::PORTRAIT_RING_CLASSES %>" aria-hidden="true"></span>
+    <span class="<%= PlayerTurnCardsHelper::SHEET_BADGE_CLASSES %>" aria-hidden="true" <%= tag.attributes(data: spec_tag("turn-card.sheet-badge")) %>>
+      <%= render "shared/icons/venetian_mask", css_class: "size-3" %>
+    </span>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <h2 id="<%= PlayerTurnCardsHelper::CARD_ID %>-name" class="<%= PlayerTurnCardsHelper::NAME_CLASSES %>"
+        title="<%= group.name %>" <%= tag.attributes(data: spec_tag("turn-card.name")) %>><%= group.name %></h2>
+    <%= render "game_rooms/player_turn_card/reserves", character: character, token: token, situation: situation %>
+  </div>
+  <% unless character.active_stance %>
+    <%= render "game_rooms/vitals/stance", character: character %>
+  <% end %>
+  <%= render "game_rooms/player_turn_card/stats", character: character, situation: situation %>
+</div>

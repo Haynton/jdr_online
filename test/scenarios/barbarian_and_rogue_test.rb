@@ -207,7 +207,7 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
 
     speed = @pip_token.reload.speed_cells
-    assert_select "#turn-movement-#{@pip_token.id}[data-remaining-cells='#{speed - (speed / 2.0).ceil}']"
+    assert_select "#turn-card-walk-#{@pip_token.id}[data-remaining-cells='#{speed - (speed / 2.0).ceil}']"
   end
 
   test "S3.06 bis Esquiver gives the condition until the next turn; undone from the feed, it is taken away" do

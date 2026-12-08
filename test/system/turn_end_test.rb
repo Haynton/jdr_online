@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
-# « Fin de tour » in the panel of the turn of a player (decisions of 3 December): it asks first only while something of
-# the turn is left unused (the moves for now), then the turn goes to the next fighter
+# « Finir mon tour » on the turn card of a player (decisions of 3 December): it asks first only while something of the
+# turn is left unused (the moves for now), then the turn goes to the next fighter
 class TurnEndTest < ApplicationSystemTestCase
   setup do
     player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
@@ -30,23 +30,23 @@ class TurnEndTest < ApplicationSystemTestCase
   test "with moves left, « Fin de tour » asks first; cancelled, the turn stays" do
     open_room_as_player
 
-    within("#game-room-turn-panel") { click_on "Fin de tour" }
+    within("#game-room-player-turn-card") { click_on "Finir mon tour" }
     within("#confirm-dialog") do
       assert_text "Finir votre tour ?"
       click_on "Annuler"
     end
 
-    assert_selector "#game-room-turn-panel"
+    assert_selector "#game-room-player-turn-card[data-player-turn-card=playing]"
     assert_equal @aria_token.id, @game_table.reload.turn_by_turn.current_board_token_id
   end
 
   test "with moves left and confirmed, the turn goes to the next fighter" do
     open_room_as_player
 
-    within("#game-room-turn-panel") { click_on "Fin de tour" }
+    within("#game-room-player-turn-card") { click_on "Finir mon tour" }
     within("#confirm-dialog") { click_on "Finir mon tour" }
 
-    assert_no_selector "#game-room-turn-panel"
+    assert_selector "#game-room-player-turn-card[data-player-turn-card=waiting]"
     assert_equal @goblin_token.id, @game_table.reload.turn_by_turn.current_board_token_id
   end
 
@@ -54,9 +54,9 @@ class TurnEndTest < ApplicationSystemTestCase
     @aria_token.update!(movement_spent: 3)
     open_room_as_player
 
-    within("#game-room-turn-panel") { click_on "Fin de tour" }
+    within("#game-room-player-turn-card") { click_on "Finir mon tour" }
 
-    assert_no_selector "#game-room-turn-panel"
+    assert_selector "#game-room-player-turn-card[data-player-turn-card=waiting]"
     assert_no_selector "#confirm-dialog[open]"
     assert_equal @goblin_token.id, @game_table.reload.turn_by_turn.current_board_token_id
   end
@@ -71,6 +71,6 @@ class TurnEndTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("#game-room-turn-panel", "turn-end")
+    wait_for_controller("#game-room-player-turn-card", "turn-end")
   end
 end

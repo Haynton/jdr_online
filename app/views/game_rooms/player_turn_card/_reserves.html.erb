@@ -1,0 +1,40 @@
+<%# What is left, read on one line under the name: on my turn the actions of the template (a click marks one played)
+    and the moves; while another plays, my reaction; down, the word alone. The moves keep what the board reads while
+    a token is dragged (data-remaining-cells, room_board_controller.js) and « Finir mon tour » asks first while some
+    is left (data-turn-left, turn_end_controller.js) %>
+<% case situation %>
+<% when :down %>
+  <p class="<%= PlayerTurnCardsHelper::RESERVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.reserves")) %>>
+    <span class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[:down] %>" <%= tag.attributes(data: spec_tag("turn-card.down")) %>>
+      <span class="<%= PlayerTurnCardsHelper::GEM_CLASSES[:down] %>" aria-hidden="true"></span><%= t("game_rooms.player_turn_card.down") %>
+    </span>
+  </p>
+<% when :waiting %>
+  <% spent = token && turn_reaction_offered?(token) && turn_reaction_spent?(token) %>
+  <p class="<%= PlayerTurnCardsHelper::RESERVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.reserves")) %>>
+    <% if token && turn_reaction_offered?(token) %>
+      <span class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[spent ? :spent : :left] %>">
+        <span class="<%= PlayerTurnCardsHelper::GEM_CLASSES[spent ? :spent : :left] %>" aria-hidden="true"></span><%= t("game_rooms.player_turn_card.#{spent ? 'reaction_used' : 'reaction_left'}") %>
+      </span>
+    <% end %>
+  </p>
+<% else %>
+  <ul class="<%= PlayerTurnCardsHelper::RESERVES_CLASSES %>" aria-label="<%= t("game_rooms.player_turn_card.left") %>"
+      <%= tag.attributes(data: spec_tag("turn-card.reserves")) %> <%= "data-turn-left" if token.turn_actions_left? %>>
+    <% if token.turn_actions_counted_on_its_turn? %>
+      <% token.turn_actions.each do |turn_action| %>
+        <li class="contents"><%= player_turn_reserve(token, turn_action) %></li>
+      <% end %>
+    <% end %>
+    <% if token.moves_counted_on_its_turn? %>
+      <% left = turn_panel_distance(token, token.remaining_cells) %>
+      <li id="turn-card-walk-<%= token.id %>" class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[:left] %>"
+          title="<%= t("game_rooms.player_turn_card.walk", left:, total: turn_panel_distance(token, token.allowance_cells)) %>"
+          data-remaining-cells="<%= token.cells_left_to_walk %>" data-next-diagonal-doubled="<%= token.next_diagonal_doubled %>"
+          <%= "data-turn-left" if token.remaining_cells.positive? %> <%= tag.attributes(data: spec_tag("turn-card.walk")) %>>
+        <%= render "shared/icons/footprints", css_class: "size-3.25 shrink-0 text-brass" %>
+        <span class="sr-only"><%= t("game_rooms.turn_panel.movement.title") %></span><%= left %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

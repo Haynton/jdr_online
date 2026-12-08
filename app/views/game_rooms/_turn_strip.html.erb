@@ -1,6 +1,5 @@
 <%# The bottom of a player's room while the turns run (TurnCardsHelper): the round and who plays above, the fighters
-    before the card in the middle, the card (their own, on every turn, with what they have for their turn on theirs,
-    game_rooms/_story_card; a companion's on its turn, or the one whose turn it is without a place of their own,
+    before the card in the middle, the card (their own, on every turn, game_rooms/_player_turn_card; a companion's on its turn, or the one whose turn it is without a place of their own,
     game_rooms/_turn_card), the fighters after it, then those out of the fight. The one whose turn it is ringed in
     gold, those who have played this round faded. Like the story strip, it keeps the id of the strip of the fighters,
     which the server sends again at each turn (TurnByTurns::StripSender), and its controller, which slides the
@@ -71,8 +70,8 @@
     <%= render "game_rooms/game_master_turn_card", game_room: game_room, group: middle,
                                                    place_data: turn_card_place_data(game_room, middle) %>
   <% elsif combat_own_place?(game_room, middle) %>
-    <%= render "game_rooms/story_card", game_room: game_room, group: middle, turn_token: turn_token,
-                                        place_data: turn_card_place_data(game_room, middle) %>
+    <%= render "game_rooms/player_turn_card", game_room: game_room, group: middle,
+                                              place_data: turn_card_place_data(game_room, middle) %>
   <% else %>
     <%= render "game_rooms/turn_card", group: middle, turn_token: turn_token,
                                        place_data: turn_card_place_data(game_room, middle) %>

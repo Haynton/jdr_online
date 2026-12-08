@@ -923,6 +923,14 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_turn_actions([{ "key" => "action", "label" => "" }]), :invalid_turn_action_label
   end
 
+  test "the short word of an action of a turn is optional and fits on the line of the turn card" do
+    short = { "key" => "bonus_action", "label" => "Action bonus", "short" => "Bonus" }
+
+    assert_predicate with_turn_actions([short]), :valid?
+    assert_error with_turn_actions([short.merge("short" => "Une action bonus trop longue")]), :invalid_turn_action_short
+    assert_error with_turn_actions([short.merge("short" => "")]), :invalid_turn_action_short
+  end
+
   test "the starting equipment has one letter per option, each line an item or a known group" do
     template = build_template do |fields|
       class_effects(fields)["starting_equipment"]["options"] = [

@@ -1,0 +1,17 @@
+<%# One verb of the turn (PlayerTurnCardsHelper#player_turn_verbs): greyed with the reason when all it would spend
+    is used; « Sorts » opens the deck above the card (with JavaScript only), the others load their window %>
+<% if verb[:spent] %>
+  <%= segmented_button(label: verb[:label], icon: verb[:icon], icon_only_on_phone: true, disabled: true,
+                       title: verb[:spent], spec: "turn-card.verb-spent") %>
+<% elsif verb[:deck] %>
+  <%= segmented_button(label: verb[:label], icon: verb[:icon], icon_only_on_phone: true, spec: "turn-card.verb",
+                       class: "hidden scripted:inline-flex",
+                       aria: { expanded: false, controls: SpellDecksHelper::DECK_ID },
+                       data: { spell_deck_target: "opener", action: "spell-deck#toggle" }) %>
+<% else %>
+  <%= link_to verb[:path], class: [SegmentedButtonsHelper::BUTTON_CLASSES, SegmentedButtonsHelper::ICON_ONLY_ON_PHONE_CLASSES],
+                           title: verb[:label], data: { turbo_frame: verb[:frame], **spec_tag("turn-card.verb") } do %>
+    <%= render "shared/icons/#{verb[:icon]}", css_class: "hidden size-4 max-md:block" %>
+    <span class="max-md:sr-only"><%= verb[:label] %></span>
+  <% end %>
+<% end %>

@@ -424,6 +424,7 @@ en:
           unknown_turn_action_parameter: "The action of a turn “%{key}”: the setting “%{parameter}” is unknown"
           invalid_turn_action_key: "The action of a turn “%{key}”: the key must be in lower case, a letter first (snake_case)"
           invalid_turn_action_label: "The action of a turn “%{key}”: the label must be filled in, on one line, in %{count} characters at most"
+          invalid_turn_action_short: "The action of a turn “%{key}”: the short word must be filled in, on one line, in %{count} characters at most"
           duplicate_turn_action: "The actions of a turn: the key “%{key}” is used twice"
           invalid_general_actions: "The general actions must be a list of 1 to %{count} actions"
           unknown_general_action_parameter: "The general action “%{key}”: unknown setting “%{parameter}”"
@@ -2322,6 +2323,24 @@ en:
       open_sheet: "Sheet of %{name}"
       sheet: "Sheet"
       spells: "Spells of %{name}"
+    player_turn_card:
+      act: "Act"
+      all_states: "All your conditions, in My sheet"
+      concentration: "Concentration"
+      death_saves: "Death saving throws: %{successes} success(es) and %{failures} failure(s) out of %{needed}."
+      down: "Down · unconscious"
+      end_turn: "End my turn"
+      left: "You have left"
+      more_states:
+        one: "%{count} more condition, in My sheet"
+        other: "%{count} more conditions, in My sheet"
+      no_states: "No condition"
+      plays_html: "%{name} plays"
+      react: "React"
+      reaction_left: "Reaction available"
+      reaction_used: "Reaction used"
+      states: "Your conditions"
+      walk: "Movement: %{left} of %{total}"
     turn_card:
       their_turn: "It's their turn."
     turn_card_attack:

@@ -21,12 +21,13 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     sign_in @player
 
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card #turn-reaction-#{@grom_token.id} a[aria-label=Réaction]" \
-                  "[href='#{new_game_table_board_token_reaction_path(@game_table, @grom_token)}']"
+    reaction_path = new_game_table_board_token_reaction_path(@game_table, @grom_token)
+    assert_select "#game-room-player-turn-card a[href='#{reaction_path}']", text: "Réagir"
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserves']", text: "Réaction disponible"
 
     @game_table.turn_by_turn.update!(current_board_token: @grom_token)
     get game_table_path(@game_table)
-    assert_select "#turn-reaction-#{@grom_token.id}", count: 0
+    assert_select "a[href='#{reaction_path}']", count: 0
   end
 
   test "the window: the melee weapons and the creatures within their reach, then the spells cast out of the turn" do

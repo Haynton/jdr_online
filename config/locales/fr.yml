@@ -395,6 +395,7 @@ fr:
           unknown_turn_action_parameter: "L'action d'un tour « %{key} » : le réglage « %{parameter} » est inconnu"
           invalid_turn_action_key: "L'action d'un tour « %{key} » : la clé doit être en minuscules, une lettre d'abord (snake_case)"
           invalid_turn_action_label: "L'action d'un tour « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
+          invalid_turn_action_short: "L'action d'un tour « %{key} » : le mot court doit être rempli, sur une ligne, en %{count} caractères au plus"
           duplicate_turn_action: "Les actions d'un tour : la clé « %{key} » est employée deux fois"
           invalid_general_actions: "Les actions générales doivent être une liste de 1 à %{count} actions"
           unknown_general_action_parameter: "L'action générale « %{key} » : réglage inconnu « %{parameter} »"
@@ -2293,6 +2294,24 @@ fr:
       open_sheet: "Fiche de %{name}"
       sheet: "Fiche"
       spells: "Sorts de %{name}"
+    player_turn_card:
+      act: "Agir"
+      all_states: "Tous vos états, dans Ma fiche"
+      concentration: "Concentration"
+      death_saves: "Jets contre la mort : %{successes} réussite(s) et %{failures} échec(s) sur %{needed}."
+      down: "À terre · inconscient"
+      end_turn: "Finir mon tour"
+      left: "Il vous reste"
+      more_states:
+        one: "Encore %{count} état, dans Ma fiche"
+        other: "Encore %{count} états, dans Ma fiche"
+      no_states: "Aucun état"
+      plays_html: "%{name} joue"
+      react: "Réagir"
+      reaction_left: "Réaction disponible"
+      reaction_used: "Réaction utilisée"
+      states: "Vos états"
+      walk: "Déplacement : %{left} sur %{total}"
     turn_card:
       their_turn: "C'est son tour."
     turn_card_attack:

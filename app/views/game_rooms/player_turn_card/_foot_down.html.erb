@@ -1,0 +1,13 @@
+<%# Down: the death saving throws, read as gems (CharacterDeathSaves); they are rolled from their window
+    (game_rooms/vitals/_death_saves_window) %>
+<div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
+  <% successes = character.death_save_successes %>
+  <% failures = character.death_save_failures %>
+  <p class="<%= PlayerTurnCardsHelper::DEATH_SAVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.death-saves")) %>>
+    <span class="sr-only"><%= t("game_rooms.player_turn_card.death_saves", successes:, failures:, needed: character.death_saves_needed) %></span>
+    <span aria-hidden="true"><%= t("game_rooms.vitals.death_saves.successes") %></span>
+    <span class="inline-flex gap-1.5"><%= safe_join(player_turn_death_pips(character, :successes, successes)) %></span>
+    <span class="ml-2" aria-hidden="true"><%= t("game_rooms.vitals.death_saves.failures") %></span>
+    <span class="inline-flex gap-1.5"><%= safe_join(player_turn_death_pips(character, :failures, failures)) %></span>
+  </p>
+</div>
