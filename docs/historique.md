@@ -2523,3 +2523,6 @@ Fait dans `feature/p3-spell-areas` (demande d'Anthony du 8 décembre : première
 - **Sans zone, volontairement** : la taille d'un objet ou d'une illusion créés (Illusion mineure, Image silencieuse, Création, Manoir somptueux...), Désintégration (une partie d'une cible), les souffles (Invocation de dragon, Souffle du dragon), Tempête de feu (dix cubes placés librement), les rayons de lumière, et les murs (une forme à part, plus tard)
 - **D'où part la zone** se déduit sans champ : portée 0 (personnel), depuis le lanceur (cône, ligne, cube, émanation) ; sinon un point à portée
 - Tests : `spell_casting_test.rb` (lecture d'une zone, sort sans zone), `sheet_template_validator_test.rb` (réglage refusé), `predefined_catalogs_test.rb` (les 72 zones identiques en pieds et en mètres)
+
+Fait dans `feature/p3-turn-card-integration` (intégration de la maquette de la carte du tour, `docs/prototypes/turn-card-handoff.md`) :
+- **Plus d'aide (i) sur « Forme de la zone » et « Taille de la zone »** (décision d'Anthony du 8 décembre, en regardant la fenêtre d'un sort de « Préparer ma campagne ») : les deux aides du modèle (fr et en) sont retirées, leurs libellés suffisent. Les champs « Largeur de la ligne » et « Hauteur du cylindre » restent visibles pour toutes les formes ; les montrer selon la forme demanderait un réglage de champ nouveau, à décider plus tard
