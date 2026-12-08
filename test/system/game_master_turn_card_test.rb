@@ -21,7 +21,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     BoardMapChanger.new(@game_table, tavern).call
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
     tavern.board_tokens.create!(character: aria, column: 2, row: 2, hidden: false)
-    tavern.board_tokens.create!(character: goblin, column: 7, row: 7, hidden: false)
+    @goblin_token = tavern.board_tokens.create!(character: goblin, column: 7, row: 7, hidden: false)
     TurnByTurns::Starter.new(@game_table.reload, with_initiative: false).call
     TurnByTurns::Ready.new(@game_table.reload).call
   end
@@ -49,6 +49,36 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "dialog#npc-dialog[open]"
     # The Escape that closed it never reached the room, which would have asked to leave the game
     assert_no_selector "dialog[open]"
+  end
+
+  test "while a player plays, « Agir » lights the creatures; the token picked opens its window" do
+    open_room_as_game_master
+    click_on "Agir"
+
+    assert_selector "[data-act-window-target=hint]", text: "Choisissez la créature qui réagit"
+    assert_selector "[data-aim-marks] circle", count: 2
+    assert_selector "[data-aim-marks] animate", count: 2, visible: :all
+    find("[data-board-token-id='#{@goblin_token.id}']").click
+
+    assert_selector "dialog#npc-dialog[open] #npc-dialog-title", text: "Gobelin"
+    assert_no_selector "[data-act-window-target=hint]"
+    assert_no_selector "[data-aim-marks]", visible: :all
+    assert_no_selector "#game-room-act-window:not([hidden])"
+  end
+
+  test "Escape or « Agir » again leaves the choice of the creature that reacts" do
+    open_room_as_game_master
+    click_on "Agir"
+    assert_selector "[data-act-window-target=hint]"
+
+    find("body").send_keys(:escape)
+    assert_no_selector "[data-act-window-target=hint]"
+    assert_no_selector "[data-aim-marks]", visible: :all
+
+    click_on "Agir"
+    assert_selector "[data-aim-marks] circle", count: 2
+    click_on "Agir"
+    assert_no_selector "[data-aim-marks]", visible: :all
   end
 
   test "« Tour suivant » moves the card on; the round pill ends the turns" do
@@ -94,11 +124,13 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
 
   private
 
-  # « Agir » opens the card of the one who plays above the buttons of the game master
+  # Aria plays: « Agir » lights the creatures, and her portrait opens her card above the buttons of the game master
   def open_the_card
     wait_for_controller("[data-controller~=act-window]", "act-window")
     click_on "Agir"
-    assert_selector "#game-room-turn-card"
+    find("button[data-combat-strip-target=portrait][data-fighter-name=Aria]").click
+    assert_selector "#game-room-act-window:not([hidden]) #game-room-turn-card"
+    assert_no_selector "dialog#character-sheet-dialog[open]"
   end
 
   # Every element given an animation: by its id, a place of the strip by the name of its fighter

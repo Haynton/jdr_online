@@ -141,6 +141,8 @@ class SpellDeckTest < ApplicationSystemTestCase
     wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
 
     click_on "Agir"
+    playing_key = find("[data-controller~=act-window]")["data-act-window-playing-key-value"]
+    find("button[data-combat-strip-target=portrait][data-group-key='#{playing_key}']").click
     find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click
     find("label[title='Niveau 2 : 2 sur 2']").click
     find("button[data-key=misty-step]").click

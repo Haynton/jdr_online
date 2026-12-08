@@ -89,9 +89,10 @@ export default class extends Controller {
   }
 
   // Told by the window « Attaquer » (turn_attack_form_controller.js): the creatures the weapon chosen reaches, lit on
-  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone
-  aim({ detail: { attacker, reachable, chosen } }) {
-    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen } : null
+  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone. « Agir » of the
+  // game master lights the creatures that may react the same way (act_window_controller.js)
+  aim({ detail: { attacker, reachable, chosen, calling } }) {
+    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen, calling } : null
     if (this.hasMapTarget) renderAimMarks(this.tokensLayer(), this.tokensOfTheMap(), this.attackAim)
   }
 
@@ -235,6 +236,7 @@ export default class extends Controller {
   clickBoard(event) {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
     if (this.creature) return this.placeCreature(event)
+    if (this.aimAt(this.tokenUnder(event))) return
 
     // A plain click on the map closes the open panels (decision of 29 November); never with a creature in hand, nor
     // after a drag, while moving the map or with a tool of the map in hand (room_map_tools_controller.js, returned above)
@@ -273,8 +275,8 @@ export default class extends Controller {
     }))
   }
 
-  // A creature lit by the window « Attaquer » clicked: chosen there (room-board:aim-token, read by
-  // turn_attack_form_controller.js), the panels left open
+  // A creature lit by the window « Attaquer » or by « Agir » clicked: chosen there (room-board:aim-token, read by
+  // turn_attack_form_controller.js, creature_attack_form_controller.js, act_window_controller.js), the panels left open
   aimAt(token) {
     const tokenId = Number(token?.dataset.boardTokenId)
     if (!this.attackAim?.reachable.includes(tokenId)) return false

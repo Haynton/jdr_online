@@ -54,7 +54,7 @@ module TurnCardsHelper
   PLAYER_BOTTOM_CLASSES = %w[
     pointer-events-none absolute right-4 bottom-4 left-4 z-30 flex flex-col items-center gap-2.5 md:left-22
     has-[#game-room-out-of-fight:not([hidden])]:z-50 group-data-editing-map/room:hidden!
-    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-80 max-md:right-2 max-md:bottom-21 max-md:left-2
+    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88 max-md:right-2 max-md:bottom-21 max-md:left-2
   ].join(" ").freeze
   PLAYER_ORDER_ROW_CLASSES = %w[
     flex max-w-full min-w-0 items-end gap-2 max-md:w-full max-md:flex-col max-md:items-start max-md:gap-0
@@ -70,7 +70,14 @@ module TurnCardsHelper
   ].join(" ").freeze
   GAME_MASTER_DOCK_CLASSES = %w[
     pointer-events-auto relative flex w-55 shrink-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-2
-    shadow-lg max-md:w-full max-md:flex-row
+    shadow-lg max-md:w-full max-md:flex-row max-md:flex-wrap
+  ].join(" ").freeze
+  # Above « Agir » while the game master picks the creature that reacts (act_window_controller.js); in the dock on a
+  # phone
+  REACTING_HINT_CLASSES = %w[
+    absolute right-0 bottom-[calc(100%+0.5rem)] rounded-full border border-chosen-line bg-primary-soft px-3 py-1.25
+    text-xs leading-[normal] font-semibold whitespace-nowrap text-primary-soft-ink shadow-md max-md:static
+    max-md:basis-full max-md:text-center max-md:whitespace-normal max-md:shadow-none
   ].join(" ").freeze
   # « Agir »: the card of the one who plays, as a window above the row, the island of the dock its anchor
   GAME_MASTER_ACT_WINDOW_CLASSES = %w[
@@ -84,6 +91,15 @@ module TurnCardsHelper
     hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
     md:hidden
   ].join(" ").freeze
+
+  # What « Agir » needs to know of the one who plays (act_window_controller.js): a player, their place and their token
+  def act_window_data(middle)
+    fighter = middle.fighters.first
+    return {} unless fighter.side == :player
+
+    { act_window_player_plays_value: true, act_window_playing_key_value: middle.key,
+      act_window_playing_token_value: fighter.token&.id }.compact
+  end
 
   # nil where the strip of the fighters stays: while the order is set, or without a fighter whose turn it is in sight
   def room_turn_strip(game_room)

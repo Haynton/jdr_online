@@ -1,7 +1,8 @@
 <%# The bottom of the game master's room while the turns run (mockup turn-bottom.html; TurnCardsHelper): no card of a
     fighter in the way, one row, the round pill (a button which ends the turns, asked first) and every fighter in the
-    order, which he drags to change it, then his three buttons: « Agir » opens the card of the one who plays above
-    them (game_rooms/_game_master_turn_card: what is left of its turn, its attacks, its hit points, its sheet),
+    order, which he drags to change it, then his three buttons: « Agir » opens the card of the creature that plays above
+    them (game_rooms/_game_master_turn_card: what is left of its turn, its attacks, its hit points, its sheet), or
+    while a player plays lights the creatures, to pick the one that reacts (act_window_controller.js),
     « Demander un jet » and « Tour suivant ». It keeps the id and the controller of the strip of the fighters %>
 <% middle = turn_strip.middle %>
 <% fighter = middle.fighters.first %>
@@ -31,7 +32,12 @@
                                            played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
     </div>
     <div class="<%= TurnCardsHelper::GAME_MASTER_DOCK_CLASSES %>" data-controller="act-window"
-         data-action="keydown.esc@window->act-window#close" <%= tag.attributes(data: spec_tag("dock")) %>>
+         <%= tag.attributes(data: act_window_data(middle)) %>
+         data-action="keydown.esc@window->act-window#close room-board:aim-token@window->act-window#pickOnBoard click@window->act-window#pickPortrait:capture"
+         <%= tag.attributes(data: spec_tag("dock")) %>>
+      <span class="<%= TurnCardsHelper::REACTING_HINT_CLASSES %>" role="status" hidden data-act-window-target="hint">
+        <%= t("game_rooms.combat_strip.reacting_hint") %>
+      </span>
       <div id="game-room-act-window" class="<%= TurnCardsHelper::GAME_MASTER_ACT_WINDOW_CLASSES %>" hidden
            data-act-window-target="window">
         <%= render "game_rooms/game_master_turn_card", game_room: game_room, group: middle %>
