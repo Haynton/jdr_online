@@ -1,12 +1,12 @@
 <%# The four stepped corners of a spell card, doubled, in the tone of its lines (--line-art): inset :small on a card
     of a row, :big on the big card of its window; without_top_right: its level written there; without_bottom: drawn
-    by the cartouche of « Lancer » (game_rooms/_spell_deck_cast_foot) %>
+    by the cartouche of « Lancer » (game_rooms/_spell_deck_cast_foot); lower_classes: added to the lower ones %>
 <% positions = CharacterSheets::SpellCardsHelper::CORNER_CLASSES.fetch(inset) %>
 <% positions = positions.excluding(positions.second) if local_assigns[:without_top_right] %>
 <% positions = positions.first(2) if local_assigns[:without_bottom] %>
-<% positions.each do |position| %>
+<% positions.each_with_index do |position, index| %>
   <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"
-       class="pointer-events-none absolute text-(--line-art) <%= size %> <%= position %>">
+       class="pointer-events-none absolute text-(--line-art) <%= size %> <%= position %> <%= local_assigns[:lower_classes] if index >= 2 %>">
     <path d="M1 13V5h4V1h8" />
     <path d="M4 13V8h4V4h5" />
   </svg>

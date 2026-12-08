@@ -42,24 +42,9 @@ module SpellDeckTabsHelper
     transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:-outline-offset-2
     focus-visible:outline-focus-ring
   ].join(" ").freeze
-  # « Lancer » at the foot of a big card, in the ink of its school, framed by the stepped corners of the card joined by
-  # a line (decisions of Anthony, 8 December: no icon, a button of the card's style); its lines in full ink on hover
-  CAST_BUTTON_CLASSES = %w[
-    group relative inline-flex items-center justify-center text-(--tone) text-[11px] font-bold tracking-[0.16em]
-    uppercase enabled:hover:[--line-art:var(--tone)] disabled:cursor-default
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
-  ].join(" ").freeze
-  # Its lower corners on those of the card (inset :peek of 14 px, :big of 12 px, CORNER_CLASSES), as large
+  # « Lancer » in the cartouche of the big card (CharacterSheets::SpellCartouchesHelper), its lower corners on those of
+  # the card (inset :peek of 14 px, :big of 12 px, CORNER_CLASSES), as large
   CAST_BUTTON_SIZES = { true => "mt-1 -mx-1 h-8 [--corner:14px]", false => "mt-2 -mx-2.5 h-10 [--corner:18px]" }.freeze
-  CAST_CORNER_CLASSES = ["top-0 left-0", "top-0 right-0 -scale-x-100", "bottom-0 left-0 -scale-y-100",
-                         "bottom-0 right-0 -scale-100"].freeze
-  # The lines that join the corners: where their stroke ends (13 and 1 of their box of 14), as thick
-  CAST_EDGE_CLASSES = [
-    "top-[calc(var(--corner)/28)] inset-x-[calc(var(--corner)*13/14)] h-[calc(var(--corner)/14)]",
-    "bottom-[calc(var(--corner)/28)] inset-x-[calc(var(--corner)*13/14)] h-[calc(var(--corner)/14)]",
-    "left-[calc(var(--corner)/28)] inset-y-[calc(var(--corner)*13/14)] w-[calc(var(--corner)/14)]",
-    "right-[calc(var(--corner)/28)] inset-y-[calc(var(--corner)*13/14)] w-[calc(var(--corner)/14)]"
-  ].freeze
 
   # A level on the big card that may pay its spell: a label of the tab of the band (its radio button), in gold once
   # chosen (data-chosen, spell_deck_controller.js#markChosen)

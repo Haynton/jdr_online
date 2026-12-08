@@ -47,18 +47,9 @@
     </div>
   <% end %>
   <button type="submit" form="<%= SpellDecksHelper::FORM_ID %>" name="spell" value="<%= spell["key"] %>"
-          class="<%= SpellDeckTabsHelper::CAST_BUTTON_CLASSES %> <%= SpellDeckTabsHelper::CAST_BUTTON_SIZES.fetch(compact) %>"
+          class="<%= CharacterSheets::SpellCartouchesHelper::CARTOUCHE_BUTTON_CLASSES %> <%= SpellDeckTabsHelper::CAST_BUTTON_SIZES.fetch(compact) %>"
           <%= "disabled" if refusal %>>
-    <% SpellDeckTabsHelper::CAST_CORNER_CLASSES.each do |position| %>
-      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"
-           class="pointer-events-none absolute size-(--corner) text-(--line-art) <%= position %>">
-        <path d="M1 13V5h4V1h8" />
-        <path d="M4 13V8h4V4h5" />
-      </svg>
-    <% end %>
-    <% SpellDeckTabsHelper::CAST_EDGE_CLASSES.each do |edge| %>
-      <span class="pointer-events-none absolute bg-(--line-art) <%= edge %>" aria-hidden="true"></span>
-    <% end %>
+    <%= render "game_tables/character_steps/spells/cartouche" %>
     <span class="group-disabled:opacity-45"><%= spell_deck_submit_label(token) %></span>
   </button>
 </div>
