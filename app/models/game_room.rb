@@ -7,8 +7,14 @@ class GameRoom
 
   delegate :game_table, :game_master?, to: :participation
 
-  def initialize(participation)
+  def initialize(participation, combat_roster: nil)
     @participation = participation
+    @combat_roster = combat_roster
+  end
+
+  # Shared by the strips drawn for everyone at the same moment (TurnByTurns::StripSender), else this room's own
+  def combat_roster
+    @combat_roster ||= CombatStrip::Roster.new(game_table)
   end
 
   # The number of the last message of each of its two streams (LiveStreamJournal): read before the room is drawn, so
