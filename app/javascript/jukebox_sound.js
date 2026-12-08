@@ -3,7 +3,7 @@
 // on an iPhone and fades in and out. The volume is each player's, kept in this browser (game_rooms/settings/_music_volume)
 const MUSIC_VOLUME_KEY = "game_room_music_volume"
 const DEFAULT_VOLUME = 60
-const FADE_SECONDS = 2
+const FADE_SECONDS = 0.5
 // Closer than this, a page that plays keeps going rather than jump in the music
 const ALLOWED_DRIFT_SECONDS = 2
 // The time a browser takes to wake its sound up, when the page may play
