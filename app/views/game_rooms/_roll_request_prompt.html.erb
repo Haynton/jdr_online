@@ -65,7 +65,6 @@
         <% else %>
           <%= button_to game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
                         form_class: "w-full", class: button_classes(:primary, full_width: true) do %>
-            <%= render "shared/icons/dices", css_class: "size-4" %>
             <%= t(".roll", dice: "#{roll_request_dice_count(request)}d#{request.sides}") %>
           <% end %>
           <% if request.game_table.manual_dice_rolls? %>

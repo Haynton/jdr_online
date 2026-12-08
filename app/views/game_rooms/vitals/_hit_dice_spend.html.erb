@@ -4,7 +4,6 @@
                 class: "#{button_classes(:secondary, size: :compact)} gap-1.5", form_class: "inline-flex",
                 disabled: character.hit_dice_left.zero?,
                 aria: { label: t("game_rooms.vitals.hit_dice.spend_for", name: character.name) } do %>
-    <%= render "shared/icons/dices", css_class: "size-4" %>
     <%= t("game_rooms.vitals.hit_dice.spend") %>
   <% end %>
 </span>
