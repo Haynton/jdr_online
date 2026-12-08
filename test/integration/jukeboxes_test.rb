@@ -88,7 +88,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
 
     assert_select "#game-room-panel-jukebox" do
-      assert_select "##{JukeboxSender::NOW_PLAYING_ID}", text: /Combat/
+      assert_select "##{JukeboxSender::NOW_PLAYING_ID}:has([data-controller=jukebox-timer])", text: /Battle » · Juhani/
       assert_select "button[aria-pressed=true][aria-label=?][title=?]", "En boucle", "En boucle"
       assert_select "button[aria-label=?]:not([aria-pressed])", "Pause"
       assert_select "button[aria-label=?]", "Jouer « Combat »"
@@ -120,6 +120,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_room_state_path(@game_table), as: :turbo_stream
     assert_select "turbo-stream[target=#{JukeboxSender::NOW_PLAYING_ID}][method=morph]"
+    assert_select "turbo-stream template [data-controller=jukebox-timer]", count: 0
 
     sign_in @player
     get game_table_room_state_path(@game_table), as: :turbo_stream

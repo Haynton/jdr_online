@@ -58,6 +58,19 @@ class JukeboxTest < ApplicationSystemTestCase
     page.document.synchronize { raise Capybara::ExpectationNotMet unless (audio_position - 20).abs < 0.5 }
   end
 
+  test "the timer of the music says where the track is, and holds still while it is paused" do
+    open_page_with_audio_watched
+    started_at = 5.minutes.ago
+
+    play_music(started_seconds_ago: 30)
+    elapsed, duration = music_time
+    assert_in_delta 30, elapsed, 1
+    assert_in_delta 123, duration, 1
+
+    play_music(started_at:, paused_at: started_at + 20.seconds)
+    assert_in_delta 20, music_time.first, 0.1
+  end
+
   test "a track that does not loop and has ended stays silent" do
     open_page_with_audio_watched
 
@@ -73,6 +86,13 @@ class JukeboxTest < ApplicationSystemTestCase
     visit new_user_session_path
     find("h1").click
     watch_audio
+  end
+
+  def music_time
+    page.evaluate_async_script(<<~JS).values_at("elapsed", "duration")
+      const [done] = arguments
+      import("jukebox_sound").then(({ musicTime }) => done(musicTime()))
+    JS
   end
 
   def play_music(started_at: nil, started_seconds_ago: nil, paused_at: nil, loop: true)

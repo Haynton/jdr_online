@@ -31,6 +31,12 @@ module JukeboxHelper
     game_table.jukebox["loop"] == true
   end
 
+  # « Epic Boss Battle » · Juhani Junkala, with only what the track says of itself
+  def jukebox_track_credit(track)
+    title = t("game_rooms.panels.jukebox_now_playing.quoted_title", title: track.title) if track.title.present?
+    [title, track.author.presence].compact.join(" · ").presence
+  end
+
   # A button of « En cours »: its icon only, named for screen readers and on hover; pressed: a button that toggles
   def jukebox_command_button(game_table, command, params: {}, pressed: nil)
     label = t("game_rooms.panels.jukebox_now_playing.#{command}")

@@ -2226,6 +2226,7 @@ fr:
         nothing: "Aucune musique en cours. Choisissez une piste ci-dessous."
         pause: "Pause"
         paused: "En pause"
+        quoted_title: "« %{title} »"
         resume: "Reprendre"
         stop: "Arrêter"
         title: "En cours"

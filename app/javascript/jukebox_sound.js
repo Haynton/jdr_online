@@ -10,6 +10,7 @@ const ALLOWED_DRIFT_SECONDS = 2
 const WAKE_MILLISECONDS = 300
 
 let player = null
+let shownState = null
 let latestRequest = 0
 // How far the clock of the server is ahead of this device. A message is read a little after the server wrote it, an
 // old one caught up after a lost connection long after: the largest gap seen is the closest to the truth
@@ -120,6 +121,7 @@ export const stopMusic = () => {
 // state: what the page holds (jukebox_page_state). Answers whether the page is heard, false while the browser keeps it
 // silent
 export const playMusic = async (state) => {
+  shownState = state.url ? state : null
   if (!state.url) {
     stopMusic()
     return true
@@ -141,6 +143,14 @@ export const playMusic = async (state) => {
     audio.currentTime = position
   })
   return true
+}
+
+// Where the music of the table is and how long its track lasts, in seconds, for the timer of « En cours »
+export const musicTime = () => {
+  const duration = player?.audio.duration
+  if (!shownState || !duration) return null
+
+  return { elapsed: trackPosition(shownState, duration) ?? duration, duration }
 }
 
 // The touch the browser waits for: called by the click on « Activer la musique », before anything is awaited

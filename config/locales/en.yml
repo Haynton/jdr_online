@@ -2255,6 +2255,7 @@ en:
         nothing: "Nothing is playing. Pick a track below."
         pause: "Pause"
         paused: "Paused"
+        quoted_title: "“%{title}”"
         resume: "Resume"
         stop: "Stop"
         title: "Now playing"

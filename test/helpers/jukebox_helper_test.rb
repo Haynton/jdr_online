@@ -37,9 +37,24 @@ class JukeboxHelperTest < ActionView::TestCase
     end
   end
 
+  test "the credit of a track says only what it knows of itself" do
+    I18n.with_locale(:fr) do
+      assert_equal "« Epic Boss Battle » · Juhani Junkala", jukebox_track_credit(credited_track)
+      assert_equal "« Epic Boss Battle »", jukebox_track_credit(credited_track(author: ""))
+      assert_equal "Juhani Junkala", jukebox_track_credit(credited_track(title: nil))
+      assert_nil jukebox_track_credit(credited_track(title: "", author: nil))
+    end
+  end
+
   test "nothing that plays gives only the time of the server" do
     travel_to Time.utc(2026, 12, 8, 20) do
       assert_equal({ "server_now" => "2026-12-08T20:00:00.000Z" }, jukebox_page_state(@game_table))
     end
+  end
+
+  private
+
+  def credited_track(**credits)
+    JukeboxTracks.find("epic_boss_battle").with(**credits)
   end
 end

@@ -6,7 +6,13 @@
     <%= t(".title") %>
   </h3>
   <% if track %>
-    <p class="mt-1 truncate font-semibold text-ink"><%= jukebox_track_name(track) %></p>
+    <div class="mt-1 flex items-baseline justify-between gap-3">
+      <p class="min-w-0 truncate font-semibold text-ink"><%= jukebox_track_name(track) %></p>
+      <span class="shrink-0 text-xs text-muted tabular-nums" data-controller="jukebox-timer"></span>
+    </div>
+    <% if (credit = jukebox_track_credit(track)) %>
+      <p class="truncate text-xs text-muted"><%= credit %></p>
+    <% end %>
     <% if jukebox_paused?(game_table) %>
       <p class="text-xs text-muted"><%= t(".paused") %></p>
     <% end %>
