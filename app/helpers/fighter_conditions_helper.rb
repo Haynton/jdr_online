@@ -5,6 +5,21 @@
 module FighterConditionsHelper
   CHIP_CLASSES = "inline-flex h-7 items-center rounded-full bg-primary-soft text-xs font-medium " \
                  "text-primary-soft-ink ring-1 ring-primary-soft-ink/50 ring-inset".freeze
+  # The same conditions on the player's own turn card (decision D5 of 8 December): a flat tag on one reserved line,
+  # its details cut first; what the player keeps up (held) in the gold tone, with its cross to end it
+  CARD_CHIP_CLASSES = "inline-flex h-5.5 items-center gap-1 overflow-hidden rounded-md px-1.75 " \
+                      "text-xs font-semibold whitespace-nowrap".freeze
+  CARD_CHIP_TONE_CLASSES = { told: "bg-field text-ink", held: "bg-primary-soft pr-0.75 text-primary-soft-ink" }.freeze
+  # On a narrow line only the details are cut by « … »; the name stays whole, up to 160 px (a long homebrew name)
+  CARD_CHIP_LABEL_CLASSES = "max-w-40 shrink-0 truncate".freeze
+  CARD_CHIP_DETAILS_CLASSES = { told: "min-w-0 truncate text-xs font-medium text-ink/72",
+                                held: "min-w-0 truncate text-xs font-medium" }.freeze
+  CARD_CHIP_END_CLASSES = "grid size-4 shrink-0 cursor-pointer place-items-center rounded-full " \
+                          "hover:bg-current/14".freeze
+  # « +2 »: the states left out, all listed in « Ma fiche »
+  CARD_CHIP_MORE_CLASSES = "inline-flex h-5.5 shrink-0 cursor-pointer items-center rounded-md bg-field px-1.75 " \
+                           "text-xs font-semibold text-ink hover:bg-surface-raised".freeze
+
   # The − and + of a condition with levels, round inside its chip
   LEVEL_BUTTON_CLASSES = "flex size-6 cursor-pointer items-center justify-center rounded-full text-sm font-bold " \
                          "hover:bg-surface disabled:cursor-default disabled:opacity-40 " \
@@ -15,6 +30,11 @@ module FighterConditionsHelper
                    "text-left text-sm font-semibold text-ink transition-colors hover:border-chosen-line " \
                    "hover:bg-surface-raised " \
                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring".freeze
+
+  # Only a chip with details gives way on a narrow line: its details are cut, every name stays whole
+  def card_chip_classes(tone, with_details: false)
+    [CARD_CHIP_CLASSES, CARD_CHIP_TONE_CLASSES.fetch(tone), with_details ? "min-w-0 shrink" : "shrink-0"]
+  end
 
   # « Effrayé · Loup » with its source, « Épuisement 2 » with its level
   def fighter_condition_chip_label(condition)
