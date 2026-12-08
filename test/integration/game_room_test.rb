@@ -88,10 +88,9 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[data-controller~=combat-strip]" do
       assert_select "li[data-side=player]", count: 2
       assert_select "button[data-combat-strip-target=portrait][aria-label^=?]", "Aria"
-      assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'] button[data-start-turns]", text: /Lancer le tour par tour/
-      assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'] input[name=with_initiative][value=true]"
-      assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'][data-turbo-confirm]", count: 0
-      assert_select "dialog form[action='#{game_table_turn_by_turn_path(@game_table)}']", count: 0
+      # Its window first, who fights (game_tables/turn_by_turns/new)
+      assert_select "a[data-opens-start-turns][href='#{new_game_table_turn_by_turn_path(@game_table)}']" \
+                    "[data-turbo-frame=?]", TurnStartsHelper::FRAME, text: /Lancer le tour par tour/
       assert_select "ol[data-action*='combat-strip#pointerDown']"
       # Out of the turns, a player's portrait opens their window, no quick sheet (decision of Anthony, 5 December)
       assert_select "section[data-combat-strip-target=sheet]", count: 0
@@ -600,8 +599,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     sign_in @game_master
     get game_table_path(@game_table)
 
-    assert_select "[data-start-turns]", text: /Lancer le tour par tour/
-    assert_select "form[action='#{game_table_turn_by_turn_path(@game_table)}'] [data-start-turns]", count: 1
+    assert_select "[data-opens-start-turns]", text: /Lancer le tour par tour/, count: 1
     assert_select "[data-room-board-target=creaturePlacer]:not([data-room-board-kind-param=pc])", count: 1
     assert_select "[data-action='fighter-card#changeHitPoints'], [data-action='fighter-card#openConditions']", count: 0
     # The window of a player's character places its token, saved too

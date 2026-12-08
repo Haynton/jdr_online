@@ -70,6 +70,9 @@
       <%= turn_window(id: ActionWindowsHelper::DIALOG_ID, frame: ActionWindowsHelper::FRAME,
                       anchor: "##{ActionWindowsHelper::DOCK_ID}", side: "above") %>
       <%= render "game_rooms/turn_attack_dialog", anchor: "##{ActionWindowsHelper::DIALOG_ID}" %>
+      <%# « Lancer le tour par tour »: who fights, above his buttons %>
+      <%= turn_window(id: TurnStartsHelper::DIALOG_ID, frame: TurnStartsHelper::FRAME,
+                      anchor: TurnStartsHelper::DOCK_SELECTOR, side: "above") %>
     <% else %>
       <%= render "game_rooms/turn_attack_dialog" %>
       <%= render "game_rooms/turn_reaction_dialog" %>

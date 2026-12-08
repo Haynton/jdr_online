@@ -1,10 +1,11 @@
 <%# The buttons of the dock of the game master out of the card of the turns (game_rooms/_action_dock): « Lancer le tour
-    par tour » in the narration (decision: turns are not only for a fight), « Prêt » and « Annuler » while the order is
+    par tour » in the narration (decision: turns are not only for a fight), which opens its window, « Prêt » and « Annuler » while the order is
     set, « Tour suivant » and « Fin du tour par tour » while the turns run without a card %>
 <% if !combat_turn_by_turn?(game_room) %>
-  <%= button_to game_table_turn_by_turn_path(game_room.game_table), params: { with_initiative: true },
-                form_class: "shrink-0", data: { start_turns: "" },
-                class: "#{button_classes(:secondary, size: :compact)} gap-1.5 whitespace-nowrap" do %>
+  <%# Its window first: who fights (game_tables/turn_by_turns/new) %>
+  <%= link_to new_game_table_turn_by_turn_path(game_room.game_table),
+              class: "#{button_classes(:secondary, size: :compact)} shrink-0 gap-1.5 whitespace-nowrap",
+              aria: { haspopup: "dialog" }, data: { turbo_frame: TurnStartsHelper::FRAME, opens_start_turns: "" } do %>
     <%= render "shared/icons/swords", css_class: "size-4" %>
     <%= t("game_rooms.combat_strip.start_turns") %>
   <% end %>

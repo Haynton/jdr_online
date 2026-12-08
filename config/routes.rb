@@ -211,7 +211,7 @@ Rails.application.routes.draw do
       resources :roll_difficulties, only: :index
       resources :roll_creatures, only: :index
       resources :roll_request_answers, only: :update
-      resource :turn_by_turn, only: %i[create update destroy]
+      resource :turn_by_turn, only: %i[new create update destroy]
       resource :player_initiative, only: :create
       # « Lancer pour eux » of the panel of the initiatives, during the preparation (TurnByTurns::PlayersInitiatives)
       resource :players_initiatives, only: :create
