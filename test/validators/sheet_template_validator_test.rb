@@ -209,6 +209,32 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
   end
 
+  test "the area of a spell names its fields, and gives each option of its shape a geometry the map draws" do
+    shapes = [{ "shape" => "Sphère", "geometry" => "sphere" }, { "shape" => "Ligne", "geometry" => "line" }]
+    area = { "shape_from" => "area_shape", "size_from" => "area_size", "width_from" => "area_width",
+             "shapes" => shapes }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" },
+                                           { "key" => "area_shape", "label" => "Forme", "type" => "choice",
+                                             "options" => %w[Sphère Ligne] },
+                                           { "key" => "area_size", "label" => "Taille", "type" => "number" },
+                                           { "key" => "area_width", "label" => "Largeur", "type" => "number" }] }
+    template.character_fields["spell_casting"] = { "casting_time_from" => "casting_time", "area" => area,
+                                                   "casting_times" => [{ "casting_time" => "Action",
+                                                                         "turn_action" => "action" }] }
+    assert_predicate template, :valid?
+
+    assert_error template.tap { shapes.last["geometry"] = "wall" }, :invalid_spell_area
+    shapes.last["geometry"] = "line"
+    assert_error template.tap { shapes.pop }, :invalid_spell_area
+    shapes << { "shape" => "Ligne", "geometry" => "line" }
+    assert_error template.tap { area["width_from"] = "casting_time" }, :invalid_spell_area
+    area["width_from"] = "area_width"
+    assert_error template.tap { area.delete("size_from") }, :invalid_spell_area
+    area["size_from"] = "area_size"
+    assert_error template.tap { area["radius_from"] = "area_size" }, :invalid_spell_area
+  end
+
   test "the saving throw of concentration rolls a field of the sheet, its difficulty in positive whole numbers" do
     save = { "field" => "strength", "minimum" => 10, "damage_divisor" => 2, "maximum" => 30 }
     spell_casting = { "casting_time_from" => "casting_time", "concentration_save" => save,
