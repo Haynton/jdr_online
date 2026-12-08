@@ -123,11 +123,16 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     MapTemplate::BLANK_LAYOUT.merge("floors" => floors)
   end
 
-  # What a change of its hit points replaces: in its window (npc-<id>), on each of its tokens (token-<id>)
+  # What a change of its hit points replaces: in its window (npc-<id>), on each of its tokens (token-<id>), with the
+  # values and states of its card in the game master's window of actions
   def vitals_targets(owner_key, token: false)
     targets = ["#{owner_key}-hit-points", "#{owner_key}-hit-points-bar", "#{owner_key}-temporary-hit-points"]
     targets += ["combat-ring-#{owner_key}", "combat-bar-#{owner_key}"] if token
-    targets + ["#{owner_key}-conditions"]
+    targets += ["#{owner_key}-conditions"]
+    return targets unless token
+
+    token_id = owner_key.delete_prefix("token-")
+    targets + ["turn-card-stats-#{token_id}", "turn-card-states-#{token_id}"]
   end
 
   def hit_points(max, current: max)

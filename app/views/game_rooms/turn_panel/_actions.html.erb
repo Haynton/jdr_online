@@ -1,19 +1,16 @@
 <%# What is left of the turn besides the moves (TokenTurnActions), the actions the template declares in its words: a
     click marks one used (played in the story, decision of 4 December), the game master alone gives one back (from his
-    window of actions, game_master: true, in its chips). Its title for screen readers alone, a counter of those left before
+    window of actions, game_master: true, as on a player's card). Its title for screen readers alone, a counter of those left before
     them (« 3/4 », TurnPanelHelper). Sent again after each click (TurnByTurns::TurnActionsSender); « Fin de tour »
     asks first while one is left (data-turn-left) %>
 <% game_master = local_assigns.fetch(:game_master, false) %>
 <% if game_master %>
-  <%# The game master's window of actions: the chips of the mockup, without the counter %>
-  <div id="turn-actions-<%= token.id %>" <%= "data-turn-left" if token.turn_actions_left? %>>
-    <p id="turn-actions-<%= token.id %>-title" class="sr-only"><%= t(".title") %></p>
-    <ul class="flex flex-wrap gap-1" aria-labelledby="turn-actions-<%= token.id %>-title">
-      <% token.turn_actions.each do |turn_action| %>
-        <li><%= action_window_chip(token, turn_action) %></li>
-      <% end %>
-    </ul>
-  </div>
+  <%# The game master's window of actions: the gems of a player's card, in its line (contents) %>
+  <span id="turn-actions-<%= token.id %>" class="contents" <%= "data-turn-left" if token.turn_actions_left? %>>
+    <% token.turn_actions.each do |turn_action| %>
+      <%= action_window_reserve(token, turn_action) %>
+    <% end %>
+  </span>
 <% else %>
   <div id="turn-actions-<%= token.id %>" class="<%= turn_block_classes %>" <%= "data-turn-left" if token.turn_actions_left? %>>
     <p id="turn-actions-<%= token.id %>-title" class="sr-only"><%= t(".title") %></p>

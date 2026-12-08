@@ -6,6 +6,13 @@
 <% when :free %>
   <p class="<%= StoryCardsHelper::SUBTITLE_CLASSES %>"><%= combat_fighter_subtitle(group.fighters.first) %></p>
   <%= render "game_rooms/story_card_badges", character: character %>
+<% when :game_master %>
+  <%# The game master's window: the parts his streams replace (TurnActionsSender, MovementSender), forms in a div %>
+  <div class="<%= PlayerTurnCardsHelper::RESERVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.reserves")) %>>
+    <% turn_panel_blocks(token).each do |partial| %>
+      <%= render partial, token: token, game_master: true %>
+    <% end %>
+  </div>
 <% when :down %>
   <p class="<%= PlayerTurnCardsHelper::RESERVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.reserves")) %>>
     <span class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[:down] %>" <%= tag.attributes(data: spec_tag("turn-card.down")) %>>

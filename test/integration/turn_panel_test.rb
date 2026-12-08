@@ -59,7 +59,8 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_select "#game-room-player-turn-card[data-player-turn-card=waiting]:not([data-current])", text: /Aria/
     assert_select "#game-room-turn-card", count: 0
     assert_select "#game-room-combat-strip [data-current][title=Gobelin]"
-    assert_select "[data-strip-part=status] span.truncate", text: "Tour 1 · Gobelin joue"
+    # No round pill: the card says who plays, the round is the game master's
+    assert_select "[data-spec=round]", count: 0
 
     @game_table.turn_by_turn.update!(status: :preparing, current_board_token: nil)
     get game_table_path(@game_table)
@@ -106,8 +107,8 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     # « Faire réagir » lights the creatures; « Demander un jet » (of this player alone) and « Tour suivant » beside it
     assert_select "##{ActionWindowsHelper::DOCK_ID}" do
       assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", text: "Faire réagir"
-      assert_select "button[data-roll-request-opener][data-participation-id=?]", @aria_token.character.participation.id.to_s,
-                    text: "Demander un jet"
+      assert_select "button[data-roll-request-opener][data-participation-id=?]",
+                    @aria_token.character.participation.id.to_s, text: "Demander un jet"
       assert_select "button", text: "Tour suivant"
     end
     assert_select "section[data-turn-sheet]", count: 0
@@ -123,13 +124,13 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     get game_table_board_token_action_window_path(@game_table, @aria_token)
 
     assert_select "turbo-frame##{ActionWindowsHelper::FRAME}" do
-      assert_select "h2", text: /#{@aria_token.character.name}\s+joue/
-      assert_select "#turn-movement-#{@aria_token.id}", text: /9 m sur 9 m/
-      # Its mask opens the window of the character; its actions are played by its player
+      assert_select "h2", text: /#{@aria_token.character.name}/
+      assert_select "#turn-movement-#{@aria_token.id}[title='Déplacement : 9 m sur 9 m']", text: /9 m/
+      # Its portrait opens the window of the character; its actions are played by its player
       assert_select "a[data-turbo-frame=?][href=?]", GameRoomHelper::SHEET_FRAME,
                     game_table_character_sheet_path(@game_table, @aria_token.character), count: 1
       assert_select "p", text: "Ses actions sont jouées par son joueur."
-      assert_select "#turn-card-attack-#{@aria_token.id}", count: 0
+      assert_select "#action-window-verbs-#{@aria_token.id}", count: 0
     end
   end
 
@@ -142,7 +143,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     sign_in @game_master
     get game_table_board_token_action_window_path(@game_table, @goblin_token)
-    assert_select "h2", text: /Gobelin\s+réaction/
+    assert_select "h2", text: /Gobelin/
   end
 
   test "on the turn of a creature with a speed, the game master sees its moves in its window" do
@@ -151,12 +152,13 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     sign_in @game_master
 
     get game_table_path(@game_table)
-    assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", text: "Jouer #{@goblin_token.character.name}"
+    # No button to open its card, which opens by itself; « Faire réagir » only while a player plays
+    assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", count: 0
     # On an enemy's turn, the whole table (its targets' saving throws)
     assert_select "#game-room-combat-strip [data-roll-request-opener]:not([data-participation-id])", count: 1
 
     get game_table_board_token_action_window_path(@game_table, @goblin_token)
-    assert_select "#turn-movement-#{@goblin_token.id}", text: /6 m sur 6 m/
+    assert_select "#turn-movement-#{@goblin_token.id}[title='Déplacement : 6 m sur 6 m']", text: /6 m/
   end
 
   test "the game master's drops spend his creature's moves on its turn, never stopped by them" do
@@ -192,7 +194,7 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_board_token_action_window_path(@game_table, @goblin_token)
 
-    assert_select "h2", text: /#{@goblin_token.numbered_name}\s+joue/
+    assert_select "h2", text: /#{@goblin_token.numbered_name}/
     assert_select "[id^=turn-movement-]", count: 0
   end
 

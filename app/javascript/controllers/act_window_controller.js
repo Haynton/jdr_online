@@ -1,12 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
-// « Agir » of the game master's card (mockup turn-bottom.html, actionWindow). A creature plays: the window of its
-// actions, above the card. A player plays: the creatures of the fight light up on the board until one is picked, by its
-// token or its portrait, whose window of actions opens; the portrait of the player who plays opens theirs. The strip is
-// sent again at each turn: the choice is kept here, and a window opened for the one who plays follows the turn
+// The card of the actions above the game master's card. A creature plays: its card opens by itself, and again at its
+// portrait in the order once closed (closed, it stays so for that turn). A player plays: « Faire réagir » lights the
+// creatures of the fight on the board until one is picked, by its token or its portrait, whose card opens; the
+// portrait of the player who plays opens theirs. The strip is sent again at each turn: the choice is kept here
 let reactingChosen = false
 let followsTheTurn = false
+let closedOnItsTurn = null
+let lastPlayingToken = null
 
 export default class extends Controller {
   static targets = ["opener", "hint"]
@@ -14,15 +16,27 @@ export default class extends Controller {
 
   connect() {
     this.dialog = document.getElementById(DIALOG_ID)
-    this.noteClosed = () => this.openerTarget.setAttribute("aria-expanded", "false")
+    this.noteClosed = () => this.closed()
     this.dialog?.addEventListener("close", this.noteClosed)
-    this.openerTarget.setAttribute("aria-expanded", String(Boolean(this.dialog?.open)))
+    this.setOpener("aria-expanded", String(Boolean(this.dialog?.open)))
     if (reactingChosen) this.react(this.playerPlaysValue)
     this.followTheTurn()
   }
 
+  // The strip of the turns is sent again at each turn (a new one connects at once); gone for good, the turns have
+  // ended: the card of the creature closes with them, and what was kept for the turns is forgotten
   disconnect() {
     this.dialog?.removeEventListener("close", this.noteClosed)
+    const dialog = this.dialog
+    setTimeout(() => {
+      if (document.querySelector("[data-controller~='act-window']")) return
+
+      dialog?.close()
+      reactingChosen = false
+      followsTheTurn = false
+      closedOnItsTurn = null
+      lastPlayingToken = null
+    })
   }
 
   toggle() {
@@ -38,7 +52,13 @@ export default class extends Controller {
 
     event.preventDefault()
     this.react(false)
-    this.openerTarget.focus()
+    if (this.hasOpenerTarget) this.openerTarget.focus()
+  }
+
+  // The card of the creature that plays, closed by the game master: not opened again by itself on that turn
+  closed() {
+    this.setOpener("aria-expanded", "false")
+    if (this.shownToken() === this.playingTokenValue && !this.playerPlaysValue) closedOnItsTurn = this.playingTokenValue
   }
 
   closeAll() {
@@ -57,6 +77,7 @@ export default class extends Controller {
   // opens their window of actions instead; any other portrait ends the choice and opens its sheet
   pickPortrait(event) {
     const portrait = event.target.closest?.(PORTRAIT)
+    if (portrait && this.reopensThePlayingCreature(portrait)) return this.openPlaying(event)
     if (!reactingChosen || !portrait) return
 
     const tokenId = this.tokenOfPortrait(portrait)
@@ -66,30 +87,56 @@ export default class extends Controller {
     this.openFor(tokenId)
   }
 
+  reopensThePlayingCreature(portrait) {
+    return !reactingChosen && !this.playerPlaysValue && portrait.dataset.groupKey === this.playingKeyValue &&
+      !(this.dialog?.open && this.shownToken() === this.playingTokenValue)
+  }
+
+  openPlaying(event) {
+    event.stopPropagation()
+    closedOnItsTurn = null
+    this.openFor(this.playingTokenValue, { followingTheTurn: true })
+  }
+
   openFor(tokenId, { followingTheTurn = false } = {}) {
     if (!tokenId) return
 
     followsTheTurn = followingTheTurn
     this.react(false)
-    this.openerTarget.setAttribute("aria-expanded", "true")
+    this.setOpener("aria-expanded", "true")
     Turbo.visit(this.urlValue.replace(TOKEN_PLACEHOLDER, tokenId), { frame: FRAME })
   }
 
-  // The turn passed while « Agir » showed the one who played: the window shows the one who plays now, a creature;
-  // a player plays now, it closes
+  // A creature plays: its card, unless the game master closed it on its turn, or keeps another one open while the
+  // turn has not passed; a player plays now, the card of the creature that played closes
   followTheTurn() {
-    const shownToken = Number(document.getElementById(FRAME)?.dataset.tokenId)
-    if (!followsTheTurn || !this.dialog?.open || shownToken === this.playingTokenValue) return
-    if (this.playerPlaysValue) return this.dialog.close()
+    const newTurn = lastPlayingToken !== this.playingTokenValue
+    lastPlayingToken = this.playingTokenValue
+    if (this.playerPlaysValue) {
+      if (newTurn && followsTheTurn && this.dialog?.open) this.dialog.close()
+      return
+    }
+    const shownAlready = this.shownToken() === this.playingTokenValue
+    if (this.dialog?.open && (shownAlready || !newTurn)) return
+    if (closedOnItsTurn === this.playingTokenValue) return
 
     this.openFor(this.playingTokenValue, { followingTheTurn: true })
+  }
+
+  shownToken() {
+    return Number(document.getElementById(FRAME)?.dataset.tokenId)
+  }
+
+  // « Faire réagir » exists only while a player plays
+  setOpener(attribute, value) {
+    if (this.hasOpenerTarget) this.openerTarget.setAttribute(attribute, value)
   }
 
   react(reacting) {
     const wasReacting = reactingChosen
     reactingChosen = reacting
     this.hintTarget.hidden = !reacting
-    this.openerTarget.setAttribute("aria-pressed", String(reacting))
+    this.setOpener("aria-pressed", String(reacting))
     if (reacting || wasReacting) this.lightTheCreatures(reacting ? this.creatureTokens() : [])
   }
 

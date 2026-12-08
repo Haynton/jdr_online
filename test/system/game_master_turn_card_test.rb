@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
 # The game master's card while the turns run, and the window of the actions of a fighter above it (mockup
-# turn-bottom.html, actionWindow): « Jouer Gobelin » opens the one of the creature that plays; while a player plays,
+# turn-bottom.html): the card of the creature that plays opens by itself; while a player plays,
 # « Faire réagir » lights the creatures, and the token or the portrait picked opens its window. « Tour suivant » passes
 # the turn, the portraits keeping their place; « Fin du tour par tour » ends the turns
 class GameMasterTurnCardTest < ApplicationSystemTestCase
@@ -30,7 +30,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     pick_the_player_who_plays
 
     within("##{ActionWindowsHelper::DIALOG_ID}") do
-      assert_selector "h2", text: /Aria\s+joue/
+      assert_selector "h2", text: /Aria/
       find("a[aria-label='Fiche de Aria']", match: :first).click
     end
     assert_selector "dialog#character-sheet-dialog[open] #character-sheet-dialog-title", text: "Aria"
@@ -58,7 +58,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_selector "[data-aim-marks] animate", count: 1, visible: :all
     find("[data-board-token-id='#{@goblin_token.id}']").click
 
-    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin\s+réaction/
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
     assert_no_selector "dialog#npc-dialog[open]"
     assert_no_selector "[data-act-window-target=hint]"
     assert_no_selector "[data-aim-marks]", visible: :all
@@ -79,20 +79,30 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "[data-aim-marks]", visible: :all
   end
 
-  test "« Jouer Gobelin » opens its window, which follows the turn; « Fin du tour par tour » ends the turns" do
+  test "the card of the creature that plays opens by itself and follows the turn; « Fin du tour par tour » ends the turns" do
     open_room_as_game_master
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
-    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Jouer Gobelin" }
-    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin\s+joue/
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
+    assert_no_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
+
+    # Closed, it stays so; its portrait in the order opens it again
+    find("##{ActionWindowsHelper::DIALOG_ID}").send_keys(:escape)
+    assert_no_selector "##{ActionWindowsHelper::DIALOG_ID}[open]"
+    find("button[data-combat-strip-target=portrait][data-fighter-name=Gobelin]").click
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
 
     # Aria plays again: the window of the creature that played closes, « Faire réagir » picks the one that reacts
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
     assert_no_selector "##{ActionWindowsHelper::DIALOG_ID}[open]"
     assert_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
 
+    # The turns end while the card of the creature is open: it closes with them
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Fin du tour par tour" }
-    within("dialog[open]") { click_on "Fin du tour par tour" }
+    within("#confirm-dialog[open]") { click_on "Fin du tour par tour" }
     assert_no_selector "##{ActionWindowsHelper::DOCK_ID}"
+    assert_no_selector "##{ActionWindowsHelper::DIALOG_ID}[open]"
     assert_nil @game_table.reload.turn_by_turn
   end
 
@@ -117,7 +127,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     note_the_animations
 
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
-    assert_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Jouer Gobelin"
+    assert_no_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
 
     assert_empty page.evaluate_script("window.animatedElements")
     assert_selector "button[data-combat-strip-target=portrait][data-fighter-name=Gobelin][data-current]"
@@ -131,7 +141,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     wait_for_controller("[data-controller~=act-window]", "act-window")
     click_on "Faire réagir"
     find("button[data-combat-strip-target=portrait][data-fighter-name=Aria]").click
-    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Aria\s+joue/
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Aria/
     assert_no_selector "dialog#character-sheet-dialog[open]"
   end
 

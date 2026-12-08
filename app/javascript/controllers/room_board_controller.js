@@ -276,7 +276,7 @@ export default class extends Controller {
   }
 
   // A creature lit by the window « Attaquer » or by « Agir » clicked: chosen there (room-board:aim-token, read by
-  // turn_attack_form_controller.js, creature_attack_form_controller.js, act_window_controller.js), the panels left open
+  // turn_attack_form_controller.js, act_window_controller.js), the panels left open
   aimAt(token) {
     const tokenId = Number(token?.dataset.boardTokenId)
     if (!this.attackAim?.reachable.includes(tokenId)) return false

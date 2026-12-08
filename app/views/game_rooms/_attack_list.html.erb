@@ -1,7 +1,7 @@
 <%# The attacks of a fighter, to read: its name and bonus to hit, then its damage and its reach (game_rooms/
     _fighter_status, game_rooms/vitals/_attacks). Nothing to roll here (decision of Anthony, 5 December, on the quick
     sheet of an enemy: « pas utile, juste besoin de connaître son équipement »): a creature attacks from the card of its
-    turn, « Attaquer » (game_rooms/_turn_card_attack) %>
+    turn, « Attaquer » (game_tables/board_tokens/action_windows/_verbs) %>
 <ul class="mt-4 flex flex-col gap-2 border-t border-line pt-4 text-xs">
   <% attacks.each do |attack| %>
     <% name_and_bonus, *details = combat_attack_text(attack) %>

@@ -3,17 +3,15 @@
     bar, what is left. Sent again after each drop; the page reads what is left while dragging, once standing up from a
     condition left by moving (data-remaining-cells, TokenStandingUp#cells_left_to_walk, data-next-diagonal-doubled),
     and « Fin de tour » asks first while some is left (data-turn-left). In the game master's window of actions
-    (game_master: true), a chip after those of the actions, its footprint and what is left, no bar %>
+    (game_master: true), as on a player's card: its footprint and what is left %>
 <% if local_assigns.fetch(:game_master, false) %>
   <% left = turn_panel_distance(token, token.remaining_cells) %>
-  <% total = turn_panel_distance(token, token.allowance_cells) %>
-  <span id="turn-movement-<%= token.id %>" class="<%= ActionWindowsHelper::WALK_CHIP_CLASSES %>"
-        title="<%= t("game_rooms.turn_panel.movement.left", left:, total:) %>"
+  <span id="turn-movement-<%= token.id %>" class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[:left] %>"
+        title="<%= t("game_rooms.player_turn_card.walk", left:, total: turn_panel_distance(token, token.allowance_cells)) %>"
         data-remaining-cells="<%= token.cells_left_to_walk %>" data-next-diagonal-doubled="<%= token.next_diagonal_doubled %>"
         <%= "data-turn-left" if token.remaining_cells.positive? %>>
-    <%= render "shared/icons/footprints", css_class: "size-3 shrink-0 text-brass" %>
-    <span class="sr-only"><%= t("game_rooms.turn_panel.movement.title") %></span>
-    <span aria-live="polite"><%= t("game_rooms.turn_panel.movement.left", left:, total:) %></span>
+    <%= render "shared/icons/footprints", css_class: "size-3.25 shrink-0 text-brass" %>
+    <span class="sr-only"><%= t("game_rooms.turn_panel.movement.title") %></span><span aria-live="polite"><%= left %></span>
   </span>
 <% else %>
   <div id="turn-movement-<%= token.id %>" class="<%= turn_block_classes %> text-[11px] text-muted"

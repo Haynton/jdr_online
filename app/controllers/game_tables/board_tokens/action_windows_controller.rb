@@ -1,6 +1,6 @@
-# The window of the game master's actions for one fighter of the turns (mockup turn-bottom.html, actionWindow):
-# « Jouer Gobelin » opens it for the creature that plays, « Faire réagir » for the creature picked on the board or in
-# the strip, or for the player who plays. Loaded into its frame when it opens (game_rooms/_action_window). The game
+# The window of the game master's actions for one fighter of the turns, the card of a player's turn: opened by
+# itself for the creature that plays, by « Faire réagir » for the creature picked on the board or in the strip, or
+# for the player who plays. Loaded into its frame when it opens (game_rooms/_action_window). The game
 # master only, a token of the board in the strip: anything else is a 404
 module GameTables
   module BoardTokens
