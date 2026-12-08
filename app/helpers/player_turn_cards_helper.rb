@@ -58,10 +58,10 @@ module PlayerTurnCardsHelper
     border-line bg-surface text-ink hover:bg-surface-raised disabled:hover:bg-surface
     aria-expanded:border-chosen-line aria-expanded:bg-primary-soft aria-expanded:text-primary-soft-ink
   ].join(" ").freeze
-  # Its chevron close to the word; once every verb is spent, the plate of the main button: all that is left to do
+  # Once every verb is spent, the plate of the main button: all that is left to do
   END_TURN_CLASSES = {
-    left: "#{FOOT_BUTTON_CLASSES} #{FOOT_BUTTON_TONE_CLASSES} gap-0.5 pr-2 pl-3",
-    nothing_left: "#{FOOT_BUTTON_CLASSES} gap-0.5 pr-2 pl-3 border-transparent bg-primary text-primary-ink " \
+    left: "#{FOOT_BUTTON_CLASSES} #{FOOT_BUTTON_TONE_CLASSES} px-3",
+    nothing_left: "#{FOOT_BUTTON_CLASSES} px-3 border-transparent bg-primary text-primary-ink " \
                   "hover:bg-primary-hover"
   }.freeze
   REACT_CLASSES = "#{FOOT_BUTTON_CLASSES} #{FOOT_BUTTON_TONE_CLASSES} gap-1.5 px-3".freeze
