@@ -150,6 +150,19 @@
   }
 }
 
+/* animate-spell-peek: the big card of a spell grows from the card of the hand under the pointer (SpellPeeksHelper).
+   Used with motion-safe:, like fade-in */
+@theme {
+  --animate-spell-peek: spell-peek 160ms ease-out;
+
+  @keyframes spell-peek {
+    from {
+      opacity: 0.3;
+      transform: scale(0.42);
+    }
+  }
+}
+
 /* animate-toast-in: a floating message (shared/_toast) slides down from the top of the screen, like a notification.
    Used with motion-safe:, like fade-in */
 @theme {

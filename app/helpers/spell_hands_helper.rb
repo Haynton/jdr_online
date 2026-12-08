@@ -18,12 +18,12 @@ module SpellHandsHelper
     [--stripe:color-mix(in_srgb,var(--color-brass)_9%,var(--color-surface))]
     bg-[repeating-linear-gradient(45deg,var(--stripe)_0_5px,var(--color-surface)_5px_10px)]
   ].join(" ").freeze
-  # The window of « Grimoire », in the middle of the screen like the big card of a spell; the whole screen less 8 px on
-  # a phone
+  # The window of « Grimoire », in the middle of the screen like the big card of a spell, with the big card beside it
+  # (232 px and 16 px between, half of it to the left) and as high as it; the whole screen less 8 px on a phone
   GRIMOIRE_WINDOW_CLASSES = %w[
     fixed top-1/2 left-1/2 z-50 flex max-h-[min(36rem,calc(100dvh-2rem))] w-85 -translate-1/2 flex-col
     rounded-[18px] border border-line bg-surface text-ink shadow-2xl max-md:inset-2 max-md:max-h-none max-md:w-auto
-    max-md:translate-0
+    max-md:translate-0 md:max-h-[min(24.875rem,calc(100dvh-2rem))] md:-translate-x-[calc(50%+7.75rem)]
   ].join(" ").freeze
   GRIMOIRE_LEVEL_CLASSES = %w[
     sticky top-0 z-1 flex items-center gap-2 bg-surface pt-3 pb-1 text-[9.5px] leading-[normal] font-bold
@@ -31,7 +31,8 @@ module SpellHandsHelper
   ].join(" ").freeze
   GRIMOIRE_PICK_CLASSES = %w[
     flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.75 text-left text-ink
-    hover:bg-surface-raised before:size-2 before:shrink-0 before:rotate-45 before:bg-(--tone)
+    hover:bg-surface-raised data-shown:bg-surface-raised before:size-2 before:shrink-0 before:rotate-45
+    before:bg-(--tone)
     data-refused:*:opacity-50 data-refused:before:opacity-50
   ].join(" ").freeze
   PIN_CLASSES = {

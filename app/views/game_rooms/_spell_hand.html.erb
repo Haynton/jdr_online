@@ -1,10 +1,12 @@
 <%# The hand of spells above the turn card of a player (SpellHandsHelper): the spells they keep at hand, eight at most,
     each a small card of the deck which opens its big card, then « Grimoire », every spell they may cast (first on a
-    phone). Drawn with the card, sent again by morphing when it changes (what a spell costs, a spell put in hand) %>
+    phone). Drawn with the card, sent again by morphing when it changes (what a spell costs, a spell put in hand).
+    A card under the pointer shows its big card above it (spell_peek_controller.js) %>
 <% spells = spell_deck_spells(character) %>
 <% hand = spell_hand(character, spells) %>
 <ol id="<%= SpellHandsHelper::HAND_ID %>" class="<%= SpellHandsHelper::HAND_CLASSES %>"
-    aria-label="<%= t("game_rooms.spell_hand.title") %>" data-spell-deck-target="hand" <%= tag.attributes(data: spec_tag("hand")) %>>
+    aria-label="<%= t("game_rooms.spell_hand.title") %>" data-spell-deck-target="hand" <%= tag.attributes(data: spec_tag("hand")) %>
+    data-action="pointerover->spell-peek#hover pointerout->spell-peek#leave focusin->spell-peek#focus focusout->spell-peek#leave click->spell-peek#hide">
   <% spell_hand_spells(spells, hand).each do |spell| %>
     <%= render "game_rooms/spell_deck_card", spell: spell, character: character, token: token, style: nil %>
   <% end %>
@@ -21,3 +23,7 @@
     </button>
   </li>
 </ol>
+<%# The big card of the spell under the pointer, filled by spell_peek_controller.js; read by the eye only, its card
+    opening on a click says the same %>
+<div class="<%= SpellPeeksHelper::CARD_CLASSES %> <%= SpellPeeksHelper::HAND_PEEK_CLASSES %>" aria-hidden="true"
+     data-spell-peek-target="handPeek"></div>

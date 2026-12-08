@@ -1,10 +1,17 @@
 <%# « Grimoire », opened from the last card of the hand (game_rooms/_spell_hand): in the middle of the screen, every
     spell the player may cast, by level with the slots left, each opening its big card (a spell is cast from here
     even when it is not in hand), and a round button which puts it in hand or takes it out (GameTables::SpellHandsController).
-    Its window shown by spell_deck_controller.js, its list sent again by morphing when the hand changes %>
+    Its window shown by spell_deck_controller.js, its list sent again by morphing when the hand changes. Beside it, the
+    big card of the spell under the pointer or the keyboard (spell_peek_controller.js), the first one at hand at first %>
 <div id="<%= SpellHandsHelper::GRIMOIRE_ID %>" class="<%= SpellHandsHelper::GRIMOIRE_WINDOW_CLASSES %>" hidden
      role="dialog" aria-labelledby="<%= SpellHandsHelper::GRIMOIRE_ID %>-title" tabindex="-1"
-     data-spell-deck-target="grimoire" <%= tag.attributes(data: spec_tag("grimoire")) %>>
+     data-spell-deck-target="grimoire" <%= tag.attributes(data: spec_tag("grimoire")) %>
+     data-action="pointerover->spell-peek#showInGrimoire focusin->spell-peek#showInGrimoire turbo:morph-element->spell-peek#markShown">
   <%= render "game_rooms/spell_hand/grimoire_list", character: character, token: token, spells: spells, piles: piles,
                                                     tabs: tabs, changeable: changeable %>
+  <% shown = spell_peek_first(spells, spell_hand(character, spells)) %>
+  <div class="<%= SpellPeeksHelper::CARD_CLASSES %> <%= SpellPeeksHelper::GRIMOIRE_PEEK_CLASSES %>" aria-hidden="true"
+       data-key="<%= shown["key"] %>" data-spell-peek-target="grimoirePeek">
+    <%= render "game_rooms/spell_hand/peek_face", spell: shown, character: character, token: token %>
+  </div>
 </div>

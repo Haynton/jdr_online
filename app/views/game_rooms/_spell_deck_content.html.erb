@@ -21,6 +21,7 @@
   <% if hand %>
     <%= render "game_rooms/spell_hand/grimoire", character: character, token: token, spells: spells, piles: piles,
                                                 tabs: tabs, changeable: changeable %>
+    <%= render "game_rooms/spell_hand/peek_faces", character: character, token: token, spells: spells %>
   <% else %>
   <div class="flex justify-center pt-5" data-spell-deck-target="fan">
     <% piles.each do |level, pile| %>

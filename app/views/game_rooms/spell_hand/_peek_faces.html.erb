@@ -1,0 +1,7 @@
+<%# The face of each spell's big card read before choosing it, waiting in a template for spell_peek_controller.js to
+    copy it above a card of the hand or beside « Grimoire » %>
+<% spells.each do |spell| %>
+  <template data-spell-peek-target="face" data-key="<%= spell["key"] %>">
+    <%= render "game_rooms/spell_hand/peek_face", spell: spell, character: character, token: token %>
+  </template>
+<% end %>

@@ -3,7 +3,8 @@ require "application_system_test_case"
 # The deck of spells of a player out of a fight, in the browser (spell_deck_controller.js): « Sorts » of the card opens
 # it on the cantrips, a tab of the band shows the cards of its level, a card chosen opens big and the band offers the
 # levels that pay it, « Utiliser » writes the line in the feed and closes the deck; Escape closes the big card, then
-# the deck, without asking to leave the game
+# the deck, without asking to leave the game. On the turn, the big card of a spell pointed at in the hand or in
+# « Grimoire » (spell_peek_controller.js)
 class SpellDeckTest < ApplicationSystemTestCase
   include TurnAttackBoard
 
@@ -105,6 +106,25 @@ class SpellDeckTest < ApplicationSystemTestCase
     within("#spell-deck-card-misty-step") { click_on "Lancer" }
 
     assert_selector "aside[aria-labelledby=game-room-chat-title]", text: "Grom lance Foulée brumeuse"
+  end
+
+  test "on the turn, a card of the hand under the pointer shows its big card; « Grimoire » shows the line pointed at" do
+    start_the_turns
+    visit game_table_path(@game_table)
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-peek]", "spell-peek")
+
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("#game-room-spell-hand button[data-key=bless]").hover
+    assert_selector "[data-spell-peek-target=handPeek][data-shown]", text: "Bénédiction"
+
+    find("button[aria-controls=game-room-spell-grimoire]").click
+    within("#game-room-spell-grimoire") do
+      assert_selector "[data-spell-peek-target=grimoirePeek]", text: "Trait de feu"
+      find("button[data-key=misty-step]").hover
+      assert_selector "[data-spell-peek-target=grimoirePeek]", text: "Foulée brumeuse"
+      assert_selector "button[data-key=misty-step][data-shown]"
+    end
   end
 
   test "on the turn of a player, the game master reads their deck from the card of the turn, nothing to cast" do
