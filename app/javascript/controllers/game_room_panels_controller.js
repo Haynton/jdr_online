@@ -193,9 +193,13 @@ export default class extends Controller {
 
   // A window (« Ma fiche », data-window) stays in the middle of the screen
   fitPanel(panel) {
+    const wideScreen = window.matchMedia(PANEL_SCREEN).matches
+    if (panel.dataset.movedTo && wideScreen) return
+
+    this.forgetWhereMoved(panel)
     panel.style.top = ""
     panel.style.maxHeight = ""
-    if (panel.hasAttribute("data-window") || !window.matchMedia(PANEL_SCREEN).matches) return
+    if (panel.hasAttribute("data-window") || !wideScreen) return
 
     const column = panel.getBoundingClientRect()
     const top = Math.max(PANEL_SCREEN_MARGIN - PANEL_GAP, ...this.edgesInColumn(TOP_OF_COLUMN, column, "bottom"))
@@ -203,6 +207,14 @@ export default class extends Controller {
                             ...this.edgesInColumn(FOOT_OF_COLUMN, column, "top"))
     panel.style.top = `${(top + bottom) / 2}px`
     panel.style.maxHeight = `${bottom - top - 2 * PANEL_GAP}px`
+  }
+
+  // A panel moved by its title (window_drag_controller.js) back to its column, on a phone
+  forgetWhereMoved(panel) {
+    if (!panel.dataset.movedTo) return
+
+    delete panel.dataset.movedTo
+    Object.assign(panel.style, { left: "", bottom: "", translate: "" })
   }
 
   // The edge facing the panel of each element shown in its column: at the top of the screen for the top, at the

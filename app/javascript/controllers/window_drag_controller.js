@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // son titre et garde sa place pour les ouvertures suivantes »): where it is let go is kept on the window
 // (data-moved-to), which frame_dialog_controller.js#placeBeside reads at the next opening. Never under the cameras
 // nor out of the screen; not on a phone, where it keeps the whole width above the card. « Grimoire » moves the same
-// way, its big card following it (window-drag:moved)
+// way, its big card following it (window-drag:moved), and so do the dice and the rules (game_rooms/_panel)
 const WIDE_SCREEN = "(min-width: 768px)"
 const TOP_RESERVE = 88
 const SCREEN_MARGIN = 16

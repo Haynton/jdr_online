@@ -143,6 +143,14 @@ class GameRoomDiceTest < ActionDispatch::IntegrationTest
     assert_not_includes player_streams, "#{@game_table.to_gid_param}:#{GameTableChannel::GAME_MASTER_AUDIENCE}"
   end
 
+  test "the dice and the rules move by their title, the other panels stay beside the bar" do
+    sign_in @game_master
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-panel-dice[data-controller=window-drag] header[data-window-drag-target=handle]"
+    assert_select "#game-room-panel-npcs[data-controller=window-drag]", count: 0
+  end
+
   test "the panel offers the dice, the modes of the template, and the hidden roll to the game master only" do
     sign_in @game_master
     get game_table_path(@game_table)
