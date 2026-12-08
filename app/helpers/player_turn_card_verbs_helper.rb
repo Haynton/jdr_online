@@ -1,6 +1,32 @@
 # The verbs of the turn card of a player (game_rooms/player_turn_card/_foot_playing), the only buttons of the turn:
 # what each opens, and why it greys once all it would spend is used
 module PlayerTurnCardVerbsHelper
+  # The tones of the room's full buttons, pastel browns or golds of the theme, without a border (Anthony, 9 December):
+  # a ground and its ink; also the squares of the card out of the turns (StoryCardsHelper)
+  HUD_TONES = {
+    sheet: "bg-hud-sheet text-hud-sheet-ink",
+    inventory: "bg-hud-inventory text-hud-inventory-ink",
+    spells: "bg-hud-spells text-hud-spells-ink",
+    rules: "bg-hud-rules text-hud-rules-ink",
+    dice: "bg-hud-dice text-hud-dice-ink"
+  }.freeze
+  # A verb of the turn, colored, its icon and its name (Anthony, 9 December: « pas de bouton coloré avec icône ? »),
+  # like the game master's buttons; the name for screen readers alone on a phone
+  BUTTON_CLASSES = %w[
+    inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.75 text-xs font-semibold
+    whitespace-nowrap transition hover:brightness-110 focus-visible:outline-2
+    focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50
+    disabled:hover:brightness-100 max-md:px-2.5
+  ].join(" ").freeze
+  BUTTON_TONES = {
+    attack: :sheet, spells: :spells, actions: :rules, items: :inventory, react: :sheet, ask_roll: :dice
+  }.freeze
+  RAIL_CLASSES = "flex min-w-0 items-center gap-1.5".freeze
+
+  def verb_button_classes(key)
+    "#{BUTTON_CLASSES} #{HUD_TONES.fetch(BUTTON_TONES.fetch(key))}"
+  end
+
   # The verbs of the turn the template offers, in the order of the mockup: what each opens, and why it greys
   def player_turn_verbs(token)
     [attack_verb(token), spells_verb(token), general_actions_verb(token), item_uses_verb(token)].compact

@@ -6,7 +6,6 @@ module StoryCardsHelper
   STAT_VALUE_CLASSES = "text-xl leading-tight font-extrabold tabular-nums".freeze
   # Out of the turns, the turn card (situation :free): the line under the name, « Hors combat » in its foot
   SUBTITLE_CLASSES = "mt-0.5 truncate text-xs text-muted".freeze
-  FREE_NOTE_CLASSES = "ml-auto shrink-0 text-[11px] text-muted".freeze
 
   # The panels the card opens, in this order, when the room offers them (game_rooms/_toolbar opens the same; decision
   # of Anthony, 4 December: from 768 px the card takes them over from the bar). On the player's turn, the spells give
@@ -19,15 +18,17 @@ module StoryCardsHelper
   STORY_CARD_PANELS = %w[character spells rules dice].freeze
   INVENTORY_TAB = "inventory".freeze
   TURN_GIVEN_PANELS = %w[spells].freeze
-  # Its small squares, full and of one color each, like the buttons of a video game (Anthony, 8 December)
+  # Its small squares, of one hue each, like the buttons of a video game (Anthony, 8 December), in the tones of the
+  # theme (PlayerTurnCardVerbsHelper::HUD_TONES)
   SQUARE_SHAPE_CLASSES = %w[
-    size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-hud-ink shadow-sm
+    size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg
     transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2
     focus-visible:outline-focus-ring
   ].join(" ").freeze
   SQUARE_COLOR_CLASSES = {
-    "character" => "bg-hud-sheet", INVENTORY_TAB => "bg-hud-inventory", "spells" => "bg-hud-spells",
-    "rules" => "bg-hud-rules", "dice" => "bg-hud-dice"
+    "character" => PlayerTurnCardVerbsHelper::HUD_TONES[:sheet], INVENTORY_TAB => PlayerTurnCardVerbsHelper::HUD_TONES[:inventory],
+    "spells" => PlayerTurnCardVerbsHelper::HUD_TONES[:spells], "rules" => PlayerTurnCardVerbsHelper::HUD_TONES[:rules],
+    "dice" => PlayerTurnCardVerbsHelper::HUD_TONES[:dice]
   }.freeze
 
   # The place of the player's own character in the strip, out of the turns; nil for the game master

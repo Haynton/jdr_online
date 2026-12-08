@@ -42,11 +42,12 @@ module TurnCardsHelper
     has-[#game-room-out-of-fight:not([hidden])]:z-50 group-data-editing-map/room:hidden!
     lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88 max-md:right-2 max-md:bottom-21 max-md:left-2
   ].join(" ").freeze
+  PLAYER_MIDDLE_ID = "game-room-turn-middle".freeze
+  PLAYER_ORDER_ID = "game-room-turn-order".freeze
+  WHO_PLAYS_ID = "game-room-who-plays".freeze
   PLAYER_ORDER_ROW_CLASSES = %w[
     flex max-w-full min-w-0 items-end gap-2 max-md:w-full max-md:flex-col max-md:items-start max-md:gap-0
   ].join(" ").freeze
-  # « Tour 2 · Pip joue », on the line of the foot of the portraits
-  PLAYER_ROUND_PILL_CLASSES = "pointer-events-auto mb-1.5 shrink-0 #{TURN_STATUS_PILL_CLASSES}".freeze
 
   # The bottom of the game master (mockup turn-bottom.html): no card of a fighter, one row, every fighter in the order,
   # then his island, two by two (decision of Anthony, 8 December): « Agir » and the round, « Demander un jet » and
@@ -58,7 +59,7 @@ module TurnCardsHelper
   # 8 December): its head, the round, who plays and « Fin du tour par tour »; its foot as a player's. As wide as a
   # player's card: sized by its words, it pushed the portraits beside it when the turn passed
   GAME_MASTER_DOCK_CLASSES = %w[
-    pointer-events-auto relative flex w-114 max-w-full shrink-0 flex-col rounded-xl border border-line bg-surface px-3.5
+    pointer-events-auto relative flex w-128 max-w-full shrink-0 flex-col rounded-xl border border-line bg-surface px-3.5
     py-3 shadow-lg max-md:w-full
   ].join(" ").freeze
   GAME_MASTER_ROUND_ICON_CLASSES = %w[
@@ -80,16 +81,9 @@ module TurnCardsHelper
     md:hidden
   ].join(" ").freeze
 
-  # « Agir » says what it does (decision of Anthony, 8 December): play the creature whose turn it is, or, while a
-  # player plays, pick the creature that reacts
-  def game_master_act_label(middle)
-    return t("game_rooms.combat_strip.make_react") if middle.fighters.first.side == :player
-
-    t("game_rooms.combat_strip.play_creature", name: middle.name)
-  end
-
-  # What « Agir » needs to know (act_window_controller.js): the token of the one who plays, whether a player plays
-  # (then « Agir » picks the creature that reacts), the place of that player, the address of the window of a token
+  # What the card of the actions needs to know (act_window_controller.js): the token of the one who plays, whether a
+  # player plays (then « Faire réagir » picks the creature that reacts), the place of that player, the address of the
+  # window of a token
   def act_window_data(game_room, middle)
     { act_window_url_value: action_window_url_template(game_room.game_table),
       act_window_playing_token_value: middle.fighters.first.token&.id,
@@ -111,12 +105,6 @@ module TurnCardsHelper
                   out_of_fight:, playing: in_fight[current_index],
                   played_keys: in_fight.first(current_index).map(&:key),
                   first_key: in_fight.first.key)
-  end
-
-  # « Tour 2 · Pip joue »
-  def turn_strip_status_text(game_room, turn_strip)
-    t("game_rooms.combat_strip.round_playing", count: game_room.game_table.turn_by_turn.round,
-                                               name: turn_strip.playing.name)
   end
 
   # « Tour 2 » alone: the title of the game master's island (decision of Anthony, 8 December), the portrait of the one
