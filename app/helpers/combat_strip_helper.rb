@@ -2,12 +2,11 @@
 # what each person may see (the game master everything and the quick sheets; a player never the hit points of an NPC or
 # an enemy, and their own place opens their panel « Ma fiche »)
 module CombatStripHelper
-  # The color of its token on the board (decision of Anthony, 6 December)
-  # « joue » above the square portrait of the one who plays (mockup turn-bottom.html)
+  # The gold line under the square portrait of the one who plays, lifted over it
   PLAYING_NOW_CLASSES = %w[
-    pointer-events-none absolute -top-4.5 left-1/2 -translate-x-1/2 rounded-full bg-primary-soft px-1.5 py-px
-    text-[10px] leading-[normal] font-bold whitespace-nowrap text-primary-soft-ink
+    pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-brass
   ].join(" ").freeze
+  # The color of its token on the board (decision of Anthony, 6 December)
   PORTRAIT_SIDE_CLASSES = {
     player: "bg-player-token text-token-letters", npc: "bg-npc-token text-token-letters",
     enemy: "bg-enemy-token text-token-letters"

@@ -2016,6 +2016,7 @@ fr:
       spent: "%{action} utilisée"
     combat_strip:
       act: "Agir"
+      reacting_hint: "Choisissez la créature qui réagit : un jeton ou un portrait"
       ask_roll: "Demander un jet"
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
@@ -2054,7 +2055,6 @@ fr:
       raise_condition_level: "Monter le niveau de %{label}"
       round: "Tour %{count}"
       round_playing: "Tour %{count} · %{name} joue"
-      playing_now: "joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"

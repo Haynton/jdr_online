@@ -2045,6 +2045,7 @@ en:
       spent: "%{action} used"
     combat_strip:
       act: "Act"
+      reacting_hint: "Pick the creature that reacts: a token or a portrait"
       ask_roll: "Ask for a roll"
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -2083,7 +2084,6 @@ en:
       raise_condition_level: "Raise the level of %{label}"
       round: "Round %{count}"
       round_playing: "Round %{count} · %{name} plays"
-      playing_now: "plays"
       slot: "Level %{level} slot %{number} used"
       slots_left: "%{left} of %{total}"
       spell_level: "Level %{level}"
