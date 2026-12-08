@@ -71,7 +71,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
     assert_select "##{JukeboxSender::ELEMENT_ID}[hidden][data-jukebox-state-value*=?]", "epic_boss_battle"
   end
 
-  test "the game master has « Jukebox »: one track per mood, its credits, what plays" do
+  test "the game master has « Jukebox »: one track per mood, what plays" do
     JukeboxPlayer.new(@game_table).call("play", track_key: "epic_boss_battle")
     sign_in @game_master
 
@@ -81,7 +81,6 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
       assert_select "##{JukeboxSender::NOW_PLAYING_ID}", text: /Combat/
       assert_select "button[aria-pressed=true][aria-label=?][title=?]", "En boucle", "En boucle"
       assert_select "button[aria-label=?]:not([aria-pressed])", "Pause"
-      assert_select "a[href=?]", "https://opengameart.org/content/boss-battle-music"
       assert_select "button[aria-label=?]", "Jouer « Combat »"
     end
   end

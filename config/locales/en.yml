@@ -783,6 +783,8 @@ en:
       hosting_site: "Site and database: Heroku, a service of Salesforce, Inc. (San Francisco, United States), servers in Europe."
       hosting_title: "Hosting and services"
       icons: "Lucide icons, under the ISC License, part of them from Feather, under the MIT License."
+      jukebox_source: "Source"
+      jukebox_track: "Jukebox music “%{mood}”: “%{title}” by %{author}, under the %{license} license."
       publication_director: "Publication director: the project team."
       publisher: "Fumble Quest is a final project, made by a team of students of the Le Wagon bootcamp."
       publisher_title: "Publisher"
@@ -2243,10 +2245,8 @@ en:
         tabs: "Parts of the reference"
         title: "Reference"
       jukebox:
-        credit: "“%{title}”, %{author}, %{license}"
         play: "Play"
         play_track: "Play “%{name}”"
-        source: "Source"
         title: "Jukebox"
       jukebox_now_playing:
         loop: "Loop"

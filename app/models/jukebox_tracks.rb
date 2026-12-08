@@ -1,6 +1,6 @@
 # The tracks the game master plays to the table from the room (« Jukebox »), shipped with the application: free music
-# only, credited in the panel and in the legal notice. One track per mood, named by its mood. A new mood: its key in
-# MOODS, its name in jukebox.moods (fr.yml and en.yml), its track here and its file in app/assets/sounds/jukebox
+# only, credited in the legal notice. One track per mood, named by its mood. A new mood: its key in MOODS, its name in
+# jukebox.moods (fr.yml and en.yml), its track here and its file in app/assets/sounds/jukebox
 module JukeboxTracks
   JukeboxTrack = Data.define(:key, :mood, :title, :author, :license, :source_url) do
     def file
