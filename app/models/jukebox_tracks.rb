@@ -1,0 +1,23 @@
+# The tracks the game master plays to the table from the room (« Jukebox »), shipped with the application: free music
+# only, credited in the panel and in the legal notice. A new track: its file in app/assets/sounds/jukebox, its line
+# here, its name in jukebox.tracks (fr.yml and en.yml); a new mood: its key in MOODS, its name in jukebox.moods
+module JukeboxTracks
+  JukeboxTrack = Data.define(:key, :mood, :title, :author, :license, :source_url) do
+    def file
+      "jukebox/#{key}.m4a"
+    end
+  end
+
+  MOODS = %w[combat].freeze
+  LICENSES = %w[CC0 CC-BY-4.0].freeze
+
+  ALL = [
+    JukeboxTrack.new(key: "epic_boss_battle", mood: "combat", title: "Epic Boss Battle", author: "Juhani Junkala",
+                     license: "CC0", source_url: "https://opengameart.org/content/boss-battle-music")
+  ].freeze
+
+  # The track of that key, nil for a key the registry does not know
+  def self.find(key)
+    ALL.find { |track| track.key == key }
+  end
+end

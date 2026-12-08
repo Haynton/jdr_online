@@ -727,6 +727,11 @@ fr:
       create_account: "Créer un compte"
       have_account: "Déjà un compte ?"
       sign_in: "Se connecter"
+  jukebox:
+    moods:
+      combat: "Combat"
+    tracks:
+      epic_boss_battle: "Combat épique"
   layouts:
     settings:
       back_to_settings: "Paramètres"
