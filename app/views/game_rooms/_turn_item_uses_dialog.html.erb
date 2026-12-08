@@ -1,11 +1,5 @@
 <%# The window « Objets » of a player (decisions of 4 December): empty until « Objets » of the card of their
     turn is clicked; the items of the bag and the weapons then load into the frame
-    (game_tables/board_tokens/item_uses/new), and frame_dialog_controller.js opens it. An item used or a weapon swapped
+    (game_tables/board_tokens/item_uses/new), and frame_dialog_controller.js opens it beside the card (TurnWindowsHelper). An item used or a weapon swapped
     closes it (closeOnSuccess); a refused one stays in it, saying why %>
-<dialog id="turn-item-uses-dialog" aria-labelledby="turn-item-uses-dialog-title" tabindex="-1" data-turbo-prefetch="false"
-        class="m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/40 open:flex"
-        data-controller="frame-dialog"
-        data-action="turbo:frame-load->frame-dialog#open click->frame-dialog#closeOnBackdrop close->frame-dialog#empty turbo:submit-end->frame-dialog#closeOnSuccess turbo:before-cache@document->frame-dialog#close">
-  <%= turbo_frame_tag ItemUsesHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",
-                                             data: { frame_dialog_target: "frame" } %>
-</dialog>
+<%= turn_window(id: "turn-item-uses-dialog", frame: ItemUsesHelper::FRAME) %>

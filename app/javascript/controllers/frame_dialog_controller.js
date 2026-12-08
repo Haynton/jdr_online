@@ -13,13 +13,19 @@ import { pageRefreshesByMorphing } from "page_refresh"
 // modal: false, anchor: a window that leaves the page behind it in use (« Attaquer » of the game room, decision of
 // Anthony, 4 December: its targets are chosen on the board too, as in the mock-up turn-actions.html), shown without
 // a backdrop just above the element of the anchor, 12 px from it, centred on it; Escape closes it (closeWithEscape:
-// only a modal window closes by itself), a click beside it does not
+// only a modal window closes by itself), a click beside it does not.
+// side: "left", a small window of the turn (TurnWindowsHelper) on the left of its anchor, its foot level with the foot
+// of the anchor, never under the cameras (TOP_RESERVE); where its title moved it (window_drag_controller.js), there
+// again. On a phone, above the anchor, the whole width
 const ANCHOR_GAP = 12
 const SCREEN_MARGIN = 16
+const TOP_RESERVE = 88
+const PHONE_MARGIN = 8
+const WIDE_SCREEN = "(min-width: 768px)"
 
 export default class extends Controller {
   static targets = ["frame"]
-  static values = { refreshAfterSave: Boolean, modal: { type: Boolean, default: true }, anchor: String }
+  static values = { refreshAfterSave: Boolean, modal: { type: Boolean, default: true }, anchor: String, side: String }
 
   // A window kept open across a refresh that replaces the page (data-turbo-permanent: the game room) is put back into
   // the new page, out of the top layer: open, but no longer a window over the page. It opens as one again (the
@@ -46,6 +52,8 @@ export default class extends Controller {
     if (this.modalValue || !this.element.open || !anchor) return
 
     const box = anchor.getBoundingClientRect()
+    if (this.sideValue === "left") return this.placeBeside(box)
+
     const width = this.element.offsetWidth
     const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, SCREEN_MARGIN),
                           window.innerWidth - width - SCREEN_MARGIN)
@@ -53,6 +61,29 @@ export default class extends Controller {
       left: `${left}px`,
       bottom: `${window.innerHeight - box.top + ANCHOR_GAP}px`,
       maxHeight: `${box.top - ANCHOR_GAP - SCREEN_MARGIN}px`
+    })
+  }
+
+  placeBeside(box) {
+    if (!window.matchMedia(WIDE_SCREEN).matches) return this.placeAboveOnAPhone(box)
+
+    this.element.style.maxHeight = `${window.innerHeight - TOP_RESERVE - SCREEN_MARGIN}px`
+    const height = this.element.offsetHeight
+    const moved = this.element.dataset.movedTo?.split(",").map(Number)
+    const [left, top] = moved ?? [box.left - this.element.offsetWidth - ANCHOR_GAP, box.bottom - height]
+    Object.assign(this.element.style, {
+      left: `${Math.min(Math.max(left, SCREEN_MARGIN), window.innerWidth - this.element.offsetWidth - SCREEN_MARGIN)}px`,
+      top: `${Math.min(Math.max(top, TOP_RESERVE), window.innerHeight - height - SCREEN_MARGIN)}px`,
+      bottom: "auto"
+    })
+  }
+
+  placeAboveOnAPhone(box) {
+    Object.assign(this.element.style, {
+      left: `${PHONE_MARGIN}px`,
+      top: "auto",
+      bottom: `${window.innerHeight - box.top + PHONE_MARGIN}px`,
+      maxHeight: `${box.top - 2 * PHONE_MARGIN}px`
     })
   }
 

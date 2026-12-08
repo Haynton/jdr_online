@@ -8,8 +8,8 @@
   <% item_uses = @game_table.item_uses %>
   <% items = usable_items(character) %>
   <% weapons = item_uses.weapon_swap ? swappable_weapons(character) : [] %>
-  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
-    <h2 id="turn-item-uses-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
+  <header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
+    <h2 id="turn-item-uses-dialog-title" class="<%= TurnWindowsHelper::TITLE_CLASSES %>"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="frame-dialog#close">
       <%= render "shared/icons/x", css_class: "size-4" %>

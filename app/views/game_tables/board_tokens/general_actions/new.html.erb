@@ -4,9 +4,9 @@
     improvised one, in the words of the player for the game master. general_action_form_controller.js lets « Faire » go
     once an action is chosen, and the improvised one once its words are written %>
 <%= turbo_frame_tag GeneralActionsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
-  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
+  <header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
     <% one_cost = one_general_action_cost?(@game_table) %>
-    <h2 id="turn-general-actions-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
+    <h2 id="turn-general-actions-dialog-title" class="<%= TurnWindowsHelper::TITLE_CLASSES %>"><%= t(".title") %></h2>
     <% if one_cost %>
       <p class="<%= badge_classes(:cost) %> mr-3">
         <span class="sr-only"><%= t(".each_costs") %></span><%= general_action_cost(@game_table, general_action_costs(@game_table).first) %>
