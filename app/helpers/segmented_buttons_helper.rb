@@ -8,6 +8,8 @@ module SegmentedButtonsHelper
     transition-colors hover:bg-surface/60
     aria-pressed:bg-primary-soft aria-pressed:font-bold aria-pressed:text-primary-soft-ink aria-pressed:shadow-sm
     aria-pressed:ring-1 aria-pressed:ring-chosen-line aria-pressed:ring-inset
+    aria-expanded:bg-primary-soft aria-expanded:font-bold aria-expanded:text-primary-soft-ink aria-expanded:shadow-sm
+    aria-expanded:ring-1 aria-expanded:ring-chosen-line aria-expanded:ring-inset
     disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent
   ].join(" ").freeze
   # On a phone the icon alone, its text kept for screen readers and in the tooltip
@@ -18,8 +20,8 @@ module SegmentedButtonsHelper
     tag.div(capture(&buttons), class: RAIL_CLASSES, role: "group", aria: { label: }, data: spec_tag(spec))
   end
 
-  # pressed: the one in use (written by the server, so a morphing keeps it); spec: its data-spec name; the other
-  # options go to the button (disabled, title, data for its Stimulus action)
+  # pressed: the one in use (written by the server, so a morphing keeps it), or aria: { expanded: } for one that
+  # opens a panel; spec: its data-spec name; the other options go to the button (disabled, title, class, data)
   def segmented_button(label:, icon: nil, pressed: false, icon_only_on_phone: false, **options)
     render "shared/segmented_button", label:, icon:, icon_only_on_phone:,
                                       options: segmented_button_options(options, pressed:)
@@ -29,6 +31,7 @@ module SegmentedButtonsHelper
 
   def segmented_button_options(options, pressed:)
     spec = options.delete(:spec)
-    options.merge(type: "button", aria: { pressed: }, data: { **options.fetch(:data, {}), **spec_tag(spec) })
+    aria = options.fetch(:aria) { { pressed: } }
+    options.merge(type: "button", aria:, data: { **options.fetch(:data, {}), **spec_tag(spec) })
   end
 end

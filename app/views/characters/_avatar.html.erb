@@ -2,8 +2,8 @@
     place it would take, dashed, with a silhouette. css_class: its size; icon_class: the size of the silhouette;
     round: true, round like its token in play (the band of the creation); initials: true, in the game room, its
     initials on the color of its side instead, like its token and its place in the strip (decision of Anthony,
-    5 December), initials_class: their size. Decorative: the name of the character is always written beside it %>
-<% corner_classes = local_assigns[:round] ? "rounded-full" : "rounded-xl" %>
+    5 December), initials_class: their size; corner_class: other corners (the turn card). Decorative: the name of the character is always written beside it %>
+<% corner_classes = local_assigns[:corner_class] || (local_assigns[:round] ? "rounded-full" : "rounded-xl") %>
 <% if character.avatar.attached? %>
   <%= image_tag character.avatar, alt: "", aria: { hidden: true },
                                   class: "#{css_class} shrink-0 #{corner_classes} bg-field object-cover" %>
