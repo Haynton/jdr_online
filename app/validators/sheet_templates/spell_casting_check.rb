@@ -10,13 +10,19 @@ module SheetTemplates
   # divided (damage_divisor), never under minimum nor over maximum (SpellCasting#concentration_save_difficulty).
   # healing: the fields of the spells that heal (SpellCasting#healing_of), their dice and those a higher slot adds
   # (text), whether the spellcasting modifier is added (yes or no) and how many targets (number). range_from: the number
-  # field of the spells that says how far they reach, in the unit of the grid (SpellCasting#range_of)
+  # field of the spells that says how far they reach, in the unit of the grid (SpellCasting#range_of). area: the fields
+  # of the spells that say the area they hit on the map, and the geometry of each option of their shape
+  # (SpellCasting#area_of)
   class SpellCastingCheck < Check
     PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label
-                    concentration_save healing range_from].freeze
+                    concentration_save healing range_from area].freeze
     # The healing setting that names each field of the spells, with the type of that field
     HEALING_FIELD_TYPES = { "dice_from" => "text", "per_slot_level_from" => "text", "adds_modifier_from" => "boolean",
                             "targets_from" => "number" }.freeze
+    # The area setting that names each field of the spells, with the type of that field
+    AREA_FIELD_TYPES = { "shape_from" => "choice", "size_from" => "number", "width_from" => "number",
+                         "height_from" => "number" }.freeze
+    AREA_PARAMETERS = (AREA_FIELD_TYPES.keys + %w[shapes]).freeze
     CASTING_TIME_PARAMETERS = %w[casting_time turn_action out_of_turn].freeze
     CONCENTRATION_SAVE_PARAMETERS = %w[field minimum damage_divisor maximum].freeze
     MAX_CASTING_TIMES = 8
@@ -40,7 +46,32 @@ module SheetTemplates
         errors << [:invalid_spell_concentration_from, {}]
       end
       errors + other_casting_times_errors(spell_casting["other_casting_times_label"]) +
-        concentration_save_errors(spell_casting["concentration_save"]) + healing_errors(spell_casting["healing"])
+        concentration_save_errors(spell_casting["concentration_save"]) + healing_errors(spell_casting["healing"]) +
+        area_errors(spell_casting["area"])
+    end
+
+    def area_errors(area)
+      return [] if area.nil? || valid_area?(area)
+
+      [[:invalid_spell_area, {}]]
+    end
+
+    def valid_area?(area)
+      area.is_a?(Hash) && area.key?("shape_from") && area.key?("size_from") && (area.keys - AREA_PARAMETERS).empty? &&
+        AREA_FIELD_TYPES.all? { |parameter, type| optional_spell_field?(area[parameter], type) } &&
+        valid_area_shapes?(area["shapes"], area["shape_from"])
+    end
+
+    # Each option of the shape field gets one geometry the map knows how to draw
+    def valid_area_shapes?(shapes, shape_key)
+      return false unless shapes.is_a?(Array) && shapes.all?(Hash)
+
+      options = fields_of("spell_fields").find { |field| field["key"] == shape_key }.to_h["options"].to_a
+      shapes.all? { |shape| valid_area_shape?(shape) } && shapes.pluck("shape").sort == options.sort
+    end
+
+    def valid_area_shape?(shape)
+      shape.keys.sort == %w[geometry shape] && SpellCasting::AREA_GEOMETRIES.include?(shape["geometry"])
     end
 
     def healing_errors(healing)

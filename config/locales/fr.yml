@@ -420,6 +420,7 @@ fr:
           unknown_spell_casting_parameter: "Le lancer des sorts : réglage inconnu « %{parameter} »"
           invalid_spell_range_from: "Le lancer des sorts : la portée (range_from) doit nommer un champ nombre des sorts"
           invalid_spell_healing: "Le lancer des sorts : les soins doivent nommer le champ texte des dés de soins des sorts (dice_from), et chacun de leurs autres réglages un champ des sorts du bon type"
+          invalid_spell_area: "Le lancer des sorts : la zone doit nommer le champ liste de la forme des sorts (shape_from) et le champ nombre de sa taille (size_from), sa largeur et sa hauteur des champs nombre, et donner à chaque option de la forme une géométrie connue (cone, cube, cylinder, emanation, line, sphere)"
           invalid_spell_casting_time_from: "Le lancer des sorts doit nommer le champ texte des sorts qui dit leur temps d'incantation"
           invalid_spell_concentration_from: "Le lancer des sorts : la concentration doit être lue dans un champ oui ou non des sorts"
           invalid_spell_concentration_save: "Le lancer des sorts : la sauvegarde de concentration demande un champ de la fiche qui se lance (field) et des nombres entiers positifs (minimum, damage_divisor, maximum)"

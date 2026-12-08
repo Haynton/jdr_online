@@ -27,6 +27,7 @@ class CombatStrip
   def initialize(game_room)
     @game_room = game_room
     @game_table = game_room.game_table
+    @roster = game_room.combat_roster
   end
 
   def groups
@@ -69,7 +70,7 @@ class CombatStrip
   end
 
   def player_fighters
-    @game_room.party.reject(&:draft?).map do |character|
+    @roster.party.reject(&:draft?).map do |character|
       fighter_of(character, :player, token: seen_tokens.find { |token| token.character_id == character.id })
     end
   end
@@ -80,48 +81,11 @@ class CombatStrip
   end
 
   def seen_tokens
-    @seen_tokens ||= tokens_of_the_board_seen
-  end
-
-  def tokens_of_the_board_seen
-    board_map = @game_table.board_map_seen_by(game_master: @game_room.game_master?)
-    return [] unless board_map
-
-    tokens = board_map.board_tokens.includes(character: { avatar_attachment: :blob }).to_a
-    @game_room.game_master? ? tokens : tokens.reject(&:hidden?)
+    @roster.tokens_seen_by(game_master: @game_room.game_master?)
   end
 
   def fighter_of(character, side, token: nil)
-    fields = side == :player ? @game_table.character_sheet_fields : @game_table.npc_sheet_fields
-    Fighter.new(character:, token:, side:, gauge: gauge_of(character, fields),
-                armor_class: character.armor_class_shown,
-                attacks: attacks_of(character, fields),
-                spell_slots: (side == :player ? character.spell_slot_pools : []))
-  end
-
-  # A creature's are in its sheet (CharacterVitals; TokenHitPoints for its token), a player's too
-  def gauge_of(character, fields)
-    return creature_gauge(character) unless character.pc?
-
-    field = fields.find { |candidate| candidate["receives_damage"] }
-    value = character.sheet.to_h[field["key"]] if field
-    return unless value.is_a?(Hash) && value["max"].to_i.positive?
-
-    { current: value["current"].to_i, max: value["max"].to_i }
-  end
-
-  def creature_gauge(character)
-    points = character.hit_points
-    { current: points["current"].to_i, max: points["max"].to_i } if points && points["max"].to_i.positive?
-  end
-
-  # A player's character attacks with the weapons it holds (CharacterSheets::WeaponAttacks); a creature with the
-  # attacks of its sheet
-  def attacks_of(character, fields)
-    return CharacterSheets::WeaponAttacks.new(character).call if character.pc?
-
-    field = fields.find { |candidate| candidate["type"] == "attacks" }
-    Array(character.sheet.to_h[field["key"]]) if field
+    @roster.fighter_of(character, side, token:)
   end
 
   def kind_name(fighter)
