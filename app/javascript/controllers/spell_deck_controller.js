@@ -39,8 +39,10 @@ export default class extends Controller {
     this.showOpened()
   }
 
+  // Written once: Turbo loads a frame again each time its attribute is written, even to the same value, and a second
+  // answer put back a closed « Grimoire » over the one just opened
   load() {
-    this.frameTargets.forEach((frame) => { frame.loading = "eager" })
+    this.frameTargets.filter((frame) => frame.loading !== "eager").forEach((frame) => { frame.loading = "eager" })
   }
 
   bigCardTargetConnected(bigCard) {
