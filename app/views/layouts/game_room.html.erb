@@ -36,6 +36,9 @@
 
       <%= render "game_rooms/top_bar", game_room: @game_room %>
       <%= render "game_rooms/combat_strip" %>
+      <% if @game_room.game_table.conditions.any? %>
+        <%= render "game_rooms/conditions_dialog", conditions: @game_room.game_table.conditions %>
+      <% end %>
       <%= render "game_rooms/initiative_prompt", game_table: @game_room.game_table, participation: @game_room.participation,
                                                  awaited: initiative_prompt_awaited?(@game_room) unless @game_room.game_master? %>
       <%# A roll the game master asks: their window and follow-up, the window of a player (RollRequests) %>
@@ -68,7 +71,7 @@
     <% if @game_room.game_master? %>
       <%# The window of the actions of a fighter, above the game master's card; its « Attaquer » on its left %>
       <%= turn_window(id: ActionWindowsHelper::DIALOG_ID, frame: ActionWindowsHelper::FRAME,
-                      anchor: "##{ActionWindowsHelper::DOCK_ID}", side: "above") %>
+                      anchor: "##{ActionWindowsHelper::DOCK_ID}", side: "above", width: :card) %>
       <%= render "game_rooms/turn_attack_dialog", anchor: "##{ActionWindowsHelper::DIALOG_ID}" %>
     <% else %>
       <%= render "game_rooms/turn_attack_dialog" %>
