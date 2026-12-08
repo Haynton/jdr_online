@@ -42,7 +42,7 @@ module RoomPresences
     end
 
     def stop_the_music
-      return if @game_table.reload.jukebox.blank?
+      return if @game_table.reload.jukebox_state.blank?
 
       JukeboxPlayer.new(@game_table, now: @now).call("stop")
     end

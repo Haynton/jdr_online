@@ -95,6 +95,6 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
   end
 
   def jukebox
-    @game_table.reload.jukebox
+    @game_table.reload.jukebox_state
   end
 end

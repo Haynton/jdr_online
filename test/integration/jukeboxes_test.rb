@@ -24,7 +24,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :ok
-    assert_equal "epic_boss_battle", @game_table.reload.jukebox.dig("source", "key")
+    assert_equal "epic_boss_battle", @game_table.reload.jukebox_state.dig("source", "key")
     stream = broadcasts.find { |broadcast| broadcast["target"] == JukeboxSender::ELEMENT_ID }
     assert_equal %w[replace morph], [stream["action"], stream["method"]]
     assert_includes stream.to_html, "epic_boss_battle"
@@ -37,7 +37,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
 
     patch game_table_jukebox_path(@game_table), params: { command: "loop", loop: "false" }, as: :turbo_stream
 
-    assert_equal false, @game_table.reload.jukebox["loop"]
+    assert_equal false, @game_table.reload.jukebox_state["loop"]
   end
 
   test "a player may not change the music" do
@@ -47,7 +47,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
                                                 as: :turbo_stream
 
     assert_response :not_found
-    assert_empty @game_table.reload.jukebox
+    assert_empty @game_table.reload.jukebox_state
   end
 
   test "a track or a command the jukebox does not know is refused" do
@@ -59,7 +59,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
 
     patch game_table_jukebox_path(@game_table), params: { command: "rewind" }, as: :turbo_stream
     assert_response :unprocessable_content
-    assert_empty @game_table.reload.jukebox
+    assert_empty @game_table.reload.jukebox_state
   end
 
   test "the game room holds what plays" do

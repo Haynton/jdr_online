@@ -6,6 +6,7 @@ class GameTable < ApplicationRecord
   include TableCreationFinish
   include TableBroadcasts
   include CustomCover
+  include TablePlayState
 
   # 41 characters at most, « Les ballades du troubadour du contrefais. » (decision of 29 November: the name in large
   # on its cover holds on two lines). The column in the database allows 60: the older tables keep their name

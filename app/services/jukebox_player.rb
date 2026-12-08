@@ -15,8 +15,8 @@ class JukeboxPlayer
   def call(command, track_key: nil, loop: true)
     raise UnknownCommand, command unless COMMANDS.include?(command)
 
-    @game_table.with_lock do
-      @game_table.update!(jukebox: new_state(command, @game_table.jukebox, track_key, loop))
+    @game_table.change_play_state("jukebox") do |state|
+      new_state(command, state, track_key, loop)
     end
     JukeboxSender.new(@game_table).call
   end

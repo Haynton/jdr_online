@@ -23,7 +23,7 @@ class MusicOnDepartureTest < ActiveSupport::TestCase
       keep_room_open(@player, from: @start, to: @start + 20.seconds)
     end
 
-    assert_empty @game_table.reload.jukebox
+    assert_empty @game_table.reload.jukebox_state
     assert(broadcasts.any? { |stream| stream["target"] == JukeboxSender::ELEMENT_ID })
   end
 
@@ -33,7 +33,7 @@ class MusicOnDepartureTest < ActiveSupport::TestCase
     keep_room_open(@game_master, from: @start, to: @start + 20.seconds)
 
     assert_not @player.reload.in_room?
-    assert_equal "epic_boss_battle", @game_table.reload.jukebox.dig("source", "key")
+    assert_equal "epic_boss_battle", @game_table.reload.jukebox_state.dig("source", "key")
   end
 
   test "the game master back within 15 seconds: the music goes on" do
@@ -42,7 +42,7 @@ class MusicOnDepartureTest < ActiveSupport::TestCase
     keep_room_open(@player, from: @start, to: @start + 10.seconds)
     keep_room_open(@player, @game_master, from: @start + 10.seconds, to: @start + 30.seconds)
 
-    assert_equal "epic_boss_battle", @game_table.reload.jukebox.dig("source", "key")
+    assert_equal "epic_boss_battle", @game_table.reload.jukebox_state.dig("source", "key")
   end
 
   test "the game master gone with nothing playing: nothing is sent for the music" do

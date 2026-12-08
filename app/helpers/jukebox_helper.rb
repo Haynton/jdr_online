@@ -8,10 +8,10 @@ module JukeboxHelper
 
   def jukebox_page_state(game_table)
     server_now = { "server_now" => Time.current.utc.iso8601(3) }
-    track = JukeboxTracks.from(game_table.jukebox["source"])
+    track = JukeboxTracks.from(game_table.jukebox_state["source"])
     return server_now unless track
 
-    game_table.jukebox.slice("started_at", "paused_at", "loop", "loop_off_at")
+    game_table.jukebox_state.slice("started_at", "paused_at", "loop", "loop_off_at")
               .merge("url" => asset_path(track.file)).merge(server_now)
   end
 
@@ -20,15 +20,15 @@ module JukeboxHelper
   end
 
   def jukebox_playing_track(game_table)
-    JukeboxTracks.from(game_table.jukebox["source"])
+    JukeboxTracks.from(game_table.jukebox_state["source"])
   end
 
   def jukebox_paused?(game_table)
-    game_table.jukebox["paused_at"].present?
+    game_table.jukebox_state["paused_at"].present?
   end
 
   def jukebox_looping?(game_table)
-    game_table.jukebox["loop"] == true
+    game_table.jukebox_state["loop"] == true
   end
 
   # « Epic Boss Battle » · Juhani Junkala, with only what the track says of itself
