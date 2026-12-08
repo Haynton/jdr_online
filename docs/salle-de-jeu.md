@@ -123,7 +123,7 @@ Dans Inventaire et Sorts, chaque objet et chaque sort ouvre **ses détails dans 
 ### Jukebox (MJ)
 - La liste des ambiances fournies par l'application (`JukeboxTracks`, une musique par ambiance, seulement « Combat » pour l'instant), chacune avec **« Jouer »**. Leur titre, auteur et licence sont crédités dans les Mentions légales, pas dans la salle.
 - **« En cours »** : l'ambiance et son minuteur, « titre » · auteur, « En pause », puis Pause ou Reprendre, Arrêter, Boucle (enfoncée quand elle est en boucle, par défaut).
-- **Toute la table entend la même musique au même moment** : l'état est enregistré (`game_tables.jukebox`) et envoyé en direct (`JukeboxSender`) ; chaque page place la musique d'après l'heure du serveur (2 s d'écart tolérées). Fondus de 0,5 s. Un navigateur qui bloque le son montre **« Activer la musique »** en haut à droite.
+- **Toute la table entend la même musique au même moment** : l'état est enregistré (clé `jukebox` de `game_tables.play_state`) et envoyé en direct (`JukeboxSender`) ; chaque page place la musique d'après l'heure du serveur (2 s d'écart tolérées). Fondus de 0,5 s. Un navigateur qui bloque le son montre **« Activer la musique »** en haut à droite.
 - Le volume se règle par chacun (Paramètres › Visio et son). **La musique s'arrête quand le MJ quitte la salle** (après 15 s). Serveur : MJ de la table, sinon 404 (`GameTables::JukeboxesController`).
 
 ### Dés (MJ et joueur)
