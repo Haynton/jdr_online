@@ -2,7 +2,8 @@
 # Anthony, 4 December): TurnSpells::Cast spends the action of the turn its casting time spends, the slot chosen in the
 # band, the concentration, and writes a line in the feed. Only the player of the token whose turn it is: anyone else
 # is a 404 (TokenOfPlayer). A cast one draws again what is left of the turn and the deck, closed; its slots and its
-# concentration go to the whole table. A refused one (out of its turn, its action or its slot used, a casting time
+# concentration go to the whole table; the hand above the turn card is drawn again (game_rooms/_spell_hand_region).
+# A refused one (out of its turn, its action or its slot used, a casting time
 # that is no action of a turn) draws the deck again open on that card, saying why, a 422
 module GameTables
   module BoardTokens
@@ -27,9 +28,9 @@ module GameTables
       private
 
       def render_the_deck(refused_spell: nil, refused_reason: nil)
-        turbo_stream.replace(SpellDecksHelper::DECK_ID, partial: "game_rooms/spell_deck",
+        turbo_stream.replace(SpellDecksHelper::DECK_ID, partial: "game_rooms/spell_hand_region",
                                                         locals: { character: @token.character, token: @token,
-                                                                  refused_spell:, refused_reason: })
+                                                                  loaded: true, refused_spell:, refused_reason: })
       end
     end
   end

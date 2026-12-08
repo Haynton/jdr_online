@@ -45,16 +45,20 @@ module SpellDecksHelper
   # The frame that holds the deck once it is opened (game_rooms/_spell_deck_on_opening)
   CONTENT_FRAME_ID = "game-room-spell-deck-content".freeze
 
-  # The deck above the card, hidden until « Sorts » opens it (open: drawn again open on a refused spell)
-  def spell_deck_region(open: false, &)
+  # The deck above the card, hidden until « Sorts » opens it (open: drawn again open on a refused spell); hand: the
+  # hand of the turn card (game_rooms/_spell_hand_region), its row alone above the card
+  def spell_deck_region(open: false, hand: false, &)
     tag.div(id: DECK_ID, hidden: !open, role: "region", aria: { label: t("game_rooms.spell_deck.title") },
-            class: "absolute inset-x-0 bottom-full z-30 flex flex-col items-center gap-3",
+            class: ["absolute inset-x-0 bottom-full z-30 flex flex-col items-center",
+                    hand ? SpellHandsHelper::REGION_CLASSES : "gap-3"],
             data: { spell_deck_target: "deck" }, &)
   end
 
-  # Where the frame of the deck asks for it: the character, and on their turn the token that casts
-  def spell_deck_frame_url(character, token: nil)
-    game_table_spell_deck_path(character.game_table, character_id: character.id, board_token_id: token&.id)
+  # Where the frame of the deck asks for it: the character, and on their turn the token that casts; hand: for the hand
+  # of the turn card, the big cards and « Grimoire » without the piles
+  def spell_deck_frame_url(character, token: nil, hand: false)
+    game_table_spell_deck_path(character.game_table, character_id: character.id, board_token_id: token&.id,
+                                                     hand: (true if hand))
   end
 
   def spell_deck_spells(character)

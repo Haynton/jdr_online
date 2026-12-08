@@ -84,6 +84,29 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_equal ["action"], @grom_token.reload.turn_actions_spent
   end
 
+  test "on the turn, « Grimoire » lists every spell: one taken out of the hand leaves it, a spell is cast from the list" do
+    start_the_turns
+    visit game_table_path(@game_table)
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
+
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("button[aria-controls=game-room-spell-grimoire]").click
+    find("#game-room-spell-grimoire button[aria-label='Retirer Foulée brumeuse de ma main']").click
+
+    assert_selector "#game-room-spell-grimoire button[aria-label='Mettre Foulée brumeuse dans ma main'][aria-pressed=false]"
+    assert_no_selector "#game-room-spell-hand button[data-key=misty-step]", visible: :all
+    assert_selector "#game-room-spell-hand", visible: :hidden
+    assert_not_includes @grom_token.character.reload.play_preferences["hand"], "misty-step"
+
+    find("#game-room-spell-grimoire button[data-key=misty-step]").click
+    assert_selector "#spell-deck-card-misty-step"
+    assert_selector "#game-room-spell-grimoire", visible: :hidden
+    within("#spell-deck-card-misty-step") { click_on "Lancer" }
+
+    assert_selector "aside[aria-labelledby=game-room-chat-title]", text: "Grom lance Foulée brumeuse"
+  end
+
   test "on the turn of a player, the game master reads their deck from the card of the turn, nothing to cast" do
     start_the_turns
     Capybara.reset_session!
@@ -94,8 +117,10 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+    wait_for_controller("[data-controller~=act-window]", "act-window")
     wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
 
+    click_on "Agir"
     find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click
     find("label[title='Niveau 2 : 2 sur 2']").click
     find("button[data-key=misty-step]").click

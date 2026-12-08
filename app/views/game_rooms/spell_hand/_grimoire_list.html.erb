@@ -1,0 +1,48 @@
+<%# The inside of « Grimoire » (game_rooms/spell_hand/_grimoire): its head (« Ma main » and one diamond a place,
+    filled while held; « Changer mes sorts »; the cross), a sentence, then a list that scrolls, one part a level %>
+<% hand = spell_hand(character, spells) %>
+<div id="<%= SpellHandsHelper::GRIMOIRE_LIST_ID %>" class="flex min-h-0 flex-1 flex-col">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line py-2.5 pr-2.5 pl-4">
+    <h2 id="<%= SpellHandsHelper::GRIMOIRE_ID %>-title" class="text-[15px] leading-[normal] font-extrabold"><%= t("game_rooms.spell_hand.grimoire") %></h2>
+    <p class="ml-auto flex items-center gap-2 text-[11.5px] font-semibold whitespace-nowrap text-muted">
+      <%= t("game_rooms.spell_hand.title") %>
+      <span class="inline-flex gap-1.25" role="img" aria-label="<%= t("game_rooms.spell_hand.held", count: hand.keys.size, most: SpellHand::MOST_HELD) %>">
+        <% SpellHand::MOST_HELD.times do |place| %>
+          <span class="<%= SpellHandsHelper::METER_DIAMOND_CLASSES.fetch(place < hand.keys.size) %>"></span>
+        <% end %>
+      </span>
+    </p>
+    <% if changeable %>
+      <%= link_to edit_game_table_spell_choice_path(character.game_table), class: button_classes(:quiet, size: :close),
+                  title: t("game_rooms.spell_deck.change"), aria: { label: t("game_rooms.spell_deck.change") },
+                  data: character_sheet_dialog_link_data do %>
+        <%= render "shared/icons/pencil", css_class: "size-4" %>
+      <% end %>
+    <% end %>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>" data-action="spell-deck#closeGrimoire"
+            aria-label="<%= t("game_rooms.spell_hand.close") %>" title="<%= t("game_rooms.spell_hand.close") %>">
+      <%= render "shared/icons/x", css_class: "size-5" %>
+    </button>
+  </div>
+  <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3.5 pt-2.5 pb-3">
+    <p class="text-xs text-muted"><%= t(hand.full? ? "game_rooms.spell_hand.hint_full" : "game_rooms.spell_hand.hint") %></p>
+    <% piles.each do |level, pile| %>
+      <% tab = tabs.find { |each_tab| each_tab.level == level } %>
+      <h3 class="<%= SpellHandsHelper::GRIMOIRE_LEVEL_CLASSES %>">
+        <span><%= spell_grimoire_level_name(level) %></span>
+        <% if tab&.count&.positive? %>
+          <span class="order-2 inline-flex items-center gap-1" role="img" aria-label="<%= spell_deck_slot_name(tab) %>">
+            <% tab.count.times do |slot_index| %>
+              <span class="<%= SpellDeckTabsHelper::SLOT_DIAMOND_CLASSES[slot_index < tab.left] %>"></span>
+            <% end %>
+          </span>
+        <% end %>
+      </h3>
+      <ul>
+        <% pile.each do |spell| %>
+          <%= render "game_rooms/spell_hand/grimoire_row", character: character, token: token, spell: spell, hand: hand %>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>

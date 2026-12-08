@@ -1,0 +1,23 @@
+<%# The hand of spells above the turn card of a player (SpellHandsHelper): the spells they keep at hand, eight at most,
+    each a small card of the deck which opens its big card, then « Grimoire », every spell they may cast (first on a
+    phone). Drawn with the card, sent again by morphing when it changes (what a spell costs, a spell put in hand) %>
+<% spells = spell_deck_spells(character) %>
+<% hand = spell_hand(character, spells) %>
+<ol id="<%= SpellHandsHelper::HAND_ID %>" class="<%= SpellHandsHelper::HAND_CLASSES %>"
+    aria-label="<%= t("game_rooms.spell_hand.title") %>" data-spell-deck-target="hand" <%= tag.attributes(data: spec_tag("hand")) %>>
+  <% spell_hand_spells(spells, hand).each do |spell| %>
+    <%= render "game_rooms/spell_deck_card", spell: spell, character: character, token: token, style: nil %>
+  <% end %>
+  <li class="relative shrink-0 max-md:order-first">
+    <button type="button" class="<%= SpellDecksHelper::DECK_CARD_CLASSES %> <%= SpellHandsHelper::GRIMOIRE_CARD_CLASSES %>"
+            aria-haspopup="dialog" aria-controls="<%= SpellHandsHelper::GRIMOIRE_ID %>"
+            data-spell-deck-target="grimoireOpener" data-action="spell-deck#openGrimoire"
+            <%= tag.attributes(data: spec_tag("hand.pile-card")) %>>
+      <span class="pointer-events-none absolute inset-1 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
+      <%= render "game_tables/character_steps/spells/card_corners", size: "size-2", inset: :small %>
+      <%= render "shared/icons/grimoire", css_class: "size-6.5 text-brass" %>
+      <span class="text-xs font-extrabold"><%= t("game_rooms.spell_hand.grimoire") %></span>
+      <span class="text-[9.5px] font-semibold text-muted"><%= t("game_rooms.spell_hand.prepared", count: spells.size) %></span>
+    </button>
+  </li>
+</ol>

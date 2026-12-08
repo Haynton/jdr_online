@@ -1,0 +1,21 @@
+<%# What « Sorts » opens above the turn card of a player: the hand (game_rooms/_spell_hand), drawn with the card, then
+    the big cards of the spells and « Grimoire », loaded once it opens (GameTables::SpellDecksController, hand: true),
+    kept while the turn lasts (data-turbo-permanent, one id a turn). Drawn again loaded by the server after a cast
+    (GameTables::BoardTokens::SpellCastsController): closed, or open on the card refused (refused_spell) %>
+<% refused_spell = local_assigns[:refused_spell] %>
+<%= spell_deck_region(open: refused_spell.present?, hand: true) do %>
+  <%= render "game_rooms/spell_hand", character: character, token: token %>
+  <div id="<%= spell_hand_deck_id(character, token) %>" class="contents" data-turbo-permanent>
+    <% if local_assigns[:loaded] %>
+      <%= turbo_frame_tag SpellDecksHelper::CONTENT_FRAME_ID, class: "contents", data: { spell_deck_target: "frame" } do %>
+        <%= render "game_rooms/spell_deck_content", character: character, token: token, hand: true,
+                                                    refused_spell: refused_spell, refused_reason: local_assigns[:refused_reason] %>
+      <% end %>
+    <% else %>
+      <%# Loaded by the controller once « Sorts » opens: a lazy frame needs a box to be seen, this one has none %>
+      <%= turbo_frame_tag SpellDecksHelper::CONTENT_FRAME_ID, src: spell_deck_frame_url(character, token: token, hand: true),
+                                                             loading: :lazy, class: "contents",
+                                                             data: { spell_deck_target: "frame" } %>
+    <% end %>
+  </div>
+<% end %>

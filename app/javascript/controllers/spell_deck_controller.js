@@ -11,9 +11,13 @@ const BIG_CARD_HEIGHT = 600
 // of the cantrips, which spends none. Escape closes the big card, then the deck
 // (taken from the room: it would ask to leave the game, game_room_panels_controller.js#askToLeave); a click beside
 // closes both. Drawn again by the server after « Lancer » or « Utiliser »: a deck that comes back open (a refusal)
-// opens its big card again
+// opens its big card again.
+// Above the turn card of a player, the deck is their hand (game_rooms/_spell_hand_region): the spells at hand drawn
+// with the card, then « Grimoire »; the big cards and « Grimoire » loaded once « Sorts » opens it (frame), a card chosen
+// before they arrive opened once they do. The hand steps aside while a big card or « Grimoire » is open
 export default class extends Controller {
-  static targets = ["opener", "deck", "fan", "pile", "noSpell", "card", "bigCard", "slot", "slotChoice"]
+  static targets = ["opener", "deck", "fan", "pile", "noSpell", "card", "bigCard", "slot", "slotChoice", "hand",
+    "frame", "grimoire", "grimoireOpener"]
 
   deckTargetConnected() {
     this.showOpened()
@@ -31,7 +35,54 @@ export default class extends Controller {
     if (this.isOpen) return this.closeDeck()
 
     this.deckTarget.hidden = false
+    this.load()
     this.showOpened()
+  }
+
+  load() {
+    this.frameTargets.forEach((frame) => { frame.loading = "eager" })
+  }
+
+  bigCardTargetConnected(bigCard) {
+    if (this.awaitedKey !== bigCard.dataset.key) return
+
+    this.awaitedKey = null
+    this.open(bigCard.dataset.key)
+  }
+
+  grimoireTargetConnected() {
+    if (!this.grimoireAwaited) return
+
+    this.grimoireAwaited = false
+    this.openGrimoire()
+  }
+
+  openGrimoire() {
+    if (!this.hasGrimoireTarget) {
+      this.grimoireAwaited = true
+      return this.load()
+    }
+    this.grimoireTarget.hidden = false
+    this.showHand(false)
+    this.grimoireTarget.focus({ focusVisible: false })
+  }
+
+  closeGrimoire() {
+    if (!this.grimoireIsOpen) return
+
+    this.grimoireTarget.hidden = true
+    this.showHand(true)
+    if (this.hasGrimoireOpenerTarget) this.grimoireOpenerTarget.focus({ focusVisible: false })
+  }
+
+  // The morphing of the card writes the deck closed and the hand shown, as the server draws them: what is open stays
+  keepShown(event) {
+    if (event.detail.attributeName !== "hidden") return
+    if (event.target === this.deckTarget || this.handTargets.includes(event.target)) event.preventDefault()
+  }
+
+  showHand(shown) {
+    this.handTargets.forEach((hand) => { hand.hidden = !shown })
   }
 
   // A tab chosen while no card is open: the pile of its level
@@ -47,11 +98,17 @@ export default class extends Controller {
   }
 
   open(key) {
+    const bigCard = this.bigCardTargets.find((candidate) => candidate.dataset.key === key)
+    if (!bigCard) {
+      this.awaitedKey = key
+      return this.load()
+    }
     this.cardTargets.forEach((card) => card.setAttribute("aria-pressed", String(card.dataset.key === key)))
-    this.bigCardTargets.forEach((bigCard) => { bigCard.hidden = bigCard.dataset.key !== key })
-    const card = this.cardTargets.find((candidate) => candidate.dataset.key === key)
-    this.offerSlots(Number(card?.dataset.level ?? 0))
+    this.bigCardTargets.forEach((each) => { each.hidden = each !== bigCard })
+    this.offerSlots(Number(bigCard.dataset.level ?? 0))
     if (this.hasFanTarget) this.fanTarget.hidden = true
+    if (this.grimoireIsOpen) this.grimoireTarget.hidden = true
+    this.showHand(false)
     this.place()
     this.openBigCard?.focus({ focusVisible: false })
   }
@@ -61,6 +118,7 @@ export default class extends Controller {
     this.bigCardTargets.forEach((bigCard) => { bigCard.hidden = true })
     this.cardTargets.forEach((card) => card.setAttribute("aria-pressed", "false"))
     if (this.hasFanTarget) this.fanTarget.hidden = false
+    this.showHand(true)
     this.resetSlots()
     chosen?.focus({ focusVisible: false })
   }
@@ -70,6 +128,7 @@ export default class extends Controller {
 
     event?.preventDefault()
     if (this.openBigCard) return this.closeCard()
+    if (this.grimoireIsOpen) return this.closeGrimoire()
 
     this.closeDeck()
     if (event?.type === "keydown" && this.hasOpenerTarget) this.openerTarget.focus()
@@ -84,6 +143,9 @@ export default class extends Controller {
 
   closeDeck() {
     if (this.openBigCard) this.closeCard()
+    this.closeGrimoire()
+    this.awaitedKey = null
+    this.grimoireAwaited = false
     this.deckTarget.hidden = true
     this.showOpened()
   }
@@ -153,6 +215,10 @@ export default class extends Controller {
 
   get openBigCard() {
     return this.bigCardTargets.find((bigCard) => !bigCard.hidden)
+  }
+
+  get grimoireIsOpen() {
+    return this.hasGrimoireTarget && !this.grimoireTarget.hidden
   }
 
   get isOpen() {

@@ -1,8 +1,8 @@
-<%# The card of a player during the turns, in the middle of the strip (game_rooms/_turn_strip), the same shape on my
+<%# The card of a player during the turns, above the row of the order (game_rooms/_player_turn_bottom), the same shape on my
     turn, while another plays and when down (PlayerTurnCardsHelper, mockup turn-bottom.html): the head, the line of
     the states, kept even when empty so that nothing moves, then the foot of the situation. Sent whole to its player
-    alone, by morphing, when something on it changes (TurnByTurns::TurnCardSender): the deck of the spells, opened
-    from it, stays as it is while the turn does not change (data-turbo-permanent, one id a turn) %>
+    alone, by morphing, when something on it changes (TurnByTurns::TurnCardSender), with the hand of spells that
+    « Sorts » opens above it (game_rooms/_spell_hand_region) %>
 <% fighter = group.fighters.first %>
 <% character = fighter.character %>
 <% token = fighter.token %>
@@ -11,18 +11,17 @@
                 aria: { labelledby: "#{PlayerTurnCardsHelper::CARD_ID}-name" },
                 data: { player_turn_card: situation, controller: "turn-end",
                         turn_end_question_value: t("game_rooms.turn_panel.end_turn_confirm"),
-                        **local_assigns.fetch(:place_data, {}), **spec_tag("turn-card") } do %>
+                        **spec_tag("turn-card") } do %>
   <%= render "game_rooms/player_turn_card/head", game_room: game_room, group: group, character: character,
                                                  token: token, situation: situation %>
   <%= render "game_rooms/player_turn_card/states", character: character %>
-  <%# A morphing of the card writes « Sorts » closed again: turbo:morph-element says it again %>
+  <%# A morphing of the card writes « Sorts » closed again: turbo:morph-element says it again; what the controller shows
+      or hides of the hand, the morphing leaves (keepShown) %>
   <div class="contents" data-controller="spell-deck"
-       data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place turbo:morph-element->spell-deck#showOpened">
+       data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place turbo:morph-element->spell-deck#showOpened turbo:before-morph-attribute->spell-deck#keepShown">
     <%= render "game_rooms/player_turn_card/foot_#{situation}", game_room: game_room, character: character, token: token %>
     <% if situation == :playing && spell_casts_offered?(token) %>
-      <div id="<%= PlayerTurnCardsHelper::CARD_ID %>-deck-<%= token.id %>-<%= game_room.game_table.turn_by_turn.round %>" class="contents" data-turbo-permanent>
-        <%= render "game_rooms/spell_deck_on_opening", character: character, token: token %>
-      </div>
+      <%= render "game_rooms/spell_hand_region", character: character, token: token %>
     <% end %>
   </div>
 <% end %>

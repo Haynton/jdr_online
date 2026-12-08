@@ -1,6 +1,7 @@
 <%# The four stepped corners of a spell card, doubled, in the tone of its lines (--line-art): inset :small on a card
-    of a row, :big on the big card of its window %>
+    of a row, :big on the big card of its window; without_top_right: its level written there %>
 <% positions = CharacterSheets::SpellCardsHelper::CORNER_CLASSES.fetch(inset) %>
+<% positions = positions.excluding(positions.second) if local_assigns[:without_top_right] %>
 <% positions.each do |position| %>
   <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"
        class="pointer-events-none absolute text-(--line-art) <%= size %> <%= position %>">

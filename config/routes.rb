@@ -163,6 +163,8 @@ Rails.application.routes.draw do
       resource :spell_choice, only: %i[edit update]
       # The deck of spells of a character, loaded once « Sorts » opens it (game_rooms/_spell_deck_on_opening)
       resource :spell_deck, only: :show
+      # The spells a player keeps at hand above their turn card, put there or taken out from « Grimoire »
+      resource :spell_hand, only: :update
       # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
       resource :spell_use, only: :create
       resource :spellbook_copy, only: :create

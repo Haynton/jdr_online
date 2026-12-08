@@ -1,0 +1,21 @@
+<%# A spell of « Grimoire »: its name, why it cannot be cast now or what it costs and its range, opening its big card;
+    then the round button which puts it in hand (greyed once the hand is full) or takes it out %>
+<% entry = summary_spell_entry(spell) %>
+<% held = hand.held?(spell["key"]) %>
+<% words = t(held ? "game_rooms.spell_hand.unpin" : "game_rooms.spell_hand.pin", name: entry.name) %>
+<li class="<%= spell_card_tone(entry, character.game_table) %> flex items-center gap-1.5 border-b border-line">
+  <button type="button" class="<%= SpellHandsHelper::GRIMOIRE_PICK_CLASSES %>"
+          <%= "data-refused" if spell_deck_refusal(character, spell, token) %>
+          data-key="<%= spell["key"] %>" data-action="spell-deck#choose">
+    <span class="flex min-w-0 flex-col gap-px">
+      <span class="truncate text-[12.5px] leading-[1.25] font-bold"><%= entry.name %></span>
+      <span class="truncate text-[11px] leading-[normal] text-muted"><%= spell_grimoire_detail(character, spell, token) %></span>
+    </span>
+  </button>
+  <%= button_to game_table_spell_hand_path(character.game_table), method: :patch,
+                params: { spell: spell["key"], held: !held }, form_class: "flex",
+                class: spell_hand_pin_classes(held), disabled: !held && hand.full?,
+                aria: { pressed: held, label: words }, title: words do %>
+    <%= render "shared/icons/#{held ? "check" : "plus"}", css_class: "size-3.75" %>
+  <% end %>
+</li>
