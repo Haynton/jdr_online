@@ -3,6 +3,7 @@ class GameTable < ApplicationRecord
   include TemplateCopy
   include TableRules
   include TableProgression
+  include TableCreationSteps
   include TableCreationFinish
   include TableBroadcasts
   include CustomCover
