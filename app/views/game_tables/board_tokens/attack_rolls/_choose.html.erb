@@ -1,5 +1,5 @@
 <%# The choices of the window « Attaquer » of an NPC or an enemy (attack_rolls/new; « Toucher » closes it, the roll
-    goes on in its own window, _roll_window, and « Attaquer » reopens it for the next of its « Attaques multiples »). Its attacks, a tile each, the first chosen; then for each attack the
+    goes on in its own window, _roll_window, and « Attaquer » reopens it for the next of its « Attaques multiples »). Its attacks, a tile each, the one asked chosen (chosen_attack); then for each attack the
     characters of the players nearest first with their distance and how it reaches them, greyed out of reach (decision
     of Anthony, 5 December), the nearest within reach chosen: the targets of the attack chosen shown, the others hidden
     and left out of the form (creature_attack_form_controller.js, as turn_attack_form_controller.js for a player). The
@@ -17,10 +17,10 @@
     <fieldset class="flex min-w-0 flex-col gap-2.5">
       <legend class="<%= roll_request_legend_classes %>"><%= t(".attack") %></legend>
       <div class="flex flex-col gap-1.5">
-        <% attacks.each_with_index do |(attack, index), position| %>
+        <% attacks.each do |attack, index| %>
           <% name_and_bonus, *details = combat_attack_text(attack) %>
           <label class="<%= roll_request_field_choice_classes %> py-2">
-            <%= radio_button_tag :attack, index, position.zero?, id: "creature-attack-#{index}", class: "peer sr-only",
+            <%= radio_button_tag :attack, index, index == chosen_attack, id: "creature-attack-#{index}", class: "peer sr-only",
                                  data: { action: "creature-attack-form#chooseAttack" } %>
             <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
             <span class="flex min-w-0 flex-1 flex-col">
@@ -31,10 +31,10 @@
         <% end %>
       </div>
     </fieldset>
-    <% attacks.each_with_index do |(attack, index), position| %>
+    <% attacks.each do |attack, index| %>
       <% attack_targets = creature_attack_targets(targets, attack) %>
       <% chosen = creature_attack_first_reachable(attack_targets) %>
-      <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless position.zero? %>"
+      <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless index == chosen_attack %>"
                 data-creature-attack-form-target="panel" data-attack="<%= index %>">
         <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
         <% if attack_targets.empty? %>
@@ -49,9 +49,9 @@
         <div class="flex flex-col gap-1.5">
           <% attack_targets.each do |target| %>
             <label class="<%= turn_attack_target_classes(target) %> py-2">
-              <%= radio_button_tag :target, target.token.id, position.zero? && target == chosen,
+              <%= radio_button_tag :target, target.token.id, index == chosen_attack && target == chosen,
                                    id: "creature-attack-#{index}-target-#{target.token.id}", class: "peer sr-only",
-                                   disabled: !position.zero? || !target.reachable?,
+                                   disabled: index != chosen_attack || !target.reachable?,
                                    data: { reachable: target.reachable?, action: "creature-attack-form#chooseTarget" } %>
               <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
               <span class="min-w-0 flex-1 font-semibold"><%= target.token.numbered_name %></span>

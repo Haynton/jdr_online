@@ -54,11 +54,11 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_equal :long, TurnAttacks::CreatureReach.new(ATTACKS.second, 1.5).status(30)
   end
 
-  test "on its turn, its card shows its actions; the first attack spends its action, one more is refused" do
+  test "on its turn, its window of actions shows them; the first attack spends its action, one more is refused" do
     start_the_goblin_turn
 
-    get game_table_path(@game_table)
-    assert_select "#game-room-turn-card #turn-actions-#{@goblin.id}"
+    get game_table_board_token_action_window_path(@game_table, @goblin)
+    assert_select "turbo-frame##{ActionWindowsHelper::FRAME} #turn-actions-#{@goblin.id}"
 
     attack_grom
     assert_response :ok
@@ -79,7 +79,7 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Attaque 1 sur 2"
 
     attack_grom
-    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label=Attaquer]"
+    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label^='Attaquer avec']"
     attack_grom(part: "damage")
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
     assert_select "p", text: "Attaque 2 sur 2"
@@ -98,7 +98,7 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
 
     delete game_table_board_token_turn_action_path(@game_table, @goblin, "action"), as: :turbo_stream
-    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label=Attaquer]"
+    assert_select "turbo-stream[target=turn-card-attack-#{@goblin.id}] a[aria-label^='Attaquer avec']"
     attack_grom
     assert_response :ok
 

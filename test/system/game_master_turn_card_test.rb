@@ -1,10 +1,9 @@
 require "application_system_test_case"
 
-# The card of the fighter whose turn it is, for the game master (decision of Anthony, 5 December: « le MJ doit avoir
-# aussi la carte de ses PNJ et ennemis quand il joue »), in the middle of the bottom of the room like a player's: its
-# picture opens its quick sheet above the card, Escape or a click on the board closes it; « Tour suivant » moves the
-# card on to the next fighter, at once, the pictures of the strip sliding (turn_strip_moves.js); « Fin du tour par tour »
-# is behind the round pill
+# The game master's card while the turns run, and the window of the actions of a fighter above it (mockup
+# turn-bottom.html, actionWindow): « Jouer Gobelin » opens the one of the creature that plays; while a player plays,
+# « Faire réagir » lights the creatures, and the token or the portrait picked opens its window. « Tour suivant » passes
+# the turn, the portraits keeping their place; « Fin du tour par tour » ends the turns
 class GameMasterTurnCardTest < ApplicationSystemTestCase
   setup do
     game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
@@ -26,16 +25,15 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     TurnByTurns::Ready.new(@game_table.reload).call
   end
 
-  test "the card of the one whose turn it is; its picture opens the window of the character, no quick sheet" do
+  test "the portrait of the player who plays, picked: their window of actions; its picture opens their sheet" do
     open_room_as_game_master
-    open_the_card
+    pick_the_player_who_plays
 
-    within("#game-room-turn-card") do
-      assert_selector "h2", text: "Aria"
-      find("button[aria-label='Fiche de Aria']").click
+    within("##{ActionWindowsHelper::DIALOG_ID}") do
+      assert_selector "h2", text: /Aria\s+joue/
+      find("a[aria-label='Fiche de Aria']", match: :first).click
     end
     assert_selector "dialog#character-sheet-dialog[open] #character-sheet-dialog-title", text: "Aria"
-    assert_no_selector "section[data-combat-strip-target=sheet]", visible: :all
   end
 
   test "the portrait of a creature opens its window on « En jeu »; Escape closes it, and only it" do
@@ -51,47 +49,50 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  test "while a player plays, « Agir » lights the creatures; the token picked opens its window" do
+  test "while a player plays, « Faire réagir » lights the creatures; the token picked opens its window of actions" do
     open_room_as_game_master
-    click_on "Agir"
+    click_on "Faire réagir"
 
     assert_selector "[data-act-window-target=hint]", text: "Choisissez la créature qui réagit"
-    assert_selector "[data-aim-marks] circle", count: 2
-    assert_selector "[data-aim-marks] animate", count: 2, visible: :all
+    assert_selector "[data-aim-marks] circle", count: 1
+    assert_selector "[data-aim-marks] animate", count: 1, visible: :all
     find("[data-board-token-id='#{@goblin_token.id}']").click
 
-    assert_selector "dialog#npc-dialog[open] #npc-dialog-title", text: "Gobelin"
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin\s+réaction/
+    assert_no_selector "dialog#npc-dialog[open]"
     assert_no_selector "[data-act-window-target=hint]"
     assert_no_selector "[data-aim-marks]", visible: :all
-    assert_no_selector "#game-room-act-window:not([hidden])"
   end
 
   test "Escape or « Agir » again leaves the choice of the creature that reacts" do
     open_room_as_game_master
-    click_on "Agir"
+    click_on "Faire réagir"
     assert_selector "[data-act-window-target=hint]"
 
     find("body").send_keys(:escape)
     assert_no_selector "[data-act-window-target=hint]"
     assert_no_selector "[data-aim-marks]", visible: :all
 
-    click_on "Agir"
-    assert_selector "[data-aim-marks] circle", count: 2
-    click_on "Agir"
+    click_on "Faire réagir"
+    assert_selector "[data-aim-marks] circle", count: 1
+    click_on "Faire réagir"
     assert_no_selector "[data-aim-marks]", visible: :all
   end
 
-  test "« Tour suivant » moves the card on; the round pill ends the turns" do
+  test "« Jouer Gobelin » opens its window, which follows the turn; « Fin du tour par tour » ends the turns" do
     open_room_as_game_master
-    open_the_card
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Jouer Gobelin" }
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin\s+joue/
 
-    within("[data-controller~=act-window]") { click_on "Tour suivant" }
-    # The window of « Agir » never closes by itself: it shows the one who plays next
-    assert_selector "#game-room-turn-card h2", text: "Gobelin"
+    # Aria plays again: the window of the creature that played closes, « Faire réagir » picks the one that reacts
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
+    assert_no_selector "##{ActionWindowsHelper::DIALOG_ID}[open]"
+    assert_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
 
-    find("button[data-strip-part=status]").click
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Fin du tour par tour" }
     within("dialog[open]") { click_on "Fin du tour par tour" }
-    assert_no_selector "#game-room-turn-card"
+    assert_no_selector "##{ActionWindowsHelper::DOCK_ID}"
     assert_nil @game_table.reload.turn_by_turn
   end
 
@@ -113,11 +114,10 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
   # one who plays only lifted
   test "when the turn passes, neither the card nor the portraits move; the portrait lifted changes" do
     open_room_as_game_master
-    open_the_card
     note_the_animations
 
-    within("[data-controller~=act-window]") { click_on "Tour suivant" }
-    assert_selector "#game-room-turn-card h2", text: "Gobelin"
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
+    assert_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Jouer Gobelin"
 
     assert_empty page.evaluate_script("window.animatedElements")
     assert_selector "button[data-combat-strip-target=portrait][data-fighter-name=Gobelin][data-current]"
@@ -126,12 +126,12 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
 
   private
 
-  # Aria plays: « Agir » lights the creatures, and her portrait opens her card above the buttons of the game master
-  def open_the_card
+  # Aria plays: « Faire réagir » lights the creatures, and her portrait opens her window of actions, not her sheet
+  def pick_the_player_who_plays
     wait_for_controller("[data-controller~=act-window]", "act-window")
-    click_on "Agir"
+    click_on "Faire réagir"
     find("button[data-combat-strip-target=portrait][data-fighter-name=Aria]").click
-    assert_selector "#game-room-act-window:not([hidden]) #game-room-turn-card"
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Aria\s+joue/
     assert_no_selector "dialog#character-sheet-dialog[open]"
   end
 

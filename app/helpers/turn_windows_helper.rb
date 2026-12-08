@@ -9,10 +9,10 @@ module TurnWindowsHelper
   ].join(" ").freeze
   # Its title, 40 px, a line under it with a gold diamond in its middle; held by the hand to move the window
   # (window_drag_controller.js; the hand rather than the cross of « move », decision of Anthony, 8 December).
-  # Its cross, 4 px from the corner of 16 px, rounds by 12 px so that both curves follow each other
+  # Its cross and its links, 4 px from the corner of 16 px, round by 12 px so that both curves follow each other
   HEAD_CLASSES = %w[
     relative flex h-10 shrink-0 touch-none items-center border-b border-line pr-1 pl-3
-    md:cursor-grab md:active:cursor-grabbing [&>button]:rounded-xl
+    md:cursor-grab md:active:cursor-grabbing [&>a]:rounded-xl [&>button]:rounded-xl
   ].join(" ").freeze
   TITLE_CLASSES = "min-w-0 flex-1 truncate text-sm leading-[normal] font-bold text-ink".freeze
   BODY_CLASSES = "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pt-2.5 pb-2.5".freeze
@@ -59,6 +59,8 @@ module TurnWindowsHelper
     leading-[1.2] font-medium text-ink transition-colors hover:not-disabled:border-field-line
     disabled:cursor-not-allowed disabled:opacity-50
   ].join(" ").freeze
+  # The hollow diamond before the name of a tile (the mockup's .tile::before)
+  TILE_DIAMOND_CLASSES = "size-1.5 shrink-0 rotate-45 rounded-[1.5px] ring-[1.5px] ring-field-line ring-inset".freeze
   WINDOW_ACTIONS = %w[
     turbo:frame-load->frame-dialog#open close->frame-dialog#empty turbo:submit-end->frame-dialog#closeOnSuccess
     turbo:before-cache@document->frame-dialog#close keydown.esc@window->frame-dialog#closeWithEscape

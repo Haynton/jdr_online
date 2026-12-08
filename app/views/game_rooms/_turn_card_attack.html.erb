@@ -1,10 +1,30 @@
-<%# « Attaquer » on the card of the turn of an NPC or an enemy, for the game master (game_rooms/_game_master_turn_card):
-    its window (game_tables/board_tokens/attack_rolls/new), greyed once it has no attack left on its turn (decision of
-    Anthony, 5 December: its action spent, its « Attaques multiples » made; TokenTurnActions#creature_attack_left?).
-    Sent again after each « Toucher » and each action given back (attack_rolls/create, turn_actions/create) %>
-<span id="turn-card-attack-<%= token.id %>" class="contents">
-  <%= render "game_rooms/turn_panel/drawer_button", icon: "shared/icons/swords", name: t(".attack"),
-                                                     path: new_game_table_board_token_attack_roll_path(token.character.game_table, token),
-                                                     frame: TurnAttacksHelper::FRAME,
-                                                     spent_reason: (t(".no_attack_left") unless token.creature_attack_left?) %>
-</span>
+<%# « Actions » of an NPC or an enemy in the window of its actions (game_tables/board_tokens/action_windows/show; mockup
+    turn-bottom.html, attackTiles): a tile per attack of its sheet, its bonus and damage in its tooltip, which opens
+    the window « Attaquer » that attack chosen (attack_rolls/new). Greyed once it has no attack left on its turn
+    (TokenTurnActions#creature_attack_left?), the reason in their tooltip. Sent again after each « Toucher » and each
+    action given back (attack_rolls/create, turn_actions/create) %>
+<% spent_reason = t(".no_attack_left") unless token.creature_attack_left? %>
+<div id="turn-card-attack-<%= token.id %>">
+  <p class="<%= TurnWindowsHelper::LEGEND_CLASSES %>"><%= t(".title") %></p>
+  <ul class="grid grid-cols-2 gap-1.5">
+    <% token.creature_attacks.each do |attack, index| %>
+      <% name_and_bonus, *details = combat_attack_text(attack) %>
+      <li>
+        <% if spent_reason %>
+          <button type="button" class="<%= TurnWindowsHelper::BUTTON_TILE_CLASSES %>" disabled title="<%= spent_reason %>">
+            <span class="<%= TurnWindowsHelper::TILE_DIAMOND_CLASSES %>" aria-hidden="true"></span>
+            <span class="min-w-0 truncate"><%= attack["name"] %></span>
+          </button>
+        <% else %>
+          <%= link_to new_game_table_board_token_attack_roll_path(token.character.game_table, token, attack: index),
+                      class: TurnWindowsHelper::BUTTON_TILE_CLASSES, title: [name_and_bonus, *details].join(" · "),
+                      aria: { label: t(".attack_with", name: attack["name"]) },
+                      data: { turbo_frame: TurnAttacksHelper::FRAME } do %>
+            <span class="<%= TurnWindowsHelper::TILE_DIAMOND_CLASSES %>" aria-hidden="true"></span>
+            <span class="min-w-0 truncate"><%= attack["name"] %></span>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>

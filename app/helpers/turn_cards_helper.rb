@@ -5,9 +5,8 @@
 # after it and those out of the fight on its right. The one whose turn it is is ringed in gold in the strip, named in
 # the round pill; those who have played this round faded. On the turn of a companion the player plays, its card
 # takes the middle, with what it has for its turn; without a place of their own in the fight, the card of the one
-# whose turn it is. The game master has the same bottom (decision of Anthony, 5 December: « le MJ doit avoir aussi la
-# carte de ses PNJ et ennemis quand il joue »), the card of the one whose turn it is in the middle, on every turn
-# (game_rooms/_game_master_turn_card).
+# whose turn it is. The game master has the same bottom, his own card in it, and the window of the actions of the one
+# who plays or reacts above it (game_tables/board_tokens/action_windows/show).
 # The order turns around the card, as the carousel of the mock-up (« tu vois ton résultat par rapport à la maquette »,
 # Anthony, 5 December): half of the others on its left, the rest on its right, the order going on after the last
 # with the first. When the turn passes, every picture slides one place to the left. first_key: the first of the
@@ -26,21 +25,6 @@ module TurnCardsHelper
     flex h-8 max-w-full items-center gap-1.5 rounded-full border border-chosen-line bg-primary-soft px-3
     @max-[8rem]:gap-1 @max-[8rem]:px-2.5 text-xs
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
-  ].join(" ").freeze
-  # « Quitter le tour par tour » above the round of the game master, which ends the turns (ink on page, like the
-  # tooltips of the room), after 150 ms
-  END_TURNS_TOOLTIP_CLASSES = %w[
-    pointer-events-none absolute bottom-full left-0 mb-2 rounded-md bg-ink px-2 py-1 text-xs font-medium
-    whitespace-nowrap text-page opacity-0 shadow-md transition-opacity group-hover/end-turns:opacity-100
-    group-hover/end-turns:delay-150 group-focus-visible/end-turns:opacity-100
-  ].join(" ").freeze
-  # The round, beside « Agir » in the game master's dock (decision of Anthony, 8 December): gold words on the dock, no
-  # fill nor border, so that « Agir » stays the only gold button
-  DOCK_ROUND_FORM_CLASSES = "flex".freeze
-  DOCK_ROUND_CLASSES = %w[
-    group/end-turns relative flex h-8 w-full cursor-pointer max-md:h-10 items-center gap-1.5 rounded-lg pr-1.5 pl-2
-    text-xs font-semibold whitespace-nowrap text-brass tabular-nums transition-colors hover:bg-surface-raised
-    hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
   # The strip of the turns on a phone (decision of Anthony, 5 December: before, hidden there, and with it the card of
@@ -70,9 +54,15 @@ module TurnCardsHelper
   GAME_MASTER_ROW_CLASSES = %w[
     flex max-w-full min-w-0 items-end gap-2.5 max-md:w-full max-md:flex-col max-md:items-stretch max-md:gap-2
   ].join(" ").freeze
+  # The game master's card while the turns run, the shape of a player's (PlayerTurnCardsHelper, decisions of Anthony,
+  # 8 December): its head, the round, who plays and « Fin du tour par tour »; its foot as a player's. As wide as a
+  # player's card: sized by its words, it pushed the portraits beside it when the turn passed
   GAME_MASTER_DOCK_CLASSES = %w[
-    pointer-events-auto relative grid w-max shrink-0 grid-cols-[auto_auto] gap-1.5 rounded-xl border border-line
-    bg-surface p-2 shadow-lg max-md:w-full max-md:grid-cols-2
+    pointer-events-auto relative flex w-114 max-w-full shrink-0 flex-col rounded-xl border border-line bg-surface px-3.5
+    py-3 shadow-lg max-md:w-full
+  ].join(" ").freeze
+  GAME_MASTER_ROUND_ICON_CLASSES = %w[
+    grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary-soft text-primary-soft-ink
   ].join(" ").freeze
   # Above « Agir » while the game master picks the creature that reacts (act_window_controller.js); in the dock on a
   # phone
@@ -80,10 +70,6 @@ module TurnCardsHelper
     absolute right-0 bottom-[calc(100%+0.5rem)] rounded-full border border-chosen-line bg-primary-soft px-3 py-1.25
     text-xs leading-[normal] font-semibold whitespace-nowrap text-primary-soft-ink shadow-md max-md:static
     max-md:basis-full max-md:text-center max-md:whitespace-normal max-md:shadow-none
-  ].join(" ").freeze
-  # « Agir »: the card of the one who plays, as a window above the row, the island of the dock its anchor
-  GAME_MASTER_ACT_WINDOW_CLASSES = %w[
-    pointer-events-auto absolute right-0 bottom-full mb-2 max-w-[calc(100vw-1rem)] max-md:right-auto max-md:left-0
   ].join(" ").freeze
 
   # « +N » beside the pill on a phone, like the one at the end of a side of the card (game_rooms/_story_party_more)
@@ -94,13 +80,21 @@ module TurnCardsHelper
     md:hidden
   ].join(" ").freeze
 
-  # What « Agir » needs to know of the one who plays (act_window_controller.js): a player, their place and their token
-  def act_window_data(middle)
-    fighter = middle.fighters.first
-    return {} unless fighter.side == :player
+  # « Agir » says what it does (decision of Anthony, 8 December): play the creature whose turn it is, or, while a
+  # player plays, pick the creature that reacts
+  def game_master_act_label(middle)
+    return t("game_rooms.combat_strip.make_react") if middle.fighters.first.side == :player
 
-    { act_window_player_plays_value: true, act_window_playing_key_value: middle.key,
-      act_window_playing_token_value: fighter.token&.id }.compact
+    t("game_rooms.combat_strip.play_creature", name: middle.name)
+  end
+
+  # What « Agir » needs to know (act_window_controller.js): the token of the one who plays, whether a player plays
+  # (then « Agir » picks the creature that reacts), the place of that player, the address of the window of a token
+  def act_window_data(game_room, middle)
+    { act_window_url_value: action_window_url_template(game_room.game_table),
+      act_window_playing_token_value: middle.fighters.first.token&.id,
+      act_window_player_plays_value: middle.fighters.first.side == :player,
+      act_window_playing_key_value: middle.key }.compact
   end
 
   # nil where the strip of the fighters stays: while the order is set, or without a fighter whose turn it is in sight

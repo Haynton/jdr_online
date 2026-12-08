@@ -55,21 +55,15 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     assert_select "article#spell-deck-card-fire-bolt button[name=spell]", text: /Lancer/
   end
 
-  test "on the turn of a player, the game master reads their deck on the card: the tabs and the cards, nothing to cast" do
+  # The window of their character, tab « Sorts » (decision of Anthony, 6 December: « en tant que MJ je n'ai aucun moyen
+  # de vérifier les sorts »), now that the window of the actions of a player is small
+  test "on the turn of a player, the game master reads their spells in the window of their character" do
     sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-turn-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
-    assert_select "#game-room-turn-card ##{SpellDecksHelper::DECK_ID} turbo-frame[src]"
+    get game_table_character_sheet_path(@game_table, @grom, tab: "spell_cards"),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
 
-    open_the_room_and_its_spell_deck
-
-    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID}" do
-      assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]"
-      assert_select "button[data-spell-deck-target=card][data-refused]", count: 0
-      assert_select "input[data-spell-deck-target=slot]", minimum: 1
-      assert_select "article#spell-deck-card-fire-bolt", text: /Trait de feu/
-      assert_select "button[name=spell]", count: 0
-    end
+    assert_response :ok
+    assert_match "Trait de feu", response.body
   end
 
   test "a player never reads the deck of another player, nor casts with a token whose turn it is not" do

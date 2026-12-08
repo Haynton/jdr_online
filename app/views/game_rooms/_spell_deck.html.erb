@@ -7,7 +7,7 @@
     piles put away meanwhile; the levels that may pay it are offered on it, labels of the tabs of the band. Closed by « Sorts » again, Escape or a click beside it. Drawn again by the
     server once cast (GameTables::SpellUsesController, GameTables::BoardTokens::SpellCastsController): closed, or open
     on the card refused (refused_spell). read_only: the deck of a player read by the game master on the card of their
-    turn (game_rooms/_game_master_turn_card; decision of Anthony, 6 December: « les onglets d'emplacement plus ses
+    turn (game_tables/board_tokens/action_windows/show; decision of Anthony, 6 December: « les onglets d'emplacement plus ses
     petites cartes »): the same tabs and cards, nothing to cast nor to change %>
 <%= spell_deck_region(open: local_assigns[:refused_spell].present?) do %>
   <%= render "game_rooms/spell_deck_content", character: character, token: local_assigns[:token],

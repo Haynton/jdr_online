@@ -66,7 +66,7 @@ export default class extends Controller {
     if (this.modalValue || !this.element.open || !anchor) return
 
     const box = anchor.getBoundingClientRect()
-    if (this.sideValue === "left") return this.placeBeside(box)
+    if (this.sideValue === "left" || this.element.dataset.movedTo) return this.placeBeside(box)
 
     const width = this.element.offsetWidth
     const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, SCREEN_MARGIN),

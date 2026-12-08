@@ -2049,6 +2049,8 @@ en:
     turn_windows:
       spent: "%{action} used"
     combat_strip:
+      make_react: "Call a reaction"
+      play_creature: "Play %{name}"
       act: "Act"
       reacting_hint: "Pick the creature that reacts: a token or a portrait"
       ask_roll: "Ask for a roll"
@@ -2342,11 +2344,6 @@ en:
         sheet: "Sheet"
         view: "View"
       label: "Tools of the game"
-    game_master_turn_card:
-      inventory: "Inventory of %{name}"
-      open_sheet: "Sheet of %{name}"
-      sheet: "Sheet"
-      spells: "Spells of %{name}"
     player_turn_card:
       act: "Act"
       all_states: "All your conditions, in My sheet"
@@ -2368,8 +2365,9 @@ en:
     turn_card:
       their_turn: "It's their turn."
     turn_card_attack:
-      attack: "Attack"
       no_attack_left: "No attack left this turn"
+      attack_with: "Attack with %{name}"
+      title: "Actions"
     turn_panel:
       your_turn: "Your turn"
       companion_turn: "%{name}'s turn"
@@ -2503,6 +2501,13 @@ en:
         place: "Place my results"
         results: "Results of the dice: %{results}."
     board_tokens:
+      action_windows:
+        plays: "plays"
+        reacts: "reaction"
+        show:
+          played_by_player: "Their actions are played by their player."
+          close: "Close the action window"
+          sheet: "%{name}'s sheet"
       general_actions:
         new:
           title: "Actions"

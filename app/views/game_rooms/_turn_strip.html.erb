@@ -4,7 +4,7 @@
     gold, those who have played this round faded. Like the story strip, it keeps the id of the strip of the fighters,
     which the server sends again at each turn (TurnByTurns::StripSender), and its controller, which slides the
     portraits to their new places; its empty width lets the pointer through to the board.
-    The game master has the same bottom (game_rooms/_game_master_turn_card in the middle), the round pill ending in a
+    The game master has the same bottom (game_tables/board_tokens/action_windows/show in the middle), the round pill ending in a
     cross which ends the turns, the portraits opening the window of each fighter %>
 <% if game_room.game_master? %>
   <%= render "game_rooms/game_master_turn_bottom", game_room: game_room, turn_strip: turn_strip, rolled: local_assigns[:rolled] %>

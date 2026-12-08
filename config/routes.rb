@@ -79,6 +79,9 @@ Rails.application.routes.draw do
         resource :hit_points, only: :update, module: :board_tokens
         # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
         resource :attack_roll, only: %i[new create], module: :board_tokens
+        # The window of the game master's actions for a fighter of the turns: the one who plays, or a creature that
+        # reacts
+        resource :action_window, only: :show, module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
         resources :conditions, only: %i[create update destroy], param: :key, module: :board_tokens
         # What is left of a turn besides the moves: marked used by the player, given back by the game master

@@ -2020,6 +2020,8 @@ fr:
     turn_windows:
       spent: "%{action} utilisée"
     combat_strip:
+      make_react: "Faire réagir"
+      play_creature: "Jouer %{name}"
       act: "Agir"
       reacting_hint: "Choisissez la créature qui réagit : un jeton ou un portrait"
       ask_roll: "Demander un jet"
@@ -2313,11 +2315,6 @@ fr:
         sheet: "Fiche"
         view: "Vue"
       label: "Outils de la partie"
-    game_master_turn_card:
-      inventory: "Inventaire de %{name}"
-      open_sheet: "Fiche de %{name}"
-      sheet: "Fiche"
-      spells: "Sorts de %{name}"
     player_turn_card:
       act: "Agir"
       all_states: "Tous vos états, dans Ma fiche"
@@ -2339,8 +2336,9 @@ fr:
     turn_card:
       their_turn: "C'est son tour."
     turn_card_attack:
-      attack: "Attaquer"
       no_attack_left: "Plus d'attaque à ce tour"
+      attack_with: "Attaquer avec %{name}"
+      title: "Actions"
     turn_panel:
       your_turn: "Votre tour"
       companion_turn: "Tour de %{name}"
@@ -2474,6 +2472,13 @@ fr:
         place: "Placer mes résultats"
         results: "Résultats des dés : %{results}."
     board_tokens:
+      action_windows:
+        plays: "joue"
+        reacts: "réaction"
+        show:
+          played_by_player: "Ses actions sont jouées par son joueur."
+          close: "Fermer la fenêtre d'action"
+          sheet: "Fiche de %{name}"
       general_actions:
         new:
           title: "Actions"

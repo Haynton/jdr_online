@@ -23,9 +23,8 @@
     <%# A player come as a reinforcement rolls first; « Tour suivant » rolls for them if they have not yet
         (decision of Anthony, 2 December: no more « Lancer pour les joueurs », TurnByTurns::NextTurn) %>
     <%= button_to game_table_next_turn_path(game_room.game_table), params: { from: combat_current_token_id(game_room) },
-                  class: "#{button_classes(:secondary, size: :compact)} gap-1 whitespace-nowrap" do %>
+                  class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap" do %>
       <%= t("game_rooms.combat_strip.next_turn") %>
-      <%= render "shared/icons/chevron_right", css_class: "size-4" %>
     <% end %>
     <%= button_to t("game_rooms.combat_strip.end_turns"), game_table_turn_by_turn_path(game_room.game_table),
                   method: :delete, class: "#{button_classes(:secondary, size: :compact)} whitespace-nowrap",

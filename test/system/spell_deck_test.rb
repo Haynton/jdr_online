@@ -165,30 +165,6 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_in_delta grimoire["top"], big_card["top"], 1
   end
 
-  test "on the turn of a player, the game master reads their deck from the card of the turn, nothing to cast" do
-    start_the_turns
-    Capybara.reset_session!
-    visit new_user_session_path
-    fill_in "user_email", with: "maitre@example.com"
-    fill_in "user_password", with: TEST_PASSWORD
-    find("input[type=submit]").click
-    assert_selector "#side-nav"
-    visit game_table_path(@game_table)
-    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("[data-controller~=act-window]", "act-window")
-    wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
-
-    click_on "Agir"
-    playing_key = find("[data-controller~=act-window]")["data-act-window-playing-key-value"]
-    find("button[data-combat-strip-target=portrait][data-group-key='#{playing_key}']").click
-    find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click
-    find("label[title='Niveau 2 : 2 sur 2']").click
-    find("button[data-key=misty-step]").click
-
-    assert_selector "#spell-deck-card-misty-step", text: "Foulée brumeuse"
-    assert_no_selector "#spell-deck-card-misty-step button[name=spell]"
-  end
-
   private
 
   # Where the page placed it (style), not where the animation that grows it shows it now

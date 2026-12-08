@@ -29,19 +29,18 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_select "#npc-window-panel-in_play form[action$='/attack_roll']", count: 0
   end
 
-  test "on its turn, the card of the game master has its hit points and « Attaquer », which opens its window" do
+  test "on its turn, its window of actions has a tile per attack, which opens its window, and leaves its hit points to its sheet" do
     start_the_turns
     @game_table.turn_by_turn.update!(current_board_token: @goblin)
 
-    get game_table_path(@game_table)
+    get game_table_board_token_action_window_path(@game_table, @goblin)
 
-    assert_select "#game-room-turn-card" do
-      assert_select "#token-#{@goblin.id}-hit-points"
-      attack_window = new_game_table_board_token_attack_roll_path(@game_table, @goblin)
-      assert_select "a[aria-label=Attaquer][href='#{attack_window}']"
+    assert_select "turbo-frame##{ActionWindowsHelper::FRAME}" do
+      assert_select "#token-#{@goblin.id}-hit-points", count: 0
+      assert_select "span[style^='width']", count: 0
+      attack_window = new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 0)
+      assert_select "a[aria-label='Attaquer avec Cimeterre'][href='#{attack_window}']", text: "Cimeterre"
     end
-    # Once in the page: its quick sheet leaves out what the card shows
-    assert_select "#token-#{@goblin.id}-hit-points", count: 1
   end
 
   test "the window « Attaquer »: its attacks, then the players' characters, the nearest chosen, « Toucher » alone" do
@@ -54,6 +53,19 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_select "label", text: /Grom\s+1,5 m/
     assert_select "turbo-frame#turn-attack button[type=submit]", count: 1
     assert_select "button[name=part][value=hit]", text: /Toucher/
+  end
+
+  test "the attack of the tile clicked comes chosen, its targets open; an unknown one falls back on the first" do
+    bow = { "name" => "Arc court", "to_hit" => 4, "damage" => "1d6+2 perforants", "range" => "24 m" }
+    @goblin.character.update!(sheet: @goblin.character.sheet.merge("attacks" => [*ATTACKS, bow]))
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 1)
+    assert_select "input[name=attack][value='1'][checked]"
+    assert_select "input[name=attack][value='0']:not([checked])"
+    assert_select "input[name=target][value='#{@grom_token.id}'][checked]:not([disabled])"
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin, attack: 7)
+    assert_select "input[name=attack][value='0'][checked]"
   end
 
   test "rolled from the window, it closes; the roll shows in its window of dice, then « Lancer les dégâts » there" do

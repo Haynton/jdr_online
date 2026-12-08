@@ -1,0 +1,55 @@
+<%# The window of the game master's actions for one fighter of the turns (GameTables::BoardTokens::ActionWindowsController;
+    mockup turn-bottom.html, actionWindow), a small window of the turn above his card, as in the mockup: its small portrait, its name and « joue » or
+    « réaction », its sheet and the cross in its title; what is left of its turn in chips, which he marks used or gives back, and its moves;
+    then « Actions », a tile per attack of a creature, and its armour class (its hit points are changed in its sheet).
+    A player's character is played by its player. Its parts keep the ids their streams replace %>
+<% fighter = @group.fighters.first %>
+<% player = fighter.side == :player %>
+<% name = @group.name %>
+<% sheet_url, sheet_frame = combat_window_of(@game_room, fighter, @group) %>
+<% blocks = turn_panel_blocks(@token) %>
+<%= turbo_frame_tag ActionWindowsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",
+                    data: { token_id: @token.id, its_turn: @token.its_turn? } do %>
+  <header class="<%= TurnWindowsHelper::HEAD_CLASSES %> gap-1.5" data-window-drag-target="handle">
+    <%= render "characters/avatar", character: fighter.character, initials: true, css_class: "size-6.5",
+                                    corner_class: "rounded-[7px]", initials_class: "text-[10px]" %>
+    <h2 id="<%= ActionWindowsHelper::DIALOG_ID %>-title" class="<%= TurnWindowsHelper::TITLE_CLASSES %>">
+      <%= name %> <span class="ml-0.5 text-[11px] font-medium text-muted"><%= action_window_moment(@token) %></span>
+    </h2>
+    <%= link_to sheet_url, class: button_classes(:quiet, size: :close), data: { turbo_frame: sheet_frame },
+                           aria: { label: t(".sheet", name:), haspopup: "dialog" }, title: t(".sheet", name:) do %>
+      <%= render "shared/icons/venetian_mask", css_class: "size-4" %>
+    <% end %>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
+            title="<%= t(".close") %>" data-action="frame-dialog#close">
+      <%= render "shared/icons/x", css_class: "size-4" %>
+    </button>
+    <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
+  </header>
+  <%# Its forms answer by streams: the window stays open %>
+  <div class="<%= TurnWindowsHelper::BODY_CLASSES %>" data-keeps-dialog-open>
+    <% if blocks.any? %>
+      <div class="flex flex-col gap-2">
+        <% blocks.each do |partial| %>
+          <%= render partial, token: @token, game_master: true %>
+        <% end %>
+      </div>
+    <% end %>
+    <% if player %>
+      <p class="text-xs text-muted"><%= t(".played_by_player") %></p>
+      <div class="flex flex-wrap items-center gap-2 empty:hidden">
+        <%= render "game_rooms/vitals/concentration_badge", character: fighter.character %>
+        <%= render "game_rooms/vitals/stance", character: fighter.character %>
+      </div>
+    <% elsif fighter.attacks.present? %>
+      <%= render "game_rooms/turn_card_attack", token: @token %>
+      <%# « En attente de la réaction de Grom » after a hit, sent again when it changes (ReactionOffers::Screens) %>
+      <ul class="has-[>[hidden]]:hidden"><%= render "game_rooms/reaction_wait", token: @token %></ul>
+    <% end %>
+    <% if !player && fighter.armor_class %>
+      <p class="flex items-center gap-2 text-xs text-muted" title="<%= fighter.character.defense_field["label"] %>">
+        <%= combat_defense_label(fighter) %> <b class="text-sm text-ink"><%= fighter.armor_class %></b>
+      </p>
+    <% end %>
+  </div>
+<% end %>

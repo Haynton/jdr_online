@@ -41,8 +41,11 @@ module GameTables
       private
 
       # Its attacks with their place in the sheet, and the characters of the players on the board (attack_rolls/_choose)
+      # The attack asked by its tile in the window of actions, else the first
       def set_choices
-        @attacks = Array(attacks).each_with_index.select { |attack, _index| attack.is_a?(Hash) }
+        @attacks = @token.creature_attacks
+        asked = Integer(params[:attack], exception: false)
+        @chosen_attack = @attacks.any? { |_attack, index| index == asked } ? asked : @attacks.first&.last
         @targets = TurnAttacks::CreatureTargets.new(@token).call
       end
 

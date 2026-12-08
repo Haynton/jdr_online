@@ -8,5 +8,5 @@
 <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <%= render "game_tables/board_tokens/attack_rolls/header", token: @token %>
   <%= render "game_tables/board_tokens/attack_rolls/choose", token: @token, game_table: @game_table, attacks: @attacks,
-                                                              targets: @targets %>
+                                                              chosen_attack: @chosen_attack, targets: @targets %>
 <% end %>

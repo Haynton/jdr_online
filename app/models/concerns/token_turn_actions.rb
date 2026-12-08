@@ -23,6 +23,12 @@ module TokenTurnActions
     key if declared_turn_action?(key)
   end
 
+  # The attacks of a creature's sheet, each with its place in it (the attack chosen in « Attaquer » is sent by it)
+  def creature_attacks
+    attacks_field = character.game_table.npc_sheet_fields.find { |field| field["type"] == FieldTypes::Attacks::KEY }
+    Array(sheet_in_play[attacks_field&.dig("key")]).each_with_index.select { |attack, _index| attack.is_a?(Hash) }
+  end
+
   # How many attacks the action « Attaquer » makes: the Extra Attack of a player's character
   # (CharacterSheets::AttacksPerAction), the number the sheet of a creature gives, 1 without it
   def attacks_per_action

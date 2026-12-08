@@ -162,7 +162,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_predicate @game_table.reload.turn_by_turn, :running?
-    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status] span.truncate", text: "Tour 1"
+    assert_select "[data-combat-strip-state-value=running] [data-strip-part=round]", text: "Tour 1"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
   end
 
@@ -174,8 +174,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
 
-    assert_select "#game-room-turn-card"
-    assert_select "#game-room-combat-strip [data-controller~=act-window] button", text: "Tour suivant"
+    assert_select "##{ActionWindowsHelper::DOCK_ID} button", text: "Tour suivant"
     assert_select "[data-strip-part=preparation]", count: 0
     assert_select "button", text: "Lancer le tour par tour", count: 0
   end
