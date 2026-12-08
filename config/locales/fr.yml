@@ -2464,6 +2464,9 @@ fr:
       silence: "Ne plus l'entendre"
       volume: "Volume"
   game_tables:
+    turn_ends:
+      create:
+        damage_to_roll: "Lancez d'abord vos dégâts : votre tour se finit ensuite."
     ability_rolls:
       roll_window:
         title: "Vos jets de caractéristiques"

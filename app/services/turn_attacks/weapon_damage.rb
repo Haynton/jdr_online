@@ -11,13 +11,20 @@ module TurnAttacks
 
     # The last hit of this character still waiting for its damage: its window opens again with the room
     def self.waiting_line(character)
-      token_ids = BoardToken.where(character:).pluck(:id)
-      return if token_ids.empty?
-
-      character.game_table.chat_messages.where(event_key: OUTCOMES.keys, undone_at: nil)
-               .where("event_params @> ?", { damage_pending: true }.to_json)
-               .where("(event_params ->> 'attacker_token_id')::bigint IN (?)", token_ids).order(:id).last
+      waiting_lines(character.game_table, BoardToken.where(character:).select(:id)).order(:id).last
     end
+
+    # A fighter whose hit waits for its damage: its turn does not end before (TurnEndsController)
+    def self.waiting_for?(token)
+      waiting_lines(token.character.game_table, [token.id]).exists?
+    end
+
+    def self.waiting_lines(game_table, token_ids)
+      game_table.chat_messages.where(event_key: OUTCOMES.keys, undone_at: nil)
+                .where("event_params @> ?", { damage_pending: true }.to_json)
+                .where("(event_params ->> 'attacker_token_id')::bigint IN (?)", token_ids)
+    end
+    private_class_method :waiting_lines
 
     def initialize(attacker, chat_message_id, random: Random.new)
       @attacker = attacker

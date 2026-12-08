@@ -2493,6 +2493,9 @@ en:
       silence: "Stop hearing them"
       volume: "Volume"
   game_tables:
+    turn_ends:
+      create:
+        damage_to_roll: "Roll your damage first: your turn ends after."
     ability_rolls:
       roll_window:
         title: "Your ability rolls"
