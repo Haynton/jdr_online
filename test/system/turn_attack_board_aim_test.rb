@@ -34,7 +34,7 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
     assert_no_selector "[data-aim-marks]"
   end
 
-  test "the attack rolls in its window of dice, the bonus stepped in « Attaquer » said under it, then it goes away" do
+  test "the attack rolls in its window, the bonus of « Attaquer » under it, its damage after a hit, then it goes away" do
     find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
     assert_selector "dialog[open] [data-controller~=turn-attack-form]"
     find("[data-board-token-id='#{@goblin.id}']").click
@@ -53,10 +53,22 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
       assert_no_text "contre une CA"
     end
     page.save_screenshot(ENV["SHOT_WINDOW"]) if ENV["SHOT_WINDOW"]
+    roll_the_damage_after_a_hit
     assert_no_selector "##{CreatureAttacksHelper::ROLL_WINDOW_ID} [data-controller=creature-attack-roll]", wait: 10
   end
 
   private
+
+  # A hit waits for « Lancer les dégâts », without a cross; a miss has nothing more to roll
+  def roll_the_damage_after_a_hit
+    within("##{CreatureAttacksHelper::ROLL_WINDOW_ID}") do
+      return if has_text?("Raté.", wait: 0)
+
+      assert_no_selector "[data-action~='creature-attack-roll#close']"
+      click_on "Lancer les dégâts"
+      assert_text(/dégâts tranchants/, wait: 10)
+    end
+  end
 
   # The window covers the top left of the board in the small window of the tests: Grom and the goblin in the bottom
   # right corner, the far goblin still out of reach of the axe

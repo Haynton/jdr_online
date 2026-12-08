@@ -1827,11 +1827,13 @@ en:
         weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, hit. <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, <strong>missed</strong>"
+        weapon_attack_hit_pending: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, hit. Damage to roll…"
+        weapon_attack_critical_pending: "%{attacker} attacks %{target} with %{weapon}: critical hit! Damage to roll…"
         general_action_taken: "%{fighter}: %{action}"
         improvised_action_taken: "%{fighter} tries: “%{text}”"
+        improvised_reaction_taken: "%{fighter} reacts: “%{text}”"
         item_used: "%{fighter} uses %{item}%{healing_text}"
         weapon_drawn: "%{fighter} draws %{item}"
-        improvised_reaction_taken: "%{fighter} reacts: “%{text}”"
         weapon_stowed: "%{fighter} stows %{item}"
         spell_cast: "%{fighter} casts %{spell}%{healing_text}"
         spell_cast_with_slot: "%{fighter} casts %{spell} (level %{level})%{healing_text}"
@@ -1869,9 +1871,9 @@ en:
           keep: "Keep the action"
           question: "Undo “%{action}” of %{fighter}? “%{turn_action}” comes back to them."
           improvised: "Undo the improvised action of %{fighter}? “%{turn_action}” comes back to them."
+          improvised_reaction: "Undo the reaction of %{fighter}? “%{turn_action}” comes back to them."
         item_use:
           confirm: "Undo the use"
-          improvised_reaction: "Undo the reaction of %{fighter}? “%{turn_action}” comes back to them."
           keep: "Keep the use"
           question: "Undo the use of “%{item}” by %{fighter}? “%{turn_action}” comes back to them."
           consumed: "Undo the use of “%{item}” by %{fighter}? “%{turn_action}” comes back to them, and “%{item}” goes back into their bag."
@@ -2541,14 +2543,14 @@ en:
           nothing: "Nothing to play as a reaction for now: no reaction spell is left to you."
           step: "Choose a reaction."
           submit: "React"
-        opportunity_attack:
-          title: "Opportunity attack"
           playing: "%{name} is playing."
         described:
           title: "Other reaction"
           side: "to describe"
           describe: "Describe what %{name} does, then confirm."
           placeholder: "What %{name} does"
+        opportunity_attack:
+          title: "Opportunity attack"
           no_weapon: "No melee weapon in hand."
         spells:
           cast: "Cast %{spell}"
@@ -2612,6 +2614,10 @@ en:
           bonus_die: "%{notation}: %{total}"
           damage: "%{damage} %{kind} damage (%{notation}: %{dice})"
           flat_damage: "%{damage} %{kind} damage"
+          damage_to_roll: "Damage: %{notation}"
+          damage_to_roll_critical: "Damage: %{notation}, its dice rolled twice"
+          roll_damage: "Roll the damage"
+          damage_title: "Damage · %{weapon}"
     roll_creatures:
       index:
         hint: "Creatures of the board: the server rolls their dice at once, only you see their results."

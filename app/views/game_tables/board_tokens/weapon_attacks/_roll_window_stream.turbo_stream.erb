@@ -1,3 +1,4 @@
 <%= turbo_stream.update CreatureAttacksHelper::ROLL_WINDOW_ID do %>
-  <%= render "game_tables/board_tokens/weapon_attacks/roll_window", chat_message:, game_master: %>
+  <%= render "game_tables/board_tokens/weapon_attacks/roll_window", chat_message:, game_master:,
+                                                                    damage_step: local_assigns.fetch(:damage_step, false) %>
 <% end %>

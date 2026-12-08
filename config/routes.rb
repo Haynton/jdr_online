@@ -85,6 +85,8 @@ Rails.application.routes.draw do
         resources :turn_actions, only: %i[create destroy], param: :key, module: :board_tokens
         # A weapon attack of a player on their turn, from the window « Attaquer » (TurnAttacks::WeaponAttack)
         resource :weapon_attack, only: %i[new create], module: :board_tokens
+        # Its dice of damage, rolled by the player after a hit (TurnAttacks::WeaponDamage)
+        resource :weapon_damage, only: :create, module: :board_tokens
         # A general action of a player on their turn (« Foncer », an improvised one), from the window « Actions »
         resource :general_action, only: %i[new create], module: :board_tokens
         resource :item_use, only: %i[new create], module: :board_tokens
@@ -95,9 +97,9 @@ Rails.application.routes.draw do
         resource :reaction, only: :new, module: :board_tokens
         resource :opportunity_attack, only: :create, module: :board_tokens
         resource :reaction_cast, only: :create, module: :board_tokens
+        resource :described_reaction, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
-        resource :described_reaction, only: :create, module: :board_tokens
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
         resource :layout, only: :update, module: :game_maps
         resource :picture, only: %i[create destroy], module: :game_maps

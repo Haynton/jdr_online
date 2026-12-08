@@ -36,7 +36,11 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert_response :ok
     line = @game_table.chat_messages.last
     assert_includes %w[weapon_attack_hit weapon_attack_critical weapon_attack_missed], line.event_key
-    taken = line.event_params["hit_points_taken"]
+    if line.event_params["damage_pending"]
+      post game_table_board_token_weapon_damage_path(@game_table, @grom_token), params: { chat_message_id: line.id },
+                                                                                as: :turbo_stream
+    end
+    taken = line.reload.event_params["hit_points_taken"]
     assert_equal 10 - taken, @goblin.reload.hit_points["current"]
     assert_equal ["action"], @grom_token.reload.turn_actions_spent
 
@@ -196,6 +200,78 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert_equal 11, @game_table.chat_messages.last.event_params["to_hit"]
   end
 
+  test "a hit leaves its dice of damage to the player, who cannot close the window before rolling them" do
+    start_the_turns
+    line = TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(9)).call.chat_message
+    assert_equal [true, "1d8+3 tranchants"], line.event_params.values_at("damage_pending", "damage_notation")
+    assert_equal 10, @goblin.reload.hit_points["current"]
+    I18n.with_locale(:fr) do
+      assert_includes ApplicationController.helpers.chat_event_text(line), "touché. Dégâts à lancer…"
+    end
+
+    player_window = render_the_roll_window(line, game_master: false)
+    assert_includes player_window.text, "Dégâts : 1d8+3 tranchants"
+    assert player_window.at_css("form[action$='/weapon_damage'] button", text: "Lancer les dégâts")
+    assert_not player_window.at_css("[aria-label=Fermer]"), "no cross before the damage"
+    assert_not_includes player_window.to_html, "creature-attack-roll#close"
+    game_master_window = render_the_roll_window(line, game_master: true)
+    assert_not game_master_window.at_css("form"), "the game master waits for the dice of the player"
+  end
+
+  test "« Lancer les dégâts » takes them from the creature on the same line, once; never by someone else" do
+    start_the_turns
+    line = TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(9)).call.chat_message
+    path = game_table_board_token_weapon_damage_path(@game_table, @grom_token)
+    sign_in @game_master
+    post path, params: { chat_message_id: line.id }, as: :turbo_stream
+    assert_response :not_found
+
+    sign_in @player
+    table_streams = capture_turbo_stream_broadcasts(@game_table) do
+      post path, params: { chat_message_id: line.id }, as: :turbo_stream
+    end
+    assert_response :ok
+    params = line.reload.event_params
+    assert_nil params["damage_pending"]
+    remaining = [10 - params["damage"], 0].max
+    assert_equal remaining, @goblin.reload.hit_points["current"]
+    assert_equal 10 - remaining, params["hit_points_taken"]
+    assert_select "turbo-stream[target=#{CreatureAttacksHelper::ROLL_WINDOW_ID}]",
+                  text: /Dégâts · Hache.*dégâts tranchants/m
+    assert(table_streams.any? { |stream| stream["target"] == ActionView::RecordIdentifier.dom_id(line) })
+
+    post path, params: { chat_message_id: line.id }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_equal remaining, @goblin.reload.hit_points["current"]
+  end
+
+  test "the room drawn again keeps « Lancer les dégâts » open for the player, never for the game master" do
+    start_the_turns
+    line = TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(9)).call.chat_message
+    selector = "##{CreatureAttacksHelper::ROLL_WINDOW_ID} form[action$='/weapon_damage']"
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "#{selector} input[name=chat_message_id][value=#{line.id}]"
+
+    sign_in @game_master
+    get game_table_path(@game_table)
+    assert_select "##{CreatureAttacksHelper::ROLL_WINDOW_ID}:empty"
+
+    TurnAttacks::WeaponDamage.new(@grom_token, line.id).call
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "##{CreatureAttacksHelper::ROLL_WINDOW_ID}:empty"
+  end
+
+  test "a hit undone before its damage: nothing to roll any more" do
+    start_the_turns
+    line = TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(9)).call.chat_message
+    line.update!(undone_at: Time.current)
+
+    assert_raises(TurnAttacks::WeaponDamage::Refused) { TurnAttacks::WeaponDamage.new(@grom_token, line.id).call }
+    assert_equal 10, @goblin.reload.hit_points["current"]
+  end
+
   test "the window of dice shows to the player and to the game master, the armour class to the game master only" do
     start_the_turns
     sign_in @player
@@ -241,7 +317,16 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
 
   def attack(dice, **chosen)
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).with_choices(choices(**chosen)).call
+    roll_the_damage(TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice)
+                                             .with_choices(choices(**chosen)).call, dice)
+  end
+
+  def render_the_roll_window(line, game_master:)
+    partial = "game_tables/board_tokens/weapon_attacks/roll_window"
+    html = I18n.with_locale(:fr) do
+      ApplicationController.render(partial:, locals: { chat_message: line, game_master: })
+    end
+    Nokogiri::HTML.fragment(html)
   end
 
   def choices(**chosen)

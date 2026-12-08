@@ -112,7 +112,7 @@ module GameRoomChatHelper
     # count stays a number, for the plural; count_text is written in the numbers of the reader (« 23 000 »)
     values["count_text"] = number_with_delimiter(values["count"]) if values["count"].is_a?(Integer)
     values.merge!(chat_event_added_texts(line.event_params))
-    t(CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
+    t(weapon_damage_pending_text_key(line) || CHAT_EVENT_TEXTS.fetch(line.event_key), **values.symbolize_keys)
   end
 
   # The name of the author, kept on the line: the line stays when the account is deleted. The game master is « MJ »,

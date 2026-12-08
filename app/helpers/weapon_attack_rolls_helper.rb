@@ -9,8 +9,35 @@ module WeaponAttackRollsHelper
     "weapon_attack_missed" => "#{ROLL_WINDOW_SCOPE}.missed"
   }.freeze
 
+  # A hit whose dice of damage the player has yet to roll (TurnAttacks::WeaponDamage), in the feed
+  DAMAGE_PENDING_TEXTS = {
+    "weapon_attack_hit" => "game_rooms.chat.events.weapon_attack_hit_pending",
+    "weapon_attack_critical" => "game_rooms.chat.events.weapon_attack_critical_pending"
+  }.freeze
+
   def weapon_attack_result_text(chat_message)
     t(ROLL_RESULT_KEYS.fetch(chat_message.event_key))
+  end
+
+  def weapon_damage_pending?(chat_message)
+    chat_message.event_params["damage_pending"] == true
+  end
+
+  # A hit of the player whose damage is still to roll: a room drawn again keeps « Lancer les dégâts » open
+  def weapon_damage_waiting_line(game_room)
+    character = game_room.own_character
+    TurnAttacks::WeaponDamage.waiting_line(character) if character
+  end
+
+  def weapon_damage_pending_text_key(line)
+    DAMAGE_PENDING_TEXTS[line.event_key] if weapon_damage_pending?(line)
+  end
+
+  # « Dégâts : 1d8+3 », under « Lancer les dégâts »; its dice twice on a critical hit
+  def weapon_damage_to_roll_text(chat_message)
+    params = chat_message.event_params
+    key = chat_message.event_key == "weapon_attack_critical" ? "damage_to_roll_critical" : "damage_to_roll"
+    t("#{ROLL_WINDOW_SCOPE}.#{key}", notation: params["damage_notation"])
   end
 
   # The d20 for its card (shared/_dice_roll_card): the die of a blessing counted in its bonus, the card adding up to the

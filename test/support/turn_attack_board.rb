@@ -76,6 +76,20 @@ module TurnAttackBoard
     @game_table.create_turn_by_turn!(status: :running, current_board_token: @grom_token)
   end
 
+  # « Lancer les dégâts » after a hit (TurnAttacks::WeaponDamage), with the dice left of the attack: its line, complete
+  # The player attacks then rolls the damage of a hit, both from the same dice
+  def attack_and_roll_damage(token, line_index, target_id, dice)
+    roll_the_damage(TurnAttacks::WeaponAttack.new(token, line_index, target_id, random: dice).call, dice)
+  end
+
+  def roll_the_damage(result, dice = Random.new)
+    line = result.chat_message
+    return line unless line.event_params["damage_pending"]
+
+    attacker = BoardToken.find(line.event_params["attacker_token_id"])
+    TurnAttacks::WeaponDamage.new(attacker, line.id, random: dice).call.chat_message
+  end
+
   def create_user(username)
     User.create!(email: "#{username}@example.com", username:, locale: "fr",
                  password: ActiveSupport::TestCase::TEST_PASSWORD)

@@ -96,7 +96,7 @@ class PlayerDamageDefensesTest < ActionDispatch::IntegrationTest
     assert_equal bow_damage, lines.call["Arc court"]["damage"]
 
     start_the_turns
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: FixedDice.new(15, 4)).call
+    attack_and_roll_damage(@grom_token.reload, 0, @goblin.id, FixedDice.new(15, 4))
     assert_equal 4 + 3 + 2, @game_table.chat_messages.last.event_params["damage"]
   end
 

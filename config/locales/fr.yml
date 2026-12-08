@@ -1798,11 +1798,13 @@ fr:
         weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, <strong>raté</strong>"
+        weapon_attack_hit_pending: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, touché. Dégâts à lancer…"
+        weapon_attack_critical_pending: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! Dégâts à lancer…"
         general_action_taken: "%{fighter} : %{action}"
         improvised_action_taken: "%{fighter} tente : « %{text} »"
+        improvised_reaction_taken: "%{fighter} réagit : « %{text} »"
         item_used: "%{fighter} utilise %{item}%{healing_text}"
         weapon_drawn: "%{fighter} prend en main %{item}"
-        improvised_reaction_taken: "%{fighter} réagit : « %{text} »"
         weapon_stowed: "%{fighter} range %{item}"
         spell_cast: "%{fighter} lance %{spell}%{healing_text}"
         spell_cast_with_slot: "%{fighter} lance %{spell} (niveau %{level})%{healing_text}"
@@ -1840,9 +1842,9 @@ fr:
           keep: "Garder l'action"
           question: "Annuler « %{action} » de %{fighter} ? « %{turn_action} » lui revient."
           improvised: "Annuler l'action improvisée de %{fighter} ? « %{turn_action} » lui revient."
+          improvised_reaction: "Annuler la réaction de %{fighter} ? « %{turn_action} » lui revient."
         item_use:
           confirm: "Annuler l'utilisation"
-          improvised_reaction: "Annuler la réaction de %{fighter} ? « %{turn_action} » lui revient."
           keep: "Garder l'utilisation"
           question: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient."
           consumed: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient, et « %{item} » retourne dans son sac."
@@ -2512,14 +2514,14 @@ fr:
           nothing: "Rien à jouer en réaction pour l'instant : aucun sort de réaction ne vous reste."
           step: "Choisissez une réaction."
           submit: "Réagir"
-        opportunity_attack:
-          title: "Attaque d'opportunité"
           playing: "%{name} joue."
         described:
           title: "Autre réaction"
           side: "à décrire"
           describe: "Décrivez ce que fait %{name}, puis validez."
           placeholder: "Ce que fait %{name}"
+        opportunity_attack:
+          title: "Attaque d'opportunité"
           no_weapon: "Aucune arme de corps à corps en main."
         spells:
           cast: "Lancer %{spell}"
@@ -2583,6 +2585,10 @@ fr:
           bonus_die: "%{notation} : %{total}"
           damage: "%{damage} dégâts %{kind} (%{notation} : %{dice})"
           flat_damage: "%{damage} dégâts %{kind}"
+          damage_to_roll: "Dégâts : %{notation}"
+          damage_to_roll_critical: "Dégâts : %{notation}, ses dés lancés deux fois"
+          roll_damage: "Lancer les dégâts"
+          damage_title: "Dégâts · %{weapon}"
     roll_creatures:
       index:
         hint: "Créatures du plateau : le serveur lance leurs dés tout de suite, vous seul voyez leurs résultats."
