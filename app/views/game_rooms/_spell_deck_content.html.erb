@@ -13,15 +13,15 @@
 <% if spells.empty? %>
   <p class="<%= GameRoomHelper::ISLAND_CLASSES %> px-4 py-3 text-sm text-muted"><%= t("game_rooms.spell_deck.empty") %></p>
 <% else %>
+  <% big_card = hand ? "game_rooms/spell_hand/big_card" : "game_rooms/spell_deck_big_card" %>
   <% spells.each do |spell| %>
-    <%= render "game_rooms/spell_deck_big_card", spell: spell, character: character, token: token,
-                                                 refused: spell["key"] == refused_spell, read_only: read_only,
-                                                 refused_reason: local_assigns[:refused_reason] %>
+    <%= render big_card, spell: spell, character: character, token: token,
+                         refused: spell["key"] == refused_spell, read_only: read_only,
+                         refused_reason: local_assigns[:refused_reason] %>
   <% end %>
   <% if hand %>
     <%= render "game_rooms/spell_hand/grimoire", character: character, token: token, spells: spells, piles: piles,
                                                 tabs: tabs, changeable: changeable %>
-    <%= render "game_rooms/spell_hand/peek_faces", character: character, token: token, spells: spells %>
   <% else %>
   <div class="flex justify-center pt-5" data-spell-deck-target="fan">
     <% piles.each do |level, pile| %>

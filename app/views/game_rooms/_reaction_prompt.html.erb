@@ -29,8 +29,8 @@
           <% choices.each do |choice| %>
             <div class="flex flex-col gap-1.5">
               <%= button_to path, params: { spell: choice.spell["key"], slot: choice.slot }, form_class: "w-full",
-                                  class: "#{button_classes(:primary, full_width: true)} gap-2" do %>
-                <%= render "shared/icons/wand_sparkles", css_class: "size-4" %><%= t(".cast", spell: choice.spell["name"]) %>
+                                  class: button_classes(:primary, full_width: true) do %>
+                <%= t(".cast", spell: choice.spell["name"]) %>
               <% end %>
               <p class="text-xs text-muted"><%= reaction_cost_text(choice, action_label) %></p>
             </div>

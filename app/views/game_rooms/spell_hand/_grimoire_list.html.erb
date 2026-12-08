@@ -2,7 +2,7 @@
     filled while held; « Changer mes sorts »; the cross), a sentence, then a list that scrolls, one part a level %>
 <% hand = spell_hand(character, spells) %>
 <div id="<%= SpellHandsHelper::GRIMOIRE_LIST_ID %>" class="flex min-h-0 flex-1 flex-col">
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line py-2.5 pr-2.5 pl-4">
+  <div class="<%= SpellHandsHelper::GRIMOIRE_HEAD_CLASSES %>" data-window-drag-target="handle">
     <h2 id="<%= SpellHandsHelper::GRIMOIRE_ID %>-title" class="text-[15px] leading-[normal] font-extrabold"><%= t("game_rooms.spell_hand.grimoire") %></h2>
     <p class="ml-auto flex items-center gap-2 text-[11.5px] font-semibold whitespace-nowrap text-muted">
       <%= t("game_rooms.spell_hand.title") %>

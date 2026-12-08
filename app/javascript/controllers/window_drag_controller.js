@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 // A small window of the turn moved by its title (TurnWindowsHelper, mockup turn-bottom.html: « elle se déplace par
 // son titre et garde sa place pour les ouvertures suivantes »): where it is let go is kept on the window
 // (data-moved-to), which frame_dialog_controller.js#placeBeside reads at the next opening. Never under the cameras
-// nor out of the screen; not on a phone, where it keeps the whole width above the card
+// nor out of the screen; not on a phone, where it keeps the whole width above the card. « Grimoire » moves the same
+// way, its big card following it (window-drag:moved)
 const WIDE_SCREEN = "(min-width: 768px)"
 const TOP_RESERVE = 88
 const SCREEN_MARGIN = 16
@@ -31,7 +32,8 @@ export default class extends Controller {
     const top = this.within(event.clientY - this.grab.pointerY, TOP_RESERVE,
                             window.innerHeight - this.element.offsetHeight - SCREEN_MARGIN)
     this.element.dataset.movedTo = `${left},${top}`
-    Object.assign(this.element.style, { left: `${left}px`, top: `${top}px`, bottom: "auto" })
+    Object.assign(this.element.style, { left: `${left}px`, top: `${top}px`, bottom: "auto", translate: "none" })
+    this.dispatch("moved")
   }
 
   stop = (event) => {

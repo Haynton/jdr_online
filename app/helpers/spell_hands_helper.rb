@@ -18,12 +18,25 @@ module SpellHandsHelper
     [--stripe:color-mix(in_srgb,var(--color-brass)_9%,var(--color-surface))]
     bg-[repeating-linear-gradient(45deg,var(--stripe)_0_5px,var(--color-surface)_5px_10px)]
   ].join(" ").freeze
-  # The window of « Grimoire », in the middle of the screen like the big card of a spell, with the big card beside it
-  # (232 px and 16 px between, half of it to the left) and as high as it; the whole screen less 8 px on a phone
+  # The window of « Grimoire », in the middle of the screen with the big card of a spell beside it (256 px and 16 px
+  # between, half of it to the left) and as high as it; the whole screen less 8 px on a phone
   GRIMOIRE_WINDOW_CLASSES = %w[
-    fixed top-1/2 left-1/2 z-50 flex max-h-[min(36rem,calc(100dvh-2rem))] w-85 -translate-1/2 flex-col
-    rounded-[18px] border border-line bg-surface text-ink shadow-2xl max-md:inset-2 max-md:max-h-none max-md:w-auto
-    max-md:translate-0 md:max-h-[min(24.875rem,calc(100dvh-2rem))] md:-translate-x-[calc(50%+7.75rem)]
+    fixed top-1/2 left-1/2 z-50 flex w-85 -translate-1/2 flex-col rounded-[18px] border border-line bg-surface
+    text-ink shadow-2xl max-md:inset-2 max-md:w-auto max-md:translate-0 md:h-[min(24rem,calc(100dvh-2rem))]
+    md:-translate-x-[calc(50%+8.5rem)]
+  ].join(" ").freeze
+  # Its head, held by the hand to move it, like the small windows of the turn (TurnWindowsHelper::HEAD_CLASSES)
+  GRIMOIRE_HEAD_CLASSES = %w[
+    flex flex-wrap touch-none items-center gap-x-3 gap-y-1.5 border-b border-line py-2.5 pr-2.5 pl-4
+    md:cursor-grab md:active:cursor-grabbing
+  ].join(" ").freeze
+  # The big card of a spell of the hand, the size of a playing card (2/3, decision of Anthony, 8 December), placed by
+  # spell_deck_controller.js#place; in the middle of the screen on a phone
+  BIG_CARD_CLASSES = %w[
+    fixed z-50 flex aspect-[2/3] flex-col overflow-hidden rounded-[18px] border border-line bg-surface text-ink
+    shadow-2xl outline-none [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] md:w-64
+    max-md:top-1/2 max-md:left-1/2 max-md:max-h-[calc(100dvh-2rem)] max-md:w-[min(20rem,calc(100vw-2rem))]
+    max-md:-translate-1/2 md:origin-bottom md:motion-safe:animate-spell-peek
   ].join(" ").freeze
   GRIMOIRE_LEVEL_CLASSES = %w[
     sticky top-0 z-1 flex items-center gap-2 bg-surface pt-3 pb-1 text-[9.5px] leading-[normal] font-bold

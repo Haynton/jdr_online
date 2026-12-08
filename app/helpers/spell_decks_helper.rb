@@ -33,13 +33,13 @@ module SpellDecksHelper
     focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The big card, in the middle of the screen (decision of Anthony, 4 December; spell_deck_controller.js#place sets its
-  # top and its height): the frame of the big card of the Spells step (spells/_card_dialog), the ratio of a tarot card
+  # top and its height): the frame of the big card of the Spells step (spells/_card_dialog), the ratio of a playing card
+  # like every big card of a spell (2/3, decision of Anthony, 8 December)
   BIG_CARD_CLASSES = %w[
-    fixed left-1/2 z-50 flex aspect-[7/12] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col overflow-hidden
+    fixed left-1/2 z-50 flex aspect-[2/3] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col overflow-hidden
     rounded-[18px] border border-line bg-surface text-ink shadow-2xl
     [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)]
   ].join(" ").freeze
-
   # The frame that holds the deck once it is opened (game_rooms/_spell_deck_on_opening)
   CONTENT_FRAME_ID = "game-room-spell-deck-content".freeze
 

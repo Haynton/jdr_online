@@ -17,8 +17,8 @@
   <%= render "game_rooms/player_turn_card/states", character: character %>
   <%# A morphing of the card writes « Sorts » closed again: turbo:morph-element says it again; what the controller shows
       or hides of the hand, the morphing leaves (keepShown) %>
-  <div class="contents" data-controller="spell-deck spell-peek"
-       data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place turbo:morph-element->spell-deck#showOpened turbo:before-morph-attribute->spell-deck#keepShown turbo:frame-load->spell-peek#showTheWaitingCard">
+  <div class="contents" data-controller="spell-deck"
+       data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place turbo:morph-element->spell-deck#showOpened turbo:before-morph-attribute->spell-deck#keepShown">
     <%= render "game_rooms/player_turn_card/foot_#{situation}", game_room: game_room, character: character, token: token %>
     <% if situation == :playing && spell_casts_offered?(token) %>
       <%= render "game_rooms/spell_hand_region", character: character, token: token %>

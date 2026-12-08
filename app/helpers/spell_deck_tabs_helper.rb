@@ -44,6 +44,16 @@ module SpellDeckTabsHelper
   ].join(" ").freeze
   # A level on the big card that may pay its spell: a label of the tab of the band (its radio button), in gold once
   # chosen (data-chosen, spell_deck_controller.js#markChosen)
+  # « Lancer » at the foot of a big card, engraved in the ink of its school like its kind at the top (decision of
+  # Anthony, 8 December: the button of the card's style, no icon); faint ink of the school on hover
+  CAST_BUTTON_CLASSES = %w[
+    inline-flex w-full items-center justify-center rounded-[10px] border border-(--tone) text-(--tone) text-[11px]
+    font-bold tracking-[0.16em] uppercase motion-safe:transition-colors
+    enabled:hover:bg-[color-mix(in_srgb,var(--tone)_12%,transparent)] disabled:cursor-default disabled:opacity-45
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  CAST_BUTTON_HEIGHTS = { true => "mt-1 h-8", false => "mt-2 h-10" }.freeze
+
   SLOT_CHOICE_CLASSES = %w[
     flex h-5 cursor-pointer items-center gap-1 rounded-md border border-line px-1.5 text-[10px] font-bold text-ink
     tabular-nums transition-colors hover:bg-surface-raised data-chosen:border-chosen-line data-chosen:bg-primary-soft

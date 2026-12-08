@@ -150,7 +150,7 @@
   }
 }
 
-/* animate-spell-peek: the big card of a spell grows from the card of the hand under the pointer (SpellPeeksHelper).
+/* animate-spell-peek: the big card of a spell of the hand grows as it opens (SpellHandsHelper::BIG_CARD_CLASSES).
    Used with motion-safe:, like fade-in */
 @theme {
   --animate-spell-peek: spell-peek 160ms ease-out;

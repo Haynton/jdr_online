@@ -1,0 +1,53 @@
+<%# The foot of the big card of a spell (game_rooms/_spell_deck_big_card, game_rooms/spell_hand/_big_card): why it was
+    refused or cannot be cast now, the concentration it ends, the levels of slot that may pay it (labels of the tabs of
+    the band: the radio buttons stay in the form of the deck), who a spell that heals is cast on, and « Lancer » or
+    « Utiliser », which sends the spell to the form of the deck (form=). compact: on the smaller card of the hand %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<div class="relative flex flex-col <%= compact ? "gap-1 px-4.5 pt-1.5 pb-7" : "gap-1.5 px-5.5 pt-2 pb-6.5" %>">
+  <% if refused %>
+    <p class="text-xs font-semibold text-error-ink" role="alert"><%= spell_deck_refused_message(local_assigns[:refused_reason]) %></p>
+  <% elsif refusal %>
+    <p class="text-xs text-muted"><%= refusal %></p>
+  <% end %>
+  <% if spell_deck_ends_concentration?(character, spell) %>
+    <p class="text-xs text-muted"><%= t("game_rooms.spell_deck.ends_concentration", spell: character.concentration_spell) %></p>
+  <% end %>
+  <% slots = spell_deck_slots(character, spell) %>
+  <% if slots.any? %>
+    <div class="flex flex-wrap items-center gap-1">
+      <span class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.slot") %></span>
+      <% slots.each do |option| %>
+        <label for="<%= spell_deck_tab_id(option) %>" class="<%= SpellDeckTabsHelper::SLOT_CHOICE_CLASSES %>"
+               title="<%= spell_deck_slot_name(option) %>" data-spell-deck-target="slotChoice" data-value="<%= option.value %>">
+          <%= spell_deck_slot_choice_label(option) %>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
+  <% targets = spell_deck_healing_targets(character, spell, token) %>
+  <% if targets&.targets.present? %>
+    <div class="flex flex-wrap items-center gap-1" role="group" aria-labelledby="<%= card_id %>-targets" data-controller="check-all">
+      <span id="<%= card_id %>-targets" class="mr-1 text-[10px] font-bold tracking-[0.1em] text-muted uppercase"><%= t("game_rooms.spell_deck.targets", count: targets.most) %></span>
+      <% if targets.whole_group? %>
+        <button type="button" aria-pressed="false" class="<%= SpellDeckTabsHelper::WHOLE_GROUP_CLASSES %>"
+                data-check-all-target="button" data-action="check-all#toggle"><%= t("game_rooms.spell_deck.whole_group") %></button>
+      <% end %>
+      <% targets.targets.each do |target| %>
+        <% unavailable = spell_deck_unavailable_label(target) %>
+        <label class="<%= SpellDeckTabsHelper::TARGET_CHOICE_CLASSES %>" title="<%= unavailable %>">
+          <%= tag.input type: targets.most == 1 ? "radio" : "checkbox", name: "targets[#{spell["key"]}][]",
+                        value: target.character.id, form: SpellDecksHelper::FORM_ID, class: "sr-only",
+                        disabled: !target.offered?,
+                        data: { check_all_target: ("box" if target.offered?), action: "check-all#showState" } %>
+          <%= target.character.name %>
+          <% if unavailable %><span class="sr-only"><%= unavailable %></span><% end %>
+        </label>
+      <% end %>
+    </div>
+  <% end %>
+  <button type="submit" form="<%= SpellDecksHelper::FORM_ID %>" name="spell" value="<%= spell["key"] %>"
+          class="<%= SpellDeckTabsHelper::CAST_BUTTON_CLASSES %> <%= SpellDeckTabsHelper::CAST_BUTTON_HEIGHTS.fetch(compact) %>"
+          <%= "disabled" if refusal %>>
+    <%= spell_deck_submit_label(token) %>
+  </button>
+</div>
