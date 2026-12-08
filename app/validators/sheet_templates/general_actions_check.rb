@@ -3,17 +3,18 @@ module SheetTemplates
   # decision of 4 December: « Foncer », « Esquiver », « Se cacher »...): one line each, a key, a label and a help in the
   # words of the game, the action of the turn it spends (turn_action, one of character_fields.turn_actions) and what it
   # does on its own, if anything (effect, GeneralActionEffects; condition, a condition of the template it gives its
-  # fighter: « Esquiver »). And the action a player describes in their own words
-  # (improvised_action: the action of the turn it spends)
+  # fighter: « Esquiver »). And what a player describes in their own words, on their turn (improvised_action) or out
+  # of it (improvised_reaction): the action of the turn it spends
   class GeneralActionsCheck < Check
     PARAMETERS = %w[key label help turn_action effect condition].freeze
     MAX_ACTIONS = 16
     HELP_MAX_LENGTH = 160
+    IMPROVISED_KEYS = %w[improvised_action improvised_reaction].freeze
 
     def call
       actions = settings["general_actions"]
       list_errors = actions.nil? ? [] : general_actions_errors(actions)
-      list_errors + improvised_errors(settings["improvised_action"])
+      list_errors + IMPROVISED_KEYS.flat_map { |key| improvised_errors(key) }
     end
 
     private
@@ -63,10 +64,11 @@ module SheetTemplates
       keys.select { |key| keys.count(key) > 1 }.uniq.map { |key| [:duplicate_general_action, { key: }] }
     end
 
-    def improvised_errors(improvised)
+    def improvised_errors(key)
+      improvised = settings[key]
       return [] if improvised.nil? || valid_improvised?(improvised)
 
-      [[:invalid_improvised_action, {}]]
+      [[:"invalid_#{key}", {}]]
     end
 
     def valid_improvised?(improvised)

@@ -26,6 +26,20 @@ module ReactionBoard
     @goblin.character.update!(sheet: @goblin.character.sheet.merge("attacks" => ATTACKS))
   end
 
+  def declare_the_attack_of_opportunity(turn_action = "reaction")
+    snapshot = @game_table.template_snapshot
+    rules = snapshot.dig("character_fields", "weapon_attacks").merge("opportunity_turn_action" => turn_action).compact
+    snapshot["character_fields"]["weapon_attacks"] = rules
+    @game_table.update!(template_snapshot: snapshot)
+  end
+
+  # « Autre réaction »: the reaction a player describes in their own words (GeneralActions::React)
+  def declare_the_described_reaction
+    snapshot = @game_table.template_snapshot
+    snapshot["character_fields"]["improvised_reaction"] = { "turn_action" => "reaction" }
+    @game_table.update!(template_snapshot: snapshot)
+  end
+
   def character_fields
     spellcaster = EquipmentSpellsTemplateBuilder.fields.select { |field| %w[class level].include?(field["key"]) }
     board_fields = TurnAttackBoard::CHARACTER_FIELDS

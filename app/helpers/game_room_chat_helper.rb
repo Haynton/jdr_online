@@ -24,6 +24,7 @@ module GameRoomChatHelper
     "weapon_attack_missed" => "game_rooms.chat.events.weapon_attack_missed_html",
     "general_action_taken" => "game_rooms.chat.events.general_action_taken",
     "improvised_action_taken" => "game_rooms.chat.events.improvised_action_taken",
+    "improvised_reaction_taken" => "game_rooms.chat.events.improvised_reaction_taken",
     "item_used" => "game_rooms.chat.events.item_used", "weapon_drawn" => "game_rooms.chat.events.weapon_drawn",
     "weapon_stowed" => "game_rooms.chat.events.weapon_stowed", "spell_cast" => "game_rooms.chat.events.spell_cast",
     "spell_cast_with_slot" => "game_rooms.chat.events.spell_cast_with_slot",

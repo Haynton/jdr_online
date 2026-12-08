@@ -170,6 +170,9 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     actions.first["help"] = nil
     assert_error template.tap { template.character_fields["improvised_action"] = { "turn_action" => "bonus" } },
                  :invalid_improvised_action
+    template.character_fields["improvised_action"] = { "turn_action" => "action" }
+    described = { "turn_action" => "reaction", "text" => "x" }
+    assert_error template.tap { template.character_fields["improvised_reaction"] = described }, :invalid_improvised_reaction
   end
 
   test "using an item spends an action of the turn, by category of item, and swapping a weapon another" do

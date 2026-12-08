@@ -25,9 +25,12 @@ module TurnByTurns
       send_to_player(token)
     end
 
-    # A line undone from the feed (FeedUndos): its action back on both sides
+    # A line undone from the feed (FeedUndos): its action back on both sides; a reaction given back out of its turn
+    # only on the card of its player
     def after_undo(token)
-      send_to_both_sides(token)
+      return send_to_both_sides(token) if token.turn_actions_counted_on_its_turn?
+
+      TurnCardSender.new(@game_table).to_player_of(token.character)
     end
 
     # A spell cast in answer to a hit (ReactionOffers): its action spent, on both sides when it is its turn

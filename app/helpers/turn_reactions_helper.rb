@@ -18,7 +18,8 @@ module TurnReactionsHelper
   end
 
   def turn_reaction_offered?(token)
-    token.character.pc? && (opportunity_attack_offered?(token) || reaction_spells_known?(token))
+    token.character.pc? &&
+      (opportunity_attack_offered?(token) || reaction_spells_known?(token) || described_reaction_offered?(token))
   end
 
   # Every action a reaction may spend already used: the button stays, greyed, saying why
@@ -42,26 +43,38 @@ module TurnReactionsHelper
 
   # Nothing to play: no attack of opportunity, no spell to cast now (no slot left, the reaction used)
   def turn_reaction_empty?(token)
-    !opportunity_attack_offered?(token) && reaction_choices(token).empty?
+    !opportunity_attack_offered?(token) && !described_reaction_offered?(token) && reaction_choices(token).empty?
   end
 
-  # The window opens on the attack of opportunity when there is one, else on the spells (each its own formaction)
+  # The window opens on the attack of opportunity when there is one, else on the described reaction; each spell is
+  # its own formaction, and the described one takes the submit button once chosen (described_reaction_controller.js)
   def turn_reaction_form_url(token, opportunity)
     game_table = token.character.game_table
     return game_table_board_token_opportunity_attack_path(game_table, token) if opportunity
+    return game_table_board_token_described_reaction_path(game_table, token) if described_reaction_offered?(token)
 
     game_table_board_token_reaction_cast_path(game_table, token)
   end
 
   # The target chosen on the board and « Bonus… », as in « Attaquer »; nothing to aim at without a melee weapon
   def turn_reaction_form_data(token, lines, words)
-    return {} if lines.empty?
+    data = described_reaction_form_data(token)
+    return data if lines.empty?
 
-    { controller: "turn-attack-form unfold", turn_attack_form_attacker_value: token.id,
+    { controller: "turn-attack-form unfold #{data[:controller]}".strip, turn_attack_form_attacker_value: token.id,
       turn_attack_form_words_value: words,
       unfold_more_label_value: t("game_tables.board_tokens.weapon_attacks.new.more"),
       unfold_less_label_value: t("game_tables.board_tokens.weapon_attacks.new.less"),
-      action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" }
+      action: "room-board:aim-token@window->turn-attack-form#aimFromBoard #{data[:action]}".strip }
+      .merge(data.except(:controller, :action))
+  end
+
+  # « Le Gobelin joue. », above the list; nothing said of a creature hidden from the players
+  def turn_reaction_playing_text(token)
+    playing = token.character.game_table.turn_by_turn&.current_board_token
+    return if playing.nil? || playing.hidden?
+
+    t("game_tables.board_tokens.reactions.new.playing", name: playing.numbered_name)
   end
 
   def turn_reaction_first_step(token, lines, words)
@@ -109,6 +122,7 @@ module TurnReactionsHelper
     game_table = token.character.game_table
     keys = game_table.spell_casting.out_of_turn_actions
     keys += [game_table.weapon_attack_rules["opportunity_turn_action"]] if opportunity_attack_offered?(token)
+    keys += [game_table.improvised_reaction["turn_action"]] if described_reaction_offered?(token)
     keys.compact.uniq
   end
 end

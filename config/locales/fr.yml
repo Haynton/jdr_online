@@ -407,6 +407,7 @@ fr:
           invalid_general_action_effect: "L'action générale « %{key} » : effet inconnu"
           duplicate_general_action: "Les actions générales : la clé « %{key} » est employée deux fois"
           invalid_improvised_action: "L'action improvisée doit dire seulement l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
+          invalid_improvised_reaction: "La réaction décrite doit dire seulement l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
           invalid_item_uses: "L'utilisation des objets doit être un ensemble de réglages"
           unknown_item_use_parameter: "L'utilisation des objets : réglage inconnu « %{parameter} »"
           invalid_item_use_turn_action: "L'utilisation des objets doit dire l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
@@ -1801,6 +1802,7 @@ fr:
         improvised_action_taken: "%{fighter} tente : « %{text} »"
         item_used: "%{fighter} utilise %{item}%{healing_text}"
         weapon_drawn: "%{fighter} prend en main %{item}"
+        improvised_reaction_taken: "%{fighter} réagit : « %{text} »"
         weapon_stowed: "%{fighter} range %{item}"
         spell_cast: "%{fighter} lance %{spell}%{healing_text}"
         spell_cast_with_slot: "%{fighter} lance %{spell} (niveau %{level})%{healing_text}"
@@ -1840,6 +1842,7 @@ fr:
           improvised: "Annuler l'action improvisée de %{fighter} ? « %{turn_action} » lui revient."
         item_use:
           confirm: "Annuler l'utilisation"
+          improvised_reaction: "Annuler la réaction de %{fighter} ? « %{turn_action} » lui revient."
           keep: "Garder l'utilisation"
           question: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient."
           consumed: "Annuler l'utilisation de « %{item} » par %{fighter} ? « %{turn_action} » lui revient, et « %{item} » retourne dans son sac."
@@ -2505,12 +2508,18 @@ fr:
         new:
           title: "Réaction"
           close: "Fermer"
-          refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, ou la cible n'est plus à portée."
+          refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, la cible n'est plus à portée, ou rien n'est décrit."
           nothing: "Rien à jouer en réaction pour l'instant : aucun sort de réaction ne vous reste."
           step: "Choisissez une réaction."
           submit: "Réagir"
         opportunity_attack:
           title: "Attaque d'opportunité"
+          playing: "%{name} joue."
+        described:
+          title: "Autre réaction"
+          side: "à décrire"
+          describe: "Décrivez ce que fait %{name}, puis validez."
+          placeholder: "Ce que fait %{name}"
           no_weapon: "Aucune arme de corps à corps en main."
         spells:
           cast: "Lancer %{spell}"

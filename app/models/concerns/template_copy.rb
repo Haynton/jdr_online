@@ -174,9 +174,11 @@ module TemplateCopy
   # template as it is now like the turn actions
   def stances = declared_in_template("stances").to_a
 
-  # The general actions of the window « Actions » (character_fields.general_actions) and the improvised one
+  # The general actions of the window « Actions » (character_fields.general_actions) and the improvised one; the
+  # reaction a player describes, in the window « Réaction »
   def general_actions = declared_in_template("general_actions").to_a
   def improvised_action = declared_in_template("improvised_action")
+  def improvised_reaction = declared_in_template("improvised_reaction")
 
   # What the window « Objets » of the card of the turn spends to use an item or swap a weapon (ItemUses)
   def item_uses = ItemUses.new(declared_in_template("item_uses"))

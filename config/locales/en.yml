@@ -436,6 +436,7 @@ en:
           invalid_general_action_effect: "The general action “%{key}”: unknown effect"
           duplicate_general_action: "The general actions: the key “%{key}” is used twice"
           invalid_improvised_action: "The improvised action must only say the action of a turn it spends, an action of a turn of the template"
+          invalid_improvised_reaction: "The described reaction must only say the action of a turn it spends, an action of a turn of the template"
           invalid_item_uses: "The use of items must be a set of settings"
           unknown_item_use_parameter: "The use of items: unknown setting “%{parameter}”"
           invalid_item_use_turn_action: "The use of items must say the action of a turn it spends, an action of a turn of the template"
@@ -1830,6 +1831,7 @@ en:
         improvised_action_taken: "%{fighter} tries: “%{text}”"
         item_used: "%{fighter} uses %{item}%{healing_text}"
         weapon_drawn: "%{fighter} draws %{item}"
+        improvised_reaction_taken: "%{fighter} reacts: “%{text}”"
         weapon_stowed: "%{fighter} stows %{item}"
         spell_cast: "%{fighter} casts %{spell}%{healing_text}"
         spell_cast_with_slot: "%{fighter} casts %{spell} (level %{level})%{healing_text}"
@@ -1869,6 +1871,7 @@ en:
           improvised: "Undo the improvised action of %{fighter}? “%{turn_action}” comes back to them."
         item_use:
           confirm: "Undo the use"
+          improvised_reaction: "Undo the reaction of %{fighter}? “%{turn_action}” comes back to them."
           keep: "Keep the use"
           question: "Undo the use of “%{item}” by %{fighter}? “%{turn_action}” comes back to them."
           consumed: "Undo the use of “%{item}” by %{fighter}? “%{turn_action}” comes back to them, and “%{item}” goes back into their bag."
@@ -2534,12 +2537,18 @@ en:
         new:
           title: "Reaction"
           close: "Close"
-          refused: "The reaction could not go: it is your turn, your reaction is used, or the target is out of reach."
+          refused: "The reaction could not go: it is your turn, your reaction is used, the target is out of reach, or nothing is described."
           nothing: "Nothing to play as a reaction for now: no reaction spell is left to you."
           step: "Choose a reaction."
           submit: "React"
         opportunity_attack:
           title: "Opportunity attack"
+          playing: "%{name} is playing."
+        described:
+          title: "Other reaction"
+          side: "to describe"
+          describe: "Describe what %{name} does, then confirm."
+          placeholder: "What %{name} does"
           no_weapon: "No melee weapon in hand."
         spells:
           cast: "Cast %{spell}"
