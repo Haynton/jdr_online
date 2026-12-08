@@ -27,18 +27,20 @@ module TurnCardsHelper
     @max-[8rem]:gap-1 @max-[8rem]:px-2.5 text-xs
     font-semibold whitespace-nowrap text-primary-soft-ink tabular-nums shadow-lg motion-safe:animate-turn-call
   ].join(" ").freeze
-  # The game master's pill is a button which ends the turns (game_rooms/_turn_strip): its border in full brass, thicker,
-  # when hovered (its background stays: a see-through one let the light board under the gold text in dark), « Quitter
-  # le tour par tour » above it (ink on page, like the tooltips of the room), after 150 ms
-  END_TURNS_PILL_CLASSES = %w[
-    group/end-turns relative cursor-pointer transition-colors hover:border-chosen-line hover:ring-1
-    hover:ring-chosen-line
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
-  ].join(" ").freeze
+  # « Quitter le tour par tour » above the round of the game master, which ends the turns (ink on page, like the
+  # tooltips of the room), after 150 ms
   END_TURNS_TOOLTIP_CLASSES = %w[
     pointer-events-none absolute bottom-full left-0 mb-2 rounded-md bg-ink px-2 py-1 text-xs font-medium
     whitespace-nowrap text-page opacity-0 shadow-md transition-opacity group-hover/end-turns:opacity-100
     group-hover/end-turns:delay-150 group-focus-visible/end-turns:opacity-100
+  ].join(" ").freeze
+  # The round, beside « Agir » in the game master's dock (decision of Anthony, 8 December): gold words on the dock, no
+  # fill nor border, so that « Agir » stays the only gold button
+  DOCK_ROUND_FORM_CLASSES = "flex".freeze
+  DOCK_ROUND_CLASSES = %w[
+    group/end-turns relative flex h-8 w-full cursor-pointer max-md:h-10 items-center gap-1.5 rounded-lg pr-1.5 pl-2
+    text-xs font-semibold whitespace-nowrap text-brass tabular-nums transition-colors hover:bg-surface-raised
+    hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   TURN_STATUS_CLASSES = "#{TURN_STATUS_PLACE_CLASSES} #{TURN_STATUS_PILL_CLASSES}".freeze
   # The strip of the turns on a phone (decision of Anthony, 5 December: before, hidden there, and with it the card of
@@ -62,15 +64,15 @@ module TurnCardsHelper
   # « Tour 2 · Pip joue », on the line of the foot of the portraits
   PLAYER_ROUND_PILL_CLASSES = "pointer-events-auto mb-1.5 shrink-0 #{TURN_STATUS_PILL_CLASSES}".freeze
 
-  # The bottom of the game master (mockup turn-bottom.html): no card of a fighter, one row, the pill which ends the
-  # turns and every fighter in the order, then three buttons stacked in their island, 220 px (« Agir », « Demander un
-  # jet », « Tour suivant »); on a phone, the row then the buttons on one line
+  # The bottom of the game master (mockup turn-bottom.html): no card of a fighter, one row, every fighter in the order,
+  # then his island, two by two (decision of Anthony, 8 December): « Agir » and the round, « Demander un jet » and
+  # « Tour suivant », as wide as their words; on a phone, across the width
   GAME_MASTER_ROW_CLASSES = %w[
     flex max-w-full min-w-0 items-end gap-2.5 max-md:w-full max-md:flex-col max-md:items-stretch max-md:gap-2
   ].join(" ").freeze
   GAME_MASTER_DOCK_CLASSES = %w[
-    pointer-events-auto relative flex w-55 shrink-0 flex-col gap-1.5 rounded-xl border border-line bg-surface p-2
-    shadow-lg max-md:w-full max-md:flex-row max-md:flex-wrap
+    pointer-events-auto relative grid w-max shrink-0 grid-cols-[auto_auto] gap-1.5 rounded-xl border border-line
+    bg-surface p-2 shadow-lg max-md:w-full max-md:grid-cols-2
   ].join(" ").freeze
   # Above « Agir » while the game master picks the creature that reacts (act_window_controller.js); in the dock on a
   # phone
@@ -123,13 +125,14 @@ module TurnCardsHelper
                                                name: turn_strip.playing.name)
   end
 
-  # The card in the middle stands for the place of its fighter in the order: the same marks as a place of the strip
-  # (game_rooms/_combat_place), and the one of the fighter whose turn it is when it is theirs
-  # « Tour 2 » alone, where the side of the strip is too narrow for the whole sentence
+  # « Tour 2 » alone: the title of the game master's island (decision of Anthony, 8 December), the portrait of the one
+  # who plays being lifted
   def turn_strip_round_text(game_room)
     t("game_rooms.combat_strip.round", count: game_room.game_table.turn_by_turn.round)
   end
 
+  # The card in the middle stands for the place of its fighter in the order: the same marks as a place of the strip
+  # (game_rooms/_combat_place), and the one of the fighter whose turn it is when it is theirs
   def turn_card_place_data(game_room, group)
     { group_key: group.key, side: group.side, token_id: combat_place_token_id(group),
       current: ("" if combat_current?(game_room, group)) }

@@ -1,6 +1,6 @@
 <%# The bottom of the game master's room while the turns run (mockup turn-bottom.html; TurnCardsHelper): no card of a
-    fighter in the way, one row, the round pill (a button which ends the turns, asked first) and every fighter in the
-    order, which he drags to change it, then his three buttons: « Agir » opens the card of the creature that plays above
+    fighter in the way, one row, every fighter in the order, which he drags to change it, then his dock, two by two:
+    « Agir » and the round (a button which ends the turns, asked first), then « Demander un jet » and « Tour suivant »: « Agir » opens the card of the creature that plays above
     them (game_rooms/_game_master_turn_card: what is left of its turn, its attacks, its hit points, its sheet), or
     while a player plays lights the creatures, to pick the one that reacts (act_window_controller.js),
     « Demander un jet » and « Tour suivant ». It keeps the id and the controller of the strip of the fighters %>
@@ -16,17 +16,6 @@
      data-action="turbo:before-stream-render@document->combat-strip#notePositions fighter-card:open-conditions@window->combat-strip#openConditions">
   <div class="<%= TurnCardsHelper::GAME_MASTER_ROW_CLASSES %>" <%= tag.attributes(data: spec_tag("strip-row")) %>>
     <div class="<%= TurnCardsHelper::PLAYER_ORDER_ROW_CLASSES %>">
-      <%= button_to game_table_turn_by_turn_path(game_room.game_table), method: :delete,
-                    class: "#{TurnCardsHelper::TURN_STATUS_PILL_CLASSES} #{TurnCardsHelper::END_TURNS_PILL_CLASSES} pr-1.5",
-                    form_class: "pointer-events-auto mb-1.5 shrink-0", data: { strip_part: "status" },
-                    form: { data: { turbo_confirm: t("game_rooms.combat_strip.end_turns_confirm"),
-                                    confirm_button: t("game_rooms.combat_strip.end_turns") } } do %>
-        <%= render "shared/icons/swords", css_class: "size-3.5 shrink-0" %>
-        <span class="truncate"><%= turn_strip_status_text(game_room, turn_strip) %></span>
-        <span class="sr-only"><%= t("game_rooms.combat_strip.leave_turns") %></span>
-        <span class="grid size-5.5 shrink-0 place-items-center rounded-full"><%= render "shared/icons/x", css_class: "size-3.5" %></span>
-        <span class="<%= TurnCardsHelper::END_TURNS_TOOLTIP_CLASSES %>" aria-hidden="true"><%= t("game_rooms.combat_strip.leave_turns") %></span>
-      <% end %>
       <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.in_fight,
                                            out_of_fight: turn_strip.out_of_fight, side_classes: "min-w-0 pb-2.5 max-md:w-full",
                                            played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
@@ -42,22 +31,33 @@
            data-act-window-target="window">
         <%= render "game_rooms/game_master_turn_card", game_room: game_room, group: middle %>
       </div>
-      <button type="button" class="<%= button_classes(:attention, full_width: true) %> gap-1.5 text-[13px] max-md:w-auto max-md:flex-1 max-md:px-1.5 max-md:text-xs"
+      <button type="button" class="<%= button_classes(:attention, size: :row, full_width: true) %> gap-1.5 text-[13px] max-md:h-10 max-md:px-1.5 max-md:text-xs"
               aria-expanded="false" aria-controls="game-room-act-window"
               data-act-window-target="opener" data-action="act-window#toggle">
         <%= render "shared/icons/zap", css_class: "size-4 shrink-0" %><%= t("game_rooms.combat_strip.act") %>
       </button>
+      <%= button_to game_table_turn_by_turn_path(game_room.game_table), method: :delete,
+                    class: TurnCardsHelper::DOCK_ROUND_CLASSES, form_class: TurnCardsHelper::DOCK_ROUND_FORM_CLASSES,
+                    data: { strip_part: "status" },
+                    form: { data: { turbo_confirm: t("game_rooms.combat_strip.end_turns_confirm"),
+                                    confirm_button: t("game_rooms.combat_strip.end_turns") } } do %>
+        <%= render "shared/icons/swords", css_class: "size-3.5 shrink-0" %>
+        <span class="min-w-0 flex-1 truncate text-left"><%= turn_strip_round_text(game_room) %></span>
+        <span class="sr-only"><%= t("game_rooms.combat_strip.leave_turns") %></span>
+        <span class="grid size-5.5 shrink-0 place-items-center rounded-full"><%= render "shared/icons/x", css_class: "size-3.5" %></span>
+        <span class="<%= TurnCardsHelper::END_TURNS_TOOLTIP_CLASSES %>" aria-hidden="true"><%= t("game_rooms.combat_strip.leave_turns") %></span>
+      <% end %>
       <% asked_player = roll_request_sheet_player(game_room, fighter) %>
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %> gap-1.5 text-[13px] max-md:w-auto max-md:flex-1 max-md:px-1.5 max-md:text-xs"
+      <button type="button" class="<%= button_classes(:secondary, size: :row, full_width: true) %> gap-1.5 text-[13px] max-md:h-10 max-md:px-1.5 max-md:text-xs"
               aria-haspopup="dialog" data-roll-request-opener
               <%= tag.attributes(data: { participation_id: asked_player&.id,
                                          creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter),
                                          creature_name: (fighter.character.name unless fighter.side == :player) }) %>>
-        <%= render "shared/icons/d20", css_class: "size-4 shrink-0" %><%= t("game_rooms.combat_strip.ask_roll") %>
+        <%= t("game_rooms.combat_strip.ask_roll") %>
       </button>
       <%= button_to game_table_next_turn_path(game_room.game_table), params: { from: combat_current_token_id(game_room) },
-                    class: "#{button_classes(:primary, full_width: true)} gap-1 whitespace-nowrap text-[13px] max-md:w-auto max-md:flex-1 max-md:px-1.5 max-md:text-xs",
-                    form_class: "max-md:flex max-md:flex-1" do %>
+                    class: "#{button_classes(:primary, size: :row, full_width: true)} gap-1 whitespace-nowrap text-[13px] max-md:h-10 max-md:px-1.5 max-md:text-xs",
+                    form_class: "flex" do %>
         <%= t("game_rooms.combat_strip.next_turn") %>
         <%= render "shared/icons/chevron_right", css_class: "size-4" %>
       <% end %>

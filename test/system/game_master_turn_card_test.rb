@@ -109,7 +109,9 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_selector "#game-room-combat-strip[data-marked=yes]"
   end
 
-  test "when the turn passes, the card changes without a move and the one who has played shows at its place" do
+  # The round is in the dock (decision of Anthony, 8 December): the portraits of the game master keep their place, the
+  # one who plays only lifted
+  test "when the turn passes, neither the card nor the portraits move; the portrait lifted changes" do
     open_room_as_game_master
     open_the_card
     note_the_animations
@@ -117,9 +119,9 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     within("[data-controller~=act-window]") { click_on "Tour suivant" }
     assert_selector "#game-room-turn-card h2", text: "Gobelin"
 
-    animated = page.evaluate_script("window.animatedElements")
-    assert_not_includes animated, "game-room-turn-card"
-    assert_includes animated, "place of Aria"
+    assert_empty page.evaluate_script("window.animatedElements")
+    assert_selector "button[data-combat-strip-target=portrait][data-fighter-name=Gobelin][data-current]"
+    assert_no_selector "button[data-combat-strip-target=portrait][data-fighter-name=Aria][data-current]"
   end
 
   private
