@@ -1,10 +1,7 @@
 module TurnByTurns
-  # creature_ids: the creatures the game master ticked in « Lancer le tour par tour » (a hidden one takes its place,
-  # shown to the players at « Prêt », PendingShows); nil, every creature shown. The players' characters shown always
   class Starter
-    def initialize(game_table, with_initiative:, creature_ids: nil, random: Random.new)
+    def initialize(game_table, with_initiative:, random: Random.new)
       @game_table = game_table
-      @creature_ids = creature_ids&.map(&:to_i)
       @rule = game_table.dice_rolls["initiative"]
       @with_initiative = with_initiative && @rule.present?
       @random = random
@@ -33,13 +30,7 @@ module TurnByTurns
     end
 
     def fighters
-      board_tokens.includes(:character).select { |token| fights?(token) }.sort_by { |token| resting_order_key(token) }
-    end
-
-    def fights?(token)
-      return !token.hidden? if @creature_ids.nil? || token.character.pc?
-
-      @creature_ids.include?(token.id)
+      board_tokens.where(hidden: false).includes(:character).sort_by { |token| resting_order_key(token) }
     end
 
     def resting_order_key(token)

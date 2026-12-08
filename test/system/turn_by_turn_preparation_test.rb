@@ -35,7 +35,7 @@ class TurnByTurnPreparationLiveTest < ApplicationSystemTestCase
 
     assert_selector "li[data-side=enemy]"
     assert_selector "[data-strip-part=preparation] button", text: "Prêt"
-    assert_no_selector "[data-opens-start-turns]"
+    assert_no_selector "button", text: "Lancer le tour par tour"
   end
 
   test "the window of the roll of initiative stays open, even after Escape pressed twice" do

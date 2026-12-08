@@ -3,18 +3,8 @@ module GameTables
     include TableOfGameMaster
     include ShowsCombatStrip
 
-    plays_in_table_language
-
-    # The window « Lancer le tour par tour »: who fights, the creatures of the board ticked or not
-    def new
-      board_tokens = @game_table.board_game_map&.board_tokens || BoardToken.none
-      @creature_tokens = board_tokens.includes(:character).reject { |token| token.character.pc? }
-                                     .sort_by(&:numbered_name)
-    end
-
     def create
-      turn_by_turn = TurnByTurns::Starter.new(@game_table, with_initiative: params[:with_initiative] == "true",
-                                                           creature_ids: params[:creatures]&.compact_blank).call
+      turn_by_turn = TurnByTurns::Starter.new(@game_table, with_initiative: params[:with_initiative] == "true").call
       rolled = ("creatures" if turn_by_turn.with_initiative)
       tell_the_table(rolled:)
       show_combat_strip(rolled:)

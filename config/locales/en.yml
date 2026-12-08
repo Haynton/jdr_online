@@ -2491,17 +2491,6 @@ en:
       silence: "Stop hearing them"
       volume: "Volume"
   game_tables:
-    turn_by_turns:
-      new:
-        title: "Start turn by turn"
-        close: "Close"
-        who: "Who fights"
-        who_more: "the players, and"
-        hidden: "hidden"
-        hidden_help: "A hidden creature ticked takes its place, and the players see it at « Ready »."
-        players_only: "No creature on the board: the players alone."
-        ask_initiative: "Ask for initiative"
-        start: "Start"
     turn_ends:
       create:
         damage_to_roll: "Roll your damage first: your turn ends after."

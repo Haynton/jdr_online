@@ -41,55 +41,6 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "« Lancer le tour par tour » asks who fights: the creatures of the board, those shown ticked, a hidden one said" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: creature_like(@wolf_token.character),
-                                                            column: 6, row: 6, hidden: true)
-    sign_in @game_master
-
-    get new_game_table_turn_by_turn_path(@game_table)
-
-    assert_select "turbo-frame##{TurnStartsHelper::FRAME} form[action='#{game_table_turn_by_turn_path(@game_table)}']" do
-      assert_select "input[type=checkbox][name='creatures[]'][value='#{@wolf_token.id}'][checked]"
-      assert_select "input[type=checkbox][name='creatures[]'][value='#{hidden_wolf.id}']:not([checked])"
-      assert_select "label", text: /caché/, count: 1
-      assert_select "input[type=checkbox][value='#{@aria_token.id}']", count: 0
-      assert_select "button[type=submit]", text: "Demander l'initiative"
-    end
-  end
-
-  test "only the creatures ticked fight; a hidden one ticked takes its place, shown to the players at « Prêt »" do
-    hidden_wolf = @wolf_token.game_map.board_tokens.create!(character: creature_like(@wolf_token.character),
-                                                            column: 6, row: 6, hidden: true)
-    sign_in @game_master
-
-    post game_table_turn_by_turn_path(@game_table),
-         params: { with_initiative: "true", creatures: ["", hidden_wolf.id] }, as: :turbo_stream
-
-    assert_nil @wolf_token.reload.turn_position
-    assert hidden_wolf.reload.turn_position
-    assert_predicate hidden_wolf, :hidden?
-    assert @aria_token.reload.turn_position
-    patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
-    assert_not hidden_wolf.reload.hidden?
-  end
-
-  test "none ticked: the players alone" do
-    sign_in @game_master
-
-    post game_table_turn_by_turn_path(@game_table), params: { with_initiative: "true", creatures: [""] }, as: :turbo_stream
-
-    assert_nil @wolf_token.reload.turn_position
-    assert @aria_token.reload.turn_position
-  end
-
-  test "a player gets no window « Lancer le tour par tour »" do
-    sign_in @player
-
-    get new_game_table_turn_by_turn_path(@game_table)
-
-    assert_response :not_found
-  end
-
   test "starting the turn by turn sends the players their strip, in preparation, without a reload" do
     sign_in @game_master
     player = @game_table.participations.find_by(user: @player)

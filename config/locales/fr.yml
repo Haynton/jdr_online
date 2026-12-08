@@ -2462,17 +2462,6 @@ fr:
       silence: "Ne plus l'entendre"
       volume: "Volume"
   game_tables:
-    turn_by_turns:
-      new:
-        title: "Lancer le tour par tour"
-        close: "Fermer"
-        who: "Qui combat"
-        who_more: "les joueurs, et"
-        hidden: "caché"
-        hidden_help: "Une créature cachée cochée prend sa place, et les joueurs la voient à « Prêt »."
-        players_only: "Aucune créature sur le plateau : les joueurs seuls."
-        ask_initiative: "Demander l'initiative"
-        start: "Lancer"
     turn_ends:
       create:
         damage_to_roll: "Lancez d'abord vos dégâts : votre tour se finit ensuite."
