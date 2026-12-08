@@ -12,7 +12,7 @@ module GameTables
         GeneralActions::Take.new(@token, params.require(:choice), params[:text]).call
         @token.reload
         TurnByTurns::TurnActionsSender.new(@game_table).after_click(@token, by_game_master: false)
-        TurnByTurns::MovementSender.new(@game_table).to_game_master(@token)
+        TurnByTurns::MovementSender.new(@game_table).after_player_drop(@token)
         share_the_conditions(@token.character.reload)
         render formats: :turbo_stream
       rescue GeneralActions::Take::Refused, ActionController::ParameterMissing

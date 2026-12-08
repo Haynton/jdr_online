@@ -71,7 +71,7 @@ module GameTables
         sender = BoardTokensSender.new(@game_table)
         sender.call([@token.character])
         sender.send_game_master_tokens unless @participation.game_master?
-        TurnByTurns::MovementSender.new(@game_table).to_game_master(@token)
+        TurnByTurns::MovementSender.new(@game_table).after_player_drop(@token)
         share_the_conditions(@token.character) if @token.stood_up?
       end
     end

@@ -3,7 +3,8 @@ module TurnByTurns
   # other side: the game master when the player marked one used (on top of the quick sheet of the turn), the player when
   # the game master marked or gave one back, with the buttons of the windows of the turn; both after an attack undone
   # from the feed. The one who clicked gets it in the answer to their click; a new turn draws the card afresh
-  # (TurnByTurns::StripSender). The stance of the character follows, on the cards of the whole table
+  # (TurnByTurns::StripSender). The stance of the character follows, on the cards of the whole table, and the turn card
+  # of its player (TurnCardSender)
   class TurnActionsSender
     # A companion is played by the player of the character it follows
     def self.player_of(character)
@@ -18,6 +19,7 @@ module TurnByTurns
       return unless token.turn_actions_counted_on_its_turn?
 
       send_stance(token)
+      TurnCardSender.new(@game_table).to_player_of(token.character)
       return send_to_game_master(token) unless by_game_master
 
       send_to_player(token)
@@ -41,6 +43,7 @@ module TurnByTurns
       send_stance(token)
       send_to_game_master(token)
       send_to_player(token)
+      TurnCardSender.new(@game_table).to_player_of(token.character)
     end
 
     # The stance of a player's character greys or comes back with the action of the turn it takes

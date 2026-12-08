@@ -80,6 +80,7 @@ module GameTables
         streams = render_to_string(partial: "game_tables/character_vitals/streams", formats: [:turbo_stream],
                                    locals: { character: })
         Turbo::StreamsChannel.broadcast_stream_to(@game_table, content: streams)
+        TurnByTurns::TurnCardSender.to_player_of(character)
       end
 
       def send_to_the_game_master(token)

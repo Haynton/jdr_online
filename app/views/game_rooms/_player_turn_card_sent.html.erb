@@ -1,0 +1,6 @@
+<%# The turn card of a player, drawn alone for TurnByTurns::TurnCardSender: only when it is in the middle of their strip %>
+<% turn_strip = room_turn_strip(@game_room) %>
+<% if turn_strip && combat_own_place?(@game_room, turn_strip.middle) %>
+  <%= render "game_rooms/player_turn_card", game_room: @game_room, group: turn_strip.middle,
+                                            place_data: turn_card_place_data(@game_room, turn_strip.middle) %>
+<% end %>
