@@ -24,6 +24,15 @@ class LegalNoticeTest < ActionDispatch::IntegrationTest
     assert_no_match(/D&amp;D|Dungeons/, response.body)
   end
 
+  test "the legal notice credits each music of the jukebox, with its author and its source" do
+    get legal_notice_path, headers: { "Accept-Language" => "fr" }
+
+    JukeboxTracks::ALL.each do |track|
+      assert_select "li", text: /#{track.title}.*#{track.author}.*#{track.license}/
+      assert_select "a[href=?][target=_blank]", track.source_url
+    end
+  end
+
   test "the home page links to the legal notice at its foot" do
     get root_path
 

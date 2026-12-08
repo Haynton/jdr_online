@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -223,6 +223,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
     t.string "video_room_token"
     t.boolean "manual_dice_rolls", default: false, null: false
     t.string "locale"
+    t.jsonb "play_state", default: {}, null: false
     t.index ["board_game_map_id"], name: "index_game_tables_on_board_game_map_id"
     t.index ["invite_token"], name: "index_game_tables_on_invite_token", unique: true
     t.index ["sheet_template_id"], name: "index_game_tables_on_sheet_template_id"

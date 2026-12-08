@@ -8,7 +8,8 @@ class GameRoomTools
   # (decision of 5 December: the rules and the prices in one panel « Référence », its tabs, so that the bar is shorter)
   # only when the template declares them (TemplateCopy#encounters, #rule_sheets, #price_lists)
   GAME_MASTER_GROUPS = {
-    "map" => %w[maps map_editor], "library" => %w[npcs items grimoire encounter reference], "dice" => %w[dice]
+    "map" => %w[maps map_editor], "library" => %w[npcs items grimoire encounter reference jukebox],
+    "dice" => %w[dice]
   }.freeze
   # A player's sheet in its tools (decision of 26 November: every piece of information of the sheet has its panel):
   # their character, in its window (with their inventory, skills, features and the rest of their sheet in its tabs,

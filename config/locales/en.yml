@@ -757,6 +757,9 @@ en:
       create_account: "Create an account"
       have_account: "Already have an account?"
       sign_in: "Sign in"
+  jukebox:
+    moods:
+      combat: "Combat"
   layouts:
     settings:
       back_to_settings: "Settings"
@@ -781,6 +784,8 @@ en:
       hosting_site: "Site and database: Heroku, a service of Salesforce, Inc. (San Francisco, United States), servers in Europe."
       hosting_title: "Hosting and services"
       icons: "Lucide icons, under the ISC License, part of them from Feather, under the MIT License."
+      jukebox_source: "Source"
+      jukebox_track: "Jukebox music “%{mood}”: “%{title}” by %{author}, under the %{license} license."
       publication_director: "Publication director: the project team."
       publisher: "Fumble Quest is a final project, made by a team of students of the Le Wagon bootcamp."
       publisher_title: "Publisher"
@@ -2095,6 +2100,8 @@ en:
       give: "Give"
       receiver: "To whom?"
       title: "Give money"
+    jukebox_prompt:
+      allow: "Turn the music on"
     panel:
       close: "Close %{name}"
       loading: "Loading…"
@@ -2240,6 +2247,19 @@ en:
         rules: "Rules"
         tabs: "Parts of the reference"
         title: "Reference"
+      jukebox:
+        play: "Play"
+        play_track: "Play “%{name}”"
+        title: "Jukebox"
+      jukebox_now_playing:
+        loop: "Loop"
+        nothing: "Nothing is playing. Pick a track below."
+        pause: "Pause"
+        paused: "Paused"
+        quoted_title: "“%{title}”"
+        resume: "Resume"
+        stop: "Stop"
+        title: "Now playing"
       rules:
         no_match: "No rule matches this search."
         search: "Search a rule"
@@ -2271,6 +2291,9 @@ en:
         remove_with_character_question: "Remove %{username} from the table? Their character « %{character} » is deleted, and %{username} leaves the game and the video call."
       rules:
         save: "Save the rules"
+      music_volume:
+        volume: "Music volume"
+        volume_hint: "The music the GM plays, on this device. Kept on this device."
       video:
         call: "Camera, microphone and sound"
         description: "Camera, microphone and sound of the video call of the game."

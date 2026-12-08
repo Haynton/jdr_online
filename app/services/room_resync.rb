@@ -4,7 +4,7 @@ class RoomResync
   SENDERS = [BoardMapChanger, BoardLayoutSender, BoardTokensSender, ChatFeedSender,
              TurnByTurns::StripSender, TurnByTurns::InitiativePromptsSender, CharacterValuesSender, InventorySender,
              LevelGrantSender, NpcListSender, PartySender, TableFaceSender, RollRequests::Screens,
-             ReactionOffers::Screens].freeze
+             ReactionOffers::Screens, JukeboxSender].freeze
   SHOWN = %i[board_map chat_after].freeze
 
   def initialize(game_room, shown = {})
