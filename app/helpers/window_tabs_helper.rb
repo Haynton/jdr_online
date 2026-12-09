@@ -8,8 +8,8 @@ module WindowTabsHelper
   # clear of the stepped corners of the frame (shared/_window_frame)
   WINDOW_HEADER_CLASSES = "flex shrink-0 items-start justify-between gap-4 pt-6 pr-8 pb-6 pl-8".freeze
   # Its cross at the place of the cross of « Demander un jet », under the stepped corner: 28 px from the right, 17 px
-  # from the top; rounded like the corner's line
-  WINDOW_CLOSE_CLASSES = "-mt-1.75 -mr-1 rounded-xl".freeze
+  # from the top
+  WINDOW_CLOSE_CLASSES = "-mt-1.75 -mr-1".freeze
   # Without its display: a list shown from the first paint is « hidden scripted:flex », else « flex » under the
   # hidden attribute. Its line at the bottom is a shadow inside it, which the chosen tab covers: a border would need
   # the tab to step over it (-mb-px), and the list, which scrolls sideways on a phone, would cut that pixel off
