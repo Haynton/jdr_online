@@ -82,6 +82,16 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
     assert_equal %w[2026-12-08T20:04:00.000Z 2026-12-08T20:09:00.000Z], jukebox.values_at("started_at", "loop_off_at")
   end
 
+  test "a loop turned off during a pause is turned off where the track was paused, never a pass later" do
+    command("play", at: @start, track_key: "epic_boss_battle")
+    command("pause", at: @start + 6.minutes)
+    command("loop", at: @start + 8.minutes, loop: false)
+    assert_equal "2026-12-08T20:06:00.000Z", jukebox["loop_off_at"]
+
+    command("resume", at: @start + 10.minutes)
+    assert_equal %w[2026-12-08T20:04:00.000Z 2026-12-08T20:10:00.000Z], jukebox.values_at("started_at", "loop_off_at")
+  end
+
   test "replaying starts the same track again from now, its loop kept off" do
     command("play", at: @start, track_key: "victory_fanfare")
     command("loop", at: @start, loop: false)

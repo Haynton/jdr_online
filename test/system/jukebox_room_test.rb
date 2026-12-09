@@ -50,10 +50,12 @@ class JukeboxRoomTest < ApplicationSystemTestCase
     within("##{JukeboxSender::NOW_PLAYING_ID}") do
       assert_text "Terminé"
       assert_no_selector "button[aria-label='Pause']"
+      assert_no_selector "button[aria-label='En boucle']"
       find("button[aria-label='Rejouer depuis le début']").click
 
       assert_no_text "Terminé"
       assert_selector "button[aria-label='Pause']"
+      assert_selector "button[aria-label='En boucle']"
       assert_no_selector "button[aria-label='Rejouer depuis le début']"
     end
   end

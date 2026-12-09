@@ -26,7 +26,7 @@
       <%= jukebox_command_button(game_table, "replay", form_class: "hidden group-data-ended:block") %>
       <%= jukebox_command_button(game_table, "stop") %>
       <%= jukebox_command_button(game_table, "loop", params: { loop: !jukebox_looping?(game_table) },
-                                         pressed: jukebox_looping?(game_table)) %>
+                                         pressed: jukebox_looping?(game_table), form_class: "group-data-ended:hidden") %>
     </div>
   <% else %>
     <p class="mt-1 text-sm text-muted"><%= t(".nothing") %></p>

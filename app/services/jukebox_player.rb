@@ -15,10 +15,11 @@ class JukeboxPlayer
   def call(command, track_key: nil, loop: true)
     raise UnknownCommand, command unless COMMANDS.include?(command)
 
-    @game_table.change_play_state("jukebox") do |state|
-      new_state(command, state, track_key, loop)
+    # Sent under the lock: a second command waits until the first is drawn, so the last one sent is the last one saved
+    @game_table.with_lock do
+      @game_table.change_play_state("jukebox") { |state| new_state(command, state, track_key, loop) }
+      JukeboxSender.new(@game_table).call
     end
-    JukeboxSender.new(@game_table).call
   end
 
   private
@@ -58,11 +59,12 @@ class JukeboxPlayer
     state.merge(moved, "paused_at" => nil)
   end
 
-  # A loop turned off lets the track end its pass (jukebox_sound.js): the moment says which pass
+  # A loop turned off lets the track end its pass (jukebox_sound.js): the moment says which pass, the pause if paused
   def looping(state, loop)
     return state if state.empty?
 
-    state.merge("loop" => loop, "loop_off_at" => (timestamp(@now) unless loop))
+    loop_off_at = state["paused_at"] || timestamp(@now)
+    state.merge("loop" => loop, "loop_off_at" => (loop_off_at unless loop))
   end
 
   def timestamp(time)
