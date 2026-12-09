@@ -31,11 +31,13 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-combat-strip #game-room-story-card[data-current] #game-room-turn-panel" do
-      assert_select "h3", text: "Votre tour"
-      assert_select "#turn-movement-#{@aria_token.id}[data-remaining-cells='6'][data-next-diagonal-doubled=false]",
-                    text: /9 m sur 9 m/
+    assert_select "#game-room-combat-strip #game-room-player-turn-card[data-player-turn-card=playing]" do
+      assert_select "#turn-card-walk-#{@aria_token.id}[data-remaining-cells='6'][data-next-diagonal-doubled=false]" \
+                    "[title=?]", "Déplacement : 9 m sur 9 m", text: /9 m/
+      assert_select "button", text: "Finir mon tour"
     end
+    assert_select "#game-room-combat-strip [data-current]", count: 1
+    assert_select "#game-room-combat-strip ol [data-current][data-group-key]", count: 1
   end
 
   test "on the turn of a companion, its own speed, under its name" do
@@ -54,10 +56,11 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     assert_select "#game-room-turn-panel", count: 0
     # Their own card stays in the middle (decision of Anthony, 4 December); the goblin is ringed in the strip
-    assert_select "#game-room-story-card:not([data-current])", text: /Aria/
+    assert_select "#game-room-player-turn-card[data-player-turn-card=waiting]:not([data-current])", text: /Aria/
     assert_select "#game-room-turn-card", count: 0
     assert_select "#game-room-combat-strip [data-current][title=Gobelin]"
-    assert_select "[data-strip-part=status] span.truncate", text: "Tour 1 · Gobelin joue"
+    # No round pill: the card says who plays, the round is the game master's
+    assert_select "[data-spec=round]", count: 0
 
     @game_table.turn_by_turn.update!(status: :preparing, current_board_token: nil)
     get game_table_path(@game_table)
@@ -77,10 +80,10 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-turn-panel" do
-      assert_select "button", text: "Fin de tour"
+    assert_select "#game-room-player-turn-card" do
+      assert_select "button", text: "Finir mon tour"
     end
-    assert_select "#turn-movement-#{@aria_token.id}", count: 0
+    assert_select "#turn-card-walk-#{@aria_token.id}", count: 0
   end
 
   test "a drop on its turn sends the player what is left of its moves" do
@@ -95,42 +98,85 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the game master finds what is left of a player's moves on the card of the turn, and « Tour suivant »" do
+  test "the game master's card while a player plays: « Demander un jet », « Tour suivant », no reaction card" do
     start_the_turns(@aria_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-turn-card", count: 1 do
-      assert_select "h2", text: @aria_token.character.name
-      assert_select "#turn-movement-#{@aria_token.id}", text: /9 m sur 9 m/
-      # Its picture and « Fiche » open the window of the character (decision of Anthony, 6 December)
-      assert_select "button[data-window-url=?]",
-                    game_table_character_sheet_path(@game_table, @aria_token.character), minimum: 2
+    # The gold card waits for a creature whose reach the player leaves (creature_reach_left_test.rb); « Demander un
+    # jet » (of this player alone) and « Tour suivant »
+    assert_select "##{ActionWindowsHelper::DOCK_ID}" do
+      assert_select "##{ReactionPromptsHelper::MAKE_REACT_ID} dialog", count: 0
+      assert_select "button[data-roll-request-opener][data-participation-id=?]",
+                    @aria_token.character.participation.id.to_s, text: "Demander un jet"
       assert_select "button", text: "Tour suivant"
-      assert_select "button[aria-label=Attaquer]", count: 0
-      # A roll asked of this player alone
-      assert_select "button[data-roll-request-opener][aria-label='Demander un jet'][data-participation-id=?]",
-                    @aria_token.character.participation.id.to_s
     end
     assert_select "section[data-turn-sheet]", count: 0
     assert_select "#game-room-turn-panel", count: 0
-    assert_select "button[data-strip-part=status]", text: /Quitter le tour par tour/
+    assert_select "button[data-strip-part=status]", text: "Fin du tour par tour"
     assert_select "[data-strip-part=dock]", count: 0
   end
 
-  test "on the turn of a creature with a speed, the game master sees its moves on its card" do
+  test "the window of the actions of the player who plays: what is left of their moves, their sheet, no attack" do
+    start_the_turns(@aria_token)
+    sign_in @game_master
+
+    get game_table_board_token_action_window_path(@game_table, @aria_token)
+
+    assert_select "turbo-frame##{ActionWindowsHelper::FRAME}" do
+      assert_select "h2", text: /#{@aria_token.character.name}/
+      assert_select "#turn-movement-#{@aria_token.id}[title='Déplacement : 9 m sur 9 m']", text: /9 m/
+      # Its portrait opens the window of the character; its actions are played by its player
+      assert_select "a[data-turbo-frame=?][href=?]", GameRoomHelper::SHEET_FRAME,
+                    game_table_character_sheet_path(@game_table, @aria_token.character), count: 1
+      assert_select "p", text: "Ses actions sont jouées par son joueur."
+      assert_select "#action-window-verbs-#{@aria_token.id}", count: 0
+    end
+  end
+
+  test "the window of the actions: the game master alone, a token of the fight" do
+    start_the_turns(@aria_token)
+
+    sign_in @player
+    get game_table_board_token_action_window_path(@game_table, @goblin_token)
+    assert_response :not_found
+
+    sign_in @game_master
+    get game_table_board_token_action_window_path(@game_table, @goblin_token)
+    assert_select "h2", text: /Gobelin/
+  end
+
+  test "in the game master's window, « +N » of the states opens the window of the creature, as its portrait does" do
+    conditions = %w[blinded prone poisoned stunned].map { |key| { "key" => key, "label" => key.capitalize } }
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.deep_merge(
+      "character_fields" => { "conditions" => conditions }
+    ))
+    @goblin_token.character.update!(conditions: conditions.pluck("key"))
+    start_the_turns(@goblin_token)
+    sign_in @game_master
+
+    get game_table_board_token_action_window_path(@game_table, @goblin_token)
+
+    sheet = edit_game_table_npc_path(@game_table, @goblin_token.character,
+                                     place: CombatStrip.place_key(@goblin_token.character, @goblin_token))
+    assert_select "a[data-spec='turn-card.states-more'][href=?][data-turbo-frame=?]", sheet,
+                  GameTables::NpcDialogHelper::NPC_FRAME, text: "+1"
+  end
+
+  test "on the turn of a creature with a speed, the game master sees its moves in its window" do
     @goblin_token.character.update!(sheet: { "speed" => 6 })
     start_the_turns(@goblin_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
+    # No button to open its card, which opens by itself
+    assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", count: 0
+    # On an enemy's turn, the whole table (its targets' saving throws)
+    assert_select "#game-room-combat-strip [data-roll-request-opener]:not([data-participation-id])", count: 1
 
-    assert_select "#game-room-turn-card" do
-      assert_select "#turn-movement-#{@goblin_token.id}", text: /6 m sur 6 m/
-      # On an enemy's turn, the whole table (its targets' saving throws)
-      assert_select "[data-roll-request-opener]:not([data-participation-id])", count: 1
-    end
+    get game_table_board_token_action_window_path(@game_table, @goblin_token)
+    assert_select "#turn-movement-#{@goblin_token.id}[title='Déplacement : 6 m sur 6 m']", text: /6 m/
   end
 
   test "the game master's drops spend his creature's moves on its turn, never stopped by them" do
@@ -160,14 +206,13 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_equal 0, @aria_token.reload.movement_spent
   end
 
-  test "on the turn of a creature without a speed, the game master has its card, without moves to count" do
+  test "on the turn of a creature without a speed, the game master has its window, without moves to count" do
     start_the_turns(@goblin_token)
     sign_in @game_master
 
-    get game_table_path(@game_table)
+    get game_table_board_token_action_window_path(@game_table, @goblin_token)
 
-    assert_select "#game-room-turn-card h2", text: @goblin_token.numbered_name
-    assert_select "section[data-turn-sheet]", count: 0
+    assert_select "h2", text: /#{@goblin_token.numbered_name}/
     assert_select "[id^=turn-movement-]", count: 0
   end
 
@@ -190,18 +235,21 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     start_the_turns(@aria_token)
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "#turn-actions-#{@aria_token.id}[data-turn-left] form[method=post] button", text: "Action"
+    assert_select "#game-room-player-turn-card [data-turn-left] form[method=post] button", text: "Action"
 
-    game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
-      post game_table_board_token_turn_actions_path(@game_table, @aria_token, key: "action"), as: :turbo_stream
+    game_master_broadcasts = nil
+    players_broadcasts = capture_turbo_stream_broadcasts([@game_table, @aria_token.character.participation]) do
+      game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+        post game_table_board_token_turn_actions_path(@game_table, @aria_token, key: "action"), as: :turbo_stream
+      end
     end
 
     assert_response :ok
     assert_equal ["action"], @aria_token.reload.turn_actions_spent
-    assert_select "turbo-stream[target=turn-actions-#{@aria_token.id}] template" do
-      assert_select "span", text: "Action, utilisée"
-      assert_select "button", text: "Réaction"
-    end
+    card = players_broadcasts.find { |stream| stream["target"] == PlayerTurnCardsHelper::CARD_ID }
+    assert_equal "morph", card["method"]
+    assert card.at_css("span[title='Action, utilisée']"), "the action played is spent on the card"
+    assert card.at_css("form button", text: "Réaction")
     sent = game_master_broadcasts.find { |stream| stream["target"] == "turn-actions-#{@aria_token.id}" }
     assert sent.at_css("form input[name=_method][value=delete]"), "the game master may give it back"
 
@@ -236,8 +284,8 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     end
 
     assert_empty @aria_token.reload.turn_actions_spent
-    sent = players_broadcasts.find { |stream| stream["target"] == "turn-actions-#{@aria_token.id}" }
-    assert_equal 2, sent.css("form[method=post]").size
+    card = players_broadcasts.find { |stream| stream["target"] == PlayerTurnCardsHelper::CARD_ID }
+    assert_equal 2, card.css("[data-spec='turn-card.reserves'] form[method=post]").size
   end
 
   test "its actions come back when its turn starts again" do
@@ -258,8 +306,50 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-turn-panel"
-    assert_select "[id^=turn-actions-]", count: 0
+    assert_select "#game-room-player-turn-card[data-player-turn-card=playing]"
+    assert_select "[data-spec='turn-card.reserves'] form", count: 0
+  end
+
+  test "the turn card goes to its player alone, by morphing, with what a drop left of its moves" do
+    start_the_turns(@aria_token)
+    sign_in @player
+
+    table_broadcasts = nil
+    players_broadcasts = capture_turbo_stream_broadcasts([@game_table, @aria_token.character.participation]) do
+      table_broadcasts = capture_turbo_stream_broadcasts(@game_table) do
+        patch game_table_board_token_move_path(@game_table, @aria_token), params: { column: 1, row: 3 }
+      end
+    end
+
+    card = players_broadcasts.find { |stream| stream["target"] == PlayerTurnCardsHelper::CARD_ID }
+    assert_equal "morph", card["method"]
+    assert card.at_css("#turn-card-walk-#{@aria_token.id}[data-remaining-cells='4']"), "6 m of 9 m left"
+    assert_not table_broadcasts.any? { |stream| stream["target"] == PlayerTurnCardsHelper::CARD_ID }
+  end
+
+  test "no turn card is sent while the card of a companion is in the middle, nor out of the turns" do
+    start_the_turns(@wolf_token)
+
+    broadcasts = capture_turbo_stream_broadcasts([@game_table, @aria_token.character.participation]) do
+      TurnByTurns::TurnCardSender.to_player_of(@aria_token.character)
+      @game_table.turn_by_turn.update!(status: :preparing, current_board_token: nil)
+      TurnByTurns::TurnCardSender.to_player_of(@aria_token.character)
+    end
+
+    assert_empty broadcasts
+  end
+
+  test "while another plays, the turn card says who plays and greys nothing it has not" do
+    start_the_turns(@goblin_token)
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "#game-room-player-turn-card[data-player-turn-card=waiting]" do
+      assert_select "[data-spec='turn-card.who-plays']", text: "Gobelin joue"
+      assert_select "[data-spec='turn-card.states-empty']", text: "Aucun état"
+      assert_select "form[action='#{game_table_turn_end_path(@game_table)}']", count: 0
+    end
   end
 
   private

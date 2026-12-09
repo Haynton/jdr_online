@@ -15,7 +15,6 @@
       <%# The window « Demander un jet » (game_rooms/_roll_request_dialog), the whole table chosen %>
       <button type="button" class="<%= button_classes(:attention, size: :compact) %> shrink-0 gap-1.5 whitespace-nowrap"
               aria-haspopup="dialog" data-roll-request-opener>
-        <%= render "shared/icons/dices", css_class: "size-4" %>
         <%= t("game_rooms.combat_strip.ask_roll") %>
       </button>
     <% end %>

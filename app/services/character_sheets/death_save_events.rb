@@ -19,12 +19,18 @@ module CharacterSheets
     def record(roll: nil, outcome: nil)
       return unless @character.death_saves_settings
 
-      write(OUTCOME_EVENTS.fetch(outcome), roll: roll) if outcome
+      write_the_roll(outcome, roll) if outcome
       state_event = state_event(outcome)
       write(state_event) if state_event
     end
 
     private
+
+    # Its round during the turns: one roll on each turn of the character (DeathSaveTurn)
+    def write_the_roll(outcome, roll)
+      write(OUTCOME_EVENTS.fetch(outcome), roll:, character_id: @character.id,
+                                           round: DeathSaveTurn.new(@character).round)
+    end
 
     def state_event(outcome)
       return :death_save_dead if @character.dead? && !@dead_before

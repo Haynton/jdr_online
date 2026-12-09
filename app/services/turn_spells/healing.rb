@@ -15,7 +15,7 @@ module TurnSpells
     end
 
     # What each target got back, kept on the line of the cast to take it back ({ character_id, target, notation,
-    # hit_points_healed, death_saves }); none for a spell that heals nothing
+    # hit_points_healed, death_saves }) and to show its dice (roll); none for a spell that heals nothing
     def call
       return [] unless @healing
       raise Cast::NoTarget if @chosen.empty?
@@ -34,7 +34,8 @@ module TurnSpells
       target.change_hit_points(result.total)
       target.save!
       { "character_id" => target.id, "target" => target.name, "notation" => result.notation,
-        "hit_points_healed" => target.hit_points["current"] - before, "death_saves" => death_saves }.compact
+        "hit_points_healed" => target.hit_points["current"] - before, "death_saves" => death_saves,
+        "roll" => (DiceRolls::Animation.params(result) unless result.is_a?(Fixed)) }.compact
     end
 
     # Without dice (Heal), its number and what is added: « 70+8 »

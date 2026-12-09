@@ -73,7 +73,7 @@ class ConditionSourcesAndLevelsTest < ActionDispatch::IntegrationTest
 
     give(@far_goblin.character, "paralyzed")
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 1, @far_goblin.id, random: FixedDice.new(18, 18, 3)).call
+    attack_and_roll_damage(@grom_token.reload, 1, @far_goblin.id, FixedDice.new(18, 18, 3))
     assert_equal "weapon_attack_hit", @game_table.chat_messages.last.event_key
   end
 
@@ -179,7 +179,7 @@ class ConditionSourcesAndLevelsTest < ActionDispatch::IntegrationTest
 
   test "an unarmed strike deals 1 plus the modifier of Strength, without dice" do
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 2, @goblin.id, random: FixedDice.new(14)).call
+    attack_and_roll_damage(@grom_token.reload, 2, @goblin.id, FixedDice.new(14))
 
     params = @game_table.chat_messages.last.event_params
     assert_equal [14 + 3, 1 + 3, true], params.values_at("to_hit", "damage", "flat_damage")
@@ -195,7 +195,7 @@ class ConditionSourcesAndLevelsTest < ActionDispatch::IntegrationTest
 
   def attack_the_goblin(dice)
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).call
+    attack_and_roll_damage(@grom_token.reload, 0, @goblin.id, dice)
   end
 
   def last_roll

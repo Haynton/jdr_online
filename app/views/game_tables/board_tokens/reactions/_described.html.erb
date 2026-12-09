@@ -1,0 +1,10 @@
+<%# « Autre réaction », last of the list of the window « Réaction »: a line of the same radio group as the weapons of
+    the attack of opportunity, its words asked below once chosen (described_reaction_controller.js) %>
+<% spent = described_reaction_spent?(token) %>
+<label class="<%= TurnWindowsHelper::TILE_CLASSES %>">
+  <%= radio_button_tag :line, "described", false, id: "turn-reaction-described", class: "peer sr-only", disabled: spent,
+                       data: { action: "turn-attack-form#chooseWeapon" } %>
+  <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+  <span class="min-w-0 truncate"><%= t(".title") %></span>
+  <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= described_reaction_side_text(token, spent:) %></span>
+</label>

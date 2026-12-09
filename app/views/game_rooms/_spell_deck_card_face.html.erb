@@ -1,11 +1,18 @@
 <%# The face of a small card of spells laid in a pile: the deck of the card (game_rooms/_spell_deck_card) and the tab
     « Sorts » of the windows of a character (game_rooms/_spell_tab_card): its frame and stepped corners in the tone of
-    its school, its fan, its school, its name, centred, what it costs at its foot (cost_class: its colour) %>
+    its school, its level in the top right corner, its fan, its school, its name, centred, what it costs at its foot
+    (cost_class: its colour). Measured against the mockup turn-bottom.html (hand.spell-card) %>
+<% level = entry.properties["level"].to_i %>
 <span class="pointer-events-none absolute inset-1 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
-<%= render "game_tables/character_steps/spells/card_corners", size: "size-2", inset: :small %>
-<%= render "game_tables/character_steps/spells/card_fan", css_class: "w-6" %>
-<span class="mt-1 max-w-full truncate text-[8px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= entry.properties["school"] %></span>
-<span class="mt-1 line-clamp-3 w-full text-[11px] leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(entry) %></span>
+<%= render "game_tables/character_steps/spells/card_corners", size: "size-2", inset: :small, without_top_right: level.positive? %>
+<% if level.positive? %>
+  <span class="absolute top-[7px] right-[9px] text-[9px] leading-[normal] font-extrabold text-(--tone) tabular-nums">
+    <span class="sr-only"><%= t("game_rooms.spell_deck.level_name", level: level) %></span><span aria-hidden="true"><%= level %></span>
+  </span>
+<% end %>
+<%= render "game_tables/character_steps/spells/card_fan", css_class: "mt-0.5 w-6" %>
+<span class="mt-1 max-w-full truncate text-[8px] leading-[normal] font-bold tracking-[0.06em] text-(--tone) uppercase"><%= entry.properties["school"] %></span>
+<span class="mt-0.75 line-clamp-3 w-full text-[10px] leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(entry) %></span>
 <% if cost.present? %>
-  <span class="mt-auto w-full truncate text-[9.5px] font-semibold <%= cost_class %>"><%= cost %></span>
+  <span class="mt-auto w-full truncate text-[9.5px] leading-[normal] font-semibold <%= cost_class %>"><%= cost %></span>
 <% end %>

@@ -26,6 +26,7 @@ module RollRequests
                                                formats: [:turbo_stream], locals: { character: @character })
         Turbo::StreamsChannel.broadcast_stream_to(@game_table, content: streams)
       end
+      TurnByTurns::TurnCardSender.to_player_of(@character)
     end
   end
 end

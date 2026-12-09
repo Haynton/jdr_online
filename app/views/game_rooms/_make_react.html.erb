@@ -1,0 +1,29 @@
+<%# The game master's small gold card while a player's character leaves the reach of creatures on its turn
+    (ReactionOffers::CreatureReachLeft; Anthony, 9 December: « une carte plutôt que […] le bouton Faire réagir »):
+    in the middle of the screen, like the player's (game_rooms/_reaction_card). « Attaquer » (one creature) or one
+    button by creature opens its card on « Attaquer », the character aimed (act_window_controller.js#answer), the card
+    stepping aside until the window « Attaquer » closes; « Ignorer » lets them all go. Sent again to the game master when a line is
+    written or answered; in the dock, whose turn it follows %>
+<% lines = make_react_lines(game_table) %>
+<span id="<%= ReactionPromptsHelper::MAKE_REACT_ID %>" class="contents">
+  <% if lines.any? %>
+    <% creatures = lines.map { |line| line.event_params["creature"] } %>
+    <% answers = capture do %>
+      <% lines.each do |line| %>
+        <button type="button" class="<%= button_classes(:primary, full_width: true) %>"
+                data-action="roll-request-prompt#stepAside act-window#answer"
+                data-act-window-creature-param="<%= line.event_params["creature_token_id"] %>"
+                <%= tag.attributes(data: spec_tag("make-react")) %>>
+          <%= lines.one? ? t(".attack") : t(".attack_with", creature: line.event_params["creature"]) %>
+        </button>
+      <% end %>
+      <%= button_to t(".ignore"), game_table_creature_reactions_path(game_table), method: :delete,
+                                  form_class: "w-full", class: button_classes(:secondary, full_width: true) %>
+    <% end %>
+    <%= render "game_rooms/reaction_card", id: "make-react", aside: "##{TurnAttacksHelper::DIALOG_ID}",
+                                           kicker: make_react_action_label(lines.first),
+                                           title: t(".title", target: lines.first.event_params["target"]),
+                                           detail: t(".detail", count: lines.size, creatures: creatures.to_sentence),
+                                           answers: %>
+  <% end %>
+</span>

@@ -1,0 +1,23 @@
+<%# The window of the game master's actions for one fighter of the turns (GameTables::BoardTokens::ActionWindowsController),
+    above his card: the card of a player's turn, the same parts (game_rooms/player_turn_card, situation :game_master).
+    Its head, the line of its states, then the verbs of a creature, each opening its small window, whatever the number
+    of its attacks; a player's character is played by its player. Its parts keep the ids their streams replace %>
+<% fighter = @group.fighters.first %>
+<% character = fighter.character %>
+<%= turbo_frame_tag ActionWindowsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",
+                    data: { token_id: @token.id, its_turn: @token.its_turn? } do %>
+  <%# Its forms answer by streams: the window stays open. Its padding here: Turbo keeps the frame's own attributes %>
+  <div class="min-h-0 overflow-y-auto px-3.5 py-3" data-keeps-dialog-open>
+    <%= render "game_rooms/player_turn_card/head", game_room: @game_room, group: @group, character:, token: @token,
+                                                   situation: :game_master,
+                                                   name_id: "#{ActionWindowsHelper::DIALOG_ID}-title" %>
+    <%= render "game_rooms/player_turn_card/states", character:, token: @token, id: "turn-card-states-#{@token.id}" %>
+    <% if fighter.side == :player %>
+      <p class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %> text-xs text-muted"><%= t(".played_by_player") %></p>
+    <% else %>
+      <%= render "game_tables/board_tokens/action_windows/verbs", token: @token %>
+      <%# « En attente de la réaction de Grom » after a hit, sent again when it changes (ReactionOffers::Screens) %>
+      <ul class="mt-2 has-[>[hidden]]:hidden"><%= render "game_rooms/reaction_wait", token: @token %></ul>
+    <% end %>
+  </div>
+<% end %>

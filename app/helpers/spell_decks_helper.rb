@@ -22,39 +22,41 @@ module SpellDecksHelper
   CARD_WIDTH = 96
   DECK_WIDTH = 488
   MOST_SHOWN = CARD_WIDTH + 8
-  # A card of the deck: the art of the cards of the step, smaller (96 × 117, the ratio 41/50), its words centred like
-  # those of the big card (decision of Anthony, 4 December: the cost centred under words on the left looked off); it
-  # rises on hover and once chosen, over its neighbours; one that cannot be cast now, its words faded on a card still
-  # opaque (data-refused; the whole card faded let the board show through)
+  # A card of the deck, 96 × 117, its words centred like the big card's; it rises on hover as in the mockup and once
+  # chosen; one that cannot be cast now fades its words only (a faded card let the board show through)
   DECK_CARD_CLASSES = %w[
     group/face relative flex aspect-[41/50] w-24 shrink-0 cursor-pointer flex-col items-center overflow-hidden
     rounded-[11px] border border-line bg-surface px-2 pt-2.5 pb-4 text-center text-ink shadow-md
-    [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] motion-safe:transition motion-safe:duration-150
-    hover:z-10 hover:-translate-y-3 hover:border-field-line aria-pressed:z-10 aria-pressed:-translate-y-5
+    [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] motion-safe:transition duration-180 ease-out hover:z-10
+    hover:-translate-y-3.5 hover:border-field-line aria-pressed:z-10 aria-pressed:-translate-y-5
     aria-pressed:border-chosen-line aria-pressed:[--line-art:var(--color-brass)] data-refused:*:opacity-45
     focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   # The big card, in the middle of the screen (decision of Anthony, 4 December; spell_deck_controller.js#place sets its
-  # top and its height): the frame of the big card of the Spells step (spells/_card_dialog), the ratio of a tarot card
+  # top and its height): the frame of the big card of the Spells step (spells/_card_dialog), the ratio of a playing card
+  # like every big card of a spell (2/3, decision of Anthony, 8 December)
   BIG_CARD_CLASSES = %w[
-    fixed left-1/2 z-50 flex aspect-[7/12] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col overflow-hidden
+    fixed left-1/2 z-50 flex aspect-[2/3] max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col overflow-hidden
     rounded-[18px] border border-line bg-surface text-ink shadow-2xl
     [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)]
   ].join(" ").freeze
-
   # The frame that holds the deck once it is opened (game_rooms/_spell_deck_on_opening)
   CONTENT_FRAME_ID = "game-room-spell-deck-content".freeze
 
-  # The deck above the card, hidden until « Sorts » opens it (open: drawn again open on a refused spell)
-  def spell_deck_region(open: false, &)
+  # The deck above the card, hidden until « Sorts » opens it (open: drawn again open on a refused spell); hand: the
+  # hand of the turn card (game_rooms/_spell_hand_region), its row alone above the card
+  def spell_deck_region(open: false, hand: false, &)
     tag.div(id: DECK_ID, hidden: !open, role: "region", aria: { label: t("game_rooms.spell_deck.title") },
-            class: "absolute inset-x-0 bottom-full z-30 flex flex-col items-center gap-3",
+            class: ["absolute inset-x-0 bottom-full z-30 flex flex-col items-center",
+                    hand ? SpellHandsHelper::REGION_CLASSES : "gap-3"],
             data: { spell_deck_target: "deck" }, &)
   end
 
-  # Where the frame of the deck asks for it: the character, and on their turn the token that casts
-  def spell_deck_frame_url(character, token: nil)
-    game_table_spell_deck_path(character.game_table, character_id: character.id, board_token_id: token&.id)
+  # Where the frame of the deck asks for it: the character, and on their turn the token that casts; hand: for the hand
+  # of the turn card, the big cards and « Grimoire » without the piles
+  def spell_deck_frame_url(character, token: nil, hand: false)
+    game_table_spell_deck_path(character.game_table, character_id: character.id, board_token_id: token&.id,
+                                                     hand: (true if hand))
   end
 
   def spell_deck_spells(character)

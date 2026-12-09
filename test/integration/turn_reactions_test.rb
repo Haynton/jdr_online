@@ -2,8 +2,8 @@ require "test_helper"
 
 # « Réaction » on the card of a player while another fighter plays (decision of Anthony, 5 December: « sorts +
 # attaque »): an attack of opportunity with a melee weapon against a creature within reach, or a spell cast out of the
-# turn, each spending the reaction (GameTables::BoardTokens::ReactionsController, OpportunityAttacksController,
-# ReactionCastsController)
+# turn, or a reaction described in the player's words, each spending the reaction (GameTables::BoardTokens::
+# ReactionsController, OpportunityAttacksController, ReactionCastsController, DescribedReactionsController)
 class TurnReactionsTest < ActionDispatch::IntegrationTest
   include TurnAttackBoard
   include ReactionBoard
@@ -17,33 +17,33 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     @grom = @grom_token.character
   end
 
-  test "while another fighter plays, the card offers « Réaction »; never on its own turn" do
+  # The window of the reaction opens by itself on a real trigger (ReactionTriggers, decision of Anthony, 9 December)
+  test "while another fighter plays, the card says the reaction is there, without a button to open it" do
     sign_in @player
 
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card #turn-reaction-#{@grom_token.id} a[aria-label=Réaction]" \
-                  "[href='#{new_game_table_board_token_reaction_path(@game_table, @grom_token)}']"
-
-    @game_table.turn_by_turn.update!(current_board_token: @grom_token)
-    get game_table_path(@game_table)
-    assert_select "#turn-reaction-#{@grom_token.id}", count: 0
+    reaction_path = new_game_table_board_token_reaction_path(@game_table, @grom_token)
+    assert_select "#game-room-player-turn-card a[href='#{reaction_path}']", count: 0
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserves']", text: "Réaction disponible"
   end
 
-  test "the window: the melee weapons and the creatures within their reach, then the spells cast out of the turn" do
+  test "the window: one list, the attack of opportunity with each melee weapon, then the spells cast out of the turn" do
     sign_in @player
 
     get new_game_table_board_token_reaction_path(@game_table, @grom_token)
 
     assert_response :ok
-    assert_select "h3", text: "Attaque d'opportunité"
-    assert_select "label", text: /Hache/
+    assert_select "[role=status]", text: "Cliquez sur le plateau une créature allumée."
+    assert_select "label", text: /Attaque d'opportunité\s+Hache · 1,5 m/m
     assert_select "label", text: /Arc court/, count: 0
-    assert_select "[data-line='0'] label", text: /Gobelin\s.*1,5 m · À portée/m
-    assert_select "#turn-reaction-0-target-#{@far_goblin.id}[disabled]"
+    assert_select "[data-line='0'] label", text: /Gobelin\s.*1,5 m/m
+    assert_select "#turn-reaction-0-target-#{@far_goblin.id}", count: 0, message: "only the creatures within reach"
     assert_select "input[type=radio][name=bonus_die][value='-1d4']"
     assert_select "input[name=situational_bonus]"
-    assert_select "button", text: "Lancer Bouclier"
-    assert_select "button", text: "Lancer Projectile magique", count: 0
+    assert_select "button[formaction*='reaction_cast'][formaction*='spell=']", text: /Lancer Bouclier/
+    assert_select "button", text: /Lancer Projectile magique/, count: 0
+    assert_select "button[type=submit][disabled]", text: "Réagir"
+    assert_select "button", text: "Annuler", count: 0
   end
 
   test "an attack of opportunity hits with the reaction; a second one, a bow or a creature far away is refused" do
@@ -103,20 +103,66 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
+  test "« Autre réaction »: who plays, then the reaction to describe, its words asked once chosen" do
+    declare_the_described_reaction
+    sign_in @player
+
+    get new_game_table_board_token_reaction_path(@game_table, @grom_token)
+
+    assert_select "p.text-muted", text: "Gobelin joue."
+    assert_select "label", text: /Autre réaction\s+à décrire/m
+    assert_select "input#turn-reaction-described[name=line][value=described]"
+    assert_select "input[type=text][name=text][hidden][disabled][placeholder='Ce que fait #{@grom.name}']"
+    url = game_table_board_token_described_reaction_path(@game_table, @grom_token)
+    assert_select "form[data-described-reaction-url-value='#{url}']"
+  end
+
+  test "a described reaction spends the reaction and writes its words in the feed; the game master gives it back" do
+    declare_the_described_reaction
+    sign_in @player
+    path = game_table_board_token_described_reaction_path(@game_table, @grom_token)
+
+    post path, params: { text: "  " }, as: :turbo_stream
+    assert_response :unprocessable_content
+
+    post path, params: { text: "Je renverse la table devant le gobelin" }, as: :turbo_stream
+    assert_response :ok
+    assert_equal ["reaction"], @grom_token.reload.turn_actions_spent
+    line = @game_table.chat_messages.last
+    assert_equal ["improvised_reaction_taken", "Je renverse la table devant le gobelin"],
+                 [line.event_key, line.event_params["text"]]
+    assert_select "turbo-stream[target=turn-reaction-#{@grom_token.id}] template button[disabled]"
+    post path, params: { text: "Encore" }, as: :turbo_stream
+    assert_response :unprocessable_content
+
+    sign_in @game_master
+    card_streams = capture_turbo_stream_broadcasts([@game_table, @grom.participation]) do
+      post game_table_chat_message_undoing_path(@game_table, line), as: :turbo_stream
+    end
+    assert_empty @grom_token.reload.turn_actions_spent
+    assert(card_streams.any? { |stream| stream["target"] == PlayerTurnCardsHelper::CARD_ID },
+           "the card of the player draws « Réaction » again, out of their turn")
+  end
+
+  test "no described reaction on its own turn, nor when the template names none" do
+    sign_in @player
+    path = game_table_board_token_described_reaction_path(@game_table, @grom_token)
+
+    post path, params: { text: "Je pare" }, as: :turbo_stream
+    assert_response :unprocessable_content
+
+    declare_the_described_reaction
+    @game_table.turn_by_turn.update!(current_board_token: @grom_token)
+    post path, params: { text: "Je pare" }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_empty @grom_token.reload.turn_actions_spent
+  end
+
   test "the game master and the other players get no window" do
     sign_in @game_master
 
     get new_game_table_board_token_reaction_path(@game_table, @grom_token)
 
     assert_response :not_found
-  end
-
-  private
-
-  def declare_the_attack_of_opportunity(turn_action = "reaction")
-    snapshot = @game_table.template_snapshot
-    rules = snapshot.dig("character_fields", "weapon_attacks").merge("opportunity_turn_action" => turn_action).compact
-    snapshot["character_fields"]["weapon_attacks"] = rules
-    @game_table.update!(template_snapshot: snapshot)
   end
 end

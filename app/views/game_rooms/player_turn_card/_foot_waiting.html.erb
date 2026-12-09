@@ -1,0 +1,9 @@
+<%# Another plays: who, with the hourglass (« ? » for a creature not named to me; the name alone sent to the whole
+    table at each turn, TurnByTurns::StripSender, the card staying). No « Réagir »: the window of my reaction opens by
+    itself on a real trigger (game_rooms/_reaction_prompt, ReactionTriggers, decision of Anthony, 9 December) %>
+<div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
+  <p class="<%= PlayerTurnCardsHelper::WHO_PLAYS_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.who-plays")) %>>
+    <%= render "shared/icons/hourglass", css_class: "size-3.5 shrink-0 text-brass" %>
+    <span class="truncate"><%= t("game_rooms.player_turn_card.plays_html", name: tag.span(player_turn_who_plays(game_room), id: TurnCardsHelper::WHO_PLAYS_ID, class: "text-ink")) %></span>
+  </p>
+</div>

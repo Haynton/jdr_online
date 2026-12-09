@@ -1,15 +1,8 @@
-<%# The bottom of the room of a player while no turn by turn runs (the narration, decision of 4 December, mockup
-    docs/prototypes/turn-actions.html): their card in the middle (game_rooms/_story_card), the same place as their
-    card on their turn, the rest of the party around it, half on each side (StoryCardsHelper). Between the bar of
-    tools and the chat, from 768 px, like the strip of the fighters, which it replaces: it keeps its id, so that the
-    strip sent when the turn by turn starts (TurnByTurns::StripSender) takes its place. Its empty width lets the
-    pointer through to the board (a token dragged under it), only the card and the islands take it %>
-<% left, right = story_card_sides(game_room, story_group) %>
-<div id="game-room-combat-strip" class="pointer-events-none absolute right-4 bottom-4 left-4 z-30 hidden grid-cols-[1fr_auto_1fr] items-end gap-3 group-data-editing-map/room:hidden! md:grid lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88"
-     data-controller="fighters-window">
-  <%= render "game_rooms/story_party", game_room: game_room, groups: left, side_classes: "justify-end",
-                                       ends_at_card: true %>
-  <%= render "game_rooms/story_card", game_room: game_room, group: story_group %>
-  <%= render "game_rooms/story_party", game_room: game_room, groups: right, side_classes: "justify-start" %>
-  <%= render "game_rooms/fighters_window", game_room: game_room %>
+<%# The bottom of the room of a player while no turn by turn runs (the narration, mockup turn-bottom.html, « Hors
+    combat »): their turn card alone (situation :free), without the row of the others (decision of Anthony, 8
+    December). It keeps the id of the strip of the fighters, so that the strip sent when the turn by turn starts
+    (TurnByTurns::StripSender) takes its place %>
+<div id="game-room-combat-strip" class="<%= TurnCardsHelper::PLAYER_BOTTOM_CLASSES %>">
+  <%= render "game_rooms/player_turn_card", game_room: game_room, group: story_group,
+                                            situation: player_story_card_situation(story_group.fighters.first.character) %>
 </div>

@@ -13,6 +13,7 @@ module GameTables
       @read_only = @participation.game_master?
       return if @read_only
 
+      @hand = params[:hand].present?
       raise ActiveRecord::RecordNotFound unless @character == @participation.character
 
       @token = casting_token if params[:board_token_id].present?

@@ -50,6 +50,12 @@
         <%= turbo_frame_tag RollRequestDialogHelper::CREATURES_FRAME,
                             data: { roll_request_form_target: "reloaded",
                                     src: game_table_roll_creatures_path(game_room.game_table) } %>
+        <%# Opened from the card of a turn: who causes the roll, told to who rolls (RollRequests::Origin), unchecked at will %>
+        <label class="<%= roll_request_chip_classes %> mt-2 hidden self-start" data-roll-request-form-target="originChip">
+          <%= check_box_tag "roll_request[origin_token_id]", "", false, id: "roll-request-origin", class: "sr-only",
+                            data: { roll_request_form_target: "origin" } %>
+          <%= t(".caused_by_html", name: tag.span(data: { roll_request_form_target: "originName" })) %>
+        </label>
       </fieldset>
 
       <%# The kinds of roll as tabs across the whole card, the one chosen opening a page down to the foot of the window
@@ -122,13 +128,38 @@
 
       <p class="-mt-2 text-xs text-muted"><%= t(".difficulty_help") %></p>
       <%= turbo_frame_tag RollRequestDialogHelper::DIFFICULTIES_FRAME,
-                          data: { roll_request_form_target: "reloaded", action: "turbo:frame-load->roll-request-form#markOffers",
+                          data: { roll_request_form_target: "reloaded", action: "turbo:frame-load->roll-request-form#takeTheSpellJustCast",
                                   src: game_table_roll_difficulties_path(game_room.game_table) } %>
 
       <div class="flex items-center gap-3">
         <span class="<%= roll_request_legend_classes(spaced: false) %>"><%= t(".bonus") %></span>
         <%= render "game_rooms/roll_request_number", name: "roll_request[bonus]", value: 0, label: t(".bonus"),
                                                      min: DiceRolls::Roller::BONUSES.min, max: DiceRolls::Roller::BONUSES.max %>
+      </div>
+
+      <%# Damage the difficulty decides (a dragon's breath), dealt by the server once everyone has rolled
+          (RollRequests::SaveDamage); off without a difficulty %>
+      <div class="flex flex-col gap-1.5">
+        <label for="roll-request-damage" class="<%= roll_request_legend_classes(spaced: false) %>"><%= t(".damage") %></label>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= text_field_tag "roll_request[damage]", nil, id: "roll-request-damage", disabled: true, autocomplete: "off",
+                             maxlength: 100, placeholder: t(".damage_placeholder"),
+                             class: "#{SimpleFormFieldClasses::INPUT} max-w-48",
+                             data: { roll_request_form_target: "damage" } %>
+          <label class="<%= roll_request_chip_classes %>">
+            <%= hidden_field_tag "roll_request[half_on_success]", "0", id: nil %>
+            <%= check_box_tag "roll_request[half_on_success]", "1", true, id: "roll-request-half-on-success", class: "sr-only",
+                              disabled: true, data: { roll_request_form_target: "halfOnSuccess" } %>
+            <%= t(".half_on_success") %>
+          </label>
+          <%# Opened from the card of a creature's turn: its action spent with the damage (a breath) %>
+          <label class="<%= roll_request_chip_classes %> hidden" data-roll-request-form-target="actionSpentChip">
+            <%= check_box_tag "roll_request[spends_action_of]", "", true, id: "roll-request-spends-action", class: "sr-only",
+                              disabled: true, data: { roll_request_form_target: "actionSpent" } %>
+            <%= t(".spends_action") %>
+          </label>
+        </div>
+        <p class="text-xs text-muted"><%= t(".damage_help") %></p>
       </div>
         </div>
       </div>

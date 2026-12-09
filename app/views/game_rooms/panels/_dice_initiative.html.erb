@@ -7,7 +7,6 @@
       <h3 id="dice-roll-initiative-title" class="text-sm font-semibold text-ink"><%= initiative["label"] %></h3>
       <p class="text-sm text-muted"><%= t(".initiative_hint", sides: initiative["sides"]) %></p>
       <%= button_tag name: "dice_roll[initiative]", value: "1", class: button_classes(:secondary, full_width: true) do %>
-        <%= render "shared/icons/dices", css_class: "size-4" %>
         <%= t(".roll_initiative", label: initiative["label"]) %>
       <% end %>
     </section>

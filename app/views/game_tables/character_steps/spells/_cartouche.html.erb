@@ -1,0 +1,13 @@
+<%# The frame of the button at the foot of a big card of a spell (CharacterSheets::SpellCartouchesHelper::CARTOUCHE_*):
+    the stepped corners of the card, in its ink (--line-art), joined by a line, its lower ones in the place of those of
+    the card, which leaves them to it %>
+<% CharacterSheets::SpellCartouchesHelper::CARTOUCHE_CORNER_CLASSES.each do |position| %>
+  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"
+       class="pointer-events-none absolute size-(--corner) text-(--line-art) <%= position %>">
+    <path d="M1 13V5h4V1h8" />
+    <path d="M4 13V8h4V4h5" />
+  </svg>
+<% end %>
+<% CharacterSheets::SpellCartouchesHelper::CARTOUCHE_EDGE_CLASSES.each do |edge| %>
+  <span class="pointer-events-none absolute bg-(--line-art) <%= edge %>" aria-hidden="true"></span>
+<% end %>

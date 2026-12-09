@@ -1,5 +1,5 @@
 # The rolls the game master asks from the game room (RollRequest): the window of the player and the follow-up of the
-# game master (the window where they ask: RollRequestDialogHelper)
+# game master (the window where they ask: RollRequestDialogHelper; the words of the follow-up: RollRequestTrackerHelper)
 module RollRequestsHelper
   PROMPT_ID = "game-room-roll-request".freeze
   TRACKER_ID = "game-room-roll-tracker".freeze
@@ -24,10 +24,10 @@ module RollRequestsHelper
   end
 
   # The difficulty of a roll of the game master stays theirs; the one of a concentration is the rule's, said
-  def roll_prompt_difficulty(request)
-    return t("game_rooms.roll_request_prompt.difficulty_kept") unless request.concentration?
+  def roll_prompt_difficulty(answer)
+    return t("game_rooms.roll_request_prompt.difficulty_kept") unless answer.roll_request.concentration?
 
-    t("game_rooms.roll_request_prompt.difficulty", value: request.difficulty)
+    t("game_rooms.roll_request_prompt.difficulty", value: answer.difficulty)
   end
 
   # « Vous gardez votre concentration. » once a saving throw of concentration is rolled, nil for the others
@@ -63,6 +63,18 @@ module RollRequestsHelper
     fighter.character.participation if fighter.character.complete?
   end
 
+  # « Provoqué par Jeune dragon rouge 2 » (RollRequest#origin_character), by the number of its token; never a creature
+  # the players do not see on the board
+  def roll_request_origin_text(request)
+    origin = request.origin_character
+    return unless origin
+
+    tokens = origin.board_tokens.reject(&:hidden?)
+    return if tokens.empty? && !origin.pc?
+
+    t("game_rooms.roll_request_prompt.caused_by", name: tokens.first&.numbered_name || origin.name)
+  end
+
   # « Perception », with the ability it rests on beside it in the window (« Sagesse »); the notation of free dice
   def roll_request_title(request)
     request.label || RollRequests::RequestLabel.new(request).text
@@ -77,9 +89,9 @@ module RollRequestsHelper
     based_on unless based_on.nil? || roll_request_title(request).downcase.include?(based_on.downcase)
   end
 
-  # How many dice the window shows: the dice of a mode (advantage rolls two), else the dice asked
-  def roll_request_dice_count(request)
-    [request.mode ? request.mode["dice"] : request.count, MOST_DICE_SHOWN].min
+  # How many dice the window shows: the dice of its mode (advantage rolls two), else the dice asked
+  def roll_answer_dice_count(answer)
+    [answer.mode ? answer.mode["dice"] : answer.roll_request.count, MOST_DICE_SHOWN].min
   end
 
   # « +5 », « −1 », « 0 »
@@ -87,34 +99,9 @@ module RollRequestsHelper
     modifier.zero? ? "0" : format("%+d", modifier).sub("-", "−")
   end
 
-  # What the game master reads under the title of the follow-up: the difficulty, the mode, the bonus, how many wait
-  def roll_request_details(request)
-    [roll_request_difficulty_text(request), request.mode&.fetch("label"), roll_request_bonus_text(request),
-     roll_request_awaited_text(request)].compact.join(" · ")
-  end
-
-  def roll_request_difficulty_text(request)
-    return t("game_rooms.roll_request_tracker.no_difficulty") unless request.difficulty
-
-    t("game_rooms.roll_request_tracker.difficulty", value: request.difficulty)
-  end
-
-  def roll_request_bonus_text(request)
-    return if request.bonus.zero?
-
-    t("game_rooms.roll_request_tracker.bonus", value: roll_request_modifier_text(request.bonus))
-  end
-
-  def roll_request_awaited_text(request)
-    awaited = request.answers.count(&:awaited?)
-    return t("game_rooms.roll_request_tracker.all_rolled") if awaited.zero?
-
-    t("game_rooms.roll_request_tracker.awaited", count: awaited)
-  end
-
   # One « ? » per die before the roll, and when the game master keeps the result
   def roll_prompt_hidden_faces(answer)
-    Array.new(roll_request_dice_count(answer.roll_request), "?")
+    Array.new(roll_answer_dice_count(answer), "?")
   end
 
   # Where the result went, under the total
@@ -126,17 +113,11 @@ module RollRequestsHelper
 
   # « Redemander »: the same roll, to the same players and creatures
   def roll_request_again_params(request)
-    asked = request.slice(:field_key, :sides, :count, :bonus, :mode_key, :difficulty, :result_seen_by).compact
+    asked = request.slice(:field_key, :sides, :count, :bonus, :mode_key, :difficulty, :result_seen_by, :damage,
+                          :half_on_success).compact
     { roll_request: asked.merge(participation_ids: request.answers.filter_map(&:participation_id),
-                                character_ids: request.answers.filter_map(&:character_id)) }
-  end
-
-  OUTCOME_KEYS = { success: "game_rooms.roll_request_tracker.success",
-                   failure: "game_rooms.roll_request_tracker.failure" }.freeze
-
-  # The words of a success or a failure against the difficulty, nil without one
-  def roll_answer_outcome_text(answer)
-    t(OUTCOME_KEYS.fetch(answer.outcome)) if answer.outcome
+                                character_ids: request.answers.filter_map(&:character_id),
+                                own: request.own_rolls) }
   end
 
   # The roll of a player, for the card of the project that rolls its dice in the window (shared/_dice_roll_card,
@@ -148,7 +129,7 @@ module RollRequestsHelper
 
   # The dice that count: all of them, or the best or the worst one with a mode (advantage)
   def roll_answer_kept_dice(answer)
-    mode = answer.roll_request.mode
+    mode = answer.mode
     return Array(answer.dice) unless mode
 
     [answer.dice.public_send(DiceRolls::Roller::KEPT_DIE.fetch(mode["keep"]))]

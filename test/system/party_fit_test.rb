@@ -1,9 +1,8 @@
 require "application_system_test_case"
 
-# The fighters around the card of a player on a narrow screen (party_fit_controller.js, decision of Anthony,
-# 4 December): those nearest the card stay, the others go behind « +N », which opens the window of all the fighters
-# in the middle of the screen (decision of Anthony, 5 December); Escape closes it without asking to leave; on a wide
-# screen, all of them again
+# The fighters of the game master's row on a narrow screen (party_fit_controller.js, decision of Anthony, 4 December;
+# a player has no row out of the fights since 8 December): the others go behind « +N », which opens the window of all
+# the fighters; Escape closes it without asking to leave; on a wide screen, all of them again
 class PartyFitTest < ApplicationSystemTestCase
   NAMES = %w[Aria Brom Cora Dag Eli Fenn Gus].freeze
 
@@ -14,7 +13,7 @@ class PartyFitTest < ApplicationSystemTestCase
                                     template_snapshot: sheet_template.snapshot)
     @game_table.participations.create!(user: game_master, role: :game_master)
     NAMES.each { |name| create_character(create_user(name.downcase), name) }
-    sign_in_as("aria@example.com")
+    sign_in_as("maitre@example.com")
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     wait_for_controller("#game-room-combat-strip [data-controller~=party-fit]", "party-fit")
@@ -39,6 +38,16 @@ class PartyFitTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1000)
     assert_no_selector more, text: /\A\+\d\z/
     assert_selector "#game-room-combat-strip [title=Gus]"
+  end
+
+  test "the fighter whose turn it is never goes behind « +N »" do
+    page.execute_script(<<~JS)
+      const places = document.querySelectorAll("#game-room-combat-strip li[data-side]")
+      places[places.length - 1].dataset.plays = ""
+    JS
+    page.current_window.resize_to(820, 800)
+    assert_selector "#game-room-combat-strip button[aria-controls=game-room-fighters-window]:not([hidden])", text: /\A\+\d\z/
+    assert_selector "#game-room-combat-strip li[data-plays]:not([hidden]) [title=Gus]"
   end
 
   private

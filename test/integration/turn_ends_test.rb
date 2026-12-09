@@ -27,7 +27,25 @@ class TurnEndsTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert_equal @wolf_token.id, @game_table.reload.turn_by_turn.current_board_token_id
-    assert_select "turbo-stream[action=replace][target=game-room-combat-strip]"
+    assert_select "turbo-stream[action=replace][target=#{TurnCardsHelper::PLAYER_ORDER_ID}]"
+    assert_select "turbo-stream[action=replace][target=#{TurnCardsHelper::PLAYER_MIDDLE_ID}]"
+  end
+
+  test "a hit waiting for its damage keeps the turn: the player rolls them first" do
+    start_the_turns(@aria_token)
+    line = @game_table.chat_messages.create!(kind: "event", event_key: "weapon_attack_hit",
+                                             event_params: { damage_pending: true, attacker_token_id: @aria_token.id,
+                                                             attacker: "Aria", target: "Gobelin", weapon: "Dague",
+                                                             to_hit: 15 })
+    sign_in @player
+
+    post game_table_turn_end_path(@game_table), params: { from: @aria_token.id }, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_equal @aria_token.id, @game_table.reload.turn_by_turn.current_board_token_id
+
+    line.update!(undone_at: Time.current)
+    post game_table_turn_end_path(@game_table), params: { from: @aria_token.id }, as: :turbo_stream
+    assert_equal @wolf_token.id, @game_table.reload.turn_by_turn.current_board_token_id
   end
 
   test "on the turn of a companion, its player ends it too" do
@@ -67,15 +85,15 @@ class TurnEndsTest < ActionDispatch::IntegrationTest
     sign_in @player
 
     get game_table_path(@game_table)
-    assert_select "#game-room-turn-panel form[action='#{game_table_turn_end_path(@game_table)}']" do
+    assert_select "#game-room-player-turn-card form[action='#{game_table_turn_end_path(@game_table)}']" do
       assert_select "input[name=from][value='#{@aria_token.id}']", visible: :all
-      assert_select "button", text: "Fin de tour"
+      assert_select "button", text: "Finir mon tour"
     end
-    assert_select "#turn-movement-#{@aria_token.id}[data-turn-left]"
+    assert_select "#turn-card-walk-#{@aria_token.id}[data-turn-left]"
 
     @aria_token.update!(movement_spent: 6)
     get game_table_path(@game_table)
-    assert_select "#turn-movement-#{@aria_token.id}:not([data-turn-left])"
+    assert_select "#turn-card-walk-#{@aria_token.id}:not([data-turn-left])"
   end
 
   private

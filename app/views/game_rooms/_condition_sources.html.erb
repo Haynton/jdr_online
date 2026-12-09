@@ -1,0 +1,20 @@
+<%# Who may frighten or grapple a fighter (CombatStrip#condition_sources), kept in the strip, which follows the
+    fighters: the window of the conditions, written once in the room, copies them when a condition asks for its source
+    (conditions_dialog_controller.js) %>
+<template id="<%= FighterConditionsHelper::SOURCES_ID %>">
+  <% sources.each do |source| %>
+    <li>
+      <button type="button" class="<%= FighterConditionsHelper::SOURCE_CLASSES %>" data-character-id="<%= source.id %>"
+              data-action="conditions-dialog#pickSource" data-conditions-dialog-character-id-param="<%= source.id %>">
+        <%= render "characters/avatar", character: source, css_class: "size-7", round: true, initials: true,
+                                       initials_class: "text-[10px]" %>
+        <span class="truncate"><%= source.name %></span>
+      </button>
+    </li>
+  <% end %>
+  <li>
+    <button type="button" class="<%= FighterConditionsHelper::SOURCE_CLASSES %> text-muted" data-action="conditions-dialog#pickSource">
+      <%= t("game_rooms.combat_strip.no_condition_source") %>
+    </button>
+  </li>
+</template>

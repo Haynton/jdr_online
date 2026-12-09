@@ -1,15 +1,24 @@
 <%# What is left of the turn besides the moves (TokenTurnActions), the actions the template declares in its words: a
-    click marks one used (played in the story, decision of 4 December), the game master alone gives one back (from the
-    quick sheet of the turn, game_master: true). Its title for screen readers alone, a counter of those left before
+    click marks one used (played in the story, decision of 4 December), the game master alone gives one back (from his
+    window of actions, game_master: true, as on a player's card). Its title for screen readers alone, a counter of those left before
     them (« 3/4 », TurnPanelHelper). Sent again after each click (TurnByTurns::TurnActionsSender); « Fin de tour »
     asks first while one is left (data-turn-left) %>
 <% game_master = local_assigns.fetch(:game_master, false) %>
-<div id="turn-actions-<%= token.id %>" class="<%= turn_block_classes %>" <%= "data-turn-left" if token.turn_actions_left? %>>
-  <p id="turn-actions-<%= token.id %>-title" class="sr-only"><%= t(".title") %></p>
-  <span class="shrink-0 text-xs font-semibold text-muted tabular-nums" aria-hidden="true" data-turn-actions-counter><%= turn_actions_counter(token) %></span>
-  <ul class="<%= turn_actions_row_classes %>" aria-labelledby="turn-actions-<%= token.id %>-title">
+<% if game_master %>
+  <%# The game master's window of actions: the gems of a player's card, in its line (contents) %>
+  <span id="turn-actions-<%= token.id %>" class="contents" <%= "data-turn-left" if token.turn_actions_left? %>>
     <% token.turn_actions.each do |turn_action| %>
-      <li><%= turn_action_cell(token, turn_action, game_master:) %></li>
+      <%= action_window_reserve(token, turn_action) %>
     <% end %>
-  </ul>
-</div>
+  </span>
+<% else %>
+  <div id="turn-actions-<%= token.id %>" class="<%= turn_block_classes %>" <%= "data-turn-left" if token.turn_actions_left? %>>
+    <p id="turn-actions-<%= token.id %>-title" class="sr-only"><%= t(".title") %></p>
+    <span class="shrink-0 text-xs font-semibold text-muted tabular-nums" aria-hidden="true" data-turn-actions-counter><%= turn_actions_counter(token) %></span>
+    <ul class="<%= turn_actions_row_classes %>" aria-labelledby="turn-actions-<%= token.id %>-title">
+      <% token.turn_actions.each do |turn_action| %>
+        <li><%= turn_action_cell(token, turn_action, game_master:) %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

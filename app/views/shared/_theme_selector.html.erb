@@ -7,7 +7,7 @@
     w-fit: as wide as its choices, also as the child of a column (flex-col stretches its children: in the settings of
     the game room, its background ran the whole line, its choices on the left) %>
 <% compact = local_assigns.fetch(:compact, false) %>
-<%= tag.div class: "inline-flex w-fit gap-1 rounded-lg bg-field p-[3px] ring-1 ring-field-line/25 ring-inset", role: "group",
+<%= tag.div class: SegmentedButtonsHelper::RAIL_CLASSES, role: "group",
             aria: theme_selector_aria(local_assigns[:labelled_by]), data: { controller: "theme" } do %>
   <% theme_choice_icons(day_and_night: local_assigns.fetch(:day_and_night, false)).each do |choice, icon| %>
     <%= render "shared/theme_choice", choice: choice, icon: icon, compact: compact %>

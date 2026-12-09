@@ -9,6 +9,9 @@ module GameTables
     class ItemUsesController < ApplicationController
       include TokenOfPlayer
       include SharesCharacterChanges
+      include WaitsForAReaction
+
+      before_action :wait_for_the_game_master_reaction, only: :create
 
       def new; end
 

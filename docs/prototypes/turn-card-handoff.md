@@ -28,7 +28,7 @@ Relevé du 8 décembre, maquette à 1512 px, en clair, lanceur de niveau 17, deu
 
 | Étiquette | Maquette | Composant du site à reprendre | Écart à trancher |
 |---|---|---|---|
-| `turn-card` | 456 × 146 (téléphone 374 × 162), fond `surface`, bord 1 px `chosen-line` (ma carte pendant mon tour), coins 12 px, marges 12 × 14 px | `GameRoomHelper::ISLAND_CLASSES` (`rounded-xl border border-line bg-surface shadow-lg`), `w-128` comme `_turn_card` aujourd'hui (456 px dans la maquette) | Bord doré seulement pendant mon tour (`border-chosen-line`) ; ombre de la maquette ≠ `shadow-lg` (D3) ; largeur 456 ≠ 512 (D7) |
+| `turn-card` | 456 × 146 (téléphone 374 × 162), **la même dans les trois situations** (mon tour, un autre joue, à terre), fond `surface`, bord 1 px `chosen-line` (ma carte pendant mon tour), coins 12 px, marges 12 × 14 px | `GameRoomHelper::ISLAND_CLASSES` (`rounded-xl border border-line bg-surface shadow-lg`), `w-128` comme `_turn_card` aujourd'hui (456 px dans la maquette) | Bord doré seulement pendant mon tour (`border-chosen-line`) ; ombre de la maquette ≠ `shadow-lg` (D3) ; largeur 456 ≠ 512 (D7) |
 | `turn-card.head` | 40 px de haut (téléphone 56), écart 10 px | — | — |
 | `turn-card.portrait` | carré 36 px, coins 10 px, **couleur brute** `rgb(91,74,44)` et blanc, initiales 13 px en 800 | `characters/_avatar` (image) ou les initiales et la couleur de camp (`combat_portrait_classes`, `character_side_classes`) | Forme et couleur (D4) |
 | `turn-card.sheet-badge` | rond 20 px, `surface`, bord `line`, masque 12 px, à −6 px du coin bas gauche | icône `shared/icons/_venetian_mask` | nouveau petit partiel |
@@ -45,6 +45,10 @@ Relevé du 8 décembre, maquette à 1512 px, en clair, lanceur de niveau 17, deu
 | `turn-card.verb-chosen` | `primary-soft`, `primary-soft-ink`, 700, trait intérieur `chosen-line`, petite ombre | proche de `button_classes(:attention)` | ombre (D3) |
 | `turn-card.verb-spent` | opacité 0,45, `disabled` | `disabled:opacity-50` des boutons du site | 0,45 → 0,50 (D6) |
 | `turn-card.end-turn` | 118 × 40, coins 8 px, bord `line`, fond `surface`, 12 px en 600, marges 12 / 8 px, chevron 14 px | `button_classes(:secondary, size: :compact)` (`h-10 px-3 text-sm`, 14 px) | Texte 12 px au lieu de 14 (D2) ; « plus rien à payer » : `button_classes(:primary)` |
+| `turn-card.who-plays` | hors de mon tour : sablier 14 px `brass`, « Mirelle » `ink`, « joue » `muted`, 12,5 px en 600, 40 px de haut ; « ? » pour une créature cachée | la pastille « Tour 2 · X joue » (même nom montré) | taille du texte (D2) |
+| `turn-card.react` / `react-spent` | à la place de `end-turn`, même forme, bouclier 14 px ; fenêtre ouverte : `primary-soft`, `primary-soft-ink`, bord `chosen-line` ; réaction utilisée : opacité 0,50, `disabled` | `button_classes(:secondary, size: :compact)` | — |
+| `turn-card.down` | à terre : la ligne des réserves, « À terre · inconscient » en `error-ink`, losange `error-ink` ; PV « 0 » en `error-ink`, portrait grisé | `hit_points_bar_color` (rouge à 0) | — |
+| `turn-card.death-saves` | à terre : le pied, « Réussites » et « Échecs » 12 px `muted`, trois losanges de 11 px chacun, `health` et `error-ink` | les points des jets contre la mort de la salle (`health`, décision du 1er décembre) | — |
 
 ### La main
 

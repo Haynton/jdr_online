@@ -15,6 +15,7 @@
   <% end %>
 </div>
 <%= render "game_rooms/vitals/hit_points_bar", owner_key:, percent: character.hit_points_percent %>
+<%= render "game_rooms/vitals/typed_hit_points", path:, name:, owner_key: %>
 <% if local_assigns[:temporary] && (temporary_field = character.temporary_hit_points_field) %>
   <div class="mt-2 flex items-center gap-2">
     <span class="flex-1 truncate <%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>" title="<%= temporary_field["label"] %>"><%= temporary_field["abbreviation"] || temporary_field["label"] %></span>

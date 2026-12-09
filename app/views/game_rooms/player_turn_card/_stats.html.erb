@@ -1,0 +1,32 @@
+<%# The gold box and the hit points, at the right of the head: their numbers, the word of the template under them;
+    out of the turns, the values the template places on the card between them (GameRoomPlaces story_card). With an
+    id in the game master's window, sent again when a creature's values change (game_tables/npcs/_vitals_streams) %>
+<% defense_field = character.defense_field %>
+<% hit_points = story_card_hit_points(character) %>
+<%= tag.dl id: local_assigns[:id], class: "flex shrink-0 gap-3 text-center" do %>
+  <% if defense_field %>
+    <div class="flex flex-col-reverse items-center" title="<%= defense_field["label"] %>">
+      <dt class="<%= PlayerTurnCardsHelper::STAT_LABEL_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.stat-label")) %>><%= defense_field["abbreviation"] || defense_field["label"] %></dt>
+      <dd class="<%= PlayerTurnCardsHelper::STAT_VALUE_CLASSES %> text-ink" <%= tag.attributes(data: spec_tag("turn-card.stat-value")) %>><%= character.armor_class_shown %></dd>
+    </div>
+  <% end %>
+  <% if situation == :free %>
+    <% own_quick_stats(character, character.computed_sheet_values, place: "story_card").each do |stat| %>
+      <div class="flex flex-col-reverse items-center" title="<%= stat[:label] %>">
+        <dt class="<%= PlayerTurnCardsHelper::STAT_LABEL_CLASSES %>">
+          <span aria-hidden="true"><%= stat[:short_label] %></span><span class="sr-only"><%= stat[:label] %></span>
+        </dt>
+        <dd class="<%= PlayerTurnCardsHelper::STAT_VALUE_CLASSES %> text-ink"><%= stat[:value] %></dd>
+      </div>
+    <% end %>
+  <% end %>
+  <% if hit_points %>
+    <div class="flex flex-col-reverse items-center" title="<%= hit_points[:label] %>">
+      <dt class="<%= PlayerTurnCardsHelper::STAT_LABEL_CLASSES %>">
+        <span aria-hidden="true"><%= hit_points[:short_label] %></span><span class="sr-only"><%= hit_points[:label] %></span>
+      </dt>
+      <dd class="<%= PlayerTurnCardsHelper::STAT_VALUE_CLASSES %> <%= situation == :down ? "text-error-ink" : hit_points_text_color(hit_points[:percent]) %>"
+          <%= tag.attributes(data: spec_tag("turn-card.hit-points")) %>><%= hit_points[:value] %></dd>
+    </div>
+  <% end %>
+<% end %>

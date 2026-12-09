@@ -2,6 +2,10 @@
 # what each person may see (the game master everything and the quick sheets; a player never the hit points of an NPC or
 # an enemy, and their own place opens their panel « Ma fiche »)
 module CombatStripHelper
+  # The gold line under the square portrait of the one who plays, lifted over it
+  PLAYING_NOW_CLASSES = %w[
+    pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-6 -translate-x-1/2 rounded-full bg-brass
+  ].join(" ").freeze
   # The color of its token on the board (decision of Anthony, 6 December)
   PORTRAIT_SIDE_CLASSES = {
     player: "bg-player-token text-token-letters", npc: "bg-npc-token text-token-letters",
@@ -62,9 +66,20 @@ module CombatStripHelper
 
   # The place of a player's own character: its portrait opens the panel « Ma fiche »
   def combat_own_place?(game_room, group)
-    return false if game_room.game_master?
+    return false if game_room.game_master? || combat_shared_by_the_players?(game_room)
 
     group.fighters.any? { |fighter| fighter.character.participation_id == game_room.participation.id }
+  end
+
+  # The row drawn once for all the players (TurnByTurns::StripSender): a participation of no one, never saved, so that
+  # no place is anyone's own; each page makes its own portrait an opener (own_portrait_controller.js)
+  def combat_shared_by_the_players?(game_room)
+    game_room.participation.new_record?
+  end
+
+  # The participation of the player whose character holds this place; nil for a creature
+  def combat_place_owner_id(group)
+    group.fighters.filter_map { |fighter| fighter.character.participation_id }.first if group.side == :player
   end
 
   # The place of a player's own character in the strip (the panel « Ma fiche »), nil for the game master
@@ -79,6 +94,13 @@ module CombatStripHelper
 
     (100.0 * gauges.sum { |gauge| gauge[:current] } / gauges.sum { |gauge| gauge[:max] }).round
   end
+
+  # The number of hit points the game master types (game_rooms/vitals/_typed_hit_points): a field of 32 px, like the
+  # buttons of a row beside it
+  TYPED_HIT_POINTS_INPUT_CLASSES = [
+    "h-8 rounded-lg border border-transparent bg-field px-2.5 text-xs text-ink tabular-nums placeholder:text-muted",
+    "hover:border-field-line focus:border-ink focus:outline-none", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
+  ].join(" ").freeze
 
   # Above half of its hit points, a bar in green; at half or under, in red (hit_points_bar_color)
   HEALTHY_ABOVE_PERCENT = 50

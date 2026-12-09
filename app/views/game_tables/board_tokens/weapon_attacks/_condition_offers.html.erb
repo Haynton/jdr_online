@@ -1,13 +1,23 @@
-<%# The conditions the player may take with this attack (TurnAttacks::TakenConditions: « Attaque téméraire »), each a
-    segment to tick, named and explained by its feature %>
-<% offers.each do |offer| %>
-  <div class="flex flex-col gap-1.5">
-    <label class="<%= roll_request_segment_classes %>">
-      <%= check_box_tag :taken_condition, offer.key, false, id: "turn-attack-condition-#{offer.key}", class: "peer sr-only",
-                                                            aria: { describedby: "turn-attack-condition-#{offer.key}-help" } %>
-      <%= render "game_tables/deco_choice_marks" %>
-      <%= offer.name %>
-    </label>
-    <p id="turn-attack-condition-<%= offer.key %>-help" class="text-xs text-muted"><%= offer.description %></p>
-  </div>
+<%# The conditions the player may take with this attack (TurnAttacks::TakenConditions: « Attaque téméraire »), a tile
+    each under « Avec l'attaque », right above the die they change, never folded: what it costs, read from its
+    feature, shown once ticked %>
+<% if offers.any? %>
+  <fieldset class="flex min-w-0 flex-col gap-1">
+    <legend class="<%= TurnWindowsHelper::LEGEND_CLASSES %>"><%= t(".with_the_attack") %></legend>
+    <% offers.each do |offer| %>
+      <div class="group/offer flex flex-col gap-1">
+        <label class="<%= TurnWindowsHelper::TILE_CLASSES %>">
+          <%= check_box_tag :taken_condition, offer.key, false, id: "turn-attack-condition-#{offer.key}",
+                                                                class: "peer sr-only",
+                                                                aria: { describedby: "turn-attack-condition-#{offer.key}-help" } %>
+          <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+          <%= offer.name %>
+        </label>
+        <p id="turn-attack-condition-<%= offer.key %>-help"
+           class="sr-only text-[11px] leading-snug text-muted group-has-checked/offer:not-sr-only">
+          <%= offer.description %>
+        </p>
+      </div>
+    <% end %>
+  </fieldset>
 <% end %>

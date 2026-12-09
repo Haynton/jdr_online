@@ -1,12 +1,13 @@
-<%# « Sorts » of the card of a player out of a fight (game_rooms/_story_card): opens the deck of their spells above the
+<%# « Sorts » of the card of a player out of a fight (game_rooms/_player_turn_card): opens the deck of their spells above the
     card (game_rooms/_spell_deck, spell_deck_controller.js). With JavaScript only (scripted:): without it, the square
     of the panel « Sorts » stays in its place %>
 <span class="contents scripted:hidden">
-  <%= render "game_rooms/card_panel_button", game_room: game_room, panel: panel %>
+  <%= render "game_rooms/card_panel_button", game_room: game_room, panel: panel, classes: local_assigns[:classes],
+                                             icon_class: local_assigns[:icon_class] %>
 </span>
 <% name = game_room_tool_name(game_room, panel) %>
-<button type="button" class="<%= button_classes(:secondary, size: :compact_icon) %> hidden scripted:inline-flex"
+<button type="button" class="<%= local_assigns[:deck_classes] || button_classes(:secondary, size: :compact_icon) %> hidden scripted:inline-flex"
         title="<%= name %>" aria-label="<%= name %>" aria-expanded="false" aria-controls="<%= SpellDecksHelper::DECK_ID %>"
         data-spell-deck-target="opener" data-action="spell-deck#toggle">
-  <%= render game_room_panel_icon(panel), css_class: "size-5" %>
+  <%= render game_room_panel_icon(panel), css_class: local_assigns[:icon_class] || "size-5" %>
 </button>

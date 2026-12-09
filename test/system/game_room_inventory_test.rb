@@ -21,14 +21,14 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
     open_room_as("joueur")
     wait_for_controller("[data-controller~=game-room-panels]", "game-room-panels")
 
-    find("#game-room-story-card a[aria-label=Inventaire]").click
+    find("#game-room-player-turn-card a[aria-label=Inventaire]").click
 
     assert_selector "#game-room-panel-character[data-open] #game-room-panel-inventory:not([hidden])", text: "Potion"
     within("#game-room-panel-character[data-open]") { find("[role=tab]", text: "En jeu").click }
     page.send_keys(:escape)
     assert_no_selector "#game-room-panel-character[data-open]"
 
-    find("#game-room-story-card a[aria-label=Inventaire]").click
+    find("#game-room-player-turn-card a[aria-label=Inventaire]").click
 
     assert_selector "#game-room-panel-inventory-tab[aria-selected=true]"
     assert_selector "#game-room-panel-inventory:not([hidden])", text: "Potion"
@@ -101,7 +101,7 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
     open_room_as("joueur")
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
     page.execute_script("document.body.dataset.beforeChange = 'yes'")
-    find("#game-room-story-card a[data-panel-id=game-room-panel-character]").click
+    find("#game-room-player-turn-card a[data-panel-id=game-room-panel-character]").click
     within("#game-room-panel-character[data-open]") { click_on "Modifier ma fiche" }
     within("#character-sheet-dialog[open]") do
       fill_in "character[name]", with: "Aria la Brave"
@@ -139,7 +139,7 @@ class GameRoomInventoryTest < ApplicationSystemTestCase
 
   # From the square « Ma fiche » of the card at the bottom, then its tab
   def open_inventory
-    find("#game-room-story-card a[data-panel-id=game-room-panel-character]").click
+    find("#game-room-player-turn-card a[data-panel-id=game-room-panel-character]").click
     within("#game-room-panel-character[data-open]") { find("[role=tab]", text: "Inventaire").click }
   end
 

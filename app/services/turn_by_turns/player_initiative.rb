@@ -12,6 +12,9 @@ module TurnByTurns
       @random = random
     end
 
+    # The die and the total, once rolled: the window shows them (game_rooms/_initiative_prompt)
+    attr_reader :result
+
     def sides
       @rule["sides"]
     end
@@ -24,10 +27,10 @@ module TurnByTurns
       token = awaited_token
       raise NotAwaited unless token
 
-      result = rolled_result(token.character)
-      raise NotAwaited unless AwaitedInitiative.new(@game_table).fill(token, result.total)
+      @result = rolled_result(token.character)
+      raise NotAwaited unless AwaitedInitiative.new(@game_table).fill(token, @result.total)
 
-      record(token.character, result)
+      record(token.character, @result)
     end
 
     private

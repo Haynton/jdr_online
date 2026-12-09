@@ -1,7 +1,7 @@
 <%# The title bar of the window « Attaquer » of a creature (attack_rolls/new, _next_step): « Attaquer · Loup » and the
     cross that closes it, on a line with a diamond in its middle, like the window of a player %>
-<header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
-  <h2 id="turn-attack-dialog-title" class="flex-1 truncate text-lg font-bold text-ink"><%= t(".title", name: token.numbered_name) %></h2>
+<header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
+  <h2 id="turn-attack-dialog-title" class="<%= TurnWindowsHelper::TITLE_CLASSES %>"><%= t(".title", name: token.numbered_name) %></h2>
   <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
           title="<%= t(".close") %>" data-action="frame-dialog#close">
     <%= render "shared/icons/x", css_class: "size-4" %>

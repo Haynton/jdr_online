@@ -11,7 +11,7 @@
                               class: "sr-only", data: { roll_request_form_target: "creature", action: "roll-request-form#choosePlayer" } %>
             <%= render "characters/avatar", character: creature, css_class: "size-5", round: true, initials: true,
                                             initials_class: "text-[9px]" %>
-            <%= creature.name %>
+            <%= @board_creatures.name_of(creature) %>
           </label>
         <% end %>
       </div>

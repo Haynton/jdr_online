@@ -385,6 +385,7 @@ fr:
           invalid_condition_per_level: "L'état « %{condition} » : ce que retire chaque niveau doit être des nombres positifs, pour le d20 ou la vitesse, sur un état à niveaux"
           invalid_map_events: "Les événements de carte : la liste doit être une liste d'événements, chacun avec sa clé et son libellé"
           invalid_map_event_description: "L'événement de carte « %{event} » : la description doit être un texte de %{count} caractères au plus"
+          invalid_map_event_fall: "L'événement « %{event} » : la chute (fall) est oui ou non (true ou false)"
           invalid_map_event_key: "L'événement de carte « %{key} » : la clé doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           invalid_map_event_label: "L'événement de carte « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           unknown_map_event_parameter: "L'événement de carte « %{event} » : le réglage « %{parameter} » est inconnu"
@@ -395,6 +396,7 @@ fr:
           unknown_turn_action_parameter: "L'action d'un tour « %{key} » : le réglage « %{parameter} » est inconnu"
           invalid_turn_action_key: "L'action d'un tour « %{key} » : la clé doit être en minuscules, une lettre d'abord (snake_case)"
           invalid_turn_action_label: "L'action d'un tour « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
+          invalid_turn_action_short: "L'action d'un tour « %{key} » : le mot court doit être rempli, sur une ligne, en %{count} caractères au plus"
           duplicate_turn_action: "Les actions d'un tour : la clé « %{key} » est employée deux fois"
           invalid_general_actions: "Les actions générales doivent être une liste de 1 à %{count} actions"
           unknown_general_action_parameter: "L'action générale « %{key} » : réglage inconnu « %{parameter} »"
@@ -404,8 +406,12 @@ fr:
           invalid_general_action_turn_action: "L'action générale « %{key} » doit dépenser une action d'un tour du modèle"
           invalid_general_action_condition: "L'action générale « %{key} » : l'état qu'elle donne n'est pas un état du modèle"
           invalid_general_action_effect: "L'action générale « %{key} » : effet inconnu"
+          invalid_general_action_resource: "L'action générale « %{key} » : ressource mal écrite"
+          invalid_general_action_heal: "L'action générale « %{key} » : soin mal écrit (des dés comme 1d10, et plus_level)"
+          invalid_general_action_gains: "L'action générale « %{key} » : l'action gagnée n'est pas une action du tour"
           duplicate_general_action: "Les actions générales : la clé « %{key} » est employée deux fois"
           invalid_improvised_action: "L'action improvisée doit dire seulement l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
+          invalid_improvised_reaction: "La réaction décrite doit dire seulement l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
           invalid_item_uses: "L'utilisation des objets doit être un ensemble de réglages"
           unknown_item_use_parameter: "L'utilisation des objets : réglage inconnu « %{parameter} »"
           invalid_item_use_turn_action: "L'utilisation des objets doit dire l'action d'un tour qu'elle dépense, une action d'un tour du modèle"
@@ -421,6 +427,7 @@ fr:
           invalid_spell_range_from: "Le lancer des sorts : la portée (range_from) doit nommer un champ nombre des sorts"
           invalid_spell_healing: "Le lancer des sorts : les soins doivent nommer le champ texte des dés de soins des sorts (dice_from), et chacun de leurs autres réglages un champ des sorts du bon type"
           invalid_spell_area: "Le lancer des sorts : la zone doit nommer le champ liste de la forme des sorts (shape_from) et le champ nombre de sa taille (size_from), sa largeur et sa hauteur des champs nombre, et donner à chaque option de la forme une géométrie connue (cone, cube, cylinder, emanation, line, sphere)"
+          invalid_spell_reaction_triggers: "Le lancer des sorts : les déclencheurs des réactions doivent nommer le champ liste des sorts qui les dit (trigger_from) et donner à chaque option de ce champ un déclencheur connu (%{triggers})"
           invalid_spell_casting_time_from: "Le lancer des sorts doit nommer le champ texte des sorts qui dit leur temps d'incantation"
           invalid_spell_concentration_from: "Le lancer des sorts : la concentration doit être lue dans un champ oui ou non des sorts"
           invalid_spell_concentration_save: "Le lancer des sorts : la sauvegarde de concentration demande un champ de la fiche qui se lance (field) et des nombres entiers positifs (minimum, damage_divisor, maximum)"
@@ -447,6 +454,9 @@ fr:
           unknown_checks_parameter: "Les tests : le réglage « %{parameter} » est inconnu"
           invalid_difficulty_mark: "Les tests : le mot avant une difficulté doit être rempli, sur une ligne, en %{count} caractères au plus"
           invalid_checks_sides: "Les tests : le dé doit être un dé parmi %{sides}"
+          invalid_save_damage: "Les dégâts d'une sauvegarde : le réglage doit être une liste"
+          unknown_save_damage_parameter: "Les dégâts de la sauvegarde « %{field} » : le réglage « %{parameter} » est inconnu"
+          invalid_save_damage_rule: "Les dégâts de la sauvegarde « %{field} » : il faut un champ de la fiche, les capacités qui les changent et des parts de 0, 0,5 ou 1"
           invalid_initiative_field: "L'initiative : %{part} n'a pas de champ « %{key} » qui donne un nombre (nombre, valeur calculée ou caractéristique)"
           duplicate_step: "L'étape « %{step} » est déclarée deux fois"
           field_without_step: "« %{field} » est demandé à la création, mais n'est rangé dans aucune étape"
@@ -1680,8 +1690,11 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    reaction_pause:
+      waiting: "Le MJ décide d'une réaction : votre tour reprend dès qu'il a répondu."
     attack_roll_choices:
-      die: "Dé"
+      mode: "Dé"
+      die: "Dé en plus"
       die_help: "Bénédiction : +1d4. Fléau : −1d4."
       dice:
         none: "Aucun"
@@ -1743,6 +1756,7 @@ fr:
     chat:
       damage_defense: " (%{defenses}, %{rolled} lancés)"
       healing: " : %{healings}"
+      feature: " (%{name})"
       critical: " (coup critique)"
       healing_of: "%{target} récupère %{hit_points_healed} PV (%{notation})"
       situational_bonus: "bonus %{bonus}"
@@ -1801,12 +1815,24 @@ fr:
         creature_attack_hit_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation}%{mode_text} : <strong>%{total}</strong> contre %{armor_class}, touché%{critical_text}"
         creature_attack_missed_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation}%{mode_text} : %{total} contre %{armor_class}, <strong>raté</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation}%{critical_text} : <strong>%{total}</strong> %{damage_kind}"
+        told_opportunity_miss_html: "%{creature} fait une attaque d'opportunité contre %{target} avec %{attack} : <strong>raté</strong>"
+        told_opportunity_hit_html: "%{creature} fait une attaque d'opportunité contre %{target} avec %{attack} : touché%{critical_text}. %{target} perd <strong>%{damage}</strong> PV"
+        told_creature_miss_html: "%{creature} attaque %{target} avec %{attack} : <strong>raté</strong>"
+        told_creature_hit_html: "%{creature} attaque %{target} avec %{attack} : touché%{critical_text}. %{target} perd <strong>%{damage}</strong> PV"
         creature_damage_dealt_html: "%{creature} · %{attack} sur %{target}, dégâts %{notation}%{critical_text} : %{total} %{damage_kind}. %{target} perd <strong>%{damage}</strong> PV%{defense_text}"
         weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_missed_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, <strong>raté</strong>"
+        weapon_attack_hit_pending: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, touché. Dégâts à lancer…"
+        weapon_attack_critical_pending: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! Dégâts à lancer…"
         general_action_taken: "%{fighter} : %{action}"
+        save_damage_rolled_html: "%{label}, dégâts %{notation} : <strong>%{total}</strong> %{damage_kind}"
+        save_damage_failed_html: "%{target} rate son jet%{feature_text} et perd <strong>%{damage}</strong> PV%{defense_text}"
+        save_damage_halved_html: "%{target} réussit son jet, la moitié des dégâts : perd <strong>%{damage}</strong> PV%{defense_text}"
+        save_damage_avoided_html: "%{target} réussit son jet%{feature_text} : aucun dégât"
+        general_action_healed_html: "%{fighter} : %{action}, %{notation} : <strong>+%{hit_points}</strong> PV"
         improvised_action_taken: "%{fighter} tente : « %{text} »"
+        improvised_reaction_taken: "%{fighter} réagit : « %{text} »"
         item_used: "%{fighter} utilise %{item}%{healing_text}"
         weapon_drawn: "%{fighter} prend en main %{item}"
         weapon_stowed: "%{fighter} range %{item}"
@@ -1815,7 +1841,11 @@ fr:
         concentration_ended: "%{fighter} cesse de se concentrer sur %{spell}"
         stance_taken: "%{fighter} entre en %{stance}"
         stance_ended: "%{fighter} n'est plus en %{stance}"
-        reaction_ignored: "%{fighter} ne réagit pas au coup de %{creature}"
+        reaction_ignored: "%{fighter} ne réagit pas à %{creature}"
+        reach_left: "%{creature} quitte l'allonge de %{target}"
+        creature_spell_announced: "%{creature} lance un sort : %{target} peut réagir"
+        fall_announced: "%{creature} tombe : %{target} peut réagir"
+        creature_reach_left: "%{target} quitte l'allonge de %{creature} : attaque d'opportunité possible"
         roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
@@ -1845,7 +1875,9 @@ fr:
           confirm: "Annuler l'action"
           keep: "Garder l'action"
           question: "Annuler « %{action} » de %{fighter} ? « %{turn_action} » lui revient."
+          resource: "Annuler « %{action} » de %{fighter} ? Son usage lui revient."
           improvised: "Annuler l'action improvisée de %{fighter} ? « %{turn_action} » lui revient."
+          improvised_reaction: "Annuler la réaction de %{fighter} ? « %{turn_action} » lui revient."
         item_use:
           confirm: "Annuler l'utilisation"
           keep: "Garder l'utilisation"
@@ -1874,13 +1906,32 @@ fr:
       send: "Envoyer"
       title: "Chat"
     coming_soon: "Bientôt"
+    make_react:
+      attack: "Attaquer"
+      attack_with: "Attaquer avec %{creature}"
+      detail:
+        one: "%{creatures} peut l'attaquer en réaction."
+        other: "%{creatures} peuvent l'attaquer en réaction."
+      ignore: "Ignorer"
+      title: "%{target} quitte l'allonge"
     reaction_prompt:
       cast: "Lancer %{spell}"
       cost: "Utilise votre %{action}."
       cost_with_slot: "Utilise votre %{action} et un emplacement de niveau %{level}."
+      damage: "%{creature} vous blesse"
+      damage_detail: "%{attack} : %{damage} dégâts."
+      described: "Autre réaction"
+      described_placeholder: "Ce que fait %{name}"
+      described_submit: "Réagir"
+      fall: "%{creature} tombe"
+      fall_detail: "Vous pouvez ralentir sa chute."
       hit: "%{creature} vous touche"
       ignore: "Ignorer"
+      leaves_reach: "%{creature} quitte votre allonge"
+      leaves_reach_detail: "Vous pouvez lui porter une attaque d'opportunité."
       roll: "%{attack} : %{total} contre votre %{defense} de %{armor_class}."
+      spell_cast: "%{creature} lance un sort"
+      spell_cast_detail: "Vous pouvez tenter de le contrer."
     reaction_wait:
       awaited: "En attente de la réaction de %{name}"
     roll_request_prompt:
@@ -1891,6 +1942,7 @@ fr:
       concentration_lost: "Votre concentration prend fin."
       difficulty: "DD %{value}"
       difficulty_kept: "DD gardé par le MJ"
+      caused_by: "Provoqué par %{name}"
       kept_by_game_master: "Jet envoyé au MJ, qui garde le résultat pour lui."
       modifier: "Votre bonus : %{value}"
       or: "ou"
@@ -1908,12 +1960,28 @@ fr:
         other: "%{count} en attente"
       bonus: "bonus %{value}"
       close: "Clore la demande"
+      damage: "%{damage} sur un échec"
+      damage_half: "%{damage}, moitié sur une réussite"
       difficulty: "DD %{value}"
       failure: "Échec"
       no_difficulty: "Sans DD"
       roll_for_them: "Lancer pour eux"
       success: "Réussite"
       waiting: "En attente"
+    spell_hand:
+      title: "Ma main"
+      grimoire: "Grimoire"
+      prepared:
+        one: "1 préparé"
+        other: "%{count} préparés"
+      held:
+        one: "%{count} sort sur %{most}"
+        other: "%{count} sorts sur %{most}"
+      hint: "Un sort se lance d'ici, même hors de votre main."
+      hint_full: "Votre main est pleine : retirez un sort pour en mettre un autre."
+      pin: "Mettre %{name} dans ma main"
+      unpin: "Retirer %{name} de ma main"
+      close: "Fermer le grimoire"
     spell_deck:
       title: "Mes sorts"
       cards: "Mes cartes de sort"
@@ -1972,8 +2040,14 @@ fr:
       bonus: "Bonus en plus"
       close: "Fermer la fenêtre"
       count: "Nombre de dés"
+      damage: "Dégâts sur un échec"
+      damage_help: "Lancés une fois quand tout le monde a lancé, retirés aux PV. Demande un DD."
+      spends_action: "Dépense son action"
+      caused_by_html: "Provoqué par %{name}"
+      damage_placeholder: "Ex. : 16d6 feu"
       die: "Dé"
       difficulty: "Difficulté (DD)"
+      half_on_success: "Moitié sur une réussite"
       difficulty_help: "Le nombre à atteindre, vu par vous seul. Sans DD : un jet en opposition, ou un résultat à lire."
       everyone: "Toute la table"
       free_dice: "Dés libres"
@@ -1989,11 +2063,15 @@ fr:
       what: "Quel jet"
       who: "À qui"
     initiative_prompt:
+      close: "Fermer"
       intro: "Le MJ lance le tour par tour. Lancez votre dé ici, ou lancez un vrai dé et tapez son résultat."
       intro_roll_here: "Le MJ lance le tour par tour. Lancez votre dé ici."
+      modifier: "Votre bonus : %{value}"
       or: "ou"
+      reason: "Le combat commence"
       roll: "Lancer le dé (d%{sides})"
-      title: "%{label} : à vous de lancer"
+      rolled: "Le MJ range les combattants dans l'ordre."
+      total: "Total : %{total}."
       typed_die: "Résultat de votre dé (1 à %{sides})"
       validate: "Valider"
     initiative_tracker:
@@ -2006,7 +2084,10 @@ fr:
       waiting: "En attente"
     action_dock:
       label: "Actions du MJ"
+    turn_windows:
+      spent: "%{action} utilisée"
     combat_strip:
+      act: "Agir"
       ask_roll: "Demander un jet"
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
@@ -2044,7 +2125,6 @@ fr:
       lower_condition_level: "Baisser le niveau de %{label}"
       raise_condition_level: "Monter le niveau de %{label}"
       round: "Tour %{count}"
-      round_playing: "Tour %{count} · %{name} joue"
       slot: "Emplacement %{number} de niveau %{level} utilisé"
       slots_left: "%{left} sur %{total}"
       spell_level: "Niveau %{level}"
@@ -2318,15 +2398,33 @@ fr:
         sheet: "Fiche"
         view: "Vue"
       label: "Outils de la partie"
-    game_master_turn_card:
-      inventory: "Inventaire de %{name}"
-      open_sheet: "Fiche de %{name}"
-      sheet: "Fiche"
-      spells: "Sorts de %{name}"
+    player_turn_card:
+      act: "Agir"
+      attacks_left:
+        one: "encore %{count} attaque dans cette action"
+        other: "encore %{count} attaques dans cette action"
+      open: "Ouvrir"
+      all_states: "Tous vos états, dans Ma fiche"
+      concentration: "Concentration"
+      death_saves: "Jets contre la mort : %{successes} réussite(s) et %{failures} échec(s) sur %{needed}."
+      down: "À terre · inconscient"
+      down_your_turn: "Votre tour"
+      end_turn: "Finir mon tour"
+      left: "Il vous reste"
+      more_states:
+        one: "Encore %{count} état, dans Ma fiche"
+        other: "Encore %{count} états, dans Ma fiche"
+      no_states: "Aucun état"
+      plays_html: "%{name} joue"
+      react: "Réagir"
+      reaction_left: "Réaction disponible"
+      reaction_used: "Réaction utilisée"
+      states: "Vos états"
+      walk: "Déplacement : %{left} sur %{total}"
     turn_card:
       their_turn: "C'est son tour."
-    turn_card_attack:
-      attack: "Attaquer"
+    action_window_verbs:
+      cast_spell: "Lance un sort"
       no_attack_left: "Plus d'attaque à ce tour"
     turn_panel:
       your_turn: "Votre tour"
@@ -2352,6 +2450,7 @@ fr:
       item_uses:
         items: "Objets"
         spent: "Les actions de ce tour sont déjà utilisées."
+        nothing: "Rien à utiliser dans le sac."
       reaction:
         reaction: "Réaction"
         spent: "Votre réaction est déjà utilisée. Elle revient au début de votre tour."
@@ -2363,6 +2462,11 @@ fr:
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."
       settings: "Paramètres"
     vitals:
+      typed_hit_points:
+        label: "Points de vie à retirer ou à rendre à %{name}"
+        placeholder: "PV"
+        damage: "Dégâts"
+        heal: "Soins"
       concentration:
         label: "Concentration"
         end: "Cesser de se concentrer"
@@ -2451,27 +2555,50 @@ fr:
       silence: "Ne plus l'entendre"
       volume: "Volume"
   game_tables:
+    turn_ends:
+      create:
+        damage_to_roll: "Lancez d'abord vos dégâts : votre tour se finit ensuite."
     ability_rolls:
       roll_window:
         title: "Vos jets de caractéristiques"
         close: "Fermer les dés"
         place: "Placer mes résultats"
         results: "Résultats des dés : %{results}."
+    character_vitals:
+      death_save_not_now: "Votre jet contre la mort se lance à votre tour, une fois."
     board_tokens:
+      spell_casts:
+        heal_window:
+          close: "Fermer"
+          healed: "%{target} : +%{hit_points} PV"
+      spell_announcements:
+        create:
+          nobody: "Aucun joueur ne peut réagir à ce sort."
+          offered: "Réaction proposée à %{names}."
+      action_windows:
+        show:
+          played_by_player: "Ses actions sont jouées par son joueur."
+          sheet: "Fiche de %{name}"
       general_actions:
         new:
           title: "Actions"
-          each_costs: "Chacune utilise :"
           close: "Fermer les actions"
           actions: "Actions générales"
           spent: "Cette action du tour est déjà utilisée."
+          free: "Sans action"
+          uses_left:
+            one: "%{cost} · reste 1"
+            other: "%{cost} · reste %{count}"
+          no_use_left: "Plus d'usage : il revient avec un repos."
           improvised: "Autre chose"
           improvised_tile: "Action improvisée"
           improvised_help: "Décrivez au MJ ce que vous tentez : il décide de la suite."
           improvised_label: "Ce que vous tentez"
           improvised_placeholder: "Grimper sur la table pour atteindre le lustre…"
+          step:
+            pick: "Choisissez une action."
+            describe: "Décrivez ce que vous tentez, puis validez."
           refused: "Cette action n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'action improvisée n'est pas décrite."
-          cancel: "Annuler"
           take: "Faire"
       item_uses:
         new:
@@ -2480,38 +2607,38 @@ fr:
           use: "Utiliser un objet"
           nothing_to_use: "Rien à utiliser dans le sac."
           quantity:
-            one: "×%{count}"
-            other: "×%{count}"
+            one: "× %{count}"
+            other: "× %{count}"
           consumed: "un exemplaire en moins"
           spent: "Cette action du tour est déjà utilisée."
           weapons: "Changer d'arme"
-          in_hand: "En main"
-          in_the_bag: "Dans le sac"
-          draw: "Prendre en main"
-          stow: "Ranger"
           draw_label: "Prendre en main « %{name} »"
           stow_label: "Ranger « %{name} »"
+          draw_line: "Prendre « %{name} »"
+          stow_line: "Ranger « %{name} »"
+          step: "Choisissez un objet."
           refused: "Ce n'est plus possible : votre tour est passé, son action est déjà utilisée, ou l'objet n'est plus dans le sac."
-          cancel: "Annuler"
           submit: "Utiliser"
       reactions:
         new:
           title: "Réaction"
           close: "Fermer"
-          refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, ou la cible n'est plus à portée."
+          refused: "La réaction n'a pas pu partir : c'est votre tour, votre réaction est utilisée, la cible n'est plus à portée, ou rien n'est décrit."
           nothing: "Rien à jouer en réaction pour l'instant : aucun sort de réaction ne vous reste."
-          cancel: "Annuler"
+          step: "Choisissez une réaction."
+          submit: "Réagir"
+          playing: "%{name} joue."
+        described:
+          title: "Autre réaction"
+          side: "à décrire"
+          describe: "Décrivez ce que fait %{name}, puis validez."
+          placeholder: "Ce que fait %{name}"
         opportunity_attack:
           title: "Attaque d'opportunité"
-          hint: "Quand une créature à votre portée s'éloigne de vous."
-          weapon: "Avec"
-          target: "Qui"
           no_weapon: "Aucune arme de corps à corps en main."
-          no_target: "Aucune créature sur le plateau."
-          attack: "Attaquer"
         spells:
-          title: "Sorts"
           cast: "Lancer %{spell}"
+          slot: "niv. %{level}"
       attack_rolls:
         header:
           title: "Attaquer · %{name}"
@@ -2519,11 +2646,16 @@ fr:
         choose:
           attack: "Attaque"
           attack_count: "Attaque %{number} sur %{count}"
+          out_of_reach: "Hors de portée"
+          step:
+            pick: "Cliquez sur le plateau un personnage allumé."
+            change: "Cliquez un autre jeton pour changer de cible."
+            nobody: "Personne à portée de cette attaque."
+            untargeted: "Aucun personnage sur le plateau : le jet se fait sans cible."
           target: "Cible"
-          no_target: "Aucun personnage des joueurs sur le plateau : le jet se fait sans cible."
-          none_in_reach: "Aucun personnage à portée de cette attaque."
-          on_the_board: "Ou cliquez sur un personnage allumé du plateau."
           hit: "Toucher"
+          more: "Bonus…"
+          less: "Moins"
         roll_window:
           against: "contre %{target}"
           close: "Fermer"
@@ -2540,23 +2672,23 @@ fr:
           critical_damage: " (coup critique)"
       weapon_attacks:
         new:
-          spent_line: "déjà utilisée ce tour"
+          long_short: "désavantage"
+          more: "Bonus…"
+          less: "Moins"
+          step:
+            pick: "Cliquez sur le plateau une créature allumée."
+            change: "Cliquez un autre jeton pour changer de cible."
+            nobody: "Personne à portée : déplacez-vous ou choisissez autre chose."
           title: "Attaquer"
           close: "Fermer"
           weapon: "Avec"
-          target: "Qui"
+          target: "Cible"
           no_weapon: "Aucune arme en main. Équipez-en une depuis l'inventaire."
-          no_target: "Aucune créature sur le plateau."
-          on_the_board: "Ou cliquez sur une créature allumée du plateau."
+          out_of_reach: "Hors de portée"
           refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
-          cancel: "Annuler"
           attack: "Attaquer"
-          melee: "Corps à corps %{distance} %{unit}"
-          range: "%{normal}/%{long} %{unit}"
-          status:
-            normal: "À portée"
-            long: "Longue portée : désavantage"
-            out: "Hors de portée"
+        condition_offers:
+          with_the_attack: "Avec l'attaque"
         roll_window:
           against: "contre %{target}"
           close: "Fermer"
@@ -2568,6 +2700,10 @@ fr:
           bonus_die: "%{notation} : %{total}"
           damage: "%{damage} dégâts %{kind} (%{notation} : %{dice})"
           flat_damage: "%{damage} dégâts %{kind}"
+          damage_to_roll: "Dégâts : %{notation}"
+          damage_to_roll_critical: "Dégâts : %{notation}, ses dés lancés deux fois"
+          roll_damage: "Lancer les dégâts"
+          damage_title: "Dégâts · %{weapon}"
     roll_creatures:
       index:
         hint: "Créatures du plateau : le serveur lance leurs dés tout de suite, vous seul voyez leurs résultats."

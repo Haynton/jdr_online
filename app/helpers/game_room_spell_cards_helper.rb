@@ -30,11 +30,6 @@ module GameRoomSpellCardsHelper
                          "transition-colors aria-pressed:bg-transparent focus-visible:outline-2 " \
                          "focus-visible:outline-offset-2 focus-visible:outline-focus-ring".freeze
 
-  # The deck of a player's character, read by the game master from the card of its turn
-  def spells_read_on_turn_card?(fighter)
-    fighter.side == :player && fighter.character.spells.present?
-  end
-
   # « Changer mes sorts »: a character whose class has spells to choose, out of a turn by turn
   # (GameTables::SpellChoicesController checks the same)
   def own_spells_changeable?(character)

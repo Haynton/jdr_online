@@ -46,7 +46,7 @@ class AttackConditionsTest < ActionDispatch::IntegrationTest
 
     give(@far_goblin, "prone")
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 1, @far_goblin.id, random: FixedDice.new(18, 3)).call
+    attack_and_roll_damage(@grom_token.reload, 1, @far_goblin.id, FixedDice.new(18, 3))
     assert_equal [3 + 2, "Désavantage", ["À terre"]], last_roll
   end
 
@@ -54,7 +54,7 @@ class AttackConditionsTest < ActionDispatch::IntegrationTest
     give(@grom_token, "invisible")
     give(@far_goblin, "prone")
 
-    TurnAttacks::WeaponAttack.new(@grom_token, 1, @far_goblin.id, random: FixedDice.new(18, 3)).call
+    attack_and_roll_damage(@grom_token, 1, @far_goblin.id, FixedDice.new(18, 3))
 
     assert_equal [18 + 2, nil, nil], last_roll
   end
@@ -65,7 +65,7 @@ class AttackConditionsTest < ActionDispatch::IntegrationTest
     assert_equal [15 + 3, "Avantage", ["Téméraire"]], last_roll
 
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 1, @goblin.id, random: FixedDice.new(4, 15)).call
+    attack_and_roll_damage(@grom_token.reload, 1, @goblin.id, FixedDice.new(4, 15))
     assert_equal [4 + 2, nil, nil], last_roll
   end
 
@@ -100,7 +100,7 @@ class AttackConditionsTest < ActionDispatch::IntegrationTest
 
   def attack_the_goblin(dice)
     @grom_token.update!(turn_actions_spent: [], attacks_made: 0)
-    TurnAttacks::WeaponAttack.new(@grom_token.reload, 0, @goblin.id, random: dice).call
+    attack_and_roll_damage(@grom_token.reload, 0, @goblin.id, dice)
   end
 
   # The total to hit, the mode and the conditions that gave it

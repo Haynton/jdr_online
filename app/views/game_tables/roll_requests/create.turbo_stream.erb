@@ -10,3 +10,8 @@
     </div>
   <% end %>
 <% end %>
+<%# The action the breath spent: the verbs of the window of the creature grey with it %>
+<% if @acting_token&.creature_attacks_counted? %>
+  <%= turbo_stream.replace "action-window-verbs-#{@acting_token.id}", partial: "game_tables/board_tokens/action_windows/verbs",
+                                                                      locals: { token: @acting_token } %>
+<% end %>

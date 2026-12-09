@@ -50,6 +50,23 @@ class BoardTokenMovesTest < ActionDispatch::IntegrationTest
     assert_includes game_master_broadcasts.first.to_html, "&quot;walk_cost&quot;:3"
   end
 
+  test "during the turns, the trail of its walk goes when its next turn starts, from the board of the game master" do
+    goblin_token = @tavern.board_tokens.create!(character: @goblin, column: 8, row: 8, hidden: false, turn_position: 1)
+    @aria_token.update!(turn_position: 0)
+    start_the_turns(goblin_token, speed: 9)
+    @aria_token.update!(last_walk: { "cells" => [[0, 1], [1, 1]], "cost" => 1 })
+    sign_in @game_master
+
+    game_master_broadcasts = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      post game_table_next_turn_path(@game_table), as: :turbo_stream
+    end
+
+    assert_equal @aria_token.id, @game_table.turn_by_turn.reload.current_board_token_id
+    assert_nil @aria_token.reload.last_walk
+    tokens = game_master_broadcasts.find { |stream| stream["target"] == BoardTokensSender::GAME_MASTER_TOKENS_ID }
+    assert_not_includes tokens.to_html, "&quot;walk_cost&quot;:1"
+  end
+
   test "a token the game master moves leaves no walk behind" do
     @aria_token.update!(last_walk: { "cells" => [[0, 1], [1, 1]], "cost" => 1 })
     sign_in @game_master

@@ -1,0 +1,67 @@
+<%# The bottom of the game master's room while the turns run (mockup turn-bottom.html; TurnCardsHelper): every
+    fighter in the order, which he drags to change it, then his card, the shape of a player's: the round, who plays,
+    « Fin du tour par tour »; the gold card of a reaction (only while a creature may strike the player who plays,
+    game_rooms/_make_react) and « Demander un jet » as a full colored button, « Tour suivant » as « Finir mon tour ». The
+    card of the creature that plays opens by itself above it (act_window_controller.js).
+    It keeps the id and the controller of the strip of the fighters %>
+<% middle = turn_strip.middle %>
+<% fighter = middle.fighters.first %>
+<div id="game-room-combat-strip" class="<%= TurnCardsHelper::PLAYER_BOTTOM_CLASSES %>"
+     data-controller="combat-strip fighters-window" <%= tag.attributes(data: combat_turn_data(game_room)) %>
+     data-first-group-key="<%= turn_strip.first_key %>" data-reordering
+     data-combat-strip-order-url-value="<%= game_table_turn_order_path(game_room.game_table) %>"
+     data-combat-strip-initiative-sides-value="<%= combat_initiative_sides(game_room.game_table) %>"
+     data-combat-strip-fresh-rolls-value="<%= local_assigns[:rolled] %>"
+     data-action="turbo:before-stream-render@document->combat-strip#notePositions">
+  <div class="<%= TurnCardsHelper::GAME_MASTER_ROW_CLASSES %>" <%= tag.attributes(data: spec_tag("strip-row")) %>>
+    <div class="<%= TurnCardsHelper::PLAYER_ORDER_ROW_CLASSES %>">
+      <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.in_fight,
+                                           out_of_fight: turn_strip.out_of_fight, side_classes: "min-w-0 pb-2.5 max-md:w-full",
+                                           played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
+    </div>
+    <div id="<%= ActionWindowsHelper::DOCK_ID %>" class="<%= TurnCardsHelper::GAME_MASTER_DOCK_CLASSES %>"
+         data-controller="act-window" <%= tag.attributes(data: act_window_data(game_room, middle)) %>
+         data-action="click@window->act-window#pickPortrait:capture"
+         <%= tag.attributes(data: spec_tag("dock")) %>>
+      <%= render "game_rooms/make_react", game_table: game_room.game_table %>
+      <div class="<%= PlayerTurnCardsHelper::HEAD_CLASSES %>">
+        <span class="<%= TurnCardsHelper::GAME_MASTER_ROUND_ICON_CLASSES %>" aria-hidden="true">
+          <%= render "shared/icons/swords", css_class: "size-4.5" %>
+        </span>
+        <div class="min-w-0 flex-1">
+          <h2 class="<%= PlayerTurnCardsHelper::NAME_CLASSES %>" data-strip-part="round"><%= turn_strip_round_text(game_room) %></h2>
+          <p class="mt-1 truncate text-xs leading-3.5 font-semibold text-muted">
+            <%= t("game_rooms.player_turn_card.plays_html", name: tag.span(player_turn_who_plays(game_room), class: "text-ink")) %>
+          </p>
+        </div>
+        <%= button_to t("game_rooms.combat_strip.end_turns"), game_table_turn_by_turn_path(game_room.game_table),
+                      method: :delete, class: "#{PlayerTurnCardsHelper::END_TURN_CLASSES.fetch(:left)} self-start",
+                      form_class: "flex shrink-0", data: { strip_part: "status" },
+                      form: { data: { turbo_confirm: t("game_rooms.combat_strip.end_turns_confirm"),
+                                      confirm_button: t("game_rooms.combat_strip.end_turns") } } %>
+      </div>
+      <div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>">
+        <div class="<%= PlayerTurnCardVerbsHelper::RAIL_CLASSES %>" role="group" aria-label="<%= t("game_rooms.combat_strip.act") %>">
+          <% asked_player = roll_request_sheet_player(game_room, fighter) %>
+          <button type="button" class="<%= verb_button_classes(:ask_roll, shrinks: true) %>" aria-haspopup="dialog"
+                  <%= tag.attributes(data: { roll_request_opener: "", participation_id: asked_player&.id,
+                                             player_turn: ("" if asked_player),
+                                             origin_token_id: fighter.token&.id, origin_name: fighter.token&.numbered_name,
+                                             creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter),
+                                             creature_name: (fighter.character.name unless fighter.side == :player),
+                                             **roll_request_opener_actor(fighter) }) %>>
+            <%= render "shared/icons/d20", css_class: "size-4 shrink-0" %><span class="truncate"><%= t("game_rooms.combat_strip.ask_roll") %></span>
+          </button>
+        </div>
+        <%= button_to game_table_next_turn_path(game_room.game_table), params: { from: combat_current_token_id(game_room) },
+                      class: PlayerTurnCardsHelper::END_TURN_CLASSES.fetch(:left), form_class: "ml-auto shrink-0" do %>
+          <%= t("game_rooms.combat_strip.next_turn") %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <% if room_combat_strip.conditions.any? %>
+    <%= render "game_rooms/condition_sources", sources: room_combat_strip.condition_sources %>
+  <% end %>
+  <%= render "game_rooms/fighters_window", game_room: game_room %>
+</div>

@@ -5,6 +5,7 @@
 module GameTables
   class NpcHitPointsController < ApplicationController
     include TableOfGameMaster
+    include TypedHitPoints
     include SharesCreatureVitals
 
     before_action :set_npc_with_hit_points
@@ -28,7 +29,8 @@ module GameTables
     end
 
     def change_hit_points
-      return @npc.change_hit_points(params[:delta].to_i) if params[:delta]
+      delta = params[:delta]&.to_i || typed_hit_points_delta
+      return @npc.change_hit_points(delta) if delta
 
       @npc.change_temporary_hit_points(params[:temporary_hit_points_delta].to_i)
     end

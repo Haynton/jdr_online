@@ -2,10 +2,9 @@
     by party_fit_controller.js; clicked, the window of all the fighters in the middle of the screen
     (game_rooms/_fighters_window, decision of Anthony, 5 December); a square with the solid line of the islands (a dashed
     one looked odd in the dark theme, Anthony, 4 December). Shown by the controller only when some are put away.
-    40 px, so that the one nearest the card still fits beside it on a narrow screen (« ça glisse encore », Anthony:
-    it slipped under the card) %>
+    The size of a portrait (game_rooms/_fighter_tile, Anthony, 8 December) %>
 <li class="flex shrink-0" hidden data-party-fit-target="more">
-  <button type="button" class="flex size-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface text-sm font-bold text-ink tabular-nums shadow-md transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+  <button type="button" class="flex size-11 cursor-pointer items-center justify-center rounded-[10px] border border-line bg-surface text-sm font-bold text-ink tabular-nums shadow-md transition-colors hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           aria-haspopup="dialog" aria-controls="<%= FightersWindowHelper::WINDOW_ID %>"
           data-party-fit-target="moreButton" data-action="fighters-window#open"></button>
 </li>

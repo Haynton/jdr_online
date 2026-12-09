@@ -150,6 +150,19 @@
   }
 }
 
+/* animate-spell-peek: the big card of a spell of the hand grows as it opens (SpellHandsHelper::BIG_CARD_CLASSES).
+   Used with motion-safe:, like fade-in */
+@theme {
+  --animate-spell-peek: spell-peek 160ms ease-out;
+
+  @keyframes spell-peek {
+    from {
+      opacity: 0.3;
+      transform: scale(0.42);
+    }
+  }
+}
+
 /* animate-toast-in: a floating message (shared/_toast) slides down from the top of the screen, like a notification.
    Used with motion-safe:, like fade-in */
 @theme {
@@ -172,6 +185,18 @@
   @keyframes turn-call {
     50% {
       box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-brass) 45%, transparent);
+    }
+  }
+}
+
+/* animate-asking: the gold halo of a card that waits for the player's answer (game_rooms/_reaction_prompt, mockup
+   turn-bottom.html .win.asked), breathing until it is answered. Used with motion-safe:, like fade-in */
+@theme {
+  --animate-asking: asking 2.4s ease-in-out infinite;
+
+  @keyframes asking {
+    50% {
+      box-shadow: 0 10px 24px rgb(0 0 0 / 0.18), 0 0 0 4px color-mix(in oklab, var(--color-brass) 22%, transparent);
     }
   }
 }
@@ -345,6 +370,19 @@
   /* The bar of the hit points above half of them (below, error-ink): a frank green, the success-ink of the dark theme
      looked blue (decision of 1 December). 4.0 on field (its track), 5.06 on surface */
   --color-health: #3d7a4b;
+  /* The buttons of the turn card and its squares out of the turns, one nuance each like a video game (Anthony,
+     8 December), pastel in the color of the theme: browns here, golds in the dark theme (Anthony, 9 December). Their
+     ink 8.41 to 10.15 on them, their line 3.2 on surface */
+  --color-hud-sheet: #e4cdb4;
+  --color-hud-sheet-ink: #3a2a18;
+  --color-hud-inventory: #ead8bd;
+  --color-hud-inventory-ink: #3a2a18;
+  --color-hud-spells: #dccbb9;
+  --color-hud-spells-ink: #3a2a18;
+  --color-hud-rules: #d9c8ae;
+  --color-hud-rules-ink: #3a2a18;
+  --color-hud-dice: #e8dcc4;
+  --color-hud-dice-ink: #3a2a18;
   --color-error-bg: #fbe9e4;
   --color-error-ink: #9b2c1f;
   /* The tokens of the board, the same in both themes like the drawing of the map (map_editor/palette.js: change both
@@ -436,6 +474,17 @@
     --color-success-ink: #a7e3d4;
     /* 5.49 on field, 6.92 on surface */
     --color-health: #5cbf6e;
+    /* Pastel golds: a dark ink 9.48 to 13.25 on them, 8.71 to 12.18 on surface */
+    --color-hud-sheet: #e8c98c;
+    --color-hud-sheet-ink: #1f1a10;
+    --color-hud-inventory: #efd9a8;
+    --color-hud-inventory-ink: #1f1a10;
+    --color-hud-spells: #dcc59a;
+    --color-hud-spells-ink: #1f1a10;
+    --color-hud-rules: #d8bd7e;
+    --color-hud-rules-ink: #1f1a10;
+    --color-hud-dice: #f1e0b6;
+    --color-hud-dice-ink: #1f1a10;
     --color-error-bg: #3b1d1d;
     --color-error-ink: #f87171;
     /* ink 11.9 to 13.22 on each background, its accent 7.86 to 8.99; the accent on page 8.82 to 10.58 */

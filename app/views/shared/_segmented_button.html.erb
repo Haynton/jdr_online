@@ -1,0 +1,10 @@
+<%# One button of segmented_buttons (SegmentedButtonsHelper). Its icon shows on a phone only when it stands alone %>
+<%= tag.button(**options, class: [SegmentedButtonsHelper::BUTTON_CLASSES,
+                                  (SegmentedButtonsHelper::ICON_ONLY_ON_PHONE_CLASSES if icon_only_on_phone),
+                                  options[:class]],
+                          title: options[:title] || (label if icon_only_on_phone)) do %>
+  <% if icon %>
+    <%= render "shared/icons/#{icon}", css_class: icon_only_on_phone ? "hidden size-4 max-md:block" : "size-4" %>
+  <% end %>
+  <span class="<%= 'max-md:sr-only' if icon_only_on_phone %>"><%= label %></span>
+<% end %>

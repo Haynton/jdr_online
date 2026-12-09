@@ -7,7 +7,8 @@ module CombatQuickSheetHelper
   # (decisions of Anthony, 5 December: no quick sheet in between). A creature: the window of an NPC, in its tabs
   # « En jeu », « Inventaire » and « Fiche » (game_tables/npcs/_window_tabs). A player's character: the window of the
   # character (game_tables/character_sheets/_window), on its turn too (decision of Anthony, 6 December: the old quick
-  # sheet opened on its turn; the blocks of the turn are on the card of the turn, game_rooms/_game_master_turn_card)
+  # sheet opened on its turn; the blocks of the turn are in its window of actions,
+  # game_tables/board_tokens/action_windows/show)
   def combat_sheet_opener_attributes(game_room, group)
     fighter = group.fighters.first
     url, frame = combat_window_of(game_room, fighter, group)

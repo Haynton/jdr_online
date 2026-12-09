@@ -6,14 +6,18 @@
 # the tokens drawn again at once (a player's may have stopped short of the cell dropped on); the players see the new
 # place (BoardTokensSender), and so does the game master when a player moved: the page of the game master follows only
 # its own clicks otherwise.
-# A player's token that walks on an event of the map (a trap) tells the game master alone (MapEvents::Trigger)
+# A player's token that walks on an event of the map (a trap) tells the game master alone (MapEvents::Trigger); a
+# creature of the game master that leaves the reach of a player's character offers its attack of opportunity
+# (ReactionOffers::ReachLeft)
 module GameTables
   module BoardTokens
     class MovesController < ApplicationController
       include BoardMapOfTable
       include SharesConditions
+      include WaitsForAReaction
 
       before_action :set_participation_and_token
+      before_action :wait_for_the_game_master_reaction, unless: -> { @participation.game_master? }
 
       def update
         column, row = params.require(%i[column row]).map { |value| Integer(value, exception: false) }
@@ -22,12 +26,19 @@ module GameTables
         walk = move_to(column, row)
         return head :unprocessable_content unless walk
 
-        tell_the_game_master_what_it_met(walk) unless @participation.game_master?
+        offer_what_the_move_raises(walk)
         send_the_new_place
         render(@participation.game_master? ? "game_tables/board_tokens/show" : "update", formats: :turbo_stream)
       end
 
       private
+
+      # A player's walk tells the game master what it met; a creature moved by him may leave a player's reach
+      def offer_what_the_move_raises(walk)
+        return ReactionOffers::ReachLeft.new(@token, walk.first).call if @participation.game_master?
+
+        tell_the_game_master_what_it_met(walk)
+      end
 
       def set_participation_and_token
         @participation = current_user.participations.accepted.find_by!(game_table_id: params[:game_table_id])
@@ -57,6 +68,7 @@ module GameTables
       # A trap walked on (MapEvents::Trigger), a hidden creature bumped into (CreaturesInTheWay): in his chat alone
       def tell_the_game_master_what_it_met(walk)
         MapEvents::Trigger.new(@token, walk).call
+        ReactionOffers::CreatureReachLeft.new(@token, walk).call
         creature = @token.creature_bumped_into
         return unless creature
 
@@ -71,7 +83,7 @@ module GameTables
         sender = BoardTokensSender.new(@game_table)
         sender.call([@token.character])
         sender.send_game_master_tokens unless @participation.game_master?
-        TurnByTurns::MovementSender.new(@game_table).to_game_master(@token)
+        TurnByTurns::MovementSender.new(@game_table).after_player_drop(@token)
         share_the_conditions(@token.character) if @token.stood_up?
       end
     end

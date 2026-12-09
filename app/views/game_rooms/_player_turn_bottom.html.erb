@@ -1,0 +1,11 @@
+<%# The bottom of a player's room while the turns run (mockup turn-bottom.html, « Essai »; TurnCardsHelper): their
+    card alone above (game_rooms/_player_turn_middle), then the row of every fighter in the order of the round
+    (game_rooms/_player_turn_order; no round pill: the card says who plays, and the round is the game master's,
+    Anthony, 8 December). At each turn the row goes once to the whole table, the card only to those whose card
+    changes (TurnByTurns::StripSender#to_players_on_a_new_turn); the whole bottom, with its id, when the turns start,
+    end or the board changes. data-viewer-participation: whose page it is, for the row drawn for all %>
+<div id="game-room-combat-strip" class="<%= TurnCardsHelper::PLAYER_BOTTOM_CLASSES %>"
+     data-viewer-participation="<%= game_room.participation.id %>">
+  <%= render "game_rooms/player_turn_middle", game_room: game_room, turn_strip: turn_strip %>
+  <%= render "game_rooms/player_turn_order", game_room: game_room, turn_strip: turn_strip, rolled: local_assigns[:rolled] %>
+</div>

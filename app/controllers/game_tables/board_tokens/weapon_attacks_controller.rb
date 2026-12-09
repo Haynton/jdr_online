@@ -11,6 +11,9 @@ module GameTables
     class WeaponAttacksController < ApplicationController
       include TokenOfPlayer
       include ShowsAttackDice
+      include WaitsForAReaction
+
+      before_action :wait_for_the_game_master_reaction, only: :create
 
       before_action :set_lines_and_condition_offers, only: :new
 
@@ -34,6 +37,7 @@ module GameTables
       def set_lines_and_condition_offers
         @lines = CharacterSheets::WeaponAttacks.new(@token.character).call
         @condition_offers = TurnAttacks::TakenConditions.new(@token.character).offers
+        @aimed_id = params[:target].presence&.to_i || TurnAttacks::LastTarget.new(@token).id
       end
 
       # A condition taken goes to the whole table with the other values of the character

@@ -87,6 +87,20 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     assert_not @first_goblin.reload.has_attribute?(:sheet)
   end
 
+  test "the game master types the damage or the heal at once, from the token or the window; nothing typed changes nothing" do
+    sign_in @game_master
+
+    patch game_table_board_token_hit_points_path(@game_table, @first_goblin),
+          params: { typed_amount: "5", typed_direction: "damage" }
+    assert_equal 2, @first_goblin.reload.hit_points["current"]
+
+    patch game_table_npc_hit_points_path(@game_table, @goblin), params: { typed_amount: "3", typed_direction: "heal" }
+    assert_equal 5, @first_goblin.reload.hit_points["current"]
+
+    patch game_table_npc_hit_points_path(@game_table, @goblin), params: { typed_amount: "", typed_direction: "damage" }
+    assert_equal 5, @first_goblin.reload.hit_points["current"]
+  end
+
   test "its window changes them on its character, placed on the board or not; its tokens are told too" do
     sign_in @game_master
     bandit = @game_table.characters.create!(kind: :monster, name: "Bandit", sheet: { "hp" => hit_points(9) })
@@ -123,11 +137,16 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     MapTemplate::BLANK_LAYOUT.merge("floors" => floors)
   end
 
-  # What a change of its hit points replaces: in its window (npc-<id>), on each of its tokens (token-<id>)
+  # What a change of its hit points replaces: in its window (npc-<id>), on each of its tokens (token-<id>), with the
+  # values and states of its card in the game master's window of actions
   def vitals_targets(owner_key, token: false)
     targets = ["#{owner_key}-hit-points", "#{owner_key}-hit-points-bar", "#{owner_key}-temporary-hit-points"]
     targets += ["combat-ring-#{owner_key}", "combat-bar-#{owner_key}"] if token
-    targets + ["#{owner_key}-conditions"]
+    targets += ["#{owner_key}-conditions"]
+    return targets unless token
+
+    token_id = owner_key.delete_prefix("token-")
+    targets + ["turn-card-stats-#{token_id}", "turn-card-states-#{token_id}"]
   end
 
   def hit_points(max, current: max)

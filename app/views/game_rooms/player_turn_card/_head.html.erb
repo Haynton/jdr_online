@@ -1,0 +1,33 @@
+<%# The head of the card of a player during the turns: the portrait, which opens « Ma fiche » (its mask says so), the
+    name, what is left of the turn on one line, the gold box and the hit points (the rage is in the states). The
+    game master's window of actions draws the same head (situation :game_master): the portrait opens the fighter's
+    sheet, the head moves the window; no cross, as the player's card (Escape closes the card of a reaction) %>
+<% game_master = situation == :game_master %>
+<% sheet_name = t("game_rooms.combat_strip.open_own_panel", name: group.name) %>
+<% name_id = local_assigns[:name_id] || "#{PlayerTurnCardsHelper::CARD_ID}-name" %>
+<div class="<%= PlayerTurnCardsHelper::HEAD_CLASSES %> <%= PlayerTurnCardsHelper::MOVED_HEAD_CLASSES if game_master %>"
+     <%= tag.attributes(data: { window_drag_target: ("handle" if game_master), **spec_tag("turn-card.head") }) %>>
+  <% if game_master %>
+    <% sheet_url, sheet_frame = combat_window_of(game_room, group.fighters.first, group) %>
+    <%= link_to sheet_url, class: PlayerTurnCardsHelper::PORTRAIT_BUTTON_CLASSES, title: t("game_tables.board_tokens.action_windows.show.sheet", name: group.name),
+                           aria: { label: t("game_tables.board_tokens.action_windows.show.sheet", name: group.name), haspopup: "dialog" },
+                           data: { turbo_frame: sheet_frame } do %>
+      <%= render "game_rooms/player_turn_card/portrait", character: character, situation: situation %>
+    <% end %>
+  <% else %>
+    <%= tag.button type: "button", class: PlayerTurnCardsHelper::PORTRAIT_BUTTON_CLASSES, title: sheet_name,
+                   aria: { label: sheet_name, controls: game_room_panel_id("character") },
+                   data: { game_room_panels_target: "opener", panel_id: game_room_panel_id("character"),
+                           action: "game-room-panels#toggle", **spec_tag("turn-card.portrait-button") } do %>
+      <%= render "game_rooms/player_turn_card/portrait", character: character, situation: situation %>
+    <% end %>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <h2 id="<%= name_id %>" class="<%= PlayerTurnCardsHelper::NAME_CLASSES %>"
+        title="<%= group.name %>" <%= tag.attributes(data: spec_tag("turn-card.name")) %>><%= group.name %></h2>
+    <%= render "game_rooms/player_turn_card/reserves", character: character, token: token, situation: situation,
+                                                       group: group %>
+  </div>
+  <%= render "game_rooms/player_turn_card/stats", character: character, situation: situation,
+                                                  id: ("turn-card-stats-#{token.id}" if game_master) %>
+</div>

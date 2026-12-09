@@ -56,7 +56,8 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     assert_select "[role=tablist] [role=tab]", count: 3
     assert_select "[data-tabs-selected-index-value='0']"
     assert_select "#npc-window-panel-in_play[data-keeps-dialog-open]" do
-      assert_select "form[action='#{game_table_npc_hit_points_path(@game_table, goblin)}']", count: 2
+      # − and +, then the hit points typed (game_rooms/vitals/_typed_hit_points)
+      assert_select "form[action='#{game_table_npc_hit_points_path(@game_table, goblin)}']", count: 3
       assert_select "#npc-#{goblin.id}-stat-speed-value", text: "9"
       assert_select "h2", count: 0
     end
@@ -111,7 +112,8 @@ class CreatureQuickSheetTest < ActionDispatch::IntegrationTest
     get edit_game_table_npc_path(@game_table, bandit, in_room: true), headers: { "Turbo-Frame" => "npc_dialog" }
     assert_select "[role=tablist] [role=tab]", count: 3
     assert_select "#npc-window-panel-in_play" do
-      assert_select "form[action='#{game_table_npc_hit_points_path(@game_table, bandit)}']", count: 2
+      # − and +, then the hit points typed (game_rooms/vitals/_typed_hit_points)
+      assert_select "form[action='#{game_table_npc_hit_points_path(@game_table, bandit)}']", count: 3
     end
   end
 

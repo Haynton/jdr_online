@@ -4,6 +4,8 @@
 module StoryCardsHelper
   # A value on the line of the name: smaller than the numbers of « Ma fiche », three of them beside the name
   STAT_VALUE_CLASSES = "text-xl leading-tight font-extrabold tabular-nums".freeze
+  # Out of the turns, the turn card (situation :free): the line under the name, « Hors combat » in its foot
+  SUBTITLE_CLASSES = "mt-0.5 truncate text-xs text-muted".freeze
 
   # The panels the card opens, in this order, when the room offers them (game_rooms/_toolbar opens the same; decision
   # of Anthony, 4 December: from 768 px the card takes them over from the bar). On the player's turn, the spells give
@@ -16,12 +18,29 @@ module StoryCardsHelper
   STORY_CARD_PANELS = %w[character spells rules dice].freeze
   INVENTORY_TAB = "inventory".freeze
   TURN_GIVEN_PANELS = %w[spells].freeze
+  # Its small squares, of one hue each, like the buttons of a video game (Anthony, 8 December), in the tones of the
+  # theme (PlayerTurnCardVerbsHelper::HUD_TONES)
+  SQUARE_SHAPE_CLASSES = %w[
+    size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg
+    transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2
+    focus-visible:outline-focus-ring
+  ].join(" ").freeze
+  SQUARE_COLOR_CLASSES = {
+    "character" => PlayerTurnCardVerbsHelper::HUD_TONES[:sheet], INVENTORY_TAB => PlayerTurnCardVerbsHelper::HUD_TONES[:inventory],
+    "spells" => PlayerTurnCardVerbsHelper::HUD_TONES[:spells], "rules" => PlayerTurnCardVerbsHelper::HUD_TONES[:rules],
+    "dice" => PlayerTurnCardVerbsHelper::HUD_TONES[:dice]
+  }.freeze
 
   # The place of the player's own character in the strip, out of the turns; nil for the game master
   def story_card_group(game_room)
     return if game_room.game_master? || combat_turn_by_turn?(game_room)
 
     combat_own_group(game_room)
+  end
+
+  # Out of the turns (the narration): the turn card, :free, without the economy of the turn
+  def player_story_card_situation(character)
+    character.death_saves_settings && character.at_zero_hit_points? ? :down : :free
   end
 
   def story_card_panels(game_room, on_turn: false)
@@ -46,19 +65,13 @@ module StoryCardsHelper
     "game_rooms/card_panel_button"
   end
 
+  # shown: false for « Sorts », which its partial shows with JavaScript only (hidden scripted:inline-flex)
+  def story_card_square_classes(panel, shown: true)
+    "#{'inline-flex' if shown} #{SQUARE_SHAPE_CLASSES} #{SQUARE_COLOR_CLASSES.fetch(panel)}".strip
+  end
+
   def story_card_deck?(game_room)
     story_card_panels(game_room).include?(SpellDecksHelper::DECK_PANEL)
-  end
-
-  # The rest of the party: the first half on the left of the card, the others on its right. Only what the strip shows
-  # this player out of the turns (combat_groups_seen_by: the players, never the creatures of the board)
-  def story_card_sides(game_room, own_group)
-    party = combat_groups_seen_by(game_room) - [own_group]
-    party.partition.with_index { |_group, index| index < party.size / 2 }
-  end
-
-  def story_card_stats_id(character)
-    "character-#{character.id}-story-stats"
   end
 
   def story_card_badges_id(character)

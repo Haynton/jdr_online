@@ -2,16 +2,16 @@
     place it would take, dashed, with a silhouette. css_class: its size; icon_class: the size of the silhouette;
     round: true, round like its token in play (the band of the creation); initials: true, in the game room, its
     initials on the color of its side instead, like its token and its place in the strip (decision of Anthony,
-    5 December), initials_class: their size. Decorative: the name of the character is always written beside it %>
-<% corner_classes = local_assigns[:round] ? "rounded-full" : "rounded-xl" %>
+    5 December), initials_class: their size; corner_class: other corners (the turn card); data: its data attributes. Decorative: the name of the character is always written beside it %>
+<% corner_classes = local_assigns[:corner_class] || (local_assigns[:round] ? "rounded-full" : "rounded-xl") %>
 <% if character.avatar.attached? %>
-  <%= image_tag character.avatar, alt: "", aria: { hidden: true },
+  <%= image_tag character.avatar, alt: "", aria: { hidden: true }, data: local_assigns[:data],
                                   class: "#{css_class} shrink-0 #{corner_classes} bg-field object-cover" %>
 <% elsif local_assigns[:initials] %>
   <span class="<%= css_class %> flex shrink-0 items-center justify-center <%= corner_classes %> <%= local_assigns.fetch(:initials_class, "text-xs") %> font-bold <%= character_side_classes(character) %>"
-        aria-hidden="true"><%= combat_initials(character.name) %></span>
+        aria-hidden="true" <%= tag.attributes(data: local_assigns[:data]) %>><%= combat_initials(character.name) %></span>
 <% else %>
-  <span class="<%= css_class %> flex shrink-0 items-center justify-center <%= corner_classes %> border-2 border-dashed border-field-line text-muted" aria-hidden="true">
+  <span class="<%= css_class %> flex shrink-0 items-center justify-center <%= corner_classes %> border-2 border-dashed border-field-line text-muted" aria-hidden="true" <%= tag.attributes(data: local_assigns[:data]) %>>
     <%= render "shared/icons/user_round", css_class: local_assigns.fetch(:icon_class, "size-8") %>
   </span>
 <% end %>

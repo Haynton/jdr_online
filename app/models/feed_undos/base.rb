@@ -76,9 +76,9 @@ module FeedUndos
     # Whether it came back: false once its turn is over, or for a token removed since
     def give_back_the_action(token)
       key = @params["turn_action"]
-      return false unless token && key && token.turn_action_spent?(key)
+      return false unless token && key && token.turn_actions_spent.include?(key)
 
-      token.update!(turn_actions_spent: token.turn_actions_spent - [key])
+      token.update!(turn_actions_spent: token.turn_actions_spent_but_one(key))
     end
   end
 end

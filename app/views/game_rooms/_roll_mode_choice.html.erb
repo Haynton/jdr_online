@@ -1,18 +1,22 @@
 <%# The modes of the dice the template declares (advantage, disadvantage), after « Normal », in segments: the window
     « Demander un jet » and the window « Attaquer ». name and id_prefix of the radio buttons; input_data and css_class
-    (its place in the line around it): optional %>
+    (its place in the line around it): optional; compact: in a small window of the turn (TurnWindowsHelper), with its
+    legend (« Dé ») %>
 <% modes = roll_request_modes(game_table) %>
+<% compact = local_assigns[:compact] %>
+<% legend = local_assigns[:legend] || t("game_rooms.roll_request_dialog.mode") %>
+<% segment_classes = compact ? TurnWindowsHelper::SEGMENT_CLASSES : roll_request_segment_classes %>
 <% if modes.any? %>
-  <fieldset class="flex min-w-0 flex-col gap-1.5 <%= local_assigns[:css_class] %>">
-    <legend class="<%= roll_request_legend_classes %>"><%= t("game_rooms.roll_request_dialog.mode") %></legend>
-    <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= t("game_rooms.roll_request_dialog.mode") %>">
-      <label class="<%= roll_request_segment_classes %>">
+  <fieldset class="flex min-w-0 flex-col <%= compact ? "" : "gap-1.5" %> <%= local_assigns[:css_class] %>">
+    <legend class="<%= compact ? TurnWindowsHelper::LEGEND_CLASSES : roll_request_legend_classes %>"><%= legend %></legend>
+    <div class="<%= roll_request_segments_grid_classes(modes.size + 1) %>" role="radiogroup" aria-label="<%= legend %>">
+      <label class="<%= segment_classes %>">
         <%= radio_button_tag name, "", true, id: "#{id_prefix}-none", class: "peer sr-only", data: local_assigns[:input_data] %>
         <%= render "game_tables/deco_choice_marks" %>
         <%= t("game_rooms.roll_request_dialog.normal") %>
       </label>
       <% modes.each do |mode| %>
-        <label class="<%= roll_request_segment_classes %>" title="<%= mode["help"] %>">
+        <label class="<%= segment_classes %>" title="<%= mode["help"] %>">
           <%= radio_button_tag name, mode["key"], false, id: "#{id_prefix}-#{mode['key']}", class: "peer sr-only",
                                data: local_assigns[:input_data] %>
           <%= render "game_tables/deco_choice_marks" %>

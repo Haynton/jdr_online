@@ -1,0 +1,4 @@
+<%# The row of the order of the players, drawn alone for TurnByTurns::StripSender (a participation of no one, combat_shared_by_the_players?) %>
+<% if (turn_strip = room_turn_strip(@game_room)) %>
+  <%= render "game_rooms/player_turn_order", game_room: @game_room, turn_strip: turn_strip %>
+<% end %>

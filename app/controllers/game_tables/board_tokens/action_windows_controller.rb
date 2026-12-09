@@ -1,0 +1,31 @@
+# The window of the game master's actions for one fighter of the turns, the card of a player's turn: opened by
+# itself for the creature that plays, by « Attaquer » of the gold card of a reaction (game_rooms/_make_react), or
+# for the player who plays. Loaded into its frame when it opens (game_rooms/_action_window). The game
+# master only, a token of the board in the strip: anything else is a 404
+module GameTables
+  module BoardTokens
+    class ActionWindowsController < ApplicationController
+      include BoardMapOfTable
+
+      plays_in_table_language
+
+      def show
+        participation = current_user.participations.accepted.find_by!(game_table_id: params[:game_table_id])
+        raise ActiveRecord::RecordNotFound unless participation.game_master?
+
+        @game_room = GameRoom.new(participation)
+        @game_table = participation.game_table
+        set_board_map
+        @token = @board_map.board_tokens.find(params[:board_token_id])
+        @group = group_of_the_token or raise ActiveRecord::RecordNotFound
+      end
+
+      private
+
+      def group_of_the_token
+        key = CombatStrip.place_key(@token.character, @token)
+        CombatStrip.new(@game_room).groups.find { |group| group.key == key }
+      end
+    end
+  end
+end

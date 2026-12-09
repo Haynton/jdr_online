@@ -24,7 +24,7 @@
     <%# The game master drags a place to change the order, within its side or to the other side of the card
         (combat_strip_controller.js#pointerDown, data-drop-list; data-ends-at-card: the side on the left); relative: the
         places are measured from the list %>
-    <ol class="pointer-events-auto relative -mb-1.5 flex min-w-0 items-end gap-3 overflow-x-auto px-1.5 pt-6 pb-1.5 no-scrollbar"
+    <ol class="pointer-events-auto relative -mb-1.5 flex min-w-0 items-end gap-2 overflow-x-auto px-1.5 pt-5.5 pb-1.5 no-scrollbar"
         aria-label="<%= t("game_rooms.story_card.party") %>" data-party-fit-target="list" data-drop-list
         <%= "data-ends-at-card" if side == :before %>
         <%= tag.attributes(data: { controller: ("scroll-to-end" if local_assigns[:ends_at_card]),

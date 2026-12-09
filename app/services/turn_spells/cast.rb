@@ -42,7 +42,8 @@ module TurnSpells
     def call
       ActiveRecord::Base.transaction do
         lock_the_turn
-        spell = @character.spells.to_a.find { |known| known["key"] == @spell_key } or raise Refused
+        spell = known_spell
+
         spend(turn_action_of(spell))
         slot_level = spend_a_slot(spell)
         ended = hold_concentration(spell)
@@ -71,14 +72,27 @@ module TurnSpells
       @token.lock!
       @character.lock!
       raise Refused unless turn_by_turn&.running?
-      return answer_the_hit if @reaction_to
+      return answer_the_line if @reaction_to
 
       raise Refused unless (turn_by_turn.current_board_token_id == @token.id) != @out_of_turn
     end
 
-    def answer_the_hit
+    def answer_the_line
       aimed_at_it = @reaction_to.event_params["target_token_id"] == @token.id
       raise Refused unless aimed_at_it && ReactionOffers.close(@reaction_to, ReactionOffers::CAST)
+    end
+
+    # In answer to a line, only a spell the template says answers its trigger (Bouclier to a hit)
+    # One the character knows, and that answers the trigger of the line it answers
+    def known_spell
+      spell = @character.spells.to_a.find { |known| known["key"] == @spell_key } or raise Refused
+      raise Refused unless answers_the_reaction?(spell)
+
+      spell
+    end
+
+    def answers_the_reaction?(spell)
+      @reaction_to.nil? || @spell_casting.reaction_trigger_of(spell) == ReactionOffers.trigger_of(@reaction_to)
     end
 
     def turn_action_of(spell)
@@ -106,8 +120,11 @@ module TurnSpells
         ended_concentration: ended, ended_line_id: ended_line&.id }.compact
     end
 
+    # Its round: the window « Demander un jet » of the game master offers the DC of a spell cast on this turn
+    # (RollRequests::SpellJustCast)
     def record_cast(event_key, **params)
-      ChatMessage.record_event(@game_table, event_key, **params, fighter_token_id: @token.id)
+      ChatMessage.record_event(@game_table, event_key, **params, fighter_token_id: @token.id,
+                                                                 round: @game_table.turn_by_turn&.round)
     end
   end
 end

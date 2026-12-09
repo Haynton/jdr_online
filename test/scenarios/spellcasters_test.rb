@@ -33,6 +33,41 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_equal 1, @ilvara.reload.spell_slots_used.to_h["3"].to_i
   end
 
+  test "S2.01 bis after her Fireball, « Demander un jet » of the game master offers her spell DC, on her turn only" do
+    start_the_turns(@ilvara_token, *@goblin_tokens)
+    sign_in @game_master
+    get game_table_roll_difficulties_path(@game_table)
+    assert_select "button[data-just-cast]", count: 0
+
+    TurnSpells::Cast.new(@ilvara_token, "fireball", "3").call
+    get game_table_roll_difficulties_path(@game_table)
+    assert_select "button[data-just-cast][data-offer-name=Ilvara]", count: 1
+    assert_select "button[data-just-cast]", text: /DD des sorts/
+
+    @game_table.turn_by_turn.update!(current_board_token: @goblin_tokens.first)
+    get game_table_roll_difficulties_path(@game_table)
+    assert_select "button[data-just-cast]", count: 0
+  end
+
+  test "S2.01 ter a save asked from a goblin's turn says the goblin causes it; never another fighter, nor a hidden one" do
+    start_the_turns(@goblin_tokens.first, @ilvara_token)
+    game_master = @game_table.participations.game_master.sole
+    ask = lambda do |token|
+      RollRequests::Sender.new(game_master, participation_ids: [@ilvara.participation.id], sides: 20, count: 1,
+                                            origin_token_id: token.id.to_s).call
+    end
+
+    request = ask.call(@goblin_tokens.first)
+    assert_equal @goblins.first, request.origin_character
+    helpers = ApplicationController.helpers
+    I18n.with_locale(:fr) do
+      assert_equal "Provoqué par #{@goblins.first.name}", helpers.roll_request_origin_text(request)
+      @goblin_tokens.first.update!(hidden: true)
+      assert_nil helpers.roll_request_origin_text(request.reload)
+    end
+    assert_nil ask.call(@ilvara_token).origin_character
+  end
+
   test "S2.02 Fireball asks each goblin for a Dexterity save and takes 8d6, half on a success" do
     skip "Gap: the damage and the save of a spell are text"
     start_the_turns(@ilvara_token, *@goblin_tokens)
@@ -86,6 +121,9 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_operator current_hit_points(@ilvara), :>, @ilvara.hit_points["max"] - 10
     assert_includes response.body, "Cible"
+    healed = last_line.event_params["healed"].sole
+    assert_select "turbo-stream[target=#{CreatureAttacksHelper::ROLL_WINDOW_ID}] [data-controller=dice-roll-animation]"
+    assert_includes response.body, "Ilvara : +#{healed['hit_points_healed']} PV", "its dice and what it gave back"
   end
 
   test "S2.05 bis undone, the healing taken back is sent with its target" do
@@ -231,9 +269,63 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     @ilvara.update!(concentration_spell: "Toile d'araignée")
     creature_attack(@goblin_tokens.first, @ilvara_token, "hit", 18)
     damage_line = creature_attack(@goblin_tokens.first, @ilvara_token, "damage", 3)
-    RollRequests::ConcentrationSave.new(@ilvara.reload, damage_line.event_params["damage"]).call
+    RollRequests::ConcentrationSave.new(@ilvara.reload => damage_line.event_params["damage"]).call
 
     assert_equal 10, @game_table.roll_requests.last.difficulty
+  end
+
+  test "S2.09 bis a breath hurts Ilvara and Mirelle who concentrate: one request, each against the DC of her damage" do
+    @ilvara.update!(concentration_spell: "Toile d'araignée")
+    @mirelle.update!(concentration_spell: "Bénédiction")
+    [@ilvara, @mirelle].each do |character|
+      key = character.hit_points_field["key"]
+      character.update!(sheet: character.sheet.merge(key => { "current" => 100, "max" => 100 }))
+    end
+    game_master = @game_table.participations.game_master.first
+    breath = RollRequests::Sender.new(game_master, field_key: "dexterity_save", difficulty: 15, damage: "8d6 feu",
+                                                   half_on_success: "1",
+                                                   participation_ids: [@ilvara.participation_id, @mirelle.participation_id]).call
+    ilvara_answer, mirelle_answer = breath.answers.sort_by(&:participation_id)
+    RollRequests::AnswerRoller.new(@ilvara.participation, ilvara_answer, random: FixedDice.new(1)).call
+    RollRequests::AnswerRoller.new(@mirelle.participation, mirelle_answer, random: FixedDice.new(20, *[6] * 8)).call
+
+    request = @game_table.roll_requests.last
+    assert request.concentration?
+    assert_equal [@ilvara.participation_id, @mirelle.participation_id], request.answers.map(&:participation_id).sort
+    assert_equal({ @ilvara.participation_id => 24, @mirelle.participation_id => 12 },
+                 request.answers.to_h { |answer| [answer.participation_id, answer.difficulty] })
+    assert_nil request.difficulty
+  end
+
+  test "S2.09 ter each concentration save is judged against its own DC" do
+    @ilvara.update!(concentration_spell: "Toile d'araignée")
+    @mirelle.update!(concentration_spell: "Bénédiction")
+    RollRequests::ConcentrationSave.new(@ilvara => 30, @mirelle => 8).call
+    ilvara_answer, mirelle_answer = @game_table.roll_requests.last.answers.sort_by(&:participation_id)
+
+    RollRequests::AnswerRoller.new(@ilvara.participation, ilvara_answer, random: FixedDice.new(12)).call
+    RollRequests::AnswerRoller.new(@mirelle.participation, mirelle_answer, random: FixedDice.new(12)).call
+
+    assert_equal [:failure, :success], [ilvara_answer.reload.outcome, mirelle_answer.reload.outcome]
+    assert_nil @ilvara.reload.concentration_spell
+    assert_equal "Bénédiction", @mirelle.reload.concentration_spell
+  end
+
+  test "S2.09 quater « Redemander » asks each one again against her own DC" do
+    @ilvara.update!(concentration_spell: "Toile d'araignée")
+    @mirelle.update!(concentration_spell: "Bénédiction")
+    RollRequests::ConcentrationSave.new(@ilvara => 30, @mirelle => 8).call
+    sign_in @game_table.participations.game_master.first.user
+    get game_table_path(@game_table)
+    assert_select "#game-room-roll-tracker li", text: /Ilvara.*DD 15/m
+    assert_select "#game-room-roll-tracker p", text: /Sans DD/, count: 0
+
+    post game_table_roll_requests_path(@game_table),
+         params: ApplicationController.helpers.roll_request_again_params(@game_table.roll_requests.last), as: :turbo_stream
+
+    asked_again = @game_table.roll_requests.last
+    assert_equal({ @ilvara.participation_id => 15, @mirelle.participation_id => 10 },
+                 asked_again.answers.to_h { |answer| [answer.participation_id, answer.difficulty] })
   end
 
   test "S2.10 hit by a goblin, Ilvara is offered Shield" do

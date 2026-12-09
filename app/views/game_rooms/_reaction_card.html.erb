@@ -1,0 +1,28 @@
+<%# The small gold card of a reaction (mockup turn-bottom.html, family B), the player's (game_rooms/_reaction_prompt)
+    and the game master's (game_rooms/_make_react): in the middle of the screen (Anthony, 9 December), not modal, moved
+    by its head, open until answered (roll_request_prompt_controller.js). answers: its buttons, captured by the caller, whose short
+    keys they keep. aside: the window it steps aside for once the game master attacks, until it closes %>
+<dialog aria-labelledby="<%= id %>-title" aria-describedby="<%= id %>-detail" tabindex="-1"
+        class="<%= ReactionPromptsHelper::DIALOG_CLASSES %>"
+        data-controller="roll-request-prompt window-drag" data-roll-request-prompt-awaited-value="true"
+        data-roll-request-prompt-floating-value="true"
+        <%= tag.attributes(data: { roll_request_prompt_aside_value: local_assigns[:aside] }) %>
+        data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen resize@window->roll-request-prompt#place pointerdown->window-drag#start">
+  <div class="<%= ReactionPromptsHelper::CARD_CLASSES %>">
+    <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+    <div class="<%= ReactionPromptsHelper::BODY_CLASSES %>">
+      <%# Held by the hand to move the card (window_drag_controller.js), not on a phone %>
+      <div class="flex flex-col items-center select-none md:cursor-grab md:touch-none md:active:cursor-grabbing"
+           data-window-drag-target="handle">
+        <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
+        <% if kicker %>
+          <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= kicker %></p>
+        <% end %>
+        <h2 id="<%= id %>-title" class="mt-1 text-lg leading-tight font-extrabold text-balance text-ink"><%= title %></h2>
+        <p id="<%= id %>-detail" class="mt-1.5 text-[12.5px] leading-snug text-muted"><%= detail %></p>
+      </div>
+      <div class="mt-4 flex w-full flex-col gap-3"><%= answers %></div>
+    </div>
+  </div>
+</dialog>

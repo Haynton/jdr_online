@@ -56,24 +56,37 @@ module CreatureAttacksHelper
     end
   end
 
-  # The nearest it reaches, chosen when its attack is
-  def creature_attack_first_reachable(targets)
-    targets.find(&:reachable?)
+  # The attacks that reach no character on the board, greyed « Hors de portée » as for a player (none without a
+  # character on the board: it rolls alone)
+  def creature_attacks_out_of_reach(reachable_by_attack, untargeted)
+    untargeted ? Set.new : reachable_by_attack.select { |_index, reachable| reachable.empty? }.keys.to_set
   end
 
-  # « Toucher » ready for the first attack: no character on the board (the roll alone), or one within its reach
-  def creature_attack_ready?(targets, attacks)
-    first_attack, = attacks.first
-    return false unless first_attack
+  # The attack chosen, or the first one that reaches someone when it reaches nobody
+  def creature_attack_chosen(chosen, attacks, out_of_reach)
+    return chosen unless out_of_reach.include?(chosen)
 
-    targets.empty? || creature_attack_first_reachable(creature_attack_targets(targets, first_attack)).present?
+    attacks.map(&:last).find { |index| out_of_reach.exclude?(index) } || chosen
+  end
+
+  # The character chosen already (the gold card of a reaction), when the attack chosen reaches it
+  def creature_attack_aimed(reachable, token_id)
+    token_id if token_id && reachable.to_a.any? { |target| target.token.id == token_id }
+  end
+
+  # What to do now, as for a player: the characters it reaches lit on the board, the one clicked chosen
+  def creature_attack_step_words
+    %i[pick change nobody untargeted].index_with { |key| t("game_tables.board_tokens.attack_rolls.choose.step.#{key}") }
+  end
+
+  def creature_attack_first_step(words, untargeted, reachable)
+    return words[:untargeted] if untargeted
+
+    reachable.empty? ? words[:nobody] : words[:pick]
   end
 
   # « Attaque 2 sur 3 », on its turn only, for a creature that makes several; nil otherwise
   def creature_attack_count_text(token)
-    return unless token.creature_attacks_counted? && token.attacks_per_action > 1
-
-    t("game_tables.board_tokens.attack_rolls.choose.attack_count",
-      number: [token.attacks_made + 1, token.attacks_per_action].min, count: token.attacks_per_action)
+    attack_count_text(token) if token.creature_attacks_counted?
   end
 end

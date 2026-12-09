@@ -4,9 +4,13 @@ module SheetTemplates
   # and its roll of initiative (a die, plus the value of a field of the sheet of a character and of an NPC). The die
   # of the initiative is one the roller knows (DiceRolls::Roller::SIDES). Its checks (a die, plus the modifier of a
   # field the game master names, RollRequests) roll one the roller knows too; difficulty_mark, the word before a
-  # difficulty in the texts of the creatures (RollRequests::Difficulties)
+  # difficulty in the texts of the creatures (RollRequests::Difficulties). save_damage: the share of a damage a save
+  # halves that a feature changes, for the save of a field (Evasion: none on a success, half on a failure,
+  # RollRequests::SaveDamageShare)
   class DiceRollsCheck < Check
-    PARAMETERS = %w[modes initiative checks].freeze
+    PARAMETERS = %w[modes initiative checks save_damage].freeze
+    SAVE_DAMAGE_PARAMETERS = %w[field with_feature on_success on_failure].freeze
+    DAMAGE_SHARES = [0, 0.5, 1].freeze
     CHECK_PARAMETERS = %w[sides difficulty_mark].freeze
     MODE_PARAMETERS = %w[key label help dice keep].freeze
     INITIATIVE_PARAMETERS = %w[label sides modifier_from npc_modifier_from].freeze
@@ -22,7 +26,8 @@ module SheetTemplates
       return [[:invalid_dice_rolls, {}]] unless dice_rolls.is_a?(Hash)
 
       unknown_errors(dice_rolls.keys - PARAMETERS, :unknown_dice_rolls_parameter) +
-        modes_errors(dice_rolls) + initiative_errors(dice_rolls["initiative"]) + checks_errors(dice_rolls["checks"])
+        modes_errors(dice_rolls) + initiative_errors(dice_rolls["initiative"]) + checks_errors(dice_rolls["checks"]) +
+        save_damage_errors(dice_rolls["save_damage"])
     end
 
     private
@@ -109,6 +114,29 @@ module SheetTemplates
       return [] if fields_of(part).any? { |field| field["key"] == key && NUMBER_TYPES.include?(field["type"]) }
 
       [[:invalid_initiative_field, context(part).merge(key: key.to_s)]]
+    end
+
+    def save_damage_errors(rules)
+      return [] if rules.nil?
+      return [[:invalid_save_damage, {}]] unless rules.is_a?(Array) && rules.all?(Hash)
+
+      rules.flat_map { |rule| save_damage_rule_errors(rule) }
+    end
+
+    def save_damage_rule_errors(rule)
+      field = rule["field"].to_s
+      errors = unknown_errors(rule.keys - SAVE_DAMAGE_PARAMETERS, :unknown_save_damage_parameter, field:)
+      return errors if valid_save_damage_rule?(rule)
+
+      errors + [[:invalid_save_damage_rule, { field: }]]
+    end
+
+    # A field of the sheet, the keys of the features that change it, and the shares among DAMAGE_SHARES
+    def valid_save_damage_rule?(rule)
+      features = Array(rule["with_feature"])
+      fields_of("character_fields").any? { |field| field["key"] == rule["field"] } &&
+        features.any? && features.all? { |key| key.is_a?(String) && key.present? } &&
+        rule.values_at("on_success", "on_failure").all? { |share| DAMAGE_SHARES.include?(share) }
     end
 
     def valid_help?(help)

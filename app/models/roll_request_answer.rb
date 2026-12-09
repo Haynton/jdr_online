@@ -8,6 +8,8 @@ class RollRequestAnswer < ApplicationRecord
 
   scope :awaited, -> { where(rolled_at: nil) }
 
+  validates :difficulty, inclusion: { in: RollRequest::DIFFICULTIES }, allow_nil: true
+
   # The roll a player still has to make: their answer to the open request of their table, nil when nothing waits
   def self.awaited_by(player)
     awaited.joins(:roll_request).merge(RollRequest.open).where(participation: player)
@@ -23,8 +25,11 @@ class RollRequestAnswer < ApplicationRecord
     creature? ? character : participation.character
   end
 
+  # A creature by the number of its token when several share its name (« Guerrier hobgobelin 2 »), as on the board
   def roller_name
-    creature? ? character.name : participation.played_name
+    return participation.played_name unless creature?
+
+    character.board_tokens.first&.numbered_name || character.name
   end
 
   def rolled?
@@ -42,11 +47,28 @@ class RollRequestAnswer < ApplicationRecord
     modifier_of_the_sheet - d20_penalty
   end
 
-  # Against the difficulty the game master set: :success or :failure, nil when there is none, or before the roll
-  def outcome
-    return if roll_request.difficulty.nil? || !rolled?
+  # Its own difficulty and mode (each concentration save against half of its own damage), else those of the request
+  def difficulty
+    super || roll_request.difficulty
+  end
 
-    total >= roll_request.difficulty ? :success : :failure
+  def mode_key
+    super || roll_request.mode_key
+  end
+
+  def own_difficulty?
+    self[:difficulty].present?
+  end
+
+  def mode
+    Array(roll_request.game_table.dice_rolls["modes"]).find { |candidate| candidate["key"] == mode_key } if mode_key
+  end
+
+  # Against its difficulty: :success or :failure, nil when there is none, or before the roll
+  def outcome
+    return if difficulty.nil? || !rolled?
+
+    total >= difficulty ? :success : :failure
   end
 
   private

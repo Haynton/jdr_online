@@ -170,6 +170,9 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     actions.first["help"] = nil
     assert_error template.tap { template.character_fields["improvised_action"] = { "turn_action" => "bonus" } },
                  :invalid_improvised_action
+    template.character_fields["improvised_action"] = { "turn_action" => "action" }
+    described = { "turn_action" => "reaction", "text" => "x" }
+    assert_error template.tap { template.character_fields["improvised_reaction"] = described }, :invalid_improvised_reaction
   end
 
   test "using an item spends an action of the turn, by category of item, and swapping a weapon another" do
@@ -207,6 +210,25 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { spell_casting["casting_time_from"] = "concentration" }, :invalid_spell_casting_time_from
     spell_casting["casting_time_from"] = "casting_time"
     assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
+  end
+
+  test "the triggers of the reactions name the list field of the spells, each option a trigger the server detects" do
+    triggers = [{ "option" => "Touché", "trigger" => "hit" }, { "option" => "Chute", "trigger" => "fall" }]
+    settings = { "trigger_from" => "reaction_trigger", "triggers" => triggers }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" },
+                                           { "key" => "reaction_trigger", "label" => "Déclencheur", "type" => "choice",
+                                             "options" => %w[Touché Chute] }] }
+    template.character_fields["spell_casting"] = { "casting_time_from" => "casting_time", "reaction_triggers" => settings,
+                                                   "casting_times" => [{ "casting_time" => "Action",
+                                                                         "turn_action" => "action" }] }
+    assert_predicate template, :valid?
+
+    assert_error template.tap { triggers.last["trigger"] = "sneeze" }, :invalid_spell_reaction_triggers
+    triggers.last["trigger"] = "fall"
+    assert_error template.tap { triggers.pop }, :invalid_spell_reaction_triggers
+    triggers << { "option" => "Chute", "trigger" => "fall" }
+    assert_error template.tap { settings["trigger_from"] = "casting_time" }, :invalid_spell_reaction_triggers
   end
 
   test "the area of a spell names its fields, and gives each option of its shape a geometry the map draws" do
@@ -697,6 +719,9 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :invalid_map_event_description
     assert_error with_map_events({ "hidden_pit" => "Fosse" }), :invalid_map_events
     assert_predicate with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée" }]), :valid?
+    assert_predicate with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée", "fall" => true }]), :valid?
+    assert_error with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée", "fall" => "oui" }]),
+                 :invalid_map_event_fall
   end
 
   test "the conditions are a list of conditions; a template may have none" do
@@ -903,6 +928,22 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_dice_rolls(DICE_ROLLS.merge("checks" => 20)), :invalid_checks_roll
   end
 
+  test "the damage of a save a feature changes names a field, its features and shares of 0, 0.5 or 1" do
+    evasion = { "field" => "proficiency_bonus", "with_feature" => ["rogue-evasion"], "on_success" => 0,
+                "on_failure" => 0.5 }
+    assert_predicate with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion])), :valid?
+
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("field" => "nothing")])),
+                 :invalid_save_damage_rule
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("on_failure" => 0.3)])),
+                 :invalid_save_damage_rule
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("with_feature" => [])])),
+                 :invalid_save_damage_rule
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("dice" => 2)])),
+                 :unknown_save_damage_parameter
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => evasion)), :invalid_save_damage
+  end
+
   test "the dice refuse an unknown setting and a value of the wrong shape" do
     assert_error with_dice_rolls(DICE_ROLLS.merge("critical" => 20)), :unknown_dice_rolls_parameter
     assert_error with_dice_rolls([]), :invalid_dice_rolls
@@ -921,6 +962,14 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_turn_actions([action.merge("cost" => 1)]), :unknown_turn_action_parameter
     assert_error with_turn_actions([{ "key" => "Action", "label" => "Action" }]), :invalid_turn_action_key
     assert_error with_turn_actions([{ "key" => "action", "label" => "" }]), :invalid_turn_action_label
+  end
+
+  test "the short word of an action of a turn is optional and fits on the line of the turn card" do
+    short = { "key" => "bonus_action", "label" => "Action bonus", "short" => "Bonus" }
+
+    assert_predicate with_turn_actions([short]), :valid?
+    assert_error with_turn_actions([short.merge("short" => "Une action bonus trop longue")]), :invalid_turn_action_short
+    assert_error with_turn_actions([short.merge("short" => "")]), :invalid_turn_action_short
   end
 
   test "the starting equipment has one letter per option, each line an item or a known group" do

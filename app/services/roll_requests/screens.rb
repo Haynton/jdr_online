@@ -50,8 +50,14 @@ module RollRequests
         @game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
         target: RollRequestsHelper::TRACKER_ID, attributes: { method: :morph },
         partial: "game_rooms/roll_request_tracker",
-        locals: { request: request.closed? ? nil : request }
+        locals: { request: request.closed? ? still_open : request }
       )
+    end
+
+    # A request closed (RollRequests::Closer) may have opened another as it closed (a concentration save after a
+    # breath): its follow-up stays shown
+    def still_open
+      @game_table.roll_requests.open.last
     end
   end
 end

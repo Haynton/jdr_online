@@ -1,8 +1,9 @@
 <%# What play changes on an NPC or an enemy (its hit points, its temporary hit points, its conditions: CharacterVitals,
     FighterConditions), sent to the pages of the game master (SharesCreatureVitals) wherever it shows: the tab
     « En jeu » of its window (npc-<id>), then each of its tokens (token-<id>: the value and the bar of its card, the ring
-    of its portrait, the contour of its square in the strip and on the card of the turn, game_rooms/_combat_bar).
-    Written without a translated text but the labels of the template, the same for every reader %>
+    of its portrait, the contour of its square in the strip and on the card of the turn, game_rooms/_combat_bar; the
+    values and the states of the card in his window of actions, turn-card-<part>-<id>). Written in the language of
+    the table, which the room speaks %>
 <% owner_key = "npc-#{character.id}" %>
 <% if character.hit_points %>
 <%= turbo_stream.replace "#{owner_key}-hit-points", partial: "game_rooms/vitals/hit_points_value", locals: { owner_key:, points: character.hit_points } %>
@@ -20,4 +21,6 @@
   <%= turbo_stream.replace "combat-bar-#{token_key}", partial: "game_rooms/combat_bar", locals: { group_key: token_key, percent: token.hit_points_percent } %>
   <% end %>
   <%= turbo_stream.replace "#{token_key}-conditions", html: fighter_conditions_list(token) %>
+  <%= turbo_stream.replace "turn-card-stats-#{token.id}", partial: "game_rooms/player_turn_card/stats", locals: { character:, situation: :game_master, id: "turn-card-stats-#{token.id}" } %>
+  <%= turbo_stream.replace "turn-card-states-#{token.id}", partial: "game_rooms/player_turn_card/states", locals: { character:, token:, id: "turn-card-states-#{token.id}" } %>
 <% end %>

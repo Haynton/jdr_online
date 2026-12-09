@@ -1,6 +1,6 @@
 <%# The difficulties offered under the number of the window « Demander un jet », each with who and what (« 9 Pip · DD
     des sorts »): a click puts one in the number, the one in it marked (roll_request_form_controller.js). Loaded in its
-    frame each time the window opens %>
+    frame each time the window opens; the DC of a spell cast on this turn marked data-just-cast, taken at once %>
 <%= turbo_frame_tag RollRequestDialogHelper::DIFFICULTIES_FRAME do %>
   <% if @offers.any? %>
     <div class="flex flex-col gap-1.5">
@@ -9,6 +9,7 @@
       <% @offers.each do |offer| %>
         <% full_text = t(".offer", name: offer.name, label: offer.label, value: offer.value) %>
         <button type="button" class="<%= roll_request_difficulty_offer_classes %>" data-difficulty="<%= offer.value %>" data-offer-name="<%= offer.name %>"
+                <%= "data-just-cast" if @spell_just_cast.offer?(offer) %>
                 data-roll-request-form-target="offer" data-action="roll-request-form#takeDifficulty"
                 aria-pressed="false" aria-label="<%= full_text %>">
           <strong class="tabular-nums"><%= offer.value %></strong><%= offer.name %>

@@ -1,5 +1,5 @@
 # The strip of the fighters in the answer: the one just sent to the person (@strips_sent, PassesTheTurn) when there
-# is one, else drawn here
+# is one, for a player the parts of their bottom sent at the new turn, else drawn here
 module ShowsCombatStrip
   private
 
@@ -14,6 +14,9 @@ module ShowsCombatStrip
   def combat_strip_stream(rolled)
     drawn = @strips_sent&.drawn_for(@game_room.participation)
     return turbo_stream.replace("game-room-combat-strip", drawn) if drawn
+
+    parts = @strips_sent&.parts_drawn_for(@game_room.participation)
+    return parts.map { |target, action, html| turbo_stream.action(action, target, html) } if parts
 
     turbo_stream.replace("game-room-combat-strip", partial: "game_rooms/combat_strip", locals: { rolled: })
   end
