@@ -1,7 +1,9 @@
 <%# What the jukebox plays, for the game master: sent again on each change, to the game master only (JukeboxSender) %>
 <% track = jukebox_playing_track(game_table) %>
 <section id="<%= JukeboxSender::NOW_PLAYING_ID %>" aria-labelledby="<%= JukeboxSender::NOW_PLAYING_ID %>-title"
-         class="group rounded-lg border border-line p-3" data-controller="jukebox-ended">
+         class="group rounded-lg border border-line p-3" data-jukebox-version="<%= jukebox_version(game_table) %>"
+         data-controller="jukebox-ended"
+         data-action="turbo:before-morph-attribute->jukebox-ended#keepEndedMark turbo:morph-element->jukebox-ended#checkAfterMorph">
   <h3 id="<%= JukeboxSender::NOW_PLAYING_ID %>-title" class="text-xs font-semibold tracking-wide text-muted uppercase">
     <%= t(".title") %>
   </h3>
