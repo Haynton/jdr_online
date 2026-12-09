@@ -518,9 +518,23 @@ Tours 2 et 3 : Grom (joueur) et les créatures (MJ), chaque fenêtre ouverte et 
 - [x] **« Objets » grisé quand il n'y a rien à faire** (demande d'Anthony) : ni objet dont l'action reste, ni arme à prendre ou ranger (`ItemUsesHelper#item_uses_greyed_reason`, « Rien à utiliser dans le sac. »)
 - [x] **Les fenêtres du tour se ferment à la fin du tour** (« Attaquer », « Actions », « Objets ») : « Objets » restait ouverte, ses boutons encore cliquables, pendant le tour du hobgobelin (`frame_dialog_controller.js`, `openWhile` ; la fenêtre « Réaction » n'est pas concernée)
 - [x] Joueur : **« Attaque 2 sur 3 »** dans « Attaquer », comme la fenêtre d'une créature (`TurnAttacksHelper#attack_count_text`)
+
+#### Étape 5, le souffle du dragon (9 décembre, en direct sur la table 234, tour 5)
+
+Grom tire trois fois à l'arc (trois ratés), le hobgobelin A s'approche de Mirelle et la rate, le dragon souffle (« Demander un jet », sauvegarde de Dextérité DD 17, « 16d6 feu ») : 54 lancés une fois, 27 retirés à chacun des quatre, qui réussissent ; le hobgobelin B tire sur Pip et le rate.
+
+- [x] Joueur : **la cible n'est pas gardée d'une attaque à l'autre** : avec trois attaques, il faut recliquer le hobgobelin à chaque fois. Corrigé : la cible de la dernière attaque du tour revient choisie, si elle est encore à portée (`TurnAttacks::LastTarget`)
+- [x] MJ : **la fenêtre d'attaque d'une créature n'a ni le mode (Avantage, Désavantage) ni le bonus** de celle du joueur. Corrigé : « Bonus… » au pied, les mêmes choix que le joueur, le jet par le même calcul (`TurnAttacks::ToHitRoll`)
+- [x] MJ : **le texte d'exemple « 16d6 feu »** du champ des dégâts ressemble à une valeur déjà tapée. Corrigé : « Ex. : 16d6 feu »
+- [x] MJ : **le souffle ne dépense pas l'Action du dragon** : « Demander un jet » de la carte de son tour ne touche pas à ses losanges. Corrigé : ouverte de la carte du tour d'une créature, la fenêtre a la pastille « Dépense son action », cochée, active dès qu'il y a un DD ; les dégâts demandés dépensent l'Action (`RollRequests::CreatureActionSpent`)
+- [x] MJ : **le suivi du jet ne dit pas les dégâts en jeu** (« 16d6 feu, moitié sur une réussite »). Corrigé (`RollRequestTrackerHelper#roll_request_damage_text`)
+- [x] Règle : **l'Esquive totale de Pip** (roublard de niveau 7, moine) n'est pas lue : sur une sauvegarde de Dextérité, réussie il ne prend rien, ratée la moitié ; il a perdu 27 PV au lieu de 0. Corrigé : réglage du modèle `dice_rolls.save_damage` (la capacité, la sauvegarde, la part sur une réussite et sur un échec), lu par `RollRequests::SaveDamageShare` ; le fil dit « Pip réussit son jet (Dérobade) : aucun dégât ». Seulement pour une table créée après `sheet_templates:load` (la table 234 garde sa copie du modèle)
+- [x] MJ : **la créature qui joue est rangée derrière « +2 »** dans la rangée des vignettes : on ne voit pas qui joue. Corrigé : la place de qui joue (`data-plays`) n'est jamais rangée (`party_fit_controller.js`)
+- [x] Plateau : **la trace du dernier déplacement de Grom (« 3 m ») reste** deux tours plus tard, alors qu'il n'a pas bougé depuis. Corrigé : elle part quand son tour suivant commence (`TurnByTurn#start_the_turn_of_the_current_fighter`), le plateau du MJ renvoyé (`PassesTheTurn#forgetting_the_trail`)
+- [ ] MJ : **au tour d'un joueur, aucune carte ne s'ouvre** pour le MJ (celle d'une créature s'ouvre seule) : gardé tel quel pour l'instant (la carte du joueur est à lui ; son portrait dans l'ordre ouvre sa fiche), à confirmer par Anthony
 - [x] Joueur : **Second souffle** (action bonus, 1d10 + niveau) et **Fougue** (sans action, une Action de plus) dans « Actions », avec leurs usages ; « Actions » reste allumé tant qu'une de ses actions reste ; **deux losanges devant « Action »** après une Fougue (demande d'Anthony)
 - [x] MJ : **« Demander un jet »** : toute la table cochée, un clic sur un nom choisit cette personne seule (les clics suivants en ajoutent)
 - [x] MJ : **le souffle du dragon** : « Demander un jet » avec « Dégâts sur un échec » (16d6 feu) et « Moitié sur une réussite » ; le serveur retire les dégâts quand tout le monde a lancé (le cône sur la carte viendra avec « Sorts lancés sur la carte »)
 - [x] MJ : **les dégâts en plus d'une attaque** lancés avec les premiers (« 1d10+8 tranchants + 2d4 feu », chacun contre les défenses de son type, doublés par un critique)
-- Gardé (décision du 6 décembre) : le MJ voit le trajet de Grom en pointillés jusqu'à son déplacement suivant, même un tour plus tard
+- Gardé (décision du 6 décembre) : le MJ voit le trajet de Grom en pointillés jusqu'à son déplacement suivant ; pendant les tours, jusqu'au début de son tour suivant au plus tard
 
