@@ -5,6 +5,7 @@ import BoardNavigation from "map_editor/board_navigation"
 import { isTyping } from "map_editor/typing"
 
 const islandsReach = 88
+const raiseMargin = 16
 const mainButton = 0
 const middleButton = 1
 
@@ -46,8 +47,36 @@ export default class extends Controller {
     const { width, height } = this.mapTarget.getBoundingClientRect()
     if (!width || !height) return
 
-    this.navigation.resize(width, height, { top: islandsReach, right: islandsReach, bottom: islandsReach,
-                                            left: islandsReach })
+    this.navigation.resize(width, height, { top: islandsReach, right: islandsReach,
+                                            bottom: islandsReach + (this.raisedBy ?? 0), left: islandsReach })
+  }
+
+  // Something opened over the bottom of the board (the hand of spells): the map rises until no token is left under
+  // it, as far as its edge allows, and comes back down once it closes
+  keepClearOf({ detail: { cover } }) {
+    if (!cover) return this.comeBackDown()
+    if (this.raisedBy) return
+
+    const top = cover.getBoundingClientRect().top
+    const hidden = [...this.mapTarget.querySelectorAll("[data-board-token-id]")]
+      .map((token) => token.getBoundingClientRect()).filter((box) => box.bottom > top && box.top < window.innerHeight)
+    if (hidden.length === 0) return
+
+    const view = this.navigation.view
+    const centerBefore = view.centerY
+    this.raisedBy = Math.max(...hidden.map((box) => box.bottom)) - top + raiseMargin
+    this.fitToBoard()
+    view.moveByPixels(0, -this.raisedBy)
+    this.navigation.show()
+    this.raisedUnits = view.centerY - centerBefore
+  }
+
+  comeBackDown() {
+    if (!this.raisedBy) return
+
+    this.navigation.view.centerY -= this.raisedUnits
+    this.raisedBy = null
+    this.fitToBoard()
   }
 
   zoomIn() {

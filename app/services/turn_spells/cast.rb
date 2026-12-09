@@ -120,8 +120,11 @@ module TurnSpells
         ended_concentration: ended, ended_line_id: ended_line&.id }.compact
     end
 
+    # Its round: the window « Demander un jet » of the game master offers the DC of a spell cast on this turn
+    # (RollRequests::SpellJustCast)
     def record_cast(event_key, **params)
-      ChatMessage.record_event(@game_table, event_key, **params, fighter_token_id: @token.id)
+      ChatMessage.record_event(@game_table, event_key, **params, fighter_token_id: @token.id,
+                                                                 round: @game_table.turn_by_turn&.round)
     end
   end
 end

@@ -14,7 +14,7 @@ module BoardHelper
   ].join(" ").freeze
   MOVING_KEYS_ACTIONS = %w[
     keydown.space@window->board-zoom#holdSpace keyup.space@window->board-zoom#releaseSpace
-    keydown.h@window->board-zoom#toggleHandWithKey
+    keydown.h@window->board-zoom#toggleHandWithKey board:covered@window->board-zoom#keepClearOf
   ].join(" ").freeze
   GAME_MASTER_ACTIONS = %w[
     pointerdown->room-board#notePointerDown click->room-board#clickBoard

@@ -1962,6 +1962,7 @@ en:
       concentration_lost: "Your concentration ends."
       difficulty: "DC %{value}"
       difficulty_kept: "DC kept by the GM"
+      caused_by: "Caused by %{name}"
       kept_by_game_master: "Roll sent to the GM, who keeps the result."
       modifier: "Your bonus: %{value}"
       or: "or"
@@ -2062,6 +2063,7 @@ en:
       damage: "Damage on a failure"
       damage_help: "Rolled once everyone has rolled, taken from the hit points. Needs a DC."
       spends_action: "Spends its action"
+      caused_by_html: "Caused by %{name}"
       damage_placeholder: "e.g. 16d6 fire"
       die: "Die"
       difficulty: "Difficulty (DC)"
@@ -2398,11 +2400,15 @@ en:
       label: "Tools of the game"
     player_turn_card:
       act: "Act"
+      attacks_left:
+        one: "%{count} more attack in this action"
+        other: "%{count} more attacks in this action"
       open: "Open"
       all_states: "All your conditions, in My sheet"
       concentration: "Concentration"
       death_saves: "Death saving throws: %{successes} success(es) and %{failures} failure(s) out of %{needed}."
       down: "Down · unconscious"
+      down_your_turn: "Your turn"
       end_turn: "End my turn"
       left: "You have left"
       more_states:
@@ -2456,6 +2462,11 @@ en:
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
       settings: "Settings"
     vitals:
+      typed_hit_points:
+        label: "Hit points to take from or give back to %{name}"
+        placeholder: "HP"
+        damage: "Damage"
+        heal: "Heal"
       concentration:
         label: "Concentration"
         end: "Stop concentrating"
@@ -2553,7 +2564,13 @@ en:
         close: "Close the dice"
         place: "Place my results"
         results: "Results of the dice: %{results}."
+    character_vitals:
+      death_save_not_now: "Your death saving throw is rolled on your turn, once."
     board_tokens:
+      spell_casts:
+        heal_window:
+          close: "Close"
+          healed: "%{target}: +%{hit_points} HP"
       spell_announcements:
         create:
           nobody: "No player can react to this spell."

@@ -66,7 +66,14 @@ export default class extends Controller {
     if (awaited?.key !== bigCard.dataset.key) return
 
     this.awaited = null
-    if (awaited.pinned || awaited.anchor?.matches(":hover")) this.open(awaited.key, awaited)
+    if (awaited.pinned || awaited.anchor?.matches(":hover") || this.awaitedByTheGrimoire(awaited)) {
+      this.open(awaited.key, awaited)
+    }
+  }
+
+  // The card of its first line, asked by « Grimoire » before the big cards came: shown if it is still open
+  awaitedByTheGrimoire(awaited) {
+    return !awaited.anchor && this.grimoireIsOpen
   }
 
   grimoireTargetConnected() {
@@ -324,8 +331,10 @@ export default class extends Controller {
     return Number(slot.dataset.left)
   }
 
+  // The board rises from under the hand open, and comes back down once it closes (board_zoom_controller.js)
   showOpened() {
     this.openerTargets.forEach((opener) => opener.setAttribute("aria-expanded", String(this.isOpen)))
+    window.dispatchEvent(new CustomEvent("board:covered", { detail: { cover: this.isOpen ? this.deckTarget : null } }))
   }
 
   get openBigCard() {

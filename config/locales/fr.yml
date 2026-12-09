@@ -1933,6 +1933,7 @@ fr:
       concentration_lost: "Votre concentration prend fin."
       difficulty: "DD %{value}"
       difficulty_kept: "DD gardé par le MJ"
+      caused_by: "Provoqué par %{name}"
       kept_by_game_master: "Jet envoyé au MJ, qui garde le résultat pour lui."
       modifier: "Votre bonus : %{value}"
       or: "ou"
@@ -2033,6 +2034,7 @@ fr:
       damage: "Dégâts sur un échec"
       damage_help: "Lancés une fois quand tout le monde a lancé, retirés aux PV. Demande un DD."
       spends_action: "Dépense son action"
+      caused_by_html: "Provoqué par %{name}"
       damage_placeholder: "Ex. : 16d6 feu"
       die: "Dé"
       difficulty: "Difficulté (DD)"
@@ -2369,11 +2371,15 @@ fr:
       label: "Outils de la partie"
     player_turn_card:
       act: "Agir"
+      attacks_left:
+        one: "encore %{count} attaque dans cette action"
+        other: "encore %{count} attaques dans cette action"
       open: "Ouvrir"
       all_states: "Tous vos états, dans Ma fiche"
       concentration: "Concentration"
       death_saves: "Jets contre la mort : %{successes} réussite(s) et %{failures} échec(s) sur %{needed}."
       down: "À terre · inconscient"
+      down_your_turn: "Votre tour"
       end_turn: "Finir mon tour"
       left: "Il vous reste"
       more_states:
@@ -2427,6 +2433,11 @@ fr:
       leave_confirm: "Quitter la partie « %{name} » ? Vous la retrouverez dans « Mes tables »."
       settings: "Paramètres"
     vitals:
+      typed_hit_points:
+        label: "Points de vie à retirer ou à rendre à %{name}"
+        placeholder: "PV"
+        damage: "Dégâts"
+        heal: "Soins"
       concentration:
         label: "Concentration"
         end: "Cesser de se concentrer"
@@ -2524,7 +2535,13 @@ fr:
         close: "Fermer les dés"
         place: "Placer mes résultats"
         results: "Résultats des dés : %{results}."
+    character_vitals:
+      death_save_not_now: "Votre jet contre la mort se lance à votre tour, une fois."
     board_tokens:
+      spell_casts:
+        heal_window:
+          close: "Fermer"
+          healed: "%{target} : +%{hit_points} PV"
       spell_announcements:
         create:
           nobody: "Aucun joueur ne peut réagir à ce sort."
