@@ -459,12 +459,12 @@ Table locale « Scénario — L'antre du dragon » : Grom (guerrier Champion), I
 ### Points à faire relevés
 
 - [x] **Carte du joueur hors combat** : la carte du tour, situation « Hors combat »
-- [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **« Agir » hors combat du MJ** (`exploreActWindow`) : Repos, Expérience, Montrer, Donner au même endroit ; aujourd'hui dispersés (onglet « En jeu » de la fenêtre d'un personnage, menu d'un jeton, panneau « Objets »)
+- [ ] **À faire** (décision d'Anthony du 9 décembre, une fois le scénario des fenêtres du combat fini) · **« Agir » hors combat du MJ** (`exploreActWindow`) : Repos, Expérience, Montrer, Donner au même endroit ; aujourd'hui dispersés (onglet « En jeu » de la fenêtre d'un personnage, menu d'un jeton, panneau « Objets »)
 - [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **Marquer un jeton hors du combat** (idée d'Anthony, à la place d'une fenêtre au lancement) : un réglage sur le jeton, que « Lancer le tour par tour » respecte
 - [x] **Réactions proposées au déplacement** : un pion qui quitte la portée d'un ennemi propose l'attaque d'opportunité, au MJ comme au joueur (fait le 9 décembre, `ReactionOffers::ReachLeft` et `CreatureReachLeft`)
 - [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **Annuler depuis le fil** ce qui ne s'annule pas encore : un déplacement, un jet libre, un objet donné, un changement de tour
 - [ ] **Sorts sur la carte** : zone prévisualisée, sauvegardes demandées, dégâts retirés ; un sort qui dure plusieurs tours (dégâts répétés, durée décomptée), au-delà de la seule concentration
-- [ ] **Retirer les comportements ajoutés sans demande** (liste en attente du tri d'Anthony) : fenêtre d'action qui suit le tour, nom d'« Agir » qui change, position gardée d'une fenêtre déplacée, puces marquées d'un clic, « En attente de la réaction de… », actions du modèle recopiées dans les anciennes tables
+- [x] **Retirer les comportements ajoutés sans demande** (liste en attente du tri d'Anthony) : fenêtre d'action qui suit le tour, nom d'« Agir » qui change, position gardée d'une fenêtre déplacée, puces marquées d'un clic, « En attente de la réaction de… », actions du modèle recopiées dans les anciennes tables · **Tri fait par Anthony le 9 décembre : tous gardés**
 
 #### Étape 1, narration (avant le combat)
 
@@ -472,7 +472,7 @@ Maquette (`renderBottom` hors combat) : le MJ n'a que son dock, « Agir », « D
 
 - [x] MJ : **« +2 » plus petit qu'une vignette** de combattant (à la taille d'une vignette)
 - [x] MJ : **icône de dés encore sur « Demander un jet »** du dock en narration (retirée seulement du cadre des tours)
-- [ ] MJ : **pas de bouton « Agir »** dans le dock hors combat
+- [ ] MJ : **pas de bouton « Agir »** dans le dock hors combat · **À faire** (décision d'Anthony du 9 décembre ; il rejoint « Agir » hors combat du MJ, plus haut)
 - [x] MJ : la rangée des vignettes reste en narration (la maquette n'a que le dock) : **gardée chez le MJ** (décision d'Anthony)
 - [x] Joueur : **c'est l'ancienne carte** (`_story_card`), au milieu de la rangée des vignettes ; la maquette montre la carte du tour, seule
 - [x] Joueur : **portrait en pointillés** (avatar vide) au lieu des **initiales**, et **barre de PV sous le portrait** en trop (les PV sont déjà dans les valeurs)
@@ -491,16 +491,16 @@ Maquette : MJ « Initiative » dans « On me demande », vue MJ ; application : 
 - [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **le dock devient « Préparation · 3 joueurs en attente », « Prêt » et « Annuler »** ; la maquette garde les trois boutons (Agir, Demander un jet, Tour suivant) et passe en combat dès « Demander l'initiative », sans étape de préparation
 - [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **qui est attendu ne se voit ni sur son portrait ni sur son jeton** (portraits des joueurs estompés ou rangés derrière « +3 ») ; la maquette : pointillés dorés qui respirent et « attend » au-dessus du portrait, bulle « attend » sur le jeton
 - [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **les pastilles des jets** (21, 20, 11, 5) sous les portraits pendant la préparation ; la maquette n'en montre pas, la valeur est dans la fenêtre
-- [ ] Joueur : **la fenêtre est modale, au milieu, la salle voilée** (la réaction est faite le 9 décembre : petite carte dorée, pas modale, **au milieu de l'écran** sur la demande d'Anthony, et non au-dessus de la carte comme la maquette ; restent le jet demandé et l'initiative ; pendant la carte dorée du MJ, le tour du joueur est en pause, ses gestes refusés avec une bulle) ; la maquette prévoit une petite carte dorée de 288 px au-dessus de la carte du joueur, le plateau visible, déplaçable (seuls les jets contre la mort restent au milieu)
+- [x] Joueur : **la fenêtre est modale, au milieu, la salle voilée** (la réaction est faite le 9 décembre : petite carte dorée, pas modale, **au milieu de l'écran** sur la demande d'Anthony, et non au-dessus de la carte comme la maquette ; restent le jet demandé et l'initiative ; pendant la carte dorée du MJ, le tour du joueur est en pause, ses gestes refusés avec une bulle) ; la maquette prévoit une petite carte dorée de 288 px au-dessus de la carte du joueur, le plateau visible, déplaçable (seuls les jets contre la mort restent au milieu) · **Gardé tel quel** (décision d'Anthony du 9 décembre)
 
 #### Étape 3, le premier tour
 
 Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature joue (Mirelle), contre la maquette à 1440 × 900.
 
 - [x] Joueur : **« Réaction disponible » et « Réagir » toujours là quand un autre joue** (fait le 9 décembre : « Réagir » retiré, la fenêtre s'ouvre sur un déclencheur), même sans rien qui la déclenche (question d'Anthony : « pourquoi ça propose à Grom une réaction ? »). La maquette fait pareil ; l'application ne sait pas encore voir un déclencheur (un ennemi qui quitte sa portée : « Réactions proposées au déplacement »)
-- [ ] Joueur : **les boutons du tour sont un rail de mots** (Attaquer, Sorts, Actions, Objets) et « Finir mon tour » en secondaire ; la maquette : des tuiles icône et nom (avec « Ma fiche ») et « Finir mon tour » en plaque foncée. Hors combat, la carte a pris de petits boutons d'icône colorés (choix d'Anthony) : les deux cartes ne se ressemblent plus
-- [ ] Plateau : **pas d'anneau doré sur le jeton de celui qui joue** (la maquette l'entoure), et pas de « joue » au-dessus de son portrait (un trait dessous à la place)
-- [ ] Joueur : **pas de bandeau « À vous, Pip »** sur le plateau au début de son tour (à vérifier : il peut n'apparaître qu'au changement de tour)
+- [x] Joueur : **les boutons du tour sont un rail de mots** (Attaquer, Sorts, Actions, Objets) et « Finir mon tour » en secondaire ; la maquette : des tuiles icône et nom (avec « Ma fiche ») et « Finir mon tour » en plaque foncée. Hors combat, la carte a pris de petits boutons d'icône colorés (choix d'Anthony) : les deux cartes ne se ressemblent plus · **Gardé tel quel** (décision d'Anthony du 9 décembre)
+- [x] Plateau : **pas d'anneau doré sur le jeton de celui qui joue** (la maquette l'entoure), et pas de « joue » au-dessus de son portrait (un trait dessous à la place) · **Gardé tel quel** (décision d'Anthony du 9 décembre)
+- [x] Joueur : **pas de bandeau « À vous, Pip »** sur le plateau au début de son tour (à vérifier : il peut n'apparaître qu'au changement de tour) · **Gardé tel quel** (décision d'Anthony du 9 décembre)
 - [x] MJ : le cadre en forme de carte de joueur (« Tour 1 », « Fin du tour par tour », « Tour suivant ») est la décision d'Anthony du 8 décembre ; « Demander un jet » en bouton plein coloré avec son nom, sans anneau doré ; « Faire réagir » remplacé le 9 décembre par la carte dorée de réaction du MJ
 - [x] Joueur : la pastille « Tour 1 · Guerrier hobgobelin joue » retirée (« le joueur n'a pas besoin de savoir les tours »)
 - [x] MJ : **la fenêtre d'action est la carte du joueur**, mêmes morceaux (tête, états, rail) ; « Attaquer » ouvre la fenêtre de toutes ses attaques (le cas le plus fourni, un dragon, ne tenait pas en cases)
