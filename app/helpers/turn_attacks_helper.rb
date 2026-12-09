@@ -3,6 +3,7 @@
 # (RollRequestDialogHelper), one same art direction for the choices of the room
 module TurnAttacksHelper
   FRAME = "turn-attack".freeze
+  DIALOG_ID = "turn-attack-dialog".freeze
   STATUS_KEYS = {
     normal: "game_tables.board_tokens.weapon_attacks.new.status.normal",
     long: "game_tables.board_tokens.weapon_attacks.new.status.long",
@@ -14,8 +15,10 @@ module TurnAttacksHelper
   # Out of reach, a target stays in the list (the player sees why), greyed out and not chosen
   TARGET_OUT_CLASSES = "opacity-50 cursor-not-allowed".freeze
   # The target of a weapon, chosen on the board: shown once one is chosen (or reached by the keyboard), out of the flow
-  # until then so that the window keeps no empty gap
-  TARGET_PANEL_CLASSES = "group/target flex min-w-0 flex-col not-has-[:checked,:focus-visible]:absolute".freeze
+  # until then so that the window keeps no empty gap. The margin under its legend goes on the line after it: a legend
+  # keeps none in a fieldset
+  TARGET_PANEL_CLASSES = "group/target flex min-w-0 flex-col not-has-[:checked,:focus-visible]:absolute " \
+                         "[&>legend~*]:mt-1.5".freeze
 
   # The button « Attaquer » of the card of the turn: a player's character of a template whose weapons attack
   def turn_attack_offered?(token)

@@ -1703,6 +1703,8 @@ en:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    reaction_pause:
+      waiting: "The GM is deciding on a reaction: your turn resumes once they answer."
     attack_roll_choices:
       mode: "Die"
       die: "Extra die"
@@ -1825,6 +1827,10 @@ en:
         creature_attack_hit_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}%{mode_text}: <strong>%{total}</strong> against %{armor_class}, hit%{critical_text}"
         creature_attack_missed_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}%{mode_text}: %{total} against %{armor_class}, <strong>missed</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, damage %{notation}%{critical_text}: <strong>%{total}</strong> %{damage_kind}"
+        told_opportunity_miss_html: "%{creature} makes an opportunity attack on %{target} with %{attack}: <strong>miss</strong>"
+        told_opportunity_hit_html: "%{creature} makes an opportunity attack on %{target} with %{attack}: hit%{critical_text}. %{target} loses <strong>%{damage}</strong> HP"
+        told_creature_miss_html: "%{creature} attacks %{target} with %{attack}: <strong>miss</strong>"
+        told_creature_hit_html: "%{creature} attacks %{target} with %{attack}: hit%{critical_text}. %{target} loses <strong>%{damage}</strong> HP"
         creature_damage_dealt_html: "%{creature} · %{attack} on %{target}, damage %{notation}%{critical_text}: %{total} %{damage_kind}. %{target} loses <strong>%{damage}</strong> HP%{defense_text}"
         weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, hit. <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
@@ -1846,7 +1852,7 @@ en:
         reach_left: "%{creature} leaves the reach of %{target}"
         creature_spell_announced: "%{creature} casts a spell: %{target} may react"
         fall_announced: "%{creature} falls: %{target} may react"
-        creature_reach_left: "%{target} leaves the reach of %{creature}: “Call a reaction” for an attack of opportunity"
+        creature_reach_left: "%{target} leaves the reach of %{creature}: attack of opportunity possible"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -1906,6 +1912,14 @@ en:
       send: "Send"
       title: "Chat"
     coming_soon: "Soon"
+    make_react:
+      attack: "Attack"
+      attack_with: "Attack with %{creature}"
+      detail:
+        one: "%{creatures} may strike them as a reaction."
+        other: "%{creatures} may strike them as a reaction."
+      ignore: "Ignore"
+      title: "%{target} leaves the reach"
     reaction_prompt:
       attack: "Attack with %{weapon}"
       cast: "Cast %{spell}"
@@ -2071,9 +2085,7 @@ en:
     turn_windows:
       spent: "%{action} used"
     combat_strip:
-      make_react: "Call a reaction"
       act: "Act"
-      reacting_hint: "Pick the creature that reacts: a token or a portrait"
       ask_roll: "Ask for a roll"
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -2591,6 +2603,7 @@ en:
         choose:
           attack: "Attack"
           attack_count: "Attack %{number} of %{count}"
+          out_of_reach: "Out of reach"
           step:
             pick: "Click a lit character on the board."
             change: "Click another token to change the target."
@@ -2626,6 +2639,7 @@ en:
           weapon: "With"
           target: "Target"
           no_weapon: "No weapon in hand. Equip one from the inventory."
+          out_of_reach: "Out of reach"
           refused: "The attack could not go: it is no longer your turn, your action is used or the target is out of reach."
           attack: "Attack"
           status:

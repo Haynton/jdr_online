@@ -70,8 +70,11 @@ class SpellCasting
   end
 
   # What it answers when spent out of the turn (ReactionTriggers: « hit » for Shield), read in the list field of the
-  # spells the template names (reaction_triggers); nil for a spell that answers nothing
+  # spells the template names (reaction_triggers); nil for a spell that answers nothing. A template copied before this
+  # setting (a table already playing) keeps the first rule: every reaction answers a hit
   def reaction_trigger_of(spell)
+    return ReactionTriggers::Hit::KEY unless @settings.key?("reaction_triggers")
+
     settings = @settings["reaction_triggers"].to_h
     option = spell.dig("properties", settings["trigger_from"])
     settings["triggers"].to_a.find { |trigger| trigger["option"] == option }&.dig("trigger")

@@ -16,7 +16,8 @@ class ChatMessage < ApplicationRecord
     weapon_attack_critical weapon_attack_missed general_action_taken improvised_action_taken improvised_reaction_taken
     item_used weapon_drawn weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored
     stance_taken stance_ended hidden_creature_bumped reach_left creature_reach_left creature_spell_announced
-    fall_announced
+    fall_announced told_opportunity_miss told_opportunity_hit told_creature_hit
+    told_creature_miss
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 

@@ -11,7 +11,7 @@ module ActionWindowsHelper
     game_table_board_token_action_window_path(game_table, TOKEN_PLACEHOLDER)
   end
 
-  # « Attaquer » of a creature, opened with its card by « Faire réagir »
+  # « Attaquer » of a creature, opened with its card by the gold card of a reaction
   def creature_attack_url_template(game_table)
     new_game_table_board_token_attack_roll_path(game_table, TOKEN_PLACEHOLDER)
   end

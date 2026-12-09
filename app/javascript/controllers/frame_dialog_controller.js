@@ -60,21 +60,40 @@ export default class extends Controller {
     this.element.focus()
   }
 
-  // Above its anchor, as wide as it allows, no higher than the screen above the anchor
+  // Above its anchor, as wide as it allows, no higher than the screen above the anchor; without it (the card of a
+  // creature closed: an attack of opportunity), in the middle of the screen
   place() {
+    if (this.modalValue || !this.element.open) return
+
     const anchor = this.anchorValue && document.querySelector(this.anchorValue)
-    if (this.modalValue || !this.element.open || !anchor) return
+    if (!this.shown(anchor)) return this.placeInTheMiddle()
 
     const box = anchor.getBoundingClientRect()
     if (this.sideValue === "left" || this.element.dataset.movedTo) return this.placeBeside(box)
 
     const width = this.element.offsetWidth
-    const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, SCREEN_MARGIN),
-                          window.innerWidth - width - SCREEN_MARGIN)
+    // On a phone it is as wide as the screen but 8 px each side, like the card below it
+    const margin = Math.min(SCREEN_MARGIN, (window.innerWidth - width) / 2)
+    const left = Math.min(Math.max(box.left + box.width / 2 - width / 2, margin), window.innerWidth - width - margin)
     Object.assign(this.element.style, {
       left: `${left}px`,
       bottom: `${window.innerHeight - box.top + ANCHOR_GAP}px`,
       maxHeight: `${box.top - ANCHOR_GAP - SCREEN_MARGIN}px`
+    })
+  }
+
+  shown(anchor) {
+    return Boolean(anchor) && (anchor.tagName !== "DIALOG" || anchor.open) && anchor.getClientRects().length > 0
+  }
+
+  placeInTheMiddle() {
+    if (this.element.dataset.movedTo) return this.placeBeside(this.element.getBoundingClientRect())
+
+    this.element.style.maxHeight = `${window.innerHeight - TOP_RESERVE - SCREEN_MARGIN}px`
+    Object.assign(this.element.style, {
+      left: `${Math.max((window.innerWidth - this.element.offsetWidth) / 2, 0)}px`,
+      top: `${Math.max((window.innerHeight - this.element.offsetHeight) / 2, TOP_RESERVE)}px`,
+      bottom: "auto"
     })
   }
 

@@ -56,7 +56,20 @@ module CreatureAttacksHelper
     end
   end
 
-  # The character chosen already (« Faire réagir »), when the attack chosen reaches it
+  # The attacks that reach no character on the board, greyed « Hors de portée » as for a player (none without a
+  # character on the board: it rolls alone)
+  def creature_attacks_out_of_reach(reachable_by_attack, untargeted)
+    untargeted ? Set.new : reachable_by_attack.select { |_index, reachable| reachable.empty? }.keys.to_set
+  end
+
+  # The attack chosen, or the first one that reaches someone when it reaches nobody
+  def creature_attack_chosen(chosen, attacks, out_of_reach)
+    return chosen unless out_of_reach.include?(chosen)
+
+    attacks.map(&:last).find { |index| out_of_reach.exclude?(index) } || chosen
+  end
+
+  # The character chosen already (the gold card of a reaction), when the attack chosen reaches it
   def creature_attack_aimed(reachable, token_id)
     token_id if token_id && reachable.to_a.any? { |target| target.token.id == token_id }
   end

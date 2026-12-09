@@ -49,6 +49,13 @@ export default class extends Controller {
     this.chooseTarget()
   }
 
+  // A token moved while the window is open (the attacker came closer): its window is loaded again, the reach worked out
+  // anew by the server
+  followTheBoard() {
+    const frame = this.element.closest("turbo-frame[src]")
+    frame?.reload()
+  }
+
   tellTheBoard(aim = this.currentAim()) {
     this.sayWhatToDo(aim)
     window.dispatchEvent(new CustomEvent("turn-attack:aim", { detail: { attacker: this.attackerValue, ...aim } }))

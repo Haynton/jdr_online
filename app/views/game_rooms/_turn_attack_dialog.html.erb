@@ -5,6 +5,6 @@
     (closeOnSuccess); a refused one stays in it, saying why. The game master has it too, above the card of a creature's
     turn (anchor:, game_tables/board_tokens/attack_rolls/new), until « Toucher »: the roll goes on in its own window
     (attack_rolls/_roll_window) %>
-<%= turn_window(id: "turn-attack-dialog", frame: TurnAttacksHelper::FRAME,
+<%= turn_window(id: TurnAttacksHelper::DIALOG_ID, frame: TurnAttacksHelper::FRAME,
                 anchor: local_assigns.fetch(:anchor, TurnWindowsHelper::PLAYER_ANCHOR),
                 side: local_assigns.fetch(:side, "left")) %>

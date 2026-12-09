@@ -1674,6 +1674,8 @@ fr:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    reaction_pause:
+      waiting: "Le MJ décide d'une réaction : votre tour reprend dès qu'il a répondu."
     attack_roll_choices:
       mode: "Dé"
       die: "Dé en plus"
@@ -1796,6 +1798,10 @@ fr:
         creature_attack_hit_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation}%{mode_text} : <strong>%{total}</strong> contre %{armor_class}, touché%{critical_text}"
         creature_attack_missed_html: "%{creature} attaque %{target} avec %{attack}, pour toucher %{notation}%{mode_text} : %{total} contre %{armor_class}, <strong>raté</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, dégâts %{notation}%{critical_text} : <strong>%{total}</strong> %{damage_kind}"
+        told_opportunity_miss_html: "%{creature} fait une attaque d'opportunité contre %{target} avec %{attack} : <strong>raté</strong>"
+        told_opportunity_hit_html: "%{creature} fait une attaque d'opportunité contre %{target} avec %{attack} : touché%{critical_text}. %{target} perd <strong>%{damage}</strong> PV"
+        told_creature_miss_html: "%{creature} attaque %{target} avec %{attack} : <strong>raté</strong>"
+        told_creature_hit_html: "%{creature} attaque %{target} avec %{attack} : touché%{critical_text}. %{target} perd <strong>%{damage}</strong> PV"
         creature_damage_dealt_html: "%{creature} · %{attack} sur %{target}, dégâts %{notation}%{critical_text} : %{total} %{damage_kind}. %{target} perd <strong>%{damage}</strong> PV%{defense_text}"
         weapon_attack_hit_html: "%{attacker} attaque %{target} avec %{weapon} : %{to_hit}%{mode_text}, touché. <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attaque %{target} avec %{weapon} : coup critique ! <strong>%{damage}</strong> dégâts %{damage_kind}%{defense_text}"
@@ -1817,7 +1823,7 @@ fr:
         reach_left: "%{creature} quitte l'allonge de %{target}"
         creature_spell_announced: "%{creature} lance un sort : %{target} peut réagir"
         fall_announced: "%{creature} tombe : %{target} peut réagir"
-        creature_reach_left: "%{target} quitte l'allonge de %{creature} : « Faire réagir » pour une attaque d'opportunité"
+        creature_reach_left: "%{target} quitte l'allonge de %{creature} : attaque d'opportunité possible"
         roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
@@ -1877,6 +1883,14 @@ fr:
       send: "Envoyer"
       title: "Chat"
     coming_soon: "Bientôt"
+    make_react:
+      attack: "Attaquer"
+      attack_with: "Attaquer avec %{creature}"
+      detail:
+        one: "%{creatures} peut l'attaquer en réaction."
+        other: "%{creatures} peuvent l'attaquer en réaction."
+      ignore: "Ignorer"
+      title: "%{target} quitte l'allonge"
     reaction_prompt:
       attack: "Attaquer avec %{weapon}"
       cast: "Lancer %{spell}"
@@ -2042,9 +2056,7 @@ fr:
     turn_windows:
       spent: "%{action} utilisée"
     combat_strip:
-      make_react: "Faire réagir"
       act: "Agir"
-      reacting_hint: "Choisissez la créature qui réagit : un jeton ou un portrait"
       ask_roll: "Demander un jet"
       long_rest: "Repos long"
       long_rest_confirm: "Repos long pour %{name} ? Ses points de vie reviennent au maximum."
@@ -2562,6 +2574,7 @@ fr:
         choose:
           attack: "Attaque"
           attack_count: "Attaque %{number} sur %{count}"
+          out_of_reach: "Hors de portée"
           step:
             pick: "Cliquez sur le plateau un personnage allumé."
             change: "Cliquez un autre jeton pour changer de cible."
@@ -2597,6 +2610,7 @@ fr:
           weapon: "Avec"
           target: "Cible"
           no_weapon: "Aucune arme en main. Équipez-en une depuis l'inventaire."
+          out_of_reach: "Hors de portée"
           refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
           attack: "Attaquer"
           status:

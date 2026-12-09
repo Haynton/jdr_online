@@ -2,6 +2,19 @@
 # decisions of Anthony, 4 and 9 December): what happened (ReactionTriggers), and what answers it
 module ReactionPromptsHelper
   PROMPT_ID = "game-room-reaction".freeze
+  # 288 px in the middle of the screen, placed by roll_request_prompt_controller.js; on a phone, 16 px from each side
+  DIALOG_CLASSES = %w[
+    fixed z-40 m-0 w-72 max-w-[calc(100vw-2rem)] overflow-visible border-0 bg-transparent p-0 text-ink outline-none
+  ].join(" ").freeze
+  # The art of the cards outlined in gold, its halo breathing until the player answers (animate-asking). What it says
+  # scrolls inside its frame (BODY_CLASSES), the frame and its corners staying still
+  CARD_CLASSES = %w[
+    relative flex max-h-[inherit] flex-col overflow-hidden rounded-[18px] border border-chosen-line bg-surface px-5.5
+    pt-6 pb-5.5 text-center shadow-lg motion-safe:animate-asking
+    [--line-art:color-mix(in_srgb,var(--color-brass)_55%,transparent)]
+  ].join(" ").freeze
+  # Room for the focus rings of its buttons, which a scrolling box would cut
+  BODY_CLASSES = "-m-1 flex min-h-0 flex-col items-center overflow-y-auto p-1".freeze
   MAKE_REACT_ID = "game-room-make-react".freeze
   # The title of the window, by trigger
   TITLE_KEYS = { "hit" => "game_rooms.reaction_prompt.hit", "damage" => "game_rooms.reaction_prompt.damage",
@@ -26,9 +39,16 @@ module ReactionPromptsHelper
     ReactionOffers.awaited_line_of_creature(token)
   end
 
-  # The creatures that may strike the character who plays (« Faire réagir »), by their token
-  def make_react_creature_ids(game_table)
-    ReactionOffers.creature_lines_awaited(game_table).map { |line| line.event_params["creature_token_id"] }.uniq
+  # The creatures that may strike the character who plays (game_rooms/_make_react), one line each
+  def make_react_lines(game_table)
+    ReactionOffers.creature_lines_awaited(game_table).to_a.uniq { |line| line.event_params["creature_token_id"] }
+  end
+
+  # « Réaction »: the action an attack of opportunity spends, in the words of the template
+  def make_react_action_label(line)
+    token = BoardToken.find_by(id: line.event_params["creature_token_id"])
+    key = line.game_table.weapon_attack_rules["opportunity_turn_action"]
+    token&.turn_actions&.find { |turn_action| turn_action["key"] == key }&.dig("label") if key
   end
 
   def reaction_target(line)

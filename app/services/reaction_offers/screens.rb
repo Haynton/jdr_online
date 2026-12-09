@@ -24,7 +24,7 @@ module ReactionOffers
       end
     end
 
-    # « Faire réagir » on the game master's card, shown while a creature may strike the character who plays
+    # The game master's gold card above his card of the turn, shown while a creature may strike the character who plays
     def make_react
       @game_table.in_its_language do
         Turbo::StreamsChannel.broadcast_replace_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE,

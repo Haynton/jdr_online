@@ -83,9 +83,18 @@ export default class extends Controller {
     if (!this.hasMapTarget || !this.hasTokensTarget) return
 
     const tokens = this.tokensOfTheMap()
+    this.tellWhenTokensMove(tokens)
     renderBoardTokens(this.tokensLayer(), tokens)
     if (this.gameMasterValue) renderWalkTrails(this.tokensLayer(), tokens, (cells) => this.distanceText(cells))
     renderAimMarks(this.tokensLayer(), tokens, this.attackAim)
+  }
+
+  // A token moved, came or went: the window « Attaquer » works its reach out again (turn_attack_form_controller.js)
+  tellWhenTokensMove(tokens) {
+    const places = tokens.map((token) => `${token.id}:${token.column},${token.row}`).sort().join(";")
+    const moved = this.tokenPlaces !== undefined && this.tokenPlaces !== places
+    this.tokenPlaces = places
+    if (moved) window.dispatchEvent(new CustomEvent("room-board:tokens-moved"))
   }
 
   // Told by the window « Attaquer » (turn_attack_form_controller.js): the creatures the weapon chosen reaches, lit on
@@ -275,8 +284,8 @@ export default class extends Controller {
     }))
   }
 
-  // A creature lit by the window « Attaquer » or by « Agir » clicked: chosen there (room-board:aim-token, read by
-  // turn_attack_form_controller.js, act_window_controller.js), the panels left open
+  // A creature lit by the window « Attaquer » clicked: chosen there (room-board:aim-token, read by
+  // turn_attack_form_controller.js), the panels left open
   aimAt(token) {
     const tokenId = Number(token?.dataset.boardTokenId)
     if (!this.attackAim?.reachable.includes(tokenId)) return false
@@ -402,9 +411,14 @@ export default class extends Controller {
       this.requestTokenChange(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row }),
       this.slideTokenTo(drag.token, drag.cell)
     ])
-    if (!response?.ok) return this.sendTokenBack(drag)
+    if (!response?.ok) return Promise.all([this.sendTokenBack(drag), this.showWhyRefused(response)])
 
     Turbo.renderStreamMessage(await response.text())
+  }
+
+  // A refusal that says why (the game master deciding on a reaction): its bubble shown
+  async showWhyRefused(response) {
+    if (response?.headers.get("Content-Type")?.includes("turbo-stream")) Turbo.renderStreamMessage(await response.text())
   }
 
   // Dropped on an ally: back to its start, then it walks the way the server gives it, stopped on the last free cell
@@ -417,7 +431,10 @@ export default class extends Controller {
     tokenGroup?.removeAttribute("data-settling")
     const [column, row] = drag.cell
     const response = await this.requestTokenChange(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row })
-    response?.ok ? Turbo.renderStreamMessage(await response.text()) : this.drawTokens()
+    if (response?.ok) return Turbo.renderStreamMessage(await response.text())
+
+    this.drawTokens()
+    this.showWhyRefused(response)
   }
 
   // Refused: the token slides back to its start, then is drawn again as the others see it

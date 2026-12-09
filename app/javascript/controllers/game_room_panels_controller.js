@@ -23,13 +23,11 @@ let keptScroll = null
 // What Escape puts back on the board first (room_board_controller.js, room_map_tools_controller.js): a token being
 // dragged (its ghost, the bubble of its distance), the menu of a token or of an event; and the deck of spells of the
 // card (spell_deck_controller.js); and the quick sheet of a fighter opened from its portrait
-// (combat_strip_controller.js), never the one of the turn, always open during the turns; the choice of the creature
-// that reacts (act_window_controller.js)
+// (combat_strip_controller.js), never the one of the turn, always open during the turns
 const BUSY_BOARD = [
   "[data-drag-ghost]", "[data-room-board-target=moveBubble]:not([hidden])",
   "[data-room-board-target=tokenMenu]:not([hidden])", "[data-room-map-tools-target=eventMenu]:not([hidden])",
-  "[data-spell-deck-target=deck]:not([hidden])", "[data-combat-strip-target=sheet]:not([hidden]):not([data-turn-sheet])",
-  "[data-act-window-target=hint]:not([hidden])"
+  "[data-spell-deck-target=deck]:not([hidden])", "[data-combat-strip-target=sheet]:not([hidden]):not([data-turn-sheet])"
 ].join(", ")
 
 // The band of the screen an open panel keeps to from 768 px (Anthony, 5 December: « moins haut : ils couvrent une

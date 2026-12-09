@@ -2,7 +2,8 @@
     draws it (turn-bottom.html, family A): what to do now, the weapons the character holds one line each
     (CharacterSheets::WeaponAttacks, its hit and damage in the tooltip), the target chosen on the board, never a list:
     the creatures the weapon reaches light up there (TurnAttacks::Targets, turn_attack_form_controller.js), the one
-    clicked shown here in a gold pill. Their radio buttons stay in the form for the keyboard and screen readers. Then
+    clicked shown here in a gold pill. Their radio buttons stay in the form for the keyboard and screen readers. Worked
+    out again when a token moves (turn_attack_form_controller.js#followTheBoard). Then
     the conditions taken with it, the d20, and « Bonus… » at the foot for what is seldom chosen %>
 <%= turbo_frame_tag TurnAttacksHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
   <header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
@@ -17,17 +18,18 @@
     <p class="px-3 py-4 text-sm text-ink"><%= t(".no_weapon") %></p>
   <% else %>
     <% targets = TurnAttacks::Targets.new(@token) %>
-    <%# A line whose action is spent (the action, or the bonus action of the Martial Arts) is greyed; the first one left
-        is chosen %>
+    <%# A line whose action is spent (the action, or the bonus action of the Martial Arts) or that reaches nobody is
+        greyed; the first one left is chosen %>
     <% spent = @lines.map { |line| turn_attack_line_spent?(@token, line) } %>
-    <% first = spent.index(false) || 0 %>
     <% reachable_by_line = @lines.map { |line| targets.call(line).select(&:reachable?) } %>
+    <% out_of_reach = reachable_by_line.map(&:empty?) %>
+    <% first = @lines.each_index.find { |index| !spent[index] && !out_of_reach[index] } || spent.index(false) || 0 %>
     <% words = turn_attack_step_words %>
     <%= form_with url: game_table_board_token_weapon_attack_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
                   data: { controller: "turn-attack-form unfold", turn_attack_form_attacker_value: @token.id,
                           turn_attack_form_words_value: words,
                           unfold_more_label_value: t(".more"), unfold_less_label_value: t(".less"),
-                          action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" } do %>
+                          action: "room-board:aim-token@window->turn-attack-form#aimFromBoard room-board:tokens-moved@window->turn-attack-form#followTheBoard" } do %>
       <div class="<%= TurnWindowsHelper::BODY_CLASSES %> relative">
         <% if @refused %>
           <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
@@ -43,10 +45,13 @@
           <% @lines.each_with_index do |line, index| %>
             <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= turn_attack_line_text(line) %>">
               <%= radio_button_tag :line, index, index == first, id: "turn-attack-line-#{index}", class: "peer sr-only",
-                                   disabled: spent[index], data: { action: "turn-attack-form#chooseWeapon" } %>
+                                   disabled: spent[index] || out_of_reach[index],
+                                   data: { action: "turn-attack-form#chooseWeapon" } %>
               <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
               <span class="min-w-0 truncate"><%= line["name"] %></span>
-              <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= turn_attack_side_text(@token, line, spent: spent[index]) %></span>
+              <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>">
+                <%= out_of_reach[index] && !spent[index] ? t(".out_of_reach") : turn_attack_side_text(@token, line, spent: spent[index]) %>
+              </span>
             </label>
           <% end %>
         </fieldset>

@@ -4,17 +4,23 @@
     the one clicked shown here in a gold pill (turn_attack_form_controller.js, as for a player). Their radio buttons
     stay in the form for the keyboard and screen readers. No character on the board: the roll alone. « Toucher »
     closes it, the roll goes on in its own window (_roll_window). On its turn, « Attaque 2 sur 3 » when it makes several.
-    aimed: the character that left its reach (« Faire réagir »), chosen already %>
+    aimed: the character that left its reach (the gold card of the game master), chosen already; opportunity: opened by
+    that card, its melee attacks alone %>
 <% count_text = creature_attack_count_text(token) %>
 <% untargeted = targets.empty? %>
 <% reachable_by_attack = attacks.to_h { |attack, index| [index, creature_attack_targets(targets, attack).select(&:reachable?)] } %>
+<% out_of_reach = creature_attacks_out_of_reach(reachable_by_attack, untargeted) %>
+<% chosen_attack = creature_attack_chosen(chosen_attack, attacks, out_of_reach) %>
 <% words = creature_attack_step_words %>
 <% aimed = creature_attack_aimed(reachable_by_attack[chosen_attack], local_assigns[:aimed]) %>
 <%= form_with url: game_table_board_token_attack_roll_path(game_table, token), class: "flex min-h-0 flex-1 flex-col",
               data: { keeps_dialog_open: true, controller: "turn-attack-form", turn_attack_form_attacker_value: token.id,
                       turn_attack_form_words_value: words, turn_attack_form_untargeted_value: untargeted,
-                      action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" } do %>
+                      action: "room-board:aim-token@window->turn-attack-form#aimFromBoard room-board:tokens-moved@window->turn-attack-form#followTheBoard" } do %>
   <%= hidden_field_tag :from, "window", id: nil %>
+  <% if local_assigns[:opportunity] %>
+    <%= hidden_field_tag :opportunity, "1", id: nil %>
+  <% end %>
   <div class="<%= TurnWindowsHelper::BODY_CLASSES %> relative">
     <% if count_text %>
       <p class="text-xs font-semibold text-brass"><%= count_text %></p>
@@ -29,10 +35,10 @@
         <% name_and_bonus, *details = combat_attack_text(attack) %>
         <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= [name_and_bonus, *details].join(" · ") %>">
           <%= radio_button_tag :attack, index, index == chosen_attack, id: "creature-attack-#{index}", class: "peer sr-only",
-                               data: { action: "turn-attack-form#chooseWeapon" } %>
+                               disabled: out_of_reach.include?(index), data: { action: "turn-attack-form#chooseWeapon" } %>
           <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
           <span class="min-w-0 truncate"><%= name_and_bonus %></span>
-          <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= details.last %></span>
+          <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= out_of_reach.include?(index) ? t(".out_of_reach") : details.last %></span>
         </label>
       <% end %>
     </fieldset>

@@ -99,6 +99,19 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[target=turn-attack]", count: 0
   end
 
+  test "an attack that reaches nobody is greyed « Hors de portée »; the first one that reaches is chosen" do
+    sword = { "name" => "Épée", "to_hit" => 4, "damage" => "1d8+2 tranchants", "reach" => 1.5 }
+    bow = { "name" => "Arc", "to_hit" => 4, "damage" => "1d6+2 perforants", "range" => "24/96" }
+    @goblin.character.update!(sheet: @goblin.character.sheet.merge("attacks" => [sword, bow]))
+    @grom_token.update!(column: 5, row: 1)
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+
+    assert_select "input[name=attack][value='0'][disabled]"
+    assert_select "label", text: /Épée.*Hors de portée/m
+    assert_select "input[name=attack][value='1'][checked]:not([disabled])"
+  end
+
   test "a player gets no window « Attaquer » of a creature" do
     sign_in @player
 
@@ -121,10 +134,13 @@ class CreatureAttackTargetsTest < ActionDispatch::IntegrationTest
                                                                                   target: @grom_token.id }
 
     assert_response :ok
-    line = @game_table.chat_messages.last
-    assert_includes %w[creature_attack_hit creature_attack_missed], line.event_key
+    line = @game_table.chat_messages.find_by!(event_key: %w[creature_attack_hit creature_attack_missed])
     assert_equal ["Grom", @grom_token.id, 12], line.event_params.values_at("target", "target_token_id", "armor_class")
     assert line.game_master_only?
+    # A miss is told to the table at once, without its dice; a hit waits for its damage
+    told = @game_table.chat_messages.where(event_key: TurnAttacks::CreatureAttackTold::MISSED)
+    assert_equal (line.event_key == "creature_attack_missed" ? 1 : 0), told.count
+    assert(told.none?(&:game_master_only?))
   end
 
   test "no target: the roll alone; a creature or a token off the list is not found" do

@@ -2,8 +2,9 @@ module ReactionOffers
   # A player's character walked on its turn (decision of Anthony, 9 December: the same rule as for the players): each
   # creature of the game master whose melee reach its way leaves may strike it. A line « creature_reach_left » for the
   # game master alone keeps the last cell where the character was still within reach, where the attack is measured
-  # from (TurnAttacks::CreatureTargets), and the round: it waits during this turn only. « Faire réagir » shows while
-  # one waits (game_rooms/_make_react). A creature hidden from the players reacts too: the game master sees it
+  # from (TurnAttacks::CreatureTargets), and the round: it waits during this turn only. The gold card of the game
+  # master shows while one waits (game_rooms/_make_react). A creature hidden from the players reacts too: the game
+  # master sees it
   class CreatureReachLeft
     EVENT_KEY = "creature_reach_left".freeze
 

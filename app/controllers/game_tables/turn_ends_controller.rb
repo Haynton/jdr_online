@@ -2,7 +2,8 @@
 # the turn goes to the next fighter, as « Tour suivant » of the game master. from: the token whose turn their page
 # showed; the turn already moved on (a second click, the game master quicker), nothing changes. Only a person accepted
 # at the table, and a token they move (BoardToken#movable_by?); any other is a 404. Never while a hit of the token
-# waits for its damage (TurnAttacks::WeaponDamage): the player rolls them first
+# waits for its damage (TurnAttacks::WeaponDamage): the player rolls them first; nor while the game master decides
+# on an attack of opportunity against it (WaitsForAReaction)
 module GameTables
   class TurnEndsController < ApplicationController
     include ShowsCombatStrip
@@ -15,6 +16,7 @@ module GameTables
       token = token_of_the_table(params.require(:from))
       raise ActiveRecord::RecordNotFound unless token.movable_by?(@participation)
       return answer_in_the_room(alert: t(".damage_to_roll")) if TurnAttacks::WeaponDamage.waiting_for?(token)
+      return answer_in_the_room(alert: t("game_rooms.reaction_pause.waiting")) if ReactionOffers.awaited_against?(token)
 
       pass_the_turn(from: token.id)
       show_combat_strip

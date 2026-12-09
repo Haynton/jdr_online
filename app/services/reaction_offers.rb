@@ -29,19 +29,37 @@ module ReactionOffers
   # The creatures of the game master that may strike the character who plays, out of their reach this turn
   # (CreatureReachLeft): lines of the round, aimed at the token whose turn it is
   def self.creature_lines_awaited(game_table)
+    creature_lines_of_the_turn(game_table).where("event_params->>'reaction' = ?", AWAITED)
+  end
+
+  # Answered or not: the damage of the hit that answered one is measured from the same cell (AttackRollsController)
+  def self.creature_lines_of_the_turn(game_table)
     turn_by_turn = game_table.turn_by_turn
     return ChatMessage.none unless turn_by_turn&.running?
 
     game_table.chat_messages.where(event_key: CreatureReachLeft::EVENT_KEY)
-              .where("event_params->>'reaction' = ?", AWAITED)
               .where("event_params->>'round' = ?", turn_by_turn.round.to_s)
               .where("event_params->>'target_token_id' = ?", turn_by_turn.current_board_token_id.to_s).order(:id)
+  end
+
+  # The game master has yet to answer a creature this token walked away from: its turn waits (WaitsForAReaction)
+  def self.awaited_against?(token)
+    creature_lines_awaited(token.character.game_table).exists?(["event_params->>'target_token_id' = ?", token.id.to_s])
   end
 
   # The line of this creature, nil without
   def self.creature_line_for(token)
     creature_lines_awaited(token.character.game_table).where("event_params->>'creature_token_id' = ?", token.id.to_s)
                                                       .last
+  end
+
+  # Where its target is measured from: the line still awaited, or for a damage the one its hit answered this turn (the
+  # damage of an attack of opportunity strikes where the hit did)
+  def self.creature_line_measuring(token, damage:)
+    lines = creature_lines_of_the_turn(token.character.game_table)
+            .where("event_params->>'creature_token_id' = ?", token.id.to_s)
+    lines.where("event_params->>'reaction' = ?", AWAITED).last ||
+      (lines.where("event_params->>'reaction' = ?", CAST).last if damage)
   end
 
   # The line of a creature a player still answers: « En attente de la réaction de Mirelle » on its quick sheet

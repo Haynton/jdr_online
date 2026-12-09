@@ -11,6 +11,9 @@ module GameTables
     class WeaponAttacksController < ApplicationController
       include TokenOfPlayer
       include ShowsAttackDice
+      include WaitsForAReaction
+
+      before_action :wait_for_the_game_master_reaction, only: :create
 
       before_action :set_lines_and_condition_offers, only: :new
 

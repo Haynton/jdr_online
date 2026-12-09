@@ -35,6 +35,6 @@ class SpellCastingTest < ActiveSupport::TestCase
     assert_equal "hit", spell_casting.reaction_trigger_of({ "properties" => { "reaction_trigger" => "Touché" } })
     assert_nil spell_casting.reaction_trigger_of({ "properties" => { "reaction_trigger" => "Chute" } })
     assert_nil spell_casting.reaction_trigger_of({ "properties" => {} })
-    assert_nil SpellCasting.new({}).reaction_trigger_of({ "properties" => { "reaction_trigger" => "Touché" } })
+    assert_equal "hit", SpellCasting.new({}).reaction_trigger_of({ "properties" => {} })
   end
 end

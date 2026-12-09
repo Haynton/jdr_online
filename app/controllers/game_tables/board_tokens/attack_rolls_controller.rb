@@ -14,8 +14,9 @@
 # of a player's character go to the whole table (game_tables/character_vitals/_streams), those of a companion to the
 # game master (game_tables/board_tokens/hit_points/_streams), as when the game master changes them by hand; a player's
 # character that concentrates then makes its saving throw (RollRequests::ConcentrationSave). A character that left
-# its reach on its turn is measured from the cell it left, and its attack answers « Faire réagir »
-# (ReactionOffers::CreatureReachLeft)
+# its reach on its turn is measured from the cell it left, and its attack answers the gold card of the game master
+# (ReactionOffers::CreatureReachLeft). Opened by that card (opportunity), only its melee attacks: a ranged one is a 422.
+# A miss or a damage on a character told to the whole table without the dice (TurnAttacks::CreatureAttackTold)
 module GameTables
   module BoardTokens
     class AttackRollsController < ApplicationController
@@ -30,8 +31,9 @@ module GameTables
       def create
         part = params[:part].presence_in(DiceRolls::CreatureAttackRecorder::PARTS) or raise ActiveRecord::RecordNotFound
         @attack = attack
-        @target = target
+        @target = target(part)
         return head :unprocessable_content if @target&.status(@attack) == :out
+        return head :unprocessable_content if params[:opportunity].present? && !melee?(@attack)
 
         record_the_attack(part)
         follow_the_attack
@@ -45,15 +47,17 @@ module GameTables
       # Its attacks with their place in the sheet, and the characters of the players on the board (attack_rolls/_choose)
       # The attack asked by its tile in the window of actions, else the first
       def set_choices
-        @attacks = @token.creature_attacks
-        asked = Integer(params[:attack], exception: false)
         reaction = ReactionOffers.creature_line_for(@token)
+        @opportunity = params[:opportunity].present? && reaction.present?
+        @attacks = @token.creature_attacks
+        @attacks = @attacks.select { |attack, _index| melee?(attack) } if @opportunity
+        asked = Integer(params[:attack], exception: false)
         @targets = TurnAttacks::CreatureTargets.new(@token, reacting_to: reaction).call
         @aimed = reaction&.event_params&.dig("target_token_id")
         @chosen_attack = chosen_attack(asked)
       end
 
-      # Opened by « Faire réagir », its attack of opportunity first
+      # Opened by the gold card of a reaction, its attack of opportunity first
       def chosen_attack(asked)
         return asked if @attacks.any? { |_attack, index| index == asked }
 
@@ -65,8 +69,11 @@ module GameTables
         target = @targets.find { |candidate| candidate.token.id == token_id }
         return unless target
 
-        @attacks.find { |attack, _index| attack["reach"].is_a?(Numeric) && target.status(attack) != :out }&.last
+        @attacks.find { |attack, _index| melee?(attack) && target.status(attack) != :out }&.last
       end
+
+      # Struck in melee: a reach in numbers (a thrown weapon too)
+      def melee?(attack) = attack["reach"].is_a?(Numeric)
 
       def record_the_attack(part)
         ActiveRecord::Base.transaction do
@@ -79,6 +86,7 @@ module GameTables
 
       # What its line brings: the hit points of its target, the reaction of a player, the lines written after it
       def follow_the_attack
+        TurnAttacks::CreatureAttackTold.new(@token, @chat_message).call
         send_the_wound if @chat_message.event_key == DiceRolls::CreatureAttackRecorder::DAMAGE_EVENT_KEYS[:dealt]
         ReactionOffers::Screens.new(@game_table).make_react if @answered
         ReactionOffers::Offer.new(@chat_message).call
@@ -87,9 +95,7 @@ module GameTables
 
       # The line of the roll and those it wrote after it (its death saving throws, a saving throw asked), in their
       # order: appended again by the answer, a line already received moves to the end of the feed (Turbo)
-      def lines_written_since(line)
-        @game_table.chat_messages.where(kind: "event", id: line.id..).order(:id).to_a
-      end
+      def lines_written_since(line) = @game_table.chat_messages.where(kind: "event", id: line.id..).order(:id).to_a
 
       # A player's character concentrating then makes its saving throw (RollRequests::ConcentrationSave)
       def send_the_wound
@@ -134,14 +140,15 @@ module GameTables
         @token.sheet_in_play[attacks_field&.dig("key")]
       end
 
-      def target
+      def target(part)
         return if params[:target].blank?
 
-        targets = TurnAttacks::CreatureTargets.new(@token, reacting_to: ReactionOffers.creature_line_for(@token))
+        line = ReactionOffers.creature_line_measuring(@token, damage: part == "damage")
+        targets = TurnAttacks::CreatureTargets.new(@token, reacting_to: line)
         targets.find(params[:target]) or raise ActiveRecord::RecordNotFound
       end
 
-      # Its attack of opportunity on the character that left its reach answers the line: « Faire réagir » goes
+      # Its attack of opportunity on the character that left its reach answers the line: the gold card goes
       def answer_the_reaction
         line = ReactionOffers.creature_line_for(@token)
         line && line.event_params["target_token_id"] == @target&.token&.id && ReactionOffers.close(line, ReactionOffers::CAST)

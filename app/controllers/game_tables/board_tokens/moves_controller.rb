@@ -14,8 +14,10 @@ module GameTables
     class MovesController < ApplicationController
       include BoardMapOfTable
       include SharesConditions
+      include WaitsForAReaction
 
       before_action :set_participation_and_token
+      before_action :wait_for_the_game_master_reaction, unless: -> { @participation.game_master? }
 
       def update
         column, row = params.require(%i[column row]).map { |value| Integer(value, exception: false) }

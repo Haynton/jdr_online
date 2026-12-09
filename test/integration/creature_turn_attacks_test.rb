@@ -18,13 +18,16 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     sign_in @game_master
   end
 
-  test "a character out of the reach of the attack chosen is not offered; at long range, the pill says so" do
+  test "an attack that reaches nobody is greyed, the next chosen; at long range, the pill says so" do
     move_grom_away
 
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
 
     assert_select "fieldset[data-line='0'] input[name=target][value='#{@grom_token.id}']", count: 0
-    assert_select "[data-turn-attack-form-target=step]", text: "Personne à portée de cette attaque."
+    # The scimitar greyed, the bow that reaches him chosen instead
+    assert_select "input[name=attack][value='0'][disabled]"
+    assert_select "input[name=attack][value='1'][checked]"
+    assert_select "[data-turn-attack-form-target=step]", text: "Cliquez sur le plateau un personnage allumé."
     assert_select "fieldset[data-line='1'] label", text: /désavantage/
     assert_select "button[name=part][value=hit][disabled]"
   end

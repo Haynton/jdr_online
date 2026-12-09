@@ -1,7 +1,8 @@
 module FeedUndos
   # The damage of a creature undone by the game master (TurnAttacks::DamageTaken, decision of Anthony, 5 December): its
   # target gets back the hit points and the temporary hit points it really lost (kept on the line). Nothing of the turn
-  # to give back: the attack spent its action with « Toucher ». A target removed since is left out
+  # to give back: the attack spent its action with « Toucher ». A target removed since is left out; the line the table
+  # read for it struck through too
   class CreatureDamage < Base
     EVENT_KEYS = [DiceRolls::CreatureAttackRecorder::DAMAGE_EVENT_KEYS[:dealt]].freeze
     SCOPE = "game_rooms.chat.undo.creature_damage".freeze
@@ -21,13 +22,21 @@ module FeedUndos
     def put_back
       target = locked_token("target_token_id")
       undo_the_line
-      return Result.new unless target
+      lines = [told_line].compact
+      return Result.new(lines:) unless target
 
       character = target.character
       character.lock!
       give_back(target)
       character.save!
-      character.pc? ? Result.new(character:) : Result.new(target:)
+      character.pc? ? Result.new(character:, lines:) : Result.new(target:, lines:)
+    end
+
+    # The line the table read for it (TurnAttacks::CreatureAttackTold), struck through with it
+    def told_line
+      line = @line.game_table.chat_messages.where(event_key: TurnAttacks::CreatureAttackTold::STRUCK_KEYS)
+                  .find_by("event_params->>'told_line_id' = ?", @line.id.to_s)
+      line&.tap { |told| told.update!(undone_at: Time.current) }
     end
 
     def give_back(target)

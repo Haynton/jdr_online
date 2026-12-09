@@ -11,6 +11,9 @@ module GameTables
       include TokenOfPlayer
       include SharesCharacterChanges
       include SharesSpellHealing
+      include WaitsForAReaction
+
+      before_action :wait_for_the_game_master_reaction, only: :create
 
       def create
         spell = params.require(:spell)

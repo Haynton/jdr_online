@@ -34,6 +34,31 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
     assert_no_selector "[data-aim-marks]"
   end
 
+  test "a creature that walks away while the window is open: the window works its reach out again" do
+    find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
+    assert_selector "dialog[open] [data-line='0'] input[name=target][value='#{@goblin.id}']", visible: :all
+
+    @goblin.update!(column: 9, row: 9)
+    BoardTokensSender.new(@game_table).call
+
+    assert_selector "dialog[open] label", text: /Hache\s*Hors de portée/m
+    assert_no_selector "dialog[open] [data-line='0'] input[name=target][value='#{@goblin.id}']", visible: :all
+  end
+
+  test "while the game master decides on a reaction, Grom dropped elsewhere goes back, and a bubble says why" do
+    ChatMessage.record_event(@game_table, ReactionOffers::CreatureReachLeft::EVENT_KEY, game_master_only: true,
+                                          creature: "Gobelin", creature_token_id: @goblin.id, target: "Grom",
+                                          target_token_id: @grom_token.id, reaction: ReactionOffers::AWAITED,
+                                          round: @game_table.turn_by_turn.round)
+
+    start = screen_point(34, 29)
+    page.driver.browser.action.move_to_location(*start).click_and_hold
+        .move_to_location(start.first + 10, start.last).move_to_location(*screen_point(33, 29)).release.perform
+
+    assert_selector "[role=alert]", text: "Le MJ décide d'une réaction"
+    assert_equal 34, @grom_token.reload.column
+  end
+
   test "the attack rolls in its window, the bonus of « Attaquer » under it, its damage after a hit, then it goes away" do
     find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
     assert_selector "dialog[open] [data-controller~=turn-attack-form]"
@@ -68,6 +93,16 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
       click_on "Lancer les dégâts"
       assert_text(/dégâts tranchants/, wait: 10)
     end
+  end
+
+  def screen_point(column, row)
+    board = find("svg[data-room-board-target=map]")
+    page.evaluate_script(<<~JS, board.native, column, row).map(&:round)
+      (function (board, column, row) {
+        const point = new DOMPoint((column + 0.5) * 24, (row + 0.5) * 24).matrixTransform(board.getScreenCTM())
+        return [point.x, point.y]
+      })(arguments[0], arguments[1], arguments[2])
+    JS
   end
 
   # The window covers the top left of the board in the small window of the tests: Grom and the goblin in the bottom

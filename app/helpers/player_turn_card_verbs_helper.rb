@@ -23,8 +23,11 @@ module PlayerTurnCardVerbsHelper
   }.freeze
   RAIL_CLASSES = "flex min-w-0 items-center gap-1.5".freeze
 
-  def verb_button_classes(key)
-    "#{BUTTON_CLASSES} #{HUD_TONES.fetch(BUTTON_TONES.fetch(key))}"
+  # shrinks: a button whose name stays written on a phone (the game master's), cut by « … » rather than under the
+  # next one
+  def verb_button_classes(key, shrinks: false)
+    classes = shrinks ? BUTTON_CLASSES.sub("shrink-0", "min-w-0") : BUTTON_CLASSES
+    "#{classes} #{HUD_TONES.fetch(BUTTON_TONES.fetch(key))}"
   end
 
   # The verbs of the turn the template offers, in the order of the mockup: what each opens, and why it greys

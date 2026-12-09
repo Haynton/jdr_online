@@ -50,6 +50,18 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert_equal 1, @game_table.chat_messages.where(event_key: line.event_key).count
   end
 
+  test "a weapon that reaches no creature is greyed, « Hors de portée »; the first one that reaches is chosen" do
+    @goblin.update!(column: 9, row: 1)
+    start_the_turns
+    sign_in @player
+
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+
+    assert_select "input[name=line][value='0'][disabled]"
+    assert_select "label", text: /Hache\s*Hors de portée/m
+    assert_select "input[name=line][value='1'][checked]:not([disabled])"
+  end
+
   test "a creature out of reach, out of its turn, or the game master: no attack" do
     start_the_turns
     sign_in @player

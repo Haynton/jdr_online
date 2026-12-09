@@ -1,13 +1,14 @@
 require "application_system_test_case"
 
 # The game master's card while the turns run, and the window of the actions of a fighter above it (mockup
-# turn-bottom.html): the card of the creature that plays opens by itself; once the player who plays leaves the reach of
-# creatures, « Faire réagir » opens the one that reacts on « Attaquer », the player aimed, or lights them to pick one
-# (ReactionOffers::CreatureReachLeft). « Tour suivant » passes the turn, the portraits keeping their place; « Fin du
+# turn-bottom.html): the card of the creature that plays opens by itself; once the player who plays leaves the reach
+# of creatures, a small gold card opens above his own, whose « Attaquer » opens the creature on its window
+# « Attaquer », the player aimed (ReactionOffers::CreatureReachLeft). « Tour suivant » passes the turn, the portraits keeping their place; « Fin du
 # tour par tour » ends the turns
 class GameMasterTurnCardTest < ApplicationSystemTestCase
   # Sent live, in the language of the template of the test
-  MAKE_REACT = "##{ReactionPromptsHelper::MAKE_REACT_ID} button[data-spec=make-react]".freeze
+  MAKE_REACT = "##{ReactionPromptsHelper::MAKE_REACT_ID} dialog[open] button[data-spec=make-react]".freeze
+  REACTION_CARD = "##{ReactionPromptsHelper::MAKE_REACT_ID} dialog".freeze
   ATTACKS = [{ "name" => "Cimeterre", "to_hit" => 4, "damage" => "1d6+2 tranchants", "reach" => 1.5 }].freeze
 
   setup do
@@ -34,19 +35,38 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     TurnByTurns::Ready.new(@game_table.reload).call
   end
 
-  test "Aria walks out of the goblin's reach: « Faire réagir » opens its card on « Attaquer », Aria aimed" do
+  test "Aria walks out of the goblin's reach: the gold card opens; « Attaquer » opens the goblin, Aria aimed" do
     open_room_as_game_master
-    assert_no_selector MAKE_REACT
+    assert_no_selector REACTION_CARD, visible: :all
 
     walk_aria_to(2, 6)
+    assert_no_selector "dialog:modal"
     find(MAKE_REACT).click
 
-    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
+    # Its window « Attaquer » alone, not its card, which would stay open out of its turn
     within("dialog#turn-attack-dialog[open]") do
+      assert_selector "input[name=opportunity]", visible: :all
       assert_selector "input[name=target][value='#{@aria_token.id}']:checked", visible: :all
       assert_selector "button[name=part]:not([disabled])", text: "Toucher"
     end
-    assert_no_selector "[data-act-window-target=hint]"
+    assert_no_selector "##{ActionWindowsHelper::DIALOG_ID}[open]"
+    # Out of the way while the game master attacks, back once he closes « Attaquer » without striking
+    assert_no_selector "#{REACTION_CARD}[open]"
+    find("dialog#turn-attack-dialog[open]").send_keys(:escape)
+    assert_no_selector "dialog#turn-attack-dialog[open]"
+    assert_selector "#{REACTION_CARD}[open]"
+  end
+
+  test "a token moved while « Attaquer » is open: its reach is worked out again" do
+    open_room_as_game_master
+    within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
+    within("##{ActionWindowsHelper::DIALOG_ID}[open]") { click_on "Attaquer" }
+    assert_selector "dialog#turn-attack-dialog[open] input[name=target][value='#{@aria_token.id}']", visible: :all
+
+    @aria_token.update!(column: 9, row: 9)
+    BoardTokensSender.new(@game_table).send_game_master_tokens
+
+    assert_no_selector "dialog#turn-attack-dialog[open] input[name=target][value='#{@aria_token.id}']", visible: :all
   end
 
   test "the portrait of a creature opens its window on « En jeu »; Escape closes it, and only it" do
@@ -62,40 +82,20 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  test "of two creatures left behind, « Faire réagir » lights them; the token picked opens its window of actions" do
+  test "of two creatures left behind, the card offers each; « Ignorer » lets them both go" do
     add_a_second_goblin
     open_room_as_game_master
     walk_aria_to(2, 6)
-    find(MAKE_REACT).click
+    assert_selector MAKE_REACT, count: 2
+    find(MAKE_REACT, text: /Gobelin archer/).click
+    assert_selector "dialog#turn-attack-dialog[open]", text: /Gobelin archer/
+    find("dialog#turn-attack-dialog[open]").send_keys(:escape)
 
-    assert_selector "[data-act-window-target=hint]", text: "Choisissez la créature qui réagit"
-    assert_selector "[data-aim-marks] circle", count: 2
-    assert_selector "[data-aim-marks] animate", count: 2, visible: :all
-    find("[data-board-token-id='#{@goblin_token.id}']").click
+    within("#{REACTION_CARD}[open]") { find("form[action$='creature_reactions'] button").click }
 
-    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
-    assert_no_selector "dialog#npc-dialog[open]"
-    assert_no_selector "[data-act-window-target=hint]"
-    # Its window « Attaquer » aims at Aria alone, where she left its reach
-    assert_selector "dialog#turn-attack-dialog[open] input[name=target][value='#{@aria_token.id}']:checked", visible: :all
-    assert_selector "[data-aim-marks] circle", count: 1
-  end
-
-  test "Escape or « Faire réagir » again leaves the choice of the creature that reacts" do
-    add_a_second_goblin
-    open_room_as_game_master
-    walk_aria_to(2, 6)
-    find(MAKE_REACT).click
-    assert_selector "[data-act-window-target=hint]"
-
-    find("body").send_keys(:escape)
-    assert_no_selector "[data-act-window-target=hint]"
-    assert_no_selector "[data-aim-marks]", visible: :all
-
-    find(MAKE_REACT).click
-    assert_selector "[data-aim-marks] circle", count: 2
-    find(MAKE_REACT).click
-    assert_no_selector "[data-aim-marks]", visible: :all
+    assert_no_selector REACTION_CARD, visible: :all
+    lines = @game_table.chat_messages.where(event_key: ReactionOffers::CreatureReachLeft::EVENT_KEY)
+    assert_equal([ReactionOffers::IGNORED] * 2, lines.map { |line| line.event_params["reaction"] })
   end
 
   test "the card of the creature that plays opens by itself and follows the turn; « Fin du tour par tour » ends the turns" do
@@ -156,7 +156,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
   private
 
   # Her walk on her turn, as the server takes it (GameTables::BoardTokens::MovesController): the lines of the
-  # creatures she leaves behind, « Faire réagir » sent to the page
+  # creatures she leaves behind, the card of the game master sent to the page
   def walk_aria_to(column, row)
     wait_for_controller("[data-controller~=act-window]", "act-window")
     walk = @aria_token.reload.walk_as_a_player(column, row)

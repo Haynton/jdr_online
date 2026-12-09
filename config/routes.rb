@@ -219,6 +219,8 @@ Rails.application.routes.draw do
       resource :players_initiatives, only: :create
       resource :turn_order, only: :update
       resource :next_turn, only: :create
+      # « Ignorer » of the game master's card when a character leaves the reach of creatures (game_rooms/_make_react)
+      resource :creature_reactions, only: :destroy
       # « Fin de tour » of a player, on the turn of their character or of one of its companions
       resource :turn_end, only: :create
       # What the game room shows someone, asked again by their page after a lost connection (RoomResync)

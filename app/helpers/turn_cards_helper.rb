@@ -65,14 +65,6 @@ module TurnCardsHelper
   GAME_MASTER_ROUND_ICON_CLASSES = %w[
     grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary-soft text-primary-soft-ink
   ].join(" ").freeze
-  # Above « Agir » while the game master picks the creature that reacts (act_window_controller.js); in the dock on a
-  # phone
-  REACTING_HINT_CLASSES = %w[
-    absolute right-0 bottom-[calc(100%+0.5rem)] rounded-full border border-chosen-line bg-primary-soft px-3 py-1.25
-    text-xs leading-[normal] font-semibold whitespace-nowrap text-primary-soft-ink shadow-md max-md:static
-    max-md:basis-full max-md:text-center max-md:whitespace-normal max-md:shadow-none
-  ].join(" ").freeze
-
   # « +N » beside the pill on a phone, like the one at the end of a side of the card (game_rooms/_story_party_more)
   PHONE_OTHERS_BUTTON_CLASSES = %w[
     pointer-events-auto flex h-9 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border
@@ -82,7 +74,7 @@ module TurnCardsHelper
   ].join(" ").freeze
 
   # What the card of the actions needs to know (act_window_controller.js): the token of the one who plays, whether a
-  # player plays (then « Faire réagir » picks the creature that reacts), the place of that player, the address of the
+  # player plays (then the gold card of a reaction may show), the place of that player, the address of the
   # window of a token
   def act_window_data(game_room, middle)
     { act_window_url_value: action_window_url_template(game_room.game_table),

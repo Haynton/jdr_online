@@ -98,16 +98,16 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the game master's card while a player plays: « Demander un jet », « Tour suivant », no « Faire réagir »" do
+  test "the game master's card while a player plays: « Demander un jet », « Tour suivant », no reaction card" do
     start_the_turns(@aria_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    # « Faire réagir » waits for a creature whose reach the player leaves (creature_reach_left_test.rb); « Demander un
+    # The gold card waits for a creature whose reach the player leaves (creature_reach_left_test.rb); « Demander un
     # jet » (of this player alone) and « Tour suivant »
     assert_select "##{ActionWindowsHelper::DOCK_ID}" do
-      assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", count: 0
+      assert_select "##{ReactionPromptsHelper::MAKE_REACT_ID} dialog", count: 0
       assert_select "button[data-roll-request-opener][data-participation-id=?]",
                     @aria_token.character.participation.id.to_s, text: "Demander un jet"
       assert_select "button", text: "Tour suivant"

@@ -189,6 +189,18 @@
   }
 }
 
+/* animate-asking: the gold halo of a card that waits for the player's answer (game_rooms/_reaction_prompt, mockup
+   turn-bottom.html .win.asked), breathing until it is answered. Used with motion-safe:, like fade-in */
+@theme {
+  --animate-asking: asking 2.4s ease-in-out infinite;
+
+  @keyframes asking {
+    50% {
+      box-shadow: 0 10px 24px rgb(0 0 0 / 0.18), 0 0 0 4px color-mix(in oklab, var(--color-brass) 22%, transparent);
+    }
+  }
+}
+
 /* The dice of a roll (shared/_die), three movements played together, each in one piece (decision of 28 November: a
    single animation with several steps jerked), each die its own way through CSS variables and its own delay
    (die_motion_style: it bounces --die-bounce % of its height, turns from --die-spin-from, tips over to --die-tilt):
