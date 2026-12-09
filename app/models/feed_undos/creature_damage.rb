@@ -4,7 +4,8 @@ module FeedUndos
   # to give back: the attack spent its action with « Toucher ». A target removed since is left out; the line the table
   # read for it struck through too
   class CreatureDamage < Base
-    EVENT_KEYS = [DiceRolls::CreatureAttackRecorder::DAMAGE_EVENT_KEYS[:dealt]].freeze
+    EVENT_KEYS = [DiceRolls::CreatureAttackRecorder::DAMAGE_EVENT_KEYS[:dealt],
+                  *RollRequests::SaveDamage::DEALT_KEYS.values].freeze
     SCOPE = "game_rooms.chat.undo.creature_damage".freeze
 
     # Every line of a damage dealt keeps what it took
@@ -13,8 +14,8 @@ module FeedUndos
     def self.question(line)
       params = line.event_params
       key = params["temporary_hit_points_taken"].to_i.positive? ? "temporary" : "question"
-      ["#{SCOPE}.#{key}",
-       params.slice("creature", "target", "hit_points_taken", "temporary_hit_points_taken").symbolize_keys]
+      ["#{SCOPE}.#{key}", { creature: params["creature"] || params["damage_text"],
+                            **params.slice("target", "hit_points_taken", "temporary_hit_points_taken").symbolize_keys }]
     end
 
     private

@@ -3,7 +3,9 @@
 # checks of the template, or free dice; a bonus added, a mode (advantage), a difficulty kept by the game master, and
 # who reads the results. One answer per player asked, filled when the server rolls (RollRequests::AnswerRoller).
 # purpose: why the server asked it itself, nil for a roll of the game master; « concentration », the saving throw of a
-# character hurt while concentrating (RollRequests::ConcentrationSave), whose failure ends it
+# character hurt while concentrating (RollRequests::ConcentrationSave), whose failure ends it.
+# damage: what the roll decides against a difficulty (a dragon's breath, « 16d6 feu »), dealt by
+# RollRequests::SaveDamage once everyone asked has rolled: all of it on a failure, half on a success if half_on_success
 class RollRequest < ApplicationRecord
   # Who reads a result in the feed: the whole table, the player who rolled and the game master, the game master alone
   # (the player rolls without seeing it: a trap they must not guess)
@@ -23,6 +25,8 @@ class RollRequest < ApplicationRecord
   validates :result_seen_by, inclusion: { in: RESULT_SEEN_BY }
   validates :purpose, inclusion: { in: PURPOSES }, allow_nil: true
   validate :field_offered, if: :field_key
+  validates :damage, length: { maximum: 100 }, allow_nil: true
+  validate :damage_rolled, if: :damage
 
   scope :open, -> { where(closed_at: nil) }
 
@@ -56,7 +60,17 @@ class RollRequest < ApplicationRecord
     Array(game_table.dice_rolls["modes"]).find { |candidate| candidate["key"] == mode_key } if mode_key
   end
 
+  def deals_damage?
+    damage.present?
+  end
+
   private
+
+  # Its dice rolled by the server, against a difficulty that says who fails
+  def damage_rolled
+    errors.add(:damage, :invalid) if CreatureDamage.parts(damage).empty?
+    errors.add(:difficulty, :blank) if difficulty.nil?
+  end
 
   def field_offered
     errors.add(:field_key, :inclusion) unless field

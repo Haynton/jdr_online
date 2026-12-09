@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // (data-participation-id), the creatures of the board below them. Offers the difficulties of the table (RollRequests::Difficulties), shows the fields of the section chosen (the others are disabled, never sent), keeps
 // « Toute la table » in step with the players, steps the numbers, and closes once the request is sent
 export default class extends Controller {
-  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit"]
+  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit", "damage", "halfOnSuccess"]
 
   openFrom(event) {
     const opener = event.target.closest("[data-roll-request-opener]")
@@ -16,6 +16,7 @@ export default class extends Controller {
       player.checked = !participationId || player.value === participationId
     })
     this.choosePlayer()
+    this.clearTheDamage()
     this.startWithoutDifficulty()
     if (creatureDifficulty) this.setDifficulty(creatureDifficulty, creatureName)
     this.loadFrames()
@@ -35,8 +36,25 @@ export default class extends Controller {
   startWithoutDifficulty() {
     this.noDifficultyTarget.checked = true
     this.difficultyTarget.disabled = true
+    this.followTheDifficulty()
     this.chosenOfferName = null
     this.markOffers()
+  }
+
+  clearTheDamage() {
+    if (!this.hasDamageTarget) return
+
+    this.damageTarget.value = ""
+    this.halfOnSuccessTarget.checked = true
+  }
+
+  // A damage needs a difficulty, that says who fails: without one, it is neither asked nor sent
+  followTheDifficulty() {
+    if (!this.hasDamageTarget) return
+
+    const off = this.difficultyTarget.disabled
+    this.damageTarget.disabled = off
+    this.halfOnSuccessTarget.disabled = off
   }
 
   takeDifficulty(event) {
@@ -140,10 +158,12 @@ export default class extends Controller {
   useDifficulty() {
     this.noDifficultyTarget.checked = false
     this.difficultyTarget.disabled = false
+    this.followTheDifficulty()
   }
 
   toggleDifficulty(event) {
     this.difficultyTarget.disabled = event.target.checked
+    this.followTheDifficulty()
     this.markOffers()
   }
 

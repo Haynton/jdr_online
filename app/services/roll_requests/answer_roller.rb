@@ -24,6 +24,7 @@ module RollRequests
       fill(result)
       record(result)
       Screens.new(@game_table).rolled(@answer)
+      SaveDamage.new(@request, random: @random).call
       ConcentrationLoss.new(character).call if @request.concentration? && @answer.outcome == :failure
       @answer
     end

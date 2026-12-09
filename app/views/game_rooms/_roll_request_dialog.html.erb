@@ -130,6 +130,25 @@
         <%= render "game_rooms/roll_request_number", name: "roll_request[bonus]", value: 0, label: t(".bonus"),
                                                      min: DiceRolls::Roller::BONUSES.min, max: DiceRolls::Roller::BONUSES.max %>
       </div>
+
+      <%# Damage the difficulty decides (a dragon's breath), dealt by the server once everyone has rolled
+          (RollRequests::SaveDamage); off without a difficulty %>
+      <div class="flex flex-col gap-1.5">
+        <label for="roll-request-damage" class="<%= roll_request_legend_classes(spaced: false) %>"><%= t(".damage") %></label>
+        <div class="flex flex-wrap items-center gap-2">
+          <%= text_field_tag "roll_request[damage]", nil, id: "roll-request-damage", disabled: true, autocomplete: "off",
+                             maxlength: 100, placeholder: t(".damage_placeholder"),
+                             class: "#{SimpleFormFieldClasses::INPUT} max-w-48",
+                             data: { roll_request_form_target: "damage" } %>
+          <label class="<%= roll_request_chip_classes %>">
+            <%= hidden_field_tag "roll_request[half_on_success]", "0", id: nil %>
+            <%= check_box_tag "roll_request[half_on_success]", "1", true, id: "roll-request-half-on-success", class: "sr-only",
+                              disabled: true, data: { roll_request_form_target: "halfOnSuccess" } %>
+            <%= t(".half_on_success") %>
+          </label>
+        </div>
+        <p class="text-xs text-muted"><%= t(".damage_help") %></p>
+      </div>
         </div>
       </div>
     </div>

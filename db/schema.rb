@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_083134) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_084832) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -319,6 +319,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_083134) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "purpose"
+    t.string "damage"
+    t.boolean "half_on_success", default: false, null: false
     t.index ["game_table_id"], name: "index_roll_requests_on_game_table_id"
     t.check_constraint "result_seen_by::text = ANY (ARRAY['table'::character varying, 'roller'::character varying, 'game_master'::character varying]::text[])", name: "roll_requests_result_seen_by_check"
   end

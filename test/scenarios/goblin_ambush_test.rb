@@ -113,6 +113,49 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
     assert_equal before, current_hit_points(@brunhild)
   end
 
+  test "S1.13 a breath of 4d6 fire: a failed Dexterity save takes it all, and the game master gives it back" do
+    before = current_hit_points(@brunhild)
+    request = ask_a_breath(participation_ids: [@brunhild.participation_id])
+    answer_the_breath(request, 3, 6, 6, 6, 6)
+
+    assert_equal before - 24, current_hit_points(@brunhild)
+    assert_equal %w[save_damage_rolled save_damage_failed],
+                 @game_table.chat_messages.where(event_key: %w[save_damage_rolled save_damage_failed]).pluck(:event_key)
+    assert_includes feed_text, "Brunhild rate son jet et perd <strong>24</strong> PV"
+    FeedUndos.of(last_line).new(last_line).call
+    assert_equal before, current_hit_points(@brunhild)
+  end
+
+  test "S1.13 bis a successful save takes half, the damage dealt once when the last one rolls" do
+    before = current_hit_points(@brunhild)
+    request = ask_a_breath(participation_ids: [@brunhild.participation_id], character_ids: [@goblins[0].id])
+    goblin_answer = request.answers.find(&:creature?)
+    goblin_before = current_hit_points(@goblins[0])
+    answer_the_breath(request, 18, 6, 6, 6, 6)
+
+    assert_equal before - 12, current_hit_points(@brunhild)
+    goblin_loss = goblin_answer.reload.outcome == :failure ? 24 : 12
+    assert_equal [goblin_before - goblin_loss, 0].max, @goblin_tokens[0].reload.hit_points["current"]
+    assert_equal 1, @game_table.chat_messages.where(event_key: "save_damage_rolled").count
+  end
+
+  test "S1.13 quater closed before everyone rolled, the damage goes to those who rolled alone" do
+    before = current_hit_points(@brunhild)
+    request = ask_a_breath(participation_ids: [@brunhild.participation_id], character_ids: [@goblins[0].id])
+    assert_equal 0, @game_table.chat_messages.where(event_key: "save_damage_rolled").count
+
+    RollRequests::Closer.new(@game_table.participations.game_master.first, request).call
+    assert_equal 1, @game_table.chat_messages.where(event_key: "save_damage_rolled").count
+    assert_equal before, current_hit_points(@brunhild)
+    assert_operator @goblin_tokens[0].reload.hit_points["current"], :<, @goblins[0].hit_points["max"]
+  end
+
+  test "S1.13 ter a damage without a difficulty is refused" do
+    assert_raises(RollRequests::Sender::InvalidRequest) do
+      ask_a_breath(participation_ids: [@brunhild.participation_id], difficulty: nil)
+    end
+  end
+
   test "S1.10 walking away from a goblin within reach offers its attack of opportunity" do
     skip "Gap: leaving the reach of an enemy offers nothing to the game master"
     start_the_turns(@brunhild_token, *@goblin_tokens)
@@ -179,5 +222,18 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
 
     assert_empty @brunhild_token.reload.extra_turn_actions
     assert_equal 0, @brunhild.reload.resource("action_surge").used
+  end
+
+  private
+
+  def ask_a_breath(difficulty: 15, **asked)
+    game_master = @game_table.participations.game_master.first
+    RollRequests::Sender.new(game_master, field_key: "dexterity_save", difficulty:, damage: "4d6 feu",
+                                          half_on_success: "1", **asked).call
+  end
+
+  def answer_the_breath(request, *faces)
+    answer = request.answers.find { |candidate| !candidate.creature? }
+    RollRequests::AnswerRoller.new(answer.participation, answer, random: FixedDice.new(*faces)).call
   end
 end

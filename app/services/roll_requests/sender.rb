@@ -10,7 +10,8 @@ module RollRequests
     class InvalidRequest < StandardError; end
 
     # asked: participation_ids, character_ids (creatures of the board), field_key (or sides and count for free dice),
-    # bonus, mode_key, difficulty, result_seen_by; purpose, only when the server asks it itself (RollRequest::PURPOSES)
+    # bonus, mode_key, difficulty, result_seen_by, damage, half_on_success; purpose, only when the server asks it
+    # itself (RollRequest::PURPOSES)
     def initialize(game_master, asked)
       @game_master = game_master
       @game_table = game_master.game_table
@@ -38,9 +39,17 @@ module RollRequests
       @game_table.roll_requests.new(**die, bonus: @asked[:bonus].to_i, mode_key: @asked[:mode_key].presence,
                                            difficulty: @asked[:difficulty].presence&.to_i,
                                            result_seen_by: @asked[:result_seen_by].presence || "table",
-                                           purpose: @asked[:purpose])
+                                           purpose: @asked[:purpose], **damage)
     rescue DiceRolls::Roller::InvalidRoll => error
       raise InvalidRequest, error.message
+    end
+
+    # What the roll decides against its difficulty (a dragon's breath), nothing when no damage is written
+    def damage
+      text = @asked[:damage].to_s.squish.presence
+      return {} unless text
+
+      { damage: text, half_on_success: ActiveModel::Type::Boolean.new.cast(@asked[:half_on_success]) == true }
     end
 
     # A field of the sheet rolls one die of the checks; free dice say their own
