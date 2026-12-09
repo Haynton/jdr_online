@@ -192,6 +192,18 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
     assert_empty @brunhild_token.reload.turn_actions_spent
   end
 
+  test "S1.11 bis undone on a later turn, Second Wind still takes its hit points and gives its use back" do
+    wound(@brunhild, 15)
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "second_wind", random: FixedDice.new(6)).call
+    line = last_line
+    pass_the_turns_until_hers
+    FeedUndos.of(line).new(line).call
+
+    assert_equal @brunhild.hit_points["max"] - 15, current_hit_points(@brunhild)
+    assert_equal 0, @brunhild.reload.resource("second_wind").used
+  end
+
   test "S1.12 Action Surge gives one more action on this turn, without spending one" do
     start_the_turns(@brunhild_token, *@goblin_tokens)
     weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 2)
@@ -239,5 +251,13 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
   def answer_the_breath(request, *faces)
     answer = request.answers.find { |candidate| !candidate.creature? }
     RollRequests::AnswerRoller.new(answer.participation, answer, random: FixedDice.new(*faces)).call
+  end
+
+  # Round after round until her own turn starts again: what was spent on the turn before is fresh
+  def pass_the_turns_until_hers
+    loop do
+      TurnByTurns::NextTurn.new(@game_table).call
+      break if @game_table.turn_by_turn.reload.current_board_token_id == @brunhild_token.id
+    end
   end
 end

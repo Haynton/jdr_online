@@ -1,8 +1,8 @@
 module FeedUndos
   # A general action undone by the game master (GeneralActions::Take, decisions of 4 December): the action of the turn
   # comes back, and its effect is undone while that turn lasts (« Foncer »: the speed added to the moves taken away,
-  # GeneralActionEffects), the condition it gave taken away. A reaction described by a player (GeneralActions::React)
-  # only gives its reaction back
+  # GeneralActionEffects); its use, its heal and the condition it gave, even after that turn. A reaction described by
+  # a player (GeneralActions::React) only gives its reaction back
   class GeneralAction < Base
     EVENT_KEYS = %w[general_action_taken general_action_healed improvised_action_taken improvised_reaction_taken].freeze
     QUESTION_KEYS = {
@@ -25,12 +25,18 @@ module FeedUndos
     def put_back
       fighter = locked_token("fighter_token_id")
       undo_the_line
-      return Result.new(fighter:) unless fighter && action_given_back?(fighter)
+      return Result.new(fighter:) unless fighter
 
-      GeneralActionEffects.find(@params["effect"])&.undo(fighter, @params)
+      undo_what_lasted_its_turn(fighter)
       character = give_back_the_use(fighter)
       holder = take_back_the_condition(fighter)
       Result.new(fighter:, character: holder || character, healed: take_back_the_healed(character))
+    end
+
+    # The action of the turn and what lasted only that turn (« Foncer », an action gained); a use, a heal and a
+    # condition come back whenever it is undone
+    def undo_what_lasted_its_turn(fighter)
+      GeneralActionEffects.find(@params["effect"])&.undo(fighter, @params) if action_given_back?(fighter)
     end
 
     # An action that spends no action of the turn (Action Surge) is undone while its fighter plays
