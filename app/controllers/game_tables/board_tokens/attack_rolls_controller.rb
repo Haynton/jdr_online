@@ -38,7 +38,7 @@ module GameTables
         record_the_attack(part)
         follow_the_attack
         render formats: :turbo_stream
-      rescue DiceRolls::Roller::InvalidRoll, TurnAttacks::CreatureAttackCount::Refused
+      rescue DiceRolls::Roller::InvalidRoll, TurnAttacks::CreatureAttackCount::Refused, TurnAttacks::WeaponAttack::Refused
         head :unprocessable_content
       end
 
@@ -78,7 +78,8 @@ module GameTables
       def record_the_attack(part)
         ActiveRecord::Base.transaction do
           @counted = part == "hit" && TurnAttacks::CreatureAttackCount.new(@token).call
-          @chat_message = DiceRolls::CreatureAttackRecorder.new(@token, @attack, part, target: @target).call
+          @chat_message = DiceRolls::CreatureAttackRecorder.new(@token, @attack, part, target: @target)
+                                                           .with_choices(TurnAttacks::RollChoices.from(params)).call
           @answered = answer_the_reaction if part == "hit"
         end
         @from_window = params[:from] == "window"
@@ -136,9 +137,7 @@ module GameTables
         attack.is_a?(Hash) ? attack : raise(ActiveRecord::RecordNotFound)
       end
 
-      def attacks
-        @token.sheet_in_play[attacks_field&.dig("key")]
-      end
+      def attacks = @token.sheet_in_play[attacks_field&.dig("key")]
 
       def target(part)
         return if params[:target].blank?

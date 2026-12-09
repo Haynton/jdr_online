@@ -116,6 +116,10 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
   test "S1.13 a breath of 4d6 fire: a failed Dexterity save takes it all, and the game master gives it back" do
     before = current_hit_points(@brunhild)
     request = ask_a_breath(participation_ids: [@brunhild.participation_id])
+    # The follow-up of the game master says what is at stake
+    I18n.with_locale(:fr) do
+      assert_includes ApplicationController.helpers.roll_request_details(request), "4d6 feu, moitié sur une réussite"
+    end
     answer_the_breath(request, 3, 6, 6, 6, 6)
 
     assert_equal before - 24, current_hit_points(@brunhild)

@@ -11,6 +11,7 @@ module GameTables
     def create
       request = RollRequests::Sender.new(@game_master, request_params).call
       @rolled_answers = request.answers.reload.select(&:rolled?)
+      spend_the_action_of_the_creature(request)
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to game_table_path(@game_master.game_table) }
@@ -48,6 +49,15 @@ module GameTables
                                                    :result_seen_by, :damage, :half_on_success,
                                                    participation_ids: [], character_ids: [], own: {})
       asked.to_h.symbolize_keys
+    end
+
+    # Its breath spends the action of the creature whose turn it is, on both sides
+    def spend_the_action_of_the_creature(request)
+      token_id = params.dig(:roll_request, :spends_action_of).presence
+      return unless token_id && request.damage.present?
+
+      @acting_token = RollRequests::CreatureActionSpent.new(@game_master.game_table, token_id).call
+      TurnByTurns::TurnActionsSender.new(@game_master.game_table).after_an_action_spent(@acting_token) if @acting_token
     end
 
     # Without JavaScript, back to the room

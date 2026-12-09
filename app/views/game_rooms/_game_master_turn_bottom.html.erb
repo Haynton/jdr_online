@@ -46,7 +46,8 @@
           <button type="button" class="<%= verb_button_classes(:ask_roll, shrinks: true) %>" aria-haspopup="dialog"
                   <%= tag.attributes(data: { roll_request_opener: "", participation_id: asked_player&.id,
                                              creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter),
-                                             creature_name: (fighter.character.name unless fighter.side == :player) }) %>>
+                                             creature_name: (fighter.character.name unless fighter.side == :player),
+                                             **roll_request_opener_actor(fighter) }) %>>
             <%= render "shared/icons/d20", css_class: "size-4 shrink-0" %><span class="truncate"><%= t("game_rooms.combat_strip.ask_roll") %></span>
           </button>
         </div>

@@ -146,6 +146,12 @@
                               disabled: true, data: { roll_request_form_target: "halfOnSuccess" } %>
             <%= t(".half_on_success") %>
           </label>
+          <%# Opened from the card of a creature's turn: its action spent with the damage (a breath) %>
+          <label class="<%= roll_request_chip_classes %> hidden" data-roll-request-form-target="actionSpentChip">
+            <%= check_box_tag "roll_request[spends_action_of]", "", true, id: "roll-request-spends-action", class: "sr-only",
+                              disabled: true, data: { roll_request_form_target: "actionSpent" } %>
+            <%= t(".spends_action") %>
+          </label>
         </div>
         <p class="text-xs text-muted"><%= t(".damage_help") %></p>
       </div>

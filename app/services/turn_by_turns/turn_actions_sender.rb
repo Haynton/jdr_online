@@ -41,6 +41,11 @@ module TurnByTurns
       send_to_both_sides(token)
     end
 
+    # Spent by the game master asking a roll from the card of its turn (RollRequests::CreatureActionSpent)
+    def after_an_action_spent(token)
+      send_to_both_sides(token)
+    end
+
     private
 
     def send_to_both_sides(token)

@@ -14,7 +14,9 @@
 <% words = creature_attack_step_words %>
 <% aimed = creature_attack_aimed(reachable_by_attack[chosen_attack], local_assigns[:aimed]) %>
 <%= form_with url: game_table_board_token_attack_roll_path(game_table, token), class: "flex min-h-0 flex-1 flex-col",
-              data: { keeps_dialog_open: true, controller: "turn-attack-form", turn_attack_form_attacker_value: token.id,
+              data: { keeps_dialog_open: true, controller: "turn-attack-form unfold", turn_attack_form_attacker_value: token.id,
+                      unfold_more_label_value: t(".more"),
+                      unfold_less_label_value: t(".less"),
                       turn_attack_form_words_value: words, turn_attack_form_untargeted_value: untargeted,
                       action: "room-board:aim-token@window->turn-attack-form#aimFromBoard room-board:tokens-moved@window->turn-attack-form#followTheBoard" } do %>
   <%= hidden_field_tag :from, "window", id: nil %>
@@ -59,8 +61,14 @@
         <% end %>
       </fieldset>
     <% end %>
+    <%= render "game_rooms/attack_roll_choices", game_table:, id_prefix: "creature-attack", folded: true %>
   </div>
   <footer class="<%= TurnWindowsHelper::FOOT_CLASSES %>">
+    <button type="button" class="<%= TurnWindowsHelper::MORE_CLASSES %> hidden scripted:inline-flex"
+            aria-expanded="false" aria-controls="creature-attack-more"
+            data-unfold-target="opener" data-action="unfold#toggle">
+      <span data-unfold-target="openerLabel"><%= t(".more") %></span>
+    </button>
     <button type="submit" name="part" value="hit" class="<%= button_classes(:primary, size: :row) %> ml-auto"
             data-turn-attack-form-target="submit" <%= "disabled" unless untargeted || aimed %>><%= t(".hit") %></button>
   </footer>

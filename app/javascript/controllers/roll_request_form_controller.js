@@ -5,18 +5,19 @@ import { Controller } from "@hotwired/stimulus"
 // (data-participation-id), the creatures of the board below them. Offers the difficulties of the table (RollRequests::Difficulties), shows the fields of the section chosen (the others are disabled, never sent), keeps
 // « Toute la table » in step with the players, steps the numbers, and closes once the request is sent
 export default class extends Controller {
-  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit", "damage", "halfOnSuccess"]
+  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit", "damage", "halfOnSuccess", "actionSpent", "actionSpentChip"]
 
   openFrom(event) {
     const opener = event.target.closest("[data-roll-request-opener]")
     if (!opener) return
 
-    const { participationId, creatureDifficulty, creatureName } = opener.dataset
+    const { participationId, creatureDifficulty, creatureName, actorTokenId } = opener.dataset
     this.playerTargets.forEach((player) => {
       player.checked = !participationId || player.value === participationId
     })
     this.choosePlayer()
     this.clearTheDamage()
+    this.offerTheActionOf(actorTokenId)
     this.startWithoutDifficulty()
     if (creatureDifficulty) this.setDifficulty(creatureDifficulty, creatureName)
     this.loadFrames()
@@ -48,6 +49,16 @@ export default class extends Controller {
     this.halfOnSuccessTarget.checked = true
   }
 
+  // Opened from the card of a creature's turn: its action spent with the damage, chosen at first
+  offerTheActionOf(tokenId) {
+    if (!this.hasActionSpentTarget) return
+
+    this.actionSpentTarget.value = tokenId || ""
+    this.actionSpentTarget.checked = true
+    this.actionSpentChipTarget.hidden = !tokenId
+    this.actionSpentChipTarget.classList.remove("hidden")
+  }
+
   // A damage needs a difficulty, that says who fails: without one, it is neither asked nor sent
   followTheDifficulty() {
     if (!this.hasDamageTarget) return
@@ -55,6 +66,7 @@ export default class extends Controller {
     const off = this.difficultyTarget.disabled
     this.damageTarget.disabled = off
     this.halfOnSuccessTarget.disabled = off
+    if (this.hasActionSpentTarget) this.actionSpentTarget.disabled = off || !this.actionSpentTarget.value
   }
 
   takeDifficulty(event) {

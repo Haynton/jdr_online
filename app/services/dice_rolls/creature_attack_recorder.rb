@@ -18,8 +18,12 @@ module DiceRolls
       @part = part
       @target = target
       @random = random
+      @choices = TurnAttacks::RollChoices.none
       @game_table = token.character.game_table
     end
+
+    # The mode and the bonuses the game master chose for « Toucher », as a player does (TurnAttacks::RollChoices)
+    def with_choices(choices) = tap { @choices = choices }
 
     def call
       @part == "damage" ? record_damage : record_hit
@@ -28,18 +32,29 @@ module DiceRolls
     private
 
     def record_hit
-      status = @target&.status(@attack)
-      mode = to_hit_mode.for(status)
-      result = Roller.new(count: 1, sides: 20, bonus: @attack["to_hit"].to_i - penalty.value, mode:,
-                          random: @random).call
+      roll = to_hit_roll
+      result = card_roll(roll)
+      details = roll.params.except(:to_hit_roll).merge(notation: roll.d20.notation)
       armor_class = @target&.armor_class
-      details = mode_params(mode, status)
       return record(:creature_attack_rolled, result, **details, **critical_params(result, :hit)) unless armor_class
 
       outcome = outcome_of(result, armor_class)
       record(EVENT_KEYS.fetch(outcome), result, **details, **critical_params(result, outcome),
              target: @target.token.numbered_name, target_token_id: @target.token.id, armor_class:)
     end
+
+    # As a player's (TurnAttacks::ToHitRoll): the mode of the long range and of the conditions of the creature and of
+    # its target, what the levels of its conditions take from its d20 (exhaustion), the choices of the game master
+    def to_hit_roll
+      modes = TurnAttacks::ConditionModes.new(@game_table).for(@token, @target&.token, distance: @target&.distance)
+      penalty = TurnAttacks::ToHitPenalty.of(@token.conditions_holder)
+      conditions = TurnAttacks::ToHitRoll::Conditions.new(modes:, penalty:)
+      TurnAttacks::ToHitRoll.new(@game_table, @attack["to_hit"].to_i, @choices, random: @random, conditions:)
+                            .call(@target&.status(@attack))
+    end
+
+    # The big die counts the die the game master added (Bénédiction +1d4) in its bonus and its total
+    def card_roll(roll) = roll.d20.with(bonus: roll.d20.bonus + roll.bonus_die_total.to_i, total: roll.total)
 
     def critical_params(result, outcome)
       { critical: (true if outcome == :hit && critical?(result)) }.compact
@@ -51,25 +66,6 @@ module DiceRolls
 
       @target.present? &&
         TurnAttacks::ConditionModes.new(@game_table).critical_up_close?(@target.token, @target.distance)
-    end
-
-    # The mode of its d20 and the conditions that gave it and that took from it, kept on the line
-    def mode_params(mode, status)
-      { mode: mode&.dig("label"), mode_conditions: to_hit_mode.conditions_for(status).presence,
-        **penalty.params }.compact
-    end
-
-    # What the levels of its conditions take from its d20 (exhaustion)
-    def penalty
-      @penalty ||= TurnAttacks::ToHitPenalty.of(@token.conditions_holder)
-    end
-
-    # The mode of the long range (status :long) and of the conditions of the creature and of its target
-    def to_hit_mode
-      @to_hit_mode ||= TurnAttacks::ToHitMode.new(
-        @game_table, nil, TurnAttacks::ConditionModes.new(@game_table).for(@token, @target&.token,
-                                                                           distance: @target&.distance)
-      )
     end
 
     def outcome_of(result, armor_class)
