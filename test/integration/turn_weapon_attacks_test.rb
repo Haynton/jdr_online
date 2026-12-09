@@ -277,6 +277,22 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
     assert_select "##{CreatureAttacksHelper::ROLL_WINDOW_ID}:empty"
   end
 
+  test "« Tour suivant » of the game master rolls a damage left waiting: taken, the line closed, the window gone" do
+    start_the_turns
+    line = TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(9)).call.chat_message
+    sign_in @game_master
+    post game_table_next_turn_path(@game_table), params: { from: @game_table.turn_by_turn.current_board_token_id },
+                                                 as: :turbo_stream
+
+    params = line.reload.event_params
+    assert_nil params["damage_pending"]
+    assert_equal [10 - params["damage"], 0].max, @goblin.reload.hit_points["current"]
+    assert_not TurnAttacks::WeaponDamage.waiting_for?(@grom_token)
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "##{CreatureAttacksHelper::ROLL_WINDOW_ID}:empty"
+  end
+
   test "a hit undone before its damage: nothing to roll any more" do
     start_the_turns
     line = TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: FixedDice.new(9)).call.chat_message

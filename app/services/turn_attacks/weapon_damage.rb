@@ -19,6 +19,11 @@ module TurnAttacks
       waiting_lines(token.character.game_table, [token.id]).exists?
     end
 
+    # Every hit of the table still waiting for its damage: rolled by the server when the turn moves on
+    def self.lines_waiting_in(game_table)
+      waiting_lines(game_table, BoardToken.where(game_map_id: game_table.game_maps.select(:id)).select(:id))
+    end
+
     def self.waiting_lines(game_table, token_ids)
       game_table.chat_messages.where(event_key: OUTCOMES.keys, undone_at: nil)
                 .where("event_params @> ?", { damage_pending: true }.to_json)
