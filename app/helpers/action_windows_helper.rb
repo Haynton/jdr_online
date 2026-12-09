@@ -25,8 +25,7 @@ module ActionWindowsHelper
                 title: t(TurnPanelHelper::TURN_ACTION_TITLE_KEYS.fetch(state)),
                 aria: { label: turn_action_name(turn_action, state) } }
     button_to(turn_action_path(token, turn_action, state), options) do
-      safe_join([tag.span(class: PlayerTurnCardsHelper::GEM_CLASSES.fetch(state), aria: { hidden: true }),
-                 player_turn_reserve_name(turn_action)])
+      safe_join([*player_turn_reserve_gems(token, turn_action["key"]), player_turn_reserve_name(turn_action)])
     end
   end
 

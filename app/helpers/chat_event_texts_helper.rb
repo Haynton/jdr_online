@@ -24,6 +24,7 @@ module ChatEventTextsHelper
     "weapon_attack_critical" => "game_rooms.chat.events.weapon_attack_critical_html",
     "weapon_attack_missed" => "game_rooms.chat.events.weapon_attack_missed_html",
     "general_action_taken" => "game_rooms.chat.events.general_action_taken",
+    "general_action_healed" => "game_rooms.chat.events.general_action_healed_html",
     "improvised_action_taken" => "game_rooms.chat.events.improvised_action_taken",
     "improvised_reaction_taken" => "game_rooms.chat.events.improvised_reaction_taken",
     "item_used" => "game_rooms.chat.events.item_used", "weapon_drawn" => "game_rooms.chat.events.weapon_drawn",

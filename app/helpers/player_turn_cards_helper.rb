@@ -96,8 +96,7 @@ module PlayerTurnCardsHelper
 
   def player_turn_reserve(token, turn_action)
     state = token.turn_action_spent?(turn_action["key"]) ? :spent : :left
-    content = safe_join([tag.span(class: GEM_CLASSES.fetch(state), aria: { hidden: true }),
-                         player_turn_reserve_name(turn_action)])
+    content = safe_join([*player_turn_reserve_gems(token, turn_action["key"]), player_turn_reserve_name(turn_action)])
     if state == :spent
       return tag.span(content, class: RESERVE_CLASSES.fetch(state), title: turn_action_name(turn_action, state),
                                data: spec_tag("turn-card.reserve-spent"))

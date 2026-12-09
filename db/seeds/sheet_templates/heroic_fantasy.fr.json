@@ -21,7 +21,9 @@
       {"key": "influence", "label": "Influencer", "help": "Tenter de convaincre une créature : Persuasion, Tromperie, Intimidation…", "turn_action": "action"},
       {"key": "ready", "label": "Se préparer", "help": "Choisir un déclencheur et l'action qui y répond, jouée avec votre réaction.", "turn_action": "action"},
       {"key": "search", "label": "Chercher", "help": "Jet de Sagesse : Perspicacité, Médecine, Perception ou Survie.", "turn_action": "action"},
-      {"key": "study", "label": "Étudier", "help": "Jet d'Intelligence : Arcanes, Histoire, Investigation, Nature ou Religion.", "turn_action": "action"}
+      {"key": "study", "label": "Étudier", "help": "Jet d'Intelligence : Arcanes, Histoire, Investigation, Nature ou Religion.", "turn_action": "action"},
+      {"key": "second_wind", "label": "Second souffle", "help": "Une action bonus et un usage : vous récupérez 1d10 + votre niveau de guerrier en points de vie.", "turn_action": "bonus_action", "resource": "second_wind", "effect": "heal", "heal": {"dice": "1d10", "plus_level": true}},
+      {"key": "action_surge", "label": "Fougue", "help": "Un usage, sans action : vous gagnez une Action de plus pendant ce tour.", "resource": "action_surge", "effect": "extra_action", "gains": "action"}
     ],
     "improvised_action": {"turn_action": "action"},
     "improvised_reaction": {"turn_action": "reaction"},

@@ -33,6 +33,17 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "S3.01 the window « Attaquer » counts the attacks of the action: « Attaque 2 sur 2 » after the first" do
+    start_the_turns(@grom_token, *@bandit_tokens)
+    sign_in @grom_player
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_includes response.body, "Attaque 1 sur 2"
+
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2)
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_includes response.body, "Attaque 2 sur 2"
+  end
+
   test "S3.01 bis undone from the feed, the last attack comes back, then the action with the first" do
     start_the_turns(@grom_token, *@bandit_tokens)
     first, second = Array.new(2) { weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2).chat_message }

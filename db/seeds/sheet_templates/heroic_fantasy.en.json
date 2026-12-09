@@ -21,7 +21,9 @@
       {"key": "influence", "label": "Influence", "help": "Try to sway a creature: Persuasion, Deception, Intimidation…", "turn_action": "action"},
       {"key": "ready", "label": "Ready", "help": "Choose a trigger and the action that answers it, taken with your reaction.", "turn_action": "action"},
       {"key": "search", "label": "Search", "help": "Wisdom check: Insight, Medicine, Perception or Survival.", "turn_action": "action"},
-      {"key": "study", "label": "Study", "help": "Intelligence check: Arcana, History, Investigation, Nature or Religion.", "turn_action": "action"}
+      {"key": "study", "label": "Study", "help": "Intelligence check: Arcana, History, Investigation, Nature or Religion.", "turn_action": "action"},
+      {"key": "second_wind", "label": "Second Wind", "help": "A bonus action and one use: you regain 1d10 + your fighter level in hit points.", "turn_action": "bonus_action", "resource": "second_wind", "effect": "heal", "heal": {"dice": "1d10", "plus_level": true}},
+      {"key": "action_surge", "label": "Action Surge", "help": "One use, no action: you gain one more Action on this turn.", "resource": "action_surge", "effect": "extra_action", "gains": "action"}
     ],
     "improvised_action": {"turn_action": "action"},
     "improvised_reaction": {"turn_action": "reaction"},

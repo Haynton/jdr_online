@@ -98,24 +98,61 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
     assert(@game_table.chat_messages.any? { |line| feed_text(line) =~ /opportunité/i })
   end
 
-  test "S1.11 Second Wind gives back 1d10 and the level in hit points" do
-    skip "Gap: Second Wind spends a use and heals nothing"
+  test "S1.11 Second Wind gives back 1d10 and the level in hit points, for its bonus action and a use" do
     wound(@brunhild, 15)
-    sign_in @player
-    patch game_table_character_vital_resource_path(@game_table, @brunhild, "second_wind"),
-          params: { resource_change: "spend" }
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "second_wind", random: FixedDice.new(6)).call
 
-    assert_operator current_hit_points(@brunhild), :>, @brunhild.hit_points["max"] - 15
+    assert_equal @brunhild.hit_points["max"] - 15 + 6 + 3, current_hit_points(@brunhild)
+    assert_includes @brunhild_token.reload.turn_actions_spent, "bonus_action"
+    assert_equal 1, @brunhild.reload.resource("second_wind").used
+    assert_equal "general_action_healed", last_line.event_key
   end
 
-  test "S1.12 Action Surge gives back the action of the turn" do
-    skip "Gap: Action Surge spends a use and the action stays spent"
+  test "S1.11 undone, Second Wind takes its hit points, its use and its bonus action back" do
+    wound(@brunhild, 15)
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "second_wind", random: FixedDice.new(6)).call
+    FeedUndos.of(last_line).new(last_line).call
+
+    assert_equal @brunhild.hit_points["max"] - 15, current_hit_points(@brunhild)
+    assert_equal 0, @brunhild.reload.resource("second_wind").used
+    assert_empty @brunhild_token.reload.turn_actions_spent
+  end
+
+  test "S1.12 Action Surge gives one more action on this turn, without spending one" do
     start_the_turns(@brunhild_token, *@goblin_tokens)
     weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 2)
-    sign_in @player
-    patch game_table_character_vital_resource_path(@game_table, @brunhild, "action_surge"),
-          params: { resource_change: "spend" }
+    assert @brunhild_token.reload.turn_action_spent?("action")
 
-    assert_not_includes @brunhild_token.reload.turn_actions_spent, "action"
+    GeneralActions::Take.new(@brunhild_token, "action_surge").call
+
+    assert_not @brunhild_token.reload.turn_action_spent?("action")
+    assert_equal %w[action], @brunhild_token.extra_turn_actions
+    gems = ApplicationController.helpers.player_turn_reserve_gems(@brunhild_token, "action")
+    assert_equal [true, false], gems.map { |gem| gem.include?("bg-brass") }, "two diamonds: one left, one used"
+    weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 2)
+    assert @brunhild_token.reload.turn_action_spent?("action")
+    assert_equal 0, @brunhild.reload.resource("action_surge").left
+  end
+
+  test "S1.12 a second Action Surge is refused once its use is spent, and the gained action ends with the turn" do
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "action_surge").call
+
+    assert_raises(GeneralActions::Take::Refused) { GeneralActions::Take.new(@brunhild_token.reload, "action_surge").call }
+    give_the_turn_to(@goblin_tokens[0])
+    give_the_turn_to(@brunhild_token)
+    assert_empty @brunhild_token.reload.extra_turn_actions
+  end
+
+  test "S1.12 undone on its turn, Action Surge takes the gained action back and gives its use back" do
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "action_surge").call
+    assert FeedUndos.offered?(last_line)
+    FeedUndos.of(last_line).new(last_line).call
+
+    assert_empty @brunhild_token.reload.extra_turn_actions
+    assert_equal 0, @brunhild.reload.resource("action_surge").used
   end
 end

@@ -3,10 +3,12 @@ module SheetTemplates
   # decision of 4 December: « Foncer », « Esquiver », « Se cacher »...): one line each, a key, a label and a help in the
   # words of the game, the action of the turn it spends (turn_action, one of character_fields.turn_actions) and what it
   # does on its own, if anything (effect, GeneralActionEffects; condition, a condition of the template it gives its
-  # fighter: « Esquiver »). And what a player describes in their own words, on their turn (improvised_action) or out
+  # fighter: « Esquiver »), with the setting of its effect (GeneralActionEffects::PARAMETER). One that spends a use of a
+  # resource of the character (resource: Second Wind, Action Surge) is offered to those that have it, and may spend no
+  # action of the turn. And what a player describes in their own words, on their turn (improvised_action) or out
   # of it (improvised_reaction): the action of the turn it spends
   class GeneralActionsCheck < Check
-    PARAMETERS = %w[key label help turn_action effect condition].freeze
+    PARAMETERS = (%w[key label help turn_action effect condition resource] + GeneralActionEffects.parameters).freeze
     MAX_ACTIONS = 16
     HELP_MAX_LENGTH = 160
     IMPROVISED_KEYS = %w[improvised_action improvised_reaction].freeze
@@ -44,11 +46,26 @@ module SheetTemplates
 
     def rule_errors(action, key)
       errors = []
-      errors << [:invalid_general_action_turn_action, { key: }] unless turn_action?(action["turn_action"])
-      effect = action["effect"]
-      errors << [:invalid_general_action_effect, { key: }] unless effect.nil? || GeneralActionEffects.find(effect)
+      errors << [:invalid_general_action_turn_action, { key: }] unless valid_cost?(action)
+      resource = action["resource"]
+      errors << [:invalid_general_action_resource, { key: }] unless resource.nil? || valid_key?(resource)
       errors << [:invalid_general_action_condition, { key: }] unless declared_condition?(action["condition"])
-      errors
+      errors + effect_errors(action, key)
+    end
+
+    # No action of the turn only for one paid by a resource
+    def valid_cost?(action)
+      turn_action?(action["turn_action"]) || (action["turn_action"].nil? && action["resource"])
+    end
+
+    def effect_errors(action, key)
+      return [] if action["effect"].nil?
+
+      effect = GeneralActionEffects.find(action["effect"])
+      return [[:invalid_general_action_effect, { key: }]] unless effect
+      return [] unless effect::PARAMETER
+
+      effect.value_errors(action[effect::PARAMETER], settings).map { |error| [error, { key: }] }
     end
 
     def declared_condition?(key)

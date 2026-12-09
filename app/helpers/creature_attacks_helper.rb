@@ -87,9 +87,6 @@ module CreatureAttacksHelper
 
   # « Attaque 2 sur 3 », on its turn only, for a creature that makes several; nil otherwise
   def creature_attack_count_text(token)
-    return unless token.creature_attacks_counted? && token.attacks_per_action > 1
-
-    t("game_tables.board_tokens.attack_rolls.choose.attack_count",
-      number: [token.attacks_made + 1, token.attacks_per_action].min, count: token.attacks_per_action)
+    attack_count_text(token) if token.creature_attacks_counted?
   end
 end

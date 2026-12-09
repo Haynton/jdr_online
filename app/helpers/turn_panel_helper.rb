@@ -115,7 +115,7 @@ module TurnPanelHelper
     return turn_action_button(token, turn_action, :spent) if game_master
 
     tag.span(class: TURN_ACTION_CELL_CLASSES[:spent]) do
-      safe_join([turn_action_box(:spent), turn_action["label"],
+      safe_join([*turn_action_boxes(token, turn_action["key"]), turn_action["label"],
                  tag.span(t("game_rooms.turn_panel.actions.used"), class: "sr-only")])
     end
   end
@@ -132,13 +132,8 @@ module TurnPanelHelper
                 form: { class: "contents" }, title: t(TURN_ACTION_TITLE_KEYS.fetch(state)),
                 aria: { label: turn_action_name(turn_action, state) } }
     button_to(turn_action_path(token, turn_action, state), options) do
-      safe_join([turn_action_box(state), turn_action["label"]])
+      safe_join([*turn_action_boxes(token, turn_action["key"]), turn_action["label"]])
     end
-  end
-
-  # The box before its name: drawn, never a check box of its own (the button around it is the control)
-  def turn_action_box(state)
-    tag.span(class: TURN_ACTION_BOX_CLASSES.fetch(state), aria: { hidden: true })
   end
 
   # Marked used by a POST, given back by a DELETE on the action itself

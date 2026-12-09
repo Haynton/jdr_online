@@ -15,32 +15,58 @@ module GeneralActionsHelper
     token.character.pc? && (game_table.general_actions.any? || game_table.improvised_action.present?)
   end
 
-  # Every action of the turn they would spend is used: the button stays, greyed, saying why
-  def general_actions_spent?(token)
-    general_action_costs(token.character.game_table).all? { |key| token.turn_action_spent?(key) }
+  # The general actions of its template it may take: one paid by a resource (Second Wind) only with that resource
+  def general_actions_of(token)
+    character = token.character
+    character.game_table.general_actions.select do |action|
+      action["resource"].nil? || character.resource(action["resource"])
+    end
   end
 
-  # The actions of the turn the window may spend
-  def general_action_costs(game_table)
-    (game_table.general_actions + [game_table.improvised_action].compact).pluck("turn_action").uniq
+  # Every action the window offers is greyed: the button stays, greyed, saying why
+  def general_actions_spent?(token)
+    improvised = token.character.game_table.improvised_action
+    general_actions_of(token).all? { |action| general_action_unavailable?(token, action) } &&
+      (improvised.nil? || token.turn_action_spent?(improvised["turn_action"]))
+  end
+
+  # Its action of the turn used, or no use of its resource left
+  def general_action_unavailable?(token, action)
+    return true if action["turn_action"] && token.turn_action_spent?(action["turn_action"])
+
+    general_action_uses_left(token, action)&.zero? || false
   end
 
   # On the right of its line, what it spends (decision of Anthony, 8 December: no badge, but the cost seen without a
-  # pointer): « Action bonus », « Action utilisée » once spent
-  def general_action_side_text(game_table, action, spent:)
+  # pointer): « Action bonus », « Action utilisée » once spent, « Bonus · reste 1 » for one paid by a resource
+  def general_action_side_text(token, action, spent:)
+    game_table = token.character.game_table
     key = action["turn_action"]
-    spent ? turn_window_spent_text(game_table, key) : turn_window_action_name(game_table, key)
+    return turn_window_spent_text(game_table, key) if spent && key && token.turn_action_spent?(key)
+
+    cost = key ? turn_window_action_name(game_table, key) : t("game_tables.board_tokens.general_actions.new.free")
+    left = general_action_uses_left(token, action)
+    left ? t("game_tables.board_tokens.general_actions.new.uses_left", cost:, count: left) : cost
   end
 
   # Its help and what it spends, or why it is greyed: « Gagne un second déplacement. · Action »
-  def general_action_tooltip(game_table, action, spent:)
-    [action["help"].presence, general_action_tooltip_cost(game_table, action, spent:)].compact.join(" · ")
+  def general_action_tooltip(token, action, spent:)
+    [action["help"].presence, general_action_tooltip_cost(token, action, spent:)].compact.join(" · ")
   end
 
-  def general_action_tooltip_cost(game_table, action, spent:)
-    return t("game_tables.board_tokens.general_actions.new.spent") if spent
+  def general_action_tooltip_cost(token, action, spent:)
+    scope = "game_tables.board_tokens.general_actions.new"
+    return t("#{scope}.no_use_left") if general_action_uses_left(token, action)&.zero?
+    return t("#{scope}.spent") if spent
 
-    general_action_cost(game_table, action["turn_action"])
+    general_action_cost(token.character.game_table, action["turn_action"]) ||
+      t("game_tables.board_tokens.general_actions.new.free")
+  end
+
+  def general_action_uses_left(token, action)
+    return unless action["resource"]
+
+    token.character.resource(action["resource"])&.left.to_i
   end
 
   def general_action_cost(game_table, key)

@@ -39,6 +39,16 @@ module TurnAttacksHelper
     key.present? && !token.attack_left_with?(key)
   end
 
+  # « Attaque 2 sur 3 » when its action makes several attacks (Extra Attack, « Attaques multiples »): counted within
+  # the action under way, from 1 again with an action gained (Action Surge); nil otherwise
+  def attack_count_text(token)
+    per_action = token.attacks_per_action
+    return unless token.its_turn? && token.attack_turn_action && per_action > 1
+
+    number = token.action_attack_left? ? (token.attacks_made % per_action) + 1 : per_action
+    t("game_tables.board_tokens.attack_rolls.choose.attack_count", number:, count: per_action)
+  end
+
   # « +5 · 1d8+3 tranchants »
   def turn_attack_line_text(line)
     [format("%+d", line["to_hit"].to_i), line["damage"]].compact_blank.join(" · ")

@@ -36,6 +36,10 @@
           <% refused = t(".refused") %>
           <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
         <% end %>
+        <% count_text = attack_count_text(@token) %>
+        <% if count_text %>
+          <p class="text-xs font-semibold text-brass"><%= count_text %></p>
+        <% end %>
         <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status">
           <%= render "shared/icons/target", css_class: "size-4 shrink-0" %>
           <span data-turn-attack-form-target="step"><%= reachable_by_line[first].empty? ? words[:nobody] : words[:pick] %></span>
