@@ -162,6 +162,14 @@ class TurnByTurnVisibilityTest < ActiveSupport::TestCase
     assert_equal [@second, @reinforcement, @third], fighters, "right after the one who plays now"
   end
 
+  test "a token dragged in the map editor forgets the trail of its last walk" do
+    @first.update_columns(last_walk: { "cells" => [[0, 0], [0, 1]], "cost" => 1 })
+
+    BoardTokensEditor.new(@game_table, @tavern).call(moved: [{ "id" => @first.id, "column" => 5, "row" => 5 }])
+
+    assert_nil @first.reload.last_walk, "its dotted trail no longer leads to it"
+  end
+
   test "every fighter taken away in one save of the map editor: nobody plays, the round stays" do
     TurnByTurns::Order.new(@game_table).reorder([@second.id, @third.id, @first.id])
     turn_by_turn = running(with_initiative: false, current: @first)

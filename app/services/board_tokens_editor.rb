@@ -46,7 +46,8 @@ class BoardTokensEditor
     tokens = @board_map.board_tokens.where(id: moved.pluck("id")).includes(:character).index_by(&:id)
     tokens.each_value { |token| token.update_columns(column: token.column + AWAY) }
     moved.zip(cells).filter_map do |move, (column, row)|
-      tokens[move["id"]]&.tap { |token| token.update_columns(column:, row:) }
+      # The trail of its last walk no longer leads to it (TokenMovement#forget_the_last_walk, skipped here)
+      tokens[move["id"]]&.tap { |token| token.update_columns(column:, row:, last_walk: nil) }
     end
   end
 
