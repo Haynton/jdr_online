@@ -15,7 +15,8 @@ class GameTablePlayStateTest < ActiveSupport::TestCase
     assert_equal STORM["weather"], @game_table.play_state["weather"]
 
     JukeboxPlayer.new(@game_table).call("stop")
-    assert_equal STORM, @game_table.reload.play_state
+    assert_equal %w[jukebox weather], @game_table.reload.play_state.keys.sort
+    assert_equal STORM["weather"], @game_table.play_state["weather"]
   end
 
   test "a key changed from an old copy of the table keeps what another copy wrote meanwhile" do

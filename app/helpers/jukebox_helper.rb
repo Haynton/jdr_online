@@ -15,6 +15,10 @@ module JukeboxHelper
               .merge("url" => asset_path(track.file)).merge(server_now)
   end
 
+  def jukebox_version(game_table)
+    game_table.jukebox_state["version"]
+  end
+
   def jukebox_track_name(track)
     t("jukebox.moods.#{track.mood}")
   end

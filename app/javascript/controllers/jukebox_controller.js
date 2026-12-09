@@ -29,4 +29,22 @@ export default class extends Controller {
       // The track could not be loaded (the network): asked again at the next change of the music
     }
   }
+
+  // A state drawn late (a message of the table may come after a newer one) never puts back an older music
+  skipOlderState(event) {
+    const render = event.detail.render
+    event.detail.render = async (stream) => {
+      if (olderJukeboxState(stream)) return
+
+      await render(stream)
+    }
+  }
+}
+
+const olderJukeboxState = (stream) => {
+  const shown = document.getElementById(stream.target)
+  const incoming = stream.templateElement.content.firstElementChild
+  if (!shown?.dataset.jukeboxVersion || !incoming?.dataset.jukeboxVersion) return false
+
+  return Number(incoming.dataset.jukeboxVersion) < Number(shown.dataset.jukeboxVersion)
 }

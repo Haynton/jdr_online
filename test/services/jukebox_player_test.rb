@@ -1,7 +1,7 @@
 require "test_helper"
 
 # The music of a table (JukeboxPlayer): only the track and when it started are kept, a pause moves that start on when
-# the track resumes, and {} means nothing plays
+# the track resumes, and no track means nothing plays
 class JukeboxPlayerTest < ActiveSupport::TestCase
   setup do
     @game_table = GameTable.create!(name: "La Crypte")
@@ -108,6 +108,14 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
     assert_empty jukebox
   end
 
+  test "each change takes the next number, kept when the music stops" do
+    command("play", at: @start, track_key: "epic_boss_battle")
+    command("pause", at: @start + 10.seconds)
+    command("stop", at: @start + 20.seconds)
+
+    assert_equal({ "version" => 3 }, @game_table.reload.jukebox_state)
+  end
+
   test "the loop is not written while nothing plays" do
     command("loop", at: @start, loop: false)
 
@@ -121,6 +129,6 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
   end
 
   def jukebox
-    @game_table.reload.jukebox_state
+    @game_table.reload.jukebox_state.except("version")
   end
 end

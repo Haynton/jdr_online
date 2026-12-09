@@ -27,7 +27,7 @@ class JukeboxesTest < ActionDispatch::IntegrationTest
     assert_equal "epic_boss_battle", @game_table.reload.jukebox_state.dig("source", "key")
     stream = broadcasts.find { |broadcast| broadcast["target"] == JukeboxSender::ELEMENT_ID }
     assert_equal %w[replace morph], [stream["action"], stream["method"]]
-    assert_includes stream.to_html, "epic_boss_battle"
+    assert_match(/data-jukebox-version="1".*epic_boss_battle/m, stream.to_html)
   end
 
   test "the game master turns the loop off" do
