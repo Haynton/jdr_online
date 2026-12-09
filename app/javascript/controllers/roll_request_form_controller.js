@@ -96,7 +96,14 @@ export default class extends Controller {
     this.choosePlayer()
   }
 
-  choosePlayer() {
+  // A name clicked while the whole table is chosen asks that player alone: unchecking it would ask all the others
+  choosePlayer(event) {
+    const clicked = event?.target
+    if (this.playerTargets.includes(clicked) && this.everyoneTarget.checked && this.playerTargets.length > 1) {
+      this.playerTargets.forEach((player) => {
+        player.checked = player === clicked
+      })
+    }
     const chosen = this.playerTargets.filter((player) => player.checked)
     const chosenCreatures = this.creatureTargets.filter((creature) => creature.checked)
     this.everyoneTarget.checked = chosen.length > 0 && chosen.length === this.playerTargets.length
