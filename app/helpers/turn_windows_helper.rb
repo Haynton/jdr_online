@@ -63,8 +63,6 @@ module TurnWindowsHelper
     leading-[1.2] font-medium text-ink transition-colors hover:not-disabled:border-field-line
     disabled:cursor-not-allowed disabled:opacity-50
   ].join(" ").freeze
-  # The hollow diamond before the name of a tile (the mockup's .tile::before)
-  TILE_DIAMOND_CLASSES = "size-1.5 shrink-0 rotate-45 rounded-[1.5px] ring-[1.5px] ring-field-line ring-inset".freeze
   WINDOW_ACTIONS = %w[
     turbo:frame-load->frame-dialog#open close->frame-dialog#empty turbo:submit-end->frame-dialog#closeOnSuccess
     turbo:before-cache@document->frame-dialog#close keydown.esc@window->frame-dialog#closeWithEscape

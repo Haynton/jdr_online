@@ -2710,10 +2710,6 @@ en:
           out_of_reach: "Out of reach"
           refused: "The attack could not go: it is no longer your turn, your action is used or the target is out of reach."
           attack: "Attack"
-          status:
-            normal: "In reach"
-            long: "Long range: disadvantage"
-            out: "Out of reach"
         condition_offers:
           with_the_attack: "With the attack"
         roll_window:

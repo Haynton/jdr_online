@@ -2681,10 +2681,6 @@ fr:
           out_of_reach: "Hors de portée"
           refused: "L'attaque n'a pas pu partir : ce n'est plus votre tour, votre action est utilisée ou la cible n'est plus à portée."
           attack: "Attaquer"
-          status:
-            normal: "À portée"
-            long: "Longue portée : désavantage"
-            out: "Hors de portée"
         condition_offers:
           with_the_attack: "Avec l'attaque"
         roll_window:

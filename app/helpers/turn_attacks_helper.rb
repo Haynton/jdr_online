@@ -4,16 +4,9 @@
 module TurnAttacksHelper
   FRAME = "turn-attack".freeze
   DIALOG_ID = "turn-attack-dialog".freeze
-  STATUS_KEYS = {
-    normal: "game_tables.board_tokens.weapon_attacks.new.status.normal",
-    long: "game_tables.board_tokens.weapon_attacks.new.status.long",
-    out: "game_tables.board_tokens.weapon_attacks.new.status.out"
-  }.freeze
   # The dice a player adds to or takes away from their d20 (TurnAttacks::RollChoices::BONUS_DICE), by their key in
   # the window (game_rooms/_attack_roll_choices)
   BONUS_DICE_CHOICES = { "" => "none", "+1d4" => "blessing", "-1d4" => "bane" }.freeze
-  # Out of reach, a target stays in the list (the player sees why), greyed out and not chosen
-  TARGET_OUT_CLASSES = "opacity-50 cursor-not-allowed".freeze
   # The target of a weapon, chosen on the board: shown once one is chosen (or reached by the keyboard), out of the flow
   # until then so that the window keeps no empty gap. The margin under its legend goes on the line after it: a legend
   # keeps none in a fieldset
@@ -93,14 +86,6 @@ module TurnAttacksHelper
 
   def turn_attack_distance_text(game_table, distance)
     t("game_rooms.board.move_distance", distance: turn_attack_number(distance), unit: game_table.grid["unit"])
-  end
-
-  def turn_attack_status_text(status)
-    t(STATUS_KEYS.fetch(status))
-  end
-
-  def turn_attack_target_classes(target)
-    "#{roll_request_field_choice_classes} #{TARGET_OUT_CLASSES unless target.reachable?}"
   end
 
   private

@@ -4,6 +4,11 @@
 # changes. Sent whole to its player alone, by morphing, when something on it changes (TurnByTurns::TurnCardSender)
 module PlayerTurnCardsHelper
   CARD_ID = "game-room-player-turn-card".freeze
+  # The foot of the card in each situation, written whole so that a search of the file finds it
+  FOOT_PARTIALS = {
+    free: "game_rooms/player_turn_card/foot_free", playing: "game_rooms/player_turn_card/foot_playing",
+    waiting: "game_rooms/player_turn_card/foot_waiting", down: "game_rooms/player_turn_card/foot_down"
+  }.freeze
   # 456 px (D7); the border in gold while it is my turn. The hand of spells floats 16 px above it
   CARD_CLASSES = %w[
     pointer-events-auto relative flex w-128 max-w-full min-w-0 flex-col rounded-xl border bg-surface px-3.5 py-3

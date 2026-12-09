@@ -19,7 +19,7 @@
       or hides of the hand, the morphing leaves (keepShown) %>
   <div class="contents" data-controller="spell-deck"
        data-action="keydown.esc@window->spell-deck#close click@window->spell-deck#closeOutside resize@window->spell-deck#place turbo:morph-element->spell-deck#showOpened turbo:before-morph-attribute->spell-deck#keepShown">
-    <%= render "game_rooms/player_turn_card/foot_#{situation}", game_room: game_room, character: character, token: token %>
+    <%= render PlayerTurnCardsHelper::FOOT_PARTIALS.fetch(situation), game_room: game_room, character: character, token: token %>
     <% if situation == :playing && spell_casts_offered?(token) %>
       <%= render "game_rooms/spell_hand_region", character: character, token: token %>
     <% elsif situation == :free && story_card_deck?(game_room) %>
