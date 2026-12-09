@@ -22,13 +22,13 @@ module PlayerTurnCardsHelper
   # In the game master's window, the head moves the window (window_drag_controller.js)
   MOVED_HEAD_CLASSES = "touch-none md:cursor-grab md:active:cursor-grabbing".freeze
   # The portrait opens « Ma fiche », its mask in the corner saying so (D4: 36 px, corners of 10 px)
-  PORTRAIT_CLASSES = "size-9 rounded-[10px]".freeze
+  PORTRAIT_CLASSES = "size-9 rounded-lg".freeze
   PORTRAIT_BUTTON_CLASSES = %w[
-    group/portrait relative shrink-0 cursor-pointer rounded-[10px]
+    group/portrait relative shrink-0 cursor-pointer rounded-lg
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   PORTRAIT_RING_CLASSES = %w[
-    pointer-events-none absolute -inset-1 rounded-[14px] ring-2 ring-chosen-line opacity-0 transition-opacity
+    pointer-events-none absolute -inset-1 rounded-xl ring-2 ring-chosen-line opacity-0 transition-opacity
     group-hover/portrait:opacity-100
   ].join(" ").freeze
   SHEET_BADGE_CLASSES = %w[

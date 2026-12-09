@@ -16,7 +16,7 @@
     <span class="flex size-8 items-center justify-center rounded-full text-xs font-semibold <%= combat_portrait_classes(group) %>" aria-hidden="true"><%= combat_initials(group.name) %></span>
   <% end %>
   <% if combat_down?(group) %>
-    <span class="absolute flex items-center justify-center bg-logo-bg/70 text-white ring-2 ring-danger <%= tile ? "inset-0 rounded-[10px]" : "size-8 rounded-full" %>"
+    <span class="absolute flex items-center justify-center bg-logo-bg/70 text-white ring-2 ring-danger <%= tile ? "inset-0 rounded-lg" : "size-8 rounded-full" %>"
           aria-hidden="true" data-down-mark>
       <%= render "shared/icons/skull", css_class: tile ? "size-6" : "size-5" %>
     </span>

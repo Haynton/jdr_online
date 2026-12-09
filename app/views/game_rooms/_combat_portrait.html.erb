@@ -15,7 +15,7 @@
 <%# The one whose turn it is: lifted 8 px over the others, a gold line under a square portrait (decision of Anthony,
     8 December: no ring nor « joue » above it) %>
 <% current_classes = "data-current:-translate-y-2" %>
-<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-[10px]" : "rounded-full"} outline-offset-2 transition-[opacity,translate] select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab" %>
+<% portrait_classes = "flex in-data-reordering:touch-none #{tile ? "rounded-lg" : "rounded-full"} outline-offset-2 transition-[opacity,translate] select-none #{current_classes} in-data-awaited:opacity-35 in-data-reordering:cursor-grab" %>
 <% if !game_room.game_master? && (owner_id = combat_place_owner_id(group)) %>
   <%# A player's character, for a player: their own portrait opens the panel « Ma fiche » (game_room_panels_controller.js),
       like its tool in the bar, the others' are greyed buttons; the row drawn once for all the players

@@ -1,7 +1,7 @@
 <%# The portrait of the card's head, its ring and the mask in its corner: the button or the link around it opens the sheet %>
 <%= render "characters/avatar", character: character, initials: true,
                                 css_class: "#{PlayerTurnCardsHelper::PORTRAIT_CLASSES} #{'opacity-60 grayscale' if situation == :down}",
-                                corner_class: "rounded-[10px]", initials_class: "text-[13px]",
+                                corner_class: "rounded-lg", initials_class: "text-[13px]",
                                 data: spec_tag("turn-card.portrait") %>
 <span class="<%= PlayerTurnCardsHelper::PORTRAIT_RING_CLASSES %>" aria-hidden="true"></span>
 <span class="<%= PlayerTurnCardsHelper::SHEET_BADGE_CLASSES %>" aria-hidden="true" <%= tag.attributes(data: spec_tag("turn-card.sheet-badge")) %>>

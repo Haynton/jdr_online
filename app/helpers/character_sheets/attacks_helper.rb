@@ -11,7 +11,7 @@ module CharacterSheets
     # Each attack a card in the Art Deco of the creation (decision of Anthony, 5 December: « mettre mieux en avant
     # chaque bloc d'attaque »), a gold diamond astride its top edge, as the score of an ability card (the stepped
     # corners were tried first: hidden under its fields, the card has no margin for them)
-    ATTACK_CARD_CLASSES = "@container relative mt-2 rounded-[10px] border border-line bg-surface px-4 pt-4 pb-4".freeze
+    ATTACK_CARD_CLASSES = "@container relative mt-2 rounded-lg border border-line bg-surface px-4 pt-4 pb-4".freeze
     ATTACK_DIAMOND_CLASSES = "absolute -top-1.5 left-5 size-3 rotate-45 rounded-[2px] border border-brass " \
                              "bg-primary-soft".freeze
 

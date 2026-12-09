@@ -63,7 +63,7 @@ module TurnCardsHelper
     py-3 shadow-lg max-md:w-full
   ].join(" ").freeze
   GAME_MASTER_ROUND_ICON_CLASSES = %w[
-    grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary-soft text-primary-soft-ink
+    grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-soft-ink
   ].join(" ").freeze
   # « +N » beside the pill on a phone, like the one at the end of a side of the card (game_rooms/_story_party_more)
   PHONE_OTHERS_BUTTON_CLASSES = %w[

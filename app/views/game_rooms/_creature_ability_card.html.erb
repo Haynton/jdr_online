@@ -2,7 +2,7 @@
     in gold, its abbreviation, its modifier large, its score in a diamond astride its foot. ability: a hash of
     CreatureQuickSheetsHelper#creature_abilities %>
 <li class="flex min-w-0 flex-col items-center pb-6" title="<%= ability[:label] %>">
-  <div class="relative flex h-[68px] w-full flex-col items-center justify-center rounded-[10px] border border-line pb-2.5 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]">
+  <div class="relative flex h-[68px] w-full flex-col items-center justify-center rounded-lg border border-line pb-2.5 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]">
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-2.5", inset: :small %>
     <span class="w-full truncate px-4 text-center text-[10px] font-bold tracking-widest text-muted uppercase" aria-hidden="true"><%= ability[:short_label] %></span>
     <span class="text-xl leading-tight font-extrabold text-ink tabular-nums" aria-hidden="true"><%= format_bonus(ability[:modifier]) %></span>

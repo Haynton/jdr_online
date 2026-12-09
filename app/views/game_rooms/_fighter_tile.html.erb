@@ -3,7 +3,7 @@
     sides (game_rooms/_combat_bar). Used by the strip (game_rooms/_combat_portrait_picture), the card of the turn of
     the game master and the story card. with_id: false for a copy (the window of the fighters) %>
 <% group = local_assigns[:group] %>
-<span class="relative flex size-11 shrink-0 overflow-hidden rounded-[10px] shadow-md">
+<span class="relative flex size-11 shrink-0 overflow-hidden rounded-lg shadow-md">
   <% if group.nil? || combat_picture?(group) %>
     <%= render "characters/avatar", character: character, css_class: "size-full rounded-none!", icon_class: "size-5" %>
   <% else %>

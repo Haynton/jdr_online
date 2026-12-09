@@ -4,7 +4,7 @@
     (« Sauv. +4 », named in full for screen readers). save: the field of its saving throw, nil for none %>
 <% proficient_save = save && own_ticked?(character, save) %>
 <li class="flex min-w-0 flex-col items-center">
-  <div class="relative flex h-[76px] w-full flex-col items-center justify-center rounded-[10px] border border-line pb-2.5 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]">
+  <div class="relative flex h-[76px] w-full flex-col items-center justify-center rounded-lg border border-line pb-2.5 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]">
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-2.5", inset: :small %>
     <span class="w-full truncate px-4 text-center text-[10px] font-bold tracking-widest text-muted uppercase"
           title="<%= field["label"] %>"><%= field["abbreviation"] || field["label"] %></span>
