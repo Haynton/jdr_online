@@ -1,9 +1,10 @@
 module SheetTemplates
   # The events of the template that a game master puts on a map of a table (character_fields.map_events, decision of
   # 29 November: the traps of the game, declared by the template, never written in the code): a list where each event
-  # has a key (unique), a label and its rule (description, told to the game master when a token walks on it)
+  # has a key (unique), a label and its rule (description, told to the game master when a token walks on it); fall: true
+  # for a fall, which the players may answer (ReactionTriggers::Fall: Feather Fall)
   class MapEventsCheck < Check
-    PARAMETERS = %w[key label description].freeze
+    PARAMETERS = %w[key label description fall].freeze
     DESCRIPTION_MAX_LENGTH = 800
 
     def call
@@ -17,7 +18,14 @@ module SheetTemplates
     private
 
     def event_errors(event)
-      unknown_parameter_errors(event) + key_errors(event) + label_errors(event) + description_errors(event)
+      unknown_parameter_errors(event) + key_errors(event) + label_errors(event) + description_errors(event) +
+        fall_errors(event)
+    end
+
+    def fall_errors(event)
+      return [] if [nil, true, false].include?(event["fall"])
+
+      [[:invalid_map_event_fall, { event: event_name(event) }]]
     end
 
     def unknown_parameter_errors(event)

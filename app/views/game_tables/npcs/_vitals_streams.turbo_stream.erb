@@ -22,5 +22,5 @@
   <% end %>
   <%= turbo_stream.replace "#{token_key}-conditions", html: fighter_conditions_list(token) %>
   <%= turbo_stream.replace "turn-card-stats-#{token.id}", partial: "game_rooms/player_turn_card/stats", locals: { character:, situation: :game_master, id: "turn-card-stats-#{token.id}" } %>
-  <%= turbo_stream.replace "turn-card-states-#{token.id}", partial: "game_rooms/player_turn_card/states", locals: { character:, id: "turn-card-states-#{token.id}" } %>
+  <%= turbo_stream.replace "turn-card-states-#{token.id}", partial: "game_rooms/player_turn_card/states", locals: { character:, token:, id: "turn-card-states-#{token.id}" } %>
 <% end %>

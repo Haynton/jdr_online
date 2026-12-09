@@ -11,6 +11,11 @@ module ActionWindowsHelper
     game_table_board_token_action_window_path(game_table, TOKEN_PLACEHOLDER)
   end
 
+  # « Attaquer » of a creature, opened with its card by « Faire réagir »
+  def creature_attack_url_template(game_table)
+    new_game_table_board_token_attack_roll_path(game_table, TOKEN_PLACEHOLDER)
+  end
+
   # What is left of its turn as on a player's card (a gem and a word), but each one a button: the game master marks
   # an action used or gives it back
   def action_window_reserve(token, turn_action)
@@ -28,11 +33,25 @@ module ActionWindowsHelper
   # The verbs of a creature in the rail of a player's card (game_rooms/player_turn_card/_verb): « Attaquer » opens its
   # window, where all its attacks are listed, greyed with the reason once none is left on its turn
   def action_window_verbs(token)
-    return [] if token.creature_attacks.empty?
+    [attack_verb_of_creature(token), spell_announcement_verb(token)].compact
+  end
 
-    [{ key: :attack, icon: "swords", label: t("game_rooms.turn_panel.attack.attack"),
-       path: new_game_table_board_token_attack_roll_path(token.character.game_table, token),
-       frame: TurnAttacksHelper::FRAME,
-       spent: (t("game_rooms.action_window_verbs.no_attack_left") unless token.creature_attack_left?) }]
+  private
+
+  def attack_verb_of_creature(token)
+    return if token.creature_attacks.empty?
+
+    { key: :attack, icon: "swords", label: t("game_rooms.turn_panel.attack.attack"),
+      path: new_game_table_board_token_attack_roll_path(token.character.game_table, token),
+      frame: TurnAttacksHelper::FRAME,
+      spent: (t("game_rooms.action_window_verbs.no_attack_left") unless token.creature_attack_left?) }
+  end
+
+  # « Lance un sort », only while a player may react to it (ReactionOffers::InRange: Counterspell within its range)
+  def spell_announcement_verb(token)
+    return if ReactionOffers::InRange.new(token, ReactionTriggers::SpellCast::KEY).reacting_tokens.empty?
+
+    { key: :spells, icon: "grimoire", label: t("game_rooms.action_window_verbs.cast_spell"),
+      post: game_table_board_token_spell_announcement_path(token.character.game_table, token) }
   end
 end

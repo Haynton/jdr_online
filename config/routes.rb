@@ -82,6 +82,8 @@ Rails.application.routes.draw do
         # The window of the game master's actions for a fighter of the turns: the one who plays, or a creature that
         # reacts
         resource :action_window, only: :show, module: :board_tokens
+        # A creature of the game master casts a spell: the players who may counter it are offered their reaction
+        resource :spell_announcement, only: :create, module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
         resources :conditions, only: %i[create update destroy], param: :key, module: :board_tokens
         # What is left of a turn besides the moves: marked used by the player, given back by the game master

@@ -1,6 +1,6 @@
-# What a line of the feed adds after its own text, in the language of each reader (GameRoomChatHelper#chat_event_text):
-# the defenses of a target against a damage, the modes of a d20, the hit points a spell or a potion gave back, a
-# critical hit
+# What a line of the feed adds after its own text, in the language of each reader
+# (ChatEventTextsHelper#chat_event_text): the defenses of a target against a damage, the modes of a d20, the hit
+# points a spell or a potion gave back, a critical hit
 module ChatEventAddedTextsHelper
   def chat_event_added_texts(params)
     { "defense_text" => chat_damage_defense_text(params), "mode_text" => weapon_attack_conditions_text(params),

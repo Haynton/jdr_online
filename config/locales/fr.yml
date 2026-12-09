@@ -385,6 +385,7 @@ fr:
           invalid_condition_per_level: "L'état « %{condition} » : ce que retire chaque niveau doit être des nombres positifs, pour le d20 ou la vitesse, sur un état à niveaux"
           invalid_map_events: "Les événements de carte : la liste doit être une liste d'événements, chacun avec sa clé et son libellé"
           invalid_map_event_description: "L'événement de carte « %{event} » : la description doit être un texte de %{count} caractères au plus"
+          invalid_map_event_fall: "L'événement « %{event} » : la chute (fall) est oui ou non (true ou false)"
           invalid_map_event_key: "L'événement de carte « %{key} » : la clé doit commencer par une lettre minuscule, puis ne contenir que des lettres minuscules sans accent, des chiffres et _"
           invalid_map_event_label: "L'événement de carte « %{key} » : le libellé doit être rempli, sur une ligne, en %{count} caractères au plus"
           unknown_map_event_parameter: "L'événement de carte « %{event} » : le réglage « %{parameter} » est inconnu"
@@ -423,6 +424,7 @@ fr:
           invalid_spell_range_from: "Le lancer des sorts : la portée (range_from) doit nommer un champ nombre des sorts"
           invalid_spell_healing: "Le lancer des sorts : les soins doivent nommer le champ texte des dés de soins des sorts (dice_from), et chacun de leurs autres réglages un champ des sorts du bon type"
           invalid_spell_area: "Le lancer des sorts : la zone doit nommer le champ liste de la forme des sorts (shape_from) et le champ nombre de sa taille (size_from), sa largeur et sa hauteur des champs nombre, et donner à chaque option de la forme une géométrie connue (cone, cube, cylinder, emanation, line, sphere)"
+          invalid_spell_reaction_triggers: "Le lancer des sorts : les déclencheurs des réactions doivent nommer le champ liste des sorts qui les dit (trigger_from) et donner à chaque option de ce champ un déclencheur connu (%{triggers})"
           invalid_spell_casting_time_from: "Le lancer des sorts doit nommer le champ texte des sorts qui dit leur temps d'incantation"
           invalid_spell_concentration_from: "Le lancer des sorts : la concentration doit être lue dans un champ oui ou non des sorts"
           invalid_spell_concentration_save: "Le lancer des sorts : la sauvegarde de concentration demande un champ de la fiche qui se lance (field) et des nombres entiers positifs (minimum, damage_divisor, maximum)"
@@ -1811,7 +1813,11 @@ fr:
         concentration_ended: "%{fighter} cesse de se concentrer sur %{spell}"
         stance_taken: "%{fighter} entre en %{stance}"
         stance_ended: "%{fighter} n'est plus en %{stance}"
-        reaction_ignored: "%{fighter} ne réagit pas au coup de %{creature}"
+        reaction_ignored: "%{fighter} ne réagit pas à %{creature}"
+        reach_left: "%{creature} quitte l'allonge de %{target}"
+        creature_spell_announced: "%{creature} lance un sort : %{target} peut réagir"
+        fall_announced: "%{creature} tombe : %{target} peut réagir"
+        creature_reach_left: "%{target} quitte l'allonge de %{creature} : « Faire réagir » pour une attaque d'opportunité"
         roll_asked_html: "Le MJ demande un jet : <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation} : <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} lance %{notation} : <strong>%{total}</strong>"
@@ -1872,12 +1878,24 @@ fr:
       title: "Chat"
     coming_soon: "Bientôt"
     reaction_prompt:
+      attack: "Attaquer avec %{weapon}"
       cast: "Lancer %{spell}"
       cost: "Utilise votre %{action}."
       cost_with_slot: "Utilise votre %{action} et un emplacement de niveau %{level}."
+      damage: "%{creature} vous blesse"
+      damage_detail: "%{attack} : %{damage} dégâts."
+      described: "Autre réaction"
+      described_placeholder: "Ce que fait %{name}"
+      described_submit: "Réagir"
+      fall: "%{creature} tombe"
+      fall_detail: "Vous pouvez ralentir sa chute."
       hit: "%{creature} vous touche"
       ignore: "Ignorer"
+      leaves_reach: "%{creature} quitte votre allonge"
+      leaves_reach_detail: "Vous pouvez lui porter une attaque d'opportunité."
       roll: "%{attack} : %{total} contre votre %{defense} de %{armor_class}."
+      spell_cast: "%{creature} lance un sort"
+      spell_cast_detail: "Vous pouvez tenter de le contrer."
     reaction_wait:
       awaited: "En attente de la réaction de %{name}"
     roll_request_prompt:
@@ -2339,6 +2357,7 @@ fr:
     turn_card:
       their_turn: "C'est son tour."
     action_window_verbs:
+      cast_spell: "Lance un sort"
       no_attack_left: "Plus d'attaque à ce tour"
     turn_panel:
       your_turn: "Votre tour"
@@ -2473,6 +2492,10 @@ fr:
         place: "Placer mes résultats"
         results: "Résultats des dés : %{results}."
     board_tokens:
+      spell_announcements:
+        create:
+          nobody: "Aucun joueur ne peut réagir à ce sort."
+          offered: "Réaction proposée à %{names}."
       action_windows:
         show:
           played_by_player: "Ses actions sont jouées par son joueur."

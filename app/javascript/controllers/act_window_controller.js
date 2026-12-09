@@ -2,24 +2,27 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 // The card of the actions above the game master's card. A creature plays: its card opens by itself, and again at its
-// portrait in the order once closed (closed, it stays so for that turn). A player plays: « Faire réagir » lights the
-// creatures of the fight on the board until one is picked, by its token or its portrait, whose card opens; the
-// portrait of the player who plays opens theirs. The strip is sent again at each turn: the choice is kept here
+// portrait in the order once closed (closed, it stays so for that turn). A player left the reach of creatures:
+// « Faire réagir » opens the card of the creature with « Attaquer », the player aimed; of several, it lights them on the
+// board until one is picked, by its token or its portrait. The strip is sent again at each turn: the choice is kept here
 let reactingChosen = false
+let reactingCreatures = []
 let followsTheTurn = false
 let closedOnItsTurn = null
 let lastPlayingToken = null
 
 export default class extends Controller {
   static targets = ["opener", "hint"]
-  static values = { url: String, playingToken: Number, playerPlays: Boolean, playingKey: String }
+  static values = {
+    url: String, attackUrl: String, attackFrame: String, playingToken: Number, playerPlays: Boolean, playingKey: String
+  }
 
   connect() {
     this.dialog = document.getElementById(DIALOG_ID)
     this.noteClosed = () => this.closed()
     this.dialog?.addEventListener("close", this.noteClosed)
     this.setOpener("aria-expanded", String(Boolean(this.dialog?.open)))
-    if (reactingChosen) this.react(this.playerPlaysValue)
+    if (reactingChosen) this.react(this.playerPlaysValue && reactingCreatures.length > 0)
     this.followTheTurn()
   }
 
@@ -33,16 +36,20 @@ export default class extends Controller {
 
       dialog?.close()
       reactingChosen = false
+      reactingCreatures = []
       followsTheTurn = false
       closedOnItsTurn = null
       lastPlayingToken = null
     })
   }
 
-  toggle() {
+  // « Faire réagir », with the creatures that may strike the player who plays
+  toggle({ params: { creatures = [] } }) {
     if (this.dialog?.open || reactingChosen) return this.closeAll()
+    if (creatures.length === 1) return this.openFor(creatures[0], { reacting: true })
 
-    this.playerPlaysValue ? this.react(true) : this.openFor(this.playingTokenValue, { followingTheTurn: true })
+    reactingCreatures = creatures
+    this.react(true)
   }
 
   // Échap leaves the choice of the creature that reacts; the window of the actions closes by itself (frame-dialog).
@@ -68,9 +75,9 @@ export default class extends Controller {
 
   // A creature lit on the board, clicked
   pickOnBoard({ detail: { tokenId } }) {
-    if (!reactingChosen) return
+    if (!reactingChosen || !reactingCreatures.includes(tokenId)) return
 
-    this.openFor(tokenId)
+    this.openFor(tokenId, { reacting: true })
   }
 
   // Listened in the capture phase, before the portrait opens the sheet: a creature of the fight or the player who plays
@@ -81,10 +88,10 @@ export default class extends Controller {
     if (!reactingChosen || !portrait) return
 
     const tokenId = this.tokenOfPortrait(portrait)
-    if (!tokenId) return this.react(false)
+    if (!reactingCreatures.includes(tokenId)) return this.react(false)
 
     event.stopPropagation()
-    this.openFor(tokenId)
+    this.openFor(tokenId, { reacting: true })
   }
 
   reopensThePlayingCreature(portrait) {
@@ -98,13 +105,15 @@ export default class extends Controller {
     this.openFor(this.playingTokenValue, { followingTheTurn: true })
   }
 
-  openFor(tokenId, { followingTheTurn = false } = {}) {
+  // reacting: its window « Attaquer » opens with it, the player who left its reach chosen there
+  openFor(tokenId, { followingTheTurn = false, reacting = false } = {}) {
     if (!tokenId) return
 
     followsTheTurn = followingTheTurn
     this.react(false)
     this.setOpener("aria-expanded", "true")
     Turbo.visit(this.urlValue.replace(TOKEN_PLACEHOLDER, tokenId), { frame: FRAME })
+    if (reacting) Turbo.visit(this.attackUrlValue.replace(TOKEN_PLACEHOLDER, tokenId), { frame: this.attackFrameValue })
   }
 
   // A creature plays: its card, unless the game master closed it on its turn, or keeps another one open while the
@@ -127,7 +136,7 @@ export default class extends Controller {
     return Number(document.getElementById(FRAME)?.dataset.tokenId)
   }
 
-  // « Faire réagir » exists only while a player plays
+  // « Faire réagir » exists only while a creature may strike the player who plays
   setOpener(attribute, value) {
     if (this.hasOpenerTarget) this.openerTarget.setAttribute(attribute, value)
   }
@@ -137,7 +146,8 @@ export default class extends Controller {
     reactingChosen = reacting
     this.hintTarget.hidden = !reacting
     this.setOpener("aria-pressed", String(reacting))
-    if (reacting || wasReacting) this.lightTheCreatures(reacting ? this.creatureTokens() : [])
+    if (!reacting) reactingCreatures = []
+    if (reacting || wasReacting) this.lightTheCreatures(reacting ? reactingCreatures : [])
   }
 
   // The rings of the board's aim (room_board_controller.js#aim), breathing; an empty list takes them away
@@ -145,11 +155,6 @@ export default class extends Controller {
     window.dispatchEvent(new CustomEvent("turn-attack:aim", {
       detail: { attacker: null, reachable, chosen: null, calling: true }
     }))
-  }
-
-  // A creature's place in the strip is keyed by its token (CombatStrip.place_key)
-  creatureTokens() {
-    return [...document.querySelectorAll(`${PORTRAIT}[data-group-key^="token-"]`)].map(this.tokenOfPortrait)
   }
 
   tokenOfPortrait = (portrait) => {

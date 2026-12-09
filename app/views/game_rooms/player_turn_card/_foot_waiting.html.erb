@@ -1,24 +1,9 @@
 <%# Another plays: who, with the hourglass (« ? » for a creature not named to me; the name alone sent to the whole
-    table at each turn, TurnByTurns::StripSender, the card staying), then « Réagir », which loads the
-    window of my reaction (game_rooms/_turn_reaction_dialog), greyed once it is used this round %>
+    table at each turn, TurnByTurns::StripSender, the card staying). No « Réagir »: the window of my reaction opens by
+    itself on a real trigger (game_rooms/_reaction_prompt, ReactionTriggers, decision of Anthony, 9 December) %>
 <div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
   <p class="<%= PlayerTurnCardsHelper::WHO_PLAYS_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.who-plays")) %>>
     <%= render "shared/icons/hourglass", css_class: "size-3.5 shrink-0 text-brass" %>
     <span class="truncate"><%= t("game_rooms.player_turn_card.plays_html", name: tag.span(player_turn_who_plays(game_room), id: TurnCardsHelper::WHO_PLAYS_ID, class: "text-ink")) %></span>
   </p>
-  <% if token && turn_reaction_offered?(token) %>
-    <% name = t("game_rooms.player_turn_card.react") %>
-    <% if turn_reaction_spent?(token) %>
-      <%= tag.button type: "button", class: PlayerTurnCardsHelper::REACT_CLASSES, disabled: true,
-                     title: t("game_rooms.turn_panel.reaction.spent"), data: spec_tag("turn-card.react-spent") do %>
-        <%= render "shared/icons/shield", css_class: "size-3.5" %><%= name %>
-      <% end %>
-    <% else %>
-      <%= link_to new_game_table_board_token_reaction_path(token.character.game_table, token),
-                  class: PlayerTurnCardsHelper::REACT_CLASSES,
-                  data: { turbo_frame: TurnReactionsHelper::FRAME, **spec_tag("turn-card.react") } do %>
-        <%= render "shared/icons/shield", css_class: "size-3.5" %><%= name %>
-      <% end %>
-    <% end %>
-  <% end %>
 </div>

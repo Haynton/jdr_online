@@ -3,7 +3,8 @@ module MapEvents
   # them but the cell it left (a trap of the game of the table, put in the map editor) tells the game master, and him
   # alone (decision of 29 November: he asks for the roll and applies what follows), in a line of the chat with the rule
   # of the event: « Aria marche sur « Fosse cachée » ». Every time a token walks on it. An event the template no longer
-  # declares says nothing
+  # declares says nothing. An event set as a fall (fall: true) offers their reaction to the players who may slow it
+  # (ReactionOffers::InRange: Feather Fall)
   class Trigger
     def initialize(token, walk)
       @token = token
@@ -13,6 +14,7 @@ module MapEvents
     def call
       declared = events_walked_on.filter_map { |event| declared_events[event["key"]] }
       declared.each { |event| tell_game_master(event) }
+      ReactionOffers::InRange.new(@token, ReactionTriggers::Fall::KEY).call if declared.any? { |event| event["fall"] }
     end
 
     private

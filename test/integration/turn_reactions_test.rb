@@ -17,17 +17,14 @@ class TurnReactionsTest < ActionDispatch::IntegrationTest
     @grom = @grom_token.character
   end
 
-  test "while another fighter plays, the card offers « Réaction »; never on its own turn" do
+  # The window of the reaction opens by itself on a real trigger (ReactionTriggers, decision of Anthony, 9 December)
+  test "while another fighter plays, the card says the reaction is there, without a button to open it" do
     sign_in @player
 
     get game_table_path(@game_table)
     reaction_path = new_game_table_board_token_reaction_path(@game_table, @grom_token)
-    assert_select "#game-room-player-turn-card a[href='#{reaction_path}']", text: "Réagir"
+    assert_select "#game-room-player-turn-card a[href='#{reaction_path}']", count: 0
     assert_select "#game-room-player-turn-card [data-spec='turn-card.reserves']", text: "Réaction disponible"
-
-    @game_table.turn_by_turn.update!(current_board_token: @grom_token)
-    get game_table_path(@game_table)
-    assert_select "a[href='#{reaction_path}']", count: 0
   end
 
   test "the window: one list, the attack of opportunity with each melee weapon, then the spells cast out of the turn" do

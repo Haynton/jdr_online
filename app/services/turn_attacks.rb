@@ -6,6 +6,14 @@ module TurnAttacks
     line.except("range_normal", "range_long")
   end
 
+  # The weapons of an attack of opportunity: those of melee, each with its place in the list of the weapons, which
+  # the attack names (WeaponAttack); never a strike of a bonus action (its own turn_action)
+  def self.opportunity_lines(character)
+    CharacterSheets::WeaponAttacks.new(character).call.each_with_index
+                                  .reject { |line, _index| line["ranged"] || line["turn_action"] }
+                                  .map { |line, index| [in_melee_only(line), index] }
+  end
+
   # The damage of a line of a weapon for an outcome (:hit, :critical, :missed): its dice twice on a critical hit, none
   # under the minimum of its line (Great Weapon Fighting); a damage without dice (an unarmed strike: damage_flat), as
   # it is; nil when it missed or for a damage without dice to roll

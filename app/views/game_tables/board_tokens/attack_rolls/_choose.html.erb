@@ -3,11 +3,13 @@
     in the tooltip), the target chosen on the board, never a list: the characters the attack reaches light up there,
     the one clicked shown here in a gold pill (turn_attack_form_controller.js, as for a player). Their radio buttons
     stay in the form for the keyboard and screen readers. No character on the board: the roll alone. « Toucher »
-    closes it, the roll goes on in its own window (_roll_window). On its turn, « Attaque 2 sur 3 » when it makes several %>
+    closes it, the roll goes on in its own window (_roll_window). On its turn, « Attaque 2 sur 3 » when it makes several.
+    aimed: the character that left its reach (« Faire réagir »), chosen already %>
 <% count_text = creature_attack_count_text(token) %>
 <% untargeted = targets.empty? %>
 <% reachable_by_attack = attacks.to_h { |attack, index| [index, creature_attack_targets(targets, attack).select(&:reachable?)] } %>
 <% words = creature_attack_step_words %>
+<% aimed = creature_attack_aimed(reachable_by_attack[chosen_attack], local_assigns[:aimed]) %>
 <%= form_with url: game_table_board_token_attack_roll_path(game_table, token), class: "flex min-h-0 flex-1 flex-col",
               data: { keeps_dialog_open: true, controller: "turn-attack-form", turn_attack_form_attacker_value: token.id,
                       turn_attack_form_words_value: words, turn_attack_form_untargeted_value: untargeted,
@@ -19,7 +21,7 @@
     <% end %>
     <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status">
       <%= render "shared/icons/target", css_class: "size-4 shrink-0" %>
-      <span data-turn-attack-form-target="step"><%= creature_attack_first_step(words, untargeted, reachable_by_attack[chosen_attack]) %></span>
+      <span data-turn-attack-form-target="step"><%= aimed ? words[:change] : creature_attack_first_step(words, untargeted, reachable_by_attack[chosen_attack]) %></span>
     </p>
     <fieldset class="flex min-w-0 flex-col gap-1">
       <legend class="sr-only"><%= t(".attack") %></legend>
@@ -41,7 +43,7 @@
         <legend class="<%= TurnWindowsHelper::LEGEND_CLASSES %> sr-only group-has-checked/target:not-sr-only"><%= t(".target") %></legend>
         <% reachable_by_attack[index].each do |target| %>
           <label class="<%= TurnWindowsHelper::AIMED_CLASSES %> hidden has-checked:flex has-focus-visible:flex">
-            <%= radio_button_tag :target, target.token.id, false, id: "creature-attack-#{index}-target-#{target.token.id}",
+            <%= radio_button_tag :target, target.token.id, index == chosen_attack && target.token.id == aimed, id: "creature-attack-#{index}-target-#{target.token.id}",
                                  class: "sr-only", disabled: index != chosen_attack,
                                  data: { reachable: true, action: "turn-attack-form#chooseTarget" } %>
             <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %>
@@ -54,6 +56,6 @@
   </div>
   <footer class="<%= TurnWindowsHelper::FOOT_CLASSES %>">
     <button type="submit" name="part" value="hit" class="<%= button_classes(:primary, size: :row) %> ml-auto"
-            data-turn-attack-form-target="submit" <%= "disabled" unless untargeted %>><%= t(".hit") %></button>
+            data-turn-attack-form-target="submit" <%= "disabled" unless untargeted || aimed %>><%= t(".hit") %></button>
   </footer>
 <% end %>

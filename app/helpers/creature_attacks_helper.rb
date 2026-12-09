@@ -56,6 +56,11 @@ module CreatureAttacksHelper
     end
   end
 
+  # The character chosen already (« Faire réagir »), when the attack chosen reaches it
+  def creature_attack_aimed(reachable, token_id)
+    token_id if token_id && reachable.to_a.any? { |target| target.token.id == token_id }
+  end
+
   # What to do now, as for a player: the characters it reaches lit on the board, the one clicked chosen
   def creature_attack_step_words
     %i[pick change nobody untargeted].index_with { |key| t("game_tables.board_tokens.attack_rolls.choose.step.#{key}") }

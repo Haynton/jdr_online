@@ -11,7 +11,7 @@
     <%= render "game_rooms/player_turn_card/head", game_room: @game_room, group: @group, character:, token: @token,
                                                    situation: :game_master,
                                                    name_id: "#{ActionWindowsHelper::DIALOG_ID}-title" %>
-    <%= render "game_rooms/player_turn_card/states", character:, id: "turn-card-states-#{@token.id}" %>
+    <%= render "game_rooms/player_turn_card/states", character:, token: @token, id: "turn-card-states-#{@token.id}" %>
     <% if fighter.side == :player %>
       <p class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %> text-xs text-muted"><%= t(".played_by_player") %></p>
     <% else %>

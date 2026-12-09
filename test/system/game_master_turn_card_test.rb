@@ -1,16 +1,25 @@
 require "application_system_test_case"
 
 # The game master's card while the turns run, and the window of the actions of a fighter above it (mockup
-# turn-bottom.html): the card of the creature that plays opens by itself; while a player plays,
-# « Faire réagir » lights the creatures, and the token or the portrait picked opens its window. « Tour suivant » passes
-# the turn, the portraits keeping their place; « Fin du tour par tour » ends the turns
+# turn-bottom.html): the card of the creature that plays opens by itself; once the player who plays leaves the reach of
+# creatures, « Faire réagir » opens the one that reacts on « Attaquer », the player aimed, or lights them to pick one
+# (ReactionOffers::CreatureReachLeft). « Tour suivant » passes the turn, the portraits keeping their place; « Fin du
+# tour par tour » ends the turns
 class GameMasterTurnCardTest < ApplicationSystemTestCase
+  # Sent live, in the language of the template of the test
+  MAKE_REACT = "##{ReactionPromptsHelper::MAKE_REACT_ID} button[data-spec=make-react]".freeze
+  ATTACKS = [{ "name" => "Cimeterre", "to_hit" => 4, "damage" => "1d6+2 tranchants", "reach" => 1.5 }].freeze
+
   setup do
     game_master = User.create!(email: "maitre@example.com", username: "maitre", password: TEST_PASSWORD, locale: "fr")
     player = User.create!(email: "joueur@example.com", username: "joueur", password: TEST_PASSWORD, locale: "fr")
     sheet_template = EquipmentSpellsTemplateBuilder.create_template
+    snapshot = sheet_template.snapshot.merge(
+      "npc_fields" => { "fields" => [{ "key" => "attacks", "label" => "Attaques", "type" => "attacks" }] }
+    )
+    snapshot["character_fields"] = snapshot["character_fields"].merge("grid" => { "cell_length" => 1.5, "unit" => "m" })
     @game_table = GameTable.create!(name: "La Crypte", status: GameTable::READY_STATUS, sheet_template:,
-                                    template_snapshot: sheet_template.snapshot)
+                                    template_snapshot: snapshot)
     @game_table.participations.create!(user: game_master, role: :game_master)
     aria = @game_table.participations.create!(user: player, role: :player)
                       .create_character!(game_table: @game_table, kind: :pc, status: :complete, name: "Aria")
@@ -18,22 +27,26 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
                                            layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
     BoardMapChanger.new(@game_table, tavern).call
-    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
-    tavern.board_tokens.create!(character: aria, column: 2, row: 2, hidden: false)
-    @goblin_token = tavern.board_tokens.create!(character: goblin, column: 7, row: 7, hidden: false)
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin", sheet: { "attacks" => ATTACKS })
+    @aria_token = tavern.board_tokens.create!(character: aria, column: 2, row: 2, hidden: false)
+    @goblin_token = tavern.board_tokens.create!(character: goblin, column: 3, row: 3, hidden: false)
     TurnByTurns::Starter.new(@game_table.reload, with_initiative: false).call
     TurnByTurns::Ready.new(@game_table.reload).call
   end
 
-  test "the portrait of the player who plays, picked: their window of actions; its picture opens their sheet" do
+  test "Aria walks out of the goblin's reach: « Faire réagir » opens its card on « Attaquer », Aria aimed" do
     open_room_as_game_master
-    pick_the_player_who_plays
+    assert_no_selector MAKE_REACT
 
-    within("##{ActionWindowsHelper::DIALOG_ID}") do
-      assert_selector "h2", text: /Aria/
-      find("a[aria-label='Fiche de Aria']", match: :first).click
+    walk_aria_to(2, 6)
+    find(MAKE_REACT).click
+
+    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
+    within("dialog#turn-attack-dialog[open]") do
+      assert_selector "input[name=target][value='#{@aria_token.id}']:checked", visible: :all
+      assert_selector "button[name=part]:not([disabled])", text: "Toucher"
     end
-    assert_selector "dialog#character-sheet-dialog[open] #character-sheet-dialog-title", text: "Aria"
+    assert_no_selector "[data-act-window-target=hint]"
   end
 
   test "the portrait of a creature opens its window on « En jeu »; Escape closes it, and only it" do
@@ -49,33 +62,39 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
   end
 
-  test "while a player plays, « Faire réagir » lights the creatures; the token picked opens its window of actions" do
+  test "of two creatures left behind, « Faire réagir » lights them; the token picked opens its window of actions" do
+    add_a_second_goblin
     open_room_as_game_master
-    click_on "Faire réagir"
+    walk_aria_to(2, 6)
+    find(MAKE_REACT).click
 
     assert_selector "[data-act-window-target=hint]", text: "Choisissez la créature qui réagit"
-    assert_selector "[data-aim-marks] circle", count: 1
-    assert_selector "[data-aim-marks] animate", count: 1, visible: :all
+    assert_selector "[data-aim-marks] circle", count: 2
+    assert_selector "[data-aim-marks] animate", count: 2, visible: :all
     find("[data-board-token-id='#{@goblin_token.id}']").click
 
     assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
     assert_no_selector "dialog#npc-dialog[open]"
     assert_no_selector "[data-act-window-target=hint]"
-    assert_no_selector "[data-aim-marks]", visible: :all
+    # Its window « Attaquer » aims at Aria alone, where she left its reach
+    assert_selector "dialog#turn-attack-dialog[open] input[name=target][value='#{@aria_token.id}']:checked", visible: :all
+    assert_selector "[data-aim-marks] circle", count: 1
   end
 
-  test "Escape or « Agir » again leaves the choice of the creature that reacts" do
+  test "Escape or « Faire réagir » again leaves the choice of the creature that reacts" do
+    add_a_second_goblin
     open_room_as_game_master
-    click_on "Faire réagir"
+    walk_aria_to(2, 6)
+    find(MAKE_REACT).click
     assert_selector "[data-act-window-target=hint]"
 
     find("body").send_keys(:escape)
     assert_no_selector "[data-act-window-target=hint]"
     assert_no_selector "[data-aim-marks]", visible: :all
 
-    click_on "Faire réagir"
-    assert_selector "[data-aim-marks] circle", count: 1
-    click_on "Faire réagir"
+    find(MAKE_REACT).click
+    assert_selector "[data-aim-marks] circle", count: 2
+    find(MAKE_REACT).click
     assert_no_selector "[data-aim-marks]", visible: :all
   end
 
@@ -83,7 +102,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     open_room_as_game_master
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
     assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
-    assert_no_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
+    assert_no_selector MAKE_REACT
 
     # Closed, it stays so; its portrait in the order opens it again
     find("##{ActionWindowsHelper::DIALOG_ID}").send_keys(:escape)
@@ -91,10 +110,10 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     find("button[data-combat-strip-target=portrait][data-fighter-name=Gobelin]").click
     assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Gobelin/
 
-    # Aria plays again: the window of the creature that played closes, « Faire réagir » picks the one that reacts
+    # Aria plays again: the window of the creature that played closes
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
     assert_no_selector "##{ActionWindowsHelper::DIALOG_ID}[open]"
-    assert_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
+    assert_selector "button[data-combat-strip-target=portrait][data-fighter-name=Aria][data-current]"
 
     # The turns end while the card of the creature is open: it closes with them
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
@@ -127,7 +146,7 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
     note_the_animations
 
     within("##{ActionWindowsHelper::DOCK_ID}") { click_on "Tour suivant" }
-    assert_no_selector "##{ActionWindowsHelper::DOCK_ID} button", text: "Faire réagir"
+    assert_no_selector MAKE_REACT
 
     assert_empty page.evaluate_script("window.animatedElements")
     assert_selector "button[data-combat-strip-target=portrait][data-fighter-name=Gobelin][data-current]"
@@ -136,13 +155,19 @@ class GameMasterTurnCardTest < ApplicationSystemTestCase
 
   private
 
-  # Aria plays: « Faire réagir » lights the creatures, and her portrait opens her window of actions, not her sheet
-  def pick_the_player_who_plays
+  # Her walk on her turn, as the server takes it (GameTables::BoardTokens::MovesController): the lines of the
+  # creatures she leaves behind, « Faire réagir » sent to the page
+  def walk_aria_to(column, row)
     wait_for_controller("[data-controller~=act-window]", "act-window")
-    click_on "Faire réagir"
-    find("button[data-combat-strip-target=portrait][data-fighter-name=Aria]").click
-    assert_selector "##{ActionWindowsHelper::DIALOG_ID}[open] h2", text: /Aria/
-    assert_no_selector "dialog#character-sheet-dialog[open]"
+    walk = @aria_token.reload.walk_as_a_player(column, row)
+    ReactionOffers::CreatureReachLeft.new(@aria_token, walk).call
+    assert_selector MAKE_REACT
+  end
+
+  # Behind Aria, out of the order of the turns
+  def add_a_second_goblin
+    goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin archer", sheet: { "attacks" => ATTACKS })
+    @goblin_token.game_map.board_tokens.create!(character: goblin, column: 1, row: 1, hidden: false)
   end
 
   # Every element given an animation: by its id, a place of the strip by the name of its fighter

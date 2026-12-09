@@ -1,5 +1,5 @@
 # What the defenses of a target did to the damage of an attack (DamageDefenses), said in the feed after the damage
-# (GameRoomChatHelper#chat_event_text); and the defenses of a player's character as its sheet names them
+# (ChatEventTextsHelper#chat_event_text); and the defenses of a player's character as its sheet names them
 module DamageDefensesHelper
   # A stance, which grants its defenses, beside the numbers of a card (game_rooms/vitals/_stance), shaped as one of
   # them: the value over its label, in the colour of the button

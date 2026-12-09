@@ -212,6 +212,25 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template.tap { spell_casting["concentration_from"] = "casting_time" }, :invalid_spell_concentration_from
   end
 
+  test "the triggers of the reactions name the list field of the spells, each option a trigger the server detects" do
+    triggers = [{ "option" => "Touché", "trigger" => "hit" }, { "option" => "Chute", "trigger" => "fall" }]
+    settings = { "trigger_from" => "reaction_trigger", "triggers" => triggers }
+    template = with_turn_actions([{ "key" => "action", "label" => "Action" }])
+    template.spell_fields = { "fields" => [{ "key" => "casting_time", "label" => "Incantation", "type" => "text" },
+                                           { "key" => "reaction_trigger", "label" => "Déclencheur", "type" => "choice",
+                                             "options" => %w[Touché Chute] }] }
+    template.character_fields["spell_casting"] = { "casting_time_from" => "casting_time", "reaction_triggers" => settings,
+                                                   "casting_times" => [{ "casting_time" => "Action",
+                                                                         "turn_action" => "action" }] }
+    assert_predicate template, :valid?
+
+    assert_error template.tap { triggers.last["trigger"] = "sneeze" }, :invalid_spell_reaction_triggers
+    triggers.last["trigger"] = "fall"
+    assert_error template.tap { triggers.pop }, :invalid_spell_reaction_triggers
+    triggers << { "option" => "Chute", "trigger" => "fall" }
+    assert_error template.tap { settings["trigger_from"] = "casting_time" }, :invalid_spell_reaction_triggers
+  end
+
   test "the area of a spell names its fields, and gives each option of its shape a geometry the map draws" do
     shapes = [{ "shape" => "Sphère", "geometry" => "sphere" }, { "shape" => "Ligne", "geometry" => "line" }]
     area = { "shape_from" => "area_shape", "size_from" => "area_size", "width_from" => "area_width",
@@ -700,6 +719,9 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error template, :invalid_map_event_description
     assert_error with_map_events({ "hidden_pit" => "Fosse" }), :invalid_map_events
     assert_predicate with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée" }]), :valid?
+    assert_predicate with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée", "fall" => true }]), :valid?
+    assert_error with_map_events([{ "key" => "hidden_pit", "label" => "Fosse cachée", "fall" => "oui" }]),
+                 :invalid_map_event_fall
   end
 
   test "the conditions are a list of conditions; a template may have none" do

@@ -5,15 +5,28 @@ module ReactionBoard
   SPELL_CASTING = { "casting_time_from" => "casting_time",
                     "casting_times" => [{ "casting_time" => "Action", "turn_action" => "action" },
                                         { "casting_time" => "Réaction", "turn_action" => "reaction",
-                                          "out_of_turn" => true }] }.freeze
+                                          "out_of_turn" => true }],
+                    "range_from" => "range_distance",
+                    "reaction_triggers" => { "trigger_from" => "reaction_trigger",
+                                             "triggers" => [{ "option" => "Touché", "trigger" => "hit" },
+                                                            { "option" => "Dégâts subis", "trigger" => "damage" },
+                                                            { "option" => "Sort lancé", "trigger" => "spell_cast" },
+                                                            { "option" => "Chute", "trigger" => "fall" }] } }
+                  .freeze
   DEFENSE = { "key" => "armor_class", "label" => "Classe d'armure", "abbreviation" => "CA", "type" => "number",
               "game_room" => ["defense"] }.freeze
   ATTACKS = [{ "name" => "Cimeterre", "to_hit" => 4, "damage" => "1d6+2 tranchants" }].freeze
   # Always prepared: they count in no group of the class (CharacterSpellsValidator)
-  SPELLS = [["shield", "Bouclier", "Réaction, quand vous êtes touché"],
-            ["magic-missile", "Projectile magique", "Action"]].map do |key, name, casting_time|
+  # Each reaction answers its own trigger (ReactionTriggers): Représailles infernales a damage taken, never a hit;
+  # Contresort a spell cast within 18 m, Feuille morte a fall
+  SPELLS = [["shield", "Bouclier", "Réaction, quand vous êtes touché", "Touché", nil],
+            ["hellish-rebuke", "Représailles infernales", "Réaction, quand vous subissez des dégâts", "Dégâts subis", 18],
+            ["counterspell", "Contresort", "Réaction, quand une créature lance un sort", "Sort lancé", 18],
+            ["feather-fall", "Feuille morte", "Réaction, quand une créature tombe", "Chute", 18],
+            ["magic-missile", "Projectile magique", "Action", nil, 36]].map do |key, name, casting_time, trigger, range|
     { "key" => key, "name" => name, "level" => 1, "always_prepared" => true,
-      "properties" => { "level" => 1, "casting_time" => casting_time } }
+      "properties" => { "level" => 1, "casting_time" => casting_time, "reaction_trigger" => trigger,
+                        "range_distance" => range }.compact }
   end.freeze
 
   # Grom, a mage of level 3 (4 slots of level 1, 2 of level 2) with an armour class of 12, knows « Bouclier »; the
@@ -58,6 +71,24 @@ module ReactionBoard
     target = TurnAttacks::CreatureTargets.new(@goblin).find(@grom_token.id)
     dice = TurnAttackBoard::FixedDice.new(face)
     line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.first, "hit", target:, random: dice).call
+    ReactionOffers::Offer.new(line).call
+    line.reload
+  end
+
+  # Grom takes the damage on 20 hit points
+  def give_grom_hit_points
+    snapshot = @game_table.template_snapshot
+    snapshot["character_fields"]["fields"] += [TurnAttackBoard::NPC_FIELDS["fields"].last]
+    @game_table.update!(template_snapshot: snapshot)
+    character = @grom_token.character
+    character.update!(sheet: character.sheet.merge("hp" => { "current" => 20, "max" => 20 }))
+  end
+
+  # Its damage on Grom, each die on the face asked
+  def goblin_wounds(face)
+    target = TurnAttacks::CreatureTargets.new(@goblin).find(@grom_token.id)
+    dice = TurnAttackBoard::FixedDice.new(face)
+    line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.first, "damage", target:, random: dice).call
     ReactionOffers::Offer.new(line).call
     line.reload
   end

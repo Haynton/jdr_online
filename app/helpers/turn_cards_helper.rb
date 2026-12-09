@@ -86,6 +86,8 @@ module TurnCardsHelper
   # window of a token
   def act_window_data(game_room, middle)
     { act_window_url_value: action_window_url_template(game_room.game_table),
+      act_window_attack_url_value: creature_attack_url_template(game_room.game_table),
+      act_window_attack_frame_value: TurnAttacksHelper::FRAME,
       act_window_playing_token_value: middle.fighters.first.token&.id,
       act_window_player_plays_value: middle.fighters.first.side == :player,
       act_window_playing_key_value: middle.key }.compact

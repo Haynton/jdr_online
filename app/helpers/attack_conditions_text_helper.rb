@@ -1,6 +1,6 @@
 # What the feed says of the d20 of an attack (a player's, TurnAttacks::WeaponAttack, or a creature's,
 # DiceRolls::CreatureAttackRecorder), after it: its mode and the conditions that gave it, the bonus and the die the
-# player added, what the levels of the conditions of the attacker took (GameRoomChatHelper#chat_event_text, mode_text)
+# player added, what the levels of the conditions of the attacker took (ChatEventTextsHelper#chat_event_text, mode_text)
 module AttackConditionsTextHelper
   # « (Avantage, bonus +2, +1d4 : 3) » in the feed: the mode of the d20, the bonus and the die the player added
   def weapon_attack_conditions_text(params)

@@ -15,7 +15,8 @@ class ChatMessage < ApplicationRecord
     creature_damage_rolled creature_damage_dealt roll_asked roll_answered free_dice_answered weapon_attack_hit
     weapon_attack_critical weapon_attack_missed general_action_taken improvised_action_taken improvised_reaction_taken
     item_used weapon_drawn weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored
-    stance_taken stance_ended hidden_creature_bumped
+    stance_taken stance_ended hidden_creature_bumped reach_left creature_reach_left creature_spell_announced
+    fall_announced
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 
@@ -83,13 +84,8 @@ class ChatMessage < ApplicationRecord
   end
   private_class_method :private_event_attributes
 
-  def message?
-    kind == "message"
-  end
-
-  def event?
-    kind == "event"
-  end
+  def message? = kind == "message"
+  def event? = kind == "event"
 
   def private?
     recipient_name.present?

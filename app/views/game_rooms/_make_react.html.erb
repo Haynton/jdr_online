@@ -1,0 +1,15 @@
+<%# « Faire réagir » on the game master's card while the turns run: only while a creature may strike the character who
+    plays, out of its reach (ReactionOffers::CreatureReachLeft, decision of Anthony, 9 December). One creature: its card
+    opens on « Attaquer », the character aimed; several: they light up on the board, to pick the one that reacts
+    (act_window_controller.js). Sent again to the game master when a line is written or answered %>
+<% creatures = make_react_creature_ids(game_table) %>
+<span id="<%= ReactionPromptsHelper::MAKE_REACT_ID %>" class="contents">
+  <% if creatures.any? %>
+    <button type="button" class="<%= verb_button_classes(:react) %>"
+            aria-expanded="false" aria-controls="<%= ActionWindowsHelper::DIALOG_ID %>"
+            data-act-window-target="opener" data-action="act-window#toggle"
+            data-act-window-creatures-param="<%= creatures.to_json %>" <%= tag.attributes(data: spec_tag("make-react")) %>>
+      <%= render "shared/icons/zap", css_class: "size-4 shrink-0" %><span><%= t("game_rooms.combat_strip.make_react") %></span>
+    </button>
+  <% end %>
+</span>

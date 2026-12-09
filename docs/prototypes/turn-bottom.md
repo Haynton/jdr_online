@@ -497,7 +497,7 @@ Maquette : MJ « Initiative » dans « On me demande », vue MJ ; application : 
 
 Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature joue (Mirelle), contre la maquette à 1440 × 900.
 
-- [ ] Joueur : **« Réaction disponible » et « Réagir » toujours là quand un autre joue**, même sans rien qui la déclenche (question d'Anthony : « pourquoi ça propose à Grom une réaction ? »). La maquette fait pareil ; l'application ne sait pas encore voir un déclencheur (un ennemi qui quitte sa portée : « Réactions proposées au déplacement »)
+- [x] Joueur : **« Réaction disponible » et « Réagir » toujours là quand un autre joue** (fait le 9 décembre : « Réagir » retiré, la fenêtre s'ouvre sur un déclencheur), même sans rien qui la déclenche (question d'Anthony : « pourquoi ça propose à Grom une réaction ? »). La maquette fait pareil ; l'application ne sait pas encore voir un déclencheur (un ennemi qui quitte sa portée : « Réactions proposées au déplacement »)
 - [ ] Joueur : **les boutons du tour sont un rail de mots** (Attaquer, Sorts, Actions, Objets) et « Finir mon tour » en secondaire ; la maquette : des tuiles icône et nom (avec « Ma fiche ») et « Finir mon tour » en plaque foncée. Hors combat, la carte a pris de petits boutons d'icône colorés (choix d'Anthony) : les deux cartes ne se ressemblent plus
 - [ ] Plateau : **pas d'anneau doré sur le jeton de celui qui joue** (la maquette l'entoure), et pas de « joue » au-dessus de son portrait (un trait dessous à la place)
 - [ ] Joueur : **pas de bandeau « À vous, Pip »** sur le plateau au début de son tour (à vérifier : il peut n'apparaître qu'au changement de tour)
@@ -505,5 +505,5 @@ Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature j
 - [x] Joueur : la pastille « Tour 1 · Guerrier hobgobelin joue » retirée (« le joueur n'a pas besoin de savoir les tours »)
 - [x] MJ : **la fenêtre d'action est la carte du joueur**, mêmes morceaux (tête, états, rail) ; « Attaquer » ouvre la fenêtre de toutes ses attaques (le cas le plus fourni, un dragon, ne tenait pas en cases)
 - [x] MJ : **« Jouer ennemi » retiré** : la carte de la créature qui joue s'ouvre seule ; fermée, son portrait dans l'ordre la rouvre
-- [ ] Joueur : **« Réagir » seulement sur un vrai déclencheur** (décision d'Anthony du 9 décembre, « vrais déclencheurs seuls ») : un ennemi qui quitte son allonge, un coup reçu (déjà fait, Bouclier), des dégâts subis, un sort lancé à portée, une chute ; chantier à part
+- [x] Joueur : **« Réagir » seulement sur un vrai déclencheur** (fait le 9 décembre, `ReactionTriggers`) (décision d'Anthony du 9 décembre, « vrais déclencheurs seuls ») : un ennemi qui quitte son allonge, un coup reçu (déjà fait, Bouclier), des dégâts subis, un sort lancé à portée, une chute ; chantier à part
 

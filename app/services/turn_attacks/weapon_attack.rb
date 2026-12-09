@@ -2,7 +2,8 @@ module TurnAttacks
   # A weapon attack of a player, on their turn or of opportunity: its d20 rolled by the server. A hit leaves its dice of
   # damage for the player to roll (WeaponDamage, decision of Anthony, 8 December: « comme dans un vrai JDR »); a damage
   # without dice (an unarmed strike) is taken at once. Under the lock of the turn by turn, then of the tokens: two
-  # clicks never attack twice with one action
+  # clicks never attack twice with one action. answering: the line of a creature that left the reach of the attacker,
+  # answered by this attack of opportunity (FromWhereItLeft)
   class WeaponAttack
     class Refused < StandardError; end
 
@@ -23,6 +24,9 @@ module TurnAttacks
     end
 
     def with_choices(choices) = tap { @choices = choices }
+    def as_opportunity = tap { @opportunity = true }
+
+    def answering(reaction_line) = tap { @reaction_line = reaction_line }.as_opportunity
 
     # A condition the player takes with this attack (TakenConditions: Reckless Attack), on its own turn only
     def taking_condition(key) = tap { @taken_condition = key.presence }
@@ -60,6 +64,7 @@ module TurnAttacks
 
     def reachable_target
       target = Targets.new(@attacker).find(line, @target_id)
+      target = FromWhereItLeft.new(@reaction_line, @attacker, line).call(target) if target && @reaction_line
       raise Refused unless target&.reachable?
 
       # Its hit points live on its character, locked by every other change of them (DamageTaken, the game master)

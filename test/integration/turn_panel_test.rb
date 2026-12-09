@@ -98,15 +98,16 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the game master's card while a player plays: « Faire réagir », « Demander un jet », « Tour suivant »" do
+  test "the game master's card while a player plays: « Demander un jet », « Tour suivant », no « Faire réagir »" do
     start_the_turns(@aria_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
 
-    # « Faire réagir » lights the creatures; « Demander un jet » (of this player alone) and « Tour suivant » beside it
+    # « Faire réagir » waits for a creature whose reach the player leaves (creature_reach_left_test.rb); « Demander un
+    # jet » (of this player alone) and « Tour suivant »
     assert_select "##{ActionWindowsHelper::DOCK_ID}" do
-      assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", text: "Faire réagir"
+      assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", count: 0
       assert_select "button[data-roll-request-opener][data-participation-id=?]",
                     @aria_token.character.participation.id.to_s, text: "Demander un jet"
       assert_select "button", text: "Tour suivant"
@@ -146,13 +147,30 @@ class TurnPanelTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: /Gobelin/
   end
 
+  test "in the game master's window, « +N » of the states opens the window of the creature, as its portrait does" do
+    conditions = %w[blinded prone poisoned stunned].map { |key| { "key" => key, "label" => key.capitalize } }
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.deep_merge(
+      "character_fields" => { "conditions" => conditions }
+    ))
+    @goblin_token.character.update!(conditions: conditions.pluck("key"))
+    start_the_turns(@goblin_token)
+    sign_in @game_master
+
+    get game_table_board_token_action_window_path(@game_table, @goblin_token)
+
+    sheet = edit_game_table_npc_path(@game_table, @goblin_token.character,
+                                     place: CombatStrip.place_key(@goblin_token.character, @goblin_token))
+    assert_select "a[data-spec='turn-card.states-more'][href=?][data-turbo-frame=?]", sheet,
+                  GameTables::NpcDialogHelper::NPC_FRAME, text: "+1"
+  end
+
   test "on the turn of a creature with a speed, the game master sees its moves in its window" do
     @goblin_token.character.update!(sheet: { "speed" => 6 })
     start_the_turns(@goblin_token)
     sign_in @game_master
 
     get game_table_path(@game_table)
-    # No button to open its card, which opens by itself; « Faire réagir » only while a player plays
+    # No button to open its card, which opens by itself
     assert_select "button[aria-controls=#{ActionWindowsHelper::DIALOG_ID}]", count: 0
     # On an enemy's turn, the whole table (its targets' saving throws)
     assert_select "#game-room-combat-strip [data-roll-request-opener]:not([data-participation-id])", count: 1
