@@ -732,6 +732,7 @@ fr:
     moods:
       combat: "Combat"
       inn: "Auberge"
+      elevator: "Ascenseur"
   layouts:
     settings:
       back_to_settings: "Paramètres"

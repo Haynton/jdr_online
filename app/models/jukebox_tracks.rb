@@ -8,14 +8,17 @@ module JukeboxTracks
     end
   end
 
-  MOODS = %w[combat inn].freeze
+  MOODS = %w[combat inn elevator].freeze
   LICENSES = %w[CC0 CC-BY-4.0].freeze
 
   ALL = [
     JukeboxTrack.new(key: "epic_boss_battle", mood: "combat", title: "Epic Boss Battle", author: "Juhani Junkala",
                      license: "CC0", source_url: "https://opengameart.org/content/boss-battle-music"),
     JukeboxTrack.new(key: "medieval_the_old_inn", mood: "inn", title: "The Old Tower Inn", author: "RandomMind",
-                     license: "CC0", source_url: "https://opengameart.org/content/medieval-the-old-tower-inn")
+                     license: "CC0", source_url: "https://opengameart.org/content/medieval-the-old-tower-inn"),
+    JukeboxTrack.new(key: "somewhere_in_the_elevator", mood: "elevator", title: "Somewhere in the Elevator",
+                     author: "Peachtea", license: "CC0",
+                     source_url: "https://opengameart.org/content/somewhere-in-the-elevator")
   ].freeze
 
   # The track of that key, nil for a key the registry does not know
