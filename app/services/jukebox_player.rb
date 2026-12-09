@@ -4,7 +4,7 @@ class JukeboxPlayer
   class UnknownTrack < StandardError; end
   class UnknownCommand < StandardError; end
 
-  COMMANDS = %w[play pause resume stop loop].freeze
+  COMMANDS = %w[play pause resume stop loop replay].freeze
 
   def initialize(game_table, now: Time.current)
     @game_table = game_table
@@ -30,6 +30,7 @@ class JukeboxPlayer
     when "resume" then resumed(state)
     when "stop" then {}
     when "loop" then looping(state, loop)
+    when "replay" then playing(state.dig("source", "key"), state)
     end
   end
 

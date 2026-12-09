@@ -82,6 +82,22 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
     assert_equal %w[2026-12-08T20:04:00.000Z 2026-12-08T20:09:00.000Z], jukebox.values_at("started_at", "loop_off_at")
   end
 
+  test "replaying starts the same track again from now, its loop kept off" do
+    command("play", at: @start, track_key: "victory_fanfare")
+    command("loop", at: @start, loop: false)
+    command("replay", at: @start + 2.minutes)
+
+    expected = { "source" => { "kind" => "library", "key" => "victory_fanfare" },
+                 "started_at" => "2026-12-08T20:02:00.000Z", "paused_at" => nil, "loop" => false,
+                 "loop_off_at" => "2026-12-08T20:02:00.000Z" }
+    assert_equal expected, jukebox
+  end
+
+  test "replaying while nothing plays is refused and changes nothing" do
+    assert_raises(JukeboxPlayer::UnknownTrack) { command("replay", at: @start) }
+    assert_empty jukebox
+  end
+
   test "the loop is not written while nothing plays" do
     command("loop", at: @start, loop: false)
 
