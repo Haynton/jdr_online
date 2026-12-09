@@ -6,15 +6,15 @@ module ButtonsHelper
   ].join(" ").freeze
 
   BUTTON_VARIANT_CLASSES = {
-    primary: "bg-primary text-primary-ink hover:bg-primary-hover",
+    primary: "border-transparent bg-primary text-primary-ink hover:bg-primary-hover",
     secondary: "border border-line bg-surface text-ink hover:bg-surface-raised",
-    quiet: "bg-transparent text-ink hover:bg-surface-raised",
+    quiet: "border-transparent bg-transparent text-ink hover:bg-surface-raised",
     # An action waiting for the user (apply changes to characters already made): gold tonal, like the game master
     # badge, never the filled plate of primary. Its gold border (chosen-line) keeps its shape visible on the page
     # (above 3)
     attention: "border border-chosen-line bg-primary-soft text-primary-soft-ink hover:bg-primary-soft/70",
     # Filled, like primary: an outlined red button did not stand out enough in the light theme
-    danger: "bg-danger text-white hover:bg-danger-hover"
+    danger: "border-transparent bg-danger text-white hover:bg-danger-hover"
   }.freeze
 
   # Every button is 40 px high, whatever its size (decision: two heights side by side looked unfinished).
@@ -29,6 +29,9 @@ module ButtonsHelper
   # at the foot of a small window of the turn, among its rows of 28 px (8 December), the third
   # hero: the one call of the banner of the home page (Anthony's request, 7 December), the only one larger: 48 px high
   # on a phone, 56 px from 768 px
+  # window and window_icon: every button of a window, a panel or a card of the room, 32 px like all its controls
+  # (WindowControlsHelper; decision of Anthony, 9 December), its words never on two lines. Every control of a window
+  # has the same sides, 12 px and a border, so a row of them shares its width alike (WindowControlsHelper::ROW_CLASSES)
   BUTTON_SIZE_CLASSES = {
     normal: "h-10 px-4 text-sm",
     compact: "h-10 px-3 text-sm",
@@ -36,7 +39,9 @@ module ButtonsHelper
     arrow: "size-8",
     close: "size-8",
     row: "h-8 px-2.5 text-xs",
-    hero: "h-12 px-5 text-sm md:h-14 md:px-7 md:text-base"
+    hero: "h-12 px-5 text-sm md:h-14 md:px-7 md:text-base",
+    window: "h-8 min-w-0 border px-3 text-[13px] whitespace-nowrap",
+    window_icon: "size-8"
   }.freeze
 
   def button_classes(variant, size: :normal, full_width: false)

@@ -2,7 +2,8 @@
 # decision of Anthony, 6 December: « encapsuler les plus et moins dans le champ »), in two shapes: a pill on its own
 # (as the counters of the room, game_rooms/vitals/_stepper_pill), a box with the corners of the buttons when it sits
 # beside one (« à côté d'un bouton, plutôt rectangulaire »); compact (28 px) among the rows of a small window of the
-# turn, as the mockup draws it (turn-bottom.html, .win .hpstep). All on the gallery /dev/components
+# turn, as the mockup draws it (turn-bottom.html, .win .hpstep); window (32 px, in a box) for every window of the
+# room (WindowControlsHelper). All on the gallery /dev/components
 module QuantitySteppersHelper
   STEPPER_SHAPES = {
     pill: { field: "rounded-full", button: "rounded-full" },
@@ -10,13 +11,15 @@ module QuantitySteppersHelper
   }.freeze
   STEPPER_SIZES = {
     normal: { field: "h-10 p-1", button: "size-8" },
-    compact: { field: "h-7 px-0.5", button: "size-6" }
+    compact: { field: "h-7 px-0.5", button: "size-6" },
+    window: { field: "h-8 justify-between border border-transparent px-3", button: "size-6" }
   }.freeze
   QUANTITY_INPUT_CLASSES = [
     "w-10 bg-transparent text-center text-sm font-bold text-ink tabular-nums focus:outline-none",
     *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
   ].join(" ").freeze
   COMPACT_QUANTITY_INPUT_CLASSES = QUANTITY_INPUT_CLASSES.sub("text-sm", "text-xs").freeze
+  WINDOW_QUANTITY_INPUT_CLASSES = QUANTITY_INPUT_CLASSES.sub("text-sm", "text-[13px]").freeze
 
   def quantity_stepper_classes(shape, size = :normal)
     "flex shrink-0 items-center bg-field #{STEPPER_SIZES.fetch(size)[:field]} #{STEPPER_SHAPES.fetch(shape)[:field]}"
