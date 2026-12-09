@@ -45,6 +45,8 @@
           <% asked_player = roll_request_sheet_player(game_room, fighter) %>
           <button type="button" class="<%= verb_button_classes(:ask_roll, shrinks: true) %>" aria-haspopup="dialog"
                   <%= tag.attributes(data: { roll_request_opener: "", participation_id: asked_player&.id,
+                                             player_turn: ("" if asked_player),
+                                             origin_token_id: fighter.token&.id, origin_name: fighter.token&.numbered_name,
                                              creature_difficulty: roll_request_opener_difficulty(game_room.game_table, fighter),
                                              creature_name: (fighter.character.name unless fighter.side == :player),
                                              **roll_request_opener_actor(fighter) }) %>>

@@ -66,6 +66,15 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert_select "#roll-request-title span", text: "Intelligence"
   end
 
+  test "the player's window says the damage at stake, as the game master's tracker does" do
+    send_request(sides: 20, count: 1, difficulty: 17, damage: "16d6 feu", half_on_success: true)
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "##{RollRequestsHelper::PROMPT_ID} p", text: "16d6 feu, moitié sur une réussite"
+  end
+
   test "without the die of the checks, the game master asks free dice only" do
     sheet_template = @game_table.sheet_template
     sheet_template.character_fields["dice_rolls"].delete("checks")

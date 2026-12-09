@@ -5,16 +5,19 @@ import { Controller } from "@hotwired/stimulus"
 // (data-participation-id), the creatures of the board below them. Offers the difficulties of the table (RollRequests::Difficulties), shows the fields of the section chosen (the others are disabled, never sent), keeps
 // « Toute la table » in step with the players, steps the numbers, and closes once the request is sent
 export default class extends Controller {
-  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit", "damage", "halfOnSuccess", "actionSpent", "actionSpentChip"]
+  static targets = ["everyone", "player", "creature", "panel", "difficulty", "noDifficulty", "offer", "reloaded", "mode", "submit", "damage", "halfOnSuccess", "actionSpent", "actionSpentChip", "origin", "originChip", "originName"]
 
   openFrom(event) {
     const opener = event.target.closest("[data-roll-request-opener]")
     if (!opener) return
 
-    const { participationId, creatureDifficulty, creatureName, actorTokenId } = opener.dataset
+    const { participationId, creatureDifficulty, creatureName, actorTokenId, playerTurn, originTokenId, originName } =
+      opener.dataset
     this.playerTargets.forEach((player) => {
       player.checked = !participationId || player.value === participationId
     })
+    this.openedOnAPlayerTurn = playerTurn !== undefined
+    this.offerTheOrigin(originTokenId, originName, !this.openedOnAPlayerTurn)
     this.choosePlayer()
     this.clearTheDamage()
     this.offerTheActionOf(actorTokenId)
@@ -59,6 +62,14 @@ export default class extends Controller {
     this.actionSpentChipTarget.classList.remove("hidden")
   }
 
+  // Opened from the card of a turn: who causes the roll, chosen at first on a creature's turn (RollRequests::Origin)
+  offerTheOrigin(tokenId, name, chosen) {
+    this.originTarget.value = tokenId || ""
+    this.originTarget.checked = Boolean(tokenId) && chosen
+    this.originNameTarget.textContent = name || ""
+    this.originChipTarget.classList.toggle("hidden", !tokenId)
+  }
+
   // A damage needs a difficulty, that says who fails: without one, it is neither asked nor sent
   followTheDifficulty() {
     if (!this.hasDamageTarget) return
@@ -78,6 +89,20 @@ export default class extends Controller {
     this.useDifficulty()
     this.chosenOfferName = offerName
     this.difficultyTarget.value = value
+    this.markOffers()
+  }
+
+  // Opened from the card of a player's turn after their spell (data-just-cast, RollRequests::SpellJustCast): its DC,
+  // nobody chosen, for the creatures it touches; unless the game master already chose a difficulty
+  takeTheSpellJustCast() {
+    const offer = this.offerTargets.find((candidate) => candidate.hasAttribute("data-just-cast"))
+    if (this.openedOnAPlayerTurn && offer && this.difficultyTarget.disabled) {
+      this.playerTargets.forEach((player) => { player.checked = false })
+      this.choosePlayer()
+      this.setDifficulty(offer.dataset.difficulty, offer.dataset.offerName)
+      this.originTarget.checked = Boolean(this.originTarget.value)
+    }
+    this.openedOnAPlayerTurn = false
     this.markOffers()
   }
 

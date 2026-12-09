@@ -33,6 +33,41 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_equal 1, @ilvara.reload.spell_slots_used.to_h["3"].to_i
   end
 
+  test "S2.01 bis after her Fireball, « Demander un jet » of the game master offers her spell DC, on her turn only" do
+    start_the_turns(@ilvara_token, *@goblin_tokens)
+    sign_in @game_master
+    get game_table_roll_difficulties_path(@game_table)
+    assert_select "button[data-just-cast]", count: 0
+
+    TurnSpells::Cast.new(@ilvara_token, "fireball", "3").call
+    get game_table_roll_difficulties_path(@game_table)
+    assert_select "button[data-just-cast][data-offer-name=Ilvara]", count: 1
+    assert_select "button[data-just-cast]", text: /DD des sorts/
+
+    @game_table.turn_by_turn.update!(current_board_token: @goblin_tokens.first)
+    get game_table_roll_difficulties_path(@game_table)
+    assert_select "button[data-just-cast]", count: 0
+  end
+
+  test "S2.01 ter a save asked from a goblin's turn says the goblin causes it; never another fighter, nor a hidden one" do
+    start_the_turns(@goblin_tokens.first, @ilvara_token)
+    game_master = @game_table.participations.game_master.sole
+    ask = lambda do |token|
+      RollRequests::Sender.new(game_master, participation_ids: [@ilvara.participation.id], sides: 20, count: 1,
+                                            origin_token_id: token.id.to_s).call
+    end
+
+    request = ask.call(@goblin_tokens.first)
+    assert_equal @goblins.first, request.origin_character
+    helpers = ApplicationController.helpers
+    I18n.with_locale(:fr) do
+      assert_equal "Provoqué par #{@goblins.first.name}", helpers.roll_request_origin_text(request)
+      @goblin_tokens.first.update!(hidden: true)
+      assert_nil helpers.roll_request_origin_text(request.reload)
+    end
+    assert_nil ask.call(@ilvara_token).origin_character
+  end
+
   test "S2.02 Fireball asks each goblin for a Dexterity save and takes 8d6, half on a success" do
     skip "Gap: the damage and the save of a spell are text"
     start_the_turns(@ilvara_token, *@goblin_tokens)
@@ -86,6 +121,9 @@ class SpellcastersTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_operator current_hit_points(@ilvara), :>, @ilvara.hit_points["max"] - 10
     assert_includes response.body, "Cible"
+    healed = last_line.event_params["healed"].sole
+    assert_select "turbo-stream[target=#{CreatureAttacksHelper::ROLL_WINDOW_ID}] [data-controller=dice-roll-animation]"
+    assert_includes response.body, "Ilvara : +#{healed['hit_points_healed']} PV", "its dice and what it gave back"
   end
 
   test "S2.05 bis undone, the healing taken back is sent with its target" do

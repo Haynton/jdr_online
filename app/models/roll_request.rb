@@ -5,7 +5,8 @@
 # purpose: why the server asked it itself, nil for a roll of the game master; « concentration », the saving throw of a
 # character hurt while concentrating (RollRequests::ConcentrationSave), whose failure ends it.
 # damage: what the roll decides against a difficulty (a dragon's breath, « 16d6 feu »), dealt by
-# RollRequests::SaveDamage once everyone asked has rolled: all of it on a failure, half on a success if half_on_success
+# RollRequests::SaveDamage once everyone asked has rolled: all of it on a failure, half on a success if half_on_success.
+# origin_character: the fighter whose turn caused it (the dragon of the breath), told to who rolls (RollRequests::Origin)
 class RollRequest < ApplicationRecord
   # Who reads a result in the feed: the whole table, the player who rolled and the game master, the game master alone
   # (the player rolls without seeing it: a trap they must not guess)
@@ -15,6 +16,7 @@ class RollRequest < ApplicationRecord
   PURPOSES = [CONCENTRATION].freeze
 
   belongs_to :game_table
+  belongs_to :origin_character, class_name: "Character", optional: true
   has_many :answers, -> { order(:id) }, class_name: "RollRequestAnswer", dependent: :delete_all,
                                         inverse_of: :roll_request
 

@@ -63,6 +63,18 @@ module RollRequestsHelper
     fighter.character.participation if fighter.character.complete?
   end
 
+  # « Provoqué par Jeune dragon rouge 2 » (RollRequest#origin_character), by the number of its token; never a creature
+  # the players do not see on the board
+  def roll_request_origin_text(request)
+    origin = request.origin_character
+    return unless origin
+
+    tokens = origin.board_tokens.reject(&:hidden?)
+    return if tokens.empty? && !origin.pc?
+
+    t("game_rooms.roll_request_prompt.caused_by", name: tokens.first&.numbered_name || origin.name)
+  end
+
   # « Perception », with the ability it rests on beside it in the window (« Sagesse »); the notation of free dice
   def roll_request_title(request)
     request.label || RollRequests::RequestLabel.new(request).text

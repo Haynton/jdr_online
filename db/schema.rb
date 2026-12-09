@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -323,7 +323,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
     t.string "purpose"
     t.string "damage"
     t.boolean "half_on_success", default: false, null: false
+    t.bigint "origin_character_id"
     t.index ["game_table_id"], name: "index_roll_requests_on_game_table_id"
+    t.index ["origin_character_id"], name: "index_roll_requests_on_origin_character_id"
     t.check_constraint "result_seen_by::text = ANY (ARRAY['table'::character varying, 'roller'::character varying, 'game_master'::character varying]::text[])", name: "roll_requests_result_seen_by_check"
   end
 
@@ -573,6 +575,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   add_foreign_key "roll_request_answers", "characters", on_delete: :cascade
   add_foreign_key "roll_request_answers", "participations"
   add_foreign_key "roll_request_answers", "roll_requests"
+  add_foreign_key "roll_requests", "characters", column: "origin_character_id", on_delete: :nullify
   add_foreign_key "roll_requests", "game_tables"
   add_foreign_key "sheet_templates", "sheet_templates", column: "parent_id"
   add_foreign_key "sheet_templates", "users", column: "owner_id"

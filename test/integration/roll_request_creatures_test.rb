@@ -58,6 +58,17 @@ class RollRequestCreaturesTest < ActionDispatch::IntegrationTest
     assert_select "input[name='roll_request[character_ids][]'][value='#{@kept_aside.id}']", count: 0
   end
 
+  test "two creatures of the same name are told apart by the number of their token, as on the board" do
+    second = @game_table.characters.create!(kind: :monster, name: "Gobelin", sheet: { "dexterity" => 12 })
+    @game_table.board_game_map.board_tokens.create!(character: second, column: 2, row: 1, number: 2)
+    sign_in @game_master
+
+    get game_table_roll_creatures_path(@game_table)
+
+    assert_select "label", text: /Gobelin\s*\z/, count: 1
+    assert_select "label", text: /Gobelin 2/, count: 1
+  end
+
   test "the server rolls a creature asked at once, for the game master alone, against the difficulty" do
     sign_in @game_master
 

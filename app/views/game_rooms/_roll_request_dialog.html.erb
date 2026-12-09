@@ -50,6 +50,12 @@
         <%= turbo_frame_tag RollRequestDialogHelper::CREATURES_FRAME,
                             data: { roll_request_form_target: "reloaded",
                                     src: game_table_roll_creatures_path(game_room.game_table) } %>
+        <%# Opened from the card of a turn: who causes the roll, told to who rolls (RollRequests::Origin), unchecked at will %>
+        <label class="<%= roll_request_chip_classes %> mt-2 hidden self-start" data-roll-request-form-target="originChip">
+          <%= check_box_tag "roll_request[origin_token_id]", "", false, id: "roll-request-origin", class: "sr-only",
+                            data: { roll_request_form_target: "origin" } %>
+          <%= t(".caused_by_html", name: tag.span(data: { roll_request_form_target: "originName" })) %>
+        </label>
       </fieldset>
 
       <%# The kinds of roll as tabs across the whole card, the one chosen opening a page down to the foot of the window
@@ -122,7 +128,7 @@
 
       <p class="-mt-2 text-xs text-muted"><%= t(".difficulty_help") %></p>
       <%= turbo_frame_tag RollRequestDialogHelper::DIFFICULTIES_FRAME,
-                          data: { roll_request_form_target: "reloaded", action: "turbo:frame-load->roll-request-form#markOffers",
+                          data: { roll_request_form_target: "reloaded", action: "turbo:frame-load->roll-request-form#takeTheSpellJustCast",
                                   src: game_table_roll_difficulties_path(game_room.game_table) } %>
 
       <div class="flex items-center gap-3">

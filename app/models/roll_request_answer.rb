@@ -25,8 +25,11 @@ class RollRequestAnswer < ApplicationRecord
     creature? ? character : participation.character
   end
 
+  # A creature by the number of its token when several share its name (« Guerrier hobgobelin 2 »), as on the board
   def roller_name
-    creature? ? character.name : participation.played_name
+    return participation.played_name unless creature?
+
+    character.board_tokens.first&.numbered_name || character.name
   end
 
   def rolled?
