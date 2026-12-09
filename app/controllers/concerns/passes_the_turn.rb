@@ -10,7 +10,7 @@ module PassesTheTurn
   def pass_the_turn(from:)
     previous = @game_table.turn_by_turn&.current_board_token
     next_turn = TurnByTurns::NextTurn.new(@game_table)
-    next_turn.call(from:)
+    forgetting_the_trail { next_turn.call(from:) }
     rolled = next_turn.rolled_characters.map { |character| CombatStrip.place_key(character, nil) }.join(" ")
     TurnByTurns::InitiativePromptsSender.new(@game_table).call if rolled.present?
     @strips_sent = TurnByTurns::StripSender.new(@game_table)
@@ -18,6 +18,16 @@ module PassesTheTurn
     @strips_sent.to_players_on_a_new_turn(previous:, rolled_characters: next_turn.rolled_characters)
     send_the_ended_conditions(next_turn)
     rolled
+  end
+
+  # The trail of the last walk of the fighter whose turn starts (TurnByTurn forgets it), gone from the board of the
+  # game master
+  def forgetting_the_trail
+    walked_ids = BoardToken.where(game_map_id: @game_table.board_game_map_id).where.not(last_walk: nil).pluck(:id)
+    yield
+    return unless walked_ids.include?(@game_table.turn_by_turn&.reload&.current_board_token_id)
+
+    BoardTokensSender.new(@game_table).send_game_master_tokens
   end
 
   # A player's character whose condition ended as its turn started (Reckless Attack): its values, to the whole table

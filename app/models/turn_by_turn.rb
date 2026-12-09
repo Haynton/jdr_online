@@ -17,7 +17,8 @@ class TurnByTurn < ApplicationRecord
 
   private
 
-  # Its moves and its actions start again from nothing (TokenMovement, TokenTurnActions): another fighter's turn, or
+  # Its moves and its actions start again from nothing (TokenMovement, TokenTurnActions), the trail of its last walk
+  # forgotten (BoardToken#last_walk): another fighter's turn, or
   # the same one alone in the order at a new round
   def new_turn_started?
     saved_change_to_current_board_token_id? || saved_change_to_round?
@@ -26,7 +27,7 @@ class TurnByTurn < ApplicationRecord
   def start_the_turn_of_the_current_fighter
     BoardToken.where(id: current_board_token_id)
               .update_all(movement_spent: 0, movement_dashes: 0, next_diagonal_doubled: false, turn_actions_spent: [],
-                          extra_turn_actions: [], attacks_made: 0)
+                          extra_turn_actions: [], attacks_made: 0, last_walk: nil)
   end
 
   def clear_the_order
