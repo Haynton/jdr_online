@@ -8,7 +8,7 @@ module JukeboxTracks
     end
   end
 
-  MOODS = %w[combat inn elevator exploration].freeze
+  MOODS = %w[combat inn elevator exploration dungeon].freeze
   LICENSES = %w[CC0 CC-BY-4.0].freeze
 
   ALL = [
@@ -21,7 +21,10 @@ module JukeboxTracks
                      source_url: "https://opengameart.org/content/somewhere-in-the-elevator"),
     JukeboxTrack.new(key: "forest_exploration", mood: "exploration", title: "Forest Exploration",
                      author: "Tsorthan Grove", license: "CC0",
-                     source_url: "https://opengameart.org/content/forest-exploration")
+                     source_url: "https://opengameart.org/content/forest-exploration"),
+    JukeboxTrack.new(key: "dark_cavern_ambient", mood: "dungeon", title: "Dark Cavern Ambient",
+                     author: "Paul Wortmann", license: "CC0",
+                     source_url: "https://opengameart.org/content/dark-cavern-ambient")
   ].freeze
 
   # The track of that key, nil for a key the registry does not know

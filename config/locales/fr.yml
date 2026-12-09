@@ -734,6 +734,7 @@ fr:
       inn: "Auberge"
       elevator: "Ascenseur"
       exploration: "Exploration"
+      dungeon: "Donjon"
   layouts:
     settings:
       back_to_settings: "Paramètres"

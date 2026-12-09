@@ -763,6 +763,7 @@ en:
       inn: "Inn"
       elevator: "Elevator"
       exploration: "Exploration"
+      dungeon: "Dungeon"
   layouts:
     settings:
       back_to_settings: "Settings"
