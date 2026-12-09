@@ -764,6 +764,7 @@ en:
       elevator: "Elevator"
       exploration: "Exploration"
       dungeon: "Dungeon"
+      victory: "Victory"
   layouts:
     settings:
       back_to_settings: "Settings"

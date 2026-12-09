@@ -735,6 +735,7 @@ fr:
       elevator: "Ascenseur"
       exploration: "Exploration"
       dungeon: "Donjon"
+      victory: "Victoire"
   layouts:
     settings:
       back_to_settings: "Paramètres"
