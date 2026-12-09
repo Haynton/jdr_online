@@ -47,10 +47,11 @@ class ReactionsInRangeTest < ActionDispatch::IntegrationTest
     assert_not @game_table.chat_messages.exists?(event_key: "creature_spell_announced")
   end
 
-  test "Grom walking into a pit set as a fall is offered Feuille morte" do
+  test "Grom walking into a pit set as a fall is offered Feuille morte, never « Autre réaction » on his turn" do
     snapshot = @game_table.template_snapshot
     snapshot["character_fields"]["map_events"] = [PIT]
     @game_table.update!(template_snapshot: snapshot)
+    declare_the_described_reaction
     game_map = @grom_token.game_map
     game_map.update!(layout: game_map.layout.merge("events" => [{ "key" => "pit", "column" => 1, "row" => 3, "hidden" => true }]))
     sign_in @player
@@ -65,6 +66,7 @@ class ReactionsInRangeTest < ActionDispatch::IntegrationTest
     assert_select "##{ReactionPromptsHelper::PROMPT_ID} dialog" do
       assert_select "h2", text: "Grom tombe"
       assert_select "button", text: "Lancer Feuille morte"
+      assert_select "details", count: 0, message: "never « Autre réaction » on its own turn, refused by the server"
     end
   end
 end

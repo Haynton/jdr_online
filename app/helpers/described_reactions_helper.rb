@@ -6,8 +6,9 @@ module DescribedReactionsHelper
   FIELD_CLASSES = ((SimpleFormFieldClasses::INPUT.split - TextInput::FIXED_HEIGHT_CLASSES - %w[px-3 text-sm]) +
                    %w[h-8 px-2.5 text-xs]).join(" ").freeze
 
+  # Never on its own turn, where GeneralActions::React refuses it (a fall offers « Feuille morte » alone)
   def described_reaction_offered?(token)
-    token.character.game_table.improvised_reaction.present?
+    token.character.game_table.improvised_reaction.present? && !token.its_turn?
   end
 
   def described_reaction_spent?(token)
