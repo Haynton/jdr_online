@@ -290,6 +290,17 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert_equal second.answers.first, RollRequestAnswer.awaited_by(@participation)
   end
 
+  test "a request closed after another opened keeps the follow-up of the open one for the game master" do
+    first = send_request(field_key: "arcana")
+    second = send_request(field_key: "intelligence")
+    game_master_stream = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      RollRequests::Screens.new(@game_table).show(first.reload)
+    end
+
+    tracker = game_master_stream.find { |stream| stream["target"] == RollRequestsHelper::TRACKER_ID }
+    assert_includes tracker.to_html, RollRequests::RequestLabel.new(second).text
+  end
+
   test "free dice: the dice asked, plus the bonus" do
     request = send_request(sides: "6", count: "2", bonus: "1")
 
