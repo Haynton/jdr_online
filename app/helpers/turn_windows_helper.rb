@@ -5,12 +5,12 @@ module TurnWindowsHelper
   PLAYER_ANCHOR = "#game-room-player-turn-card".freeze
   PLAYING_CARD = "#{PLAYER_ANCHOR}[data-player-turn-card=playing]".freeze
   WINDOW_CLASSES = %w[
-    fixed z-40 m-0 max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface
+    fixed z-40 m-0 max-h-[calc(100dvh-2rem)] flex-col overflow-hidden border border-line bg-surface
     p-0 text-ink shadow-lg outline-none open:flex max-md:w-[calc(100vw-1rem)]
   ].join(" ").freeze
-  # 320 px beside its anchor, or as wide as a player's card above it: the game master's window of actions, which is
-  # that card
-  WIDTH_CLASSES = { "left" => "w-80", "above" => "w-128" }.freeze
+  # 320 px beside its anchor, a window; or the game master's window of actions above the dock, a card of the turn:
+  # as wide as the dock and round like it
+  SHAPE_CLASSES = { "left" => "w-80 rounded-2xl", "above" => "w-128 rounded-xl" }.freeze
   # Its title, 40 px, a line under it with a gold diamond in its middle; held by the hand to move the window
   # (window_drag_controller.js; the hand rather than the cross of « move », decision of Anthony, 8 December).
   # Its cross and its links, 4 px from the corner of 16 px, round by 12 px so that both curves follow each other
@@ -83,7 +83,7 @@ module TurnWindowsHelper
   # side: "left" of the card of the player, « above » the card of the game master. during_the_turn: a window of the
   # player's turn, closed once it is over (frame_dialog_controller.js, openWhile)
   def turn_window(id:, frame:, anchor: PLAYER_ANCHOR, side: "left", during_the_turn: false)
-    tag.dialog(id:, tabindex: "-1", class: "#{WINDOW_CLASSES} #{WIDTH_CLASSES.fetch(side)}",
+    tag.dialog(id:, tabindex: "-1", class: "#{WINDOW_CLASSES} #{SHAPE_CLASSES.fetch(side)}",
                aria: { labelledby: "#{id}-title" },
                data: { turbo_prefetch: "false", controller: "frame-dialog window-drag",
                        frame_dialog_modal_value: "false", frame_dialog_anchor_value: anchor,
