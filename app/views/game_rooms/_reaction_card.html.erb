@@ -9,7 +9,7 @@
         <%= tag.attributes(data: { roll_request_prompt_aside_value: local_assigns[:aside] }) %>
         data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen resize@window->roll-request-prompt#place pointerdown->window-drag#start">
   <div class="<%= ReactionPromptsHelper::CARD_CLASSES %>">
-    <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
     <div class="<%= ReactionPromptsHelper::BODY_CLASSES %>">
       <%# Held by the hand to move the card (window_drag_controller.js), not on a phone %>

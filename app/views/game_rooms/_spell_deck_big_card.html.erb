@@ -14,7 +14,7 @@
 <%= tag.article id: card_id, hidden: !refused, tabindex: "-1", aria: { labelledby: "#{card_id}-title" },
                 class: "#{SpellDecksHelper::BIG_CARD_CLASSES} #{spell_card_tone(entry, character.game_table)} outline-none",
                 data: { spell_deck_target: "bigCard", key: spell["key"], level: spell["level"].to_i } do %>
-  <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+  <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
   <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big,
                                                                 without_bottom: !local_assigns[:read_only] %>
   <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-4 right-4 z-10"

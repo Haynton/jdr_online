@@ -12,7 +12,7 @@
             data-controller="roll-request-prompt" data-roll-request-prompt-awaited-value="<%= rolled.nil? %>"
             data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen">
       <div class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %>">
-        <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
         <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
         <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
         <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= t(".reason") %></p>

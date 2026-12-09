@@ -9,7 +9,7 @@
                 class: "#{SpellHandsHelper::BIG_CARD_CLASSES} #{spell_card_tone(entry, character.game_table)}",
                 data: { spell_deck_target: "bigCard", key: spell["key"], level: spell["level"].to_i,
                         action: "pointerout->spell-deck#leave" } do %>
-  <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+  <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
   <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :peek, without_bottom: true %>
   <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-3 right-3 z-10 md:hidden"
           aria-label="<%= t("game_rooms.spell_deck.close") %>" title="<%= t("game_rooms.spell_deck.close") %>"

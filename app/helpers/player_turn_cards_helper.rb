@@ -28,7 +28,7 @@ module PlayerTurnCardsHelper
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
   PORTRAIT_RING_CLASSES = %w[
-    pointer-events-none absolute -inset-1 rounded-[13px] ring-2 ring-chosen-line opacity-0 transition-opacity
+    pointer-events-none absolute -inset-1 rounded-[14px] ring-2 ring-chosen-line opacity-0 transition-opacity
     group-hover/portrait:opacity-100
   ].join(" ").freeze
   SHEET_BADGE_CLASSES = %w[

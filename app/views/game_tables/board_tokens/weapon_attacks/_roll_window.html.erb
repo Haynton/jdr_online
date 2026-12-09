@@ -13,7 +13,7 @@
          role="dialog" aria-labelledby="weapon-attack-roll-title"
          data-controller="creature-attack-roll" data-creature-attack-roll-leaves-value="<%= !rolls_next %>"
          data-action="dice-roll-animation:settled->creature-attack-roll#settled<%= " keydown.esc@window->creature-attack-roll#close" unless rolls_next %>">
-  <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+  <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
   <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
   <% unless rolls_next %>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-4 right-4" aria-label="<%= t(".close") %>"
