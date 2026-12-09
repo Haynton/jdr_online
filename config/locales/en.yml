@@ -775,6 +775,7 @@ en:
       exploration: "Exploration"
       dungeon: "Dungeon"
       victory: "Victory"
+      rain: "Rain"
   layouts:
     settings:
       back_to_settings: "Settings"

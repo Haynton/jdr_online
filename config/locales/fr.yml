@@ -746,6 +746,7 @@ fr:
       exploration: "Exploration"
       dungeon: "Donjon"
       victory: "Victoire"
+      rain: "Pluie"
   layouts:
     settings:
       back_to_settings: "Paramètres"
