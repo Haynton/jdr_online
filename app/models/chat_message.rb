@@ -17,7 +17,7 @@ class ChatMessage < ApplicationRecord
     improvised_reaction_taken
     item_used weapon_drawn weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored
     stance_taken stance_ended hidden_creature_bumped reach_left creature_reach_left creature_spell_announced
-    save_damage_rolled save_damage_failed save_damage_halved
+    save_damage_rolled save_damage_failed save_damage_halved save_damage_avoided
     fall_announced told_opportunity_miss told_opportunity_hit told_creature_hit
     told_creature_miss
   ].freeze

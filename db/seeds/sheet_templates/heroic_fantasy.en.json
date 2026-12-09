@@ -286,7 +286,10 @@
         { "key": "disadvantage", "label": "Disadvantage", "help": "Roll two dice and keep the lower.", "dice": 2, "keep": "lowest" }
       ],
       "initiative": { "label": "Initiative", "sides": 20, "modifier_from": "initiative", "npc_modifier_from": "dexterity" },
-      "checks": { "sides": 20, "difficulty_mark": "DC" }
+      "checks": { "sides": 20, "difficulty_mark": "DC" },
+      "save_damage": [
+        { "field": "dexterity_save", "with_feature": ["rogue-evasion", "monk-evasion"], "on_success": 0, "on_failure": 0.5 }
+      ]
     },
     "death_saves": { "label": "Death saving throws", "help": "At 0 HP, a d20 each turn: 10 or more, a success; less, a failure. A 1 counts as two failures, a 20 gives back 1 HP. Three successes: stable; three failures: dead. A hit taken at 0 HP counts as a failure, two if it is critical.", "sides": 20, "success_from": 10, "needed": 3, "critical_failure": 1, "critical_success": 20, "critical_hit_failures": 2, "massive_damage": true, "successes_from": "death_save_successes", "failures_from": "death_save_failures", "condition": "unconscious" },
     "fighting_styles": [{"key": "archery", "label": "Archery", "help": "+2 to attack rolls with a ranged weapon.", "effects": {"ranged_attack_bonus": 2}}, {"key": "defense", "label": "Defense", "help": "+1 to Armor Class while you wear light, medium or heavy armor.", "effects": {"armored_armor_class_bonus": 1}}, {"key": "great_weapon_fighting", "label": "Great Weapon Fighting", "help": "When you roll damage for a melee weapon held with two hands (Two-Handed or Versatile), a 1 or 2 on a die counts as a 3.", "effects": {"two_handed_damage_die_minimum": 3}}, {"key": "two_weapon_fighting", "label": "Two-Weapon Fighting", "help": "The extra attack of a Light weapon adds your ability modifier to its damage."}, {"key": "blessed_warrior", "label": "Blessed Warrior", "help": "Instead of a style: two Cleric cantrips, cast with Charisma (Guidance and Sacred Flame are recommended)."}, {"key": "druidic_warrior", "label": "Druidic Warrior", "help": "Instead of a style: two Druid cantrips, cast with Wisdom (Guidance and Starry Wisp are recommended)."}],

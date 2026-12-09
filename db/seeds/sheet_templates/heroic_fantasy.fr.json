@@ -286,7 +286,10 @@
         { "key": "disadvantage", "label": "Désavantage", "help": "Lancez deux dés et gardez le pire.", "dice": 2, "keep": "lowest" }
       ],
       "initiative": { "label": "Initiative", "sides": 20, "modifier_from": "initiative", "npc_modifier_from": "dexterity" },
-      "checks": { "sides": 20, "difficulty_mark": "DD" }
+      "checks": { "sides": 20, "difficulty_mark": "DD" },
+      "save_damage": [
+        { "field": "dexterity_save", "with_feature": ["rogue-evasion", "monk-evasion"], "on_success": 0, "on_failure": 0.5 }
+      ]
     },
     "death_saves": { "label": "Jets contre la mort", "help": "À 0 PV, un d20 à chaque tour : 10 ou plus, une réussite ; moins, un échec. Un 1 compte deux échecs, un 20 rend 1 PV. Trois réussites : stable ; trois échecs : mort. Un coup reçu à 0 PV compte un échec, deux s'il est critique.", "sides": 20, "success_from": 10, "needed": 3, "critical_failure": 1, "critical_success": 20, "critical_hit_failures": 2, "massive_damage": true, "successes_from": "death_save_successes", "failures_from": "death_save_failures", "condition": "unconscious" },
     "fighting_styles": [{"key": "archery", "label": "Archerie", "help": "+2 aux jets d'attaque avec une arme à distance.", "effects": {"ranged_attack_bonus": 2}}, {"key": "defense", "label": "Défense", "help": "+1 à la classe d'armure tant que vous portez une armure légère, intermédiaire ou lourde.", "effects": {"armored_armor_class_bonus": 1}}, {"key": "great_weapon_fighting", "label": "Combat avec une arme à deux mains", "help": "Quand vous lancez les dégâts d'une arme de corps à corps tenue à deux mains (À deux mains ou Polyvalente), un 1 ou un 2 sur un dé compte comme un 3.", "effects": {"two_handed_damage_die_minimum": 3}}, {"key": "two_weapon_fighting", "label": "Combat à deux armes", "help": "L'attaque supplémentaire d'une arme Légère ajoute votre modificateur de caractéristique à ses dégâts."}, {"key": "blessed_warrior", "label": "Guerrier béni", "help": "Au lieu d'un style : deux sorts mineurs de clerc, lancés avec le Charisme (Assistance et Flamme sacrée conseillés)."}, {"key": "druidic_warrior", "label": "Guerrier druidique", "help": "Au lieu d'un style : deux sorts mineurs de druide, lancés avec la Sagesse (Assistance et Feu follet stellaire conseillés)."}],

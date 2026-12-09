@@ -28,6 +28,7 @@ module ChatEventTextsHelper
     "save_damage_rolled" => "game_rooms.chat.events.save_damage_rolled_html",
     "save_damage_failed" => "game_rooms.chat.events.save_damage_failed_html",
     "save_damage_halved" => "game_rooms.chat.events.save_damage_halved_html",
+    "save_damage_avoided" => "game_rooms.chat.events.save_damage_avoided_html",
     "improvised_action_taken" => "game_rooms.chat.events.improvised_action_taken",
     "improvised_reaction_taken" => "game_rooms.chat.events.improvised_reaction_taken",
     "item_used" => "game_rooms.chat.events.item_used", "weapon_drawn" => "game_rooms.chat.events.weapon_drawn",

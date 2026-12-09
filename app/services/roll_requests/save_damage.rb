@@ -7,6 +7,8 @@ module RollRequests
   class SaveDamage
     ROLLED = "save_damage_rolled".freeze
     DEALT_KEYS = { failure: "save_damage_failed", success: "save_damage_halved" }.freeze
+    # A feature that took it all away (Evasion): its line, nothing to undo
+    AVOIDED = "save_damage_avoided".freeze
 
     def initialize(request, closing: false, random: Random.new)
       @request = request
@@ -31,7 +33,8 @@ module RollRequests
 
       roll = DiceRolls::CreatureDamageRoll.new(@request.damage, critical: false, random: @random)
       record_the_roll(roll)
-      answers.filter_map { |answer| wound(answer, roll) }
+      shares = SaveDamageShare.new(@request)
+      answers.filter_map { |answer| wound(answer, roll, shares.of(answer)) }
     end
 
     def already_dealt?
@@ -46,24 +49,30 @@ module RollRequests
     end
 
     # The token of the character that rolled on the board, its share of the damage taken; nil when it takes none
-    def wound(answer, roll)
-      share = answer.outcome == :failure ? 1 : (0.5 if @request.half_on_success)
+    def wound(answer, roll, share)
       token = board_token(answer.roller)
       return unless share && token && TurnAttacks::DamageTaken.applies_to?(token)
+      return avoid(answer, token, share.feature) if share.part.zero?
 
       damage = TurnAttacks::DamageTaken.new(token, damage_type(roll.first_kind))
-      extra = roll.extra.map { |part| [(part.result.total * share).floor, damage_type(part.dice.kind)] }
-      taken = damage.take((roll.first.total * share).floor, extra:)
-      record_the_wound(answer, token, taken)
+      extra = roll.extra.map { |part| [(part.result.total * share.part).floor, damage_type(part.dice.kind)] }
+      taken = damage.take((roll.first.total * share.part).floor, extra:)
+      record_the_line(answer, DEALT_KEYS.fetch(answer.outcome), token, feature: share.feature, **taken)
       damage.record_death_saves
       token
     end
 
-    def record_the_wound(answer, token, taken)
-      ChatMessage.record_event(@game_table, DEALT_KEYS.fetch(answer.outcome),
+    # Its line, and no token: nothing taken, nothing to send
+    def avoid(answer, token, feature)
+      record_the_line(answer, AVOIDED, token, feature:)
+      nil
+    end
+
+    def record_the_line(answer, event_key, token, **params)
+      ChatMessage.record_event(@game_table, event_key,
                                game_master_only: @request.secret? || answer.creature?,
                                roll_request_id: @request.id, label:, damage_text: @request.damage,
-                               target: token.numbered_name, target_token_id: token.id, **taken)
+                               target: token.numbered_name, target_token_id: token.id, **params.compact)
     end
 
     def label = RequestLabel.new(@request).text

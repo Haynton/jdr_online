@@ -928,6 +928,22 @@ class SheetTemplateValidatorTest < ActiveSupport::TestCase
     assert_error with_dice_rolls(DICE_ROLLS.merge("checks" => 20)), :invalid_checks_roll
   end
 
+  test "the damage of a save a feature changes names a field, its features and shares of 0, 0.5 or 1" do
+    evasion = { "field" => "proficiency_bonus", "with_feature" => ["rogue-evasion"], "on_success" => 0,
+                "on_failure" => 0.5 }
+    assert_predicate with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion])), :valid?
+
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("field" => "nothing")])),
+                 :invalid_save_damage_rule
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("on_failure" => 0.3)])),
+                 :invalid_save_damage_rule
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("with_feature" => [])])),
+                 :invalid_save_damage_rule
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => [evasion.merge("dice" => 2)])),
+                 :unknown_save_damage_parameter
+    assert_error with_dice_rolls(DICE_ROLLS.merge("save_damage" => evasion)), :invalid_save_damage
+  end
+
   test "the dice refuse an unknown setting and a value of the wrong shape" do
     assert_error with_dice_rolls(DICE_ROLLS.merge("critical" => 20)), :unknown_dice_rolls_parameter
     assert_error with_dice_rolls([]), :invalid_dice_rolls
