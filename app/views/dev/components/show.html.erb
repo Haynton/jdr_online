@@ -113,6 +113,77 @@
   </div>
 </section>
 
+<section class="mt-8" aria-labelledby="window-controls-title">
+  <h2 id="window-controls-title" class="text-lg font-semibold text-ink">Window controls</h2>
+  <p class="mt-1 text-sm text-muted">WindowControlsHelper: every control of a window, a panel or a card of the room is 32 px, round by 8 px; only people (28 px) and proposals (24 px) are pills.</p>
+  <div class="mt-4 flex flex-wrap items-start gap-6">
+    <div class="w-90 max-w-full rounded-2xl border border-line bg-surface p-4">
+      <div class="<%= WindowControlsHelper::GROUPS_CLASSES %>">
+        <fieldset>
+          <legend class="<%= WindowControlsHelper::LEGEND_CLASSES %>">People</legend>
+          <div class="flex flex-wrap gap-2">
+            <% [["GR", "Grom", true], ["IL", "Ilvara", false]].each do |initials, name, chosen| %>
+              <label class="<%= WindowControlsHelper::PERSON_CLASSES %>">
+                <input type="checkbox" class="sr-only" <%= "checked" if chosen %>>
+                <span class="<%= WindowControlsHelper::PERSON_ROUND_CLASSES %> text-[9px] font-bold"><%= initials %></span><%= name %>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="<%= WindowControlsHelper::LEGEND_CLASSES %>">Choices</legend>
+          <div class="grid grid-cols-3 gap-2">
+            <% %w[Strength Dexterity Constitution].each_with_index do |name, index| %>
+              <label class="<%= WindowControlsHelper::CHOICE_CLASSES %>">
+                <input type="radio" name="gallery_window_choice" class="sr-only" <%= "checked" if index.zero? %>><span class="truncate"><%= name %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+        <div>
+          <span class="<%= WindowControlsHelper::LEGEND_CLASSES %>">Stepper and toggle, on one line</span>
+          <div class="<%= WindowControlsHelper::ROW_CLASSES %>">
+            <%= render "shared/quantity_stepper", label: "Difficulty", shape: :box, size: :window,
+                       input: number_field_tag(:gallery_window_stepper, 15, aria: { label: "Difficulty" },
+                                                                           class: "#{QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES} flex-1",
+                                                                           data: { number_stepper_target: "input" }) %>
+            <label class="<%= WindowControlsHelper::CHOICE_CLASSES %>"><input type="checkbox" class="sr-only">No DC</label>
+          </div>
+        </div>
+        <div>
+          <label for="gallery-window-field" class="<%= WindowControlsHelper::LEGEND_CLASSES %>">Field and toggle, on one line</label>
+          <div class="<%= WindowControlsHelper::ROW_CLASSES %>">
+            <input id="gallery-window-field" type="text" placeholder="16d6 fire" class="<%= WindowControlsHelper::FIELD_CLASSES %>">
+            <label class="<%= WindowControlsHelper::CHOICE_CLASSES %>"><input type="checkbox" class="sr-only" checked>Half on a success</label>
+          </div>
+        </div>
+        <div>
+          <span class="<%= WindowControlsHelper::LEGEND_CLASSES %>">Proposals</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="<%= WindowControlsHelper::PROPOSAL_CLASSES %>"><b>16</b> Pip · ability DC</button>
+            <button type="button" class="<%= WindowControlsHelper::PROPOSAL_CLASSES %>"><b>17</b> Red dragon · DC</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" class="<%= WindowControlsHelper::LINK_CLASSES %>">Bonus…</button>
+          <button type="button" class="<%= button_classes(:primary, size: :window) %> flex-1">Hit</button>
+        </div>
+        <div class="<%= WindowControlsHelper::ROW_CLASSES %> border-t border-line pt-3">
+          <button type="button" class="<%= button_classes(:secondary, size: :window) %>">Cancel</button>
+          <button type="button" class="<%= button_classes(:primary, size: :window) %>">Ask</button>
+        </div>
+      </div>
+    </div>
+    <div class="w-60 max-w-full rounded-[18px] border border-chosen-line bg-surface p-4">
+      <p class="mb-2 text-xs text-muted">A narrow card: the words do not fit side by side, one per line</p>
+      <div class="<%= WindowControlsHelper::ROW_CLASSES %>">
+        <button type="button" class="<%= button_classes(:secondary, size: :window) %>">Another reaction</button>
+        <button type="button" class="<%= button_classes(:secondary, size: :window) %>">Ignore it for now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="mt-8" aria-labelledby="segmented-title">
   <h2 id="segmented-title" class="text-lg font-semibold text-ink">Segmented buttons</h2>
   <p class="mt-1 text-sm text-muted">The rail of the theme selector, with buttons. Below 768 px, the verbs of the turn card keep their icon only.</p>
