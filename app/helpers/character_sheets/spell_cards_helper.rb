@@ -59,7 +59,10 @@ module CharacterSheets
     CORNER_CLASSES = {
       small: ["top-2.5 left-2.5", "top-2.5 right-2.5 -scale-x-100", "bottom-2.5 left-2.5 -scale-y-100",
               "bottom-2.5 right-2.5 -scale-100"],
-      big: ["top-3 left-3", "top-3 right-3 -scale-x-100", "bottom-3 left-3 -scale-y-100", "bottom-3 right-3 -scale-100"]
+      big: ["top-3 left-3", "top-3 right-3 -scale-x-100", "bottom-3 left-3 -scale-y-100",
+            "bottom-3 right-3 -scale-100"],
+      peek: ["top-3.5 left-3.5", "top-3.5 right-3.5 -scale-x-100", "bottom-3.5 left-3.5 -scale-y-100",
+             "bottom-3.5 right-3.5 -scale-100"]
     }.freeze
 
     def spell_search_bar_margin_classes(in_game:)

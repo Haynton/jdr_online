@@ -3,7 +3,8 @@ require "application_system_test_case"
 # The deck of spells of a player out of a fight, in the browser (spell_deck_controller.js): « Sorts » of the card opens
 # it on the cantrips, a tab of the band shows the cards of its level, a card chosen opens big and the band offers the
 # levels that pay it, « Utiliser » writes the line in the feed and closes the deck; Escape closes the big card, then
-# the deck, without asking to leave the game
+# the deck, without asking to leave the game. On the turn, the big card of a spell pointed at in the hand or in
+# « Grimoire », which casts it
 class SpellDeckTest < ApplicationSystemTestCase
   include TurnAttackBoard
 
@@ -28,7 +29,7 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
   end
 
   test "a card chosen opens big, the band offers the levels that pay it, and « Utiliser » spends the one chosen" do
@@ -74,9 +75,9 @@ class SpellDeckTest < ApplicationSystemTestCase
     start_the_turns
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("#game-room-story-card [data-controller~=spell-deck]", "spell-deck")
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
 
-    find("#game-room-turn-panel button[aria-controls=game-room-spell-deck]").click
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
     find("button[data-key=fire-bolt]").click
     within("#spell-deck-card-fire-bolt") { click_on "Lancer" }
 
@@ -84,27 +85,103 @@ class SpellDeckTest < ApplicationSystemTestCase
     assert_equal ["action"], @grom_token.reload.turn_actions_spent
   end
 
-  test "on the turn of a player, the game master reads their deck from the card of the turn, nothing to cast" do
+  test "on the turn, « Grimoire » lists every spell: one taken out of the hand leaves it, a spell is cast from the list" do
     start_the_turns
-    Capybara.reset_session!
-    visit new_user_session_path
-    fill_in "user_email", with: "maitre@example.com"
-    fill_in "user_password", with: TEST_PASSWORD
-    find("input[type=submit]").click
-    assert_selector "#side-nav"
     visit game_table_path(@game_table)
     assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
-    wait_for_controller("#game-room-turn-card [data-controller~=spell-deck]", "spell-deck")
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
 
-    find("#game-room-turn-card button[aria-controls=game-room-spell-deck]").click
-    find("label[title='Niveau 2 : 2 sur 2']").click
-    find("button[data-key=misty-step]").click
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("button[aria-controls=game-room-spell-grimoire]").click
+    find("#game-room-spell-grimoire button[aria-label='Retirer Foulée brumeuse de ma main']").click
 
-    assert_selector "#spell-deck-card-misty-step", text: "Foulée brumeuse"
-    assert_no_selector "#spell-deck-card-misty-step button[name=spell]"
+    assert_selector "#game-room-spell-grimoire button[aria-label='Mettre Foulée brumeuse dans ma main'][aria-pressed=false]"
+    assert_no_selector "#game-room-spell-hand button[data-key=misty-step]", visible: :all
+    assert_selector "#game-room-spell-hand", visible: :hidden
+    assert_not_includes @grom_token.character.reload.play_preferences["hand"], "misty-step"
+
+    find("#game-room-spell-grimoire button[data-key=misty-step]").click
+    assert_selector "#spell-deck-card-misty-step"
+    assert_selector "#game-room-spell-grimoire"
+    within("#spell-deck-card-misty-step") { click_on "Lancer" }
+
+    assert_selector "aside[aria-labelledby=game-room-chat-title]", text: "Grom lance Foulée brumeuse"
+  end
+
+  test "on the turn, the big card of a card of the hand pointed at, above it within the screen, stays and casts" do
+    start_the_turns
+    visit game_table_path(@game_table)
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
+
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("#game-room-spell-hand button[data-key=bless]").hover
+    big_card = find("#spell-deck-card-bless")
+    assert_centred_over find("#game-room-spell-hand button[data-key=bless]"), big_card
+    big_card.hover
+    page.save_screenshot(ENV["SHOT_HAND"]) if ENV["SHOT_HAND"]
+    within(big_card) { click_on "Lancer" }
+
+    assert_selector "aside[aria-labelledby=game-room-chat-title]", text: "Grom lance Bénédiction"
+  end
+
+  test "on the turn, « Grimoire » shows beside it the big card of the line pointed at, as high as it" do
+    start_the_turns
+    visit game_table_path(@game_table)
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
+
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("button[aria-controls=game-room-spell-grimoire]").click
+    assert_selector "#spell-deck-card-fire-bolt"
+    find("#game-room-spell-grimoire button[data-key=misty-step]").hover
+    assert_selector "#spell-deck-card-misty-step"
+    assert_selector "#game-room-spell-grimoire button[data-key=misty-step][data-shown]"
+    page.save_screenshot(ENV["SHOT_GRIMOIRE"]) if ENV["SHOT_GRIMOIRE"]
+
+    grimoire = box_of("#game-room-spell-grimoire")
+    big_card = box_of("#spell-deck-card-misty-step")
+    assert_equal [grimoire["top"], grimoire["height"]], [big_card["top"], big_card["height"]]
+    assert_in_delta 2.0 / 3, big_card["width"].fdiv(big_card["height"]), 0.01
+  end
+
+  test "on the turn, « Grimoire » moved by its head takes its big card along beside it" do
+    start_the_turns
+    visit game_table_path(@game_table)
+    assert_selector ":is(table-stream-source, turbo-cable-stream-source)[connected]", visible: false, count: 3
+    wait_for_controller("#game-room-player-turn-card [data-controller~=spell-deck]", "spell-deck")
+    find("#game-room-player-turn-card button[aria-controls=game-room-spell-deck]").click
+    find("button[aria-controls=game-room-spell-grimoire]").click
+    assert_selector "#spell-deck-card-fire-bolt"
+
+    head = find("#game-room-spell-grimoire [data-window-drag-target=handle] h2")
+    page.driver.browser.action.click_and_hold(head.native).move_by(-150, 60).release.perform
+    assert_selector "#game-room-spell-grimoire[data-moved-to]"
+
+    grimoire = evaluate_script("document.querySelector('#game-room-spell-grimoire').getBoundingClientRect().toJSON()")
+    big_card = evaluate_script("(element => ({ left: parseFloat(element.style.left), top: parseFloat(element.style.top) }))" \
+                               "(document.querySelector('#spell-deck-card-fire-bolt'))")
+    assert_in_delta grimoire["right"] + 16, big_card["left"], 1
+    assert_in_delta grimoire["top"], big_card["top"], 1
   end
 
   private
+
+  # Where the page placed it (style), not where the animation that grows it shows it now
+  def box_of(selector)
+    evaluate_script("(element => ({ top: parseFloat(element.style.top) || element.getBoundingClientRect().top, " \
+                    "height: element.offsetHeight, width: element.offsetWidth }))(document.querySelector('#{selector}'))")
+  end
+
+  def assert_centred_over(card, big_card)
+    card_middle = evaluate_script("(box => box.left + box.width / 2)(arguments[0].getBoundingClientRect())", card)
+    big_card_box = evaluate_script("(element => ({ middle: parseFloat(element.style.left) + element.offsetWidth / 2, " \
+                                   "top: parseFloat(element.style.top), bottom: parseFloat(element.style.top) + " \
+                                   "element.offsetHeight }))(arguments[0])", big_card)
+    assert_in_delta card_middle, big_card_box["middle"], 1
+    assert_operator big_card_box["top"], :>=, 8
+    assert_operator big_card_box["bottom"], :<=, evaluate_script("window.innerHeight")
+  end
 
   # Grom is a mage of level 3 (4 slots of level 1, 2 of level 2) who knows the spells above, always prepared
   def declare_the_spell_casting

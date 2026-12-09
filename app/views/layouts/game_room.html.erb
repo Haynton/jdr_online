@@ -36,7 +36,10 @@
 
       <%= render "game_rooms/top_bar", game_room: @game_room %>
       <%= render "game_rooms/combat_strip" %>
-      <%= render "game_rooms/initiative_prompt", game_table: @game_room.game_table,
+      <% if @game_room.game_table.conditions.any? %>
+        <%= render "game_rooms/conditions_dialog", conditions: @game_room.game_table.conditions %>
+      <% end %>
+      <%= render "game_rooms/initiative_prompt", game_table: @game_room.game_table, participation: @game_room.participation,
                                                  awaited: initiative_prompt_awaited?(@game_room) unless @game_room.game_master? %>
       <%# A roll the game master asks: their window and follow-up, the window of a player (RollRequests) %>
       <% if @game_room.game_master? %>
@@ -68,16 +71,17 @@
     </div>
 
     <% if @game_room.game_master? %>
-      <%# « Attaquer » of the card of a creature's turn (game_rooms/_game_master_turn_card) %>
-      <%= render "game_rooms/turn_attack_dialog", anchor: "#game-room-turn-card" %>
+      <%# The window of the actions of a fighter, above the game master's card; its « Attaquer » on its left %>
+      <%= turn_window(id: ActionWindowsHelper::DIALOG_ID, frame: ActionWindowsHelper::FRAME,
+                      anchor: "##{ActionWindowsHelper::DOCK_ID}", side: "above") %>
+      <%= render "game_rooms/turn_attack_dialog", anchor: "##{ActionWindowsHelper::DIALOG_ID}" %>
     <% else %>
-      <%= render "game_rooms/turn_attack_dialog" %>
+      <%= render "game_rooms/turn_attack_dialog", during_the_turn: true %>
       <%= render "game_rooms/turn_reaction_dialog" %>
       <%= render "game_rooms/turn_general_actions_dialog" %>
       <%= render "game_rooms/turn_item_uses_dialog" %>
     <% end %>
-    <%# The window of the roll of an attack: a creature's (attack_rolls/_roll_window), a player's (weapon_attacks/_roll_window) %>
-    <div id="<%= CreatureAttacksHelper::ROLL_WINDOW_ID %>" class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 empty:hidden"></div>
+    <%= render "game_rooms/attack_roll_window", game_room: @game_room %>
     <%# The windows of the steps « PNJ et ennemis », « Sorts et objets » and « Cartes », opened from the panels of the
         game master: adding an NPC, an enemy, an item or a map never leaves the game (decision) %>
     <% if @game_room.game_master? %>

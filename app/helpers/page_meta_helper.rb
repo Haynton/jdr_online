@@ -7,7 +7,8 @@ module PageMetaHelper
   def page_title
     return t("page_meta.title") unless content_for?(:title)
 
-    "#{content_for(:title)} · #{t('app_name')}"
+    # content_for has escaped the name already: joined as a string, « L'antre » was escaped twice (« L&#39;antre »)
+    safe_join([content_for(:title), t("app_name")], " · ")
   end
 
   def open_graph_tags

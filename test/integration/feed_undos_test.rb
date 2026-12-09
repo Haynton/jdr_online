@@ -74,7 +74,7 @@ class FeedUndosTest < ActionDispatch::IntegrationTest
   private
 
   def attack_the_goblin(dice)
-    TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: dice).call.chat_message
+    roll_the_damage(TurnAttacks::WeaponAttack.new(@grom_token, 0, @goblin.id, random: dice).call, dice)
   end
 
   def undo(line)

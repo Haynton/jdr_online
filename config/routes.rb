@@ -79,22 +79,30 @@ Rails.application.routes.draw do
         resource :hit_points, only: :update, module: :board_tokens
         # An attack of a creature rolled by the game master from its quick sheet: to hit, or its damage
         resource :attack_roll, only: %i[new create], module: :board_tokens
+        # The window of the game master's actions for a fighter of the turns: the one who plays, or a creature that
+        # reacts
+        resource :action_window, only: :show, module: :board_tokens
+        # A creature of the game master casts a spell: the players who may counter it are offered their reaction
+        resource :spell_announcement, only: :create, module: :board_tokens
         # The conditions of a creature in play, added and removed by the game master from its quick sheet
         resources :conditions, only: %i[create update destroy], param: :key, module: :board_tokens
         # What is left of a turn besides the moves: marked used by the player, given back by the game master
         resources :turn_actions, only: %i[create destroy], param: :key, module: :board_tokens
         # A weapon attack of a player on their turn, from the window « Attaquer » (TurnAttacks::WeaponAttack)
         resource :weapon_attack, only: %i[new create], module: :board_tokens
+        # Its dice of damage, rolled by the player after a hit (TurnAttacks::WeaponDamage)
+        resource :weapon_damage, only: :create, module: :board_tokens
         # A general action of a player on their turn (« Foncer », an improvised one), from the window « Actions »
         resource :general_action, only: %i[new create], module: :board_tokens
         resource :item_use, only: %i[new create], module: :board_tokens
         resource :weapon_swap, only: :create, module: :board_tokens
         resource :spell_cast, only: :create, module: :board_tokens
         # The reaction of a player out of their turn, from the window « Réaction » of their card: an attack of
-        # opportunity or a spell cast out of the turn
+        # opportunity, a spell cast out of the turn or a reaction described in the player's own words
         resource :reaction, only: :new, module: :board_tokens
         resource :opportunity_attack, only: :create, module: :board_tokens
         resource :reaction_cast, only: :create, module: :board_tokens
+        resource :described_reaction, only: :create, module: :board_tokens
       end
       resource :board_clearing, only: :create
       resources :game_maps, only: %i[new create edit update destroy], path: "maps" do
@@ -163,6 +171,8 @@ Rails.application.routes.draw do
       resource :spell_choice, only: %i[edit update]
       # The deck of spells of a character, loaded once « Sorts » opens it (game_rooms/_spell_deck_on_opening)
       resource :spell_deck, only: :show
+      # The spells a player keeps at hand above their turn card, put there or taken out from « Grimoire »
+      resource :spell_hand, only: :update
       # A player uses a spell of their deck out of a fight (slot, concentration, a line in the feed)
       resource :spell_use, only: :create
       resource :spellbook_copy, only: :create
@@ -209,6 +219,8 @@ Rails.application.routes.draw do
       resource :players_initiatives, only: :create
       resource :turn_order, only: :update
       resource :next_turn, only: :create
+      # « Ignorer » of the game master's card when a character leaves the reach of creatures (game_rooms/_make_react)
+      resource :creature_reactions, only: :destroy
       # « Fin de tour » of a player, on the turn of their character or of one of its companions
       resource :turn_end, only: :create
       # What the game room shows someone, asked again by their page after a lost connection (RoomResync)

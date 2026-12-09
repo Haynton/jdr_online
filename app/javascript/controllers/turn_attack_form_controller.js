@@ -1,14 +1,16 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The window « Attaquer » (game_tables/board_tokens/weapon_attacks/new): the creatures of the weapon chosen only, the
-// others hidden and left out of the form (disabled), and « Attaquer » ready once a creature within reach is chosen.
+// others left out of the form (disabled), « Attaquer » ready once a creature within reach is chosen, and what to do
+// now said at the top (words: pick, change, nobody).
 // The board shows them too (decision of Anthony, 4 December, as in the mock-up turn-actions.html): the creatures within
 // reach of the weapon lit, the one chosen aimed at from the attacker (turn-attack:aim on window, read by
 // room_board_controller.js); a creature within reach clicked on the board is chosen here (room-board:aim-token).
-// Closed, the board shows nothing any more
+// Closed, the board shows nothing any more. The window of a creature (attack_rolls/_choose) uses it too; with no
+// character on the board (untargeted), it rolls without a target
 export default class extends Controller {
-  static targets = ["panel", "submit"]
-  static values = { attacker: Number }
+  static targets = ["panel", "submit", "step"]
+  static values = { attacker: Number, words: Object, untargeted: Boolean }
 
   connect() {
     this.tellTheBoard()
@@ -29,7 +31,7 @@ export default class extends Controller {
         if (!chosen) input.checked = false
       })
     })
-    this.submitTarget.disabled = true
+    this.submitTarget.disabled = !this.untargetedValue
     this.tellTheBoard()
   }
 
@@ -47,8 +49,24 @@ export default class extends Controller {
     this.chooseTarget()
   }
 
+  // A token moved while the window is open (the attacker came closer): its window is loaded again, the reach worked out
+  // anew by the server
+  followTheBoard() {
+    const frame = this.element.closest("turbo-frame[src]")
+    frame?.reload()
+  }
+
   tellTheBoard(aim = this.currentAim()) {
+    this.sayWhatToDo(aim)
     window.dispatchEvent(new CustomEvent("turn-attack:aim", { detail: { attacker: this.attackerValue, ...aim } }))
+  }
+
+  sayWhatToDo({ reachable, chosen }) {
+    if (!this.hasStepTarget || !reachable) return
+    if (this.untargetedValue) return
+
+    const key = reachable.length === 0 ? "nobody" : chosen ? "change" : "pick"
+    this.stepTarget.textContent = this.wordsValue[key]
   }
 
   currentAim() {

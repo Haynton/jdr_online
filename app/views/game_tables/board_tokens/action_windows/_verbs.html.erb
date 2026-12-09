@@ -1,0 +1,10 @@
+<%# The foot of a creature's card in the game master's window of actions: its verbs as on a player's card, full colored buttons,
+    « Attaquer » opening its window with all its attacks, greyed once none is left on its turn. Sent again after each
+    « Toucher » and each action given back (attack_rolls/create, turn_actions/create) %>
+<div id="action-window-verbs-<%= token.id %>" class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %> empty:hidden"><% verbs = action_window_verbs(token) %><% if verbs.any? %>
+  <div class="<%= PlayerTurnCardVerbsHelper::RAIL_CLASSES %>" role="group" aria-label="<%= t("game_rooms.player_turn_card.act") %>">
+    <% verbs.each do |verb| %>
+      <%= render "game_rooms/player_turn_card/verb", verb: verb %>
+    <% end %>
+  </div>
+<% end %></div>

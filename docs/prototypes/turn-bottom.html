@@ -467,8 +467,24 @@
     background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
   .sheet-badge .icon { width: 12px; height: 12px; }
   .end-turn .icon { width: 14px; height: 14px; }
+  /* Out of my turn: who plays, read like the reserves; « Réagir » takes the place of « Finir mon tour » */
+  .mycard.trial .who-plays { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 40px; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .mycard.trial .who-plays .icon { flex: none; width: 14px; height: 14px; color: var(--brass); }
+  .mycard.trial .who-plays .round-name { color: var(--ink); }
+  .end-turn.react { gap: 6px; padding: 0 12px; }
+  .end-turn.react[aria-pressed="true"] { background: var(--soft); color: var(--soft-ink); border-color: var(--chosen); }
+  .end-turn:disabled { opacity: .5; }
+  .end-turn:disabled:hover { background: var(--surface); }
+  /* At 0 HP: the reserves give way to the fall, the foot to the death saves (rolled in the window in the middle) */
+  .reserve.down-word { color: var(--error-ink); }
+  .reserve.down-word::before { background: var(--error-ink); }
+  .mycard.trial.fallen .portrait { filter: grayscale(1); opacity: .6; }
+  .mycard.trial .death-line { display: inline-flex; align-items: center; gap: 8px; height: 40px; font-size: 12px; color: var(--muted); }
+  .mycard.trial .death-line .death-pips + span { margin-left: 8px; }
   .end-turn.nothing-left { border-color: transparent; background: var(--primary); color: var(--primary-ink); }
   .end-turn.nothing-left:hover { background: var(--primary-hover); }
+  /* On a phone the reserves of my turn take two lines: the head keeps that height in every situation, the card never jumps */
+  .phone .mycard.trial .head { min-height: 56px; }
   .phone .mycard.trial .verb-rail .act { width: 40px; padding: 0; justify-content: center; }
   .phone .mycard.trial .verb-rail .act .icon { display: block; width: 16px; height: 16px; }
   /* Trial hand: up to eight spells in a straight row over the board, the pile as the last card; nothing else around it */
@@ -1069,6 +1085,7 @@
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></symbol>
     <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
   </defs>
 </svg>
@@ -1492,21 +1509,45 @@
   const hitLine = () => (state.hitBubble && state.view === "player" ? `<small class="hit-line" role="status">${state.hitBubble}</small>` : "");
   // Trial: a card with the same shape from level 1 to 20. What is left is read (a gem and a word), the four verbs are the
   // only buttons of the turn and grey once nothing in them can be paid, « Ma fiche » sits by the name, « Finir mon tour » never moves
-  const trialShown = () => state.cardTrial === "trial" && state.view === "player" && state.asked !== "death" && (state.mode === "explore" || state.playing === "me");
+  const trialShown = () => state.cardTrial === "trial" && state.view === "player";
+  // Out of my turn and at 0 HP the card keeps its shape: same head, same reserved line of states, only its foot changes
+  const waitingFoot = () => {
+    const playing = fighterOf(playingKey());
+    const shownName = playing.hidden ? "?" : playing.name;
+    const reactionSpent = usedThisTurn.includes("Réaction");
+    const react = `<button class="end-turn react" data-spec="${reactionSpent ? "turn-card.react-spent" : "turn-card.react"}" data-open-tab="reaction"
+      ${reactionSpent ? "disabled title=\"Réaction déjà utilisée ce round\"" : ""} aria-pressed="${state.playerTab === "reaction"}">${icon("shield")}Réagir</button>`;
+    return `<div class="actions" data-spec="turn-card.actions"><span class="who-plays" data-spec="turn-card.who-plays">${icon("hourglass")}<span class="round-name">${shownName}</span>&nbsp;joue</span>${react}</div>`;
+  };
+  const downFoot = () => {
+    const pips = (count, kind) => Array.from({ length: 3 }, (_, index) => `<i class="${index < count ? `on ${kind}` : ""}"></i>`).join("");
+    const { saved, failed } = state.deathSaves;
+    return `<div class="actions" data-spec="turn-card.actions"><div class="death-line" data-spec="turn-card.death-saves" aria-label="Jets contre la mort : ${saved} réussite${saved > 1 ? "s" : ""}, ${failed} échec${failed > 1 ? "s" : ""}">
+      <span>Réussites</span><span class="death-pips">${pips(saved, "saved")}</span><span>Échecs</span><span class="death-pips">${pips(failed, "failed")}</span></div></div>`;
+  };
   const trialCard = (me) => {
     const fighting = state.mode !== "explore";
+    const down = state.asked === "death";
+    const waiting = fighting && !down && state.playing !== "me";
     const reserves = ["Action", "Action bonus", "Réaction", "Interaction"]
       .map((name) => `<span class="reserve ${usedThisTurn.includes(name) ? "spent" : ""}" data-spec="${usedThisTurn.includes(name) ? "turn-card.reserve-spent" : "turn-card.reserve"}">${name === "Action bonus" ? "Bonus" : name}</span>`).join("");
     const walk = `<span class="reserve walk" data-spec="turn-card.walk" title="Déplacement : ${distanceText(state.moveLeft)} sur ${distanceText(state.moveMax)}">${icon("footprints")}${distanceText(state.moveLeft)}</span>`;
-    const left = fighting ? `<div class="reserves" data-spec="turn-card.reserves" aria-label="Il vous reste">${reserves}${walk}</div>` : `<div class="reserves"><span class="reserve walk">Hors combat</span></div>`;
+    const reaction = usedThisTurn.includes("Réaction")
+      ? `<span class="reserve spent" data-spec="turn-card.reserve-spent">Réaction utilisée</span>` : `<span class="reserve" data-spec="turn-card.reserve">Réaction disponible</span>`;
+    const left = down ? `<div class="reserves" data-spec="turn-card.reserves"><span class="reserve down-word" data-spec="turn-card.down">À terre · inconscient</span></div>`
+      : waiting ? `<div class="reserves" data-spec="turn-card.reserves" aria-label="Hors de votre tour">${reaction}</div>`
+      : fighting ? `<div class="reserves" data-spec="turn-card.reserves" aria-label="Il vous reste">${reserves}${walk}</div>` : `<div class="reserves"><span class="reserve walk">Hors combat</span></div>`;
     const nothingLeft = turnTabs.every((key) => spentCosts(key).length);
-    const end = fighting ? `<button class="end-turn ${nothingLeft ? "nothing-left" : ""}" data-spec="${nothingLeft ? "turn-card.end-turn-nothing-left" : "turn-card.end-turn"}">Finir mon tour ${icon("chevron")}</button>` : "";
+    const end = fighting && !waiting && !down ? `<button class="end-turn ${nothingLeft ? "nothing-left" : ""}" data-spec="${nothingLeft ? "turn-card.end-turn-nothing-left" : "turn-card.end-turn"}">Finir mon tour ${icon("chevron")}</button>` : "";
     // My portrait opens « Ma fiche », as in a game: its mask in the corner says so, the name's line stays clear
     const sheetOpener = `<button class="portrait-button" data-spec="turn-card.portrait-button" data-open-sheet="PI" title="Ma fiche" aria-label="Ma fiche"><span class="portrait pc" data-spec="turn-card.portrait">${me.key}</span><span class="sheet-badge" data-spec="turn-card.sheet-badge" aria-hidden="true">${icon("venetian-mask")}</span></button>`;
-    return `<div class="mycard mine-playing trial" data-spec="turn-card"><div class="head slim" data-spec="turn-card.head">${sheetOpener}<div class="who">
+    const foot = down ? downFoot() : waiting ? waitingFoot()
+      : `<div class="actions" data-spec="turn-card.actions"><div class="verb-rail" data-spec="turn-card.verb-rail" role="group" aria-label="Agir">${cardActions({ withSheet: false })}</div>${end}</div>`;
+    const situation = down ? "fallen" : waiting ? "off-turn" : "mine-playing";
+    return `<div class="mycard ${situation} trial" data-spec="turn-card"><div class="head slim" data-spec="turn-card.head">${sheetOpener}<div class="who">
         <div class="who-line"><b data-spec="turn-card.name" title="${me.name}">${me.name}</b></div>${hitLine()}${left}</div>
-      <div class="stats"><div class="stat"><b data-spec="turn-card.stat-value">${me.armor}</b><small data-spec="turn-card.stat-label">CA</small></div><div class="stat"><b class="hp ${hurt()}" data-spec="turn-card.hit-points">${me.hp}</b><small>PV</small></div></div></div>${myStatesRow({ reserved: true })}
-      <div class="actions" data-spec="turn-card.actions"><div class="verb-rail" data-spec="turn-card.verb-rail" role="group" aria-label="Agir">${cardActions({ withSheet: false })}</div>${end}</div></div>`;
+      <div class="stats"><div class="stat"><b data-spec="turn-card.stat-value">${me.armor}</b><small data-spec="turn-card.stat-label">CA</small></div><div class="stat"><b class="hp ${hurt()} ${down ? "down" : ""}" data-spec="turn-card.hit-points">${down ? 0 : me.hp}</b><small>PV</small></div></div></div>${myStatesRow({ reserved: true })}
+      ${foot}</div>`;
   };
   const myCard = () => {
     const me = { ...fighterOf(myKey), detail: `Barde · Halfelin · Niveau ${state.caster}` };
@@ -2292,7 +2333,9 @@
   };
 
   const cardStackHtml = () => {
-    const hand = trialShown() ? handHtml() : "";
+    // The hand is for my turn (or out of combat): waiting or down, the card stays alone
+    const myTurnOrFree = state.mode === "explore" || (state.playing === "me" && state.asked !== "death");
+    const hand = trialShown() && myTurnOrFree ? handHtml() : "";
     const deck = trialShown() ? "" : deckHtml();
     return `<div class="cardStack ${deck ? "with-deck" : ""} ${hand ? "with-hand" : ""}">${hand || deck}${myCard()}</div>`;
   };

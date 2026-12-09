@@ -1,33 +1,89 @@
-<%# The window « Réaction » (GameTables::BoardTokens::ReactionsController, decision of Anthony, 5 December), in the
-    tiles of « Attaquer »: the attack of opportunity first, with each melee weapon against the creatures within its
-    reach (turn_attack_form_controller.js, the board lighting them; OpportunityAttacksController), then the spells
-    cast out of the turn, each with what it spends (ReactionCastsController). Its title and its frame like the
-    window « Attaquer » %>
+<%# The window « Réaction » (GameTables::BoardTokens::ReactionsController, decision of Anthony, 5 December), a small
+    window of the turn as the mockup draws it (turn-bottom.html, family A): what to do now, then one list, the attack
+    of opportunity with each melee weapon (OpportunityAttacksController, its target chosen on the board as in
+    « Attaquer »), the spells cast out of the turn (ReactionCastsController) and « Autre réaction », described in the
+    player's words (DescribedReactionsController). One form: a spell is its own submit button (formaction), so the list
+    stays one list; « Réagir » at the foot sends the attack, or the words once « Autre réaction » is chosen %>
 <%= turbo_frame_tag TurnReactionsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
-  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
-    <h2 id="turn-reaction-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
+  <% opportunity = opportunity_attack_offered?(@token) %>
+  <% lines = opportunity ? opportunity_attack_lines(@token) : [] %>
+  <% choices = reaction_choices(@token) %>
+  <% words = turn_attack_step_words %>
+  <% described = described_reaction_offered?(@token) %>
+  <% playing = turn_reaction_playing_text(@token) %>
+  <header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
+    <h2 id="turn-reaction-dialog-title" class="<%= TurnWindowsHelper::TITLE_CLASSES %>"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="frame-dialog#close">
       <%= render "shared/icons/x", css_class: "size-4" %>
     </button>
     <span class="<%= roll_request_rule_diamond_classes(:bottom) %>" aria-hidden="true"></span>
   </header>
-  <div class="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 py-5">
-    <% if @refused %>
-      <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
-      <% refused = t(".refused") %>
-      <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
+  <%= form_with url: turn_reaction_form_url(@token, opportunity), class: "flex min-h-0 flex-1 flex-col",
+                data: turn_reaction_form_data(@token, lines, words) do %>
+    <div class="<%= TurnWindowsHelper::BODY_CLASSES %> relative">
+      <% if @refused %>
+        <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
+        <% refused = t(".refused") %>
+        <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
+      <% end %>
+      <% if lines.any? || choices.any? || described %>
+        <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status">
+          <% if lines.any? %>
+            <span class="contents" data-described-reaction-target="attackPart">
+              <%= render "shared/icons/target", css_class: "size-4 shrink-0" %>
+            </span>
+            <span class="contents" data-described-reaction-target="describePart" hidden>
+              <%= render "shared/icons/chevron_right", css_class: "size-4 shrink-0" %>
+            </span>
+          <% else %>
+            <%= render "shared/icons/chevron_right", css_class: "size-4 shrink-0" %>
+          <% end %>
+          <span data-turn-attack-form-target="step" data-described-reaction-target="step"><%= turn_reaction_first_step(@token, lines, words) %></span>
+        </p>
+      <% end %>
+      <% if playing %>
+        <p class="text-xs text-muted"><%= playing %></p>
+      <% end %>
+      <div class="flex min-w-0 flex-col gap-1">
+        <% if opportunity %>
+          <%= render "game_tables/board_tokens/reactions/opportunity_attack", token: @token, lines: %>
+        <% end %>
+        <%= render "game_tables/board_tokens/reactions/spells", token: @token, choices: %>
+        <% if described %>
+          <%= render "game_tables/board_tokens/reactions/described", token: @token %>
+        <% end %>
+      </div>
+      <% if described %>
+        <%= text_field_tag :text, nil, maxlength: GeneralActions::Take::TEXT_MAX_LENGTH, disabled: true, hidden: true,
+                          autocomplete: "off", class: DescribedReactionsHelper::FIELD_CLASSES,
+                          placeholder: t("game_tables.board_tokens.reactions.described.placeholder", name: @token.displayed_name),
+                          aria: { label: t("game_tables.board_tokens.reactions.described.title") },
+                          data: { described_reaction_target: "text", action: "input->described-reaction#write" } %>
+      <% end %>
+      <% if turn_reaction_empty?(@token) %>
+        <p class="text-xs text-muted"><%= t(".nothing") %></p>
+      <% end %>
+      <% if lines.any? %>
+        <%= render "game_tables/board_tokens/reactions/opportunity_targets", token: @token, lines: %>
+        <div class="contents" data-described-reaction-target="attackPart">
+          <%= render "game_rooms/attack_roll_choices", game_table: @token.character.game_table, id_prefix: "turn-reaction",
+                                                       folded: true %>
+        </div>
+      <% end %>
+    </div>
+    <% if lines.any? || described %>
+      <footer class="<%= TurnWindowsHelper::FOOT_CLASSES %>">
+        <% if lines.any? %>
+          <button type="button" class="<%= TurnWindowsHelper::MORE_CLASSES %> hidden scripted:inline-flex"
+                  aria-expanded="false" aria-controls="turn-reaction-more"
+                  data-unfold-target="opener" data-described-reaction-target="attackPart" data-action="unfold#toggle">
+            <span data-unfold-target="openerLabel"><%= t("game_tables.board_tokens.weapon_attacks.new.more") %></span>
+          </button>
+        <% end %>
+        <button type="submit" class="<%= button_classes(:primary, size: :row) %> ml-auto" disabled
+                data-turn-attack-form-target="submit" data-described-reaction-target="submit"><%= t(".submit") %></button>
+      </footer>
     <% end %>
-    <% if opportunity_attack_offered?(@token) %>
-      <%= render "game_tables/board_tokens/reactions/opportunity_attack", token: @token %>
-    <% end %>
-    <%= render "game_tables/board_tokens/reactions/spells", token: @token %>
-    <% if turn_reaction_empty?(@token) %>
-      <p class="text-sm text-ink"><%= t(".nothing") %></p>
-    <% end %>
-  </div>
-  <footer class="relative flex shrink-0 border-t border-line px-6 py-4">
-    <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
-    <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="frame-dialog#close"><%= t(".cancel") %></button>
-  </footer>
+  <% end %>
 <% end %>

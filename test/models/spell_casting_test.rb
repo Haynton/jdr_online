@@ -25,4 +25,16 @@ class SpellCastingTest < ActiveSupport::TestCase
     assert_nil spell_casting.area_of({ "properties" => { "area_shape" => "Cône", "area_size" => 9 } })
     assert_nil SpellCasting.new({}).area_of({ "properties" => { "area_shape" => "Sphère", "area_size" => 6 } })
   end
+
+  test "a reaction spell answers the trigger its option names, the others none" do
+    spell_casting = SpellCasting.new(
+      "reaction_triggers" => { "trigger_from" => "reaction_trigger",
+                               "triggers" => [{ "option" => "Touché", "trigger" => "hit" }] }
+    )
+
+    assert_equal "hit", spell_casting.reaction_trigger_of({ "properties" => { "reaction_trigger" => "Touché" } })
+    assert_nil spell_casting.reaction_trigger_of({ "properties" => { "reaction_trigger" => "Chute" } })
+    assert_nil spell_casting.reaction_trigger_of({ "properties" => {} })
+    assert_equal "hit", SpellCasting.new({}).reaction_trigger_of({ "properties" => {} })
+  end
 end

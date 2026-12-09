@@ -7,7 +7,7 @@ module GameTables
       @player_initiative = TurnByTurns::PlayerInitiative.new(@participation, typed_die:)
       @player_initiative.call
       tell_the_table
-      show_prompt(awaited: false)
+      show_prompt(awaited: false, rolled: @player_initiative.result)
     rescue TurnByTurns::PlayerInitiative::NotAwaited
       # Rolled meanwhile (another tab or device of the player), or no longer awaited: the window closes
       show_prompt(awaited: false)
@@ -23,13 +23,13 @@ module GameTables
       show_prompt(awaited: true, status: :unprocessable_content)
     end
 
-    # The strips of everyone, and the window closed on every tab and device of the player, not only this one
+    # The strips of everyone, and the die rolled shown on every tab and device of the player, not only this one
     def tell_the_table
       game_table = @participation.game_table
       strips = TurnByTurns::StripSender.new(game_table)
       strips.to_game_master(rolled: CombatStrip.place_key(@participation.character, nil))
       strips.to_players
-      TurnByTurns::InitiativePromptsSender.new(game_table).to(@participation)
+      TurnByTurns::InitiativePromptsSender.new(game_table).to(@participation, rolled: @player_initiative.result)
     end
 
     def set_participation
@@ -47,7 +47,7 @@ module GameTables
     end
 
     def show_prompt(awaited:, status: :ok, **form)
-      locals = { game_table: @participation.game_table, awaited:, **form }
+      locals = { game_table: @participation.game_table, participation: @participation, awaited:, **form }
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: [turbo_stream.replace(GameRoomInitiativeHelper::INITIATIVE_PROMPT_ID,

@@ -1,8 +1,8 @@
 module ReactionOffers
-  # A creature has just hit a player's character (a line creature_attack_hit): while the turns run, when the character
-  # has a spell to cast out of its turn (Choices: « Bouclier »), the line waits for the answer of its player, the
-  # window is sent to them, on their own stream, and the wait to the game master. A hit still awaited on the same
-  # character is let go: the window shows the last one only. A critical hit offers none: no reaction makes it miss
+  # A line has just raised a trigger on a player's character (ReactionTriggers: a hit, a damage dealt): while the turns
+  # run, when the character has something that answers it (Choices: « Bouclier » to a hit), the line waits for the
+  # answer of its player, the window is sent to them, on their own stream, and the wait to the game master. A line
+  # still awaited on the same character is let go: the window shows the last one only
   class Offer
     def initialize(line)
       @line = line
@@ -10,9 +10,10 @@ module ReactionOffers
     end
 
     def call
-      token = target_token
+      trigger = ReactionOffers.trigger_of(@line)
+      token = target_token if trigger
       player = token && TurnByTurns::TurnActionsSender.player_of(token.character)
-      return unless player && @game_table.turn_by_turn&.running? && Choices.new(token).call.any?
+      return unless player && @game_table.turn_by_turn&.running? && Choices.new(token, trigger:).any?
 
       older = let_go_the_older(player)
       @line.update!(event_params: @line.event_params.merge("reaction" => AWAITED))
@@ -22,14 +23,11 @@ module ReactionOffers
     private
 
     def target_token
-      return unless @line.event_key == DiceRolls::CreatureAttackRecorder::EVENT_KEYS[:hit]
-      return if @line.event_params["critical"]
-
       token = BoardToken.find_by(id: @line.event_params["target_token_id"])
       token if token&.character&.pc?
     end
 
-    # The hit it lets go, nil without
+    # The line it lets go, nil without
     def let_go_the_older(player)
       older = ReactionOffers.awaited_line_for(player)
       older&.update!(event_params: older.event_params.merge("reaction" => IGNORED))

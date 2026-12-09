@@ -1,5 +1,6 @@
 <%# What the deck of spells holds: drawn with it (game_rooms/_spell_deck) after a cast, or alone in its frame once it
-    is opened (game_rooms/_spell_deck_on_opening) %>
+    is opened (game_rooms/_spell_deck_on_opening). hand: for the hand of the turn card (game_rooms/_spell_hand_region),
+    the big cards and « Grimoire » in place of the piles, the tabs kept for their radio buttons only %>
 <% spells = spell_deck_spells(character) %>
 <% token = local_assigns[:token] %>
 <% refused_spell = local_assigns[:refused_spell] %>
@@ -8,14 +9,20 @@
 <% tabs = spell_deck_tabs(character, piles) %>
 <% shown_level = tabs.first&.level %>
 <% changeable = !read_only && own_spells_changeable?(character) %>
+<% hand = local_assigns[:hand] %>
 <% if spells.empty? %>
   <p class="<%= GameRoomHelper::ISLAND_CLASSES %> px-4 py-3 text-sm text-muted"><%= t("game_rooms.spell_deck.empty") %></p>
 <% else %>
+  <% big_card = hand ? "game_rooms/spell_hand/big_card" : "game_rooms/spell_deck_big_card" %>
   <% spells.each do |spell| %>
-    <%= render "game_rooms/spell_deck_big_card", spell: spell, character: character, token: token,
-                                                 refused: spell["key"] == refused_spell, read_only: read_only,
-                                                 refused_reason: local_assigns[:refused_reason] %>
+    <%= render big_card, spell: spell, character: character, token: token,
+                         refused: spell["key"] == refused_spell, read_only: read_only,
+                         refused_reason: local_assigns[:refused_reason] %>
   <% end %>
+  <% if hand %>
+    <%= render "game_rooms/spell_hand/grimoire", character: character, token: token, spells: spells, piles: piles,
+                                                tabs: tabs, changeable: changeable %>
+  <% else %>
   <div class="flex justify-center pt-5" data-spell-deck-target="fan">
     <% piles.each do |level, pile| %>
       <ol class="flex items-end" aria-label="<%= spell_deck_slot_name(tabs.find { |tab| tab.level == level }) %>"
@@ -28,11 +35,12 @@
     <% end %>
     <p class="<%= GameRoomHelper::ISLAND_CLASSES %> px-4 py-3 text-sm text-muted" hidden data-spell-deck-target="noSpell"><%= t("game_rooms.spell_deck.no_spell_at_level") %></p>
   </div>
+  <% end %>
 <% end %>
 <%# contents: the form holds the tabs; the big cards send their spell to it by form= %>
 <%= form_with url: spell_deck_url(character, token), id: SpellDecksHelper::FORM_ID, class: "contents" do %>
   <% if tabs.any? || changeable %>
-    <div class="<%= SpellDeckTabsHelper::TAB_STRIP_CLASSES %>">
+    <div class="<%= hand ? "sr-only" : SpellDeckTabsHelper::TAB_STRIP_CLASSES %>">
       <% if tabs.any? %>
         <fieldset class="flex min-w-0 flex-none items-stretch">
           <legend class="sr-only"><%= t("game_rooms.spell_deck.levels") %></legend>
@@ -56,7 +64,7 @@
         </fieldset>
       <% end %>
       <span class="<%= SpellDeckTabsHelper::TAB_FILLER_CLASSES %>" aria-hidden="true"></span>
-      <% if changeable %>
+      <% if changeable && !hand %>
         <%= link_to edit_game_table_spell_choice_path(character.game_table),
                     class: SpellDeckTabsHelper::CHANGE_TAB_CLASSES,
                     title: t("game_rooms.spell_deck.change"), aria: { label: t("game_rooms.spell_deck.change") },

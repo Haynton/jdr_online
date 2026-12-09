@@ -29,6 +29,11 @@ class CreatureDamageOnPlayersTest < ActionDispatch::IntegrationTest
     assert line.game_master_only?
     assert(broadcasts.any? { |stream| stream["targets"] == "#character-#{grom.id}-hit-points" })
     assert_select "turbo-stream[target=creature-attack-roll] p[role=status]", text: /Grom perd #{damage} PV/
+
+    told = @game_table.chat_messages.find_by!(event_key: TurnAttacks::CreatureAttackTold::STRUCK)
+    assert_not told.game_master_only?
+    assert_equal [damage, line.id], told.event_params.values_at("damage", "told_line_id")
+    assert_not told.event_params.key?("notation")
   end
 
   test "his temporary hit points go first, and his resistance halves the damage" do
@@ -66,6 +71,7 @@ class CreatureDamageOnPlayersTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert line.reload.undone?
+    assert @game_table.chat_messages.find_by!(event_key: TurnAttacks::CreatureAttackTold::STRUCK).undone?
     assert_equal [20, 2], [grom.hit_points["current"], grom.temporary_hit_points]
   end
 

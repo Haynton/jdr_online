@@ -1,6 +1,9 @@
 module TurnAttacks
-  # A weapon attack of a player, on their turn or of opportunity: rolled by the server, its damage taken at once.
-  # Under the lock of the turn by turn, then of the tokens: two clicks never attack twice with one action
+  # A weapon attack of a player, on their turn or of opportunity: its d20 rolled by the server. A hit leaves its dice of
+  # damage for the player to roll (WeaponDamage, decision of Anthony, 8 December: « comme dans un vrai JDR »); a damage
+  # without dice (an unarmed strike) is taken at once. Under the lock of the turn by turn, then of the tokens: two
+  # clicks never attack twice with one action. answering: the line of a creature that left the reach of the attacker,
+  # answered by this attack of opportunity (FromWhereItLeft)
   class WeaponAttack
     class Refused < StandardError; end
 
@@ -21,6 +24,9 @@ module TurnAttacks
     end
 
     def with_choices(choices) = tap { @choices = choices }
+    def as_opportunity = tap { @opportunity = true }
+
+    def answering(reaction_line) = tap { @reaction_line = reaction_line }.as_opportunity
 
     # A condition the player takes with this attack (TakenConditions: Reckless Attack), on its own turn only
     def taking_condition(key) = tap { @taken_condition = key.presence }
@@ -58,6 +64,7 @@ module TurnAttacks
 
     def reachable_target
       target = Targets.new(@attacker).find(line, @target_id)
+      target = FromWhereItLeft.new(@reaction_line, @attacker, line).call(target) if target && @reaction_line
       raise Refused unless target&.reachable?
 
       # Its hit points live on its character, locked by every other change of them (DamageTaken, the game master)
@@ -83,12 +90,16 @@ module TurnAttacks
     def attack(target)
       to_hit = roll_to_hit(target)
       outcome = outcome_of(to_hit, target)
+      return record(target, to_hit, outcome, damage_to_roll) if TurnAttacks.damage_dice?(line, outcome)
+
       damage = TurnAttacks.roll_weapon_damage(line, outcome, random: @random)
-      # Halved by a resistance of the target to the type of the weapon, none for an immunity
-      defended = DamageDefenses.new(target.token.character.sheet_fields, target.token.sheet_in_play)
-                               .apply(damage&.total.to_i, line["damage_type"])
-      taken = take_hit_points(target.token, defended.total)
-      record(target, to_hit, outcome, TurnAttacks.damage_params(damage, defended).merge(taken))
+      record(target, to_hit, outcome, TurnAttacks.deal_damage(target.token, damage, line["damage_type"]))
+    end
+
+    # What the player rolls next (WeaponDamage), kept on the line: the weapon may be swapped in between
+    def damage_to_roll
+      { damage_pending: true, damage_notation: line["damage"], damage_die_minimum: line["damage_die_minimum"],
+        damage_type: line["damage_type"] }.compact
     end
 
     # With the modes the conditions of the attacker and of the target give (ConditionModes), less what the levels of
@@ -109,16 +120,6 @@ module TurnAttacks
       return :missed unless @armor_class.nil? || to_hit.total >= @armor_class
 
       @condition_modes.critical_up_close?(token, target.distance) ? :critical : :hit
-    end
-
-    # What it really took of its hit points and of its temporary hit points (taken first), kept on the line of the
-    # feed to give it back
-    def take_hit_points(token, damage)
-      before = [token.hit_points["current"].to_i, token.temporary_hit_points]
-      token.change_hit_points(-damage)
-      token.save_hit_points
-      { hit_points_taken: before.first - token.hit_points["current"].to_i,
-        temporary_hit_points_taken: before.last - token.temporary_hit_points }
     end
 
     def record(target, to_hit, outcome, damage_params)

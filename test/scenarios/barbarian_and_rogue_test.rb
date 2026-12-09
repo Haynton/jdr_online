@@ -33,6 +33,46 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "S3.01 bis between two attacks of one action, the card keeps « Action » left and says the attack left" do
+    start_the_turns(@grom_token, *@bandit_tokens)
+    sign_in @grom_player
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2)
+
+    get game_table_path(@game_table)
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.attacks-left']", text: "1"
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserve-under-way']", text: /Action/
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserve-spent']", text: /Action/, count: 0
+
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2)
+    get game_table_path(@game_table)
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.attacks-left']", count: 0
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserve-spent']", text: /Action/
+  end
+
+  test "S3.01 the window « Attaquer » counts the attacks of the action: « Attaque 2 sur 2 » after the first" do
+    start_the_turns(@grom_token, *@bandit_tokens)
+    sign_in @grom_player
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_includes response.body, "Attaque 1 sur 2"
+
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2)
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_includes response.body, "Attaque 2 sur 2"
+  end
+
+  test "S3.01 ter the second attack keeps the creature of the first chosen, with « Attaquer » ready" do
+    start_the_turns(@grom_token, *@bandit_tokens)
+    sign_in @grom_player
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_select "input[name=target][checked]", count: 0
+
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[1], 2)
+    get new_game_table_board_token_weapon_attack_path(@game_table, @grom_token)
+    assert_select "input[name=target][value='#{@bandit_tokens[1].id}'][checked]", count: 1
+    assert_select "button[type=submit][data-turn-attack-form-target=submit]:not([disabled])"
+    assert_select "p[role=status]", text: "Cliquez un autre jeton pour changer de cible."
+  end
+
   test "S3.01 bis undone from the feed, the last attack comes back, then the action with the first" do
     start_the_turns(@grom_token, *@bandit_tokens)
     first, second = Array.new(2) { weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2).chat_message }
@@ -207,7 +247,7 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
 
     speed = @pip_token.reload.speed_cells
-    assert_select "#turn-movement-#{@pip_token.id}[data-remaining-cells='#{speed - (speed / 2.0).ceil}']"
+    assert_select "#turn-card-walk-#{@pip_token.id}[data-remaining-cells='#{speed - (speed / 2.0).ceil}']"
   end
 
   test "S3.06 bis Esquiver gives the condition until the next turn; undone from the feed, it is taken away" do

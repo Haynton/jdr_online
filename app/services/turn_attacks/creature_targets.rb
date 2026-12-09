@@ -3,7 +3,8 @@ module TurnAttacks
   # on its quick sheet): the characters of the players and their companions shown on the board, nearest first, each
   # with its distance in the unit of the grid (GridDistance) and its armour class (nil when its sheet has none). How far
   # each attack of the creature strikes it (status: :normal, :long or :out, CreatureReach; decision of Anthony,
-  # 5 December: a target out of reach greyed, refused by the server)
+  # 5 December: a target out of reach greyed, refused by the server). reacting_to: the line of a character that left its
+  # reach (ReactionOffers::CreatureReachLeft), measured from the cell it left
   class CreatureTargets
     Target = Data.define(:token, :distance, :cell_length) do
       def status(attack)
@@ -19,14 +20,16 @@ module TurnAttacks
       end
     end
 
-    def initialize(creature)
+    def initialize(creature, reacting_to: nil)
       @creature = creature
+      @reacting_to = reacting_to
       @cell_length = creature.character.game_table.grid["cell_length"]
     end
 
     def call
       player_side_tokens.map do |token|
-        Target.new(token:, distance: GridDistance.between(@creature, token, @cell_length), cell_length: @cell_length)
+        Target.new(token:, distance: GridDistance.between(@creature, place_of(token), @cell_length),
+                   cell_length: @cell_length)
       end.sort_by(&:distance)
     end
 
@@ -35,6 +38,13 @@ module TurnAttacks
     end
 
     private
+
+    def place_of(token)
+      params = @reacting_to&.event_params
+      return token unless params && params["target_token_id"] == token.id
+
+      ReactionOffers::ReachLeft::Cell.new(column: params["left_column"], row: params["left_row"])
+    end
 
     def player_side_tokens
       @creature.game_map.board_tokens.includes(:character).where(hidden: false).where.not(id: @creature.id)

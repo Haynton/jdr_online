@@ -14,7 +14,7 @@
 <% if @counted %>
   <%= turbo_stream.replace "turn-actions-#{@token.id}", method: :morph, partial: "game_rooms/turn_panel/actions",
                                                         locals: { token: @token, game_master: true } %>
-  <%= turbo_stream.replace "turn-card-attack-#{@token.id}", partial: "game_rooms/turn_card_attack", locals: { token: @token } %>
+  <%= turbo_stream.replace "action-window-verbs-#{@token.id}", partial: "game_tables/board_tokens/action_windows/verbs", locals: { token: @token } %>
 <% end %>
 <% if @from_window %>
   <%= render "game_tables/board_tokens/attack_rolls/next_step", chat_message: @chat_message, token: @token,

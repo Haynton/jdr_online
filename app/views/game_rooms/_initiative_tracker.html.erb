@@ -6,7 +6,6 @@
 <section class="<%= GameRoomHelper::ISLAND_CLASSES %> mb-3 flex w-80 max-w-full flex-col"
          aria-labelledby="initiative-tracker-title" data-initiative-tracker>
   <header class="flex items-center gap-2 pt-3 pr-4 pl-4">
-    <%= render "shared/icons/dices", css_class: "size-4 shrink-0 text-brass" %>
     <h2 id="initiative-tracker-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-ink"><%= initiative_tracker_label(game_table) %></h2>
   </header>
   <p class="px-4 pt-0.5 pb-2 text-xs text-muted"><%= initiative_tracker_status(players) %></p>

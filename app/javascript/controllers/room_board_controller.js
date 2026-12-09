@@ -83,16 +83,27 @@ export default class extends Controller {
     if (!this.hasMapTarget || !this.hasTokensTarget) return
 
     const tokens = this.tokensOfTheMap()
+    this.tellWhenTokensMove(tokens)
     renderBoardTokens(this.tokensLayer(), tokens)
     if (this.gameMasterValue) renderWalkTrails(this.tokensLayer(), tokens, (cells) => this.distanceText(cells))
     renderAimMarks(this.tokensLayer(), tokens, this.attackAim)
   }
 
+  // A token moved, came or went: the window « Attaquer » works its reach out again (turn_attack_form_controller.js)
+  tellWhenTokensMove(tokens) {
+    const places = tokens.map((token) => `${token.id}:${token.column},${token.row}`).sort().join(";")
+    const moved = this.tokenPlaces !== undefined && this.tokenPlaces !== places
+    this.tokenPlaces = places
+    if (moved) window.dispatchEvent(new CustomEvent("room-board:tokens-moved"))
+  }
+
   // Told by the window « Attaquer » (turn_attack_form_controller.js): the creatures the weapon chosen reaches, lit on
-  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone
-  aim({ detail: { attacker, reachable, chosen } }) {
-    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen } : null
+  // the board, and the one chosen, aimed at from the attacker; an empty list once the window is gone. « Agir » of the
+  // game master lights the creatures that may react the same way (act_window_controller.js)
+  aim({ detail: { attacker, reachable, chosen, calling } }) {
+    this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen, calling } : null
     if (this.hasMapTarget) renderAimMarks(this.tokensLayer(), this.tokensOfTheMap(), this.attackAim)
+    window.dispatchEvent(new CustomEvent("room-board:aimed"))
   }
 
   // Between the message to all the players and the one to a player alone, a token may be in both: drawn once, as the
@@ -235,6 +246,7 @@ export default class extends Controller {
   clickBoard(event) {
     if (this.pointerMovedSinceDown(event) || this.mapTarget.closest("[data-moving-map], [data-map-tool]")) return
     if (this.creature) return this.placeCreature(event)
+    if (this.aimAt(this.tokenUnder(event))) return
 
     // A plain click on the map closes the open panels (decision of 29 November); never with a creature in hand, nor
     // after a drag, while moving the map or with a tool of the map in hand (room_map_tools_controller.js, returned above)
@@ -363,7 +375,7 @@ export default class extends Controller {
 
   // On its turn, what is left of its moves (the card of the turn); out of it, one turn of its speed
   indicativeMovesOf(token) {
-    const movement = document.getElementById(`turn-movement-${token.id}`)
+    const movement = this.turnMovementOf(token)
     if (movement) {
       return { cells: Number(movement.dataset.remainingCells),
                nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
@@ -400,9 +412,14 @@ export default class extends Controller {
       this.requestTokenChange(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row }),
       this.slideTokenTo(drag.token, drag.cell)
     ])
-    if (!response?.ok) return this.sendTokenBack(drag)
+    if (!response?.ok) return Promise.all([this.sendTokenBack(drag), this.showWhyRefused(response)])
 
     Turbo.renderStreamMessage(await response.text())
+  }
+
+  // A refusal that says why (the game master deciding on a reaction): its bubble shown
+  async showWhyRefused(response) {
+    if (response?.headers.get("Content-Type")?.includes("turbo-stream")) Turbo.renderStreamMessage(await response.text())
   }
 
   // Dropped on an ally: back to its start, then it walks the way the server gives it, stopped on the last free cell
@@ -415,7 +432,10 @@ export default class extends Controller {
     tokenGroup?.removeAttribute("data-settling")
     const [column, row] = drag.cell
     const response = await this.requestTokenChange(`${this.tokensUrlValue}/${drag.token.id}/move`, "PATCH", { column, row })
-    response?.ok ? Turbo.renderStreamMessage(await response.text()) : this.drawTokens()
+    if (response?.ok) return Turbo.renderStreamMessage(await response.text())
+
+    this.drawTokens()
+    this.showWhyRefused(response)
   }
 
   // Refused: the token slides back to its start, then is drawn again as the others see it
@@ -481,11 +501,16 @@ export default class extends Controller {
   // What is left of the moves of a player's token on its turn, read in the panel of the turn (sent again after each
   // drop); none for the game master (his quick sheet shows it too), outside its turn, or without a speed
   movesLeftOf(token) {
-    const movement = !this.gameMasterValue && document.getElementById(`turn-movement-${token.id}`)
+    const movement = !this.gameMasterValue && this.turnMovementOf(token)
     if (!movement) return null
 
     return { cells: Number(movement.dataset.remainingCells),
              nextDiagonalDoubled: movement.dataset.nextDiagonalDoubled === "true" }
+  }
+
+  // On the turn card of the player (game_rooms/player_turn_card/_reserves), or on the card of a companion
+  turnMovementOf(token) {
+    return document.getElementById(`turn-card-walk-${token.id}`) ?? document.getElementById(`turn-movement-${token.id}`)
   }
 
   // The game master passes everywhere; a player stops at a wall, before a blocked cell and goes around the enemies

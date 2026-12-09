@@ -21,7 +21,7 @@ class TurnByTurnStripSenderTest < ActiveSupport::TestCase
       TurnByTurns::StripSender.new(@game_table).to_players
     end
 
-    assert_includes broadcasts.first.to_html, "Hors combat"
+    assert_includes broadcasts.first.to_html, "Ordre des combattants"
   end
 
   test "the pictures of the strip sent live point to the site, never to the address of no request" do
@@ -67,7 +67,59 @@ class TurnByTurnStripSenderTest < ActiveSupport::TestCase
     end
   end
 
+  test "a new turn: the row once to the whole table, the card only to those whose card changes" do
+    put_a_hidden_lurker_on_the_board
+    aria = BoardToken.find_by!(character: @participation.character)
+    brune, cyr = %w[Brune Cyr].map { |name| player_with_a_token(name) }
+    dana = add_player("Dana")
+    [aria, brune, cyr].each_with_index { |token, index| token.update!(turn_position: index + 1) }
+    # Putting a map on the board ends the turns: they start again on it
+    @game_table.reload.create_turn_by_turn!(status: :running, round: 1, with_initiative: false,
+                                            current_board_token: brune)
+
+    sent = capture_new_turn(previous: aria, audiences: [@participation, brune, cyr, dana])
+
+    assert_equal [TurnCardsHelper::PLAYER_ORDER_ID, TurnCardsHelper::WHO_PLAYS_ID], targets_of(sent[:table])
+    assert_not_includes sent[:table].first.to_html, "Rôdeur"
+    assert_includes sent[:table].last.to_html, "Brune"
+    [@participation, brune, dana].each { |audience| assert_equal [TurnCardsHelper::PLAYER_MIDDLE_ID], targets_of(sent[audience]) }
+    assert_empty sent[cyr], "a player who only waits keeps their card"
+  end
+
   private
+
+  # What each one heard while the turn was sent: the stream of the table, then each participation's own
+  def capture_new_turn(previous:, audiences:)
+    sent = {}
+    sender = -> { TurnByTurns::StripSender.new(@game_table.reload).to_players_on_a_new_turn(previous:) }
+    sent[:table] = capture_turbo_stream_broadcasts(@game_table) { listen(audiences, sent, sender) }
+    sent
+  end
+
+  def listen(audiences, sent, sender)
+    return sender.call if audiences.empty?
+
+    audience, *others = audiences
+    participation = audience.is_a?(BoardToken) ? audience.character.participation : audience
+    sent[audience] = capture_turbo_stream_broadcasts([@game_table, participation]) { listen(others, sent, sender) }
+  end
+
+  def targets_of(streams)
+    streams.map { |stream| stream["target"] }
+  end
+
+  def add_player(name)
+    user = User.create!(email: "#{name.downcase}@example.com", username: name.downcase, password: TEST_PASSWORD)
+    participation = @game_table.participations.create!(user:, role: :player)
+    participation.create_character!(game_table: @game_table, kind: :pc, status: :complete, name:)
+    participation
+  end
+
+  def player_with_a_token(name)
+    character = add_player(name).character
+    board_map = @game_table.board_map_seen_by(game_master: true)
+    board_map.board_tokens.create!(character:, column: 2, row: name.length, hidden: false)
+  end
 
   # A map on the board, shown to the players, with the token of Aria and a creature hidden from them
   def put_a_hidden_lurker_on_the_board

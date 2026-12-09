@@ -17,6 +17,9 @@
     <% end %>
   </div>
   <%= render "game_rooms/vitals/hit_points_bar", owner_key: "character-#{character.id}", percent: character.hit_points_percent %>
+  <% if local_assigns.fetch(:game_master_view, false) %>
+    <%= render "game_rooms/vitals/typed_hit_points", path:, name:, owner_key: "character-#{character.id}" %>
+  <% end %>
   <%= render "game_rooms/vitals/death_saves", character: %>
 <% end %>
 <% if (temporary_field = character.temporary_hit_points_field) %>

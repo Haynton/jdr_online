@@ -88,6 +88,78 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
     assert_equal before - 6, current_hit_points(@brunhild)
   end
 
+  test "S1.09 bis a hell hound's bite deals its fire with its piercing damage, both doubled by a critical hit" do
+    hound = place(creatures("hell-hound").first, 11, 11, number: 4)
+    start_the_turns(hound, @brunhild_token)
+    before = current_hit_points(@brunhild)
+    creature_attack(hound, @brunhild_token, "damage", 5, 4)
+
+    assert_equal before - 12, current_hit_points(@brunhild)
+    assert_includes feed_text, "1d8+3 + 1d6 : 12 (8 perforants + 4 feu)"
+
+    creature_attack(hound, @brunhild_token, "hit", 20)
+    creature_attack(hound, @brunhild_token, "damage", 1, 1, 1, 1)
+    assert_equal "2d8+3 + 2d6", last_line.event_params["notation"]
+    assert_equal before - 19, current_hit_points(@brunhild)
+  end
+
+  test "S1.09 ter undone, both damages of the bite come back" do
+    hound = place(creatures("hell-hound").first, 11, 11, number: 4)
+    start_the_turns(hound, @brunhild_token)
+    before = current_hit_points(@brunhild)
+    line = creature_attack(hound, @brunhild_token, "damage", 5, 4)
+    FeedUndos.of(line).new(line).call
+
+    assert_equal before, current_hit_points(@brunhild)
+  end
+
+  test "S1.13 a breath of 4d6 fire: a failed Dexterity save takes it all, and the game master gives it back" do
+    before = current_hit_points(@brunhild)
+    request = ask_a_breath(participation_ids: [@brunhild.participation_id])
+    # The follow-up of the game master says what is at stake
+    I18n.with_locale(:fr) do
+      assert_includes ApplicationController.helpers.roll_request_details(request), "4d6 feu, moitié sur une réussite"
+    end
+    answer_the_breath(request, 3, 6, 6, 6, 6)
+
+    assert_equal before - 24, current_hit_points(@brunhild)
+    assert_equal %w[save_damage_rolled save_damage_failed],
+                 @game_table.chat_messages.where(event_key: %w[save_damage_rolled save_damage_failed]).pluck(:event_key)
+    assert_includes feed_text, "Brunhild rate son jet et perd <strong>24</strong> PV"
+    FeedUndos.of(last_line).new(last_line).call
+    assert_equal before, current_hit_points(@brunhild)
+  end
+
+  test "S1.13 bis a successful save takes half, the damage dealt once when the last one rolls" do
+    before = current_hit_points(@brunhild)
+    request = ask_a_breath(participation_ids: [@brunhild.participation_id], character_ids: [@goblins[0].id])
+    goblin_answer = request.answers.find(&:creature?)
+    goblin_before = current_hit_points(@goblins[0])
+    answer_the_breath(request, 18, 6, 6, 6, 6)
+
+    assert_equal before - 12, current_hit_points(@brunhild)
+    goblin_loss = goblin_answer.reload.outcome == :failure ? 24 : 12
+    assert_equal [goblin_before - goblin_loss, 0].max, @goblin_tokens[0].reload.hit_points["current"]
+    assert_equal 1, @game_table.chat_messages.where(event_key: "save_damage_rolled").count
+  end
+
+  test "S1.13 quater closed before everyone rolled, the damage goes to those who rolled alone" do
+    before = current_hit_points(@brunhild)
+    request = ask_a_breath(participation_ids: [@brunhild.participation_id], character_ids: [@goblins[0].id])
+    assert_equal 0, @game_table.chat_messages.where(event_key: "save_damage_rolled").count
+
+    RollRequests::Closer.new(@game_table.participations.game_master.first, request).call
+    assert_equal 1, @game_table.chat_messages.where(event_key: "save_damage_rolled").count
+    assert_equal before, current_hit_points(@brunhild)
+    assert_operator @goblin_tokens[0].reload.hit_points["current"], :<, @goblins[0].hit_points["max"]
+  end
+
+  test "S1.13 ter a damage without a difficulty is refused" do
+    assert_raises(RollRequests::Sender::InvalidRequest) do
+      ask_a_breath(participation_ids: [@brunhild.participation_id], difficulty: nil)
+    end
+  end
+
   test "S1.10 walking away from a goblin within reach offers its attack of opportunity" do
     skip "Gap: leaving the reach of an enemy offers nothing to the game master"
     start_the_turns(@brunhild_token, *@goblin_tokens)
@@ -98,24 +170,94 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
     assert(@game_table.chat_messages.any? { |line| feed_text(line) =~ /opportunité/i })
   end
 
-  test "S1.11 Second Wind gives back 1d10 and the level in hit points" do
-    skip "Gap: Second Wind spends a use and heals nothing"
+  test "S1.11 Second Wind gives back 1d10 and the level in hit points, for its bonus action and a use" do
     wound(@brunhild, 15)
-    sign_in @player
-    patch game_table_character_vital_resource_path(@game_table, @brunhild, "second_wind"),
-          params: { resource_change: "spend" }
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "second_wind", random: FixedDice.new(6)).call
 
-    assert_operator current_hit_points(@brunhild), :>, @brunhild.hit_points["max"] - 15
+    assert_equal @brunhild.hit_points["max"] - 15 + 6 + 3, current_hit_points(@brunhild)
+    assert_includes @brunhild_token.reload.turn_actions_spent, "bonus_action"
+    assert_equal 1, @brunhild.reload.resource("second_wind").used
+    assert_equal "general_action_healed", last_line.event_key
   end
 
-  test "S1.12 Action Surge gives back the action of the turn" do
-    skip "Gap: Action Surge spends a use and the action stays spent"
+  test "S1.11 undone, Second Wind takes its hit points, its use and its bonus action back" do
+    wound(@brunhild, 15)
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "second_wind", random: FixedDice.new(6)).call
+    FeedUndos.of(last_line).new(last_line).call
+
+    assert_equal @brunhild.hit_points["max"] - 15, current_hit_points(@brunhild)
+    assert_equal 0, @brunhild.reload.resource("second_wind").used
+    assert_empty @brunhild_token.reload.turn_actions_spent
+  end
+
+  test "S1.11 bis undone on a later turn, Second Wind still takes its hit points and gives its use back" do
+    wound(@brunhild, 15)
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "second_wind", random: FixedDice.new(6)).call
+    line = last_line
+    pass_the_turns_until_hers
+    FeedUndos.of(line).new(line).call
+
+    assert_equal @brunhild.hit_points["max"] - 15, current_hit_points(@brunhild)
+    assert_equal 0, @brunhild.reload.resource("second_wind").used
+  end
+
+  test "S1.12 Action Surge gives one more action on this turn, without spending one" do
     start_the_turns(@brunhild_token, *@goblin_tokens)
     weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 2)
-    sign_in @player
-    patch game_table_character_vital_resource_path(@game_table, @brunhild, "action_surge"),
-          params: { resource_change: "spend" }
+    assert @brunhild_token.reload.turn_action_spent?("action")
 
-    assert_not_includes @brunhild_token.reload.turn_actions_spent, "action"
+    GeneralActions::Take.new(@brunhild_token, "action_surge").call
+
+    assert_not @brunhild_token.reload.turn_action_spent?("action")
+    assert_equal %w[action], @brunhild_token.extra_turn_actions
+    gems = ApplicationController.helpers.player_turn_reserve_gems(@brunhild_token, "action")
+    assert_equal [true, false], gems.map { |gem| gem.include?("bg-brass") }, "two diamonds: one left, one used"
+    weapon_attack(@brunhild_token, "Épée longue", @goblin_tokens[0], 2)
+    assert @brunhild_token.reload.turn_action_spent?("action")
+    assert_equal 0, @brunhild.reload.resource("action_surge").left
+  end
+
+  test "S1.12 a second Action Surge is refused once its use is spent, and the gained action ends with the turn" do
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "action_surge").call
+
+    assert_raises(GeneralActions::Take::Refused) { GeneralActions::Take.new(@brunhild_token.reload, "action_surge").call }
+    give_the_turn_to(@goblin_tokens[0])
+    give_the_turn_to(@brunhild_token)
+    assert_empty @brunhild_token.reload.extra_turn_actions
+  end
+
+  test "S1.12 undone on its turn, Action Surge takes the gained action back and gives its use back" do
+    start_the_turns(@brunhild_token, *@goblin_tokens)
+    GeneralActions::Take.new(@brunhild_token, "action_surge").call
+    assert FeedUndos.offered?(last_line)
+    FeedUndos.of(last_line).new(last_line).call
+
+    assert_empty @brunhild_token.reload.extra_turn_actions
+    assert_equal 0, @brunhild.reload.resource("action_surge").used
+  end
+
+  private
+
+  def ask_a_breath(difficulty: 15, **asked)
+    game_master = @game_table.participations.game_master.first
+    RollRequests::Sender.new(game_master, field_key: "dexterity_save", difficulty:, damage: "4d6 feu",
+                                          half_on_success: "1", **asked).call
+  end
+
+  def answer_the_breath(request, *faces)
+    answer = request.answers.find { |candidate| !candidate.creature? }
+    RollRequests::AnswerRoller.new(answer.participation, answer, random: FixedDice.new(*faces)).call
+  end
+
+  # Round after round until her own turn starts again: what was spent on the turn before is fresh
+  def pass_the_turns_until_hers
+    loop do
+      TurnByTurns::NextTurn.new(@game_table).call
+      break if @game_table.turn_by_turn.reload.current_board_token_id == @brunhild_token.id
+    end
   end
 end

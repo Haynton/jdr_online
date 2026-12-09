@@ -1,65 +1,19 @@
-<%# The attack of opportunity of the window « Réaction »: the melee weapons, their range left out
+<%# The attack of opportunity in the list of the window « Réaction »: one line per melee weapon, its range left out
     (TurnReactionsHelper#opportunity_attack_lines, each keeping its place in the list of the weapons, which the attack
-    names), then the creatures each reaches, the first weapon chosen; « Attaquer » ready once a creature within reach
-    is chosen (turn_attack_form_controller.js); what the player chooses for the d20 under them
-    (game_rooms/_attack_roll_choices) %>
-<% lines = opportunity_attack_lines(token) %>
-<section class="flex flex-col gap-3" aria-labelledby="turn-reaction-opportunity-title">
-  <div>
-    <h3 id="turn-reaction-opportunity-title" class="text-base font-bold text-ink"><%= t(".title") %></h3>
-    <p class="text-sm text-muted"><%= t(".hint") %></p>
-  </div>
-  <% if lines.empty? %>
-    <p class="text-sm text-ink"><%= t(".no_weapon") %></p>
-  <% else %>
-    <% targets = TurnAttacks::Targets.new(token) %>
-    <%= form_with url: game_table_board_token_opportunity_attack_path(token.character.game_table, token),
-                  class: "flex flex-col gap-5",
-                  data: { controller: "turn-attack-form", turn_attack_form_attacker_value: token.id,
-                          action: "room-board:aim-token@window->turn-attack-form#aimFromBoard" } do %>
-      <fieldset class="flex min-w-0 flex-col gap-2.5">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".weapon") %></legend>
-        <div class="flex flex-col gap-1.5">
-          <% lines.each_with_index do |(line, index), position| %>
-            <label class="<%= roll_request_field_choice_classes %> py-2">
-              <%= radio_button_tag :line, index, position.zero?, id: "turn-reaction-line-#{index}", class: "peer sr-only",
-                                   data: { action: "turn-attack-form#chooseWeapon" } %>
-              <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-              <span class="flex min-w-0 flex-1 flex-col">
-                <span class="font-semibold"><%= line["name"] %></span>
-                <span class="text-xs font-normal text-muted"><%= turn_attack_line_text(line) %> · <%= turn_attack_reach_text(token.character.game_table, line) %></span>
-              </span>
-            </label>
-          <% end %>
-        </div>
-      </fieldset>
-      <% lines.each_with_index do |(line, index), position| %>
-        <% line_targets = targets.call(line) %>
-        <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless position.zero? %>" data-turn-attack-form-target="panel" data-line="<%= index %>">
-          <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
-          <% if line_targets.empty? %>
-            <p class="text-sm text-muted"><%= t(".no_target") %></p>
-          <% end %>
-          <div class="flex flex-col gap-1.5">
-            <% line_targets.each do |target| %>
-              <label class="<%= turn_attack_target_classes(target) %> py-2">
-                <%= radio_button_tag :target, target.token.id, false, id: "turn-reaction-#{index}-target-#{target.token.id}",
-                                     class: "peer sr-only", disabled: !position.zero? || !target.reachable?,
-                                     data: { reachable: target.reachable?, action: "turn-attack-form#chooseTarget" } %>
-                <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-                <span class="min-w-0 flex-1 font-semibold"><%= target.token.numbered_name %></span>
-                <span class="text-right text-xs font-normal text-muted">
-                  <%= turn_attack_distance_text(token.character.game_table, target.distance) %> · <%= turn_attack_status_text(target.status) %>
-                </span>
-              </label>
-            <% end %>
-          </div>
-        </fieldset>
-      <% end %>
-      <%= render "game_rooms/attack_roll_choices", game_table: token.character.game_table, id_prefix: "turn-reaction" %>
-      <button type="submit" class="<%= button_classes(:primary, full_width: true) %> gap-2" disabled data-turn-attack-form-target="submit">
-        <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".attack") %>
-      </button>
-    <% end %>
+    names), the first one left chosen; its targets and its d20 below the list (_opportunity_targets) %>
+<% if lines.empty? %>
+  <p class="text-xs text-muted"><%= t(".no_weapon") %></p>
+<% end %>
+<fieldset class="flex min-w-0 flex-col gap-1">
+  <legend class="sr-only"><%= t(".title") %></legend>
+  <% lines.each_with_index do |(line, index), position| %>
+    <% spent = opportunity_attack_spent?(token) %>
+    <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= [line["name"], turn_attack_line_text(line)].join(" · ") %>">
+      <%= radio_button_tag :line, index, position.zero?, id: "turn-reaction-line-#{index}", class: "peer sr-only",
+                           disabled: spent, data: { action: "turn-attack-form#chooseWeapon" } %>
+      <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+      <span class="shrink-0"><%= t(".title") %></span>
+      <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %> min-w-0 truncate"><%= opportunity_attack_side_text(token, line, spent:) %></span>
+    </label>
   <% end %>
-</section>
+</fieldset>

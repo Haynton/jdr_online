@@ -68,9 +68,16 @@ module RuleScenarioTable
       raise ArgumentError, "#{character.name} holds no #{weapon_name}"
   end
 
+  # The attack, then its damage when it hits, as the player rolls them in two steps
   def weapon_attack(token, weapon_name, target, *faces)
-    TurnAttacks::WeaponAttack.new(token, weapon_line(token.character, weapon_name), target.id,
-                                  random: FixedDice.new(*faces)).call
+    dice = FixedDice.new(*faces)
+    result = TurnAttacks::WeaponAttack.new(token, weapon_line(token.character, weapon_name), target.id,
+                                           random: dice).call
+    return result unless result.chat_message.event_params["damage_pending"]
+
+    TurnAttacks::WeaponDamage.new(token, result.chat_message.id, random: dice).call
+    result.chat_message.reload
+    result
   end
 
   # A creature attacks with its first attack, as the game master does from « Attaquer », then the server follows the

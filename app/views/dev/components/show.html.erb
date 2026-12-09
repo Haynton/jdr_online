@@ -103,6 +103,67 @@
                                                          data: { number_stepper_target: "input" }) %>
       <button type="button" class="<%= button_classes(:primary) %> flex-1">Box, beside a button</button>
     </div>
+    <div class="flex items-center justify-between gap-4">
+      <span class="text-sm text-ink">Compact box, in a small window of the turn</span>
+      <%= render "shared/quantity_stepper", label: "Bonus", shape: :box, size: :compact,
+                 input: number_field_tag(:gallery_compact, 0, aria: { label: "Bonus" },
+                                                             class: QuantitySteppersHelper::COMPACT_QUANTITY_INPUT_CLASSES,
+                                                             data: { number_stepper_target: "input" }) %>
+    </div>
+  </div>
+</section>
+
+<section class="mt-8" aria-labelledby="segmented-title">
+  <h2 id="segmented-title" class="text-lg font-semibold text-ink">Segmented buttons</h2>
+  <p class="mt-1 text-sm text-muted">The rail of the theme selector, with buttons. Below 768 px, the verbs of the turn card keep their icon only.</p>
+  <div class="mt-4 grid gap-4 rounded-xl border border-line bg-surface p-6">
+    <% @segmented_rails.each do |rail| %>
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="w-40 text-sm text-muted"><%= rail[:name] %></span>
+        <%= segmented_buttons(label: rail[:name], spec: "turn-card.verb-rail") do %>
+          <% rail[:buttons].each do |button| %>
+            <%= segmented_button(icon_only_on_phone: true, **button) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<section class="mt-8" aria-labelledby="card-chips-title">
+  <h2 id="card-chips-title" class="text-lg font-semibold text-ink">Conditions on the player's turn card</h2>
+  <p class="mt-1 text-sm text-muted">One reserved line, 428 px wide as in the card: details are cut first, never the line.</p>
+  <%# minmax(0, 1fr): a fixed column, as the card is, so the line shrinks its chips instead of widening the page %>
+  <div class="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4 rounded-xl border border-line bg-surface p-6">
+    <% @card_chip_rows.each do |row| %>
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="w-40 text-sm text-muted"><%= row[:name] %></span>
+        <div class="flex h-5.5 w-full max-w-107 min-w-0 items-center gap-1" <%= tag.attributes(data: spec_tag("turn-card.states")) %>>
+          <% if row[:chips].empty? %>
+            <span class="text-xs text-muted" <%= tag.attributes(data: spec_tag("turn-card.states-empty")) %>>No condition</span>
+          <% end %>
+          <% row[:chips].each do |chip| %>
+            <%= tag.span class: card_chip_classes(chip[:tone], with_details: chip[:details].present?), title: chip[:label],
+                         data: spec_tag(chip[:tone] == :held ? "turn-card.state-held" : "turn-card.state") do %>
+              <span class="<%= FighterConditionsHelper::CARD_CHIP_LABEL_CLASSES %>"><%= chip[:label] %></span>
+              <% if chip[:details] %>
+                <%= tag.small chip[:details], class: FighterConditionsHelper::CARD_CHIP_DETAILS_CLASSES.fetch(chip[:tone]),
+                                              data: spec_tag("turn-card.state-details") %>
+              <% end %>
+              <% if chip[:tone] == :held %>
+                <button type="button" class="<%= FighterConditionsHelper::CARD_CHIP_END_CLASSES %>" aria-label="End: <%= chip[:label] %>">
+                  <%= render "shared/icons/x", css_class: "size-2.5" %>
+                </button>
+              <% end %>
+            <% end %>
+          <% end %>
+          <% if row[:more] %>
+            <%= tag.button "+#{row[:more]}", type: "button", class: FighterConditionsHelper::CARD_CHIP_MORE_CLASSES,
+                                             data: spec_tag("turn-card.states-more") %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
   </div>
 </section>
 

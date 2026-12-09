@@ -23,7 +23,6 @@
   <%= button_to death_save_game_table_character_vital_path(character.game_table, character), method: :post,
                 class: "#{button_classes(:secondary, size: :compact, full_width: true)} mt-3 gap-2", form_class: "block",
                 aria: { label: t("game_rooms.vitals.death_saves.roll_for", name: character.name) } do %>
-    <%= render "shared/icons/dices", css_class: "size-4" %>
     <%= t("game_rooms.vitals.death_saves.roll") %>
   <% end %>
 <% end %>

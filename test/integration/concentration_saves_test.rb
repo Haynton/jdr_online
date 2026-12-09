@@ -26,10 +26,11 @@ class ConcentrationSavesTest < ActionDispatch::IntegrationTest
     assert request.concentration?
     assert_equal ["constitution_save", 10, [grom.participation_id]],
                  [request.field_key, request.difficulty, request.answers.map(&:participation_id)]
-    assert_equal %w[creature_damage_dealt roll_asked], @game_table.chat_messages.order(:id).last(2).map(&:event_key)
-    # The answer appends both, in their order: a line received live first would otherwise move under the next one
+    assert_equal %w[creature_damage_dealt told_creature_hit roll_asked],
+                 @game_table.chat_messages.order(:id).last(3).map(&:event_key)
+    # The answer appends them all, in their order: a line received live first would otherwise move under the next one
     appended = css_select("turbo-stream[action=append][target=#{ChatMessage::FEED_TARGET}]").map(&:text)
-    assert_equal 2, appended.size
+    assert_equal 3, appended.size
     assert_match(/perd/, appended.first)
   end
 
@@ -78,7 +79,7 @@ class ConcentrationSavesTest < ActionDispatch::IntegrationTest
     character = grom
     def character.concentration_save_mode_key = "disadvantage"
 
-    RollRequests::ConcentrationSave.new(character, 8).call
+    RollRequests::ConcentrationSave.new(character => 8).call
 
     assert_equal "disadvantage", @game_table.roll_requests.last.mode_key
   end

@@ -4,7 +4,8 @@
 # again (TurnByTurn), like its moves. An NPC or an enemy has them too, on the card of its turn for the game master
 # (decision of Anthony, 5 December: « les ennemis n'ont pas des actions ? »), and its attacks are counted: as many as
 # its action « Attaquer » makes (the number field its attacks name, per_action_from: « Attaques multiples »), the first
-# spending that action (TurnAttacks::CreatureAttackCount)
+# spending that action (TurnAttacks::CreatureAttackCount). An action gained on its turn (Action Surge) is one more of
+# its key in extra_turn_actions: a key is spent once it is in turn_actions_spent as many times as the fighter has it
 module TokenTurnActions
   extend ActiveSupport::Concern
 
@@ -23,6 +24,12 @@ module TokenTurnActions
     key if declared_turn_action?(key)
   end
 
+  # The attacks of a creature's sheet, each with its place in it (the attack chosen in « Attaquer » is sent by it)
+  def creature_attacks
+    attacks_field = character.game_table.npc_sheet_fields.find { |field| field["type"] == FieldTypes::Attacks::KEY }
+    Array(sheet_in_play[attacks_field&.dig("key")]).each_with_index.select { |attack, _index| attack.is_a?(Hash) }
+  end
+
   # How many attacks the action « Attaquer » makes: the Extra Attack of a player's character
   # (CharacterSheets::AttacksPerAction), the number the sheet of a creature gives, 1 without it
   def attacks_per_action
@@ -38,6 +45,28 @@ module TokenTurnActions
     !character.pc? && !character.companion? && its_turn? && attack_turn_action.present?
   end
 
+  # How many of an action of the turn it has on this turn: one, and those gained
+  def turn_actions_available(key)
+    1 + extra_turn_actions.count(key)
+  end
+
+  def turn_actions_spent_count(key)
+    turn_actions_spent.count(key)
+  end
+
+  # One more of an action of the turn, on this turn only (GeneralActionEffects::ExtraAction)
+  def gain_turn_action(key)
+    update!(extra_turn_actions: extra_turn_actions + [key])
+  end
+
+  def lose_turn_action(key)
+    update!(extra_turn_actions: without_one(extra_turn_actions, key))
+  end
+
+  def turn_actions_spent_but_one(key)
+    without_one(turn_actions_spent, key)
+  end
+
   # Its first attack while that action is left, the next ones while its « Attaques multiples » allow them
   def creature_attack_left?
     return true unless creature_attacks_counted?
@@ -46,10 +75,11 @@ module TokenTurnActions
   end
 
   # Its first attack while the action of an attack is left, the next ones while its attacks per action allow them
+  # An action under way while its attacks are not all made, else another one of that action left (Action Surge)
   def action_attack_left?
-    return !turn_action_spent?(attack_turn_action) if attacks_made.zero?
+    return true unless (attacks_made % attacks_per_action).zero?
 
-    attacks_made < attacks_per_action
+    !turn_action_spent?(attack_turn_action)
   end
 
   # Whether an attack that spends key may still be made: the action of an attack counts its attacks
@@ -65,20 +95,21 @@ module TokenTurnActions
     update!(turn_actions_spent: turn_actions_spent + [key])
   end
 
-  # One attack of its action counted, its action spent with the first
+  # One attack of its action counted, an action spent with the first of each round of its attacks
   def count_an_attack
-    update!(attacks_made: attacks_made + 1, turn_actions_spent: turn_actions_spent | [attack_turn_action])
+    spent = (attacks_made % attacks_per_action).zero? ? turn_actions_spent + [attack_turn_action] : turn_actions_spent
+    update!(attacks_made: attacks_made + 1, turn_actions_spent: spent)
   end
 
-  # One attack undone: the action comes back with the last one
+  # One attack undone: its action comes back with the first of its round
   def take_back_an_attack
     attacks = attacks_made - 1
-    spent = attacks.zero? ? turn_actions_spent - [attack_turn_action] : turn_actions_spent
+    spent = (attacks % attacks_per_action).zero? ? turn_actions_spent_but_one(attack_turn_action) : turn_actions_spent
     update!(attacks_made: attacks, turn_actions_spent: spent)
   end
 
   def turn_action_spent?(key)
-    turn_actions_spent.include?(key)
+    turn_actions_spent_count(key) >= turn_actions_available(key)
   end
 
   def turn_actions_left?
@@ -97,15 +128,27 @@ module TokenTurnActions
     end
   end
 
-  # Given back by the game master, whenever they like; the action an attack spends gives back all its attacks
+  # Given back by the game master, whenever they like, one at a time; the action an attack spends gives back the
+  # attacks of its last round
   def give_back_turn_action(key)
     with_lock do
-      attacks = key == attack_turn_action ? 0 : attacks_made
-      update!(turn_actions_spent: turn_actions_spent - [key], attacks_made: attacks)
+      attacks = key == attack_turn_action ? attacks_of_the_rounds_before : attacks_made
+      update!(turn_actions_spent: turn_actions_spent_but_one(key), attacks_made: attacks)
     end
   end
 
   private
+
+  def attacks_of_the_rounds_before
+    return 0 if attacks_made.zero?
+
+    ((attacks_made - 1) / attacks_per_action) * attacks_per_action
+  end
+
+  def without_one(keys, key)
+    index = keys.index(key)
+    index ? keys.dup.tap { |list| list.delete_at(index) } : keys
+  end
 
   def spend_turn_action(key)
     return false unless declared_turn_action?(key) && !turn_action_spent?(key)

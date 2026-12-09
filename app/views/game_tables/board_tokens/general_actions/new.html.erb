@@ -1,17 +1,10 @@
-<%# The window « Actions » (GameTables::BoardTokens::GeneralActionsController): the general actions of the template in
-    tiles, each with its help and the action of the turn it spends in a pill (said once next to the title when all
-    cost the same; greyed once that action is used), then the
-    improvised one, in the words of the player for the game master. general_action_form_controller.js lets « Faire » go
-    once an action is chosen, and the improvised one once its words are written %>
+<%# The window « Actions » (GameTables::BoardTokens::GeneralActionsController), a small window of the turn as the mockup
+    draws it (turn-bottom.html, family A): what to do now, the general actions of the template one per line, what they
+    spend on the right (greyed once that action is used), their help in the tooltip, then the improvised one, its words for the game master asked only once it is chosen. general_action_form_controller.js
+    lets « Faire » go once an action is chosen, and the improvised one once its words are written %>
 <%= turbo_frame_tag GeneralActionsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col" do %>
-  <header class="relative flex h-13 shrink-0 items-center border-b border-line pr-3 pl-6">
-    <% one_cost = one_general_action_cost?(@game_table) %>
-    <h2 id="turn-general-actions-dialog-title" class="flex-1 text-lg font-bold text-ink"><%= t(".title") %></h2>
-    <% if one_cost %>
-      <p class="<%= badge_classes(:cost) %> mr-3">
-        <span class="sr-only"><%= t(".each_costs") %></span><%= general_action_cost(@game_table, general_action_costs(@game_table).first) %>
-      </p>
-    <% end %>
+  <header class="<%= TurnWindowsHelper::HEAD_CLASSES %>" data-window-drag-target="handle">
+    <h2 id="turn-general-actions-dialog-title" class="<%= TurnWindowsHelper::TITLE_CLASSES %>"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="frame-dialog#close">
       <%= render "shared/icons/x", css_class: "size-4" %>
@@ -20,64 +13,64 @@
   </header>
   <%= form_with url: game_table_board_token_general_action_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
                 data: { controller: "general-action-form" } do %>
-    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+    <div class="<%= TurnWindowsHelper::BODY_CLASSES %>">
       <% if @refused %>
         <%# Read before the layout of the message: inside it, a short key would be looked for under the partial %>
         <% refused = t(".refused") %>
         <%= render layout: "shared/message", locals: { variant: :error } do %><%= refused %><% end %>
       <% end %>
-      <% if @game_table.general_actions.any? %>
-        <fieldset class="flex min-w-0 flex-col gap-2.5">
-          <legend class="<%= roll_request_legend_classes %>"><%= t(".actions") %></legend>
-          <div class="<%= GeneralActionsHelper::TILES_GRID_CLASSES %>">
-            <% @game_table.general_actions.each do |action| %>
-              <% spent = @token.turn_action_spent?(action["turn_action"]) %>
-              <label class="<%= GeneralActionsHelper::TILE_CLASSES %>" title="<%= t(".spent") if spent %>">
-                <%= radio_button_tag :choice, action["key"], false, id: "general-action-#{action['key']}", class: "peer sr-only",
-                                     disabled: spent, data: { action: "general-action-form#choose" } %>
-                <span class="flex w-full items-start justify-between gap-2">
-                  <span class="pt-0.5 font-semibold"><%= action["label"] %></span>
-                  <% unless one_cost %>
-                    <span class="<%= badge_classes(:cost) %> shrink-0"><%= general_action_cost(@game_table, action["turn_action"]) %></span>
-                  <% end %>
-                </span>
-                <% if action["help"].present? %>
-                  <span class="text-xs text-muted"><%= action["help"] %></span>
-                <% end %>
-              </label>
-            <% end %>
-          </div>
-        </fieldset>
-      <% end %>
-      <% improvised = @game_table.improvised_action %>
-      <% if improvised %>
-        <% spent = @token.turn_action_spent?(improvised["turn_action"]) %>
-        <fieldset class="flex min-w-0 flex-col gap-2.5">
-          <legend class="<%= roll_request_legend_classes %>"><%= t(".improvised") %></legend>
-          <label class="<%= GeneralActionsHelper::TILE_CLASSES %>" title="<%= t(".spent") if spent %>">
+      <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status" data-general-action-form-target="banner"
+         data-describe="<%= t(".step.describe") %>">
+        <%= render "shared/icons/chevron_right", css_class: "size-4 shrink-0" %>
+        <span data-general-action-form-target="step"><%= t(".step.pick") %></span>
+      </p>
+      <fieldset class="flex min-w-0 flex-col gap-1">
+        <legend class="sr-only"><%= t(".actions") %></legend>
+        <% general_actions_of(@token).each do |action| %>
+          <% spent = general_action_unavailable?(@token, action) %>
+          <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= general_action_tooltip(@token, action, spent:) %>">
+            <%= radio_button_tag :choice, action["key"], false, id: "general-action-#{action['key']}", class: "peer sr-only",
+                                 disabled: spent, data: { action: "general-action-form#choose" } %>
+            <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+            <span class="min-w-0 truncate"><%= action["label"] %></span>
+            <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_side_text(@token, action, spent:) %></span>
+          </label>
+        <% end %>
+        <% general_action_stances_of(@token).each do |stance| %>
+          <% refusal_text = stance_refusal_text(@token.character, stance) %>
+          <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= [stance["help"].presence, refusal_text].compact.join(" · ") %>">
+            <%= radio_button_tag :choice, "#{GeneralActions::TakeStance::PREFIX}#{stance['key']}", false,
+                                 id: "general-action-stance-#{stance['key']}", class: "peer sr-only", disabled: refusal_text.present?,
+                                 data: { action: "general-action-form#choose" } %>
+            <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+            <span class="min-w-0 truncate"><%= stance["label"] %></span>
+            <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_stance_side_text(@token, stance) %></span>
+          </label>
+        <% end %>
+        <% improvised = @game_table.improvised_action %>
+        <% if improvised %>
+          <% spent = @token.turn_action_spent?(improvised["turn_action"]) %>
+          <label class="<%= TurnWindowsHelper::TILE_CLASSES %>"
+                 title="<%= general_action_tooltip(@token, improvised.merge("help" => t(".improvised_help")), spent:) %>">
             <%= radio_button_tag :choice, GeneralActions::Take::IMPROVISED, false, id: "general-action-improvised",
                                  class: "peer sr-only", disabled: spent, data: { action: "general-action-form#choose" } %>
-            <span class="flex w-full items-start justify-between gap-2">
-              <span class="pt-0.5 font-semibold"><%= t(".improvised_tile") %></span>
-              <% unless one_cost %>
-                <span class="<%= badge_classes(:cost) %> shrink-0"><%= general_action_cost(@game_table, improvised["turn_action"]) %></span>
-              <% end %>
-            </span>
-            <span class="text-xs text-muted"><%= t(".improvised_help") %></span>
+            <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+            <span class="min-w-0 truncate"><%= t(".improvised_tile") %></span>
+            <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_side_text(@token, improvised, spent:) %></span>
           </label>
-          <%= text_area_tag :text, nil, rows: 2, maxlength: GeneralActions::Take::TEXT_MAX_LENGTH, disabled: true,
-                            class: GeneralActionsHelper::IMPROVISED_FIELD_CLASSES, placeholder: t(".improvised_placeholder"),
-                            aria: { label: t(".improvised_label") },
-                            data: { general_action_form_target: "text", action: "input->general-action-form#write" } %>
-        </fieldset>
+        <% end %>
+      </fieldset>
+      <% if improvised %>
+        <%= text_area_tag :text, nil, rows: 2, maxlength: GeneralActions::Take::TEXT_MAX_LENGTH, disabled: true,
+                          class: "#{GeneralActionsHelper::IMPROVISED_FIELD_CLASSES} hidden",
+                          placeholder: t(".improvised_placeholder"),
+                          aria: { label: t(".improvised_label") },
+                          data: { general_action_form_target: "text", action: "input->general-action-form#write" } %>
       <% end %>
     </div>
-    <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line px-6 py-4 sm:grid sm:grid-cols-2">
-      <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="frame-dialog#close"><%= t(".cancel") %></button>
-      <button type="submit" class="<%= button_classes(:primary, full_width: true) %> gap-2" disabled data-general-action-form-target="submit">
-        <%= render "shared/icons/check", css_class: "size-4" %><%= t(".take") %>
-      </button>
+    <footer class="<%= TurnWindowsHelper::FOOT_CLASSES %>">
+      <button type="submit" class="<%= button_classes(:primary, size: :row) %> ml-auto" disabled
+              data-general-action-form-target="submit"><%= t(".take") %></button>
     </footer>
   <% end %>
 <% end %>

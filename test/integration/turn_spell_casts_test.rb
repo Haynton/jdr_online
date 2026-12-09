@@ -30,37 +30,40 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     @grom = @grom_token.character
   end
 
-  test "on the turn, « Sorts » opens the deck: each card says the action it spends, a reaction is refused" do
+  test "on the turn, « Sorts » opens the hand: each card says the action it spends, a reaction is refused" do
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
+    assert_select "#game-room-player-turn-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]", text: "Sorts"
+    # The hand, drawn with the card: never chosen yet, the first spells offered, then « Grimoire »
+    assert_select "##{SpellHandsHelper::HAND_ID}" do
+      assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]", text: /Trait de feu\s+Action/m
+      assert_select "button[data-spell-deck-target=card][data-key=misty-step]", text: /Action bonus/
+      assert_select "button[data-spell-deck-target=card][data-key=shield][data-refused]"
+      assert_select "button[aria-controls=#{SpellHandsHelper::GRIMOIRE_ID}]", text: /Grimoire/
+    end
 
     open_the_room_and_its_spell_deck
 
-    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID} form[action=?]",
-                  game_table_board_token_spell_cast_path(@game_table, @grom_token)
-    assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]", text: /Trait de feu\s+Action/m
-    assert_select "button[data-spell-deck-target=card][data-key=misty-step]", text: /Action bonus/
-    assert_select "button[data-spell-deck-target=card][data-key=shield][data-refused]"
+    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID}" do
+      assert_select "form[action=?]", game_table_board_token_spell_cast_path(@game_table, @grom_token)
+      # No piles: the cards are in the hand, every spell in « Grimoire »
+      assert_select "button[data-spell-deck-target=card]", count: 0
+      assert_select "##{SpellHandsHelper::GRIMOIRE_ID} button[data-key=fire-bolt]", text: /Trait de feu/
+      assert_select "##{SpellHandsHelper::GRIMOIRE_ID} button[data-key=shield][data-refused]"
+    end
     assert_select "article#spell-deck-card-shield button[name=spell][value=shield][disabled]"
     assert_select "article#spell-deck-card-shield", text: /demandez au MJ/
     assert_select "article#spell-deck-card-fire-bolt button[name=spell]", text: /Lancer/
   end
 
-  test "on the turn of a player, the game master reads their deck on the card: the tabs and the cards, nothing to cast" do
+  # The window of their character, tab « Sorts » (decision of Anthony, 6 December: « en tant que MJ je n'ai aucun moyen
+  # de vérifier les sorts »), now that the window of the actions of a player is small
+  test "on the turn of a player, the game master reads their spells in the window of their character" do
     sign_in @game_master
-    get game_table_path(@game_table)
-    assert_select "#game-room-turn-card button[aria-controls=#{SpellDecksHelper::DECK_ID}][data-spell-deck-target=opener]"
-    assert_select "#game-room-turn-card ##{SpellDecksHelper::DECK_ID} turbo-frame[src]"
+    get game_table_character_sheet_path(@game_table, @grom, tab: "spell_cards"),
+        headers: { "Turbo-Frame" => GameRoomHelper::SHEET_FRAME }
 
-    open_the_room_and_its_spell_deck
-
-    assert_select "turbo-frame##{SpellDecksHelper::CONTENT_FRAME_ID}" do
-      assert_select "button[data-spell-deck-target=card][data-key=fire-bolt]"
-      assert_select "button[data-spell-deck-target=card][data-refused]", count: 0
-      assert_select "input[data-spell-deck-target=slot]", minimum: 1
-      assert_select "article#spell-deck-card-fire-bolt", text: /Trait de feu/
-      assert_select "button[name=spell]", count: 0
-    end
+    assert_response :ok
+    assert_match "Trait de feu", response.body
   end
 
   test "a player never reads the deck of another player, nor casts with a token whose turn it is not" do
@@ -168,6 +171,33 @@ class TurnSpellCastsTest < ActionDispatch::IntegrationTest
     delete path, as: :turbo_stream
     assert_response :not_found
     assert_equal "Flou", @grom.reload.concentration_spell
+  end
+
+  test "a spell taken out of the hand from « Grimoire » leaves it, put back it comes last; both redrawn in place" do
+    patch game_table_spell_hand_path(@game_table), params: { spell: "misty-step", held: false }, as: :turbo_stream
+
+    assert_not_includes @grom.reload.play_preferences["hand"], "misty-step"
+    assert_equal 5, @grom.play_preferences["hand"].size
+    assert_select "turbo-stream[action=replace][target=#{SpellHandsHelper::HAND_ID}][method=morph]" do
+      assert_select "button[data-key=misty-step]", count: 0
+    end
+    assert_select "turbo-stream[target=#{SpellHandsHelper::GRIMOIRE_LIST_ID}] form button[aria-pressed=false][aria-label=?]",
+                  "Mettre Foulée brumeuse dans ma main"
+
+    patch game_table_spell_hand_path(@game_table), params: { spell: "misty-step", held: true }, as: :turbo_stream
+
+    assert_equal "misty-step", @grom.reload.play_preferences["hand"].last
+  end
+
+  test "only a spell the player may cast enters their hand, and only their own character's" do
+    patch game_table_spell_hand_path(@game_table), params: { spell: "misty-step", held: false }, as: :turbo_stream
+    patch game_table_spell_hand_path(@game_table), params: { spell: "wish", held: true }, as: :turbo_stream
+
+    assert_not_includes @grom.reload.play_preferences["hand"], "wish"
+
+    sign_in @game_master
+    patch game_table_spell_hand_path(@game_table), params: { spell: "misty-step", held: true }, as: :turbo_stream
+    assert_response :not_found
   end
 
   private

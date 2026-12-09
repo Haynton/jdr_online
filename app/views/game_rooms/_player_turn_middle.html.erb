@@ -1,0 +1,11 @@
+<%# The card above the row of a player's bottom during the turns (game_rooms/_player_turn_bottom): their own on every
+    turn, a companion's on its turn, without a place of their own the card of the one who plays. Sent to them alone
+    when it changes (TurnByTurns::StripSender) %>
+<% middle = turn_strip.middle %>
+<div id="<%= TurnCardsHelper::PLAYER_MIDDLE_ID %>" class="contents">
+  <% if combat_own_place?(game_room, middle) %>
+    <%= render "game_rooms/player_turn_card", game_room: game_room, group: middle %>
+  <% else %>
+    <%= render "game_rooms/turn_card", group: middle, turn_token: player_turn_token(game_room) %>
+  <% end %>
+</div>

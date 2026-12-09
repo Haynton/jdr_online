@@ -9,6 +9,7 @@ module GameTables
     class HitPointsController < ApplicationController
       include BoardMapOfTable
       include SharesCreatureVitals
+      include TypedHitPoints
 
       before_action :set_game_master_and_token
 
@@ -26,7 +27,8 @@ module GameTables
       private
 
       def change_hit_points
-        return @token.change_hit_points(params[:delta].to_i) if params[:delta]
+        delta = params[:delta]&.to_i || typed_hit_points_delta
+        return @token.change_hit_points(delta) if delta
 
         @token.change_temporary_hit_points(params[:temporary_hit_points_delta].to_i)
       end

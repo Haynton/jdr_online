@@ -1,0 +1,8 @@
+<%# The turn card of a player, drawn alone for TurnByTurns::TurnCardSender: their card alone in the narration, or their own
+    card above the row of the order %>
+<% if (story_group = story_card_group(@game_room)) %>
+  <%= render "game_rooms/player_turn_card", game_room: @game_room, group: story_group,
+                                            situation: player_story_card_situation(story_group.fighters.first.character) %>
+<% elsif (turn_strip = room_turn_strip(@game_room)) && combat_own_place?(@game_room, turn_strip.middle) %>
+  <%= render "game_rooms/player_turn_card", game_room: @game_room, group: turn_strip.middle %>
+<% end %>

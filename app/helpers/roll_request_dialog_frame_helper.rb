@@ -36,6 +36,14 @@ module RollRequestDialogFrameHelper
     difficulties.first if difficulties.one?
   end
 
+  # The creature whose turn it is, its action spent by a damage asked from its card (RollRequests::CreatureActionSpent)
+  def roll_request_opener_actor(fighter)
+    token = fighter.token
+    return {} if fighter.side == :player || token.nil? || token.attack_turn_action.nil?
+
+    { actor_token_id: token.id }
+  end
+
   def roll_request_dialog_classes
     DIALOG_CLASSES
   end

@@ -13,9 +13,13 @@ class ChatMessage < ApplicationRecord
     level_reached_rolled class_choices_changed spell_copied experience_given experience_taken map_event_triggered
     entered_room game_master_entered_room creature_attack_rolled creature_attack_hit creature_attack_missed
     creature_damage_rolled creature_damage_dealt roll_asked roll_answered free_dice_answered weapon_attack_hit
-    weapon_attack_critical weapon_attack_missed general_action_taken improvised_action_taken item_used weapon_drawn
-    weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored stance_taken stance_ended
-    hidden_creature_bumped
+    weapon_attack_critical weapon_attack_missed general_action_taken general_action_healed improvised_action_taken
+    improvised_reaction_taken
+    item_used weapon_drawn weapon_stowed spell_cast spell_cast_with_slot concentration_ended reaction_ignored
+    stance_taken stance_ended hidden_creature_bumped reach_left creature_reach_left creature_spell_announced
+    save_damage_rolled save_damage_failed save_damage_halved save_damage_avoided
+    fall_announced told_opportunity_miss told_opportunity_hit told_creature_hit
+    told_creature_miss
   ].freeze
   FEED_TARGET = "game-room-chat-feed".freeze
 
@@ -83,13 +87,8 @@ class ChatMessage < ApplicationRecord
   end
   private_class_method :private_event_attributes
 
-  def message?
-    kind == "message"
-  end
-
-  def event?
-    kind == "event"
-  end
+  def message? = kind == "message"
+  def event? = kind == "event"
 
   def private?
     recipient_name.present?

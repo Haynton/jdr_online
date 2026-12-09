@@ -1,9 +1,11 @@
 require "test_helper"
 
-# The card of a player in the middle of the bottom of the room while no turn by turn runs (game_rooms/_story_card,
-# decision of 4 December): their character, the rest of the party half on each side; the strip of the fighters for
-# the game master and during the turn by turn
+# The card of a player at the bottom of the room while no turn by turn runs (game_rooms/_story_strip): their turn card
+# alone, situation « Hors combat » (decision of Anthony, 8 December); the strip of the fighters for the game master and
+# during the turn by turn
 class StoryCardTest < ActionDispatch::IntegrationTest
+  CARD = "##{PlayerTurnCardsHelper::CARD_ID}".freeze
+
   HIT_POINTS = { "key" => "hp", "label" => "Points de vie", "abbreviation" => "PV", "type" => "resource",
                  "at_creation" => false, "receives_damage" => true, "section" => "Combat" }.freeze
   INSPIRATION = { "key" => "inspiration", "label" => "Inspiration héroïque", "type" => "boolean",
@@ -28,25 +30,20 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     %w[Brom Cora Dag].each { |name| create_character(create_user(name.downcase), name) }
   end
 
-  test "in the narration a player sees their card in the middle, the party around it" do
+  test "in the narration a player sees their turn card alone, out of combat, with what it opens" do
     sign_in @player
 
     get game_table_path(@game_table)
 
     assert_select "#game-room-combat-strip" do
-      assert_select "#game-room-story-card h2", text: "Aria"
-      assert_select "#game-room-story-card button[data-panel-id='game-room-panel-character']"
-      assert_select "#game-room-story-card a[data-panel-id='game-room-panel-character']"
-      assert_select "#game-room-story-card a[aria-label=Inventaire][data-game-room-panels-tab-param='game-room-panel-inventory']"
-      assert_select "#character-#{@aria.id}-story-stats"
-      assert_select "ol[data-party-fit-target=list]", count: 2
-      assert_select "[data-party-fit-target=more][hidden] button[aria-controls]", count: 2
-      assert_select "ol:first-of-type [title=Brom]"
-      assert_select "ol[data-controller=scroll-to-end]", count: 1
-      assert_select "ol[data-controller=scroll-to-end] [title=Brom]"
-      assert_select "ol:last-of-type [title=Cora]"
-      assert_select "ol:last-of-type [title=Dag]"
-      assert_select "ol[data-party-fit-target=list] [title=Aria]", count: 0
+      assert_select "#{CARD}[data-player-turn-card=free] h2", text: "Aria"
+      assert_select "#{CARD} button[data-panel-id='game-room-panel-character']"
+      assert_select "#{CARD} [role=group] a[data-panel-id='game-room-panel-character'][aria-label='Ma fiche']"
+      assert_select "#{CARD} [role=group] a[aria-label=Inventaire][data-game-room-panels-tab-param='game-room-panel-inventory']"
+      assert_select CARD, text: /Hors combat/, count: 0
+      assert_select "#{CARD} [data-spec='turn-card.end-turn']", count: 0
+      assert_select "ol[data-party-fit-target=list]", count: 0
+      assert_select "[title=Brom]", count: 0
     end
   end
 
@@ -57,8 +54,8 @@ class StoryCardTest < ActionDispatch::IntegrationTest
 
     assert_select "#game-room-exits button[data-game-room-panels-target=settingsOpener]", count: 1
     assert_select "#game-room-exits form[data-game-room-panels-target=leaveForm]", count: 1
-    assert_select "#game-room-story-card [data-game-room-panels-target=settingsOpener]", count: 0
-    assert_select "#game-room-story-card form[data-game-room-panels-target=leaveForm]", count: 0
+    assert_select "#{CARD} [data-game-room-panels-target=settingsOpener]", count: 0
+    assert_select "#{CARD} form[data-game-room-panels-target=leaveForm]", count: 0
   end
 
   test "beside the name, neither the speed (« Déplacement » says it on their turn) nor the other values" do
@@ -67,13 +64,13 @@ class StoryCardTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#character-#{@aria.id}-story-stats" do
+    assert_select "#{CARD} dl" do
       assert_select "[title=Vitesse]", count: 0
       assert_select "[title=Initiative]", count: 0
     end
   end
 
-  test "around the card, the players only: never a creature of the board" do
+  test "never a creature of the board beside the card" do
     goblin = @game_table.characters.create!(kind: :monster, name: "Gobelin")
     floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
     tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
@@ -84,7 +81,7 @@ class StoryCardTest < ActionDispatch::IntegrationTest
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-story-card", count: 1
+    assert_select CARD, count: 1
     assert_select "#game-room-combat-strip [data-side=enemy]", count: 0
     assert_select "#game-room-combat-strip [title=Gobelin]", count: 0
   end
@@ -94,37 +91,36 @@ class StoryCardTest < ActionDispatch::IntegrationTest
     sign_in @player
 
     get game_table_path(@game_table)
-    assert_select "#character-#{@aria.id}-story-stats dd.text-health", text: "9"
+    assert_select "#{CARD} dd.text-health", text: "9"
     assert_select "#character-#{@aria.id}-story-badges", text: ""
 
     @aria.update!(sheet: @aria.sheet.merge("hp" => { "current" => 5, "max" => 10 }, "inspiration" => true))
     get game_table_path(@game_table)
-    assert_select "#character-#{@aria.id}-story-stats dd.text-error-ink", text: "5"
+    assert_select "#{CARD} dd.text-error-ink", text: "5"
     assert_select "#character-#{@aria.id}-story-badges", text: "Inspiration héroïque"
   end
 
-  test "its concentration beside its numbers, a click ends it, never a line that makes the card taller" do
+  test "its concentration on the line of its states, ended from its cross" do
     @aria.update!(concentration_spell: "Bénédiction")
     sign_in @player
 
     get game_table_path(@game_table)
 
-    assert_select "#game-room-story-card #character-#{@aria.id}-concentration-badge form[action=?] button[title=?]",
-                  game_table_character_vital_concentration_path(@game_table, @aria), "Concentration : Bénédiction"
-    assert_select "#game-room-story-card #character-#{@aria.id}-concentration", count: 0
+    assert_select "#{CARD} [data-spec='turn-card.state-held'] form[action=?]",
+                  game_table_character_vital_concentration_path(@game_table, @aria)
   end
 
   test "the turn by turn brings the strip back; the game master always has it" do
     @game_table.create_turn_by_turn!(status: :preparing)
     sign_in @player
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card", count: 0
+    assert_select "[data-player-turn-card=free]", count: 0
     assert_select "#game-room-combat-strip [role=group]"
 
     @game_table.turn_by_turn.destroy!
     sign_in @game_master
     get game_table_path(@game_table)
-    assert_select "#game-room-story-card", count: 0
+    assert_select "[data-player-turn-card=free]", count: 0
   end
 
   private

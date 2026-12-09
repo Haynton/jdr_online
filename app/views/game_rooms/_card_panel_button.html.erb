@@ -1,10 +1,10 @@
-<%# One square of the card at the bottom of a player's room (game_rooms/_story_card) that opens a panel of the room
+<%# One square of the card at the bottom of a player's room (game_rooms/_player_turn_card) that opens a panel of the room
     (game_room_panels_controller.js), like its tool in the bar: its icon in 40 px, as the squares of the turn
     (game_rooms/turn_panel/_drawer_button), its name read by screen readers and shown when hovered (title) %>
 <% name = game_room_tool_name(game_room, panel) %>
-<%= link_to "##{game_room_panel_id(panel)}", class: button_classes(:secondary, size: :compact_icon),
+<%= link_to "##{game_room_panel_id(panel)}", class: local_assigns[:classes] || button_classes(:secondary, size: :compact_icon),
             title: name, aria: { label: name, controls: game_room_panel_id(panel) },
             data: { game_room_panels_target: "opener", panel_id: game_room_panel_id(panel),
                     action: "game-room-panels#toggle keydown.space->game-room-panels#toggle" } do %>
-  <%= render game_room_panel_icon(panel), css_class: "size-5" %>
+  <%= render game_room_panel_icon(panel), css_class: local_assigns[:icon_class] || "size-5" %>
 <% end %>

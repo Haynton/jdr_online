@@ -1,0 +1,5 @@
+<%# The window of the roll of an attack: a creature's (attack_rolls/_roll_window), a player's (weapon_attacks/_roll_window).
+    Open with the room when the player still has damage to roll. Nothing between its tags otherwise: empty:hidden %>
+<% waiting_line = weapon_damage_waiting_line(game_room) %>
+<%= tag.div id: CreatureAttacksHelper::ROLL_WINDOW_ID,
+            class: "pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 empty:hidden" do %><%= render("game_tables/board_tokens/weapon_attacks/roll_window", chat_message: waiting_line, game_master: false) if waiting_line %><% end %>

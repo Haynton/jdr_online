@@ -21,11 +21,13 @@ module TurnAttacks
     end
 
     # The params of the line of the feed: the damage taken, what was rolled when a defense changed it (as the feed says
-    # it, DamageDefensesHelper), what it really took of the hit points and of the temporary hit points
-    def take(rolled_total, critical: false)
+    # it, DamageDefensesHelper), what it really took of the hit points and of the temporary hit points.
+    # extra: the damages of other types of the same attack, [total, type] each, against the defenses of their type
+    def take(rolled_total, critical: false, extra: [])
       @character.lock!
       @death_save_events = CharacterSheets::DeathSaveEvents.new(@character) if @character.pc?
-      defended = @character.damage_defenses.apply(rolled_total, @damage_type)
+      defended = defend([[rolled_total, @damage_type], *extra])
+      rolled_total += extra.sum(&:first)
       before = remaining
       lose_hit_points(defended.total)
       @character.follow_a_critical_hit_at_zero if critical && wounded_at_zero?(before, defended.total)
@@ -44,6 +46,11 @@ module TurnAttacks
     end
 
     private
+
+    def defend(damages)
+      parts = damages.map { |total, type| @character.damage_defenses.apply(total, type) }
+      DamageDefenses::Result.new(total: parts.sum(&:total), defenses: parts.flat_map(&:defenses).uniq)
+    end
 
     # A player's character already at 0 that some of the damage reached, past its defenses and temporary hit points
     def wounded_at_zero?(before, damage)

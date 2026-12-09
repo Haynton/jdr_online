@@ -7,7 +7,7 @@ import { Controller } from "@hotwired/stimulus"
 // change). A native <dialog>: Escape closes it; the focus goes back to the link, without a ring after a click
 // (as details_dialog_controller.js). The links are rendered hidden and shown here: nothing to open without JavaScript
 export default class extends Controller {
-  static targets = ["opener", "dialog", "face", "body", "toggle"]
+  static targets = ["opener", "dialog", "face", "body", "toggle", "toggleLabel"]
 
   openerTargetConnected(opener) {
     opener.hidden = false
@@ -43,11 +43,10 @@ export default class extends Controller {
     if (!box) return
 
     const labels = { ...this.dialogTarget.dataset, ...this.card.dataset }
-    const toggle = this.toggleTarget
-    toggle.disabled = box.disabled
-    toggle.className = box.checked ? labels.dropClasses : labels.takeClasses
-    if (box.disabled) toggle.textContent = box.checked ? labels.givenLabel : labels.fullLabel
-    else toggle.textContent = box.checked ? labels.dropLabel : labels.takeLabel
+    this.toggleTarget.disabled = box.disabled
+    this.toggleTarget.toggleAttribute("data-taken", box.checked)
+    if (box.disabled) this.toggleLabelTarget.textContent = box.checked ? labels.givenLabel : labels.fullLabel
+    else this.toggleLabelTarget.textContent = box.checked ? labels.dropLabel : labels.takeLabel
   }
 
   cardBox() {

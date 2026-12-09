@@ -6,7 +6,8 @@ import { Controller } from "@hotwired/stimulus"
 // fighters in the middle of the screen (game_rooms/_fighters_window, fighters_window_controller.js; decision of
 // Anthony, 5 December, instead of a small list above it). The one nearest the card stays while it fits beside « +N »; on a screen too narrow
 // even for that, « +N » alone. Worked out again whenever the strip changes width (the width of the screen, the chat
-// shown); the server sends the strip again at each turn
+// shown); the server sends the strip again at each turn. The room is watched too: a strip as wide as its content (the
+// game master's) keeps its width when the screen widens
 export default class extends Controller {
   static targets = ["list", "more", "moreButton"]
   static values = { keep: String, moreLabel: String }
@@ -15,6 +16,7 @@ export default class extends Controller {
     this.strip = this.element.closest("#game-room-combat-strip") ?? this.element
     this.observer = new ResizeObserver(() => this.fitIfWider())
     this.observer.observe(this.strip)
+    if (this.strip.parentElement) this.observer.observe(this.strip.parentElement)
     this.fit()
   }
 
@@ -23,15 +25,19 @@ export default class extends Controller {
   }
 
   fitIfWider() {
-    if (this.strip.clientWidth === this.fittedWidth) return
+    if (this.measuredWidths === this.fittedWidths) return
 
     this.fit()
+  }
+
+  get measuredWidths() {
+    return `${this.strip.clientWidth}/${this.strip.parentElement?.clientWidth}`
   }
 
   fit() {
     if (!this.hasListTarget) return
 
-    this.fittedWidth = this.strip.clientWidth
+    this.fittedWidths = this.measuredWidths
     this.showEveryPlace()
     if (this.fits) return
 
@@ -46,9 +52,11 @@ export default class extends Controller {
     if (this.hasMoreTarget) this.moreTarget.hidden = true
   }
 
-  // From the far end of the side: the start of the list on the left of the card, its end on the right
+  // From the far end of the side: the start of the list on the left of the card, its end on the right. The fighter
+  // whose turn it is never goes behind « +N »
   putAwayUntilItFits() {
-    const places = this.keepValue === "end" ? this.places : this.places.reverse()
+    const places = (this.keepValue === "end" ? this.places : this.places.reverse())
+      .filter((place) => !("plays" in place.dataset))
     places.find((place) => {
       place.hidden = true
       return this.fits

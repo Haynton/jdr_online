@@ -1,11 +1,12 @@
 module SheetTemplates
   # What a fighter may do on its turn besides moving (character_fields.turn_actions, decision of 4 December): one line
   # each, a key and a label in the words of the game (« Action », « Action bonus », « Réaction »), spent by a click on
-  # the card of the player and given back when its turn starts again (TokenTurnActions). A template without them shows
-  # none
+  # the card of the player and given back when its turn starts again (TokenTurnActions), with a shorter word for the
+  # line of the turn card if needed (« Bonus »). A template without them shows none
   class TurnActionsCheck < Check
-    PARAMETERS = %w[key label].freeze
+    PARAMETERS = %w[key label short].freeze
     MAX_ACTIONS = 8
+    SHORT_MAX_LENGTH = 16
 
     def call
       turn_actions = @sheet_template.character_fields.to_h["turn_actions"]
@@ -27,9 +28,16 @@ module SheetTemplates
         [:unknown_turn_action_parameter, { key:, parameter: }]
       end
       errors << [:invalid_turn_action_key, { key: }] unless valid_key?(turn_action["key"])
-      return errors if valid_label?(turn_action["label"])
+      unless valid_label?(turn_action["label"])
+        errors << [:invalid_turn_action_label, { key:, count: LABEL_MAX_LENGTH }]
+      end
+      return errors if !turn_action.key?("short") || valid_short?(turn_action["short"])
 
-      errors << [:invalid_turn_action_label, { key:, count: LABEL_MAX_LENGTH }]
+      errors << [:invalid_turn_action_short, { key:, count: SHORT_MAX_LENGTH }]
+    end
+
+    def valid_short?(short)
+      valid_label?(short) && short.length <= SHORT_MAX_LENGTH
     end
 
     def duplicate_errors(turn_actions)

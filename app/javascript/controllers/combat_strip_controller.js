@@ -9,8 +9,8 @@ import { laidCopy } from "laid_copy"
 // the one of the strip without a roll), which the game master may reorder (saved at once); « Fin du tour par tour »
 // brings everyone back without an order. A portrait opens the window of its fighter (decision of Anthony, 6 December:
 // no more quick sheet in between), « Tour suivant » moves the gold ring to the next place and counts the rounds. The hit
-// points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait, and a
-// condition is added to a card from the window of the conditions. The turn by turn is saved by the server, which
+// points of a fighter, changed on its card (fighter_card_controller.js), redraw the ring of its portrait (the window of
+// the conditions has its own controller, conditions_dialog_controller.js). The turn by turn is saved by the server, which
 // sends the strip again (TurnByTurns::StripSender); the conditions and the hit points of a creature stay in this page
 const SLIDE_DURATION = 450
 const DRAG_SLIDE_DURATION = 200
@@ -37,12 +37,8 @@ let lastRollsPlayed = null
 let lastStripDrawn = null
 
 export default class extends Controller {
-  static targets = [
-    "portrait", "conditionsDialog", "conditionsTitle", "conditionList", "sourceStep", "sourceTitle", "source"
-  ]
-  static values = {
-    conditionsTitle: String, state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String
-  }
+  static targets = ["portrait"]
+  static values = { state: String, initiativeSides: Number, freshRolls: String, orderUrl: String, turn: String }
 
   // The buttons, the round and the faded players come drawn by the server for the state of the turn by turn: the
   // strip sent again shows at once as it is (data-reordering: the game master may change the order)
@@ -60,8 +56,9 @@ export default class extends Controller {
     this.giveFocusBack()
   }
 
+  // The strip replaced, or the bottom around it (a player's row sits in their bottom, sent whole when the turns start)
   notePositions(event) {
-    if (event.target.getAttribute("target") !== this.element.id) return
+    if (!document.getElementById(event.target.getAttribute("target"))?.contains(this.element)) return
 
     const html = event.target.templateElement?.innerHTML
     if (html === lastStripDrawn) return (event.detail.render = () => {})
@@ -442,62 +439,6 @@ export default class extends Controller {
     const offset = portrait.getBoundingClientRect().left - list.getBoundingClientRect().left
     const left = list.scrollLeft + offset - (list.clientWidth - portrait.offsetWidth) / 2
     list.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" })
-  }
-
-  // « Ajouter un état » on the card of a fighter: the window of the conditions, for that fighter; it takes the focus
-  openConditions({ detail: { name, characterId, url, opener } }) {
-    this.conditionsUrl = url
-    this.conditionsOpener = opener
-    this.conditionsCharacterId = String(characterId)
-    this.conditionsTitleTarget.textContent = this.conditionsTitleValue.replace("__NAME__", name)
-    this.showConditionList()
-    this.conditionsDialogTarget.showModal()
-    this.conditionsDialogTarget.focus()
-  }
-
-  // A condition that has a source (frightened, grappled) asks first who gives it, never the fighter itself
-  pickCondition(event) {
-    const { key, hasSource, label } = event.params
-    if (!hasSource) return this.saveCondition(key)
-
-    this.pickedConditionKey = key
-    this.sourceTitleTarget.textContent = this.sourceTitleTarget.dataset.template.replace("__LABEL__", label)
-    this.sourceTargets.forEach((source) => {
-      source.closest("li").hidden = source.dataset.characterId === this.conditionsCharacterId
-    })
-    this.conditionListTarget.hidden = true
-    this.sourceStepTarget.hidden = false
-    this.sourceStepTarget.querySelector("button")?.focus()
-  }
-
-  pickSource(event) {
-    this.saveCondition(this.pickedConditionKey, event.params.characterId)
-  }
-
-  showConditionList() {
-    this.conditionListTarget.hidden = false
-    this.sourceStepTarget.hidden = true
-  }
-
-  // Saved by the server, which answers with the list of the conditions of that fighter, in the order they were added
-  async saveCondition(key, sourceId) {
-    this.closeConditions()
-    const body = new FormData()
-    body.append("key", key)
-    if (sourceId) body.append("source_id", sourceId)
-    const headers = { ...requestHeaders(), Accept: "text/vnd.turbo-stream.html" }
-    const response = await fetch(this.conditionsUrl, { method: "POST", body, headers }).catch(() => null)
-    if (response?.ok) Turbo.renderStreamMessage(await response.text())
-  }
-
-  closeConditions() {
-    this.conditionsDialogTarget.close()
-    this.conditionsOpener?.focus({ focusVisible: false })
-  }
-
-  // A click on the backdrop reaches the <dialog> itself; a click inside lands on its content
-  closeConditionsOnBackdrop(event) {
-    if (event.target === this.conditionsDialogTarget) this.closeConditions()
   }
 }
 

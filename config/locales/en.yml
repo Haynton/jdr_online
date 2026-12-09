@@ -414,6 +414,7 @@ en:
           invalid_condition_per_level: "The condition “%{condition}”: what each level takes must be positive numbers, for the d20 or the speed, on a condition with levels"
           invalid_map_events: "The map events: they must be a list of events, each with its key and its label"
           invalid_map_event_description: "The map event “%{event}”: the description must be a text of %{count} characters at most"
+          invalid_map_event_fall: "The event “%{event}”: the fall (fall) is yes or no (true or false)"
           invalid_map_event_key: "The map event “%{key}”: the key must start with a lower case letter, then hold only lower case letters without accents, digits and _"
           invalid_map_event_label: "The map event “%{key}”: the label must be filled in, on one line, in %{count} characters at most"
           unknown_map_event_parameter: "The map event “%{event}”: the setting “%{parameter}” is unknown"
@@ -424,6 +425,7 @@ en:
           unknown_turn_action_parameter: "The action of a turn “%{key}”: the setting “%{parameter}” is unknown"
           invalid_turn_action_key: "The action of a turn “%{key}”: the key must be in lower case, a letter first (snake_case)"
           invalid_turn_action_label: "The action of a turn “%{key}”: the label must be filled in, on one line, in %{count} characters at most"
+          invalid_turn_action_short: "The action of a turn “%{key}”: the short word must be filled in, on one line, in %{count} characters at most"
           duplicate_turn_action: "The actions of a turn: the key “%{key}” is used twice"
           invalid_general_actions: "The general actions must be a list of 1 to %{count} actions"
           unknown_general_action_parameter: "The general action “%{key}”: unknown setting “%{parameter}”"
@@ -433,8 +435,12 @@ en:
           invalid_general_action_turn_action: "The general action “%{key}” must spend an action of a turn of the template"
           invalid_general_action_condition: "The general action “%{key}”: the condition it gives is not a condition of the template"
           invalid_general_action_effect: "The general action “%{key}”: unknown effect"
+          invalid_general_action_resource: "The general action “%{key}”: badly written resource"
+          invalid_general_action_heal: "The general action “%{key}”: badly written healing (dice such as 1d10, and plus_level)"
+          invalid_general_action_gains: "The general action “%{key}”: the action gained is not an action of the turn"
           duplicate_general_action: "The general actions: the key “%{key}” is used twice"
           invalid_improvised_action: "The improvised action must only say the action of a turn it spends, an action of a turn of the template"
+          invalid_improvised_reaction: "The described reaction must only say the action of a turn it spends, an action of a turn of the template"
           invalid_item_uses: "The use of items must be a set of settings"
           unknown_item_use_parameter: "The use of items: unknown setting “%{parameter}”"
           invalid_item_use_turn_action: "The use of items must say the action of a turn it spends, an action of a turn of the template"
@@ -450,6 +456,7 @@ en:
           invalid_spell_range_from: "The casting of spells: the range (range_from) must name a number field of the spells"
           invalid_spell_healing: "The casting of spells: the healing must name the text field of the healing dice of the spells (dice_from), and each of its other settings a field of the spells of the right type"
           invalid_spell_area: "The casting of spells: the area must name the list field of the shape of the spells (shape_from) and the number field of its size (size_from), its width and height number fields, and give each option of the shape a known geometry (cone, cube, cylinder, emanation, line, sphere)"
+          invalid_spell_reaction_triggers: "The casting of spells: the triggers of the reactions must name the list field of the spells that says them (trigger_from) and give each option of that field a known trigger (%{triggers})"
           invalid_spell_casting_time_from: "The casting of spells must name the text field of the spells that says their casting time"
           invalid_spell_concentration_from: "The casting of spells: concentration must be read in a yes or no field of the spells"
           invalid_spell_concentration_save: "The casting of spells: the concentration saving throw needs a field of the sheet that rolls (field) and positive whole numbers (minimum, damage_divisor, maximum)"
@@ -476,6 +483,9 @@ en:
           unknown_checks_parameter: "The checks: the setting “%{parameter}” is unknown"
           invalid_difficulty_mark: "The checks: the word before a difficulty must be filled in, on one line, in %{count} characters at most"
           invalid_checks_sides: "The checks: the die must be a die among %{sides}"
+          invalid_save_damage: "The damage of a save: the setting must be a list"
+          unknown_save_damage_parameter: "The damage of the save « %{field} »: the setting « %{parameter} » is unknown"
+          invalid_save_damage_rule: "The damage of the save « %{field} »: it needs a field of the sheet, the features that change it and shares of 0, 0.5 or 1"
           invalid_initiative_field: "The initiative: %{part} has no field “%{key}” that gives a number (number, calculated value or ability)"
           duplicate_step: "The step “%{step}” is declared twice"
           field_without_step: "“%{field}” is asked at creation, but is in no step"
@@ -1704,8 +1714,11 @@ en:
       html: '<span class="text-muted" aria-hidden="true">*</span>'
   # The game room of a table (layouts/game_room, GameRoom): its bar, its panels, the place of the chat
   game_rooms:
+    reaction_pause:
+      waiting: "The GM is deciding on a reaction: your turn resumes once they answer."
     attack_roll_choices:
-      die: "Die"
+      mode: "Die"
+      die: "Extra die"
       die_help: "Bless: +1d4. Bane: −1d4."
       dice:
         none: "None"
@@ -1767,6 +1780,7 @@ en:
     chat:
       damage_defense: " (%{defenses}, %{rolled} rolled)"
       healing: ": %{healings}"
+      feature: " (%{name})"
       critical: " (critical hit)"
       healing_of: "%{target} regains %{hit_points_healed} HP (%{notation})"
       situational_bonus: "bonus %{bonus}"
@@ -1825,12 +1839,24 @@ en:
         creature_attack_hit_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}%{mode_text}: <strong>%{total}</strong> against %{armor_class}, hit%{critical_text}"
         creature_attack_missed_html: "%{creature} attacks %{target} with %{attack}, to hit %{notation}%{mode_text}: %{total} against %{armor_class}, <strong>missed</strong>"
         creature_damage_rolled_html: "%{creature} · %{attack}, damage %{notation}%{critical_text}: <strong>%{total}</strong> %{damage_kind}"
+        told_opportunity_miss_html: "%{creature} makes an opportunity attack on %{target} with %{attack}: <strong>miss</strong>"
+        told_opportunity_hit_html: "%{creature} makes an opportunity attack on %{target} with %{attack}: hit%{critical_text}. %{target} loses <strong>%{damage}</strong> HP"
+        told_creature_miss_html: "%{creature} attacks %{target} with %{attack}: <strong>miss</strong>"
+        told_creature_hit_html: "%{creature} attacks %{target} with %{attack}: hit%{critical_text}. %{target} loses <strong>%{damage}</strong> HP"
         creature_damage_dealt_html: "%{creature} · %{attack} on %{target}, damage %{notation}%{critical_text}: %{total} %{damage_kind}. %{target} loses <strong>%{damage}</strong> HP%{defense_text}"
         weapon_attack_hit_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, hit. <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_critical_html: "%{attacker} attacks %{target} with %{weapon}: critical hit! <strong>%{damage}</strong> %{damage_kind} damage%{defense_text}"
         weapon_attack_missed_html: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, <strong>missed</strong>"
+        weapon_attack_hit_pending: "%{attacker} attacks %{target} with %{weapon}: %{to_hit}%{mode_text}, hit. Damage to roll…"
+        weapon_attack_critical_pending: "%{attacker} attacks %{target} with %{weapon}: critical hit! Damage to roll…"
         general_action_taken: "%{fighter}: %{action}"
+        save_damage_rolled_html: "%{label}, damage %{notation}: <strong>%{total}</strong> %{damage_kind}"
+        save_damage_failed_html: "%{target} fails the roll%{feature_text} and loses <strong>%{damage}</strong> HP%{defense_text}"
+        save_damage_halved_html: "%{target} succeeds, half the damage: loses <strong>%{damage}</strong> HP%{defense_text}"
+        save_damage_avoided_html: "%{target} succeeds%{feature_text}: no damage"
+        general_action_healed_html: "%{fighter}: %{action}, %{notation}: <strong>+%{hit_points}</strong> HP"
         improvised_action_taken: "%{fighter} tries: “%{text}”"
+        improvised_reaction_taken: "%{fighter} reacts: “%{text}”"
         item_used: "%{fighter} uses %{item}%{healing_text}"
         weapon_drawn: "%{fighter} draws %{item}"
         weapon_stowed: "%{fighter} stows %{item}"
@@ -1839,7 +1865,11 @@ en:
         concentration_ended: "%{fighter} stops concentrating on %{spell}"
         stance_taken: "%{fighter} enters %{stance}"
         stance_ended: "%{fighter}'s %{stance} ends"
-        reaction_ignored: "%{fighter} does not react to the hit of %{creature}"
+        reaction_ignored: "%{fighter} does not react to %{creature}"
+        reach_left: "%{creature} leaves the reach of %{target}"
+        creature_spell_announced: "%{creature} casts a spell: %{target} may react"
+        fall_announced: "%{creature} falls: %{target} may react"
+        creature_reach_left: "%{target} leaves the reach of %{creature}: attack of opportunity possible"
         roll_asked_html: "The GM asks for a roll: <strong>%{label}</strong> (%{names})"
         roll_answered_html: "%{character} · %{label} %{notation}: <strong>%{total}</strong>"
         free_dice_answered_html: "%{character} rolls %{notation}: <strong>%{total}</strong>"
@@ -1869,7 +1899,9 @@ en:
           confirm: "Undo the action"
           keep: "Keep the action"
           question: "Undo “%{action}” of %{fighter}? “%{turn_action}” comes back to them."
+          resource: "Undo “%{action}” of %{fighter}? Its use comes back to them."
           improvised: "Undo the improvised action of %{fighter}? “%{turn_action}” comes back to them."
+          improvised_reaction: "Undo the reaction of %{fighter}? “%{turn_action}” comes back to them."
         item_use:
           confirm: "Undo the use"
           keep: "Keep the use"
@@ -1898,13 +1930,32 @@ en:
       send: "Send"
       title: "Chat"
     coming_soon: "Soon"
+    make_react:
+      attack: "Attack"
+      attack_with: "Attack with %{creature}"
+      detail:
+        one: "%{creatures} may strike them as a reaction."
+        other: "%{creatures} may strike them as a reaction."
+      ignore: "Ignore"
+      title: "%{target} leaves the reach"
     reaction_prompt:
       cast: "Cast %{spell}"
       cost: "Uses your %{action}."
       cost_with_slot: "Uses your %{action} and a level %{level} slot."
+      damage: "%{creature} wounds you"
+      damage_detail: "%{attack}: %{damage} damage."
+      described: "Other reaction"
+      described_placeholder: "What %{name} does"
+      described_submit: "React"
+      fall: "%{creature} falls"
+      fall_detail: "You may slow the fall."
       hit: "%{creature} hits you"
       ignore: "Ignore"
+      leaves_reach: "%{creature} leaves your reach"
+      leaves_reach_detail: "You may make an attack of opportunity against it."
       roll: "%{attack}: %{total} against your %{defense} of %{armor_class}."
+      spell_cast: "%{creature} casts a spell"
+      spell_cast_detail: "You may try to counter it."
     reaction_wait:
       awaited: "Waiting for the reaction of %{name}"
     roll_request_prompt:
@@ -1915,6 +1966,7 @@ en:
       concentration_lost: "Your concentration ends."
       difficulty: "DC %{value}"
       difficulty_kept: "DC kept by the GM"
+      caused_by: "Caused by %{name}"
       kept_by_game_master: "Roll sent to the GM, who keeps the result."
       modifier: "Your bonus: %{value}"
       or: "or"
@@ -1932,12 +1984,28 @@ en:
         other: "%{count} waiting"
       bonus: "bonus %{value}"
       close: "Close the request"
+      damage: "%{damage} on a failure"
+      damage_half: "%{damage}, half on a success"
       difficulty: "DC %{value}"
       failure: "Failure"
       no_difficulty: "No DC"
       roll_for_them: "Roll for them"
       success: "Success"
       waiting: "Waiting"
+    spell_hand:
+      title: "My hand"
+      grimoire: "Grimoire"
+      prepared:
+        one: "1 prepared"
+        other: "%{count} prepared"
+      held:
+        one: "%{count} spell out of %{most}"
+        other: "%{count} spells out of %{most}"
+      hint: "A spell can be cast from here, even when it is not in your hand."
+      hint_full: "Your hand is full: take a spell out to put another one in."
+      pin: "Put %{name} in my hand"
+      unpin: "Take %{name} out of my hand"
+      close: "Close the grimoire"
     spell_deck:
       title: "My spells"
       cards: "My spell cards"
@@ -1996,11 +2064,17 @@ en:
       bonus: "Extra bonus"
       close: "Close the window"
       count: "Number of dice"
+      damage: "Damage on a failure"
+      damage_help: "Rolled once everyone has rolled, taken from the hit points. Needs a DC."
+      spends_action: "Spends its action"
+      caused_by_html: "Caused by %{name}"
+      damage_placeholder: "e.g. 16d6 fire"
       die: "Die"
       difficulty: "Difficulty (DC)"
       difficulty_help: "The number to reach, seen by you alone. No DC: an opposed roll, or a result to read."
       everyone: "Whole table"
       free_dice: "Free dice"
+      half_on_success: "Half on a success"
       less: "Lower: %{name}"
       mode: "Mode"
       more: "Raise: %{name}"
@@ -2013,11 +2087,15 @@ en:
       what: "Which roll"
       who: "To whom"
     initiative_prompt:
+      close: "Close"
       intro: "The GM starts the turn by turn. Roll your die here, or roll a real die and type its result."
       intro_roll_here: "The GM starts the turn by turn. Roll your die here."
+      modifier: "Your bonus: %{value}"
       or: "or"
+      reason: "The fight begins"
       roll: "Roll the die (d%{sides})"
-      title: "%{label}: your roll"
+      rolled: "The GM puts the fighters in order."
+      total: "Total: %{total}."
       typed_die: "Result of your die (1 to %{sides})"
       validate: "Validate"
     initiative_tracker:
@@ -2030,7 +2108,10 @@ en:
       waiting: "Waiting"
     action_dock:
       label: "Game master actions"
+    turn_windows:
+      spent: "%{action} used"
     combat_strip:
+      act: "Act"
       ask_roll: "Ask for a roll"
       long_rest: "Long rest"
       long_rest_confirm: "Long rest for %{name}? Their hit points come back to the maximum."
@@ -2068,7 +2149,6 @@ en:
       lower_condition_level: "Lower the level of %{label}"
       raise_condition_level: "Raise the level of %{label}"
       round: "Round %{count}"
-      round_playing: "Round %{count} · %{name} plays"
       slot: "Level %{level} slot %{number} used"
       slots_left: "%{left} of %{total}"
       spell_level: "Level %{level}"
@@ -2340,15 +2420,33 @@ en:
         sheet: "Sheet"
         view: "View"
       label: "Tools of the game"
-    game_master_turn_card:
-      inventory: "Inventory of %{name}"
-      open_sheet: "Sheet of %{name}"
-      sheet: "Sheet"
-      spells: "Spells of %{name}"
+    player_turn_card:
+      act: "Act"
+      attacks_left:
+        one: "%{count} more attack in this action"
+        other: "%{count} more attacks in this action"
+      open: "Open"
+      all_states: "All your conditions, in My sheet"
+      concentration: "Concentration"
+      death_saves: "Death saving throws: %{successes} success(es) and %{failures} failure(s) out of %{needed}."
+      down: "Down · unconscious"
+      down_your_turn: "Your turn"
+      end_turn: "End my turn"
+      left: "You have left"
+      more_states:
+        one: "%{count} more condition, in My sheet"
+        other: "%{count} more conditions, in My sheet"
+      no_states: "No condition"
+      plays_html: "%{name} plays"
+      react: "React"
+      reaction_left: "Reaction available"
+      reaction_used: "Reaction used"
+      states: "Your conditions"
+      walk: "Movement: %{left} of %{total}"
     turn_card:
       their_turn: "It's their turn."
-    turn_card_attack:
-      attack: "Attack"
+    action_window_verbs:
+      cast_spell: "Casts a spell"
       no_attack_left: "No attack left this turn"
     turn_panel:
       your_turn: "Your turn"
@@ -2374,6 +2472,7 @@ en:
       item_uses:
         items: "Items"
         spent: "The actions of this turn are already used."
+        nothing: "Nothing to use in the bag."
       reaction:
         reaction: "Reaction"
         spent: "Your reaction is already used. It comes back when your turn starts."
@@ -2385,6 +2484,11 @@ en:
       leave_confirm: "Leave the game “%{name}”? You will find it again in “My tables”."
       settings: "Settings"
     vitals:
+      typed_hit_points:
+        label: "Hit points to take from or give back to %{name}"
+        placeholder: "HP"
+        damage: "Damage"
+        heal: "Heal"
       concentration:
         label: "Concentration"
         end: "Stop concentrating"
@@ -2473,27 +2577,50 @@ en:
       silence: "Stop hearing them"
       volume: "Volume"
   game_tables:
+    turn_ends:
+      create:
+        damage_to_roll: "Roll your damage first: your turn ends after."
     ability_rolls:
       roll_window:
         title: "Your ability rolls"
         close: "Close the dice"
         place: "Place my results"
         results: "Results of the dice: %{results}."
+    character_vitals:
+      death_save_not_now: "Your death saving throw is rolled on your turn, once."
     board_tokens:
+      spell_casts:
+        heal_window:
+          close: "Close"
+          healed: "%{target}: +%{hit_points} HP"
+      spell_announcements:
+        create:
+          nobody: "No player can react to this spell."
+          offered: "Reaction offered to %{names}."
+      action_windows:
+        show:
+          played_by_player: "Their actions are played by their player."
+          sheet: "%{name}'s sheet"
       general_actions:
         new:
           title: "Actions"
-          each_costs: "Each one uses:"
           close: "Close the actions"
           actions: "General actions"
           spent: "This action of the turn is already used."
+          free: "No action"
+          uses_left:
+            one: "%{cost} · 1 left"
+            other: "%{cost} · %{count} left"
+          no_use_left: "No use left: it comes back with a rest."
           improvised: "Something else"
           improvised_tile: "Improvised action"
           improvised_help: "Describe to the GM what you attempt: they decide what follows."
           improvised_label: "What you attempt"
           improvised_placeholder: "Climb onto the table to reach the chandelier…"
+          step:
+            pick: "Choose an action."
+            describe: "Describe what you attempt, then confirm."
           refused: "This action is no longer possible: your turn has passed, its action is already used, or the improvised action is not described."
-          cancel: "Cancel"
           take: "Do it"
       item_uses:
         new:
@@ -2502,38 +2629,38 @@ en:
           use: "Use an item"
           nothing_to_use: "Nothing to use in the bag."
           quantity:
-            one: "×%{count}"
-            other: "×%{count}"
+            one: "× %{count}"
+            other: "× %{count}"
           consumed: "one fewer"
           spent: "This action of the turn is already used."
           weapons: "Swap weapons"
-          in_hand: "In hand"
-          in_the_bag: "In the bag"
-          draw: "Draw"
-          stow: "Stow"
           draw_label: "Draw “%{name}”"
           stow_label: "Stow “%{name}”"
+          draw_line: "Draw “%{name}”"
+          stow_line: "Stow “%{name}”"
+          step: "Choose an item."
           refused: "This is no longer possible: your turn has passed, its action is already used, or the item is no longer in the bag."
-          cancel: "Cancel"
           submit: "Use"
       reactions:
         new:
           title: "Reaction"
           close: "Close"
-          refused: "The reaction could not go: it is your turn, your reaction is used, or the target is out of reach."
+          refused: "The reaction could not go: it is your turn, your reaction is used, the target is out of reach, or nothing is described."
           nothing: "Nothing to play as a reaction for now: no reaction spell is left to you."
-          cancel: "Cancel"
+          step: "Choose a reaction."
+          submit: "React"
+          playing: "%{name} is playing."
+        described:
+          title: "Other reaction"
+          side: "to describe"
+          describe: "Describe what %{name} does, then confirm."
+          placeholder: "What %{name} does"
         opportunity_attack:
           title: "Opportunity attack"
-          hint: "When a creature within your reach moves away from you."
-          weapon: "With"
-          target: "Who"
           no_weapon: "No melee weapon in hand."
-          no_target: "No creature on the board."
-          attack: "Attack"
         spells:
-          title: "Spells"
           cast: "Cast %{spell}"
+          slot: "level %{level}"
       attack_rolls:
         header:
           title: "Attack · %{name}"
@@ -2541,11 +2668,16 @@ en:
         choose:
           attack: "Attack"
           attack_count: "Attack %{number} of %{count}"
+          out_of_reach: "Out of reach"
+          step:
+            pick: "Click a lit character on the board."
+            change: "Click another token to change the target."
+            nobody: "Nobody within reach of this attack."
+            untargeted: "No character on the board: the roll has no target."
           target: "Target"
-          no_target: "No character of the players on the board: the roll goes without a target."
-          none_in_reach: "No character within reach of this attack."
-          on_the_board: "Or click a lit character on the board."
           hit: "To hit"
+          more: "Bonus…"
+          less: "Less"
         roll_window:
           against: "against %{target}"
           close: "Close"
@@ -2562,23 +2694,23 @@ en:
           critical_damage: " (critical hit)"
       weapon_attacks:
         new:
-          spent_line: "already used this turn"
+          long_short: "disadvantage"
+          more: "Bonus…"
+          less: "Less"
+          step:
+            pick: "Click a lit creature on the board."
+            change: "Click another token to change the target."
+            nobody: "Nobody in reach: move or choose something else."
           title: "Attack"
           close: "Close"
           weapon: "With"
-          target: "Who"
+          target: "Target"
           no_weapon: "No weapon in hand. Equip one from the inventory."
-          no_target: "No creature on the board."
-          on_the_board: "Or click a lit creature on the board."
+          out_of_reach: "Out of reach"
           refused: "The attack could not go: it is no longer your turn, your action is used or the target is out of reach."
-          cancel: "Cancel"
           attack: "Attack"
-          melee: "Melee %{distance} %{unit}"
-          range: "%{normal}/%{long} %{unit}"
-          status:
-            normal: "In reach"
-            long: "Long range: disadvantage"
-            out: "Out of reach"
+        condition_offers:
+          with_the_attack: "With the attack"
         roll_window:
           against: "against %{target}"
           close: "Close"
@@ -2590,6 +2722,10 @@ en:
           bonus_die: "%{notation}: %{total}"
           damage: "%{damage} %{kind} damage (%{notation}: %{dice})"
           flat_damage: "%{damage} %{kind} damage"
+          damage_to_roll: "Damage: %{notation}"
+          damage_to_roll_critical: "Damage: %{notation}, its dice rolled twice"
+          roll_damage: "Roll the damage"
+          damage_title: "Damage · %{weapon}"
     roll_creatures:
       index:
         hint: "Creatures of the board: the server rolls their dice at once, only you see their results."

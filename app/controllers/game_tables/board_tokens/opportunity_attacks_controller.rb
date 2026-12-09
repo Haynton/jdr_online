@@ -16,6 +16,7 @@ module GameTables
                                                 opportunity: true)
                                            .with_choices(TurnAttacks::RollChoices.from(params)).call
         send_the_attack_to_the_game_master(@result)
+        TurnByTurns::TurnCardSender.to_player_of(@token.character)
         render turbo_stream: [reaction_button(@token.reload), attack_dice_stream(@result, game_master: false)]
       rescue TurnAttacks::WeaponAttack::Refused, ActionController::ParameterMissing
         @refused = true

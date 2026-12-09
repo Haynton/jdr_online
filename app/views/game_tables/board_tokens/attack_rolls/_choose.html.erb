@@ -1,74 +1,75 @@
-<%# The choices of the window « Attaquer » of an NPC or an enemy (attack_rolls/new; « Toucher » closes it, the roll
-    goes on in its own window, _roll_window, and « Attaquer » reopens it for the next of its « Attaques multiples »). Its attacks, a tile each, the first chosen; then for each attack the
-    characters of the players nearest first with their distance and how it reaches them, greyed out of reach (decision
-    of Anthony, 5 December), the nearest within reach chosen: the targets of the attack chosen shown, the others hidden
-    and left out of the form (creature_attack_form_controller.js, as turn_attack_form_controller.js for a player). The
-    board lights them, a token clicked there is chosen here. « Toucher » alone, greyed while no target is within reach.
-    On its turn, « Attaque 2 sur 3 » when it makes several %>
+<%# The choices of the window « Attaquer » of an NPC or an enemy (attack_rolls/new), the shape of a player's
+    (weapon_attacks/new, mockup turn-bottom.html, family A): what to do now, its attacks one line each (hit and damage
+    in the tooltip), the target chosen on the board, never a list: the characters the attack reaches light up there,
+    the one clicked shown here in a gold pill (turn_attack_form_controller.js, as for a player). Their radio buttons
+    stay in the form for the keyboard and screen readers. No character on the board: the roll alone. « Toucher »
+    closes it, the roll goes on in its own window (_roll_window). On its turn, « Attaque 2 sur 3 » when it makes several.
+    aimed: the character that left its reach (the gold card of the game master), chosen already; opportunity: opened by
+    that card, its melee attacks alone %>
 <% count_text = creature_attack_count_text(token) %>
+<% untargeted = targets.empty? %>
+<% reachable_by_attack = attacks.to_h { |attack, index| [index, creature_attack_targets(targets, attack).select(&:reachable?)] } %>
+<% out_of_reach = creature_attacks_out_of_reach(reachable_by_attack, untargeted) %>
+<% chosen_attack = creature_attack_chosen(chosen_attack, attacks, out_of_reach) %>
+<% words = creature_attack_step_words %>
+<% aimed = creature_attack_aimed(reachable_by_attack[chosen_attack], local_assigns[:aimed]) %>
 <%= form_with url: game_table_board_token_attack_roll_path(game_table, token), class: "flex min-h-0 flex-1 flex-col",
-              data: { keeps_dialog_open: true, controller: "creature-attack-form", creature_attack_form_attacker_value: token.id,
-                      action: "room-board:aim-token@window->creature-attack-form#aimFromBoard" } do %>
+              data: { keeps_dialog_open: true, controller: "turn-attack-form unfold", turn_attack_form_attacker_value: token.id,
+                      unfold_more_label_value: t(".more"),
+                      unfold_less_label_value: t(".less"),
+                      turn_attack_form_words_value: words, turn_attack_form_untargeted_value: untargeted,
+                      action: "room-board:aim-token@window->turn-attack-form#aimFromBoard room-board:tokens-moved@window->turn-attack-form#followTheBoard" } do %>
   <%= hidden_field_tag :from, "window", id: nil %>
-  <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-5">
+  <% if local_assigns[:opportunity] %>
+    <%= hidden_field_tag :opportunity, "1", id: nil %>
+  <% end %>
+  <div class="<%= TurnWindowsHelper::BODY_CLASSES %> relative">
     <% if count_text %>
-      <p class="-mb-2 text-xs font-semibold text-brass"><%= count_text %></p>
+      <p class="text-xs font-semibold text-brass"><%= count_text %></p>
     <% end %>
-    <fieldset class="flex min-w-0 flex-col gap-2.5">
-      <legend class="<%= roll_request_legend_classes %>"><%= t(".attack") %></legend>
-      <div class="flex flex-col gap-1.5">
-        <% attacks.each_with_index do |(attack, index), position| %>
-          <% name_and_bonus, *details = combat_attack_text(attack) %>
-          <label class="<%= roll_request_field_choice_classes %> py-2">
-            <%= radio_button_tag :attack, index, position.zero?, id: "creature-attack-#{index}", class: "peer sr-only",
-                                 data: { action: "creature-attack-form#chooseAttack" } %>
-            <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="font-semibold"><%= name_and_bonus %></span>
-              <span class="text-xs font-normal text-muted"><%= details.join(" · ") %></span>
-            </span>
+    <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status">
+      <%= render "shared/icons/target", css_class: "size-4 shrink-0" %>
+      <span data-turn-attack-form-target="step"><%= aimed ? words[:change] : creature_attack_first_step(words, untargeted, reachable_by_attack[chosen_attack]) %></span>
+    </p>
+    <fieldset class="flex min-w-0 flex-col gap-1">
+      <legend class="sr-only"><%= t(".attack") %></legend>
+      <% attacks.each do |attack, index| %>
+        <% name_and_bonus, *details = combat_attack_text(attack) %>
+        <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= [name_and_bonus, *details].join(" · ") %>">
+          <%= radio_button_tag :attack, index, index == chosen_attack, id: "creature-attack-#{index}", class: "peer sr-only",
+                               disabled: out_of_reach.include?(index), data: { action: "turn-attack-form#chooseWeapon" } %>
+          <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+          <span class="min-w-0 truncate"><%= name_and_bonus %></span>
+          <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= out_of_reach.include?(index) ? t(".out_of_reach") : details.last %></span>
+        </label>
+      <% end %>
+    </fieldset>
+    <% attacks.each do |_attack, index| %>
+      <%# Nothing chosen yet: out of the flow (no gap in the window), its radio buttons still reached by the keyboard %>
+      <fieldset class="<%= TurnAttacksHelper::TARGET_PANEL_CLASSES %> <%= "hidden" unless index == chosen_attack %>"
+                data-turn-attack-form-target="panel" data-line="<%= index %>">
+        <legend class="<%= TurnWindowsHelper::LEGEND_CLASSES %> sr-only group-has-checked/target:not-sr-only"><%= t(".target") %></legend>
+        <% reachable_by_attack[index].each do |target| %>
+          <label class="<%= TurnWindowsHelper::AIMED_CLASSES %> hidden has-checked:flex has-focus-visible:flex">
+            <%= radio_button_tag :target, target.token.id, index == chosen_attack && target.token.id == aimed, id: "creature-attack-#{index}-target-#{target.token.id}",
+                                 class: "sr-only", disabled: index != chosen_attack,
+                                 data: { reachable: true, action: "turn-attack-form#chooseTarget" } %>
+            <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %>
+            <span class="min-w-0 truncate font-bold"><%= target.token.numbered_name %></span>
+            <span class="ml-auto pl-2 text-[11px] whitespace-nowrap"><%= turn_attack_aimed_text(game_table, target) %></span>
           </label>
         <% end %>
-      </div>
-    </fieldset>
-    <% attacks.each_with_index do |(attack, index), position| %>
-      <% attack_targets = creature_attack_targets(targets, attack) %>
-      <% chosen = creature_attack_first_reachable(attack_targets) %>
-      <fieldset class="flex min-w-0 flex-col gap-2.5 <%= "hidden" unless position.zero? %>"
-                data-creature-attack-form-target="panel" data-attack="<%= index %>">
-        <legend class="<%= roll_request_legend_classes %>"><%= t(".target") %></legend>
-        <% if attack_targets.empty? %>
-          <p class="text-sm text-muted"><%= t(".no_target") %></p>
-        <% elsif chosen %>
-          <p class="flex items-center gap-1.5 text-xs text-muted">
-            <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %><%= t(".on_the_board") %>
-          </p>
-        <% else %>
-          <p class="text-sm text-muted"><%= t(".none_in_reach") %></p>
-        <% end %>
-        <div class="flex flex-col gap-1.5">
-          <% attack_targets.each do |target| %>
-            <label class="<%= turn_attack_target_classes(target) %> py-2">
-              <%= radio_button_tag :target, target.token.id, position.zero? && target == chosen,
-                                   id: "creature-attack-#{index}-target-#{target.token.id}", class: "peer sr-only",
-                                   disabled: !position.zero? || !target.reachable?,
-                                   data: { reachable: target.reachable?, action: "creature-attack-form#chooseTarget" } %>
-              <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
-              <span class="min-w-0 flex-1 font-semibold"><%= target.token.numbered_name %></span>
-              <span class="text-right text-xs font-normal text-muted">
-                <%= turn_attack_distance_text(game_table, target.distance) %> · <%= turn_attack_status_text(target.status) %>
-              </span>
-            </label>
-          <% end %>
-        </div>
       </fieldset>
     <% end %>
+    <%= render "game_rooms/attack_roll_choices", game_table:, id_prefix: "creature-attack", folded: true %>
   </div>
-  <footer class="relative shrink-0 border-t border-line px-6 py-4">
-    <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
-    <button type="submit" name="part" value="hit" class="<%= button_classes(:primary, full_width: true) %> gap-2"
-            data-creature-attack-form-target="submit" <%= "disabled" unless creature_attack_ready?(targets, attacks) %>>
-      <%= render "shared/icons/swords", css_class: "size-4" %><%= t(".hit") %>
+  <footer class="<%= TurnWindowsHelper::FOOT_CLASSES %>">
+    <button type="button" class="<%= TurnWindowsHelper::MORE_CLASSES %> hidden scripted:inline-flex"
+            aria-expanded="false" aria-controls="creature-attack-more"
+            data-unfold-target="opener" data-action="unfold#toggle">
+      <span data-unfold-target="openerLabel"><%= t(".more") %></span>
     </button>
+    <button type="submit" name="part" value="hit" class="<%= button_classes(:primary, size: :row) %> ml-auto"
+            data-turn-attack-form-target="submit" <%= "disabled" unless untargeted || aimed %>><%= t(".hit") %></button>
   </footer>
 <% end %>

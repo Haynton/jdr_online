@@ -1,0 +1,18 @@
+<%# The row of a player's bottom during the turns (game_rooms/_player_turn_bottom): every fighter in the order of the
+    round, the one who plays lifted, those who have played faded, and the window of all of them (« +N »). The same for
+    every player: drawn once and sent to the whole table at each turn (TurnByTurns::StripSender, combat_shared_by_the_players?),
+    each page making its own portrait an opener (own_portrait_controller.js). Its controller slides the portraits to
+    their new places %>
+<div id="<%= TurnCardsHelper::PLAYER_ORDER_ID %>" class="<%= TurnCardsHelper::PLAYER_ORDER_ROW_CLASSES %>"
+     data-controller="combat-strip fighters-window own-portrait" <%= tag.attributes(data: combat_turn_data(game_room)) %>
+     data-first-group-key="<%= turn_strip.first_key %>"
+     data-action="turbo:before-stream-render@document->combat-strip#notePositions"
+     <%= tag.attributes(data: spec_tag("strip-row")) %>>
+  <%= render "game_rooms/story_party", game_room: game_room, groups: turn_strip.in_fight,
+                                       out_of_fight: turn_strip.out_of_fight, side_classes: "min-w-0 pb-2.5 max-md:w-full",
+                                       played_keys: turn_strip.played_keys, fresh_rolls: local_assigns[:rolled] %>
+  <%= render "game_rooms/fighters_window", game_room: game_room %>
+  <% if room_combat_strip.conditions.any? %>
+    <%= render "game_rooms/condition_sources", sources: room_combat_strip.condition_sources %>
+  <% end %>
+</div>

@@ -1,0 +1,45 @@
+<%# The big card of a spell of the hand (decisions of Anthony, 8 December: one card only, cast from it in one click):
+    above the card of the hand under the pointer, beside « Grimoire » for the line pointed at, in the middle of the
+    screen on a phone (spell_deck_controller.js#place). The size of a playing card; its fan, its school and level, its
+    name, three marks one a line, what it does, then its whole text that scrolls, and the foot that casts it %>
+<% entry = summary_spell_entry(spell) %>
+<% refusal = spell_deck_refusal(character, spell, token) %>
+<% card_id = spell_deck_card_id(spell) %>
+<%= tag.article id: card_id, hidden: !refused, tabindex: "-1", aria: { labelledby: "#{card_id}-title" },
+                class: "#{SpellHandsHelper::BIG_CARD_CLASSES} #{spell_card_tone(entry, character.game_table)}",
+                data: { spell_deck_target: "bigCard", key: spell["key"], level: spell["level"].to_i,
+                        action: "pointerout->spell-deck#leave" } do %>
+  <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
+  <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :peek, without_bottom: true %>
+  <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-3 right-3 z-10 md:hidden"
+          aria-label="<%= t("game_rooms.spell_deck.close") %>" title="<%= t("game_rooms.spell_deck.close") %>"
+          data-action="spell-deck#closeCard">
+    <%= render "shared/icons/x", css_class: "size-5" %>
+  </button>
+  <div class="flex shrink-0 flex-col items-center px-4.5 pt-5 text-center">
+    <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
+    <span class="mt-1.5 text-[9.5px] leading-[normal] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= spell_card_kind(entry) %></span>
+    <h3 id="<%= card_id %>-title" class="mt-1 w-full text-lg leading-[1.15] font-extrabold text-balance wrap-anywhere"><%= spell_card_name(entry) %></h3>
+    <span class="mt-3 flex w-full flex-col gap-1">
+      <% spell_card_marks(entry).each do |label, value, _icon| %>
+        <span class="flex items-baseline justify-between gap-2.5 text-right text-[11px] leading-[1.2] font-semibold">
+          <span class="shrink-0 text-left text-[9.5px] tracking-[0.04em] text-muted"><%= label %></span><%= value %>
+        </span>
+      <% end %>
+    </span>
+    <% chips = spell_intents(entry, spell_browse_field(character.game_table)) + spell_tags(entry) %>
+    <% if chips.any? %>
+      <span class="mt-2 flex flex-wrap justify-center gap-1">
+        <% chips.each do |chip| %>
+          <span class="rounded-full border border-line px-2 py-0.5 text-[10.5px] leading-[normal] font-semibold text-muted"><%= chip %></span>
+        <% end %>
+      </span>
+    <% end %>
+  </div>
+  <div class="mx-4.5 mt-2 min-h-0 flex-1 overflow-y-auto border-t border-line pt-2 text-left [&_.text-sm]:text-xs" tabindex="0">
+    <%= render "game_tables/character_steps/spells/details", spell: entry %>
+  </div>
+  <%= render "game_rooms/spell_deck_cast_foot", spell: spell, character: character, token: token, refusal: refusal,
+                                                refused: refused, refused_reason: local_assigns[:refused_reason],
+                                                card_id: card_id, compact: true %>
+<% end %>

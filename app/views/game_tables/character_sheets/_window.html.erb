@@ -17,7 +17,7 @@
       <p class="truncate text-xs text-muted"><%= t("game_tables.character_sheets.show.played_by", username: @character.participation.user.username) %></p>
     </div>
   </div>
-  <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t("game_tables.character_sheets.show.close") %>"
+  <button type="button" class="<%= button_classes(:quiet, size: :close) %> <%= WindowTabsHelper::WINDOW_CLOSE_CLASSES %>" aria-label="<%= t("game_tables.character_sheets.show.close") %>"
           title="<%= t("game_tables.character_sheets.show.close") %>" data-action="frame-dialog#close">
     <%= render "shared/icons/x", css_class: "size-5" %>
   </button>

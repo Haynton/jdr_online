@@ -122,7 +122,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_nil @game_table.reload.turn_by_turn
     assert_equal [nil, nil], @wolf_token.reload.values_at(:initiative, :turn_position)
     players_strip = players_strips.find { |stream| stream["target"] == "game-room-combat-strip" }
-    assert players_strip.at_css("#game-room-story-card"), "the players go back to their card of the narration"
+    assert players_strip.at_css("##{PlayerTurnCardsHelper::CARD_ID}[data-player-turn-card=free]"),
+           "the players go back to their card of the narration"
   end
 
   test "the game master saves the order by hand; a wrong list is refused; a player never" do
@@ -162,9 +163,10 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     end
 
     assert_predicate @game_table.reload.turn_by_turn, :running?
-    assert_select "[data-combat-strip-state-value=running] [data-strip-part=status] span.truncate",
-                  text: "Tour 1 · Aria joue"
+    assert_select "[data-combat-strip-state-value=running] [data-strip-part=round]", text: "Tour 1"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
+    # Its place too: never put away behind « +N » (party_fit_controller.js)
+    assert_select "li[data-side][data-plays][data-token-id='#{@aria_token.id}']"
   end
 
   test "the strip comes drawn for its state: during the turns, neither the start nor the buttons of the preparation" do
@@ -175,7 +177,7 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
 
     patch game_table_turn_by_turn_path(@game_table), as: :turbo_stream
 
-    assert_select "#game-room-turn-card button", text: "Tour suivant"
+    assert_select "##{ActionWindowsHelper::DOCK_ID} button", text: "Tour suivant"
     assert_select "[data-strip-part=preparation]", count: 0
     assert_select "button", text: "Lancer le tour par tour", count: 0
   end

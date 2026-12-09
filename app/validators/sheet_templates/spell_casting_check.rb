@@ -12,10 +12,10 @@ module SheetTemplates
   # (text), whether the spellcasting modifier is added (yes or no) and how many targets (number). range_from: the number
   # field of the spells that says how far they reach, in the unit of the grid (SpellCasting#range_of). area: the fields
   # of the spells that say the area they hit on the map, and the geometry of each option of their shape
-  # (SpellCasting#area_of)
+  # (SpellCasting#area_of). reaction_triggers: what a reaction answers (SpellReactionTriggersCheck)
   class SpellCastingCheck < Check
     PARAMETERS = %w[casting_time_from concentration_from casting_times other_casting_times_label
-                    concentration_save healing range_from area].freeze
+                    concentration_save healing range_from area reaction_triggers].freeze
     # The healing setting that names each field of the spells, with the type of that field
     HEALING_FIELD_TYPES = { "dice_from" => "text", "per_slot_level_from" => "text", "adds_modifier_from" => "boolean",
                             "targets_from" => "number" }.freeze

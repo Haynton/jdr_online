@@ -1,7 +1,7 @@
 # What the controllers of the values a player's character changes in the game room share (CharacterVitalsController,
 # CharacterResourcesController): who may change them (the game master for any player of the table, a player for
 # their own, a 404 for anyone else), and once saved, the death saving throws written in the feed and the new values
-# sent to the whole table at once (game_tables/character_vitals/_streams)
+# sent to the whole table at once (game_tables/character_vitals/_streams), and the turn card of its player
 module SharesCharacterVitals
   extend ActiveSupport::Concern
 
@@ -37,6 +37,7 @@ module SharesCharacterVitals
     streams = render_to_string(partial: "game_tables/character_vitals/streams", formats: [:turbo_stream],
                                locals: { character: @character })
     Turbo::StreamsChannel.broadcast_stream_to(@game_table, content: streams)
+    TurnByTurns::TurnCardSender.to_player_of(@character)
     render turbo_stream: [streams, roller_streams].compact.join
   end
 end

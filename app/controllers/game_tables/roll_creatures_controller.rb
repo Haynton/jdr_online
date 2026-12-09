@@ -5,7 +5,8 @@ module GameTables
   class RollCreaturesController < ApplicationController
     def index
       game_master = current_user.participations.accepted.game_master.find_by!(game_table_id: params[:game_table_id])
-      @creatures = RollRequests::BoardCreatures.new(game_master.game_table).all
+      @board_creatures = RollRequests::BoardCreatures.new(game_master.game_table)
+      @creatures = @board_creatures.all
     end
   end
 end

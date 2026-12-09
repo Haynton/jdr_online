@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.integer "movement_dashes", default: 0, null: false
     t.integer "attacks_made", default: 0, null: false
     t.jsonb "last_walk"
+    t.string "extra_turn_actions", default: [], null: false, array: true
     t.index ["character_id"], name: "index_board_tokens_on_character_id"
     t.index ["game_map_id", "column", "row"], name: "index_board_tokens_on_cell", unique: true
     t.check_constraint "\"column\" >= 0 AND \"row\" >= 0", name: "board_tokens_cell_check"
@@ -127,6 +128,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.string "concentration_spell"
     t.string "stance"
     t.jsonb "condition_details", default: {}, null: false
+    t.jsonb "play_preferences", default: {}, null: false
     t.index ["game_table_id", "kind"], name: "index_characters_on_game_table_id_and_kind"
     t.index ["owner_character_id"], name: "index_characters_on_owner_character_id"
     t.index ["participation_id"], name: "index_characters_one_pc_per_participation", unique: true, where: "((kind)::text = 'pc'::text)"
@@ -298,6 +300,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "character_id"
+    t.integer "difficulty"
+    t.string "mode_key"
     t.index ["character_id"], name: "index_roll_request_answers_on_character_id"
     t.index ["participation_id"], name: "index_roll_request_answers_on_participation_id"
     t.index ["roll_request_id", "character_id"], name: "index_roll_request_answers_on_roll_request_id_and_character_id", unique: true
@@ -318,7 +322,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "purpose"
+    t.string "damage"
+    t.boolean "half_on_success", default: false, null: false
+    t.bigint "origin_character_id"
     t.index ["game_table_id"], name: "index_roll_requests_on_game_table_id"
+    t.index ["origin_character_id"], name: "index_roll_requests_on_origin_character_id"
     t.check_constraint "result_seen_by::text = ANY (ARRAY['table'::character varying, 'roller'::character varying, 'game_master'::character varying]::text[])", name: "roll_requests_result_seen_by_check"
   end
 
@@ -568,6 +576,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   add_foreign_key "roll_request_answers", "characters", on_delete: :cascade
   add_foreign_key "roll_request_answers", "participations"
   add_foreign_key "roll_request_answers", "roll_requests"
+  add_foreign_key "roll_requests", "characters", column: "origin_character_id", on_delete: :nullify
   add_foreign_key "roll_requests", "game_tables"
   add_foreign_key "sheet_templates", "sheet_templates", column: "parent_id"
   add_foreign_key "sheet_templates", "users", column: "owner_id"

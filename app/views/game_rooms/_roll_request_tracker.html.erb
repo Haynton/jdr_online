@@ -11,7 +11,6 @@
     <section class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute top-1/2 left-1/2 z-40 flex max-h-[calc(100%-2rem)] w-80 max-w-[calc(100%-2rem)] -translate-1/2 flex-col group-data-editing-map/room:hidden [body:has(#dice-roll-stage_[data-controller~=dice-roll-animation])_&]:invisible"
              aria-labelledby="roll-request-tracker-title">
       <header class="flex items-center gap-2 py-2 pr-2 pl-4">
-        <%= render "shared/icons/dices", css_class: "size-4 shrink-0 text-brass" %>
         <h2 id="roll-request-tracker-title" class="min-w-0 flex-1 truncate text-sm font-semibold text-ink"><%= RollRequests::RequestLabel.new(request).text %></h2>
         <%= button_to game_table_roll_request_path(request.game_table, request), method: :delete,
                       class: button_classes(:quiet, size: :close), aria: { label: t(".close") },
@@ -25,6 +24,8 @@
           <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm">
             <%= render "characters/avatar", character: answer.roller, css_class: "size-7", round: true, initials: true %>
             <span class="min-w-0 flex-1 truncate font-semibold text-ink"><%= answer.roller_name %></span>
+            <% own_difficulty = roll_answer_own_difficulty_text(answer) %>
+            <% if own_difficulty %><span class="shrink-0 text-xs text-muted"><%= own_difficulty %></span><% end %>
             <% if answer.rolled? %>
               <span class="font-bold text-ink tabular-nums" title="<%= answer.notation %>"><%= answer.total %></span>
               <% if answer.outcome %>

@@ -20,7 +20,7 @@ Notes de travail de la maquette `docs/prototypes/turn-bottom.html` (ouverte par 
 
 ### Les correctifs, du plus sûr au plus risqué
 
-1. **Calculer les combattants une seule fois par envoi** : **fait**, branche `refactor/p3-shared-strip-fighters`, commitée et **pas encore poussée**. Les commits sont `02a7cb49` (code et tests) et `bb63e49f` (historique).
+1. **Calculer les combattants une seule fois par envoi** : **fait**, fusionné dans `main` (commit `02a7cb49`).
    - `CombatStrip::Roster` (`app/models/combat_strip/roster.rb`) lit une seule fois les personnages, les jetons et les valeurs de chaque combattant. `TurnByTurns::StripSender` le donne aux barres du MJ et de chaque joueur.
    - Gain : 134 → 102 ms pour les 6 barres (−24 %).
    - **Décision d'architecture à valider par Anthony** : le nouveau dossier `app/models/combat_strip/`.
@@ -43,10 +43,13 @@ Notes de travail de la maquette `docs/prototypes/turn-bottom.html` (ouverte par 
 - **Une barre du MJ légère** : des portraits et trois boutons, plus de carte de combattant. Elle ne change presque plus d'un tour à l'autre.
 - **La liste des états est écrite une seule fois dans la salle**, au lieu de repartir à chaque tour. C'est un petit changement sûr, faisable à part.
 - **Le coût d'un tour ne dépend plus du nombre de joueurs** : 4 dessins au plus, au lieu de 1 + un par joueur.
-- À prévoir :
-  - le rattrapage de la barre commune (`RoomResync`) ;
-  - des tests système avec plusieurs joueurs ;
-  - les envoyeurs existants à reprendre (`TurnActionsSender`, `MovementSender`).
+- **Fait le 9 décembre** (branche `feature/p3-turn-card-integration`) :
+  - le bas d'un joueur est coupé en deux morceaux : sa carte (`game-room-turn-middle`) et la rangée de l'ordre (`game-room-turn-order`) ;
+  - au « Tour suivant », la rangée et le nom de « X joue » partent **une fois sur le flux de la table** (`StripSender#to_players_on_a_new_turn`, dessinés pour une participation de personne, jamais enregistrée (`combat_shared_by_the_players?`)) ; chaque page rend son propre portrait cliquable (`own_portrait_controller.js`) ;
+  - la carte ne part qu'à ceux dont elle change : le joueur dont le tour finit, celui dont il commence (personnage ou compagnon), un joueur lancé en route, et ceux sans place à eux dans l'ordre ;
+  - la liste des états est écrite une seule fois dans la salle (`layouts/game_room`, `conditions_dialog_controller.js`) ; les sources possibles restent dans la barre, en `<template>`, copiées à l'ouverture ;
+  - le rattrapage (`RoomResync`) redessine tout le bas, comme avant ; `TurnActionsSender` et `MovementSender` visent des morceaux de la carte, inchangés.
+  - **mesure** (test jetable, 5 joueurs, 3 gobelins, en local) : envoi aux joueurs d'un « Tour suivant » 30,2 ms → 13,6 ms, 21,8 Ko → 17,8 Ko en tout ; le temps ne grandit plus avec le nombre de joueurs (seuls ceux sans place à eux reçoivent une carte à chaque tour).
 - **Écarté : n'envoyer que « le tour a changé »** et laisser la page redessiner la barre. Toute la mise en place de la barre serait en double, en JavaScript.
 
 ## 2. Le bas de l'écran
@@ -99,7 +102,7 @@ Le principe : **montrer seulement ce qui sert au bon moment**, des éléments **
   - **Place** : celle du MJ s'ouvre au-dessus de ses boutons, celle du joueur à gauche de sa carte (au-dessus de la carte, elle cachait les créatures visées).
   - **Déplacement** : elle se déplace par son titre et garde sa place pour les ouvertures suivantes.
   - **Téléphone** : elle ne se déplace pas, et prend toute la largeur au-dessus de la carte.
-- **Les cibles sont les jetons**, jamais une liste dans la fenêtre :
+- **Les cibles sont les jetons**, jamais une liste dans la fenêtre (fait pour le joueur, et pour une créature le 9 décembre) :
   - une créature à portée s'allume en pointillés dorés, avec son étiquette de distance (« 4,5 m ») ; une créature trop loin reste pâle (« · trop loin ») ;
   - pour un soin, les alliés s'allument en vert ;
   - un clic sur le jeton choisit la cible, qui passe en rouge ;
@@ -345,7 +348,7 @@ La maquette n'avait pas le haut de l'écran. Il est maintenant celui du site, et
 - **La visio au centre** prend le plateau entre la barre d'outils, le haut, la barre du bas et le chat, en rangées centrées, jusqu'à « Revenir en haut ». **Une fenêtre ouverte passe devant elle** (dans la maquette, la fenêtre d'action passait dessous : corrigé).
 - **Sur téléphone, pas de caméras**, comme sur le site : Paramètres et Quitter en haut à droite, le reste ne bouge pas.
 - **Passe de finition du 8 décembre** (demande d'Anthony : « les emplacements où s'ouvrent les fenêtres, les textes qui dépassent ») : chaque fenêtre ouverte, MJ et joueur, ordinateur et téléphone, caméras éteintes, petites, grandes, repliées et au centre, vérifiée par un relevé de ce qui sort d'une fenêtre ou de l'écran et de ce qui se chevauche. Corrigé : la pastille « +4 temp. » qui sortait de la fenêtre d'un personnage (la ligne CA et PV se resserre, et passe à la ligne s'il le faut), le texte de la fiche qui débordait sous son cadre (il s'arrête dans le cadre et défile), le motif des coins repris de `shared/_window_frame` (double angle en escalier, trait à 6 px du bord), et les points ci-dessus. Puis, sur les remarques d'Anthony : le nom de la carte du tour respire (6 px avant les pastilles) ; les boutons Attaquer, Sorts, Actions, Objets, Ma fiche passent de 50 × 44 à 56 × 48 (les libellés touchaient les bords ; la carte et le paquet de sorts passent à 456 px), « Finir mon tour » reste à 40 px, centré (à 48 px, aligné sur eux, il écrasait la carte) ; **les dés sont ceux du site** (voir C) ; **les intercalaires des niveaux de sorts** tiennent sur une ligne de 32 px (« Mineurs », « Niv. 1 ◆◆◆◇ »), aussi larges que leur contenu, sans la bande vide qui barrait la carte ; **au-delà de trois niveaux d'emplacements** (jusqu'aux 9 niveaux d'un lanceur de niveau 17), ils se partagent la largeur, le chiffre au-dessus de ses losanges (38 px), « Mineurs » gardant sa largeur ; **au-delà de quatre emplacements** à un niveau (règle maison, autre jeu), le compte « 5/6 » remplace les losanges ; vérifié à 456 px et à 374 px (téléphone), cas « Règle maison » dans la barre de la maquette ; **les cartes de sort** font 100 px : le mot le plus long du SRD en français (« Communication », 79 px à 10 px) tient sans coupure dans le cadre, l'école est écrite en minuscules (« Transmutation » entière, 61 px), le nom va jusqu'à trois lignes au-dessus du coût ; **les cartes « On demande » s'ouvrent au centre du plateau libre** (entre les caméras et la barre du bas, sur ordinateur comme sur téléphone, sans jamais chevaucher la carte du joueur), leur bouton centré, **sans « Entrer mon dé »** (décision d'Anthony : les dés entrés à la main restent dans le panneau « Dés ») ; « Demander un jet » et « Demander l'initiative » prennent **le d20 du site** (`shared/icons/_d20`) au lieu des deux dés ; **le pied des petites fenêtres n'est plus une bande** (plus de trait ni de losange, le losange reste à la tête) : le bouton est la dernière ligne de la fenêtre, 9 px de moins et moins lourd. **Un trait fin revient seulement quand le contenu au-dessus défile** (on ne voyait plus où s'arrêtait la liste). Les icônes de la carte sont celles du site : le grimoire pour Sorts, le sac d'aventurier pour Objets, le masque pour Ma fiche (`GameRoomHelper::PANEL_ICONS`). **« Retour » devient un bouton** : le chevron dans un losange doré de 12 px, comme ceux des fenêtres (il se remplit d'or au survol ; un premier essai à 16 px faisait trop gros), au lieu d'un lien doré nu ; même bouton pour « Autre sort ». « Enregistré dès le clic » prend une coche verte.
-- **Les états sur la carte du joueur** (question d'Anthony : « rage, concentration… ») : une seule ligne d'étiquettes sous le nom, à fond plein et coins de 6 px (pas des pastilles bordées, qui se confondaient avec les losanges de ce qui reste du tour). D'abord ce que le joueur entretient et peut finir, en doré avec une croix : la concentration (« Concentration Lueurs féeriques »), la rage, une attaque téméraire prise ; puis ce que le MJ a posé, avec sa source et sa durée (« Empoisonné Gobelin · 2 tours »), la règle au survol. **Trois au plus, puis « +2 »**, qui ouvre « Ma fiche » où tout est listé : la carte ne grandit que d'une ligne (30 px). La même ligne sur la carte compacte (pendant le tour d'un autre) et hors combat. Elle remplace la ligne « Concentration » et l'étiquette collée au nom. Réglage « Mes états » dans la barre de la maquette (aucun, deux, cinq). Restent voulus : en mode « Visio au centre », les fenêtres passent devant la vidéo ; sur téléphone, les grandes fenêtres prennent l'écran.
+- **Les états sur la carte du joueur** (question d'Anthony : « rage, concentration… ») : une seule ligne d'étiquettes sous le nom, à fond plein et coins de 6 px (pas des pastilles bordées, qui se confondaient avec les losanges de ce qui reste du tour). D'abord ce que le joueur entretient et peut finir, en doré avec une croix : la concentration (« Concentration Lueurs féeriques »), la rage (prise depuis « Actions », décision du 9 décembre), une attaque téméraire prise ; puis ce que le MJ a posé, avec sa source et sa durée (« Empoisonné Gobelin · 2 tours »), la règle au survol. **Trois au plus, puis « +2 »**, qui ouvre « Ma fiche » où tout est listé : la carte ne grandit que d'une ligne (30 px). La même ligne sur la carte compacte (pendant le tour d'un autre) et hors combat. Elle remplace la ligne « Concentration » et l'étiquette collée au nom. Réglage « Mes états » dans la barre de la maquette (aucun, deux, cinq). Restent voulus : en mode « Visio au centre », les fenêtres passent devant la vidéo ; sur téléphone, les grandes fenêtres prennent l'écran.
 - **À vérifier sur le site en codant** : le panneau ouvert du site (`game_room_panels_controller.js#fitPanel`) se place déjà sous ce qui est en haut de sa colonne ; la grande fenêtre de la refonte devra lire la même hauteur (celle de la ligne des caméras, pastille toujours comprise).
 
 ### Qui passe devant qui (de bas en haut)
@@ -425,6 +428,12 @@ Anthony a jugé la carte du tour « mal pensée » sur quatre points : les état
 
 **Taille de la scène** : la maquette simule maintenant l'écran d'Anthony, un MacBook Pro 14 pouces (1512 × 982 points), moins la barre des menus et celles du navigateur : **1512 × 860** (avant, 1440 × 900, plus haut que son écran).
 
+**Hors de mon tour et à terre** (8 décembre, **validé par Anthony le 8 décembre** ; recommandation acceptée : la version « Essai » ne couvrait que mon tour et hors combat, et l'ancienne carte compacte de 54 px restait quand un autre jouait ou quand j'étais à terre) : **la carte garde la même forme dans les trois situations**, 146 px sur ordinateur et 162 px sur téléphone. Elle ne grandit ni ne rétrécit au changement de tour. Même tête (le portrait qui ouvre Ma fiche, le nom coupé par « … », CA et PV), même ligne d'états réservée ; seuls la ligne des réserves et le pied changent :
+- **Un autre joue** : la ligne des réserves dit « ◆ Réaction disponible » (losange vide et gris, « Réaction utilisée », une fois dépensée) ; le pied montre qui joue (sablier doré, « Mirelle joue », « ? joue » pour une créature cachée) et **« Réagir »** à la place de « Finir mon tour », même forme (bouclier ; doré tonal quand sa fenêtre est ouverte, grisé quand la réaction est utilisée). Pas de main de sorts : elle n'est là qu'à mon tour ou hors combat.
+- **À terre** : la ligne des réserves devient « ◆ À terre · inconscient » en rouge (`error-ink`), les PV « 0 » en rouge, le portrait grisé ; le pied montre les jets contre la mort (« Réussites ◆◆◇ Échecs ◆◇◇ », vert `health` et rouge `error-ink`, comme la fenêtre du jet). Le jet lui-même se fait dans la fenêtre du milieu (« On me demande »), comme avant.
+- **Sur téléphone**, les réserves de mon tour tiennent sur deux lignes : la tête garde cette hauteur (56 px) dans les trois situations, sinon la carte sautait de 16 px au début de mon tour.
+- Vérifié à 1512 px et 374 px, en clair et en sombre, nom court et nom de 60 caractères, sans état et avec cinq états : 146 et 162 px partout, rien ne dépasse.
+
 **Limites connues de la main** : ouverte, elle couvre une bande du plateau au-dessus de ma carte (le jeton du joueur peut s'y trouver) ; sans le bandeau, les emplacements restants ne se lisent plus d'un coup d'œil hors du paquet (seules les cartes pâlies le disent).
 
 **Limites connues** : sur téléphone, la ligne des emplacements d'un lanceur de niveau 17 passe sur deux lignes (17 px de plus) ; dans la fenêtre du MJ, « Interaction » passe à la ligne ; les tuiles d'action de la fenêtre portent aussi un losange (décor), à distinguer du losange plein des réserves.
@@ -442,3 +451,111 @@ Anthony a jugé la carte du tour « mal pensée » sur quatre points : les état
   - pousser et ouvrir la PR du correctif 1, quand Anthony le dit ;
   - décider si la branche vide `feature/p3-fighters-window-on-opening` est abandonnée au profit de la barre commune ;
   - la liste des états écrite une fois dans la salle, possible à part.
+
+## Simulation pas à pas du 8 décembre (avec Anthony)
+
+Table locale « Scénario — L'antre du dragon » : Grom (guerrier Champion), Ilvara (magicienne Évocatrice), Mirelle (clerc de la Vie) et Pip (roublard Voleur), niveau 11, contre un jeune dragon rouge, deux guerriers hobgobelins et une gargouille cachée. Chaque étape est jouée dans le navigateur ; ce qui manque est noté ici.
+
+### Points à faire relevés
+
+- [x] **Carte du joueur hors combat** : la carte du tour, situation « Hors combat »
+- [ ] **À faire** (décision d'Anthony du 9 décembre, une fois le scénario des fenêtres du combat fini) · **« Agir » hors combat du MJ** (`exploreActWindow`) : Repos, Expérience, Montrer, Donner au même endroit ; aujourd'hui dispersés (onglet « En jeu » de la fenêtre d'un personnage, menu d'un jeton, panneau « Objets »)
+- [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **Marquer un jeton hors du combat** (idée d'Anthony, à la place d'une fenêtre au lancement) : un réglage sur le jeton, que « Lancer le tour par tour » respecte
+- [x] **Réactions proposées au déplacement** : un pion qui quitte la portée d'un ennemi propose l'attaque d'opportunité, au MJ comme au joueur (fait le 9 décembre, `ReactionOffers::ReachLeft` et `CreatureReachLeft`)
+- [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **Annuler depuis le fil** ce qui ne s'annule pas encore : un déplacement, un jet libre, un objet donné, un changement de tour
+- [ ] **À voir plus tard** (relecture de Julien de la PR #289, décision d'Anthony du 9 décembre) · **Une créature cachée qui réagit se trahit** : `ReactionOffers::CreatureReachLeft` compte aussi les créatures cachées, et le tour du joueur se met en pause (« Le MJ décide d'une réaction… ») ; le joueur comprend qu'une créature invisible est à côté de lui. Pistes : pas de pause pour une créature cachée, ou aucune proposition tant qu'elle n'est pas révélée. **Même chose pour son attaque** (second commentaire de Julien) : la ligne « %{creature} attaque %{target}… perd X PV » (`TurnAttacks::CreatureAttackTold`) part à toute la table avec le vrai nom de la créature, même si son jeton est caché ; la nommer comme `roll_request_origin_text` (jamais une créature dont tous les jetons sont cachés)
+- [ ] **Sorts sur la carte** : zone prévisualisée, sauvegardes demandées, dégâts retirés ; un sort qui dure plusieurs tours (dégâts répétés, durée décomptée), au-delà de la seule concentration
+- [x] **Retirer les comportements ajoutés sans demande** (liste en attente du tri d'Anthony) : fenêtre d'action qui suit le tour, nom d'« Agir » qui change, position gardée d'une fenêtre déplacée, puces marquées d'un clic, « En attente de la réaction de… », actions du modèle recopiées dans les anciennes tables · **Tri fait par Anthony le 9 décembre : tous gardés**
+
+#### Étape 1, narration (avant le combat)
+
+Maquette (`renderBottom` hors combat) : le MJ n'a que son dock, « Agir », « Demander un jet », « Lancer le combat » ; le joueur n'a que sa carte, celle de son tour sans l'économie d'actions (en-tête, états, boutons des actions, « Hors combat »), sans la rangée des vignettes.
+
+- [x] MJ : **« +2 » plus petit qu'une vignette** de combattant (à la taille d'une vignette)
+- [x] MJ : **icône de dés encore sur « Demander un jet »** du dock en narration (retirée seulement du cadre des tours)
+- [ ] MJ : **pas de bouton « Agir »** dans le dock hors combat · **À faire** (décision d'Anthony du 9 décembre ; il rejoint « Agir » hors combat du MJ, plus haut)
+- [x] MJ : la rangée des vignettes reste en narration (la maquette n'a que le dock) : **gardée chez le MJ** (décision d'Anthony)
+- [x] Joueur : **c'est l'ancienne carte** (`_story_card`), au milieu de la rangée des vignettes ; la maquette montre la carte du tour, seule
+- [x] Joueur : **portrait en pointillés** (avatar vide) au lieu des **initiales**, et **barre de PV sous le portrait** en trop (les PV sont déjà dans les valeurs)
+- [x] Joueur : boutons en icônes seules (fiche, inventaire, sorts, dés) au lieu des boutons de la carte du tour : le rail de la carte du tour, avec ce que la carte ouvrait déjà (décision d'Anthony : aucun comportement nouveau)
+- [x] Joueur : petits boutons d'icône **pleins et colorés**, « comme un jeu vidéo », aux couleurs adoucies
+- [x] **Panneaux « Dés » et « Règles » déplaçables** par leur titre, comme les petites fenêtres du tour
+- [x] **Plus d'icône de dés** sur « Lancer » du panneau « Dés » (ni sur les autres « Lancer… » de la salle)
+
+#### Étape 2, lancement et initiative
+
+- [x] Joueur : **la fenêtre d'initiative est la belle fenêtre des jets**, avec les dés du site qui roulent ; le joueur voit son dé et son total (décision d'Anthony), même hauteur avant et après le jet
+
+Maquette : MJ « Initiative » dans « On me demande », vue MJ ; application : table 234 en préparation.
+
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **la fenêtre qui suit les jets** est le grand panneau « Initiative des joueurs » (sablier et « En attente » sur chaque ligne, « Lancer pour eux » sur toute la largeur) ; la maquette a la petite fenêtre de 320 px dans notre DA (titre et losange, lignes serrées, « attend » en italique, pied « 1 en attente » et un petit « Lancer pour eux »), déplaçable
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **le dock devient « Préparation · 3 joueurs en attente », « Prêt » et « Annuler »** ; la maquette garde les trois boutons (Agir, Demander un jet, Tour suivant) et passe en combat dès « Demander l'initiative », sans étape de préparation
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **qui est attendu ne se voit ni sur son portrait ni sur son jeton** (portraits des joueurs estompés ou rangés derrière « +3 ») ; la maquette : pointillés dorés qui respirent et « attend » au-dessus du portrait, bulle « attend » sur le jeton
+- [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **les pastilles des jets** (21, 20, 11, 5) sous les portraits pendant la préparation ; la maquette n'en montre pas, la valeur est dans la fenêtre
+- [x] Joueur : **la fenêtre est modale, au milieu, la salle voilée** (la réaction est faite le 9 décembre : petite carte dorée, pas modale, **au milieu de l'écran** sur la demande d'Anthony, et non au-dessus de la carte comme la maquette ; restent le jet demandé et l'initiative ; pendant la carte dorée du MJ, le tour du joueur est en pause, ses gestes refusés avec une bulle) ; la maquette prévoit une petite carte dorée de 288 px au-dessus de la carte du joueur, le plateau visible, déplaçable (seuls les jets contre la mort restent au milieu) · **Gardé tel quel** (décision d'Anthony du 9 décembre)
+
+#### Étape 3, le premier tour
+
+Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature joue (Mirelle), contre la maquette à 1440 × 900.
+
+- [x] Joueur : **« Réaction disponible » et « Réagir » toujours là quand un autre joue** (fait le 9 décembre : « Réagir » retiré, la fenêtre s'ouvre sur un déclencheur), même sans rien qui la déclenche (question d'Anthony : « pourquoi ça propose à Grom une réaction ? »). La maquette fait pareil ; l'application ne sait pas encore voir un déclencheur (un ennemi qui quitte sa portée : « Réactions proposées au déplacement »)
+- [x] Joueur : **les boutons du tour sont un rail de mots** (Attaquer, Sorts, Actions, Objets) et « Finir mon tour » en secondaire ; la maquette : des tuiles icône et nom (avec « Ma fiche ») et « Finir mon tour » en plaque foncée. Hors combat, la carte a pris de petits boutons d'icône colorés (choix d'Anthony) : les deux cartes ne se ressemblent plus · **Gardé tel quel** (décision d'Anthony du 9 décembre)
+- [x] Plateau : **pas d'anneau doré sur le jeton de celui qui joue** (la maquette l'entoure), et pas de « joue » au-dessus de son portrait (un trait dessous à la place) · **Gardé tel quel** (décision d'Anthony du 9 décembre)
+- [x] Joueur : **pas de bandeau « À vous, Pip »** sur le plateau au début de son tour (à vérifier : il peut n'apparaître qu'au changement de tour) · **Gardé tel quel** (décision d'Anthony du 9 décembre)
+- [x] MJ : le cadre en forme de carte de joueur (« Tour 1 », « Fin du tour par tour », « Tour suivant ») est la décision d'Anthony du 8 décembre ; « Demander un jet » en bouton plein coloré avec son nom, sans anneau doré ; « Faire réagir » remplacé le 9 décembre par la carte dorée de réaction du MJ
+- [x] Joueur : la pastille « Tour 1 · Guerrier hobgobelin joue » retirée (« le joueur n'a pas besoin de savoir les tours »)
+- [x] MJ : **la fenêtre d'action est la carte du joueur**, mêmes morceaux (tête, états, rail) ; « Attaquer » ouvre la fenêtre de toutes ses attaques (le cas le plus fourni, un dragon, ne tenait pas en cases)
+- [x] MJ : **« Jouer ennemi » retiré** : la carte de la créature qui joue s'ouvre seule ; fermée, son portrait dans l'ordre la rouvre
+- [x] Joueur : **« Réagir » seulement sur un vrai déclencheur** (fait le 9 décembre, `ReactionTriggers`) (décision d'Anthony du 9 décembre, « vrais déclencheurs seuls ») : un ennemi qui quitte son allonge, un coup reçu (déjà fait, Bouclier), des dégâts subis, un sort lancé à portée, une chute ; chantier à part
+
+#### Étape 4, les fenêtres pendant le combat (9 décembre, en direct sur la table 234)
+
+Tours 2 et 3 : Grom (joueur) et les créatures (MJ), chaque fenêtre ouverte et utilisée.
+
+- [x] **Attaque d'opportunité** : carte dorée du MJ, tour de Grom en pause, attaque au corps à corps seule, ligne sans dés pour la table (« … : raté »)
+- [x] **Attaque d'une créature à son tour** : arme hors de portée grisée « Hors de portée » et la suivante choisie (corrigé : l'Épée longue restait choisie), ligne sans dés pour la table
+- [x] **Attaquer du joueur** : cible cliquée sur le plateau, toucher puis dégâts, fenêtre fermée après les dégâts ; l'Attaque supplémentaire laisse « Attaquer » allumé (3 attaques à niveau 11)
+- [x] **Jet demandé par le MJ** : la belle fenêtre des jets au milieu, total écrit dans le chat
+- [x] **« Objets » grisé quand il n'y a rien à faire** (demande d'Anthony) : ni objet dont l'action reste, ni arme à prendre ou ranger (`ItemUsesHelper#item_uses_greyed_reason`, « Rien à utiliser dans le sac. »)
+- [x] **Les fenêtres du tour se ferment à la fin du tour** (« Attaquer », « Actions », « Objets ») : « Objets » restait ouverte, ses boutons encore cliquables, pendant le tour du hobgobelin (`frame_dialog_controller.js`, `openWhile` ; la fenêtre « Réaction » n'est pas concernée)
+- [x] Joueur : **« Attaque 2 sur 3 »** dans « Attaquer », comme la fenêtre d'une créature (`TurnAttacksHelper#attack_count_text`)
+
+#### Étape 5, le souffle du dragon (9 décembre, en direct sur la table 234, tour 5)
+
+Grom tire trois fois à l'arc (trois ratés), le hobgobelin A s'approche de Mirelle et la rate, le dragon souffle (« Demander un jet », sauvegarde de Dextérité DD 17, « 16d6 feu ») : 54 lancés une fois, 27 retirés à chacun des quatre, qui réussissent ; le hobgobelin B tire sur Pip et le rate.
+
+- [x] Joueur : **la cible n'est pas gardée d'une attaque à l'autre** : avec trois attaques, il faut recliquer le hobgobelin à chaque fois. Corrigé : la cible de la dernière attaque du tour revient choisie, si elle est encore à portée (`TurnAttacks::LastTarget`)
+- [x] MJ : **la fenêtre d'attaque d'une créature n'a ni le mode (Avantage, Désavantage) ni le bonus** de celle du joueur. Corrigé : « Bonus… » au pied, les mêmes choix que le joueur, le jet par le même calcul (`TurnAttacks::ToHitRoll`)
+- [x] MJ : **le texte d'exemple « 16d6 feu »** du champ des dégâts ressemble à une valeur déjà tapée. Corrigé : « Ex. : 16d6 feu »
+- [x] MJ : **le souffle ne dépense pas l'Action du dragon** : « Demander un jet » de la carte de son tour ne touche pas à ses losanges. Corrigé : ouverte de la carte du tour d'une créature, la fenêtre a la pastille « Dépense son action », cochée, active dès qu'il y a un DD ; les dégâts demandés dépensent l'Action (`RollRequests::CreatureActionSpent`)
+- [x] MJ : **le suivi du jet ne dit pas les dégâts en jeu** (« 16d6 feu, moitié sur une réussite »). Corrigé (`RollRequestTrackerHelper#roll_request_damage_text`)
+- [x] Règle : **l'Esquive totale de Pip** (roublard de niveau 7, moine) n'est pas lue : sur une sauvegarde de Dextérité, réussie il ne prend rien, ratée la moitié ; il a perdu 27 PV au lieu de 0. Corrigé : réglage du modèle `dice_rolls.save_damage` (la capacité, la sauvegarde, la part sur une réussite et sur un échec), lu par `RollRequests::SaveDamageShare` ; le fil dit « Pip réussit son jet (Dérobade) : aucun dégât ». Seulement pour une table créée après `sheet_templates:load` (la table 234 garde sa copie du modèle)
+- [x] MJ : **la créature qui joue est rangée derrière « +2 »** dans la rangée des vignettes : on ne voit pas qui joue. Corrigé : la place de qui joue (`data-plays`) n'est jamais rangée (`party_fit_controller.js`)
+- [x] Plateau : **la trace du dernier déplacement de Grom (« 3 m ») reste** deux tours plus tard, alors qu'il n'a pas bougé depuis. Corrigé : elle part quand son tour suivant commence (`TurnByTurn#start_the_turn_of_the_current_fighter`), le plateau du MJ renvoyé (`PassesTheTurn#forgetting_the_trail`)
+- [x] MJ : **au tour d'un joueur, aucune carte ne s'ouvre** pour le MJ (celle d'une créature s'ouvre seule) : gardé, décision d'Anthony du 9 décembre. Le MJ voit déjà le plateau, le fil et les PV, la carte dorée s'ouvre seule pour une réaction ; une carte de plus cacherait le plateau pendant le déplacement du joueur. Le portrait du joueur dans l'ordre ouvre sa fiche
+- [x] Joueur : **Second souffle** (action bonus, 1d10 + niveau) et **Fougue** (sans action, une Action de plus) dans « Actions », avec leurs usages ; « Actions » reste allumé tant qu'une de ses actions reste ; **deux losanges devant « Action »** après une Fougue (demande d'Anthony)
+- [x] MJ : **« Demander un jet »** : toute la table cochée, un clic sur un nom choisit cette personne seule (les clics suivants en ajoutent)
+- [x] MJ : **le souffle du dragon** : « Demander un jet » avec « Dégâts sur un échec » (16d6 feu) et « Moitié sur une réussite » ; le serveur retire les dégâts quand tout le monde a lancé (le cône sur la carte viendra avec « Sorts lancés sur la carte »)
+- [x] MJ : **les dégâts en plus d'une attaque** lancés avec les premiers (« 1d10+8 tranchants + 2d4 feu », chacun contre les défenses de son type, doublés par un critique)
+- Gardé (décision du 6 décembre) : le MJ voit le trajet de Grom en pointillés jusqu'à son déplacement suivant ; pendant les tours, jusqu'au début de son tour suivant au plus tard
+
+#### Étape 6, sorts, soins et jets contre la mort (9 décembre, en direct sur la table 234, tours 6 à 8)
+
+Mirelle soigne le groupe (« Mot de guérison de groupe », 2d4+9 chacun) et frappe le hobgobelin A ; Ilvara lance « Boule de feu » (le MJ demande la sauvegarde) : le hobgobelin B la rate, prend 30 (11 comptés), meurt et quitte l'ordre ; le dragon attaque trois fois, puis souffle sur Ilvara seule (sauvegarde réussie, 25 PV retirés sur 51) ; le MJ la met à 0 PV pour la suite ; à son tour, elle rate son premier jet contre la mort (5).
+
+- [x] Plateau : **un jeton déplacé par le MJ dans l'éditeur de carte de la salle garde sa trace** : les pointillés ne mènent plus au jeton (`BoardTokensEditor#move_tokens` n'efface pas `last_walk`) → **corrigé** : `move_tokens` efface `last_walk` avec la case
+- [x] MJ : **la cible n'est pas gardée d'une attaque à l'autre pour une créature** (la 3e Lacération du dragon), alors qu'elle l'est pour un joueur → **corrigé** : `TurnAttacks::LastTarget` lit aussi les attaques d'une créature, `TurnAttacks::CreatureAim` choisit la cible et l'attaque d'avant
+- [x] MJ : **à 800 px, la fenêtre « Attaquer » s'ouvre sur les cibles ou sur l'attaquant**, et grandit vers le haut quand « Bonus… » s'ouvre → **corrigé** : sans place à gauche, la fenêtre se pose au-dessus de la carte, du côté qui cache le moins de cibles (`frame_dialog_controller.js#placeAboveIt`)
+- [x] Joueur et MJ : **avec l'Avantage, la fenêtre du dé montre deux dés sans le mot « Avantage »** (la ligne du fil le dit) → **corrigé** : « Avantage : … » sous le titre (`attack_roll_mode_line`)
+- [x] Joueur : **un sort de soin lancé n'a ni dé ni résultat** : la carte se ferme, les PV montent (2d4+9, justes) et seul le fil le dit → **corrigé** : fenêtre des dés, une carte par cible (`spell_casts/_heal_window`)
+- [x] Joueur : **la main des sorts cache le bas du plateau**, jetons des cibles compris → **corrigé** : le plateau remonte tant que la main est ouverte (`board:covered`, `board_zoom_controller.js#keepClearOf`), puis revient
+- [x] Joueur et MJ : **« Lancer » d'une Boule de feu dépense seulement l'emplacement** : le MJ demande la sauvegarde à part (prévu : « Sorts lancés sur la carte ») → **corrigé en partie** : « Demander un jet » du MJ, au tour du joueur qui vient de lancer un sort, s'ouvre sur son DD des sorts, personne de coché (`RollRequests::SpellJustCast`) ; la sauvegarde automatique reste dans « Sorts lancés sur la carte »
+- [x] MJ : **« Demander un jet » au tour d'un joueur coche ce joueur**, même pour la sauvegarde contre son propre sort de zone → **corrigé** : après son sort, personne n'est coché
+- [x] MJ : **deux « Guerrier hobgobelin » dans « À qui »** de « Demander un jet », sans le A et le 2 du plateau → **corrigé** : nom numéroté du jeton (« Guerrier hobgobelin 2 »), dans « À qui » et le suivi des réponses
+- [x] Joueur : **la fenêtre d'une sauvegarde demandée ne dit pas ce qui est en jeu** (« 16d6 feu, moitié sur une réussite »), ni qui la provoque → **corrigé** : l'enjeu et « Provoqué par … » sous le titre (`roll_requests.origin_character_id`, `RollRequests::Origin`)
+- [x] Joueur : **à 0 PV, son tour ne se voit pas** : sa carte n'a ni « Finir mon tour » ni « C'est votre tour », seulement la fenêtre des jets contre la mort, et le MJ passe le tour → **corrigé** : contour doré, « Votre tour », « Lancer le jet » puis « Finir mon tour » sur sa carte
+- [x] Règle : **« Lancer le jet » contre la mort reste proposé après le jet du tour** : le serveur accepte plusieurs jets dans le même tour (`CharacterVitalsController#death_save` ne vérifie que `dying?`) → **corrigé** : un jet par tour, à son tour (`CharacterSheets::DeathSaveTurn`, la manche gardée sur la ligne du fil), refusé sinon avec une bulle
+- [x] MJ : **retirer beaucoup de PV d'un coup** (29 ici) demande 29 clics sur − : pas de champ où taper les dégâts → **corrigé** : champ « PV » avec « Dégâts » et « Soins » sous les PV, chez le MJ (`TypedHitPoints`)
+- [x] MJ : **0 PV** : état « Inconscient », vitesse à 0, « À terre · inconscient » et le crâne sur la vignette et le jeton, fenêtre des jets contre la mort chez le joueur ; l'échec compté (1 sur 3), écrit au fil
+- [x] MJ : **la sauvegarde ratée tue une créature** : le hobgobelin B quitte l'ordre ; le souffle dépense l'Action du dragon (« Dépense son action »)
+

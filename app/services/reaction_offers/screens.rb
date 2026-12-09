@@ -24,6 +24,16 @@ module ReactionOffers
       end
     end
 
+    # The game master's gold card above his card of the turn, shown while a creature may strike the character who plays
+    def make_react
+      @game_table.in_its_language do
+        Turbo::StreamsChannel.broadcast_replace_to(@game_table, GameTableChannel::GAME_MASTER_AUDIENCE,
+                                                   target: ReactionPromptsHelper::MAKE_REACT_ID,
+                                                   partial: "game_rooms/make_react",
+                                                   locals: { game_table: @game_table })
+      end
+    end
+
     # line: a hit of the creature, nil for a line written before it kept its creature, or one removed since
     def to_game_master(line)
       token = BoardToken.find_by(id: line.event_params["creature_token_id"])

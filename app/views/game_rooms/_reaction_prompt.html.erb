@@ -1,44 +1,59 @@
-<%# The window of a player whose character a creature just hit, out of its turn (ReactionOffers, decisions of Anthony,
-    4 December; maquette docs/prototypes/turn-actions.html): « Réaction », who hits, its roll against the armour class
-    of the character, then a button for each spell it may cast out of its turn (« Lancer Bouclier », with what it
+<%# The window of a player whose character may react, out of its turn, on a real trigger (ReactionOffers,
+    ReactionTriggers, decisions of Anthony, 4 and 9 December; maquette docs/prototypes/turn-actions.html): « Réaction »,
+    what happened (a hit and its roll against the armour class, a damage...), then the attack of opportunity with each
+    melee weapon when a creature left the reach, « Autre réaction » in the player's own words, then a button for each spell it may cast out of its turn (« Lancer Bouclier », with what it
     spends: the reaction, the lowest slot left) and « Ignorer ». No timer: it stays until the player answers. Sent on
-    the player's own stream (ReactionOffers::Screens), rendered again by the room while the hit waits. Framed like the
-    window of a roll asked by the game master, whose controller it shares (Escape does nothing while it waits) %>
+    the player's own stream (ReactionOffers::Screens), rendered again by the room while the hit waits. A small gold card
+    in the middle of the screen, not modal (mockup turn-bottom.html, family B): the board stays seen and in use; moved
+    by its head (game_rooms/_reaction_card) %>
 <div id="<%= ReactionPromptsHelper::PROMPT_ID %>">
   <% if line %>
     <% token = reaction_target(line) %>
-    <% choices = reaction_choices(token) %>
-    <% action_label = reaction_action_label(token, choices) %>
+    <% choices = reaction_choices(token, trigger: reaction_trigger(line)) %>
+    <% weapons = reaction_opportunity_lines(token, line) %>
+    <% action_label = reaction_action_label(token, choices, weapons) %>
     <% path = game_table_chat_message_reaction_path(line.game_table, line) %>
-    <dialog aria-labelledby="reaction-prompt-title" aria-describedby="reaction-prompt-roll" tabindex="-1"
-            class="m-auto w-[min(340px,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-black/55"
-            data-controller="roll-request-prompt" data-roll-request-prompt-awaited-value="true"
-            data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen">
-      <div class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %>">
-        <span class="pointer-events-none absolute inset-[7px] rounded-[13px] border border-(--line-art)" aria-hidden="true"></span>
-        <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
-        <%= render "game_tables/character_steps/spells/card_fan", css_class: "w-12" %>
-        <% if action_label %>
-          <p class="mt-2 text-[10px] font-bold tracking-[0.16em] text-brass uppercase"><%= action_label %></p>
-        <% end %>
-        <h2 id="reaction-prompt-title" class="mt-1 text-lg leading-tight font-extrabold text-balance text-ink">
-          <%= t(".hit", creature: line.event_params["creature"]) %>
-        </h2>
-        <p id="reaction-prompt-roll" class="mt-2 text-sm text-muted"><%= reaction_hit_text(line, token) %></p>
-        <div class="mt-5 flex w-full flex-col gap-4">
-          <% choices.each do |choice| %>
-            <div class="flex flex-col gap-1.5">
-              <%= button_to path, params: { spell: choice.spell["key"], slot: choice.slot }, form_class: "w-full",
-                                  class: "#{button_classes(:primary, full_width: true)} gap-2" do %>
-                <%= render "shared/icons/wand_sparkles", css_class: "size-4" %><%= t(".cast", spell: choice.spell["name"]) %>
-              <% end %>
-              <p class="text-xs text-muted"><%= reaction_cost_text(choice, action_label) %></p>
-            </div>
+    <% answers = capture do %>
+      <% choices.each do |choice| %>
+        <div class="flex flex-col gap-1.5">
+          <%= button_to path, params: { spell: choice.spell["key"], slot: choice.slot }, form_class: "w-full",
+                              class: button_classes(:primary, full_width: true) do %>
+            <%= t(".cast", spell: choice.spell["name"]) %>
           <% end %>
-          <%= button_to t(".ignore"), path, method: :delete, form_class: "w-full",
-                                            class: button_classes(:secondary, full_width: true) %>
+          <p class="text-xs text-muted"><%= reaction_cost_text(choice, action_label) %></p>
         </div>
-      </div>
-    </dialog>
+      <% end %>
+      <% if weapons.any? %>
+        <%# The weapon alone: the line above says it is an attack of opportunity, a long name is cut, whole in the tooltip %>
+        <div class="flex flex-col gap-1.5">
+          <% weapons.each do |weapon, index| %>
+            <%= button_to path, params: { attack: index }, form_class: "w-full", title: weapon["name"],
+                                class: button_classes(:primary, full_width: true) do %>
+              <span class="min-w-0 truncate"><%= weapon["name"] %></span>
+            <% end %>
+          <% end %>
+          <p class="text-xs text-muted"><%= t(".cost", action: action_label.to_s.downcase_first) %></p>
+        </div>
+      <% end %>
+      <% if described_reaction_offered?(token) %>
+        <%# In the player's own words, asked once opened: no script needed %>
+        <details class="group flex flex-col">
+          <summary class="<%= button_classes(:secondary, full_width: true) %> list-none [&::-webkit-details-marker]:hidden">
+            <%= t(".described") %>
+          </summary>
+          <%= form_with url: path, class: "mt-2 flex flex-col gap-2" do %>
+            <%= text_field_tag :text, nil, maxlength: GeneralActions::Take::TEXT_MAX_LENGTH, required: true,
+                              autocomplete: "off", class: SimpleFormFieldClasses::INPUT,
+                              placeholder: t(".described_placeholder", name: token.displayed_name),
+                              aria: { label: t(".described") } %>
+            <%= button_tag t(".described_submit"), class: button_classes(:primary, full_width: true) %>
+          <% end %>
+        </details>
+      <% end %>
+      <%= button_to t(".ignore"), path, method: :delete, form_class: "w-full",
+                                        class: button_classes(:secondary, full_width: true) %>
+    <% end %>
+    <%= render "game_rooms/reaction_card", id: "reaction-prompt", kicker: action_label, title: reaction_title(line),
+                                           detail: reaction_detail(line, token), answers: %>
   <% end %>
 </div>

@@ -1,16 +1,18 @@
-<%# A number between − and + inside its field (QuantitySteppersHelper): shape :pill on its own, :box beside a button.
+<%# A number between − and + inside its field (QuantitySteppersHelper): shape :pill on its own, :box beside a button;
+    size :compact in a small window of the turn (with QuantitySteppersHelper::COMPACT_QUANTITY_INPUT_CLASSES).
     input: the number field, with the classes QuantitySteppersHelper::QUANTITY_INPUT_CLASSES and the target
     number-stepper input; label: what the number counts, which names the buttons; data: more data of the block (a
     target of the page). The buttons are hidden without JavaScript (not-scripted:), where the number is typed %>
 <% shape = local_assigns.fetch(:shape, :pill) %>
-<%= tag.div class: quantity_stepper_classes(shape), data: { controller: "number-stepper", **local_assigns.fetch(:data, {}) } do %>
-  <button type="button" class="<%= quantity_stepper_button_classes(shape) %> not-scripted:hidden"
+<% size = local_assigns.fetch(:size, :normal) %>
+<%= tag.div class: quantity_stepper_classes(shape, size), data: { controller: "number-stepper", **local_assigns.fetch(:data, {}) } do %>
+  <button type="button" class="<%= quantity_stepper_button_classes(shape, size) %> not-scripted:hidden"
           aria-label="<%= t("shared.quantity_stepper.decrease", label: label) %>"
           data-number-stepper-target="button" data-action="number-stepper#decrease">
     <%= render "shared/icons/minus", css_class: "size-3.5" %>
   </button>
   <%= input %>
-  <button type="button" class="<%= quantity_stepper_button_classes(shape) %> not-scripted:hidden"
+  <button type="button" class="<%= quantity_stepper_button_classes(shape, size) %> not-scripted:hidden"
           aria-label="<%= t("shared.quantity_stepper.increase", label: label) %>"
           data-number-stepper-target="button" data-action="number-stepper#increase">
     <%= render "shared/icons/plus", css_class: "size-3.5" %>

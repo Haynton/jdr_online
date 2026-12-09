@@ -25,6 +25,7 @@
       <span class="block text-sm font-medium text-muted"><%= t(".against", target: target.token.numbered_name) %></span>
     <% end %>
   </h2>
+  <%= attack_roll_mode_line(chat_message.event_params) unless creature_damage_line?(chat_message) %>
   <div class="my-3 flex min-h-28 w-full items-center justify-center" aria-hidden="true">
     <%= render "shared/dice_roll_card", roll: chat_message.event_params, bare: true, stays: true %>
   </div>
@@ -40,9 +41,9 @@
         <%= hidden_field_tag :from, "window", id: nil %>
         <%= hidden_field_tag :attack, attack_index, id: nil %>
         <%= hidden_field_tag :target, target&.token&.id, id: nil %>
-        <button type="submit" name="part" value="damage" class="<%= button_classes(:primary, full_width: true) %> gap-2"
+        <button type="submit" name="part" value="damage" class="<%= button_classes(:primary, full_width: true) %>"
                 data-creature-attack-roll-target="next">
-          <%= render "shared/icons/dices", css_class: "size-4" %><%= t(".roll_damage") %>
+          <%= t(".roll_damage") %>
         </button>
       <% end %>
     <% end %>

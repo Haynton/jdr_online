@@ -1,0 +1,26 @@
+<%# Down: the death saving throws, read as gems (CharacterDeathSaves), rolled from their window
+    (game_rooms/vitals/_death_saves_window); on its own turn, « Lancer le jet » once, then « Finir mon tour » %>
+<div class="<%= PlayerTurnCardsHelper::FOOT_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.actions")) %>>
+  <% successes = character.death_save_successes %>
+  <% failures = character.death_save_failures %>
+  <p class="<%= PlayerTurnCardsHelper::DEATH_SAVES_CLASSES %>" <%= tag.attributes(data: spec_tag("turn-card.death-saves")) %>>
+    <span class="sr-only"><%= t("game_rooms.player_turn_card.death_saves", successes:, failures:, needed: character.death_saves_needed) %></span>
+    <span aria-hidden="true"><%= t("game_rooms.vitals.death_saves.successes") %></span>
+    <span class="inline-flex gap-1.5"><%= safe_join(player_turn_death_pips(character, :successes, successes)) %></span>
+    <span class="ml-2" aria-hidden="true"><%= t("game_rooms.vitals.death_saves.failures") %></span>
+    <span class="inline-flex gap-1.5"><%= safe_join(player_turn_death_pips(character, :failures, failures)) %></span>
+  </p>
+  <% if token&.its_turn? %>
+    <% roll_offered = CharacterSheets::DeathSaveTurn.new(character).offered? %>
+    <div class="ml-auto flex shrink-0 gap-2">
+      <% if roll_offered %>
+        <%= button_to t("game_rooms.vitals.death_saves.roll"), death_save_game_table_character_vital_path(character.game_table, character),
+                      method: :post, class: PlayerTurnCardsHelper::REACT_CLASSES, form_class: "flex",
+                      aria: { label: t("game_rooms.vitals.death_saves.roll_for", name: character.name) } %>
+      <% end %>
+      <%= button_to t("game_rooms.player_turn_card.end_turn"), game_table_turn_end_path(character.game_table),
+                    params: { from: token.id }, form_class: "flex",
+                    class: PlayerTurnCardsHelper::END_TURN_CLASSES.fetch(roll_offered ? :left : :nothing_left) %>
+    </div>
+  <% end %>
+</div>

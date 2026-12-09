@@ -66,6 +66,15 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert_select "#roll-request-title span", text: "Intelligence"
   end
 
+  test "the player's window says the damage at stake, as the game master's tracker does" do
+    send_request(sides: 20, count: 1, difficulty: 17, damage: "16d6 feu", half_on_success: true)
+    sign_in @player
+
+    get game_table_path(@game_table)
+
+    assert_select "##{RollRequestsHelper::PROMPT_ID} p", text: "16d6 feu, moitié sur une réussite"
+  end
+
   test "without the die of the checks, the game master asks free dice only" do
     sheet_template = @game_table.sheet_template
     sheet_template.character_fields["dice_rolls"].delete("checks")
@@ -279,6 +288,17 @@ class RollRequestsTest < ActionDispatch::IntegrationTest
     assert first.reload.closed?
     assert_not second.closed?
     assert_equal second.answers.first, RollRequestAnswer.awaited_by(@participation)
+  end
+
+  test "a request closed after another opened keeps the follow-up of the open one for the game master" do
+    first = send_request(field_key: "arcana")
+    second = send_request(field_key: "intelligence")
+    game_master_stream = capture_turbo_stream_broadcasts([@game_table, GameTableChannel::GAME_MASTER_AUDIENCE]) do
+      RollRequests::Screens.new(@game_table).show(first.reload)
+    end
+
+    tracker = game_master_stream.find { |stream| stream["target"] == RollRequestsHelper::TRACKER_ID }
+    assert_includes tracker.to_html, RollRequests::RequestLabel.new(second).text
   end
 
   test "free dice: the dice asked, plus the bonus" do

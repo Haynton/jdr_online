@@ -30,7 +30,40 @@ class ReactionOffersTest < ActionDispatch::IntegrationTest
       assert_select "button", text: "Lancer Bouclier"
       assert_select "p", text: "Utilise votre réaction et un emplacement de niveau 1."
       assert_select "button", text: "Projectile magique", count: 0
+      # Représailles infernales answers a damage, not a hit
+      assert_select "button", text: /Représailles infernales/, count: 0
     end
+  end
+
+  test "a damage taken offers the spells that answer it, and only them" do
+    give_grom_hit_points
+    line = goblin_wounds(3)
+
+    assert_equal ReactionOffers::AWAITED, line.event_params["reaction"]
+    sign_in @player
+    get game_table_path(@game_table)
+    assert_select "##{ReactionPromptsHelper::PROMPT_ID} dialog" do
+      assert_select "h2", text: "Gobelin vous blesse"
+      assert_select "p", text: "Cimeterre : 5 dégâts."
+      assert_select "button", text: "Lancer Représailles infernales"
+      assert_select "button", text: "Lancer Bouclier", count: 0
+    end
+
+    post game_table_chat_message_reaction_path(@game_table, line), params: { spell: "hellish-rebuke", slot: "1" },
+                                                                   as: :turbo_stream
+    assert_response :ok
+    assert_equal ReactionOffers::CAST, line.reload.event_params["reaction"]
+  end
+
+  test "a spell that does not answer the hit is refused, the line still waits" do
+    line = goblin_rolls(16)
+    sign_in @player
+
+    post game_table_chat_message_reaction_path(@game_table, line), params: { spell: "hellish-rebuke", slot: "1" },
+                                                                   as: :turbo_stream
+
+    assert_empty @grom_token.reload.turn_actions_spent
+    assert_equal ReactionOffers::AWAITED, line.reload.event_params["reaction"]
   end
 
   test "nothing is offered for a miss, a reaction spent, no spell to cast, or out of the turns" do
