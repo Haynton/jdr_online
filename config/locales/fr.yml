@@ -731,6 +731,7 @@ fr:
   jukebox:
     moods:
       combat: "Combat"
+      inn: "Auberge"
   layouts:
     settings:
       back_to_settings: "Paramètres"

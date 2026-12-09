@@ -760,6 +760,7 @@ en:
   jukebox:
     moods:
       combat: "Combat"
+      inn: "Inn"
   layouts:
     settings:
       back_to_settings: "Settings"
