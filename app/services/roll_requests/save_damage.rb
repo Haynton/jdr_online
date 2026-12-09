@@ -83,8 +83,8 @@ module RollRequests
       players, creatures = tokens.map { |token| token.character.reload }.partition(&:pc?)
       players.each { |character| CharacterValuesSender.new(character).to_the_table }
       creatures.each { |character| send_to_the_game_master(character) }
-      concentrating = players.find(&:concentration_spell)
-      ConcentrationSave.new(concentrating, wound_of(concentrating)).call if concentrating
+      concentrating = players.select(&:concentration_spell)
+      ConcentrationSave.new(concentrating.to_h { |character| [character, wound_of(character)] }).call
     end
 
     def send_to_the_game_master(character)

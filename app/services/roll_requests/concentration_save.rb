@@ -1,38 +1,50 @@
 module RollRequests
-  # The saving throw a player's character makes when it is hurt while concentrating (decision of Anthony, 5 December,
-  # the rule of the template: « une sauvegarde de Constitution après des dégâts : DD 10 ou la moitié des dégâts si
-  # plus haut, 30 au plus »): the server asks it itself, like a roll of the game master (Sender: the window of the
-  # player, the follow-up of the game master), the field and the difficulty the template declares
-  # (spell_casting.concentration_save, SpellCasting), in the mode an option picked gives (« Esprit occulte »: advantage,
-  # Character#concentration_save_mode_key). Its failure ends the concentration (AnswerRoller,
-  # ConcentrationLoss). Fallen to 0 hit points, the character can no longer concentrate: it ends at once, without a
-  # roll. A template that asks no such saving throw, or a damage of 0, changes nothing
+  # The saving throws the characters of the players make when they are hurt while concentrating (decision of Anthony,
+  # 5 December, the rule of the template: DD 10 or half the damage if higher, 30 at most): asked by the server itself,
+  # one request for all those hurt at once (a breath), each against the difficulty of its own damage and in its own
+  # mode (« Esprit occulte »: advantage), on its answer (decision of Anthony of 9 December). Its failure ends the
+  # concentration (AnswerRoller, ConcentrationLoss). Fallen to 0 hit points, it ends at once, without a roll
   class ConcentrationSave
-    def initialize(character, damage)
-      @character = character
-      @damage = damage.to_i
-      @spell_casting = character.game_table.spell_casting
+    # wounds: the damage each character took, { character => damage }
+    def initialize(wounds)
+      @wounds = wounds.select { |character, damage| character&.concentration_spell && damage.to_i.positive? }
+      @game_table = @wounds.keys.first&.game_table
     end
 
     def call
-      return unless @character.concentration_spell && @damage.positive? && @spell_casting.concentration_save_field
-      return ConcentrationLoss.new(@character).call if @character.at_zero_hit_points?
+      return if @wounds.empty? || !spell_casting.concentration_save_field
 
-      Sender.new(game_master, asked).call
+      fallen, standing = @wounds.keys.partition(&:at_zero_hit_points?)
+      fallen.each { |character| ConcentrationLoss.new(character).call }
+      Sender.new(game_master, asked(standing)).call if standing.any?
     rescue Sender::InvalidRequest
       nil
     end
 
     private
 
-    def game_master
-      @character.game_table.participations.game_master.first
+    def spell_casting
+      @spell_casting ||= @game_table.spell_casting
     end
 
-    def asked
-      { participation_ids: [@character.participation_id], field_key: @spell_casting.concentration_save_field,
-        difficulty: @spell_casting.concentration_save_difficulty(@damage), purpose: RollRequest::CONCENTRATION,
-        mode_key: @character.concentration_save_mode_key }
+    def game_master
+      @game_table.participations.game_master.first
+    end
+
+    # The request keeps a difficulty and a mode shared by all, for its window and its follow-up
+    def asked(characters)
+      own = characters.to_h { |character| [character.participation_id, own_roll(character)] }
+      { participation_ids: own.keys, field_key: spell_casting.concentration_save_field,
+        purpose: RollRequest::CONCENTRATION, own:, **shared(own.values) }
+    end
+
+    def own_roll(character)
+      { difficulty: spell_casting.concentration_save_difficulty(@wounds[character].to_i),
+        mode_key: character.concentration_save_mode_key }
+    end
+
+    def shared(rolls)
+      %i[difficulty mode_key].to_h { |key| [key, rolls.map { |roll| roll[key] }.uniq.one? ? rolls.first[key] : nil] }
     end
   end
 end

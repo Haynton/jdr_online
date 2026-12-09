@@ -60,6 +60,12 @@ class RollRequest < ApplicationRecord
     Array(game_table.dice_rolls["modes"]).find { |candidate| candidate["key"] == mode_key } if mode_key
   end
 
+  # The difficulty and the mode of each player who rolls against their own (RollRequests::Sender, own)
+  def own_rolls
+    answers.select { |answer| answer.participation_id && answer.own_difficulty? }
+           .to_h { |answer| [answer.participation_id, answer.slice(:difficulty, :mode_key).compact] }
+  end
+
   def deals_damage?
     damage.present?
   end

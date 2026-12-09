@@ -26,12 +26,12 @@
           <% end %>
         </h2>
         <ul class="mt-3 flex flex-wrap justify-center gap-1.5">
-          <% if request.mode %>
-            <li class="<%= badge_classes(:game_master) %>"><%= request.mode["label"] %></li>
+          <% if answer.mode %>
+            <li class="<%= badge_classes(:game_master) %>"><%= answer.mode["label"] %></li>
           <% end %>
           <li class="<%= badge_classes(:pending) %>"><%= t(".modifier", value: roll_request_modifier_text(answer.modifier)) %></li>
-          <% if request.difficulty %>
-            <li class="<%= badge_classes(:pending) %>"><%= roll_prompt_difficulty(request) %></li>
+          <% if answer.difficulty %>
+            <li class="<%= badge_classes(:pending) %>"><%= roll_prompt_difficulty(answer) %></li>
           <% end %>
         </ul>
         <div class="my-4 flex min-h-28 w-full flex-col items-center justify-center">
@@ -65,13 +65,13 @@
         <% else %>
           <%= button_to game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
                         form_class: "w-full", class: button_classes(:primary, full_width: true) do %>
-            <%= t(".roll", dice: "#{roll_request_dice_count(request)}d#{request.sides}") %>
+            <%= t(".roll", dice: "#{roll_answer_dice_count(answer)}d#{request.sides}") %>
           <% end %>
           <% if request.game_table.manual_dice_rolls? %>
             <div class="w-full"><%= render "shared/divider", text: t(".or") %></div>
             <%= form_with url: game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
                           scope: :roll_request_answer, class: "flex w-full items-end gap-2 text-left" do %>
-              <% roll_request_dice_count(request).times do |index| %>
+              <% roll_answer_dice_count(answer).times do |index| %>
                 <label class="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink">
                   <%= t(".typed_die", number: index + 1, sides: request.sides) %>
                   <input type="number" name="roll_request_answer[faces][]" min="1" max="<%= request.sides %>" required

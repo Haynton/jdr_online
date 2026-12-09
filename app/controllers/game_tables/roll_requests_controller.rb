@@ -46,7 +46,7 @@ module GameTables
     def request_params
       asked = params.require(:roll_request).permit(:field_key, :sides, :count, :bonus, :mode_key, :difficulty,
                                                    :result_seen_by, :damage, :half_on_success,
-                                                   participation_ids: [], character_ids: [])
+                                                   participation_ids: [], character_ids: [], own: {})
       asked.to_h.symbolize_keys
     end
 

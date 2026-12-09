@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_084832) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -299,6 +299,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_084832) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "character_id"
+    t.integer "difficulty"
+    t.string "mode_key"
     t.index ["character_id"], name: "index_roll_request_answers_on_character_id"
     t.index ["participation_id"], name: "index_roll_request_answers_on_participation_id"
     t.index ["roll_request_id", "character_id"], name: "index_roll_request_answers_on_roll_request_id_and_character_id", unique: true

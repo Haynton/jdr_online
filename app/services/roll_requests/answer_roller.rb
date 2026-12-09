@@ -45,7 +45,7 @@ module RollRequests
 
     def roll
       DiceRolls::Roller.new(count: @request.count, sides: @request.sides, bonus: @answer.modifier,
-                            mode: @request.mode, faces: @faces, random: @random).call
+                            mode: @answer.mode, faces: @faces, random: @random).call
     end
 
     def character
@@ -56,7 +56,7 @@ module RollRequests
     def fill(result)
       now = Time.current
       filled = RollRequestAnswer.awaited.where(id: @answer.id)
-                                .update_all(total: result.total, notation: notation(result, @request.mode),
+                                .update_all(total: result.total, notation: notation(result, @answer.mode),
                                             dice: result.dice, rolled_at: now, updated_at: now)
       raise DiceRolls::Roller::InvalidRoll, "rolled meanwhile" if filled.zero?
 

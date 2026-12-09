@@ -103,7 +103,7 @@ module GameTables
         return send_to_the_game_master(wounded) unless wounded.character.pc?
 
         send_to_the_table(wounded.character)
-        RollRequests::ConcentrationSave.new(wounded.character, @chat_message.event_params["damage"]).call
+        RollRequests::ConcentrationSave.new(wounded.character => @chat_message.event_params["damage"]).call
       end
 
       def send_to_the_table(character)

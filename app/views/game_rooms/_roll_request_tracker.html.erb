@@ -24,6 +24,8 @@
           <li class="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm">
             <%= render "characters/avatar", character: answer.roller, css_class: "size-7", round: true, initials: true %>
             <span class="min-w-0 flex-1 truncate font-semibold text-ink"><%= answer.roller_name %></span>
+            <% own_difficulty = roll_answer_own_difficulty_text(answer) %>
+            <% if own_difficulty %><span class="shrink-0 text-xs text-muted"><%= own_difficulty %></span><% end %>
             <% if answer.rolled? %>
               <span class="font-bold text-ink tabular-nums" title="<%= answer.notation %>"><%= answer.total %></span>
               <% if answer.outcome %>

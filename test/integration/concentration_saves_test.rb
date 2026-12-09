@@ -79,7 +79,7 @@ class ConcentrationSavesTest < ActionDispatch::IntegrationTest
     character = grom
     def character.concentration_save_mode_key = "disadvantage"
 
-    RollRequests::ConcentrationSave.new(character, 8).call
+    RollRequests::ConcentrationSave.new(character => 8).call
 
     assert_equal "disadvantage", @game_table.roll_requests.last.mode_key
   end

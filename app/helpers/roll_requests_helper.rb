@@ -24,10 +24,10 @@ module RollRequestsHelper
   end
 
   # The difficulty of a roll of the game master stays theirs; the one of a concentration is the rule's, said
-  def roll_prompt_difficulty(request)
-    return t("game_rooms.roll_request_prompt.difficulty_kept") unless request.concentration?
+  def roll_prompt_difficulty(answer)
+    return t("game_rooms.roll_request_prompt.difficulty_kept") unless answer.roll_request.concentration?
 
-    t("game_rooms.roll_request_prompt.difficulty", value: request.difficulty)
+    t("game_rooms.roll_request_prompt.difficulty", value: answer.difficulty)
   end
 
   # « Vous gardez votre concentration. » once a saving throw of concentration is rolled, nil for the others
@@ -77,9 +77,9 @@ module RollRequestsHelper
     based_on unless based_on.nil? || roll_request_title(request).downcase.include?(based_on.downcase)
   end
 
-  # How many dice the window shows: the dice of a mode (advantage rolls two), else the dice asked
-  def roll_request_dice_count(request)
-    [request.mode ? request.mode["dice"] : request.count, MOST_DICE_SHOWN].min
+  # How many dice the window shows: the dice of its mode (advantage rolls two), else the dice asked
+  def roll_answer_dice_count(answer)
+    [answer.mode ? answer.mode["dice"] : answer.roll_request.count, MOST_DICE_SHOWN].min
   end
 
   # « +5 », « −1 », « 0 »
@@ -93,10 +93,19 @@ module RollRequestsHelper
      roll_request_awaited_text(request)].compact.join(" · ")
   end
 
+  # Each answer against its own: said on its line (roll_answer_own_difficulty_text)
   def roll_request_difficulty_text(request)
+    return if request.answers.any?(&:own_difficulty?) && request.difficulty.nil?
     return t("game_rooms.roll_request_tracker.no_difficulty") unless request.difficulty
 
     t("game_rooms.roll_request_tracker.difficulty", value: request.difficulty)
+  end
+
+  # « DD 14 » on the line of an answer when the answers of its request have their own
+  def roll_answer_own_difficulty_text(answer)
+    return if answer.roll_request.difficulty || !answer.own_difficulty?
+
+    t("game_rooms.roll_request_tracker.difficulty", value: answer.difficulty)
   end
 
   def roll_request_bonus_text(request)
@@ -114,7 +123,7 @@ module RollRequestsHelper
 
   # One « ? » per die before the roll, and when the game master keeps the result
   def roll_prompt_hidden_faces(answer)
-    Array.new(roll_request_dice_count(answer.roll_request), "?")
+    Array.new(roll_answer_dice_count(answer), "?")
   end
 
   # Where the result went, under the total
@@ -128,7 +137,8 @@ module RollRequestsHelper
   def roll_request_again_params(request)
     asked = request.slice(:field_key, :sides, :count, :bonus, :mode_key, :difficulty, :result_seen_by).compact
     { roll_request: asked.merge(participation_ids: request.answers.filter_map(&:participation_id),
-                                character_ids: request.answers.filter_map(&:character_id)) }
+                                character_ids: request.answers.filter_map(&:character_id),
+                                own: request.own_rolls) }
   end
 
   OUTCOME_KEYS = { success: "game_rooms.roll_request_tracker.success",
@@ -148,7 +158,7 @@ module RollRequestsHelper
 
   # The dice that count: all of them, or the best or the worst one with a mode (advantage)
   def roll_answer_kept_dice(answer)
-    mode = answer.roll_request.mode
+    mode = answer.mode
     return Array(answer.dice) unless mode
 
     [answer.dice.public_send(DiceRolls::Roller::KEPT_DIE.fetch(mode["keep"]))]

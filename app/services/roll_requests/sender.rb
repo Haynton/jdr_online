@@ -10,8 +10,9 @@ module RollRequests
     class InvalidRequest < StandardError; end
 
     # asked: participation_ids, character_ids (creatures of the board), field_key (or sides and count for free dice),
-    # bonus, mode_key, difficulty, result_seen_by, damage, half_on_success; purpose, only when the server asks it
-    # itself (RollRequest::PURPOSES)
+    # bonus, mode_key, difficulty, result_seen_by, damage, half_on_success; own, a difficulty and a mode_key by
+    # participation id when each player rolls against their own; purpose, only when the server asks it itself
+    # (RollRequest::PURPOSES)
     def initialize(game_master, asked)
       @game_master = game_master
       @game_table = game_master.game_table
@@ -22,6 +23,7 @@ module RollRequests
       raise InvalidRequest, "only the game master asks a roll" unless @game_master.game_master?
 
       check_somebody_asked
+      check_own_modes
       request = build_request
       raise InvalidRequest, request.errors.full_messages.to_sentence unless request.valid?
 
@@ -64,7 +66,7 @@ module RollRequests
       RollRequest.transaction do
         @game_table.roll_requests.open.update_all(closed_at: Time.current)
         request.save!
-        players.each { |player| request.answers.create!(participation: player) }
+        players.each { |player| request.answers.create!(participation: player, **own_of(player)) }
         creatures.each { |creature| request.answers.create!(character: creature) }
       end
     end
@@ -82,6 +84,27 @@ module RollRequests
 
     def asked_creature_ids
       Array(@asked[:character_ids]).map(&:to_i)
+    end
+
+    def own_of(player)
+      own = own_asked[player.id.to_s] or return {}
+
+      { difficulty: own[:difficulty].presence&.to_i, mode_key: own[:mode_key].presence }
+    end
+
+    def own_asked
+      @own_asked ||= (@asked[:own] || {}).to_h.to_h { |id, own| [id.to_s, own.to_h.with_indifferent_access] }
+    end
+
+    def check_own_modes
+      own_asked.each_value { |own| declared_mode(@game_table, own[:mode_key].presence) }
+      raise InvalidRequest, "difficulty out of range" if own_asked.values.any? { |own| invalid_difficulty?(own) }
+    rescue DiceRolls::Roller::InvalidRoll => error
+      raise InvalidRequest, error.message
+    end
+
+    def invalid_difficulty?(own)
+      own[:difficulty].present? && RollRequest::DIFFICULTIES.exclude?(own[:difficulty].to_i)
     end
 
     def check_somebody_asked
