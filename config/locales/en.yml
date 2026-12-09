@@ -2424,6 +2424,7 @@ en:
       item_uses:
         items: "Items"
         spent: "The actions of this turn are already used."
+        nothing: "Nothing to use in the bag."
       reaction:
         reaction: "Reaction"
         spent: "Your reaction is already used. It comes back when your turn starts."

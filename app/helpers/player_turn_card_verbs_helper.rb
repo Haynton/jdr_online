@@ -72,6 +72,6 @@ module PlayerTurnCardVerbsHelper
 
     { key: :items, icon: "adventurer_pack", label: t("game_rooms.turn_panel.item_uses.items"),
       path: new_game_table_board_token_item_use_path(token.character.game_table, token),
-      frame: ItemUsesHelper::FRAME, spent: (t("game_rooms.turn_panel.item_uses.spent") if item_uses_spent?(token)) }
+      frame: ItemUsesHelper::FRAME, spent: item_uses_greyed_reason(token) }
   end
 end

@@ -80,6 +80,18 @@ class TurnItemUsesTest < ActionDispatch::IntegrationTest
     assert_empty @grom_token.reload.turn_actions_spent
   end
 
+  test "« Objets » greys when nothing is left: no item whose action is left, no weapon to draw or stow" do
+    helpers = ApplicationController.helpers
+    assert_nil helpers.item_uses_greyed_reason(@grom_token)
+
+    [@potion, @rope].each(&:destroy!)
+    @grom_token.reload
+    assert_nil helpers.item_uses_greyed_reason(@grom_token), "the axe can still be stowed"
+
+    @grom_token.update!(turn_actions_spent: ["interaction"])
+    assert_equal I18n.t("game_rooms.turn_panel.item_uses.nothing"), helpers.item_uses_greyed_reason(@grom_token)
+  end
+
   test "out of its turn, or the game master: nothing" do
     @game_table.turn_by_turn.update!(current_board_token: @goblin)
     use(@potion)

@@ -7,4 +7,4 @@
     (attack_rolls/_roll_window) %>
 <%= turn_window(id: TurnAttacksHelper::DIALOG_ID, frame: TurnAttacksHelper::FRAME,
                 anchor: local_assigns.fetch(:anchor, TurnWindowsHelper::PLAYER_ANCHOR),
-                side: local_assigns.fetch(:side, "left")) %>
+                side: local_assigns.fetch(:side, "left"), during_the_turn: local_assigns.fetch(:during_the_turn, false)) %>

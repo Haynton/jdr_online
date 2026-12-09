@@ -14,6 +14,14 @@ module ItemUsesHelper
     token.character.game_table.item_uses.turn_actions.all? { |key| token.turn_action_spent?(key) }
   end
 
+  # Why « Objets » greys: every action it would spend used, or nothing it can do now (no item to use whose action is
+  # left, no weapon to draw or stow); nil while something is left
+  def item_uses_greyed_reason(token)
+    return t("game_rooms.turn_panel.item_uses.spent") if item_uses_spent?(token)
+
+    t("game_rooms.turn_panel.item_uses.nothing") unless anything_to_use?(token)
+  end
+
   # By name, without the accents (as the panel « Inventaire »): « Épée » with the E
   def usable_items(character)
     sorted_items(character).reject(&:equippable?)
@@ -59,6 +67,15 @@ module ItemUsesHelper
   end
 
   private
+
+  def anything_to_use?(token)
+    character = token.character
+    item_uses = character.game_table.item_uses
+    return true if usable_items(character).any? { |item| !token.turn_action_spent?(item_uses.turn_action_of(item)) }
+    return false unless item_uses.weapon_swap
+
+    swappable_weapons(character).any? { |weapon| weapon_swap_refusal(token, weapon).nil? }
+  end
 
   def sorted_items(character)
     character.inventory_items.sort_by { |item| I18n.transliterate(item.name).downcase }

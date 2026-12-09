@@ -2395,6 +2395,7 @@ fr:
       item_uses:
         items: "Objets"
         spent: "Les actions de ce tour sont déjà utilisées."
+        nothing: "Rien à utiliser dans le sac."
       reaction:
         reaction: "Réaction"
         spent: "Votre réaction est déjà utilisée. Elle revient au début de votre tour."

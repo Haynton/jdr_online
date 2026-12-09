@@ -17,6 +17,8 @@ import { pageRefreshesByMorphing } from "page_refresh"
 // side: "left", a small window of the turn (TurnWindowsHelper) on the left of its anchor, its foot level with the foot
 // of the anchor, never under the cameras (TOP_RESERVE); where its title moved it (window_drag_controller.js), there
 // again. On a phone, above the anchor, the whole width
+// openWhile: a window of a player's turn (« Attaquer », « Actions », « Objets »), closed once nothing on the page
+// matches it any more: the turn over, its card is no longer « playing »
 const ANCHOR_GAP = 12
 const SCREEN_MARGIN = 16
 const TOP_RESERVE = 88
@@ -25,7 +27,9 @@ const WIDE_SCREEN = "(min-width: 768px)"
 
 export default class extends Controller {
   static targets = ["frame"]
-  static values = { refreshAfterSave: Boolean, modal: { type: Boolean, default: true }, anchor: String, side: String }
+  static values = {
+    refreshAfterSave: Boolean, modal: { type: Boolean, default: true }, anchor: String, side: String, openWhile: String
+  }
 
   // A window kept open across a refresh that replaces the page (data-turbo-permanent: the game room) is put back into
   // the new page, out of the top layer: open, but no longer a window over the page. It opens as one again (the
@@ -40,6 +44,7 @@ export default class extends Controller {
 
   disconnect() {
     this.sizeWatcher?.disconnect()
+    this.turnWatcher?.disconnect()
   }
 
   // A window beside the card grows as it is used (a target chosen, « Bonus… » unfolded): placed again, its foot stays
@@ -58,6 +63,20 @@ export default class extends Controller {
     this.modalValue ? this.element.showModal() : this.element.show()
     this.place()
     this.element.focus()
+    this.watchTheTurn()
+  }
+
+  // The card is morphed (its attribute changes) or replaced (a resync): both are seen while the window is open
+  watchTheTurn() {
+    if (!this.openWhileValue) return
+
+    this.turnWatcher ??= new MutationObserver(() => this.closeOutOfItsTurn())
+    this.turnWatcher.observe(document.body, { subtree: true, childList: true, attributes: true,
+                                              attributeFilter: ["data-player-turn-card"] })
+  }
+
+  closeOutOfItsTurn() {
+    if (!document.querySelector(this.openWhileValue)) this.close()
   }
 
   // Above its anchor, as wide as it allows, no higher than the screen above the anchor; without it (the card of a
@@ -193,6 +212,7 @@ export default class extends Controller {
   empty() {
     if (this.element.open) return
 
+    this.turnWatcher?.disconnect()
     this.frameTarget.removeAttribute("src")
     this.frameTarget.replaceChildren()
     if (!this.refreshAfterSaveValue || !this.savedSomething) return

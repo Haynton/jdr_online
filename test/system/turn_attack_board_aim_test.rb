@@ -34,6 +34,17 @@ class TurnAttackBoardAimTest < ApplicationSystemTestCase
     assert_no_selector "[data-aim-marks]"
   end
 
+  test "the window of the turn closes once the turn is over, sent by the server" do
+    find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
+    assert_selector "dialog[open] [data-controller~=turn-attack-form]"
+
+    TurnByTurns::NextTurn.new(@game_table).call
+    TurnByTurns::StripSender.new(@game_table).to_players_on_a_new_turn(previous: @grom_token, rolled_characters: [])
+
+    assert_selector "##{PlayerTurnCardsHelper::CARD_ID}[data-player-turn-card=waiting]"
+    assert_no_selector "dialog[open] [data-controller~=turn-attack-form]"
+  end
+
   test "a creature that walks away while the window is open: the window works its reach out again" do
     find("a[data-turbo-frame=#{TurnAttacksHelper::FRAME}]").click
     assert_selector "dialog[open] [data-line='0'] input[name=target][value='#{@goblin.id}']", visible: :all

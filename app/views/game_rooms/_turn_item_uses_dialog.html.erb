@@ -2,4 +2,4 @@
     turn is clicked; the items of the bag and the weapons then load into the frame
     (game_tables/board_tokens/item_uses/new), and frame_dialog_controller.js opens it beside the card (TurnWindowsHelper). An item used or a weapon swapped
     closes it (closeOnSuccess); a refused one stays in it, saying why %>
-<%= turn_window(id: "turn-item-uses-dialog", frame: ItemUsesHelper::FRAME) %>
+<%= turn_window(id: "turn-item-uses-dialog", frame: ItemUsesHelper::FRAME, during_the_turn: true) %>
