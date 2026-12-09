@@ -165,6 +165,8 @@ export default class extends Controller {
       this.awaited = { key, anchor, pinned }
       return this.load()
     }
+    // A card left just before (leave) must not hide the one opened now
+    clearTimeout(this.hideTimer)
     this.pinned = pinned
     this.anchor = anchor ?? this.handCardOf(key)
     this.cardTargets.forEach((card) => card.setAttribute("aria-pressed", String(card.dataset.key === key)))
