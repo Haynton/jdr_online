@@ -40,6 +40,16 @@ class PartyFitTest < ApplicationSystemTestCase
     assert_selector "#game-room-combat-strip [title=Gus]"
   end
 
+  test "the fighter whose turn it is never goes behind « +N »" do
+    page.execute_script(<<~JS)
+      const places = document.querySelectorAll("#game-room-combat-strip li[data-side]")
+      places[places.length - 1].dataset.plays = ""
+    JS
+    page.current_window.resize_to(820, 800)
+    assert_selector "#game-room-combat-strip button[aria-controls=game-room-fighters-window]:not([hidden])", text: /\A\+\d\z/
+    assert_selector "#game-room-combat-strip li[data-plays]:not([hidden]) [title=Gus]"
+  end
+
   private
 
   def sign_in_as(email)

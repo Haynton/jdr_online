@@ -52,9 +52,11 @@ export default class extends Controller {
     if (this.hasMoreTarget) this.moreTarget.hidden = true
   }
 
-  // From the far end of the side: the start of the list on the left of the card, its end on the right
+  // From the far end of the side: the start of the list on the left of the card, its end on the right. The fighter
+  // whose turn it is never goes behind « +N »
   putAwayUntilItFits() {
-    const places = this.keepValue === "end" ? this.places : this.places.reverse()
+    const places = (this.keepValue === "end" ? this.places : this.places.reverse())
+      .filter((place) => !("plays" in place.dataset))
     places.find((place) => {
       place.hidden = true
       return this.fits

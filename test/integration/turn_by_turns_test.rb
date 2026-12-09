@@ -165,6 +165,8 @@ class TurnByTurnsTest < ActionDispatch::IntegrationTest
     assert_predicate @game_table.reload.turn_by_turn, :running?
     assert_select "[data-combat-strip-state-value=running] [data-strip-part=round]", text: "Tour 1"
     assert_select "[data-group-key='character-#{@aria.id}'][data-current]"
+    # Its place too: never put away behind « +N » (party_fit_controller.js)
+    assert_select "li[data-side][data-plays][data-token-id='#{@aria_token.id}']"
   end
 
   test "the strip comes drawn for its state: during the turns, neither the start nor the buttons of the preparation" do
