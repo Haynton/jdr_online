@@ -88,6 +88,31 @@ class GoblinAmbushTest < ActionDispatch::IntegrationTest
     assert_equal before - 6, current_hit_points(@brunhild)
   end
 
+  test "S1.09 bis a hell hound's bite deals its fire with its piercing damage, both doubled by a critical hit" do
+    hound = place(creatures("hell-hound").first, 11, 11, number: 4)
+    start_the_turns(hound, @brunhild_token)
+    before = current_hit_points(@brunhild)
+    creature_attack(hound, @brunhild_token, "damage", 5, 4)
+
+    assert_equal before - 12, current_hit_points(@brunhild)
+    assert_includes feed_text, "1d8+3 + 1d6 : 12 (8 perforants + 4 feu)"
+
+    creature_attack(hound, @brunhild_token, "hit", 20)
+    creature_attack(hound, @brunhild_token, "damage", 1, 1, 1, 1)
+    assert_equal "2d8+3 + 2d6", last_line.event_params["notation"]
+    assert_equal before - 19, current_hit_points(@brunhild)
+  end
+
+  test "S1.09 ter undone, both damages of the bite come back" do
+    hound = place(creatures("hell-hound").first, 11, 11, number: 4)
+    start_the_turns(hound, @brunhild_token)
+    before = current_hit_points(@brunhild)
+    line = creature_attack(hound, @brunhild_token, "damage", 5, 4)
+    FeedUndos.of(line).new(line).call
+
+    assert_equal before, current_hit_points(@brunhild)
+  end
+
   test "S1.10 walking away from a goblin within reach offers its attack of opportunity" do
     skip "Gap: leaving the reach of an enemy offers nothing to the game master"
     start_the_turns(@brunhild_token, *@goblin_tokens)
