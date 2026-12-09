@@ -762,6 +762,7 @@ en:
       combat: "Combat"
       inn: "Inn"
       elevator: "Elevator"
+      exploration: "Exploration"
   layouts:
     settings:
       back_to_settings: "Settings"

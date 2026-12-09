@@ -733,6 +733,7 @@ fr:
       combat: "Combat"
       inn: "Auberge"
       elevator: "Ascenseur"
+      exploration: "Exploration"
   layouts:
     settings:
       back_to_settings: "Paramètres"
