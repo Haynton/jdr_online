@@ -23,10 +23,15 @@
           <p class="text-xs text-muted"><%= reaction_cost_text(choice, action_label) %></p>
         </div>
       <% end %>
-      <% weapons.each do |weapon, index| %>
+      <% if weapons.any? %>
+        <%# The weapon alone: the line above says it is an attack of opportunity, a long name is cut, whole in the tooltip %>
         <div class="flex flex-col gap-1.5">
-          <%= button_to t(".attack", weapon: weapon["name"]), path, params: { attack: index }, form_class: "w-full",
-                                                                   class: button_classes(:primary, full_width: true) %>
+          <% weapons.each do |weapon, index| %>
+            <%= button_to path, params: { attack: index }, form_class: "w-full", title: weapon["name"],
+                                class: button_classes(:primary, full_width: true) do %>
+              <span class="min-w-0 truncate"><%= weapon["name"] %></span>
+            <% end %>
+          <% end %>
           <p class="text-xs text-muted"><%= t(".cost", action: action_label.to_s.downcase_first) %></p>
         </div>
       <% end %>

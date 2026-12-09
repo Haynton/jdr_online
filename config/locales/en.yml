@@ -1939,7 +1939,6 @@ en:
       ignore: "Ignore"
       title: "%{target} leaves the reach"
     reaction_prompt:
-      attack: "Attack with %{weapon}"
       cast: "Cast %{spell}"
       cost: "Uses your %{action}."
       cost_with_slot: "Uses your %{action} and a level %{level} slot."

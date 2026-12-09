@@ -1910,7 +1910,6 @@ fr:
       ignore: "Ignorer"
       title: "%{target} quitte l'allonge"
     reaction_prompt:
-      attack: "Attaquer avec %{weapon}"
       cast: "Lancer %{spell}"
       cost: "Utilise votre %{action}."
       cost_with_slot: "Utilise votre %{action} et un emplacement de niveau %{level}."

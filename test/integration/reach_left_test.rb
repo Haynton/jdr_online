@@ -28,7 +28,8 @@ class ReachLeftTest < ActionDispatch::IntegrationTest
     get game_table_path(@game_table)
     assert_select "##{ReactionPromptsHelper::PROMPT_ID} dialog" do
       assert_select "h2", text: "Gobelin quitte votre allonge"
-      assert_select "button", text: "Attaquer avec Hache"
+      assert_select "button[title=Hache]", text: "Hache"
+      assert_select "p", text: "Utilise votre réaction.", count: 1
       assert_select "button", text: /Arc court/, count: 0
       assert_select "button", text: /Lancer Bouclier/, count: 0
     end
