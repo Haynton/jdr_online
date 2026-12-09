@@ -459,10 +459,10 @@ Table locale « Scénario — L'antre du dragon » : Grom (guerrier Champion), I
 ### Points à faire relevés
 
 - [x] **Carte du joueur hors combat** : la carte du tour, situation « Hors combat »
-- [ ] **« Agir » hors combat du MJ** (`exploreActWindow`) : Repos, Expérience, Montrer, Donner au même endroit ; aujourd'hui dispersés (onglet « En jeu » de la fenêtre d'un personnage, menu d'un jeton, panneau « Objets »)
-- [ ] **Marquer un jeton hors du combat** (idée d'Anthony, à la place d'une fenêtre au lancement) : un réglage sur le jeton, que « Lancer le tour par tour » respecte
-- [ ] **Réactions proposées au déplacement** : un pion qui quitte la portée d'un ennemi propose l'attaque d'opportunité, au MJ comme au joueur (aujourd'hui seule une créature qui touche un joueur lui propose « Bouclier »)
-- [ ] **Annuler depuis le fil** ce qui ne s'annule pas encore : un déplacement, un jet libre, un objet donné, un changement de tour
+- [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **« Agir » hors combat du MJ** (`exploreActWindow`) : Repos, Expérience, Montrer, Donner au même endroit ; aujourd'hui dispersés (onglet « En jeu » de la fenêtre d'un personnage, menu d'un jeton, panneau « Objets »)
+- [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **Marquer un jeton hors du combat** (idée d'Anthony, à la place d'une fenêtre au lancement) : un réglage sur le jeton, que « Lancer le tour par tour » respecte
+- [x] **Réactions proposées au déplacement** : un pion qui quitte la portée d'un ennemi propose l'attaque d'opportunité, au MJ comme au joueur (fait le 9 décembre, `ReactionOffers::ReachLeft` et `CreatureReachLeft`)
+- [ ] **Plus tard** (décision d'Anthony du 9 décembre : d'abord le scénario des fenêtres du combat) · **Annuler depuis le fil** ce qui ne s'annule pas encore : un déplacement, un jet libre, un objet donné, un changement de tour
 - [ ] **Sorts sur la carte** : zone prévisualisée, sauvegardes demandées, dégâts retirés ; un sort qui dure plusieurs tours (dégâts répétés, durée décomptée), au-delà de la seule concentration
 - [ ] **Retirer les comportements ajoutés sans demande** (liste en attente du tri d'Anthony) : fenêtre d'action qui suit le tour, nom d'« Agir » qui change, position gardée d'une fenêtre déplacée, puces marquées d'un clic, « En attente de la réaction de… », actions du modèle recopiées dans les anciennes tables
 
@@ -491,7 +491,7 @@ Maquette : MJ « Initiative » dans « On me demande », vue MJ ; application : 
 - [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **le dock devient « Préparation · 3 joueurs en attente », « Prêt » et « Annuler »** ; la maquette garde les trois boutons (Agir, Demander un jet, Tour suivant) et passe en combat dès « Demander l'initiative », sans étape de préparation
 - [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **qui est attendu ne se voit ni sur son portrait ni sur son jeton** (portraits des joueurs estompés ou rangés derrière « +3 ») ; la maquette : pointillés dorés qui respirent et « attend » au-dessus du portrait, bulle « attend » sur le jeton
 - [x] Gardé tel quel (décision d'Anthony : « c'est ok comme ça ») : MJ : **les pastilles des jets** (21, 20, 11, 5) sous les portraits pendant la préparation ; la maquette n'en montre pas, la valeur est dans la fenêtre
-- [ ] Joueur : **la fenêtre est modale, au milieu, la salle voilée** ; la maquette prévoit une petite carte dorée de 288 px au-dessus de la carte du joueur, le plateau visible, déplaçable (seuls les jets contre la mort restent au milieu)
+- [ ] Joueur : **la fenêtre est modale, au milieu, la salle voilée** (la réaction est faite le 9 décembre : petite carte dorée, pas modale, **au milieu de l'écran** sur la demande d'Anthony, et non au-dessus de la carte comme la maquette ; restent le jet demandé et l'initiative ; pendant la carte dorée du MJ, le tour du joueur est en pause, ses gestes refusés avec une bulle) ; la maquette prévoit une petite carte dorée de 288 px au-dessus de la carte du joueur, le plateau visible, déplaçable (seuls les jets contre la mort restent au milieu)
 
 #### Étape 3, le premier tour
 
@@ -501,7 +501,7 @@ Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature j
 - [ ] Joueur : **les boutons du tour sont un rail de mots** (Attaquer, Sorts, Actions, Objets) et « Finir mon tour » en secondaire ; la maquette : des tuiles icône et nom (avec « Ma fiche ») et « Finir mon tour » en plaque foncée. Hors combat, la carte a pris de petits boutons d'icône colorés (choix d'Anthony) : les deux cartes ne se ressemblent plus
 - [ ] Plateau : **pas d'anneau doré sur le jeton de celui qui joue** (la maquette l'entoure), et pas de « joue » au-dessus de son portrait (un trait dessous à la place)
 - [ ] Joueur : **pas de bandeau « À vous, Pip »** sur le plateau au début de son tour (à vérifier : il peut n'apparaître qu'au changement de tour)
-- [x] MJ : le cadre en forme de carte de joueur (« Tour 1 », « Fin du tour par tour », « Tour suivant ») est la décision d'Anthony du 8 décembre ; « Faire réagir » et « Demander un jet » en boutons pleins colorés avec leur nom, sans anneau doré
+- [x] MJ : le cadre en forme de carte de joueur (« Tour 1 », « Fin du tour par tour », « Tour suivant ») est la décision d'Anthony du 8 décembre ; « Demander un jet » en bouton plein coloré avec son nom, sans anneau doré ; « Faire réagir » remplacé le 9 décembre par la carte dorée de réaction du MJ
 - [x] Joueur : la pastille « Tour 1 · Guerrier hobgobelin joue » retirée (« le joueur n'a pas besoin de savoir les tours »)
 - [x] MJ : **la fenêtre d'action est la carte du joueur**, mêmes morceaux (tête, états, rail) ; « Attaquer » ouvre la fenêtre de toutes ses attaques (le cas le plus fourni, un dragon, ne tenait pas en cases)
 - [x] MJ : **« Jouer ennemi » retiré** : la carte de la créature qui joue s'ouvre seule ; fermée, son portrait dans l'ordre la rouvre
