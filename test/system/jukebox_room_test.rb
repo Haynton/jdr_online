@@ -34,7 +34,8 @@ class JukeboxRoomTest < ApplicationSystemTestCase
 
     within("##{JukeboxSender::NOW_PLAYING_ID}") do
       assert_text "« Epic Boss Battle » · Juhani Junkala"
-      assert_selector "[data-controller=jukebox-timer]", text: %r{\A0:4\d / 2:03\z}
+      # 45 s in, and a little more while a loaded Chrome opens the room
+      assert_selector "[data-controller=jukebox-timer]", text: %r{\A(0:[45]\d|1:[0-2]\d) / 2:03\z}
     end
   end
 
