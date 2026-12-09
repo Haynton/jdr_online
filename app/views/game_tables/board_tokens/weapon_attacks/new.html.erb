@@ -24,6 +24,7 @@
     <% reachable_by_line = @lines.map { |line| targets.call(line).select(&:reachable?) } %>
     <% out_of_reach = reachable_by_line.map(&:empty?) %>
     <% first = @lines.each_index.find { |index| !spent[index] && !out_of_reach[index] } || spent.index(false) || 0 %>
+    <% aimed = reachable_by_line[first].find { |target| target.token.id == @aimed_id } unless spent[first] %>
     <% words = turn_attack_step_words %>
     <%= form_with url: game_table_board_token_weapon_attack_path(@game_table, @token), class: "flex min-h-0 flex-1 flex-col",
                   data: { controller: "turn-attack-form unfold", turn_attack_form_attacker_value: @token.id,
@@ -42,7 +43,7 @@
         <% end %>
         <p class="<%= TurnWindowsHelper::NEXT_STEP_CLASSES %>" role="status">
           <%= render "shared/icons/target", css_class: "size-4 shrink-0" %>
-          <span data-turn-attack-form-target="step"><%= reachable_by_line[first].empty? ? words[:nobody] : words[:pick] %></span>
+          <span data-turn-attack-form-target="step"><%= turn_attack_first_step(reachable_by_line[first], aimed, words) %></span>
         </p>
         <fieldset class="flex min-w-0 flex-col gap-1">
           <legend class="sr-only"><%= t(".weapon") %></legend>
@@ -66,7 +67,7 @@
             <legend class="<%= TurnWindowsHelper::LEGEND_CLASSES %> sr-only group-has-checked/target:not-sr-only"><%= t(".target") %></legend>
             <% reachable_by_line[index].each do |target| %>
               <label class="<%= TurnWindowsHelper::AIMED_CLASSES %> hidden has-checked:flex has-focus-visible:flex">
-                <%= radio_button_tag :target, target.token.id, false, id: "turn-attack-#{index}-target-#{target.token.id}",
+                <%= radio_button_tag :target, target.token.id, index == first && target == aimed, id: "turn-attack-#{index}-target-#{target.token.id}",
                                      class: "sr-only", disabled: index != first,
                                      data: { reachable: true, action: "turn-attack-form#chooseTarget" } %>
                 <%= render "shared/icons/target", css_class: "size-3.5 shrink-0" %>
@@ -85,7 +86,7 @@
                 data-unfold-target="opener" data-action="unfold#toggle">
           <span data-unfold-target="openerLabel"><%= t(".more") %></span>
         </button>
-        <button type="submit" class="<%= button_classes(:primary, size: :row) %> ml-auto" disabled
+        <button type="submit" class="<%= button_classes(:primary, size: :row) %> ml-auto" <%= "disabled" unless aimed %>
                 data-turn-attack-form-target="submit"><%= t(".attack") %></button>
       </footer>
     <% end %>

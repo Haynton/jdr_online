@@ -76,6 +76,13 @@ module TurnAttacksHelper
     %i[pick change nobody].index_with { |key| t("game_tables.board_tokens.weapon_attacks.new.step.#{key}") }
   end
 
+  # What to do first: the creature of the attack before already chosen (TurnAttacks::LastTarget), else pick one
+  def turn_attack_first_step(reachable, aimed, words)
+    return words[:nobody] if reachable.empty?
+
+    aimed ? words[:change] : words[:pick]
+  end
+
   # In the pill of the target chosen: « 1,5 m », or « 18 m · désavantage » at long range
   def turn_attack_aimed_text(game_table, target)
     distance = turn_attack_distance_text(game_table, target.distance)
