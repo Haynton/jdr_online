@@ -68,7 +68,7 @@ module TurnWindowsHelper
   WINDOW_ACTIONS = %w[
     turbo:frame-load->frame-dialog#open close->frame-dialog#empty turbo:submit-end->frame-dialog#closeOnSuccess
     turbo:before-cache@document->frame-dialog#close keydown.esc@window->frame-dialog#closeWithEscape
-    resize@window->frame-dialog#place pointerdown->window-drag#start
+    resize@window->frame-dialog#place room-board:aimed@window->frame-dialog#place pointerdown->window-drag#start
   ].join(" ").freeze
 
   # The action of the turn a choice spends, in its short word when the template has one (« Bonus »)

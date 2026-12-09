@@ -44,32 +44,18 @@ module GameTables
 
       private
 
-      # Its attacks with their place in the sheet, and the characters of the players on the board (attack_rolls/_choose)
-      # The attack asked by its tile in the window of actions, else the first
+      # Its attacks with their place in the sheet, the characters of the players on the board (attack_rolls/_choose),
+      # the attack and the target chosen when it opens (TurnAttacks::CreatureAim)
       def set_choices
         reaction = ReactionOffers.creature_line_for(@token)
         @opportunity = params[:opportunity].present? && reaction.present?
         @attacks = @token.creature_attacks
         @attacks = @attacks.select { |attack, _index| melee?(attack) } if @opportunity
-        asked = Integer(params[:attack], exception: false)
         @targets = TurnAttacks::CreatureTargets.new(@token, reacting_to: reaction).call
-        @aimed = reaction&.event_params&.dig("target_token_id")
-        @chosen_attack = chosen_attack(asked)
-      end
-
-      # Opened by the gold card of a reaction, its attack of opportunity first
-      def chosen_attack(asked)
-        return asked if @attacks.any? { |_attack, index| index == asked }
-
-        (melee_attack_reaching(@aimed) if @aimed) || @attacks.first&.last
-      end
-
-      # Its attack of opportunity: a melee one that reaches the character from where it left
-      def melee_attack_reaching(token_id)
-        target = @targets.find { |candidate| candidate.token.id == token_id }
-        return unless target
-
-        @attacks.find { |attack, _index| melee?(attack) && target.status(attack) != :out }&.last
+        aim = TurnAttacks::CreatureAim.new(@token, @attacks, @targets, reaction:)
+                                      .call(Integer(params[:attack], exception: false))
+        @aimed = aim.target_id
+        @chosen_attack = aim.attack_index
       end
 
       # Struck in melee: a reach in numbers (a thrown weapon too)

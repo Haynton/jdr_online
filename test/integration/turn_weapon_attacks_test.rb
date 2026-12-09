@@ -118,7 +118,9 @@ class TurnWeaponAttacksTest < ActionDispatch::IntegrationTest
          params: { line: 0, target: @goblin.id, mode_key: "advantage" }, as: :turbo_stream
 
     assert_response :ok
-    assert_equal "Avantage", @game_table.chat_messages.last.event_params["mode"]
+    line = @game_table.chat_messages.last
+    assert_equal "Avantage", line.event_params["mode"]
+    assert render_the_roll_window(line, game_master: false).at_css("p", text: "Avantage"), "why two dice roll"
   end
 
   test "the weapons keep their rank once one is changed: the line sent is the weapon shown" do

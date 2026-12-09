@@ -54,12 +54,18 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
 
     target = TurnAttacks::CreatureTargets.new(@goblin).find(@grom_token.id)
     choices = TurnAttacks::RollChoices.new(mode_key: "advantage", situational_bonus: 2, bonus_die: "+1d4")
-    line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.first, "hit", target:, random: FixedDice.new(3, 15, 3))
+    dice = FixedDice.new(3, 15, 3)
+    line = DiceRolls::CreatureAttackRecorder.new(@goblin, ATTACKS.first, "hit", target:, random: dice)
                                             .with_choices(choices).call
     # 15 kept, + 4 + 2, + 3 of the blessing
     assert_equal [24, "1d20+6", "Avantage", 2],
                  line.event_params.values_at("total", "notation", "mode", "situational_bonus")
     assert_equal({ "notation" => "+1d4", "total" => 3 }, line.event_params["bonus_die"])
+
+    post game_table_board_token_attack_roll_path(@game_table, @goblin),
+         params: { attack: 0, part: "hit", target: @grom_token.id, from: "window", mode_key: "advantage" },
+         as: :turbo_stream
+    assert_select "[aria-labelledby=creature-attack-roll-title] p", text: "Avantage"
   end
 
   test "a mode the template does not declare refuses the roll" do
@@ -115,6 +121,8 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
 
     attack_grom
     assert_select "turbo-stream[target=action-window-verbs-#{@goblin.id}] a[href$='/attack_roll/new']"
+    assert_select "turbo-stream[target=action-window-verbs-#{@goblin.id}] [data-spec='turn-card.attacks-left']",
+                  text: "1"
     attack_grom(part: "damage")
     get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
     assert_select "p", text: "Attaque 2 sur 2"
@@ -123,6 +131,20 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     assert_select "turbo-stream[action=replace][target=action-window-verbs-#{@goblin.id}] button[disabled]"
     attack_grom
     assert_response :unprocessable_content
+  end
+
+  test "its next attack opens on the target and the attack of the one before, as a player's" do
+    give_the_goblin_its_attacks(attacks_per_action: 2)
+    give_grom_an_armour_class
+    start_the_goblin_turn
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+    assert_select "input[type=radio][name=target][checked]", count: 0
+    post game_table_board_token_attack_roll_path(@game_table, @goblin),
+         params: { attack: 1, part: "hit", target: @grom_token.id, from: "window" }, as: :turbo_stream
+
+    get new_game_table_board_token_attack_roll_path(@game_table, @goblin)
+    assert_select "input#creature-attack-1-target-#{@grom_token.id}[checked]"
   end
 
   test "its action spent on something else refuses its first attack; given back, all its attacks come back" do
@@ -160,6 +182,13 @@ class CreatureTurnAttacksTest < ActionDispatch::IntegrationTest
     @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("npc_fields" => { "fields" => fields }))
     @goblin.character.update!(sheet: @goblin.sheet_in_play.merge("attacks" => ATTACKS,
                                                                  "attacks_per_action" => attacks_per_action))
+  end
+
+  def give_grom_an_armour_class
+    armour = { "key" => "armor_class", "label" => "CA", "type" => "number", "game_room" => ["defense"] }
+    character_fields = CHARACTER_FIELDS.merge("fields" => CHARACTER_FIELDS["fields"] + [armour])
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.merge("character_fields" => character_fields))
+    @grom_token.character.update!(sheet: @grom_token.character.sheet.merge("armor_class" => 12))
   end
 
   def give_the_table_advantage

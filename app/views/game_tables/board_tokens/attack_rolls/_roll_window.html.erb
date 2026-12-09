@@ -25,6 +25,7 @@
       <span class="block text-sm font-medium text-muted"><%= t(".against", target: target.token.numbered_name) %></span>
     <% end %>
   </h2>
+  <%= attack_roll_mode_line(chat_message.event_params) unless creature_damage_line?(chat_message) %>
   <div class="my-3 flex min-h-28 w-full items-center justify-center" aria-hidden="true">
     <%= render "shared/dice_roll_card", roll: chat_message.event_params, bare: true, stays: true %>
   </div>

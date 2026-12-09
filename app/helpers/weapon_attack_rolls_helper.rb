@@ -47,6 +47,12 @@ module WeaponAttackRollsHelper
     roll.merge("bonus" => roll["bonus"].to_i + params.dig("bonus_die", "total").to_i, "total" => params["to_hit"])
   end
 
+  # « Avantage : À terre » under the title of a window of dice, from the start: why two d20 roll
+  def attack_roll_mode_line(params)
+    text = attack_mode_text(params)
+    tag.p(text, class: "mt-1 text-xs font-bold tracking-[0.08em] text-brass uppercase") if text
+  end
+
   # Under the result: the armour class, to the game master only, the bonus and the die added
   def weapon_attack_roll_details(params, game_master:)
     [(weapon_attack_armor_class_text(params) if game_master), weapon_attack_bonus_text(params),

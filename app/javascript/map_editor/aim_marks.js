@@ -15,7 +15,8 @@ export const renderAimMarks = (layer, tokens, aim) => {
   layer.querySelector("[data-aim-marks]")?.remove()
   if (!aim || aim.reachable.length === 0) return
 
-  const marks = createSvgElement("g", { "data-aim-marks": "", "pointer-events": "none" }, layer)
+  const marks = createSvgElement("g", { "data-aim-marks": "", "data-attacker": aim.attacker ?? "", "pointer-events": "none" },
+                                  layer)
   const centers = new Map(tokens.map((token) => [token.id, centerOf(token)]))
   drawAimLine(marks, centers.get(aim.attacker), centers.get(aim.chosen))
   aim.reachable.forEach((id) => drawRing(marks, centers.get(id), id === aim.chosen, aim.calling))

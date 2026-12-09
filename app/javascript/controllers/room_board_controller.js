@@ -103,6 +103,7 @@ export default class extends Controller {
   aim({ detail: { attacker, reachable, chosen, calling } }) {
     this.attackAim = reachable.length > 0 ? { attacker, reachable, chosen, calling } : null
     if (this.hasMapTarget) renderAimMarks(this.tokensLayer(), this.tokensOfTheMap(), this.attackAim)
+    window.dispatchEvent(new CustomEvent("room-board:aimed"))
   }
 
   // Between the message to all the players and the one to a player alone, a token may be in both: drawn once, as the

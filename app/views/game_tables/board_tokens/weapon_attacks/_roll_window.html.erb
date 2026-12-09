@@ -27,6 +27,7 @@
     <%= damage_step ? t(".damage_title", weapon: params["weapon"]) : params["weapon"] %>
     <span class="block text-sm font-medium text-muted"><%= t(".against", target: params["target"]) %></span>
   </h2>
+  <%= attack_roll_mode_line(params) unless damage_step %>
   <div class="my-3 flex min-h-28 w-full items-center justify-center" aria-hidden="true">
     <%= render "shared/dice_roll_card", roll: damage_step ? params["damage_roll"] : weapon_attack_card_roll(params),
                                         bare: true, stays: true %>

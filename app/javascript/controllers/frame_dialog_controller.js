@@ -15,8 +15,8 @@ import { pageRefreshesByMorphing } from "page_refresh"
 // a backdrop just above the element of the anchor, 12 px from it, centred on it; Escape closes it (closeWithEscape:
 // only a modal window closes by itself), a click beside it does not.
 // side: "left", a small window of the turn (TurnWindowsHelper) on the left of its anchor, its foot level with the foot
-// of the anchor, never under the cameras (TOP_RESERVE); where its title moved it (window_drag_controller.js), there
-// again. On a phone, above the anchor, the whole width
+// of the anchor, never under the cameras (TOP_RESERVE); above it when there is no room on its left; where its title
+// moved it (window_drag_controller.js), there again. On a phone, above the anchor, the whole width
 // openWhile: a window of a player's turn (« Attaquer », « Actions », « Objets »), closed once nothing on the page
 // matches it any more: the turn over, its card is no longer « playing »
 const ANCHOR_GAP = 12
@@ -119,15 +119,44 @@ export default class extends Controller {
   placeBeside(box) {
     if (!window.matchMedia(WIDE_SCREEN).matches) return this.placeAboveOnAPhone(box)
 
+    const moved = this.element.dataset.movedTo?.split(",").map(Number)
+    if (!moved && box.left - this.element.offsetWidth - ANCHOR_GAP < SCREEN_MARGIN) return this.placeAboveIt(box)
+
     this.element.style.maxHeight = `${window.innerHeight - TOP_RESERVE - SCREEN_MARGIN}px`
     const height = this.element.offsetHeight
-    const moved = this.element.dataset.movedTo?.split(",").map(Number)
     const [left, top] = moved ?? [box.left - this.element.offsetWidth - ANCHOR_GAP, box.bottom - height]
     Object.assign(this.element.style, {
       left: `${Math.min(Math.max(left, SCREEN_MARGIN), window.innerWidth - this.element.offsetWidth - SCREEN_MARGIN)}px`,
       top: `${Math.min(Math.max(top, TOP_RESERVE), window.innerHeight - height - SCREEN_MARGIN)}px`,
       bottom: "auto"
     })
+  }
+
+  // No room on its left (a screen of 800 px): above its anchor, growing upwards, on the side of it that hides the
+  // fewest of the creatures lit on the board and of the attacker (aim_marks.js)
+  placeAboveIt(box) {
+    const width = this.element.offsetWidth
+    const bottom = box.top - ANCHOR_GAP
+    const top = Math.max(bottom - this.element.offsetHeight, TOP_RESERVE)
+    const lefts = [box.right - width, box.left, SCREEN_MARGIN]
+      .map((left) => Math.min(Math.max(left, SCREEN_MARGIN), window.innerWidth - width - SCREEN_MARGIN))
+    const hidden = (left) => this.boardMarks().filter((mark) => mark.right > left && mark.left < left + width &&
+                                                             mark.bottom > top && mark.top < bottom).length
+    const left = lefts.reduce((best, candidate) => (hidden(candidate) < hidden(best) ? candidate : best))
+    Object.assign(this.element.style, {
+      left: `${left}px`,
+      top: "auto",
+      bottom: `${window.innerHeight - bottom}px`,
+      maxHeight: `${bottom - TOP_RESERVE}px`
+    })
+  }
+
+  boardMarks() {
+    const marks = document.querySelector("[data-aim-marks]")
+    if (!marks) return []
+
+    const attacker = document.querySelector(`[data-board-token-id="${marks.dataset.attacker}"]`)
+    return [...marks.querySelectorAll("circle"), attacker].filter(Boolean).map((mark) => mark.getBoundingClientRect())
   }
 
   placeAboveOnAPhone(box) {
