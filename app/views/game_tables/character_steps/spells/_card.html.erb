@@ -20,7 +20,7 @@
       <%= check_box_tag box_name, spell.key, checked, id: box_id, disabled: box_name.nil?, class: "sr-only",
                         data: { card_box: true, count_for: count_for } %>
     <% end %>
-    <span class="pointer-events-none absolute inset-1.5 rounded-[10px] border border-(--line-art)" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute inset-1.5 rounded-lg border border-(--line-art)" aria-hidden="true"></span>
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :small %>
     <% tags = spell_tags(spell) %>
     <% if tags.any? %>

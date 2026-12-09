@@ -5,7 +5,7 @@
   <% spells.each_with_index do |spell, index| %>
     <li class="<%= spell_card_tone(spell, sheet_template) %> <%= fan[:places][index] %> absolute w-36 origin-bottom">
       <div class="relative flex h-[190px] flex-col items-center overflow-hidden rounded-[14px] border border-line bg-surface px-3.5 pt-3.5 text-center text-ink shadow-sm [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)]">
-        <span class="pointer-events-none absolute inset-1.5 rounded-[10px] border border-(--line-art)"></span>
+        <span class="pointer-events-none absolute inset-1.5 rounded-lg border border-(--line-art)"></span>
         <%= render "game_tables/character_steps/spells/card_corners", size: "size-3.5", inset: :small %>
         <%= render "game_tables/character_steps/spells/card_fan", css_class: "mt-2.5 w-10" %>
         <span class="mt-1.5 text-[9.5px] font-bold tracking-[0.14em] text-(--tone) uppercase"><%= spell.properties["school"] %></span>

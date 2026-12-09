@@ -3,7 +3,7 @@
     its school, its level in the top right corner, its fan, its school, its name, centred, what it costs at its foot
     (cost_class: its colour). Measured against the mockup turn-bottom.html (hand.spell-card) %>
 <% level = entry.properties["level"].to_i %>
-<span class="pointer-events-none absolute inset-1 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
+<span class="pointer-events-none absolute inset-1 rounded-[7px] border border-(--line-art)" aria-hidden="true"></span>
 <%= render "game_tables/character_steps/spells/card_corners", size: "size-2", inset: :small, without_top_right: level.positive? %>
 <% if level.positive? %>
   <span class="absolute top-[7px] right-[9px] text-[9px] leading-[normal] font-extrabold text-(--tone) tabular-nums">

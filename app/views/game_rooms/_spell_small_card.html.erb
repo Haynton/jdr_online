@@ -9,7 +9,7 @@
 <li class="<%= spell_card_tone(entry, character.game_table) %>">
   <button type="button" class="<%= GameRoomSpellCardsHelper::SMALL_CARD_CLASSES %>" aria-haspopup="dialog"
           data-spell-card-dialog-target="opener" data-action="spell-card-dialog#open">
-    <span class="pointer-events-none absolute inset-1.5 rounded-[8px] border border-(--line-art)" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute inset-1.5 rounded-md border border-(--line-art)" aria-hidden="true"></span>
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-2.5", inset: :small %>
     <%= render "game_tables/character_steps/spells/card_fan", css_class: "mt-1 w-7" %>
     <span class="mt-1 max-w-full truncate text-[9px] font-bold tracking-[0.12em] text-(--tone) uppercase"><%= entry.properties["school"] %></span>
