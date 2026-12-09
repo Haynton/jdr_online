@@ -507,3 +507,20 @@ Table 234, tour 1 (MJ) ; captures du joueur à son tour et quand une créature j
 - [x] MJ : **« Jouer ennemi » retiré** : la carte de la créature qui joue s'ouvre seule ; fermée, son portrait dans l'ordre la rouvre
 - [x] Joueur : **« Réagir » seulement sur un vrai déclencheur** (fait le 9 décembre, `ReactionTriggers`) (décision d'Anthony du 9 décembre, « vrais déclencheurs seuls ») : un ennemi qui quitte son allonge, un coup reçu (déjà fait, Bouclier), des dégâts subis, un sort lancé à portée, une chute ; chantier à part
 
+#### Étape 4, les fenêtres pendant le combat (9 décembre, en direct sur la table 234)
+
+Tours 2 et 3 : Grom (joueur) et les créatures (MJ), chaque fenêtre ouverte et utilisée.
+
+- [x] **Attaque d'opportunité** : carte dorée du MJ, tour de Grom en pause, attaque au corps à corps seule, ligne sans dés pour la table (« … : raté »)
+- [x] **Attaque d'une créature à son tour** : arme hors de portée grisée « Hors de portée » et la suivante choisie (corrigé : l'Épée longue restait choisie), ligne sans dés pour la table
+- [x] **Attaquer du joueur** : cible cliquée sur le plateau, toucher puis dégâts, fenêtre fermée après les dégâts ; l'Attaque supplémentaire laisse « Attaquer » allumé (3 attaques à niveau 11)
+- [x] **Jet demandé par le MJ** : la belle fenêtre des jets au milieu, total écrit dans le chat
+- [x] **« Objets » grisé quand il n'y a rien à faire** (demande d'Anthony) : ni objet dont l'action reste, ni arme à prendre ou ranger (`ItemUsesHelper#item_uses_greyed_reason`, « Rien à utiliser dans le sac. »)
+- [x] **Les fenêtres du tour se ferment à la fin du tour** (« Attaquer », « Actions », « Objets ») : « Objets » restait ouverte, ses boutons encore cliquables, pendant le tour du hobgobelin (`frame_dialog_controller.js`, `openWhile` ; la fenêtre « Réaction » n'est pas concernée)
+- [x] Joueur : **« Attaque 2 sur 3 »** dans « Attaquer », comme la fenêtre d'une créature (`TurnAttacksHelper#attack_count_text`)
+- [x] Joueur : **Second souffle** (action bonus, 1d10 + niveau) et **Fougue** (sans action, une Action de plus) dans « Actions », avec leurs usages ; « Actions » reste allumé tant qu'une de ses actions reste ; **deux losanges devant « Action »** après une Fougue (demande d'Anthony)
+- [x] MJ : **« Demander un jet »** : toute la table cochée, un clic sur un nom choisit cette personne seule (les clics suivants en ajoutent)
+- [x] MJ : **le souffle du dragon** : « Demander un jet » avec « Dégâts sur un échec » (16d6 feu) et « Moitié sur une réussite » ; le serveur retire les dégâts quand tout le monde a lancé (le cône sur la carte viendra avec « Sorts lancés sur la carte »)
+- [x] MJ : **les dégâts en plus d'une attaque** lancés avec les premiers (« 1d10+8 tranchants + 2d4 feu », chacun contre les défenses de son type, doublés par un critique)
+- Gardé (décision du 6 décembre) : le MJ voit le trajet de Grom en pointillés jusqu'à son déplacement suivant, même un tour plus tard
+
