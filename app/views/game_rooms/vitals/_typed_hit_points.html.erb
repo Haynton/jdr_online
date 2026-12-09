@@ -1,0 +1,13 @@
+<%# A number of hit points typed by the game master, then « Dégâts » or « Soins » (TypedHitPoints): under the − and +
+    of a character's hit points or a creature's, emptied once sent (form_reset_controller.js) %>
+<%= form_with url: path, method: :patch, class: "mt-2 flex items-center gap-2",
+              data: { controller: "form-reset", action: "turbo:submit-end->form-reset#reset" } do %>
+  <%= label_tag "#{owner_key}-typed-hit-points", t("game_rooms.vitals.typed_hit_points.label", name: name), class: "sr-only" %>
+  <%= number_field_tag :typed_amount, nil, id: "#{owner_key}-typed-hit-points", min: 1, max: TypedHitPoints::MOST_TYPED,
+                       required: true, placeholder: t("game_rooms.vitals.typed_hit_points.placeholder"),
+                       class: "#{CombatStripHelper::TYPED_HIT_POINTS_INPUT_CLASSES} w-20 min-w-0 flex-1" %>
+  <% %w[damage heal].each do |direction| %>
+    <%= button_tag t("game_rooms.vitals.typed_hit_points.#{direction}"), name: "typed_direction", value: direction,
+                   class: button_classes(:secondary, size: :row) %>
+  <% end %>
+<% end %>

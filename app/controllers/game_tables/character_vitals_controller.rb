@@ -9,6 +9,8 @@
 module GameTables
   class CharacterVitalsController < ApplicationController
     include SharesCharacterVitals
+    include AnswersInTheRoom
+    include TypedHitPoints
 
     before_action { find_character_of_table(params[:id]) }
 
@@ -53,10 +55,14 @@ module GameTables
       end
     end
 
-    # A death saving throw, rolled by the server, for a character at 0 hit points who is neither stable nor dead. Its
-    # die falls in the window of its player (game_rooms/vitals/_death_saves_window), for who rolled only
+    # A death saving throw, rolled by the server, for a character at 0 hit points who is neither stable nor dead, once
+    # on its turn during the turns (CharacterSheets::DeathSaveTurn). Its die falls in the window of its player
+    # (game_rooms/vitals/_death_saves_window), for who rolled only
     def death_save
       raise ActiveRecord::RecordNotFound unless @character.dying?
+      unless CharacterSheets::DeathSaveTurn.new(@character).allowed?
+        return answer_in_the_room(alert: t("game_tables.character_vitals.death_save_not_now"))
+      end
 
       result = DiceRolls::Roller.new(count: 1, sides: @character.death_saves_settings["sides"]).call
       save_and_share(roll: result.total, outcome: @character.take_death_save(result.total),
@@ -73,7 +79,8 @@ module GameTables
     end
 
     def apply_changes
-      @character.change_hit_points(params[:hit_points_delta].to_i) if params[:hit_points_delta]
+      hit_points_delta = params[:hit_points_delta]&.to_i || typed_hit_points_delta
+      @character.change_hit_points(hit_points_delta) if hit_points_delta
       if params[:temporary_hit_points_delta]
         @character.change_temporary_hit_points(params[:temporary_hit_points_delta].to_i)
       end

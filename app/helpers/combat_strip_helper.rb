@@ -95,6 +95,13 @@ module CombatStripHelper
     (100.0 * gauges.sum { |gauge| gauge[:current] } / gauges.sum { |gauge| gauge[:max] }).round
   end
 
+  # The number of hit points the game master types (game_rooms/vitals/_typed_hit_points): a field of 32 px, like the
+  # buttons of a row beside it
+  TYPED_HIT_POINTS_INPUT_CLASSES = [
+    "h-8 rounded-lg border border-transparent bg-field px-2.5 text-xs text-ink tabular-nums placeholder:text-muted",
+    "hover:border-field-line focus:border-ink focus:outline-none", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
+  ].join(" ").freeze
+
   # Above half of its hit points, a bar in green; at half or under, in red (hit_points_bar_color)
   HEALTHY_ABOVE_PERCENT = 50
 

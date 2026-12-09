@@ -701,6 +701,42 @@ class GameRoomTest < ActionDispatch::IntegrationTest
     assert_select "[id$=-death-saves-window]", count: 0
     patch game_table_character_vital_path(@game_table, @character), params: { hit_points_delta: -1 }, as: :turbo_stream
     assert_operator @character.reload.sheet["death_failures"].to_i, :>=, 1
+    patch game_table_character_vital_path(@game_table, @character),
+          params: { typed_amount: "7", typed_direction: "heal" }, as: :turbo_stream
+    assert_equal 7, @character.reload.sheet.dig("hp", "current")
+  end
+
+  test "during the turns, a player down rolls their death save once, on their turn, then ends it from their card" do
+    @game_table.update!(template_snapshot: @game_table.template_snapshot.deep_merge("character_fields" => {
+      "fields" => @game_table.template_snapshot.dig("character_fields", "fields") + DEATH_SAVE_FIELDS,
+      "death_saves" => DEATH_SAVES
+    }))
+    @character.update_columns(sheet: @character.sheet.merge("hp" => { "current" => 0, "max" => 12 }))
+    floors = (0..9).to_a.product((0..9).to_a).to_h { |column, row| ["#{column},#{row}", "room"] }
+    tavern = @game_table.game_maps.create!(name: "Taverne", columns: 10, rows: 10,
+                                           layout: MapTemplate::BLANK_LAYOUT.merge("floors" => floors))
+    BoardMapChanger.new(@game_table, tavern).call
+    own = tavern.board_tokens.create!(character: @character, column: 1, row: 1, hidden: false, turn_position: 0)
+    other = tavern.board_tokens.create!(character: @other_character, column: 3, row: 1, hidden: false, turn_position: 1)
+    turns = @game_table.create_turn_by_turn!(status: :running, current_board_token: other)
+    sign_in @player
+    death_save = death_save_game_table_character_vital_path(@game_table, @character)
+
+    post death_save, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_select "turbo-stream", text: /à votre tour, une fois/
+
+    turns.update!(current_board_token: own)
+    get game_table_path(@game_table)
+    assert_select "#game-room-player-turn-card form[action=?]", death_save
+    assert_select "#game-room-player-turn-card form[action=?]", game_table_turn_end_path(@game_table)
+    post death_save, as: :turbo_stream
+    assert_response :success
+    post death_save, as: :turbo_stream
+    assert_response :unprocessable_content
+    assert_equal 1, @character.reload.sheet.values_at("death_successes", "death_failures").compact.sum
+    get game_table_path(@game_table)
+    assert_select "#game-room-player-turn-card form[action=?]", death_save, count: 0
   end
 
   test "nobody rolls a death save above 0 hit points, nor for someone else's character" do

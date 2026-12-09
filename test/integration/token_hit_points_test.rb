@@ -87,6 +87,20 @@ class TokenHitPointsTest < ActionDispatch::IntegrationTest
     assert_not @first_goblin.reload.has_attribute?(:sheet)
   end
 
+  test "the game master types the damage or the heal at once, from the token or the window; nothing typed changes nothing" do
+    sign_in @game_master
+
+    patch game_table_board_token_hit_points_path(@game_table, @first_goblin),
+          params: { typed_amount: "5", typed_direction: "damage" }
+    assert_equal 2, @first_goblin.reload.hit_points["current"]
+
+    patch game_table_npc_hit_points_path(@game_table, @goblin), params: { typed_amount: "3", typed_direction: "heal" }
+    assert_equal 5, @first_goblin.reload.hit_points["current"]
+
+    patch game_table_npc_hit_points_path(@game_table, @goblin), params: { typed_amount: "", typed_direction: "damage" }
+    assert_equal 5, @first_goblin.reload.hit_points["current"]
+  end
+
   test "its window changes them on its character, placed on the board or not; its tokens are told too" do
     sign_in @game_master
     bandit = @game_table.characters.create!(kind: :monster, name: "Bandit", sheet: { "hp" => hit_points(9) })
