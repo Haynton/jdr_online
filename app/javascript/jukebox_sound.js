@@ -178,7 +178,8 @@ export const musicTime = () => {
   const duration = player?.audio.duration
   if (!shownState || !duration) return null
 
-  return { elapsed: trackPosition(shownState, duration) ?? duration, duration }
+  const position = trackPosition(shownState, duration)
+  return { elapsed: position ?? duration, duration, ended: position === null }
 }
 
 // The touch the browser waits for: called by the click on « Activer la musique », before anything is awaited

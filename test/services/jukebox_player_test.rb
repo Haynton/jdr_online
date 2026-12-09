@@ -1,7 +1,7 @@
 require "test_helper"
 
 # The music of a table (JukeboxPlayer): only the track and when it started are kept, a pause moves that start on when
-# the track resumes, and {} means nothing plays
+# the track resumes, and no track means nothing plays
 class JukeboxPlayerTest < ActiveSupport::TestCase
   setup do
     @game_table = GameTable.create!(name: "La Crypte")
@@ -82,6 +82,40 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
     assert_equal %w[2026-12-08T20:04:00.000Z 2026-12-08T20:09:00.000Z], jukebox.values_at("started_at", "loop_off_at")
   end
 
+  test "a loop turned off during a pause is turned off where the track was paused, never a pass later" do
+    command("play", at: @start, track_key: "epic_boss_battle")
+    command("pause", at: @start + 6.minutes)
+    command("loop", at: @start + 8.minutes, loop: false)
+    assert_equal "2026-12-08T20:06:00.000Z", jukebox["loop_off_at"]
+
+    command("resume", at: @start + 10.minutes)
+    assert_equal %w[2026-12-08T20:04:00.000Z 2026-12-08T20:10:00.000Z], jukebox.values_at("started_at", "loop_off_at")
+  end
+
+  test "replaying starts the same track again from now, its loop kept off" do
+    command("play", at: @start, track_key: "victory_fanfare")
+    command("loop", at: @start, loop: false)
+    command("replay", at: @start + 2.minutes)
+
+    expected = { "source" => { "kind" => "library", "key" => "victory_fanfare" },
+                 "started_at" => "2026-12-08T20:02:00.000Z", "paused_at" => nil, "loop" => false,
+                 "loop_off_at" => "2026-12-08T20:02:00.000Z" }
+    assert_equal expected, jukebox
+  end
+
+  test "replaying while nothing plays is refused and changes nothing" do
+    assert_raises(JukeboxPlayer::UnknownTrack) { command("replay", at: @start) }
+    assert_empty jukebox
+  end
+
+  test "each change takes the next number, kept when the music stops" do
+    command("play", at: @start, track_key: "epic_boss_battle")
+    command("pause", at: @start + 10.seconds)
+    command("stop", at: @start + 20.seconds)
+
+    assert_equal({ "version" => 3 }, @game_table.reload.jukebox_state)
+  end
+
   test "the loop is not written while nothing plays" do
     command("loop", at: @start, loop: false)
 
@@ -95,6 +129,6 @@ class JukeboxPlayerTest < ActiveSupport::TestCase
   end
 
   def jukebox
-    @game_table.reload.jukebox_state
+    @game_table.reload.jukebox_state.except("version")
   end
 end

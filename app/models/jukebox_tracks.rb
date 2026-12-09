@@ -8,12 +8,29 @@ module JukeboxTracks
     end
   end
 
-  MOODS = %w[combat].freeze
+  MOODS = %w[combat inn elevator exploration dungeon victory rain].freeze
   LICENSES = %w[CC0 CC-BY-4.0].freeze
 
   ALL = [
     JukeboxTrack.new(key: "epic_boss_battle", mood: "combat", title: "Epic Boss Battle", author: "Juhani Junkala",
-                     license: "CC0", source_url: "https://opengameart.org/content/boss-battle-music")
+                     license: "CC0", source_url: "https://opengameart.org/content/boss-battle-music"),
+    JukeboxTrack.new(key: "medieval_the_old_inn", mood: "inn", title: "The Old Tower Inn", author: "RandomMind",
+                     license: "CC0", source_url: "https://opengameart.org/content/medieval-the-old-tower-inn"),
+    JukeboxTrack.new(key: "somewhere_in_the_elevator", mood: "elevator", title: "Somewhere in the Elevator",
+                     author: "Peachtea", license: "CC0",
+                     source_url: "https://opengameart.org/content/somewhere-in-the-elevator"),
+    JukeboxTrack.new(key: "medieval_exploration", mood: "exploration", title: "Medieval: Exploration",
+                     author: "RandomMind", license: "CC0",
+                     source_url: "https://opengameart.org/content/medieval-exploration"),
+    JukeboxTrack.new(key: "dark_cavern_ambient", mood: "dungeon", title: "Dark Cavern Ambient",
+                     author: "Paul Wortmann", license: "CC0",
+                     source_url: "https://opengameart.org/content/dark-cavern-ambient"),
+    JukeboxTrack.new(key: "victory_fanfare", mood: "victory", title: "Victory Fanfare (Short)",
+                     author: "cynicmusic", license: "CC0",
+                     source_url: "https://opengameart.org/content/victory-fanfare-short"),
+    JukeboxTrack.new(key: "rain_and_thunder", mood: "rain", title: "Rain and Thunders",
+                     author: "kindland", license: "CC0",
+                     source_url: "https://opengameart.org/content/rain-and-thunders")
   ].freeze
 
   # The track of that key, nil for a key the registry does not know

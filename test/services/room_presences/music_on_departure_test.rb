@@ -23,7 +23,7 @@ class MusicOnDepartureTest < ActiveSupport::TestCase
       keep_room_open(@player, from: @start, to: @start + 20.seconds)
     end
 
-    assert_empty @game_table.reload.jukebox_state
+    assert_nil @game_table.reload.jukebox_state["source"]
     assert(broadcasts.any? { |stream| stream["target"] == JukeboxSender::ELEMENT_ID })
   end
 

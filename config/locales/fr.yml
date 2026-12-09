@@ -741,6 +741,12 @@ fr:
   jukebox:
     moods:
       combat: "Combat"
+      inn: "Auberge"
+      elevator: "Ascenseur"
+      exploration: "Exploration"
+      dungeon: "Donjon"
+      victory: "Victoire"
+      rain: "Pluie"
   layouts:
     settings:
       back_to_settings: "Paramètres"
@@ -2303,11 +2309,13 @@ fr:
         play_track: "Jouer « %{name} »"
         title: "Jukebox"
       jukebox_now_playing:
+        ended: "Terminé"
         loop: "En boucle"
         nothing: "Aucune musique en cours. Choisissez une piste ci-dessous."
         pause: "Pause"
         paused: "En pause"
         quoted_title: "« %{title} »"
+        replay: "Rejouer depuis le début"
         resume: "Reprendre"
         stop: "Arrêter"
         title: "En cours"

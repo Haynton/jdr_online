@@ -4,7 +4,7 @@ class JukeboxPlayer
   class UnknownTrack < StandardError; end
   class UnknownCommand < StandardError; end
 
-  COMMANDS = %w[play pause resume stop loop].freeze
+  COMMANDS = %w[play pause resume stop loop replay].freeze
 
   def initialize(game_table, now: Time.current)
     @game_table = game_table
@@ -15,13 +15,16 @@ class JukeboxPlayer
   def call(command, track_key: nil, loop: true)
     raise UnknownCommand, command unless COMMANDS.include?(command)
 
-    @game_table.change_play_state("jukebox") do |state|
-      new_state(command, state, track_key, loop)
-    end
+    @game_table.change_play_state("jukebox") { |state| numbered(new_state(command, state, track_key, loop), state) }
     JukeboxSender.new(@game_table).call
   end
 
   private
+
+  # Each change takes the next number: a page drops a state older than the one it shows (a message arrived late)
+  def numbered(changed, state)
+    changed.merge("version" => state.fetch("version", 0) + 1)
+  end
 
   def new_state(command, state, track_key, loop)
     case command
@@ -30,6 +33,7 @@ class JukeboxPlayer
     when "resume" then resumed(state)
     when "stop" then {}
     when "loop" then looping(state, loop)
+    when "replay" then playing(state.dig("source", "key"), state)
     end
   end
 
@@ -42,7 +46,7 @@ class JukeboxPlayer
   end
 
   def paused(state)
-    return state if state.empty? || state["paused_at"]
+    return state if state["source"].nil? || state["paused_at"]
 
     state.merge("paused_at" => timestamp(@now))
   end
@@ -57,11 +61,12 @@ class JukeboxPlayer
     state.merge(moved, "paused_at" => nil)
   end
 
-  # A loop turned off lets the track end its pass (jukebox_sound.js): the moment says which pass
+  # A loop turned off lets the track end its pass (jukebox_sound.js): the moment says which pass, the pause if paused
   def looping(state, loop)
-    return state if state.empty?
+    return state unless state["source"]
 
-    state.merge("loop" => loop, "loop_off_at" => (timestamp(@now) unless loop))
+    loop_off_at = state["paused_at"] || timestamp(@now)
+    state.merge("loop" => loop, "loop_off_at" => (loop_off_at unless loop))
   end
 
   def timestamp(time)

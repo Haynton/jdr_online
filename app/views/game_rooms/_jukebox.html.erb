@@ -1,4 +1,6 @@
 <%# What the jukebox of the table plays (JukeboxSender), played by jukebox_controller.js: nothing to see %>
 <%= tag.div id: JukeboxSender::ELEMENT_ID, hidden: true,
-            data: { controller: "jukebox", action: "jukebox:allow@window->jukebox#allow",
+            data: { controller: "jukebox", jukebox_version: jukebox_version(game_table),
+                    action: "jukebox:allow@window->jukebox#allow " \
+                            "turbo:before-stream-render@document->jukebox#skipOlderState",
                     jukebox_state_value: jukebox_page_state(game_table).to_json } %>

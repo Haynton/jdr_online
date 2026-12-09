@@ -770,6 +770,12 @@ en:
   jukebox:
     moods:
       combat: "Combat"
+      inn: "Inn"
+      elevator: "Elevator"
+      exploration: "Exploration"
+      dungeon: "Dungeon"
+      victory: "Victory"
+      rain: "Rain"
   layouts:
     settings:
       back_to_settings: "Settings"
@@ -2332,11 +2338,13 @@ en:
         play_track: "Play “%{name}”"
         title: "Jukebox"
       jukebox_now_playing:
+        ended: "Ended"
         loop: "Loop"
         nothing: "Nothing is playing. Pick a track below."
         pause: "Pause"
         paused: "Paused"
         quoted_title: "“%{title}”"
+        replay: "Play again from the start"
         resume: "Resume"
         stop: "Stop"
         title: "Now playing"

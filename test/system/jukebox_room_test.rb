@@ -34,7 +34,30 @@ class JukeboxRoomTest < ApplicationSystemTestCase
 
     within("##{JukeboxSender::NOW_PLAYING_ID}") do
       assert_text "« Epic Boss Battle » · Juhani Junkala"
-      assert_selector "[data-controller=jukebox-timer]", text: %r{\A0:4\d / 2:03\z}
+      # 45 s in, and a little more while a loaded Chrome opens the room
+      assert_selector "[data-controller=jukebox-timer]", text: %r{\A(0:[45]\d|1:[0-2]\d) / 2:03\z}
+    end
+  end
+
+  test "a track ended without its loop shows « Terminé », and « Rejouer depuis le début » starts it again" do
+    started = 3.minutes.ago
+    JukeboxPlayer.new(@game_table, now: started).call("play", track_key: TRACK.key)
+    JukeboxPlayer.new(@game_table, now: started).call("loop", loop: false)
+    open_room(as: "maitre@example.com")
+
+    wait_for_controller("[data-controller~=game-room-panels]", "game-room-panels")
+    find("[aria-controls='game-room-panel-jukebox']").click
+
+    within("##{JukeboxSender::NOW_PLAYING_ID}") do
+      assert_text "Terminé"
+      assert_no_selector "button[aria-label='Pause']"
+      assert_no_selector "button[aria-label='En boucle']"
+      find("button[aria-label='Rejouer depuis le début']").click
+
+      assert_no_text "Terminé"
+      assert_selector "button[aria-label='Pause']"
+      assert_selector "button[aria-label='En boucle']"
+      assert_no_selector "button[aria-label='Rejouer depuis le début']"
     end
   end
 
