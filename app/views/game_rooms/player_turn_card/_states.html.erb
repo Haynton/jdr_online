@@ -1,7 +1,7 @@
 <%# The states on one line, always there (« Aucun état » when empty): one arriving or ending moves nothing. What the
     player keeps up first, in gold, ended from its cross (asked first); then those the game master tells; past three,
-    « +N » opens « Ma fiche », where they are all listed; at the end, the stance to take (the rage). With an id in the
-    game master's window, sent again with a creature's values %>
+    « +N » opens « Ma fiche », where they are all listed (in the game master's window, token given, the sheet of the
+    fighter); at the end, the stance to take (the rage). With an id there, sent again with a creature's values %>
 <% states = player_turn_states(character) %>
 <div <%= tag.attributes(id: local_assigns[:id]) %> class="<%= PlayerTurnCardsHelper::STATES_CLASSES %>">
 <% if states[:shown].empty? %>
@@ -28,12 +28,19 @@
     <% end %>
     <% if states[:more].positive? %>
       <li class="contents">
-        <%= tag.button "+#{states[:more]}", type: "button", class: FighterConditionsHelper::CARD_CHIP_MORE_CLASSES,
-                       title: t("game_rooms.player_turn_card.all_states"),
-                       aria: { label: t("game_rooms.player_turn_card.more_states", count: states[:more]),
-                               controls: game_room_panel_id("character") },
-                       data: { game_room_panels_target: "opener", panel_id: game_room_panel_id("character"),
-                               action: "game-room-panels#toggle", **spec_tag("turn-card.states-more") } %>
+        <% more_label = t("game_rooms.player_turn_card.more_states", count: states[:more]) %>
+        <% if local_assigns[:token] %>
+          <% sheet_url, sheet_frame = player_turn_states_sheet(character, token) %>
+          <%= link_to "+#{states[:more]}", sheet_url, class: FighterConditionsHelper::CARD_CHIP_MORE_CLASSES,
+                      title: t("game_rooms.player_turn_card.all_states"), aria: { label: more_label, haspopup: "dialog" },
+                      data: { turbo_frame: sheet_frame, **spec_tag("turn-card.states-more") } %>
+        <% else %>
+          <%= tag.button "+#{states[:more]}", type: "button", class: FighterConditionsHelper::CARD_CHIP_MORE_CLASSES,
+                         title: t("game_rooms.player_turn_card.all_states"),
+                         aria: { label: more_label, controls: game_room_panel_id("character") },
+                         data: { game_room_panels_target: "opener", panel_id: game_room_panel_id("character"),
+                                 action: "game-room-panels#toggle", **spec_tag("turn-card.states-more") } %>
+        <% end %>
       </li>
     <% end %>
   </ul>

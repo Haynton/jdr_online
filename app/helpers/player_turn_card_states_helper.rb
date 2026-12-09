@@ -12,6 +12,16 @@ module PlayerTurnCardStatesHelper
     { shown: states.first(shown), more: [states.size - shown, 0].max }
   end
 
+  # In the game master's window (token given), « +N » opens the sheet of the fighter where its portrait does: a
+  # player's sheet, or the window of the creature on its place (CombatStrip.place_key)
+  def player_turn_states_sheet(character, token)
+    game_table = character.game_table
+    return [game_table_character_sheet_path(game_table, character), GameRoomHelper::SHEET_FRAME] if character.pc?
+
+    [edit_game_table_npc_path(game_table, character, place: CombatStrip.place_key(character, token)),
+     GameTables::NpcDialogHelper::NPC_FRAME]
+  end
+
   private
 
   # Ended from its cross, asked first, like the badge it replaces (game_rooms/vitals/_concentration_badge)
