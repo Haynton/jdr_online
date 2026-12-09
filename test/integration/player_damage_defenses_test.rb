@@ -44,6 +44,37 @@ class PlayerDamageDefensesTest < ActionDispatch::IntegrationTest
     assert_equal 4, grom.damage_defenses.apply(8, "slashing").total
   end
 
+  test "on his turn, the rage is a line of « Actions »: taken there, its state is shown, the line gone" do
+    start_the_turns
+    sign_in @player
+    get new_game_table_board_token_general_action_path(@game_table, @grom_token)
+    assert_select "input[name=choice][value='stance:rage']:not([disabled])"
+
+    post game_table_board_token_general_action_path(@game_table, @grom_token), params: { choice: "stance:rage" },
+                                                                               as: :turbo_stream
+
+    assert_response :ok
+    assert_equal ["rage", 1], [grom.reload.stance, grom.resource("rage").used]
+    assert_includes @grom_token.reload.turn_actions_spent, "bonus_action"
+    assert_equal "stance_taken", @game_table.chat_messages.last.event_key
+    get new_game_table_board_token_general_action_path(@game_table, @grom_token)
+    assert_select "input[value='stance:rage']", count: 0
+  end
+
+  test "from « Actions », the rage is refused once the bonus action is spent, and greyed with the reason" do
+    start_the_turns
+    @grom_token.spend_turn_action_as_a_player("bonus_action")
+    sign_in @player
+    get new_game_table_board_token_general_action_path(@game_table, @grom_token)
+    assert_select "input[value='stance:rage'][disabled]"
+
+    post game_table_board_token_general_action_path(@game_table, @grom_token), params: { choice: "stance:rage" },
+                                                                               as: :turbo_stream
+
+    assert_response :unprocessable_content
+    assert_nil grom.reload.stance
+  end
+
   test "a player cannot rage again, nor on the turn of another fighter; the game master may" do
     start_the_turns
     @game_table.turn_by_turn.update!(current_board_token: @goblin)

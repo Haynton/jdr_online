@@ -16,11 +16,6 @@ module FighterConditionsHelper
                                 held: "min-w-0 truncate text-xs font-medium" }.freeze
   CARD_CHIP_END_CLASSES = "grid size-4 shrink-0 cursor-pointer place-items-center rounded-full " \
                           "hover:bg-current/14".freeze
-  # The stance to take (the rage), a chip that is a button (game_rooms/vitals/_stance_chip)
-  CARD_CHIP_STANCE_CLASSES = %w[
-    inline-flex h-5.5 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-field px-1.75 text-xs font-semibold
-    whitespace-nowrap text-ink enabled:hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-50
-  ].join(" ").freeze
   # « +2 »: the states left out, all listed in « Ma fiche »
   CARD_CHIP_MORE_CLASSES = "inline-flex h-5.5 shrink-0 cursor-pointer items-center rounded-md bg-field px-1.75 " \
                            "text-xs font-semibold text-ink hover:bg-surface-raised".freeze

@@ -36,6 +36,17 @@
             <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_side_text(@token, action, spent:) %></span>
           </label>
         <% end %>
+        <% general_action_stances_of(@token).each do |stance| %>
+          <% refusal_text = stance_refusal_text(@token.character, stance) %>
+          <label class="<%= TurnWindowsHelper::TILE_CLASSES %>" title="<%= [stance["help"].presence, refusal_text].compact.join(" · ") %>">
+            <%= radio_button_tag :choice, "#{GeneralActions::TakeStance::PREFIX}#{stance['key']}", false,
+                                 id: "general-action-stance-#{stance['key']}", class: "peer sr-only", disabled: refusal_text.present?,
+                                 data: { action: "general-action-form#choose" } %>
+            <span class="<%= roll_request_diamond_classes %>" aria-hidden="true"></span>
+            <span class="min-w-0 truncate"><%= stance["label"] %></span>
+            <span class="<%= TurnWindowsHelper::TILE_SIDE_CLASSES %>"><%= general_action_stance_side_text(@token, stance) %></span>
+          </label>
+        <% end %>
         <% improvised = @game_table.improvised_action %>
         <% if improvised %>
           <% spent = @token.turn_action_spent?(improvised["turn_action"]) %>

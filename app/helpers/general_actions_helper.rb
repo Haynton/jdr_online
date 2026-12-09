@@ -12,7 +12,25 @@ module GeneralActionsHelper
   # The button « Actions » of the card of the turn: a player's character of a template that declares them
   def general_actions_offered?(token)
     game_table = token.character.game_table
-    token.character.pc? && (game_table.general_actions.any? || game_table.improvised_action.present?)
+    token.character.pc? && (game_table.general_actions.any? || game_table.improvised_action.present? ||
+                            token.character.stances.any?)
+  end
+
+  # The stances its character may take, as tiles after the general actions: the rage, none while one lasts
+  def general_action_stances_of(token)
+    character = token.character
+    character.active_stance ? [] : character.stances
+  end
+
+  # « Bonus · reste 3 » like Second Wind, « Bonus utilisée » once its action is spent
+  def general_action_stance_side_text(token, stance)
+    game_table = token.character.game_table
+    key = stance["turn_action"]
+    return turn_window_spent_text(game_table, key) if key && token.turn_action_spent?(key)
+
+    cost = key ? turn_window_action_name(game_table, key) : t("game_tables.board_tokens.general_actions.new.free")
+    left = token.character.resource(stance["resource"]).left
+    t("game_tables.board_tokens.general_actions.new.uses_left", cost:, count: left)
   end
 
   # The general actions of its template it may take: one paid by a resource (Second Wind) only with that resource
@@ -27,6 +45,7 @@ module GeneralActionsHelper
   def general_actions_spent?(token)
     improvised = token.character.game_table.improvised_action
     general_actions_of(token).all? { |action| general_action_unavailable?(token, action) } &&
+      general_action_stances_of(token).all? { |stance| token.character.stance_refusal(stance) } &&
       (improvised.nil? || token.turn_action_spent?(improvised["turn_action"]))
   end
 

@@ -1,7 +1,7 @@
 <%# The states on one line, always there (« Aucun état » when empty): one arriving or ending moves nothing. What the
     player keeps up first, in gold, ended from its cross (asked first); then those the game master tells; past three,
     « +N » opens « Ma fiche », where they are all listed (in the game master's window, token given, the sheet of the
-    fighter); at the end, the stance to take (the rage). With an id there, sent again with a creature's values %>
+    fighter). The stance is taken from « Actions », its state shown here while it lasts. With an id there, sent again with a creature's values %>
 <% states = player_turn_states(character) %>
 <div <%= tag.attributes(id: local_assigns[:id]) %> class="<%= PlayerTurnCardsHelper::STATES_CLASSES %>">
 <% if states[:shown].empty? %>
@@ -44,8 +44,5 @@
       </li>
     <% end %>
   </ul>
-<% end %>
-<% if character.pc? %>
-  <%= render "game_rooms/vitals/stance_chip", character: character %>
 <% end %>
 </div>

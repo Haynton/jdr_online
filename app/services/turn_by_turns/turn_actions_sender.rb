@@ -7,7 +7,7 @@ module TurnByTurns
   # of its player (TurnCardSender)
   class TurnActionsSender
     # The stance to take, on the quick sheet and in the states of the turn card: the end of its id, its partial
-    STANCE_PARTS = { "stance" => "game_rooms/vitals/stance", "stance-chip" => "game_rooms/vitals/stance_chip" }.freeze
+    STANCE_PARTS = { "stance" => "game_rooms/vitals/stance" }.freeze
 
     # A companion is played by the player of the character it follows
     def self.player_of(character)
