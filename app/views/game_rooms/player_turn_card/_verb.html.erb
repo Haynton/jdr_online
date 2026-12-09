@@ -1,9 +1,15 @@
 <%# One verb of the turn (PlayerTurnCardVerbsHelper): a full colored button, its icon and its name; greyed with the
-    reason when all it would spend is used; « Sorts » opens the deck above the card (with JavaScript only), « Lance un
+    reason when all it would spend is used; « Attaquer » between two attacks of one action, the attacks left in a gold
+    round over its corner (count: the button keeps its size); « Sorts » opens the deck above the card (with JavaScript only), « Lance un
     sort » of a creature is sent at once (post), the others load their window %>
 <% classes = verb_button_classes(verb[:key]) %>
+<% classes = "#{classes} relative" if verb[:count] %>
 <% content = capture do %>
   <%= render "shared/icons/#{verb[:icon]}", css_class: "size-4 shrink-0" %><span class="max-md:sr-only"><%= verb[:label] %></span>
+  <% if verb[:count] %>
+    <span class="sr-only">, <%= t("game_rooms.player_turn_card.attacks_left", count: verb[:count]) %></span>
+    <span class="<%= PlayerTurnCardVerbsHelper::COUNT_CLASSES %>" aria-hidden="true" <%= tag.attributes(data: spec_tag("turn-card.attacks-left")) %>><%= verb[:count] %></span>
+  <% end %>
 <% end %>
 <% if verb[:spent] %>
   <%= tag.button content, type: "button", class: classes, disabled: true, title: verb[:spent],

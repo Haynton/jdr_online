@@ -30,7 +30,8 @@ module ActionWindowsHelper
   end
 
   # The verbs of a creature in the rail of a player's card (game_rooms/player_turn_card/_verb): « Attaquer » opens its
-  # window, where all its attacks are listed, greyed with the reason once none is left on its turn
+  # window, where all its attacks are listed, greyed with the reason once none is left on its turn; between two attacks
+  # of its « Attaques multiples », those left over its corner
   def action_window_verbs(token)
     [attack_verb_of_creature(token), spell_announcement_verb(token)].compact
   end
@@ -43,7 +44,8 @@ module ActionWindowsHelper
     { key: :attack, icon: "swords", label: t("game_rooms.turn_panel.attack.attack"),
       path: new_game_table_board_token_attack_roll_path(token.character.game_table, token),
       frame: TurnAttacksHelper::FRAME,
-      spent: (t("game_rooms.action_window_verbs.no_attack_left") unless token.creature_attack_left?) }
+      spent: (t("game_rooms.action_window_verbs.no_attack_left") unless token.creature_attack_left?),
+      count: (attacks_left_in_the_action(token) if token.creature_attacks_counted?)&.nonzero? }
   end
 
   # « Lance un sort », only while a player may react to it (ReactionOffers::InRange: Counterspell within its range)

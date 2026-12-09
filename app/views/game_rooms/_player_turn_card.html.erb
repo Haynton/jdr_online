@@ -7,7 +7,7 @@
 <% character = fighter.character %>
 <% token = fighter.token %>
 <% situation = local_assigns[:situation] || player_turn_card_situation(character, token) %>
-<%= tag.section id: PlayerTurnCardsHelper::CARD_ID, class: player_turn_card_classes(situation),
+<%= tag.section id: PlayerTurnCardsHelper::CARD_ID, class: player_turn_card_classes(situation, token),
                 aria: { labelledby: "#{PlayerTurnCardsHelper::CARD_ID}-name" },
                 data: { player_turn_card: situation, controller: "turn-end",
                         turn_end_question_value: t("game_rooms.turn_panel.end_turn_confirm"),

@@ -18,6 +18,9 @@
     <span class="<%= PlayerTurnCardsHelper::RESERVE_CLASSES[:down] %>" <%= tag.attributes(data: spec_tag("turn-card.down")) %>>
       <span class="<%= PlayerTurnCardsHelper::GEM_CLASSES[:down] %>" aria-hidden="true"></span><%= t("game_rooms.player_turn_card.down") %>
     </span>
+    <% if token&.its_turn? %>
+      <span class="text-xs font-semibold text-brass"><%= t("game_rooms.player_turn_card.down_your_turn") %></span>
+    <% end %>
   </p>
 <% when :waiting %>
   <% spent = token && turn_reaction_offered?(token) && turn_reaction_spent?(token) %>

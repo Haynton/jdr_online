@@ -85,8 +85,10 @@ module PlayerTurnCardsHelper
     token&.its_turn? ? :playing : :waiting
   end
 
-  def player_turn_card_classes(situation)
-    "#{CARD_CLASSES} #{CARD_BORDER_CLASSES.fetch(situation)}"
+  # Down on its own turn, the gold of a turn that plays: its player rolls, then ends it
+  def player_turn_card_classes(situation, token = nil)
+    border = situation == :down && token&.its_turn? ? :playing : situation
+    "#{CARD_CLASSES} #{CARD_BORDER_CLASSES.fetch(border)}"
   end
 
   # « Action bonus » said « Bonus » when the template gives a short word (short): one line from level 1 to 20
@@ -95,20 +97,15 @@ module PlayerTurnCardsHelper
   end
 
   def player_turn_reserve(token, turn_action)
-    state = token.turn_action_spent?(turn_action["key"]) ? :spent : :left
-    content = safe_join([*player_turn_reserve_gems(token, turn_action["key"]), player_turn_reserve_name(turn_action)])
+    key = turn_action["key"]
+    state = turn_actions_shown_spent_count(token, key) >= token.turn_actions_available(key) ? :spent : :left
+    content = safe_join([*player_turn_reserve_gems(token, key), player_turn_reserve_name(turn_action)])
+    return player_turn_reserve_under_way(token, turn_action, content) if state == :left && token.turn_action_spent?(key)
     if state == :spent
       return tag.span(content, class: RESERVE_CLASSES.fetch(state), title: turn_action_name(turn_action, state),
                                data: spec_tag("turn-card.reserve-spent"))
     end
     player_turn_reserve_button(token, turn_action, content)
-  end
-
-  def player_turn_reserve_button(token, turn_action, content)
-    button_to(turn_action_path(token, turn_action, :left),
-              class: "#{RESERVE_CLASSES.fetch(:left)} #{RESERVE_BUTTON_CLASSES}", form: { class: "contents" },
-              title: t(TurnPanelHelper::TURN_ACTION_TITLE_KEYS.fetch(:left)),
-              aria: { label: turn_action_name(turn_action, :left) }, data: spec_tag("turn-card.reserve")) { content }
   end
 
   # « Mirelle joue », or « ? joue » for a creature the player does not see named

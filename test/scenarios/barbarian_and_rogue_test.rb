@@ -33,6 +33,22 @@ class BarbarianAndRogueTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "S3.01 bis between two attacks of one action, the card keeps « Action » left and says the attack left" do
+    start_the_turns(@grom_token, *@bandit_tokens)
+    sign_in @grom_player
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2)
+
+    get game_table_path(@game_table)
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.attacks-left']", text: "1"
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserve-under-way']", text: /Action/
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserve-spent']", text: /Action/, count: 0
+
+    weapon_attack(@grom_token, "Hache à deux mains", @bandit_tokens[0], 2)
+    get game_table_path(@game_table)
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.attacks-left']", count: 0
+    assert_select "#game-room-player-turn-card [data-spec='turn-card.reserve-spent']", text: /Action/
+  end
+
   test "S3.01 the window « Attaquer » counts the attacks of the action: « Attaque 2 sur 2 » after the first" do
     start_the_turns(@grom_token, *@bandit_tokens)
     sign_in @grom_player

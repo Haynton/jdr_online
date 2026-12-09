@@ -25,6 +25,13 @@ module PlayerTurnCardVerbsHelper
 
   # shrinks: a button whose name stays written on a phone (the game master's), cut by « … » rather than under the
   # next one
+  # The attacks left in the action under way, a gold round over the corner of « Attaquer », like the number of a
+  # creature's portrait
+  COUNT_CLASSES = %w[
+    pointer-events-none absolute -top-1.5 -right-1.5 grid size-4.5 place-items-center rounded-full bg-brass
+    text-[10px] leading-none font-bold text-page tabular-nums ring-2 ring-surface
+  ].join(" ").freeze
+
   def verb_button_classes(key, shrinks: false)
     classes = shrinks ? BUTTON_CLASSES.sub("shrink-0", "min-w-0") : BUTTON_CLASSES
     "#{classes} #{HUD_TONES.fetch(BUTTON_TONES.fetch(key))}"
@@ -47,7 +54,8 @@ module PlayerTurnCardVerbsHelper
 
     { key: :attack, icon: "swords", label: t("game_rooms.turn_panel.attack.attack"),
       path: new_game_table_board_token_weapon_attack_path(token.character.game_table, token),
-      frame: TurnAttacksHelper::FRAME, spent: (t("game_rooms.turn_panel.attack.spent") if turn_attack_spent?(token)) }
+      frame: TurnAttacksHelper::FRAME, spent: (t("game_rooms.turn_panel.attack.spent") if turn_attack_spent?(token)),
+      count: (attacks_left_in_the_action(token) if token.its_turn?)&.nonzero? }
   end
 
   # Opens the deck of the spells above the card (spell_deck_controller.js), with JavaScript only
