@@ -10,7 +10,7 @@ class GameRoomTest < ActionDispatch::IntegrationTest
   include Turbo::Broadcastable::TestHelper
   include LivekitEnvironment
 
-  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "Personnages", "Objets", "Dés"].freeze
+  GAME_MASTER_TOOLS = ["Cartes", "Éditeur de carte", "Personnages", "Objets", "Jukebox", "Dés"].freeze
   # The fields of the game the template declares, as the heroic fantasy: hit points, temporary ones, inspiration
   VITAL_FIELDS = [
     { "key" => "hp", "label" => "Points de vie", "type" => "resource", "receives_damage" => true,

@@ -3,9 +3,11 @@ class GameTable < ApplicationRecord
   include TemplateCopy
   include TableRules
   include TableProgression
+  include TableCreationSteps
   include TableCreationFinish
   include TableBroadcasts
   include CustomCover
+  include TablePlayState
 
   # 41 characters at most, « Les ballades du troubadour du contrefais. » (decision of 29 November: the name in large
   # on its cover holds on two lines). The column in the database allows 60: the older tables keep their name
@@ -116,23 +118,6 @@ class GameTable < ApplicationRecord
 
   def draft?
     status == DRAFT_STATUS
-  end
-
-  # The step that comes after this one, skipping the steps of a later milestone
-  def self.next_creation_step(step)
-    AVAILABLE_CREATION_STEPS[AVAILABLE_CREATION_STEPS.index(step) + 1]
-  end
-
-  # Where "Resume the creation" leads: the step reached, or the last one before it that exists already
-  def resume_creation_step
-    reached_steps = CREATION_STEPS.first(creation_step.to_i.clamp(1, CREATION_STEPS.size))
-    (reached_steps & AVAILABLE_CREATION_STEPS).last
-  end
-
-  # Never goes back: taking up an earlier step again keeps the progress made
-  def reach_creation_step(step)
-    step_number = CREATION_STEPS.index(step) + 1
-    update!(creation_step: step_number) if step_number > creation_step.to_i
   end
 
   # Read in Ruby: "My tables" loads the participations of every table at once, without a query per card.

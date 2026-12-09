@@ -1,0 +1,14 @@
+<%# The volume of the music of the table (« Jukebox »), on this device only, kept in this browser
+    (music_volume_controller.js); shown only with JavaScript, which plays the music %>
+<div class="<%= wide_setting_line_classes %> not-scripted:hidden" data-controller="music-volume">
+  <div class="min-w-0">
+    <label for="game-room-music-volume" class="text-sm font-semibold text-ink"><%= t(".volume") %></label>
+    <p class="mt-1 text-sm text-muted"><%= t(".volume_hint") %></p>
+  </div>
+  <div class="<%= VideoCallHelper::VIDEO_VOLUME_CLASSES %>">
+    <input type="range" id="game-room-music-volume" min="0" max="100" step="5"
+           class="min-w-0 flex-1 accent-brass" data-music-volume-target="slider" data-action="input->music-volume#change">
+    <output for="game-room-music-volume" class="<%= VideoCallHelper::VIDEO_VOLUME_VALUE_CLASSES %>"
+            data-music-volume-target="value"></output>
+  </div>
+</div>

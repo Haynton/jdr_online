@@ -47,6 +47,14 @@
       <li><%= t(".font") %></li>
       <li><%= t(".icons") %></li>
       <li><%= t(".sound") %></li>
+      <% JukeboxTracks::ALL.each do |track| %>
+        <li>
+          <%= t(".jukebox_track", mood: t("jukebox.moods.#{track.mood}"), title: track.title, author: track.author,
+                                  license: track.license) %>
+          <%= link_to t(".jukebox_source"), track.source_url, target: "_blank", rel: "noopener",
+                      class: "font-medium text-link hover:underline" %>
+        </li>
+      <% end %>
     </ul>
   </section>
 </div>

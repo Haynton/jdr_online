@@ -15,7 +15,7 @@ module GameRoomHelper
     "spells" => "shared/icons/grimoire", "grimoire" => "shared/icons/grimoire", "skills" => "shared/icons/skill_tree",
     "features" => "shared/icons/aura", "details" => "shared/icons/scroll_text",
     "encounter" => "shared/icons/swords",
-    "rules" => "shared/icons/book_open", "reference" => "shared/icons/book_open"
+    "rules" => "shared/icons/book_open", "reference" => "shared/icons/book_open", "jukebox" => "shared/icons/music"
   }.freeze
   # Written in full, so that a search for the file name finds them (rule of the project)
   PANEL_PARTIALS = {
@@ -24,7 +24,7 @@ module GameRoomHelper
     "inventory" => "game_rooms/panels/inventory", "spells" => "game_rooms/panels/spells",
     "spell_cards" => "game_rooms/panels/spell_cards",
     "skills" => "game_rooms/panels/skills", "features" => "game_rooms/panels/features",
-    "details" => "game_rooms/panels/details",
+    "details" => "game_rooms/panels/details", "jukebox" => "game_rooms/panels/jukebox",
     "encounter" => "game_rooms/panels/encounter", "rules" => "game_rooms/panels/rules",
     "reference" => "game_rooms/panels/reference", "dice" => "game_rooms/panels/dice"
   }.freeze

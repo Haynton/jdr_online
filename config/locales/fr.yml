@@ -738,6 +738,9 @@ fr:
       create_account: "Créer un compte"
       have_account: "Déjà un compte ?"
       sign_in: "Se connecter"
+  jukebox:
+    moods:
+      combat: "Combat"
   layouts:
     settings:
       back_to_settings: "Paramètres"
@@ -762,6 +765,8 @@ fr:
       hosting_site: "Site et base de données : Heroku, un service de Salesforce, Inc. (San Francisco, États-Unis), serveurs situés en Europe."
       hosting_title: "Hébergement et services"
       icons: "Icônes Lucide, sous licence ISC, dont une partie vient de Feather, sous licence MIT."
+      jukebox_source: "Source"
+      jukebox_track: "Musique « %{mood} » du jukebox : « %{title} », de %{author}, sous licence %{license}."
       publication_director: "Directeur de la publication : l'équipe du projet."
       publisher: "Fumble Quest est un projet de fin de formation, réalisé par une équipe d'élèves du bootcamp Le Wagon."
       publisher_title: "Éditeur du site"
@@ -2147,6 +2152,8 @@ fr:
       give: "Donner"
       receiver: "À qui ?"
       title: "Donner de l'argent"
+    jukebox_prompt:
+      allow: "Activer la musique"
     panel:
       close: "Fermer %{name}"
       loading: "Chargement…"
@@ -2292,6 +2299,19 @@ fr:
         rules: "Règles"
         tabs: "Parties de la référence"
         title: "Référence"
+      jukebox:
+        play: "Jouer"
+        play_track: "Jouer « %{name} »"
+        title: "Jukebox"
+      jukebox_now_playing:
+        loop: "En boucle"
+        nothing: "Aucune musique en cours. Choisissez une piste ci-dessous."
+        pause: "Pause"
+        paused: "En pause"
+        quoted_title: "« %{title} »"
+        resume: "Reprendre"
+        stop: "Arrêter"
+        title: "En cours"
       rules:
         no_match: "Aucune règle ne correspond à cette recherche."
         search: "Rechercher une règle"
@@ -2323,6 +2343,9 @@ fr:
         remove_with_character_question: "Retirer %{username} de la table ? Son personnage « %{character} » est supprimé, et %{username} quitte la partie et la visio."
       rules:
         save: "Enregistrer les règles"
+      music_volume:
+        volume: "Volume de la musique"
+        volume_hint: "La musique lancée par le MJ, sur cet appareil. Gardé sur cet appareil."
       video:
         call: "Caméra, micro et son"
         description: "Caméra, micro et son de la visio de la partie."
