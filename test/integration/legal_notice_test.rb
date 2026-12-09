@@ -28,7 +28,8 @@ class LegalNoticeTest < ActionDispatch::IntegrationTest
     get legal_notice_path, headers: { "Accept-Language" => "fr" }
 
     JukeboxTracks::ALL.each do |track|
-      assert_select "li", text: /#{track.title}.*#{track.author}.*#{track.license}/
+      credit = [track.title, track.author, track.license].map { |part| Regexp.escape(part) }.join(".*")
+      assert_select "li", text: /#{credit}/
       assert_select "a[href=?][target=_blank]", track.source_url
     end
   end
