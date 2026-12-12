@@ -13,7 +13,7 @@ module GameRoomSpellCardsHelper
                        "focus-visible:outline-focus-ring".freeze
   # The foot of a panel that keeps its « Changer mes … » in view: stuck to the bottom of the content that scrolls, on
   # the surface of the panel, a line above it
-  PANEL_FOOT_CLASSES = "sticky -bottom-4 z-10 -mx-5 -mb-4 border-t border-line bg-surface px-5 py-3".freeze
+  PANEL_FOOT_CLASSES = "sticky -bottom-4 z-10 -mx-4 -mb-4 border-t border-line bg-surface px-4 py-3".freeze
   # A − or a + of a value of the sheet (game_rooms/vitals/_stepper_pill): a round on the background of the fields, the
   # surface on hover; ink on field 10 or more. Faded only when the server says it is unavailable (data-unavailable: a
   # resource spent), not by disabled: Turbo disables the button while its form is sent, and every click showed a

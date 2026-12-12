@@ -13,7 +13,7 @@
 <% else %>
 <% title = t("game_rooms.panels.#{panel}.title") %>
 <section id="<%= game_room_panel_id(panel) %>" aria-labelledby="<%= game_room_panel_id(panel) %>-title" tabindex="-1"
-         class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute inset-x-3 top-3 bottom-20 z-30 hidden flex-col overflow-hidden shadow-xl outline-none target:flex data-open:flex md:top-1/2 md:right-auto md:bottom-auto md:left-22 md:max-h-[calc(100dvh-11rem)] md:w-[360px] md:-translate-y-1/2"
+         class="<%= GameRoomHelper::ISLAND_CLASSES %> absolute inset-x-3 top-3 bottom-20 z-30 max-md:z-45 hidden flex-col overflow-hidden shadow-xl outline-none target:flex data-open:flex md:top-1/2 md:right-auto md:bottom-auto md:left-22 md:max-h-[calc(100dvh-11rem)] md:w-[360px] md:-translate-y-1/2"
          data-game-room-panels-target="panel" <%= tag.attributes(data: game_room_panel_drag_data(panel)) %>>
   <% handle = game_room_panel_handle_attributes(panel) %>
   <header class="<%= WindowControlsHelper::HEADER_CLASSES %> <%= handle[:class] %>" <%= tag.attributes(data: handle[:data]) %>>
@@ -23,7 +23,7 @@
       <%= render "shared/icons/x", css_class: "size-4" %>
     <% end %>
   </header>
-  <div id="<%= game_room_panel_id(panel) %>-body" class="min-h-0 flex-1 overflow-y-auto px-5 py-4" data-panel-scroll>
+  <div id="<%= game_room_panel_id(panel) %>-body" class="min-h-0 flex-1 overflow-y-auto px-4 py-4" data-panel-scroll>
     <% if room_panel_loaded_on_opening?(panel) %>
       <%= turbo_frame_tag game_room_panel_frame_id(panel), src: game_table_room_panel_path(game_room.game_table, panel),
                                                           loading: :lazy do %>
