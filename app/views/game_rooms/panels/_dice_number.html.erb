@@ -3,7 +3,7 @@
     number_stepper_controller.js takes it down or up within its bounds; its buttons only exist with JavaScript
     (scripted:), without it the number is typed. input: the number field (dice_number_input) %>
 <div class="flex min-w-0 flex-col gap-1.5">
-  <label for="dice-roll-<%= attribute %>" class="text-xs font-semibold text-muted"><%= label %></label>
+  <label for="dice-roll-<%= attribute %>" class="<%= WindowControlsHelper::LEGEND_CLASSES %> mb-0"><%= label %></label>
   <div class="<%= GameRoomDiceHelper::NUMBER_CONTROL_CLASSES %>" data-controller="number-stepper">
     <button type="button" class="<%= GameRoomDiceHelper::NUMBER_BUTTON_CLASSES %>"
             aria-label="<%= t("game_tables.characters.new.decrease", label: label) %>"

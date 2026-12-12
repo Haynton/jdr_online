@@ -2,27 +2,16 @@
 # modes and the initiative the template declares (TemplateCopy#dice_rolls) and the last roll of who is reading
 module GameRoomDiceHelper
   DEFAULT_SIDES = 20
-  # One die among the seven, a real radio inside its label (the whole pill clickable, without JavaScript too); the one
-  # chosen in gold tonal, framed in brass, like a chosen card
-  DIE_CLASSES = %w[
-    flex h-10 cursor-pointer items-center justify-center rounded-lg border border-line text-sm font-semibold
-    text-ink tabular-nums transition-colors hover:bg-surface-raised has-checked:border-chosen-line
-    has-checked:bg-primary-soft has-checked:text-primary-soft-ink has-focus-visible:outline-2
-    has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
-  ].join(" ").freeze
-  # The modes drawn like the theme selector (an option always chosen), their labels a little smaller (13 px,
-  # Anthony's request), greyed out where they do not apply (a mode rolls a single die, of any kind,
-  # dice_panel_controller.js)
-  MODE_OPTION_CLASSES = %w[
-    inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-[13px] text-ink
-    transition-colors hover:bg-surface/60 has-checked:bg-surface has-checked:font-semibold has-checked:shadow-sm
-    has-disabled:cursor-not-allowed has-disabled:opacity-50 has-disabled:hover:bg-transparent
-    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
-  ].join(" ").freeze
+  # One die among the seven, a real radio inside its label (the whole tile clickable, without JavaScript too): a choice
+  # of the window controls, gold once chosen
+  DIE_CLASSES = "#{WindowControlsHelper::CHOICE_CLASSES} px-0 tabular-nums".freeze
+  # The modes, the choices of the window controls side by side (« Demander un jet » the same), greyed out where they
+  # do not apply (a mode rolls a single die, of any kind, dice_panel_controller.js)
+  MODE_OPTION_CLASSES = "#{WindowControlsHelper::CHOICE_CLASSES} px-1".freeze
   # The eighth tile, « À la main » (game_rooms/panels/_manual_roll): drawn like a die, a button that opens its window,
   # only with JavaScript
   MANUAL_ROLL_TILE_CLASSES = %w[
-    hidden scripted:flex h-10 cursor-pointer items-center justify-center rounded-lg border border-line text-ink
+    hidden scripted:flex h-8 cursor-pointer items-center justify-center rounded-lg border border-line text-ink
     transition-colors hover:bg-surface-raised
   ].join(" ").freeze
   MANUAL_FACE_INPUT_CLASSES = [

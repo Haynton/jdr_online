@@ -33,8 +33,8 @@
 
   <% if modes.any? %>
     <fieldset>
-      <legend class="text-sm font-semibold text-ink"><%= t(".mode") %></legend>
-      <div class="mt-2 flex gap-1 rounded-lg bg-field p-1">
+      <legend class="<%= WindowControlsHelper::LEGEND_CLASSES %>"><%= t(".mode") %></legend>
+      <div class="<%= WindowControlsHelper::ROW_CLASSES %>">
         <label class="<%= GameRoomDiceHelper::MODE_OPTION_CLASSES %>">
           <%= form.radio_button :mode, "", checked: true, class: "sr-only", data: { dice_panel_target: "normalMode" } %>
           <%= t(".normal") %>
