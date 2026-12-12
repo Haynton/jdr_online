@@ -7,7 +7,7 @@
     tabs (tabs_controller.js), rendered hidden and shown by it: without JavaScript, the sections follow each other.
     On a phone, the menu is a row above the section, which scrolls sideways %>
 <dialog id="game-room-settings" aria-labelledby="game-room-settings-title" tabindex="-1"
-        class="m-auto h-[min(720px,calc(100dvh-2rem))] w-[min(960px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto h-[min(720px,calc(100dvh-2rem))] w-[min(960px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-game-room-panels-target="settingsDialog"
         data-action="click->game-room-panels#closeSettingsOnBackdrop cancel->game-room-panels#settingsCancelled close->game-room-panels#settingsClosed">
   <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">

@@ -9,9 +9,9 @@ module AvatarsHelper
   # a character, as each is shown; 5:2 for the cover of a table (CustomCover), in a wider window. The frame lies in
   # the stage, 24 px from its edges (p-6): its size, read by avatar_cropper_controller.js, is the one drawn here
   CROP_SHAPES = {
-    circle: { dialog: "w-[min(400px,calc(100vw-2rem))]", stage: "size-72", frame: "aspect-square rounded-full" },
-    square: { dialog: "w-[min(400px,calc(100vw-2rem))]", stage: "size-72", frame: "aspect-square rounded-2xl" },
-    cover: { dialog: "w-[min(720px,calc(100vw-2rem))]", stage: "w-full", frame: "aspect-[5/2] rounded-lg" }
+    circle: { dialog: "w-[min(400px,calc(100vw-1.5rem))]", stage: "size-72", frame: "aspect-square rounded-full" },
+    square: { dialog: "w-[min(400px,calc(100vw-1.5rem))]", stage: "size-72", frame: "aspect-square rounded-2xl" },
+    cover: { dialog: "w-[min(720px,calc(100vw-1.5rem))]", stage: "w-full", frame: "aspect-[5/2] rounded-lg" }
   }.freeze
 
   def crop_shape_classes(picker, part)

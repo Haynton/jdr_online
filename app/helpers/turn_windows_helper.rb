@@ -6,7 +6,7 @@ module TurnWindowsHelper
   PLAYING_CARD = "#{PLAYER_ANCHOR}[data-player-turn-card=playing]".freeze
   WINDOW_CLASSES = %w[
     fixed z-40 m-0 max-h-[calc(100dvh-2rem)] flex-col overflow-hidden border border-line bg-surface
-    p-0 text-ink shadow-lg outline-none open:flex max-md:w-[calc(100vw-1rem)]
+    p-0 text-ink shadow-lg outline-none open:flex max-md:w-[calc(100vw-1.5rem)]
   ].join(" ").freeze
   # 320 px beside its anchor, a window; or the game master's window of actions above the dock, a card of the turn:
   # as wide as the dock and round like it

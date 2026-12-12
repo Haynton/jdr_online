@@ -7,7 +7,7 @@
     window; a miss, or the damage rolled, and it goes away by itself (creature_attack_roll_controller.js). Its cross
     and Escape close it. In the middle of the room, the board behind it still in use %>
 <% damage_next = !creature_damage_line?(chat_message) && creature_attack_damage_next?(chat_message, attack) %>
-<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> group/attack-roll pointer-events-auto w-[min(340px,calc(100vw-2rem))] motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
+<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> group/attack-roll pointer-events-auto w-[min(340px,calc(100vw-1.5rem))] motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
          role="dialog" aria-labelledby="creature-attack-roll-title"
          data-controller="creature-attack-roll" data-creature-attack-roll-leaves-value="<%= !damage_next %>"
          data-action="dice-roll-animation:settled->creature-attack-roll#settled keydown.esc@window->creature-attack-roll#close">

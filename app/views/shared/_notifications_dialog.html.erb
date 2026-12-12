@@ -8,7 +8,7 @@
     Anthony's report, an invitation declined from the bell stayed as a card on "My tables") %>
 <dialog id="notifications-dialog" aria-labelledby="notifications-dialog-title" tabindex="-1"
         data-turbo-prefetch="false"
-        class="m-auto max-h-[min(640px,calc(100dvh-2rem))] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto max-h-[min(640px,calc(100dvh-2rem))] w-[min(560px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-controller="frame-dialog" data-frame-dialog-refresh-after-save-value="true"
         data-action="turbo:frame-load->frame-dialog#open click->frame-dialog#closeOnBackdrop close->frame-dialog#empty turbo:submit-end->frame-dialog#noteSaved turbo:before-morph-element@document->frame-dialog#keepWhileOpen turbo:before-render@document->frame-dialog#rememberOpen turbo:render@document->frame-dialog#keepAsWindow turbo:before-cache@document->frame-dialog#close">
   <%= turbo_frame_tag NotificationsHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",

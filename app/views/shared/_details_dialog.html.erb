@@ -7,7 +7,7 @@
     id: another id when a page holds two (the spells chosen in the game room, beside the window of the room) %>
 <% dialog_id = local_assigns.fetch(:id, "details-dialog") %>
 <dialog id="<%= dialog_id %>" aria-labelledby="<%= dialog_id %>-title" tabindex="-1"
-        class="m-auto max-h-[min(760px,calc(100dvh-2rem))] w-[min(640px,calc(100vw-2rem))] flex-col has-[[data-narrow-details]]:w-[min(448px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto max-h-[min(760px,calc(100dvh-2rem))] w-[min(640px,calc(100vw-1.5rem))] flex-col has-[[data-narrow-details]]:w-[min(448px,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-details-dialog-target="dialog"
         data-action="click->details-dialog#closeOnBackdrop cancel->details-dialog#cancelled close->details-dialog#returnFocus turbo:before-cache@document->details-dialog#close">
   <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">

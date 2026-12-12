@@ -4,7 +4,7 @@ module ReactionPromptsHelper
   PROMPT_ID = "game-room-reaction".freeze
   # 288 px in the middle of the screen, placed by roll_request_prompt_controller.js; on a phone, 16 px from each side
   DIALOG_CLASSES = %w[
-    fixed z-40 m-0 w-72 max-w-[calc(100vw-2rem)] overflow-visible border-0 bg-transparent p-0 text-ink outline-none
+    fixed z-40 m-0 w-72 max-w-[calc(100vw-1.5rem)] overflow-visible border-0 bg-transparent p-0 text-ink outline-none
   ].join(" ").freeze
   # The art of the cards outlined in gold, its halo breathing until the player answers (animate-asking). What it says
   # scrolls inside its frame (BODY_CLASSES), the frame and its corners staying still

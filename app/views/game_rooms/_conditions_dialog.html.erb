@@ -8,7 +8,7 @@
     (game_rooms/_condition_sources), or none. Escape, the cross or a click beside it close it
     (conditions_dialog_controller.js) %>
 <dialog aria-labelledby="combat-conditions-title" tabindex="-1"
-        class="pointer-events-auto m-auto max-h-[calc(100dvh-4rem)] w-[min(640px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="pointer-events-auto m-auto max-h-[calc(100dvh-4rem)] w-[min(640px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-controller="conditions-dialog"
         data-conditions-dialog-title-value="<%= t("game_rooms.combat_strip.conditions_title", name: "__NAME__") %>"
         data-action="click->conditions-dialog#closeOnBackdrop fighter-card:open-conditions@window->conditions-dialog#open">

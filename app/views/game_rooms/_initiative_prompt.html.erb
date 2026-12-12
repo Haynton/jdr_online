@@ -8,7 +8,7 @@
   <% if awaited || rolled %>
     <% rule = initiative_prompt_rule(game_table) %>
     <dialog aria-labelledby="initiative-prompt-title" aria-describedby="initiative-prompt-intro" tabindex="-1"
-            class="m-auto w-[min(340px,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-black/55"
+            class="m-auto w-[min(340px,calc(100vw-1.5rem))] overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-black/55"
             data-controller="roll-request-prompt" data-roll-request-prompt-awaited-value="<%= rolled.nil? %>"
             data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen">
       <div class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %>">

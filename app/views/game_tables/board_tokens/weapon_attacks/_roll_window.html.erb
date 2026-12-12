@@ -9,7 +9,7 @@
 <% pending = weapon_damage_pending?(chat_message) %>
 <% rolls_next = pending && !game_master %>
 <% damage = weapon_attack_damage_text(params) %>
-<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> group/attack-roll pointer-events-auto w-[min(340px,calc(100vw-2rem))] motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
+<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> group/attack-roll pointer-events-auto w-[min(340px,calc(100vw-1.5rem))] motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
          role="dialog" aria-labelledby="weapon-attack-roll-title"
          data-controller="creature-attack-roll" data-creature-attack-roll-leaves-value="<%= !rolls_next %>"
          data-action="dice-roll-animation:settled->creature-attack-roll#settled<%= " keydown.esc@window->creature-attack-roll#close" unless rolls_next %>">

@@ -10,7 +10,7 @@
     click beside it close it. groups: GameRoom#item_receiver_groups; reach_of: the game room of a player, whose list
     is asked again at each opening (game_rooms/_hand_over_receivers) instead; submit: the text of the button %>
 <dialog aria-labelledby="item-handover-title" tabindex="-1"
-        class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-item-handover-target="dialog" data-action="click->item-handover#closeOnBackdrop">
   <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
     <h2 id="item-handover-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>" data-item-handover-target="title"></h2>

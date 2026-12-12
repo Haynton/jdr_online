@@ -10,7 +10,7 @@
      data-death-saves-window-character-value="<%= character.id %>">
   <% if character.death_saves_settings %>
     <dialog aria-labelledby="character-<%= character.id %>-death-saves-window-title" tabindex="-1"
-            class="m-auto w-[min(360px,calc(100vw-2rem))] overflow-visible rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/55"
+            class="m-auto w-[min(360px,calc(100vw-1.5rem))] overflow-visible rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/55"
             data-death-saves-window-target="dialog" data-action="cancel->death-saves-window#reduce:prevent">
       <div class="p-5">
         <%= render "game_rooms/vitals/death_saves_window_content", character: character, part: :top %>

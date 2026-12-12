@@ -7,7 +7,7 @@
     GameTables::ItemGiftsController, which puts a copy of the item in the inventory of that character. A gift made
     closes it, the panel left open (decision of Anthony, 6 December); Escape, the cross or a click beside it too %>
 <dialog aria-labelledby="item-gift-title" tabindex="-1"
-        class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-item-gift-target="dialog" data-action="click->item-gift#closeOnBackdrop">
   <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
     <h2 id="item-gift-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>" data-item-gift-target="title"></h2>

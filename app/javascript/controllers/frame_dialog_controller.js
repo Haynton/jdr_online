@@ -22,7 +22,7 @@ import { pageRefreshesByMorphing } from "page_refresh"
 const ANCHOR_GAP = 12
 const SCREEN_MARGIN = 16
 const TOP_RESERVE = 88
-const PHONE_MARGIN = 8
+const PHONE_MARGIN = 12
 const WIDE_SCREEN = "(min-width: 768px)"
 
 export default class extends Controller {

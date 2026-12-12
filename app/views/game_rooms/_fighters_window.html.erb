@@ -8,7 +8,7 @@
 <% game_master = game_room.game_master? %>
 <% window_id = FightersWindowHelper::WINDOW_ID %>
 <dialog id="<%= window_id %>" aria-labelledby="<%= window_id %>-title" tabindex="-1"
-        class="pointer-events-auto m-auto w-[min(720px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="pointer-events-auto m-auto w-[min(720px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-fighters-window-target="dialog" data-action="click->fighters-window#closeOnBackdrop close->fighters-window#forget">
   <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
     <h2 id="<%= window_id %>-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>"><%= fighters_window_title(game_room) %></h2>

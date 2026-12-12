@@ -6,7 +6,7 @@
     with the form (the name of the field). open:flex only: a display class on a closed <dialog> would show it.
     tabindex="-1": the controller focuses the window itself when it opens, not its close cross %>
 <dialog id="field-dialog" aria-labelledby="field-dialog-title" tabindex="-1" data-turbo-prefetch="false"
-        class="m-auto max-h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+        class="m-auto max-h-[min(760px,calc(100dvh-2rem))] w-[min(880px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-controller="frame-dialog"
         data-action="turbo:frame-load->frame-dialog#open click->frame-dialog#closeOnBackdrop close->frame-dialog#empty turbo:submit-end->frame-dialog#closeOnSuccess turbo:before-cache@document->frame-dialog#close">
   <%= turbo_frame_tag SheetTemplates::FieldDialogHelper::FRAME, class: "flex min-h-0 flex-1 flex-col",

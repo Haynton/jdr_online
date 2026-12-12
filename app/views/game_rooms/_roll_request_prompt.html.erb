@@ -11,7 +11,7 @@
     <%# Narrow and framed like the big card of a spell (Anthony's request, 4 December: « une fenêtre un peu plus
         étroite avec notre DA, art déco »): a gold line inside its edge, the stepped corners, the fan on top %>
     <dialog aria-labelledby="roll-request-title" tabindex="-1"
-            class="m-auto w-[min(340px,calc(100vw-2rem))] overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-black/55"
+            class="m-auto w-[min(340px,calc(100vw-1.5rem))] overflow-visible border-0 bg-transparent p-0 text-ink outline-none backdrop:bg-black/55"
             data-controller="roll-request-prompt" data-roll-request-prompt-awaited-value="<%= !answer.rolled? %>"
             data-action="cancel->roll-request-prompt#cancel close->roll-request-prompt#reopen">
       <div class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %>">

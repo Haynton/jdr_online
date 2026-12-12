@@ -3,7 +3,7 @@
     of an attack (weapon_attacks/_roll_window); it goes away by itself once the dice stop, its cross and Escape close it.
     A spell without dice (Heal) says its numbers only %>
 <% healed = Array(line.event_params["healed"]) %>
-<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> pointer-events-auto max-h-[calc(100dvh-2rem)] w-[min(420px,calc(100vw-2rem))] overflow-y-auto motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
+<section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> pointer-events-auto max-h-[calc(100dvh-2rem)] w-[min(420px,calc(100vw-1.5rem))] overflow-y-auto motion-safe:animate-fade-in data-leaving:opacity-0 transition-opacity duration-300"
          role="dialog" aria-labelledby="spell-heal-window-title"
          data-controller="creature-attack-roll" data-creature-attack-roll-leaves-value="true"
          data-action="dice-roll-animation:settled->creature-attack-roll#settled keydown.esc@window->creature-attack-roll#close">

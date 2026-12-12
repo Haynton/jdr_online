@@ -40,7 +40,7 @@ module MessagesHelper
   # Above the page, out of its flow, like a notification (decision): across the top of a phone, in the top right
   # corner from 768 px. It was at the bottom while an error stayed until it was closed (it covered the close button
   # of the settings window, "Create a table" and the theme control); every message now leaves by itself
-  TOAST_STACK_CLASSES = "fixed inset-x-4 top-4 z-50 flex flex-col gap-2 " \
+  TOAST_STACK_CLASSES = "fixed inset-x-3 top-3 z-50 flex flex-col gap-2 " \
                         "md:inset-x-auto md:top-6 md:right-6 md:w-96".freeze
 
   # On the surface of the theme, with a shadow; slides down when it comes, fades out when it leaves (data-leaving,

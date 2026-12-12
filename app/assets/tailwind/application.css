@@ -62,6 +62,11 @@
   html:has(dialog[open]) {
     overflow: hidden;
   }
+
+  /* A window keeps 12 px from each edge of a phone, as everything that floats (the browser keeps 19) */
+  dialog {
+    max-width: calc(100% - 1.5rem);
+  }
 }
 
 /* White check mark of our own check boxes (the native one cannot be reshaped).

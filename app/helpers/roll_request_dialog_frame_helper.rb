@@ -4,7 +4,7 @@ module RollRequestDialogFrameHelper
   # The window, framed in gold like the card of a roll (RollRequestsHelper::PROMPT_CARD_CLASSES), the tone of its lines
   # in --line-art
   DIALOG_CLASSES = %w[
-    relative m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[18px]
+    relative m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[18px]
     border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/40 open:flex
     [--line-art:color-mix(in_srgb,var(--color-brass)_55%,transparent)]
   ].join(" ").freeze

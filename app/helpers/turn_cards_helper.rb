@@ -40,7 +40,7 @@ module TurnCardsHelper
   PLAYER_BOTTOM_CLASSES = %w[
     pointer-events-none absolute right-4 bottom-4 left-4 z-30 flex flex-col items-center gap-2.5 md:left-22
     has-[#game-room-out-of-fight:not([hidden])]:z-50 group-data-editing-map/room:hidden!
-    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88 max-md:right-2 max-md:bottom-21 max-md:left-2
+    lg:group-has-[[data-game-room-chat]:not([hidden])]/room:right-88 max-md:right-3 max-md:bottom-21 max-md:left-3
   ].join(" ").freeze
   PLAYER_MIDDLE_ID = "game-room-turn-middle".freeze
   PLAYER_ORDER_ID = "game-room-turn-order".freeze

@@ -35,7 +35,7 @@ module SpellHandsHelper
   BIG_CARD_CLASSES = %w[
     fixed z-50 flex aspect-[2/3] flex-col overflow-hidden rounded-[18px] border border-line bg-surface text-ink
     shadow-2xl outline-none [--line-art:color-mix(in_srgb,var(--tone)_55%,transparent)] md:w-64
-    max-md:top-1/2 max-md:left-1/2 max-md:max-h-[calc(100dvh-2rem)] max-md:w-[min(20rem,calc(100vw-2rem))]
+    max-md:top-1/2 max-md:left-1/2 max-md:max-h-[calc(100dvh-2rem)] max-md:w-[min(20rem,calc(100vw-1.5rem))]
     max-md:-translate-1/2 md:origin-bottom md:motion-safe:animate-spell-peek
   ].join(" ").freeze
   GRIMOIRE_LEVEL_CLASSES = %w[

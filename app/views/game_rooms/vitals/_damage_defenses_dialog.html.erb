@@ -14,7 +14,7 @@
     <span><%= t("game_rooms.vitals.damage_defenses.open") %></span>
   </button>
   <dialog aria-labelledby="<%= dialog_id %>-title" tabindex="-1"
-          class="pointer-events-auto m-auto max-h-[calc(100dvh-4rem)] w-[min(560px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
+          class="pointer-events-auto m-auto max-h-[calc(100dvh-4rem)] w-[min(560px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
           data-dialog-opener-target="dialog" data-action="click->dialog-opener#closeOnBackdrop">
     <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
       <h2 id="<%= dialog_id %>-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>"><%= t("game_rooms.vitals.damage_defenses.title", name: character.name) %></h2>
