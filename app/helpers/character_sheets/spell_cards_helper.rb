@@ -31,10 +31,11 @@ module CharacterSheets
     # The link under the card: no ring after a click (spell_card_dialog_controller.js quiets it), one from the keys
     READ_LINK_CLASSES = "h-5.5 cursor-pointer rounded-md px-2 text-xs font-semibold text-muted underline-offset-3 " \
                         "hover:text-ink hover:underline".freeze
-    INTENT_PILL_CLASSES = "inline-flex h-7.5 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border " \
-                          "border-line px-3 text-sm font-medium text-ink hover:border-field-line " \
-                          "aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:font-bold " \
-                          "aria-pressed:text-primary-soft-ink".freeze
+    # The name and its count on one baseline (centred, the smaller count floated above the line of the name)
+    INTENT_PILL_CLASSES = "inline-flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-full border " \
+                          "border-line px-3 py-[5px] text-sm leading-[18px] font-medium text-ink " \
+                          "hover:border-field-line aria-pressed:border-chosen-line aria-pressed:bg-primary-soft " \
+                          "aria-pressed:font-bold aria-pressed:text-primary-soft-ink".freeze
     # 6 px above the cards: room to lift on hover inside the row, which hides what overflows it; relative: the cards
     # measure their place from the row (the marks scroll to them)
     CARD_ROW_CLASSES = "no-scrollbar relative mt-0.5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-0.5 pt-1.5 " \

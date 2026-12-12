@@ -49,13 +49,13 @@
           <button type="button" aria-pressed="true" class="<%= CharacterSheets::SpellCardsHelper::INTENT_PILL_CLASSES %>"
                   data-spell-hand-target="intent" data-value="" data-action="spell-hand#choose">
             <%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.all") %>
-            <span class="text-[11px] tabular-nums opacity-80"><%= all_spells.size %></span>
+            <span class="text-[11px] leading-none tabular-nums opacity-80"><%= all_spells.size %></span>
           </button>
           <% spell_intent_pills(browse_field, all_spells).each do |value, count| %>
             <button type="button" aria-pressed="false" class="<%= CharacterSheets::SpellCardsHelper::INTENT_PILL_CLASSES %>"
                     data-spell-hand-target="intent" data-value="<%= value %>" data-action="spell-hand#choose">
               <%= value %>
-              <span class="text-[11px] tabular-nums opacity-80"><%= count %></span>
+              <span class="text-[11px] leading-none tabular-nums opacity-80"><%= count %></span>
             </button>
           <% end %>
         </div>
