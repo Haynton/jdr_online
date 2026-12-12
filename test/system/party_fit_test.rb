@@ -4,7 +4,8 @@ require "application_system_test_case"
 # a player has no row out of the fights since 8 December): the others go behind « +N », which opens the window of all
 # the fighters; Escape closes it without asking to leave; on a wide screen, all of them again
 class PartyFitTest < ApplicationSystemTestCase
-  NAMES = %w[Aria Brom Cora Dag Eli Fenn Gus].freeze
+  # Enough of them not to fit beside the dock at 820 px
+  NAMES = %w[Aria Brom Cora Dag Eli Fenn Gus Hal Ivo].freeze
 
   setup do
     game_master = create_user("maitre")
@@ -37,7 +38,7 @@ class PartyFitTest < ApplicationSystemTestCase
 
     page.current_window.resize_to(1400, 1000)
     assert_no_selector more, text: /\A\+\d\z/
-    assert_selector "#game-room-combat-strip [title=Gus]"
+    assert_selector "#game-room-combat-strip [title=#{NAMES.last}]"
   end
 
   test "the fighter whose turn it is never goes behind « +N »" do
@@ -47,7 +48,7 @@ class PartyFitTest < ApplicationSystemTestCase
     JS
     page.current_window.resize_to(820, 800)
     assert_selector "#game-room-combat-strip button[aria-controls=game-room-fighters-window]:not([hidden])", text: /\A\+\d\z/
-    assert_selector "#game-room-combat-strip li[data-plays]:not([hidden]) [title=Gus]"
+    assert_selector "#game-room-combat-strip li[data-plays]:not([hidden]) [title=#{NAMES.last}]"
   end
 
   private
