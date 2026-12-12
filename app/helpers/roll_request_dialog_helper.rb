@@ -10,36 +10,18 @@ module RollRequestDialogHelper
   # The diamond on the middle of the line under the header and over the footer, art deco: hollow, gold outline
   RULE_DIAMOND_CLASSES = "pointer-events-none absolute left-1/2 z-10 size-2.5 -translate-x-1/2 rotate-45 " \
                          "rounded-[1.5px] border border-brass bg-surface".freeze
-  # The round of a player in a pill (or of « Toute la table »): 20 px, 3 px from the edge of the 28 px pill, so its
-  # curve follows the one of the pill
-  CHIP_ROUND_CLASSES = "flex size-5 shrink-0 items-center justify-center rounded-full bg-field text-muted".freeze
-  # A player to ask, or « Toute la table »: a check box in a pill of its own, gold once chosen like the pills
-  CHIP_CLASSES = %w[
-    inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border border-line text-xs font-medium
-    whitespace-nowrap text-ink transition-colors not-has-checked:hover:bg-surface-raised
-    has-checked:border-chosen-line has-checked:bg-primary-soft has-checked:font-semibold
-    has-checked:text-primary-soft-ink
-    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
-  ].join(" ").freeze
-  # Even sides for a pill of words alone (« Sans DD »); 3 px on the left for one with a round, so it sits 4 px from
-  # the edge, border included
-  CHIP_PADDING_CLASSES = { words: "px-3", round: "pr-3 pl-[3px]" }.freeze
-  # A choice of a row of the window (what to roll, the mode, who reads the result), in tiles all in sight rather than
-  # pills scrolling on their side (Anthony's request: on a phone, nothing said « Compétences » was further), chosen in
-  # the art deco of our art direction: gold tone, gold outline and the gold diamond on the middle of the bottom edge
-  # (game_tables/_deco_choice_marks, after its radio button, a peer)
-  SEGMENT_CLASSES = %w[
-    relative flex min-h-8 cursor-pointer items-center justify-center rounded-lg border border-line px-3 py-1.5
-    text-center text-xs leading-tight font-medium text-balance text-ink transition-colors
-    not-has-checked:hover:border-field-line has-checked:border-chosen-line has-checked:bg-primary-soft
-    has-checked:font-semibold has-checked:text-primary-soft-ink
-    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
-  ].join(" ").freeze
+  # A player to ask, or « Toute la table »: a person of the window controls; who causes the roll, the same pill of
+  # words alone
+  CHIP_CLASSES = { round: WindowControlsHelper::PERSON_CLASSES,
+                   words: WindowControlsHelper::PERSON_CLASSES.sub("pr-3 pl-[3px]", "px-3") }.freeze
+  # A choice of a row of the window (the mode), a choice of the window controls, with the gold diamond on the middle
+  # of its bottom edge once chosen (game_tables/_deco_choice_marks, after its radio button, a peer)
+  SEGMENT_CLASSES = WindowControlsHelper::CHOICE_CLASSES
   # Four kinds of roll: two by two on a phone; in one line beyond, each as wide as its words plus a share of the rest
   # (equal columns put « Jets de sauvegarde » on two lines). Three choices: in one line, alike
   SEGMENTS_GRID_CLASSES = {
-    3 => "grid grid-cols-3 gap-1.5",
-    4 => "flex flex-wrap gap-1.5 *:grow *:basis-[calc(50%-0.1875rem)] sm:flex-nowrap sm:*:basis-auto"
+    3 => "grid grid-cols-3 gap-2",
+    4 => "flex flex-wrap gap-2 *:grow *:basis-[calc(50%-0.25rem)] sm:flex-nowrap sm:*:basis-auto"
   }.freeze
   # A field of the sheet to roll, a tile with a diamond before it, filled in gold once chosen (the mastered skill of the
   # summary), the outline gold like the choices of the creation of a table; hovered, only its outline darkens (a fill
@@ -47,8 +29,8 @@ module RollRequestDialogHelper
   # of the template
   FIELD_CHOICE_CLASSES = %w[
     relative flex min-h-8 min-w-0 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface
-    px-2 py-1
-    text-xs leading-tight text-ink transition-colors not-has-checked:hover:border-field-line
+    px-2.5 py-1
+    text-[13px] leading-tight text-ink transition-colors not-has-checked:hover:border-field-line
     has-checked:border-chosen-line has-checked:bg-primary-soft has-checked:font-semibold
     has-checked:text-primary-soft-ink
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
@@ -56,7 +38,7 @@ module RollRequestDialogHelper
   # The name on a field tile, on two lines rather than cut
   FIELD_NAME_CLASSES = "min-w-0 text-balance wrap-break-word".freeze
   # The fields of the kind chosen, on the page of its tab
-  FIELD_CHOICES_GRID_CLASSES = "grid grid-cols-2 gap-1.5 sm:grid-cols-3".freeze
+  FIELD_CHOICES_GRID_CLASSES = "grid grid-cols-2 gap-2 sm:grid-cols-3".freeze
   DIAMOND_CLASSES = %w[
     size-1.5 shrink-0 rotate-45 rounded-[1.5px] ring-[1.5px] ring-field-line ring-inset
     peer-checked:bg-brass peer-checked:ring-0
@@ -68,11 +50,11 @@ module RollRequestDialogHelper
   end
 
   def roll_request_chip_classes(with_round: false)
-    "#{CHIP_CLASSES} #{CHIP_PADDING_CLASSES.fetch(with_round ? :round : :words)}"
+    CHIP_CLASSES.fetch(with_round ? :round : :words)
   end
 
   def roll_request_chip_round_classes
-    CHIP_ROUND_CLASSES
+    WindowControlsHelper::PERSON_ROUND_CLASSES
   end
 
   def roll_request_rule_diamond_classes(edge)

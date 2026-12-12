@@ -91,10 +91,10 @@
             <% end %>
           </div>
         <% end %>
-        <div class="flex flex-wrap items-center gap-3 <%= "hidden" unless groups.empty? %>" data-roll-request-form-target="panel" data-kind="free">
-          <div class="<%= pill_group_classes %>" role="radiogroup" aria-label="<%= t(".die") %>">
+        <div class="flex flex-wrap items-center gap-2 <%= "hidden" unless groups.empty? %>" data-roll-request-form-target="panel" data-kind="free">
+          <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="<%= t(".die") %>">
             <% DiceRolls::Roller::SIDES.each do |sides| %>
-              <label class="<%= pill_choice_classes %>">
+              <label class="<%= WindowControlsHelper::CHOICE_CLASSES %>">
                 <%= radio_button_tag "roll_request[sides]", sides, sides == 20, id: "roll-request-sides-#{sides}",
                                      class: "sr-only", disabled: groups.any? %>
                 d<%= sides %>
@@ -106,15 +106,16 @@
                                                        disabled: groups.any?, action: "input->roll-request-form#changeCount change->roll-request-form#changeCount" %>
         </div>
 
-      <%# The difficulty (none until the game master sets one or takes one of the table) and the mode side by side %>
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <fieldset class="flex min-w-0 flex-col gap-1.5 sm:w-48 sm:shrink-0">
+      <%# The difficulty (none until the game master sets one or takes one of the table), then the mode: one under the
+          other, side by side « Désavantage » no longer fit its tile %>
+      <div class="flex flex-col gap-4">
+        <fieldset class="flex min-w-0 flex-col">
           <legend class="<%= roll_request_legend_classes %>"><%= t(".difficulty") %></legend>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="<%= WindowControlsHelper::ROW_CLASSES %>">
             <%= render "game_rooms/roll_request_number", name: "roll_request[difficulty]", value: 15, label: t(".difficulty"), disabled: true,
                                                          min: RollRequest::DIFFICULTIES.min, max: RollRequest::DIFFICULTIES.max,
                                                          target: "difficulty", action: "input->roll-request-form#markOffers" %>
-            <label class="<%= roll_request_chip_classes %>">
+            <label class="<%= WindowControlsHelper::CHOICE_CLASSES %>">
               <input type="checkbox" class="sr-only" checked data-roll-request-form-target="noDifficulty"
                      data-action="roll-request-form#toggleDifficulty">
               <%= t(".no_difficulty") %>
@@ -122,7 +123,7 @@
           </div>
         </fieldset>
         <%= render "game_rooms/roll_mode_choice", game_table: game_room.game_table, name: "roll_request[mode_key]",
-                                                   id_prefix: "roll-request-mode", css_class: "sm:flex-1",
+                                                   id_prefix: "roll-request-mode",
                                                    input_data: { roll_request_form_target: "mode" } %>
       </div>
 
@@ -141,19 +142,19 @@
           (RollRequests::SaveDamage); off without a difficulty %>
       <div class="flex flex-col gap-1.5">
         <label for="roll-request-damage" class="<%= roll_request_legend_classes(spaced: false) %>"><%= t(".damage") %></label>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="<%= WindowControlsHelper::ROW_CLASSES %>">
           <%= text_field_tag "roll_request[damage]", nil, id: "roll-request-damage", disabled: true, autocomplete: "off",
                              maxlength: 100, placeholder: t(".damage_placeholder"),
-                             class: "#{SimpleFormFieldClasses::INPUT} max-w-48",
+                             class: WindowControlsHelper::FIELD_CLASSES,
                              data: { roll_request_form_target: "damage" } %>
-          <label class="<%= roll_request_chip_classes %>">
+          <label class="<%= WindowControlsHelper::CHOICE_CLASSES %>">
             <%= hidden_field_tag "roll_request[half_on_success]", "0", id: nil %>
             <%= check_box_tag "roll_request[half_on_success]", "1", true, id: "roll-request-half-on-success", class: "sr-only",
                               disabled: true, data: { roll_request_form_target: "halfOnSuccess" } %>
             <%= t(".half_on_success") %>
           </label>
           <%# Opened from the card of a creature's turn: its action spent with the damage (a breath) %>
-          <label class="<%= roll_request_chip_classes %> hidden" data-roll-request-form-target="actionSpentChip">
+          <label class="<%= WindowControlsHelper::CHOICE_CLASSES %> hidden" data-roll-request-form-target="actionSpentChip">
             <%= check_box_tag "roll_request[spends_action_of]", "", true, id: "roll-request-spends-action", class: "sr-only",
                               disabled: true, data: { roll_request_form_target: "actionSpent" } %>
             <%= t(".spends_action") %>
@@ -165,14 +166,14 @@
       </div>
     </div>
     <%# The two buttons share the width, like the window of confirmation; the action on top on a phone %>
-    <footer class="relative flex shrink-0 flex-col-reverse gap-3 border-t border-line bg-page px-8 pt-3 pb-7 sm:grid sm:grid-cols-2">
+    <footer class="relative flex shrink-0 flex-col-reverse gap-2 border-t border-line bg-page px-8 pt-3 pb-4 sm:grid sm:grid-cols-2">
       <span class="<%= roll_request_rule_diamond_classes(:top) %>" aria-hidden="true"></span>
       <button type="submit" name="roll_request[result_seen_by]" value="game_master" title="<%= t(".secret_help") %>"
-              class="<%= button_classes(:secondary, full_width: true) %> gap-2" data-roll-request-form-target="submit">
+              class="<%= button_classes(:secondary, size: :window, full_width: true) %>" data-roll-request-form-target="submit">
         <%= render "shared/icons/eye_off", css_class: "size-4" %><%= t(".secret") %>
       </button>
       <button type="submit" name="roll_request[result_seen_by]" value="table"
-              class="<%= button_classes(:primary, full_width: true) %> gap-2" data-roll-request-form-target="submit">
+              class="<%= button_classes(:primary, size: :window, full_width: true) %>" data-roll-request-form-target="submit">
         <%= render "shared/icons/d20", css_class: "size-4" %><%= t(".send") %>
       </button>
     </footer>

@@ -1,17 +1,17 @@
-<%# A number in a pill, with « − » and « + » on each side (the difficulty, the bonus, the count of free dice of the
-    window « Demander un jet »): a real number field, read and typed like any, the buttons only step it
-    (roll_request_form_controller.js). name, value, label (read by screen readers), min, max; disabled, target and
-    action: optional %>
-<span class="<%= pill_group_classes %>">
-  <button type="button" class="flex size-7 items-center justify-center rounded-full text-ink hover:bg-surface-raised"
+<%# A number with « − » and « + » inside its box, the stepper of the window controls (the difficulty, the bonus,
+    the count of free dice of the window « Demander un jet »): a real number field, read and typed like any, the
+    buttons only step it (roll_request_form_controller.js). name, value, label (read by screen readers), min, max;
+    disabled, target and action: optional %>
+<span class="<%= quantity_stepper_classes(:box, :window) %>">
+  <button type="button" class="<%= quantity_stepper_button_classes(:box, :window) %>"
           aria-label="<%= t("game_rooms.roll_request_dialog.less", name: label) %>" data-action="roll-request-form#step" data-step="-1">
     <%= render "shared/icons/minus", css_class: "size-3.5" %>
   </button>
   <input type="number" name="<%= name %>" value="<%= value %>" min="<%= min %>" max="<%= max %>" aria-label="<%= label %>"
          <%= "disabled" if local_assigns[:disabled] %>
-         class="w-10 appearance-none bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums outline-none [&::-webkit-inner-spin-button]:appearance-none disabled:opacity-50"
+         class="<%= QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES %> disabled:opacity-50"
          <%= tag.attributes(data: { roll_request_form_target: local_assigns[:target], action: local_assigns[:action] }.compact) %>>
-  <button type="button" class="flex size-7 items-center justify-center rounded-full text-ink hover:bg-surface-raised"
+  <button type="button" class="<%= quantity_stepper_button_classes(:box, :window) %>"
           aria-label="<%= t("game_rooms.roll_request_dialog.more", name: label) %>" data-action="roll-request-form#step" data-step="1">
     <%= render "shared/icons/plus", css_class: "size-3.5" %>
   </button>

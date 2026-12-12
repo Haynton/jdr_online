@@ -15,16 +15,16 @@ module RollRequestDialogFrameHelper
     flex items-end gap-1 overflow-x-auto px-7 shadow-[inset_0_-1px_0_var(--color-line)] no-scrollbar
   ].join(" ").freeze
   KIND_TAB_CLASSES = %w[
-    flex h-8 shrink-0 cursor-pointer items-center rounded-t-lg border border-transparent px-3 text-xs font-medium
+    flex h-8 shrink-0 cursor-pointer items-center rounded-t-lg border border-transparent px-3 text-[13px] font-medium
     whitespace-nowrap text-muted transition-colors hover:text-ink has-checked:border-line has-checked:border-b-page
     has-checked:bg-page has-checked:font-semibold has-checked:text-ink
     has-focus-visible:ring-2 has-focus-visible:ring-focus-ring has-focus-visible:ring-inset
   ].join(" ").freeze
-  # A difficulty offered under the number (game_tables/roll_difficulties/index): a small pill, its number in bold
-  DIFFICULTY_OFFER_CLASSES = %w[
-    inline-flex h-6 cursor-pointer items-center gap-1 rounded-full border border-line px-2.5 text-[11px] text-ink
-    whitespace-nowrap transition-colors hover:border-chosen-line hover:bg-primary-soft
-    aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink
+  # A difficulty offered under the number (game_tables/roll_difficulties/index): a proposal of the window controls,
+  # its number in bold, gold once in the number
+  DIFFICULTY_OFFER_CLASSES = [
+    WindowControlsHelper::PROPOSAL_CLASSES,
+    "aria-pressed:border-chosen-line aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink"
   ].join(" ").freeze
 
   # The difficulty a creature's texts write (« DD 13 »), put in the window opened from its turn card: only when it
