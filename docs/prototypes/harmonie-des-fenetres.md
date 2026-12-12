@@ -1,6 +1,6 @@
 # Harmonie des fenêtres de la salle de jeu
 
-Check-up du 9 décembre (branche `style/p3-window-radius-audit`), demandé par Anthony après la fusion de la PR #289 : arrondis, marges, en-têtes, croix et boutons des fenêtres de la salle. **Barème et jeu de composants validés par Anthony le 9 décembre**, à appliquer dans l'ordre de la section 5.
+Check-up du 9 décembre (branche `style/p3-window-radius-audit`), demandé par Anthony après la fusion de la PR #289 : arrondis, marges, en-têtes, croix et boutons des fenêtres de la salle. **Barème et jeu de composants validés par Anthony le 9 décembre, appliqués le 12 décembre** (les sept étapes de la section 5, voir « Fait dans `style/p3-window-radius-audit` » dans `docs/historique.md`). Ajout du 12 décembre : dans une fenêtre encadrée d'or, la croix prend la place du coin en escalier en haut à droite, à 6 px du filet ; toutes les icônes de croix à 16 px.
 
 Mesures faites dans le code et à l'écran sur ordinateur (fenêtre de 1098 × 866 px, compte du MJ et de Grom, table 234). Le téléphone n'est mesuré que dans le code, pas encore à l'écran.
 
