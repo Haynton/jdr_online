@@ -13,8 +13,8 @@
         data-ability-roll-target="window" data-action="close->ability-roll#windowClosed click->ability-roll#closeWindowOnBackdrop">
   <section class="<%= RollRequestsHelper::PROMPT_CARD_CLASSES %> max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:overflow-hidden">
     <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
-    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
-    <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-4 right-4"
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big, without_top_right: true %>
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %> <%= WindowControlsHelper::FRAMED_CLOSE_CLASSES %>"
             aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="ability-roll#closeWindow">
       <%= render "shared/icons/x", css_class: "size-4" %>
     </button>

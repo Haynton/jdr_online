@@ -6,10 +6,10 @@
 module WindowTabsHelper
   # The title band above the tabs, roomy (decision of Anthony, 6 December: « plus d'espace au-dessus des onglets »),
   # clear of the stepped corners of the frame (shared/_window_frame)
-  WINDOW_HEADER_CLASSES = "flex shrink-0 items-start justify-between gap-4 pt-6 pr-8 pb-6 pl-8".freeze
-  # Its cross at the place of the cross of « Demander un jet », under the stepped corner: 28 px from the right, 17 px
-  # from the top
-  WINDOW_CLOSE_CLASSES = "-mt-1.75 -mr-1".freeze
+  WINDOW_HEADER_CLASSES = "flex shrink-0 items-start justify-between gap-4 pt-6 pr-14 pb-6 pl-8".freeze
+  # Its cross in the place of the stepped corner at the top right, 6 px from the line of the frame (6 px in), as in
+  # every window framed in gold (WindowControlsHelper::FRAMED_CLOSE_CLASSES)
+  WINDOW_CLOSE_CLASSES = "absolute top-3 right-3 z-30".freeze
   # Without its display: a list shown from the first paint is « hidden scripted:flex », else « flex » under the
   # hidden attribute. Its line at the bottom is a shadow inside it, which the chosen tab covers: a border would need
   # the tab to step over it (-mb-px), and the list, which scrolls sideways on a phone, would cut that pixel off

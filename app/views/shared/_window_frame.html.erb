@@ -3,5 +3,5 @@
     its content without catching the pointer. Its window is positioned (a <dialog>, or relative) %>
 <span class="pointer-events-none absolute inset-0 z-20 [--line-art:color-mix(in_srgb,var(--color-brass)_45%,transparent)]" aria-hidden="true">
   <span class="absolute inset-1.5 rounded-[10px] border border-(--line-art)"></span>
-  <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big %>
+  <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big, without_top_right: true %>
 </span>

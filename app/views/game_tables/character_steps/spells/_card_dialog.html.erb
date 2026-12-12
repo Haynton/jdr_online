@@ -16,12 +16,12 @@
        data-spell-card-dialog-target="face">
     <span class="pointer-events-none absolute inset-[7px] rounded-[11px] border border-(--line-art)" aria-hidden="true"></span>
     <%# Its lower corners drawn by the cartouche of its button, lit with it on hover; its own when the button is hidden %>
-    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big,
+    <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big, without_top_right: true,
                lower_classes: "group-has-[[data-spell-card-dialog-target=toggle]:not([hidden])]/face:hidden" %>
-    <button type="button" class="<%= button_classes(:quiet, size: :close) %> absolute top-4 right-4 z-10"
+    <button type="button" class="<%= button_classes(:quiet, size: :close) %> <%= WindowControlsHelper::FRAMED_CLOSE_CLASSES %>"
             aria-label="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.close") %>"
             title="<%= t("#{CharacterSheets::SpellCardsHelper::SCOPE}.close") %>" data-action="spell-card-dialog#close">
-      <%= render "shared/icons/x", css_class: "size-5" %>
+      <%= render "shared/icons/x", css_class: "size-4" %>
     </button>
     <div class="flex min-h-0 flex-1 flex-col" data-spell-card-dialog-target="body"></div>
     <%# Its button in the cartouche whose lower corners take the place of those of the card (inset :big, 12 px) %>
