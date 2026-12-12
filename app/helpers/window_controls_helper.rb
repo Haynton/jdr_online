@@ -8,7 +8,7 @@ module WindowControlsHelper
   HEADER_CLASSES = "flex min-h-11 shrink-0 items-center justify-between gap-3 border-b border-line py-1 pr-1.5 " \
                    "pl-4".freeze
   HEADER_TITLE_CLASSES = "min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold text-ink".freeze
-  HEADER_SUBTITLE_CLASSES = "truncate text-xs leading-4 text-muted".freeze
+  HEADER_SUBTITLE_CLASSES = "truncate text-xs leading-[15px] text-muted".freeze
   LEGEND_CLASSES = "mb-1.5 block text-[11px] font-semibold tracking-wider text-muted uppercase".freeze
   # A text or a number typed in a window: the field of the pages at 32 px (the wrapper :window of Simple Form)
   FIELD_CLASSES = SimpleFormFieldClasses::WINDOW_INPUT
