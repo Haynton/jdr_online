@@ -14,7 +14,7 @@
     <h2 id="table-settings-dialog-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="frame-dialog#close">
-      <%= render "shared/icons/x", css_class: "size-5" %>
+      <%= render "shared/icons/x", css_class: "size-4" %>
     </button>
   </header>
   <%= turbo_frame_tag table_settings_frame, class: "flex min-h-0 flex-1 flex-col", data: { frame_dialog_target: "frame" } %>

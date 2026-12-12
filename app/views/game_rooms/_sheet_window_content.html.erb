@@ -15,7 +15,7 @@
   <%= link_to "#", class: "#{button_classes(:quiet, size: :close)} #{WindowTabsHelper::WINDOW_CLOSE_CLASSES}", title: t("game_rooms.sheet_window.close"),
                    aria: { label: t("game_rooms.sheet_window.close") },
                    data: { action: "game-room-panels#close" } do %>
-    <%= render "shared/icons/x", css_class: "size-5" %>
+    <%= render "shared/icons/x", css_class: "size-4" %>
   <% end %>
 </header>
 <%= render "game_rooms/panels/character", game_room: game_room %>
