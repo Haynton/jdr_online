@@ -86,7 +86,7 @@
                 data-unfold-target="opener" data-action="unfold#toggle">
           <span data-unfold-target="openerLabel"><%= t(".more") %></span>
         </button>
-        <button type="submit" class="<%= button_classes(:primary, size: :row) %> ml-auto" <%= "disabled" unless aimed %>
+        <button type="submit" class="<%= button_classes(:primary, size: :window) %> flex-1" <%= "disabled" unless aimed %>
                 data-turn-attack-form-target="submit"><%= t(".attack") %></button>
       </footer>
     <% end %>

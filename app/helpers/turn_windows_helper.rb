@@ -27,12 +27,13 @@ module TurnWindowsHelper
     flex items-center gap-2 rounded-lg bg-primary-soft px-2.5 py-2 text-[13px] leading-[1.35] font-semibold
     text-primary-soft-ink
   ].join(" ").freeze
-  LEGEND_CLASSES = "mb-1 text-[10px] leading-[normal] font-semibold tracking-[0.06em] text-muted uppercase".freeze
-  # One choice on a line of 28 px, its hollow diamond filled in gold once chosen (a radio button, sr-only peer, inside)
+  LEGEND_CLASSES = WindowControlsHelper::LEGEND_CLASSES
+  # One choice on a line of 32 px, like every control of a window (WindowControlsHelper), its hollow diamond filled
+  # in gold once chosen (a radio button, sr-only peer, inside)
   TILE_CLASSES = %w[
-    group/tile relative flex min-h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-surface px-2
-    py-0.5
-    text-xs leading-[1.2] font-medium text-ink transition-colors not-has-checked:hover:border-field-line
+    group/tile relative flex min-h-8 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-2.5
+    py-1
+    text-[13px] leading-[1.2] font-medium text-ink transition-colors not-has-checked:hover:border-field-line
     has-checked:border-chosen-line has-checked:bg-primary-soft has-checked:font-semibold
     has-checked:text-primary-soft-ink has-disabled:cursor-not-allowed has-disabled:opacity-50
     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
@@ -40,26 +41,20 @@ module TurnWindowsHelper
   # What a tile says on its right (« 1,5 m », « Action utilisée »)
   TILE_SIDE_CLASSES = "ml-auto pl-2 text-[11px] font-medium whitespace-nowrap text-muted " \
                       "group-has-checked/tile:text-primary-soft-ink".freeze
-  # Three choices in a row (the mode of the d20), 28 px, the gold diamond under the one chosen
-  SEGMENT_CLASSES = %w[
-    relative flex min-h-7 cursor-pointer items-center justify-center rounded-lg border border-line px-1 py-0.5
-    text-center text-[11px] leading-tight font-medium text-ink transition-colors
-    not-has-checked:hover:border-field-line has-checked:border-chosen-line has-checked:bg-primary-soft
-    has-checked:font-semibold has-checked:text-primary-soft-ink
-    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring
-  ].join(" ").freeze
+  # Three choices in a row (the mode of the d20), a choice of the window controls, the gold diamond under the one
+  # chosen; narrow sides, three in 296 px
+  SEGMENT_CLASSES = WindowControlsHelper::CHOICE_CLASSES.sub(" px-3 ", " px-1 ").freeze
   # The target chosen on the board, its name and its distance in a gold pill
   AIMED_CLASSES = %w[
-    flex min-h-7 items-center gap-1.5 rounded-lg border border-chosen-line bg-primary-soft px-2.5 text-xs
+    flex min-h-8 items-center gap-2 rounded-lg border border-chosen-line bg-primary-soft px-2.5 text-[13px]
     text-primary-soft-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2
     has-focus-visible:outline-focus-ring
   ].join(" ").freeze
   # « Bonus… », a link beside the button of the foot, which unfolds what is seldom chosen
-  MORE_CLASSES = "inline-flex items-center gap-1 py-1 text-xs leading-3.5 font-semibold text-link " \
-                 "hover:underline".freeze
+  MORE_CLASSES = WindowControlsHelper::LINK_CLASSES
   # A choice that acts at once (« Prendre en main », a form of its own): the look of a tile, as a button
   BUTTON_TILE_CLASSES = %w[
-    flex min-h-7 w-full items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-0.5 text-left text-xs
+    flex min-h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1 text-left text-[13px]
     leading-[1.2] font-medium text-ink transition-colors hover:not-disabled:border-field-line
     disabled:cursor-not-allowed disabled:opacity-50
   ].join(" ").freeze

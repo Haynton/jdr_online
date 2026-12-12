@@ -23,10 +23,10 @@
   <div class="flex flex-col">
     <span id="<%= id_prefix %>-bonus-label" class="<%= TurnWindowsHelper::LEGEND_CLASSES %>"><%= t(".bonus") %></span>
     <div class="flex items-center gap-2">
-      <%= render "shared/quantity_stepper", label: t(".bonus"), shape: :box, size: :compact,
+      <%= render "shared/quantity_stepper", label: t(".bonus"), shape: :box, size: :window,
                  input: number_field_tag(:situational_bonus, 0, min: TurnAttacks::RollChoices::SITUATIONAL_BONUSES.min,
                                          max: TurnAttacks::RollChoices::SITUATIONAL_BONUSES.max,
-                                         id: "#{id_prefix}-bonus", class: QuantitySteppersHelper::COMPACT_QUANTITY_INPUT_CLASSES,
+                                         id: "#{id_prefix}-bonus", class: QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES,
                                          aria: { labelledby: "#{id_prefix}-bonus-label", describedby: "#{id_prefix}-bonus-help" },
                                          data: { number_stepper_target: "input" }) %>
       <p id="<%= id_prefix %>-bonus-help" class="text-[11px] leading-snug text-muted"><%= t(".bonus_help") %></p>

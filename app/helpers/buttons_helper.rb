@@ -25,8 +25,8 @@ module ButtonsHelper
   # close: a 32 px square, the cross of a window (4 December, Anthony's request: a smaller cross and a lower header
   # leave more room to the window), another exception.
   # row: 32 px high, a button on each line of a long list (« Donner » in the panel « Objets »; decision of Anthony,
-  # 5 December: at 40 px the button towered over its line, which one it belonged to was hard to tell), and the button
-  # at the foot of a small window of the turn, among its rows of 28 px (8 December), the third
+  # 5 December: at 40 px the button towered over its line, which one it belonged to was hard to tell), the third; as
+  # wide as its words, to leave room to the name of its line
   # hero: the one call of the banner of the home page (Anthony's request, 7 December), the only one larger: 48 px high
   # on a phone, 56 px from 768 px
   # window and window_icon: every button of a window, a panel or a card of the room, 32 px like all its controls
