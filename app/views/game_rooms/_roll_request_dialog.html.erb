@@ -16,8 +16,8 @@
     <span class="absolute inset-[7px] rounded-[11px] border border-(--line-art)"></span>
     <%= render "game_tables/character_steps/spells/card_corners", size: "size-4.5", inset: :big, without_top_right: true %>
   </div>
-  <%# 44 px inside its gold line (7 px from the edge), its cross in the place of the stepped corner %>
-  <header class="relative flex h-13 shrink-0 items-center gap-3 border-b border-line pt-1.5 pr-12 pl-6">
+  <%# 44 px inside its gold line (7 px from the edge), its title clear of the stepped corner, its cross in its place %>
+  <header class="relative flex h-13 shrink-0 items-center gap-3 border-b border-line pt-1.5 pr-12 pl-9">
     <h2 id="roll-request-dialog-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>"><%= t(".title") %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %> <%= WindowControlsHelper::FRAMED_CLOSE_CLASSES %>"
             aria-label="<%= t(".close") %>" title="<%= t(".close") %>" data-action="roll-request-form#close">
