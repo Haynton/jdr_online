@@ -2,7 +2,7 @@
     individuellement »), on its line under « Vaincus » (game_rooms/panels/_npc_line, game_tables/casts/_npc): it alone
     deleted with its tokens, asked first (GameTables::DefeatedNpcsController, npc_id) %>
 <%= button_to game_table_defeated_npcs_path(game_table), method: :delete, params: { npc_id: npc.id },
-              form_class: "shrink-0", class: button_classes(:secondary, size: :compact_icon),
+              form_class: "shrink-0", class: button_classes(:secondary, size: :window_icon),
               title: t("game_tables.npcs.defeated.delete_one", name: npc.name),
               aria: { label: t("game_tables.npcs.defeated.delete_one", name: npc.name) },
               form: { data: { turbo_confirm: t("game_tables.npcs.defeated.confirm_one", name: npc.name),

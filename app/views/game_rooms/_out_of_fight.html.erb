@@ -47,7 +47,7 @@
         <% if game_master && fighter.token %>
           <%= button_to game_table_board_token_path(game_room.game_table, fighter.token), method: :patch,
                         params: { hidden: false }, form_class: "shrink-0",
-                        class: button_classes(:secondary, size: :compact),
+                        class: button_classes(:secondary, size: :window),
                         aria: { label: t(".add_named", name: group.name) } do %>
             <%= t(".add") %>
           <% end %>

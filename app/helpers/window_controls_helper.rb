@@ -12,6 +12,8 @@ module WindowControlsHelper
     aria-invalid:border-error-ink aria-invalid:bg-error-bg aria-invalid:ring-1 aria-invalid:ring-error-ink
     disabled:cursor-not-allowed disabled:opacity-50
   ].join(" ").freeze
+  # A choice in a closed list, the field with the chevron of the pages (CollectionSelectInput::CHEVRON_CLASSES)
+  SELECT_CLASSES = "#{FIELD_CLASSES} #{CollectionSelectInput::SELECT_CLASSES}".freeze
   # A choice among others (a radio button inside: Force, Normal...) or a toggle on its own (a check box: « Sans DD »),
   # gold tone and gold outline once chosen
   CHOICE_CLASSES = %w[

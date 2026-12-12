@@ -46,7 +46,7 @@
     <div data-catalog-search-target="tools" hidden>
       <label for="encounter-search" class="sr-only"><%= t("game_rooms.panels.encounter.search") %></label>
       <input type="search" id="encounter-search" autocomplete="off" placeholder="<%= t("game_rooms.panels.encounter.search") %>"
-             class="<%= SimpleFormFieldClasses::INPUT %>" data-catalog-search-target="search" data-action="input->catalog-search#filter">
+             class="<%= WindowControlsHelper::FIELD_CLASSES %>" data-catalog-search-target="search" data-action="input->catalog-search#filter">
     </div>
     <ul class="flex max-h-72 flex-col overflow-y-auto" data-catalog-search-target="group">
       <% budget.creatures.each do |creature| %>
@@ -62,11 +62,11 @@
         <span data-encounter-line="name"></span>
         <span class="block text-xs text-muted" data-encounter-line="source" hidden></span>
       </span>
-      <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> size-7" data-action="encounter#remove" data-encounter-line="remove">
+      <button type="button" class="<%= button_classes(:quiet, size: :window_icon) %>" data-action="encounter#remove" data-encounter-line="remove">
         <%= render "shared/icons/minus" %>
       </button>
       <span class="w-6 text-center tabular-nums" data-encounter-line="count"></span>
-      <button type="button" class="<%= button_classes(:quiet, size: :compact_icon) %> size-7" data-action="encounter#addAgain" data-encounter-line="add">
+      <button type="button" class="<%= button_classes(:quiet, size: :window_icon) %>" data-action="encounter#addAgain" data-encounter-line="add">
         <%= render "shared/icons/plus" %>
       </button>
       <span class="w-16 shrink-0 text-right text-muted tabular-nums" data-encounter-line="xp"></span>

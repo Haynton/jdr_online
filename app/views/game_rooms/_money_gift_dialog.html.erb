@@ -18,25 +18,25 @@
                 class: "flex min-h-0 flex-col overflow-y-auto p-6",
                 data: { action: "turbo:submit-end->dialog-opener#closeAfterSending" } do |form| %>
     <%= render "game_rooms/money_receivers", receivers: receivers, id_prefix: "money-gift" %>
-    <label for="money-gift-coin" class="mt-5 mb-1.5 block text-sm font-semibold text-ink"><%= t(".coin") %></label>
+    <label for="money-gift-coin" class="<%= WindowControlsHelper::LEGEND_CLASSES %> mt-5"><%= t(".coin") %></label>
     <div class="relative">
       <%= form.select :coin, coins.map { |field| [field["label"], field["key"]] },
                       { selected: coins.find { |field| field["initial_from"] }&.dig("key") },
-                      id: "money-gift-coin", class: CharacterSheets::FieldsHelper::SELECT_CLASSES %>
+                      id: "money-gift-coin", class: WindowControlsHelper::SELECT_CLASSES %>
       <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
     </div>
     <div class="mt-5 flex items-center justify-between gap-3">
-      <label for="money-gift-amount" class="text-sm font-semibold text-ink"><%= t(".amount") %></label>
-      <%# Between − and +, the stepper of the sheet (decision: never the arrows of the browser) %>
+      <label for="money-gift-amount" class="<%= WindowControlsHelper::LEGEND_CLASSES.sub("mb-1.5 ", "") %>"><%= t(".amount") %></label>
+      <%# Between − and +, the stepper of the window controls (decision: never the arrows of the browser) %>
       <% input = form.number_field(:amount, value: 1, min: GameTables::MoneyGiftsController::AMOUNTS.min,
                                             max: GameTables::MoneyGiftsController::AMOUNTS.max, id: "money-gift-amount",
-                                            class: CharacterSheets::FieldsHelper::STEPPER_INPUT_CLASSES,
+                                            class: QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES,
                                             data: { number_stepper_target: "input" }) %>
-      <%= render "character_sheets/fields/stepper", field: { "label" => t(".amount") }, input: input %>
+      <%= render "shared/quantity_stepper", input: input, label: t(".amount"), shape: :box, size: :window %>
     </div>
-    <div class="mt-6 flex justify-end gap-2">
-      <button type="button" class="<%= button_classes(:secondary) %>" data-action="dialog-opener#close"><%= t(".cancel") %></button>
-      <%= form.button t(".give"), class: button_classes(:primary) %>
+    <div class="<%= WindowControlsHelper::ROW_CLASSES %> mt-6">
+      <button type="button" class="<%= button_classes(:secondary, size: :window) %>" data-action="dialog-opener#close"><%= t(".cancel") %></button>
+      <%= form.button t(".give"), class: button_classes(:primary, size: :window) %>
     </div>
   <% end %>
 </dialog>

@@ -19,7 +19,7 @@ module PurseHelper
   COIN_DOT_CLASSES = "size-3 shrink-0 rounded-full ring-1".freeze
   COUNT_CLASSES = "max-w-full truncate text-base leading-none font-extrabold tabular-nums".freeze
   # The coin chosen to spend: a pill of the segmented control, like the choice of the theme (shared/_theme_selector)
-  SPEND_CHOICE_CLASSES = "flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 text-xs " \
+  SPEND_CHOICE_CLASSES = "flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 text-xs " \
                          "font-semibold text-ink uppercase has-checked:bg-surface has-checked:font-extrabold " \
                          "has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-focus-ring".freeze
 

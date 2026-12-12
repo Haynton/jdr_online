@@ -6,7 +6,7 @@
     (render layout:), with list_class: for the <ul> of the list. Full keys: inside a render layout: block, a short key
     is looked up under the list %>
 <details class="group/defeated mt-6 border-t border-line pt-2">
-  <summary class="-mx-2 flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-xs font-semibold tracking-wider text-muted uppercase transition-colors hover:bg-surface-raised hover:text-ink [&::-webkit-details-marker]:hidden">
+  <summary class="-mx-2 flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-xs font-semibold tracking-wider text-muted uppercase transition-colors hover:bg-surface-raised hover:text-ink [&::-webkit-details-marker]:hidden">
     <%= render "shared/icons/chevron_right", css_class: "size-4 shrink-0 transition-transform group-open/defeated:rotate-90 motion-reduce:transition-none" %>
     <%= t("game_tables.npcs.defeated.title", count: npcs.size) %>
   </summary>
@@ -14,7 +14,7 @@
     <%= yield %>
   </ul>
   <%= button_to game_table_defeated_npcs_path(game_table), method: :delete, form_class: "mt-3",
-                class: button_classes(:secondary, full_width: true),
+                class: button_classes(:secondary, size: :window, full_width: true),
                 data: { turbo_confirm: t("game_tables.npcs.defeated.confirm", count: npcs.size),
                         confirm_button: t("game_tables.npcs.defeated.confirm_button"), confirm_variant: "danger" } do %>
     <%= render "shared/icons/trash_2" %>

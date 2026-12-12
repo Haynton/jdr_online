@@ -4,7 +4,7 @@
 <div id="game-room-money-gift">
   <% if receivers.any? && receivers.first.currency_fields.any? %>
     <div data-controller="dialog-opener">
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %> mt-2 not-scripted:hidden"
+      <button type="button" class="<%= button_classes(:secondary, size: :window, full_width: true) %> mt-2 not-scripted:hidden"
               aria-haspopup="dialog" data-dialog-opener-target="opener" data-action="dialog-opener#open">
         <%= t("game_rooms.panels.items.give_money") %>
       </button>

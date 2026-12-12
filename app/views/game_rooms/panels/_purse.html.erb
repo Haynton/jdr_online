@@ -15,7 +15,7 @@
                 data: { controller: "dialog-opener" } do %>
     <fieldset class="min-w-0">
       <legend class="mb-1.5 text-xs text-muted"><%= t(".spend") %></legend>
-      <div class="flex gap-0.5 rounded-lg bg-field p-1">
+      <div class="flex gap-0.5 rounded-lg bg-field p-0.5">
         <% fields.each do |field| %>
           <label class="<%= PurseHelper::SPEND_CHOICE_CLASSES %>" title="<%= field["label"] %>">
             <%= radio_button_tag :coin, field["key"], field["key"] == coin, id: "game-room-purse-coin-#{field["key"]}",
@@ -27,14 +27,14 @@
       </div>
     </fieldset>
     <% input = number_field_tag(:amount, 1, id: "game-room-purse-amount", min: 1, step: 1, required: true,
-                                            class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                            class: QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES,
                                             data: { number_stepper_target: "input" },
                                             aria: { label: t(".amount"), invalid: error.present?,
                                                     describedby: ("game-room-purse-error" if error) }) %>
-    <%= render "shared/quantity_stepper", input: input, label: t(".amount"), shape: :box %>
-    <%= button_tag t(".remove"), type: "submit", class: button_classes(:secondary, size: :compact) %>
+    <%= render "shared/quantity_stepper", input: input, label: t(".amount"), shape: :box, size: :window %>
+    <%= button_tag t(".remove"), type: "submit", class: button_classes(:secondary, size: :window) %>
     <%# « Donner »: the same coin and amount, to each one ticked in its window (GameTables::PurseGiftsController) %>
-    <button type="button" class="<%= button_classes(:secondary, size: :compact) %> not-scripted:hidden" aria-haspopup="dialog"
+    <button type="button" class="<%= button_classes(:secondary, size: :window) %> not-scripted:hidden" aria-haspopup="dialog"
             data-dialog-opener-target="opener" data-action="dialog-opener#open"><%= t(".give") %></button>
     <dialog aria-labelledby="game-room-purse-gift-title" tabindex="-1"
             class="m-auto max-h-[calc(100dvh-4rem)] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
@@ -49,10 +49,10 @@
       <div class="flex min-h-0 flex-col overflow-y-auto p-6">
         <p class="mb-4 text-sm text-muted"><%= t(".give_hint") %></p>
         <%= render "game_rooms/hand_over_receivers", game_room: game_room, giver: character, kind: "coins" %>
-        <div class="mt-6 flex justify-end gap-2">
-          <button type="button" class="<%= button_classes(:secondary) %>" data-action="dialog-opener#close"><%= t(".cancel") %></button>
+        <div class="<%= WindowControlsHelper::ROW_CLASSES %> mt-6">
+          <button type="button" class="<%= button_classes(:secondary, size: :window) %>" data-action="dialog-opener#close"><%= t(".cancel") %></button>
           <%= button_tag t(".give"), type: "submit", formaction: gift_game_table_purse_path(game_table),
-                                     class: button_classes(:primary) %>
+                                     class: button_classes(:primary, size: :window) %>
         </div>
       </div>
     </dialog>

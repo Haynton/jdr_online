@@ -35,10 +35,10 @@
       </div>
     </template>
     <div class="flex flex-col-reverse gap-3 sm:flex-row">
-      <button type="button" class="<%= button_classes(:secondary, full_width: true) %>" data-action="manual-roll#close">
+      <button type="button" class="<%= button_classes(:secondary, size: :window, full_width: true) %>" data-action="manual-roll#close">
         <%= t("#{scope}.manual_roll_cancel") %>
       </button>
-      <button type="submit" class="<%= button_classes(:primary, full_width: true) %>">
+      <button type="submit" class="<%= button_classes(:primary, size: :window, full_width: true) %>">
         <%= t("#{scope}.manual_roll_submit") %>
       </button>
     </div>

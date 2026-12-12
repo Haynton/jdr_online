@@ -1,6 +1,6 @@
 <%= render "game_rooms/panels/map_list", game_room: %>
 <%= link_to new_game_table_game_map_path(game_room.game_table), data: map_dialog_link_data,
-            class: "#{button_classes(:secondary, full_width: true)} mt-4 gap-2" do %>
+            class: "#{button_classes(:secondary, size: :window, full_width: true)} mt-4 gap-2" do %>
   <%= render "shared/icons/plus" %>
   <%= t(".manage") %>
 <% end %>

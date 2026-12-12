@@ -64,7 +64,7 @@
     </div>
   <% end %>
 
-  <%= form.button class: button_classes(:primary, full_width: true) do %>
+  <%= form.button class: button_classes(:primary, size: :window, full_width: true) do %>
     <%= t(".roll") %>
   <% end %>
   <%= render "game_rooms/panels/dice_result", line: nil %>

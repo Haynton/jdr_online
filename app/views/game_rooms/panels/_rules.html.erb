@@ -7,7 +7,7 @@
   <div data-catalog-search-target="tools" hidden>
     <label for="rules-search" class="sr-only"><%= t("game_rooms.panels.rules.search") %></label>
     <input type="search" id="rules-search" autocomplete="off" placeholder="<%= t("game_rooms.panels.rules.search") %>"
-           class="<%= SimpleFormFieldClasses::INPUT %>" data-catalog-search-target="search" data-action="input->catalog-search#filter">
+           class="<%= WindowControlsHelper::FIELD_CLASSES %>" data-catalog-search-target="search" data-action="input->catalog-search#filter">
   </div>
   <% game_room.rule_sheets.each do |sheet| %>
     <section aria-labelledby="rule-sheet-<%= sheet["key"] %>" data-catalog-search-target="group">

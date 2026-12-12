@@ -32,15 +32,15 @@ module GameRoomDiceHelper
   # background of the fields, framed when the number has the focus of the keyboard. A button hovered takes a veil of
   # the ink (lighter in dark, darker in light; Anthony's report of 1 December: the surface looked like a hole in dark)
   NUMBER_CONTROL_CLASSES = %w[
-    flex h-10 items-center rounded-lg bg-field has-[input:focus-visible]:outline-2
+    flex h-8 items-center rounded-lg bg-field has-[input:focus-visible]:outline-2
     has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus-ring
   ].join(" ").freeze
   NUMBER_BUTTON_CLASSES = %w[
-    hidden scripted:flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink
+    hidden scripted:flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink
     transition-colors hover:bg-ink/10
   ].join(" ").freeze
   NUMBER_INPUT_CLASSES = [
-    "h-full w-full min-w-0 flex-1 bg-transparent text-center text-base font-semibold text-ink tabular-nums",
+    "h-full w-full min-w-0 flex-1 bg-transparent text-center text-[13px] font-semibold text-ink tabular-nums",
     "outline-none", *CharacterSheets::FieldsHelper::NO_ARROWS_CLASSES
   ].join(" ").freeze
   RESULT_ID = "dice-roll-result".freeze

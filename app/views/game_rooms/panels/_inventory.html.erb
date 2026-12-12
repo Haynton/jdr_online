@@ -47,12 +47,12 @@
               <%= form_with url: game_table_inventory_value_path(game_room.game_table, field["key"]), method: :patch,
                             class: "flex shrink-0 items-center gap-2" do %>
                 <% input = number_field_tag(:amount, 1, id: "inventory-value-#{field["key"]}", min: 1, max: current.to_i, step: 1,
-                                                        required: true, class: CharacterSheets::FieldsHelper::STEPPER_INPUT_CLASSES,
+                                                        required: true, class: QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES,
                                                         data: { number_stepper_target: "input" },
                                                         aria: { label: t(".amount", label: field["label"]), invalid: error.present?,
                                                                 describedby: ("inventory-value-#{field["key"]}-error" if error) }) %>
-                <%= render "character_sheets/fields/stepper", field: field, input: input %>
-                <%= submit_tag t(".remove"), class: button_classes(:secondary, size: :compact) %>
+                <%= render "shared/quantity_stepper", input: input, label: field["label"], shape: :box, size: :window %>
+                <%= submit_tag t(".remove"), class: button_classes(:secondary, size: :window) %>
               <% end %>
             <% end %>
           </div>

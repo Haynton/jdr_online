@@ -11,7 +11,7 @@
 <div data-controller="catalog-search details-dialog item-gift"
      data-item-gift-title-value="<%= t(".give_title", item: "__ITEM__") %>">
   <%= link_to new_game_table_catalog_entry_path(game_room.game_table, kind: "item"),
-              class: "#{button_classes(:secondary, full_width: true)} gap-2", data: catalog_entry_dialog_link_data do %>
+              class: "#{button_classes(:secondary, size: :window, full_width: true)} gap-2", data: catalog_entry_dialog_link_data do %>
     <%= render "shared/icons/plus" %>
     <%= t("game_tables.catalogs.edit.add.item") %>
   <% end %>
@@ -20,7 +20,7 @@
   <div class="mt-4" hidden data-catalog-search-target="tools">
     <label for="game-room-item-search" class="sr-only"><%= t(".search") %></label>
     <input id="game-room-item-search" type="search" autocomplete="off" placeholder="<%= t(".search") %>"
-           class="<%= SimpleFormFieldClasses::INPUT %>"
+           class="<%= WindowControlsHelper::FIELD_CLASSES %>"
            data-catalog-search-target="search" data-action="input->catalog-search#filter">
   </div>
   <% items.group_by { |item| item.properties["category"].presence || t(".no_category") }.sort.each do |category, category_items| %>
