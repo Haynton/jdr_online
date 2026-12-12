@@ -9,8 +9,8 @@
 <dialog aria-labelledby="item-gift-title" tabindex="-1"
         class="m-auto max-h-[min(560px,calc(100dvh-4rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-item-gift-target="dialog" data-action="click->item-gift#closeOnBackdrop">
-  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
-    <h2 id="item-gift-title" class="truncate text-base font-semibold text-ink" data-item-gift-target="title"></h2>
+  <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
+    <h2 id="item-gift-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>" data-item-gift-target="title"></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>" aria-label="<%= t(".close") %>"
             title="<%= t(".close") %>" data-action="item-gift#close">
       <%= render "shared/icons/x", css_class: "size-5" %>

@@ -10,8 +10,8 @@
 <dialog id="<%= window_id %>" aria-labelledby="<%= window_id %>-title" tabindex="-1"
         class="pointer-events-auto m-auto w-[min(720px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl outline-none backdrop:bg-black/50 open:flex"
         data-fighters-window-target="dialog" data-action="click->fighters-window#closeOnBackdrop close->fighters-window#forget">
-  <header class="flex h-13 shrink-0 items-center gap-3 border-b border-line pr-3 pl-6">
-    <h2 id="<%= window_id %>-title" class="min-w-0 flex-1 truncate text-base font-semibold text-ink"><%= fighters_window_title(game_room) %></h2>
+  <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
+    <h2 id="<%= window_id %>-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>"><%= fighters_window_title(game_room) %></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t("game_rooms.fighters_window.close") %>" title="<%= t("game_rooms.fighters_window.close") %>"
             data-action="fighters-window#close">

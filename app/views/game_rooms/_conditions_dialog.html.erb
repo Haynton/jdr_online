@@ -12,8 +12,8 @@
         data-controller="conditions-dialog"
         data-conditions-dialog-title-value="<%= t("game_rooms.combat_strip.conditions_title", name: "__NAME__") %>"
         data-action="click->conditions-dialog#closeOnBackdrop fighter-card:open-conditions@window->conditions-dialog#open">
-  <header class="flex h-13 shrink-0 items-center justify-between border-b border-line pr-3 pl-6">
-    <h2 id="combat-conditions-title" class="truncate text-base font-semibold text-ink" data-conditions-dialog-target="title"></h2>
+  <header class="<%= WindowControlsHelper::HEADER_CLASSES %>">
+    <h2 id="combat-conditions-title" class="<%= WindowControlsHelper::HEADER_TITLE_CLASSES %>" data-conditions-dialog-target="title"></h2>
     <button type="button" class="<%= button_classes(:quiet, size: :close) %>"
             aria-label="<%= t("game_rooms.combat_strip.close_conditions") %>" title="<%= t("game_rooms.combat_strip.close_conditions") %>"
             data-action="conditions-dialog#close">

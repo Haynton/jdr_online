@@ -11,14 +11,15 @@ module TurnWindowsHelper
   # 320 px beside its anchor, a window; or the game master's window of actions above the dock, a card of the turn:
   # as wide as the dock and round like it
   SHAPE_CLASSES = { "left" => "w-80 rounded-2xl", "above" => "w-128 rounded-xl" }.freeze
-  # Its title, 40 px, a line under it with a gold diamond in its middle; held by the hand to move the window
+  # Its title, 44 px like every head of a window (WindowControlsHelper::HEADER_CLASSES), a line under it with a gold
+  # diamond in its middle; held by the hand to move the window
   # (window_drag_controller.js; the hand rather than the cross of « move », decision of Anthony, 8 December).
   # Its cross and its links, round by 8 px like every button of a window
   HEAD_CLASSES = %w[
-    relative flex h-10 shrink-0 touch-none items-center border-b border-line pr-1 pl-3
+    relative flex min-h-11 shrink-0 touch-none items-center gap-3 border-b border-line py-1 pr-1.5 pl-4
     md:cursor-grab md:active:cursor-grabbing
   ].join(" ").freeze
-  TITLE_CLASSES = "min-w-0 flex-1 truncate text-sm leading-[normal] font-bold text-ink".freeze
+  TITLE_CLASSES = WindowControlsHelper::HEADER_TITLE_CLASSES
   BODY_CLASSES = "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 pt-2.5 pb-2.5".freeze
   # The last line of the window, no band: a line comes back only when the body above scrolls (mockup, 8 December)
   FOOT_CLASSES = "relative flex shrink-0 items-center gap-2 px-3 pb-3".freeze

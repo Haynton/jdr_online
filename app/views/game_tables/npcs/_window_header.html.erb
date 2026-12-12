@@ -6,11 +6,11 @@
 <% if banded %>
   <%= render "shared/window_frame" %>
 <% end %>
-<header class="<%= banded ? "#{WindowTabsHelper::WINDOW_HEADER_CLASSES} bg-page" : "flex shrink-0 items-start justify-between gap-4 border-b border-line py-3 pr-3 pl-6" %>">
+<header class="<%= banded ? "#{WindowTabsHelper::WINDOW_HEADER_CLASSES} bg-page" : WindowControlsHelper::HEADER_CLASSES %>">
   <div class="min-w-0">
-    <h2 id="npc-dialog-title" class="truncate text-lg font-semibold text-ink"><%= title %></h2>
+    <h2 id="npc-dialog-title" class="<%= banded ? "truncate text-lg font-semibold text-ink" : WindowControlsHelper::HEADER_TITLE_CLASSES %>"><%= title %></h2>
     <% if subtitle %>
-      <p class="text-sm text-muted"><%= subtitle %></p>
+      <p class="<%= banded ? "text-sm text-muted" : WindowControlsHelper::HEADER_SUBTITLE_CLASSES %>"><%= subtitle %></p>
     <% end %>
   </div>
   <button type="button" class="<%= button_classes(:quiet, size: :close) %> <%= WindowTabsHelper::WINDOW_CLOSE_CLASSES if banded %>"
