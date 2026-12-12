@@ -1,8 +1,8 @@
-<%# A value between − and + in one pill on the background of the fields (decision of 1 December: half as wide as two
-    buttons of 40 px; like the theme selector), each button a round of 28 px that sends its change (button_to) and is
+<%# A value between − and + in one box on the background of the fields, the stepper of the window controls (32 px,
+    round by 8 px; half as wide as two buttons of 40 px, decision of 1 December), each button a square of 28 px that sends its change (button_to) and is
     named for screen readers. Rendered as a layout around the value (its own partial, replaced by the streams):
     render layout: "game_rooms/vitals/stepper_pill", locals: { minus: { path:, params:, label:, disabled: }, plus: … } do … end %>
-<span class="inline-flex h-8 shrink-0 items-center rounded-full bg-field p-0.5">
+<span class="inline-flex h-8 shrink-0 items-center rounded-lg bg-field p-0.5">
   <% [[minus, "shared/icons/minus"], [plus, "shared/icons/plus"]].each_with_index do |(step, icon), index| %>
     <% if index == 1 %>
       <%= yield %>

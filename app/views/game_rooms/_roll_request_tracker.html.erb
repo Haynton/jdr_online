@@ -42,10 +42,10 @@
       <footer class="flex gap-2 border-t border-line px-3 py-2.5">
         <% if request.answers.any?(&:awaited?) %>
           <%= button_to t(".roll_for_them"), game_table_roll_request_path(request.game_table, request), method: :patch,
-                        form_class: "flex-1", class: button_classes(:secondary, size: :compact, full_width: true) %>
+                        form_class: "flex-1", class: button_classes(:secondary, size: :window, full_width: true) %>
         <% end %>
         <%= button_to game_table_roll_requests_path(request.game_table), params: roll_request_again_params(request),
-                      form_class: "flex-1", class: button_classes(:secondary, size: :compact, full_width: true) do %>
+                      form_class: "flex-1", class: button_classes(:secondary, size: :window, full_width: true) do %>
           <%= render "shared/icons/undo_2", css_class: "size-4" %><%= t(".ask_again") %>
         <% end %>
       </footer>

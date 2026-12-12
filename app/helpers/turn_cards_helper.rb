@@ -67,7 +67,7 @@ module TurnCardsHelper
   ].join(" ").freeze
   # « +N » beside the pill on a phone, like the one at the end of a side of the card (game_rooms/_story_party_more)
   PHONE_OTHERS_BUTTON_CLASSES = %w[
-    pointer-events-auto flex h-9 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border
+    pointer-events-auto flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border
     border-line bg-surface px-2 text-sm font-bold text-ink tabular-nums shadow-lg transition-colors
     hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
     md:hidden

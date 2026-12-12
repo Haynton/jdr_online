@@ -6,7 +6,7 @@
                                              icon_class: local_assigns[:icon_class] %>
 </span>
 <% name = game_room_tool_name(game_room, panel) %>
-<button type="button" class="<%= local_assigns[:deck_classes] || button_classes(:secondary, size: :compact_icon) %> hidden scripted:inline-flex"
+<button type="button" class="<%= local_assigns[:deck_classes] || button_classes(:secondary, size: :window_icon) %> hidden scripted:inline-flex"
         title="<%= name %>" aria-label="<%= name %>" aria-expanded="false" aria-controls="<%= SpellDecksHelper::DECK_ID %>"
         data-spell-deck-target="opener" data-action="spell-deck#toggle">
   <%= render game_room_panel_icon(panel), css_class: local_assigns[:icon_class] || "size-5" %>

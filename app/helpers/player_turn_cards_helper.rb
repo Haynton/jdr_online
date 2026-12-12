@@ -58,9 +58,9 @@ module PlayerTurnCardsHelper
   STATES_CLASSES = "mt-2 flex h-5.5 min-w-0 items-center gap-2".freeze
   STATES_LIST_CLASSES = "flex min-w-0 items-center gap-1".freeze
   FOOT_CLASSES = "mt-2.5 flex items-center gap-2".freeze
-  # « Finir mon tour », « Réagir »: the size of the site's compact buttons, their text 12 px (D2)
+  # « Finir mon tour », « Réagir »: 32 px like every button of a card (WindowControlsHelper), their text 12 px (D2)
   FOOT_BUTTON_CLASSES = %w[
-    ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center rounded-lg border text-xs font-semibold
+    ml-auto inline-flex h-8 shrink-0 cursor-pointer items-center rounded-lg border text-xs font-semibold
     whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-50
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
@@ -75,8 +75,8 @@ module PlayerTurnCardsHelper
                   "hover:bg-primary-hover"
   }.freeze
   REACT_CLASSES = "#{FOOT_BUTTON_CLASSES} #{FOOT_BUTTON_TONE_CLASSES} gap-1.5 px-3".freeze
-  WHO_PLAYS_CLASSES = "inline-flex h-10 min-w-0 items-center gap-1.5 text-xs font-semibold text-muted".freeze
-  DEATH_SAVES_CLASSES = "inline-flex h-10 items-center gap-2 text-xs text-muted".freeze
+  WHO_PLAYS_CLASSES = "inline-flex h-8 min-w-0 items-center gap-1.5 text-xs font-semibold text-muted".freeze
+  DEATH_SAVES_CLASSES = "inline-flex h-8 items-center gap-2 text-xs text-muted".freeze
   DEATH_PIP_CLASSES = {
     empty: "size-2.75 rotate-45 rounded-[2px] ring-[1.5px] ring-field-line ring-inset",
     successes: "size-2.75 rotate-45 rounded-[2px] bg-health",

@@ -27,7 +27,7 @@
   <div class="flex flex-wrap gap-2 border-b border-line pb-5 *:flex-auto *:whitespace-nowrap">
     <%# Its token taken in hand to be placed on the map (room_board_controller.js#takeCreature), as from the panel
         « Personnages »: rendered hidden, shown by the board, which says when there is no map or it is on it already %>
-    <button type="button" hidden aria-pressed="false" class="<%= button_classes(:secondary, size: :compact) %> gap-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+    <button type="button" hidden aria-pressed="false" class="<%= button_classes(:secondary, size: :window) %> gap-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             data-place-label="<%= t("game_rooms.board.place_creature", name: name) %>"
             data-needs-map-label="<%= t("game_rooms.board.needs_map") %>"
             data-already-placed-label="<%= t("game_rooms.board.already_placed", name: name) %>"
@@ -39,13 +39,13 @@
     </button>
     <%# A roll asked of this player alone: the window « Demander un jet » with them chosen (game_rooms/_roll_request_dialog) %>
     <% if fighter && (asked_player = roll_request_sheet_player(game_room, fighter)) %>
-      <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2" aria-haspopup="dialog"
+      <button type="button" class="<%= button_classes(:secondary, size: :window) %> gap-2" aria-haspopup="dialog"
               data-roll-request-opener data-participation-id="<%= asked_player.id %>">
         <%= t("game_rooms.combat_strip.ask_roll") %>
       </button>
     <% end %>
     <%# Write to this player alone, in the chat (« /mp » and the name of their character) %>
-    <button type="button" class="<%= button_classes(:secondary, size: :compact) %> gap-2"
+    <button type="button" class="<%= button_classes(:secondary, size: :window) %> gap-2"
             data-controller="private-message-button" data-private-message-button-name-value="<%= name %>"
             data-action="private-message-button#start frame-dialog#close">
       <%= render "shared/icons/lock", css_class: "size-4" %>
@@ -55,12 +55,12 @@
       <%# What a rest does to each field and resource, as the template declares it: saved, for the whole table %>
       <%= button_to t("game_rooms.combat_strip.short_rest"),
                     short_rest_game_table_character_vital_path(character.game_table, character),
-                    class: button_classes(:secondary, size: :compact, full_width: true), form_class: "flex",
+                    class: button_classes(:secondary, size: :window, full_width: true), form_class: "flex",
                     form: { data: { turbo_confirm: t("game_rooms.combat_strip.short_rest_confirm", name: name),
                                     confirm_button: t("game_rooms.combat_strip.short_rest") } } %>
       <%= button_to t("game_rooms.combat_strip.long_rest"),
                     long_rest_game_table_character_vital_path(character.game_table, character),
-                    class: button_classes(:secondary, size: :compact, full_width: true), form_class: "flex",
+                    class: button_classes(:secondary, size: :window, full_width: true), form_class: "flex",
                     form: { data: { turbo_confirm: t("game_rooms.combat_strip.long_rest_confirm", name: name),
                                     confirm_button: t("game_rooms.combat_strip.long_rest") } } %>
     <% end %>

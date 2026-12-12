@@ -29,7 +29,7 @@
     <% end %>
     <%# Asked first only while a block still has something to use (data-turn-left), turn_end_controller.js %>
     <%= button_to t(".end_turn"), game_table_turn_end_path(token.character.game_table), params: { from: token.id },
-                  class: button_classes(:secondary, size: :compact), form_class: "ml-auto shrink-0",
+                  class: button_classes(:secondary, size: :window), form_class: "ml-auto shrink-0",
                   form: { data: { action: "submit->turn-end#askIfSomethingIsLeft",
                                   confirm_button: t(".end_turn_confirm_button") } } %>
   </div>

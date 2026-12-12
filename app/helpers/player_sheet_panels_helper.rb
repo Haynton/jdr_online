@@ -20,10 +20,11 @@ module PlayerSheetPanelsHelper
   # The column of the switches « Équipé » of the inventory, and its heading: wide enough for the heading in either
   # language (« ÉQUIPÉ », « EQUIPPED »)
   EQUIP_COLUMN_CLASSES = "w-14 shrink-0".freeze
-  # A yes or no granted in play (the inspiration, game_rooms/vitals/_switch): a pill, gold when it is on, like the
-  # badge of the game master (ink on primary-soft 12 and more; primary-soft-ink on it 6 and more)
+  # A yes or no granted in play (the inspiration, game_rooms/vitals/_switch): a toggle of the window controls, gold
+  # when it is on, like the badge of the game master (ink on primary-soft 12 and more; primary-soft-ink on it 6 and
+  # more)
   PLAY_SWITCH_CLASSES = %w[
-    inline-flex h-7 cursor-pointer items-center rounded-full border border-line px-3 text-xs font-semibold text-muted
+    inline-flex h-8 cursor-pointer items-center rounded-lg border border-line px-3 text-[13px] font-semibold text-muted
     transition-colors hover:bg-surface-raised hover:text-ink aria-pressed:border-transparent
     aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-ink aria-pressed:ring-1
     aria-pressed:ring-primary-soft-ink/50 aria-pressed:ring-inset

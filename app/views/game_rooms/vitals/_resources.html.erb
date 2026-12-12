@@ -36,9 +36,9 @@
                                                         aria: { label: t("game_rooms.vitals.resources.amount", resource: resource.label) }) %>
                 <%= render "character_sheets/fields/stepper", field: { "label" => resource.label }, input: input %>
                 <%= button_tag t("game_rooms.vitals.resources.spend_short"), type: "submit", name: "resource_change", value: "spend",
-                               class: button_classes(:secondary, size: :compact) %>
+                               class: button_classes(:secondary, size: :window) %>
                 <%= button_tag t("game_rooms.vitals.resources.restore_short"), type: "submit", name: "resource_change", value: "restore",
-                               class: button_classes(:secondary, size: :compact) %>
+                               class: button_classes(:secondary, size: :window) %>
               <% end %>
             <% end %>
           </li>

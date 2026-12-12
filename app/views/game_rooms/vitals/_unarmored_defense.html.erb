@@ -14,11 +14,11 @@
     <div class="relative min-w-0 flex-1">
       <%= select_tag :option, options_for_select(options, character.unarmored_defense_source&.option),
                      id: "character-#{character.id}-unarmored-defense",
-                     class: "#{SimpleFormFieldClasses::INPUT} #{CollectionSelectInput::SELECT_CLASSES}",
+                     class: "#{WindowControlsHelper::FIELD_CLASSES} #{CollectionSelectInput::SELECT_CLASSES}",
                      aria: { describedby: "character-#{character.id}-unarmored-defense-help" } %>
       <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
     </div>
-    <noscript><%= submit_tag t("game_rooms.vitals.unarmored_defense.save"), class: button_classes(:secondary) %></noscript>
+    <noscript><%= submit_tag t("game_rooms.vitals.unarmored_defense.save"), class: button_classes(:secondary, size: :window) %></noscript>
   </div>
   <p id="character-<%= character.id %>-unarmored-defense-help" class="text-xs text-muted">
     <%= t("game_rooms.vitals.unarmored_defense.help") %>

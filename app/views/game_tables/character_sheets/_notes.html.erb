@@ -7,6 +7,6 @@
   <%= form.input :gm_notes, as: :text, required: false, label: t(".label"), hint: t(".hint"),
                             input_html: { class: "min-h-24", rows: 4 } %>
   <div class="flex justify-end">
-    <%= form.button :submit, t(".submit"), class: button_classes(:secondary) %>
+    <%= form.button :submit, t(".submit"), class: button_classes(:secondary, size: :window) %>
   </div>
 <% end %>

@@ -13,7 +13,7 @@ module PlayerTurnCardVerbsHelper
   # A verb of the turn, colored, its icon and its name (Anthony, 9 December: « pas de bouton coloré avec icône ? »),
   # like the game master's buttons; the name for screen readers alone on a phone
   BUTTON_CLASSES = %w[
-    inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.75 text-xs font-semibold
+    inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2.75 text-xs font-semibold
     whitespace-nowrap transition hover:brightness-110 focus-visible:outline-2
     focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50
     disabled:hover:brightness-100 max-md:px-2.5

@@ -19,7 +19,7 @@ module GameRoomSpellCardsHelper
   # resource spent), not by disabled: Turbo disables the button while its form is sent, and every click showed a
   # forbidden cursor (decision of 1 December). Unavailable, the plain arrow and no surface on hover: the forbidden
   # cursor read as a fault (Anthony, 6 December)
-  STEPPER_PILL_BUTTON_CLASSES = "grid size-7 cursor-pointer place-items-center rounded-full text-ink " \
+  STEPPER_PILL_BUTTON_CLASSES = "grid size-7 cursor-pointer place-items-center rounded-md text-ink " \
                                 "transition-colors hover:bg-surface data-unavailable:cursor-default " \
                                 "data-unavailable:hover:bg-transparent data-unavailable:opacity-40 " \
                                 "focus-visible:outline-2 focus-visible:outline-focus-ring".freeze

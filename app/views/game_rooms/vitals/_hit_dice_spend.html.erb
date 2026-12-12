@@ -1,7 +1,7 @@
 <%# « Dépenser » a hit die (game_rooms/vitals/_hit_dice), unavailable once none is left, replaced by the stream %>
 <span id="character-<%= character.id %>-hit-dice-spend" class="inline-flex">
   <%= button_to hit_die_game_table_character_vital_path(character.game_table, character), method: :post,
-                class: "#{button_classes(:secondary, size: :compact)} gap-1.5", form_class: "inline-flex",
+                class: "#{button_classes(:secondary, size: :window)} gap-1.5", form_class: "inline-flex",
                 disabled: character.hit_dice_left.zero?,
                 aria: { label: t("game_rooms.vitals.hit_dice.spend_for", name: character.name) } do %>
     <%= t("game_rooms.vitals.hit_dice.spend") %>

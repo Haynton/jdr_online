@@ -12,7 +12,7 @@
         <h2 id="character-<%= character.id %>-death-saves-window-title" class="<%= CharacterSheets::CompactSummaryHelper::TITLE_CLASSES %>"><%= settings["label"] %></h2>
         <p class="mt-1 text-sm font-semibold text-ink"><%= character.name %></p>
       </div>
-      <button type="button" class="<%= button_classes(:secondary, size: :compact) %> shrink-0" data-action="death-saves-window#reduce">
+      <button type="button" class="<%= button_classes(:secondary, size: :window) %> shrink-0" data-action="death-saves-window#reduce">
         <%= t(character.dying? ? "game_rooms.vitals.death_saves.reduce" : "game_rooms.vitals.death_saves.close") %>
       </button>
     </header>
