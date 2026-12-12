@@ -261,10 +261,10 @@ export default class extends Controller {
     this.close()
   }
 
-  // Escape in a window (the settings, « Donner »...) belongs to the window (its native closing): the panel under it
-  // stays open
+  // Escape in a modal window (the settings, « Donner »...) belongs to the window (its native closing): the panel under
+  // it stays open. The windows of the turn are not modal: open all along the turns, they kept the panel from closing
   close(event) {
-    if (!this.openPanelId || document.querySelector("dialog[open]")) return
+    if (!this.openPanelId || document.querySelector("dialog:modal")) return
 
     event?.preventDefault()
     // Back to what opened it: a panel may have two openers (« Ma fiche »: its tool, and the player's own portrait
