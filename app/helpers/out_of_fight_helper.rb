@@ -1,10 +1,10 @@
 # « Hors combat » at the end of the fighters while the turns run (game_rooms/_out_of_fight_button, _out_of_fight):
-# a square of 40 px like « +N », its count in a brass dot like the bell's, which opens the list of those out of the
-# fight
+# a square of 44 px round by 8 px like « +N » and the portraits, its count in a brass dot like the bell's, which
+# opens the list of those out of the fight
 module OutOfFightHelper
   LIST_ID = "game-room-out-of-fight".freeze
   BUTTON_CLASSES = %w[
-    relative flex size-10 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface
+    relative flex size-11 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface
     text-muted shadow-md transition-colors hover:bg-surface-raised hover:text-ink aria-expanded:bg-surface-raised
     aria-expanded:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
   ].join(" ").freeze
