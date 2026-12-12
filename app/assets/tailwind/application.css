@@ -66,6 +66,8 @@
   /* A window keeps 12 px from each edge of a phone, as everything that floats (the browser keeps 19) */
   dialog {
     max-width: calc(100% - 1.5rem);
+    /* Its cross 7 px from its corner of 16 px (border included) follows it (button_classes size: :close) */
+    --close-radius: 9px;
   }
 }
 

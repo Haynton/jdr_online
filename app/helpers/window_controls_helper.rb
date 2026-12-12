@@ -9,8 +9,8 @@ module WindowControlsHelper
                    "pl-4".freeze
   HEADER_TITLE_CLASSES = "min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold text-ink".freeze
   # In a window framed in gold (its line 7 px in), the cross takes the place of the stepped corner at the top right,
-  # 6 px from the line, as it is 6 px from the edge of a plain window
-  FRAMED_CLOSE_CLASSES = "absolute top-[13px] right-[13px] z-30".freeze
+  # 6 px from the line, as it is 6 px from the edge of a plain window; round like the line minus those 6 px
+  FRAMED_CLOSE_CLASSES = "absolute top-[13px] right-[13px] z-30 [--close-radius:5px]".freeze
   HEADER_SUBTITLE_CLASSES = "truncate text-xs leading-[15px] text-muted".freeze
   LEGEND_CLASSES = "mb-1.5 block text-[11px] font-semibold tracking-wider text-muted uppercase".freeze
   # A text or a number typed in a window: the field of the pages at 32 px (the wrapper :window of Simple Form)

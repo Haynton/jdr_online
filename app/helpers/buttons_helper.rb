@@ -1,6 +1,6 @@
 module ButtonsHelper
   BUTTON_BASE_CLASSES = %w[
-    inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors
+    inline-flex items-center justify-center gap-2 font-semibold transition-colors
     focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring
     disabled:cursor-not-allowed disabled:opacity-50
   ].join(" ").freeze
@@ -23,7 +23,8 @@ module ButtonsHelper
   # arrow: a 32 px square, the arrows of a row that scrolls sideways (decision of 28 November, Anthony's request: at
   # 40 px they weighed more than the titles beside them), an exception to the 40 px.
   # close: a 32 px square, the cross of a window (4 December, Anthony's request: a smaller cross and a lower header
-  # leave more room to the window), another exception.
+  # leave more room to the window), another exception; its round follows the corner it sits in (--close-radius, set by
+  # its window: the corner minus the space between them), 8 px elsewhere.
   # row: 32 px high, a button on each line of a long list (« Donner » in the panel « Objets »; decision of Anthony,
   # 5 December: at 40 px the button towered over its line, which one it belonged to was hard to tell), the third; as
   # wide as its words, to leave room to the name of its line
@@ -33,15 +34,15 @@ module ButtonsHelper
   # (WindowControlsHelper; decision of Anthony, 9 December), its words never on two lines. Every control of a window
   # has the same sides, 12 px and a border, so a row of them shares its width alike (WindowControlsHelper::ROW_CLASSES)
   BUTTON_SIZE_CLASSES = {
-    normal: "h-10 px-4 text-sm",
-    compact: "h-10 px-3 text-sm",
-    compact_icon: "size-10",
-    arrow: "size-8",
-    close: "size-8",
-    row: "h-8 px-2.5 text-xs",
-    hero: "h-12 px-5 text-sm md:h-14 md:px-7 md:text-base",
-    window: "h-8 min-w-0 border px-3 text-[13px] whitespace-nowrap",
-    window_icon: "size-8"
+    normal: "h-10 rounded-lg px-4 text-sm",
+    compact: "h-10 rounded-lg px-3 text-sm",
+    compact_icon: "size-10 rounded-lg",
+    arrow: "size-8 rounded-lg",
+    close: "size-8 rounded-[var(--close-radius,0.5rem)]",
+    row: "h-8 rounded-lg px-2.5 text-xs",
+    hero: "h-12 rounded-lg px-5 text-sm md:h-14 md:px-7 md:text-base",
+    window: "h-8 min-w-0 rounded-lg border px-3 text-[13px] whitespace-nowrap",
+    window_icon: "size-8 rounded-lg"
   }.freeze
 
   def button_classes(variant, size: :normal, full_width: false)

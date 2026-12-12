@@ -10,7 +10,7 @@ module TurnWindowsHelper
   ].join(" ").freeze
   # 320 px beside its anchor, a window; or the game master's window of actions above the dock, a card of the turn:
   # as wide as the dock and round like it
-  SHAPE_CLASSES = { "left" => "w-80 rounded-2xl", "above" => "w-128 rounded-xl" }.freeze
+  SHAPE_CLASSES = { "left" => "w-80 rounded-2xl", "above" => "w-128 rounded-xl [--close-radius:5px]" }.freeze
   # Its title, 44 px like every head of a window (WindowControlsHelper::HEADER_CLASSES), a line under it with a gold
   # diamond in its middle; held by the hand to move the window
   # (window_drag_controller.js; the hand rather than the cross of « move », decision of Anthony, 8 December).

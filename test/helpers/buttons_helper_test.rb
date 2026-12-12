@@ -11,7 +11,8 @@ class ButtonsHelperTest < ActionView::TestCase
 
   test "every button shares the same shape and a visible keyboard focus" do
     %i[primary secondary quiet attention danger].each do |variant|
-      assert_includes button_classes(variant), "rounded-lg font-semibold"
+      assert_includes button_classes(variant).split, "rounded-lg"
+      assert_includes button_classes(variant).split, "font-semibold"
       assert_includes button_classes(variant), "focus-visible:outline-focus-ring"
     end
   end
@@ -22,7 +23,12 @@ class ButtonsHelperTest < ActionView::TestCase
   end
 
   test "the compact size keeps the same 40 px height, with narrower sides" do
-    assert_includes button_classes(:secondary, size: :compact), "h-10 px-3"
+    assert_includes button_classes(:secondary, size: :compact), "h-10 rounded-lg px-3"
+  end
+
+  test "the cross of a window follows the corner it sits in, 8 px elsewhere" do
+    assert_includes button_classes(:quiet, size: :close).split, "rounded-[var(--close-radius,0.5rem)]"
+    assert_not_includes button_classes(:quiet, size: :close).split, "rounded-lg"
   end
 
   test "the compact icon size is a 40 px square, with no side padding" do

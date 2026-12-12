@@ -84,8 +84,9 @@ module GameRoomHelper
   ].join(" ").freeze
   SHEET_FRAME = "character_sheet_dialog".freeze
 
-  # An island over the board: a card of surface with its thin border and a shadow, which detaches it from the map
-  ISLAND_CLASSES = "rounded-xl border border-line bg-surface shadow-lg".freeze
+  # An island over the board: a card of surface with its thin border and a shadow, which detaches it from the map; a
+  # cross 7 px from its corner of 12 px (border included) follows it
+  ISLAND_CLASSES = "rounded-xl border border-line bg-surface shadow-lg [--close-radius:5px]".freeze
   # « Paramètres » and « Quitter la partie » in their island at the top right (game_rooms/_top_bar, decision of Anthony,
   # 4 December: « pas trop gros »), like the zoom at the top left: squares of 32 px, the icon 18 px, named in their
   # tooltip and for screen readers

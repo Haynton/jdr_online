@@ -42,7 +42,7 @@ module TurnPanelHelper
   # Anthony, 5 December: « le style du bouton pourrait montrer que c'est ce qu'il faut cliquer en priorité »; their
   # names do not fit beside each other), the squares of the panels in secondary after the line
   TURN_DRAWER_BUTTON_CLASSES = [
-    ButtonsHelper::BUTTON_BASE_CLASSES, "size-8", ButtonsHelper::BUTTON_VARIANT_CLASSES.fetch(:attention)
+    ButtonsHelper::BUTTON_BASE_CLASSES, "size-8 rounded-lg", ButtonsHelper::BUTTON_VARIANT_CLASSES.fetch(:attention)
   ].join(" ").freeze
   # Hidden on a phone, where the actions leave the card for their island (TURN_ACTIONS_ON_PHONE_CLASSES)
   TURN_TOOLS_SEPARATOR_CLASSES = "mx-0.5 h-8 w-px self-center bg-field-line max-md:hidden".freeze
