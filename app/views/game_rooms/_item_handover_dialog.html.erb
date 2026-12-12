@@ -32,11 +32,11 @@
     <div class="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-6 py-4">
       <%# How many, between − and + inside the field, a box beside the button (QuantitySteppersHelper) %>
       <% input = form.number_field(:quantity, value: 1, min: 1, id: "item-handover-quantity", aria: { label: t(".quantity") },
-                                              class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                              class: QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES,
                                               data: { number_stepper_target: "input", item_handover_target: "count" }) %>
-      <%= render "shared/quantity_stepper", input: input, label: t(".quantity"), shape: :box,
+      <%= render "shared/quantity_stepper", input: input, label: t(".quantity"), shape: :box, size: :window,
                                             data: { item_handover_target: "quantity" } %>
-      <%= form.button submit, class: "#{button_classes(:primary)} min-w-24 flex-1" %>
+      <%= form.button submit, class: "#{button_classes(:primary, size: :window)} min-w-24 flex-1" %>
     </div>
   <% end %>
 </dialog>

@@ -6,8 +6,8 @@
     <li>
       <button type="button" class="<%= FighterConditionsHelper::SOURCE_CLASSES %>" data-character-id="<%= source.id %>"
               data-action="conditions-dialog#pickSource" data-conditions-dialog-character-id-param="<%= source.id %>">
-        <%= render "characters/avatar", character: source, css_class: "size-7", round: true, initials: true,
-                                       initials_class: "text-[10px]" %>
+        <%= render "characters/avatar", character: source, css_class: "size-6", round: true, initials: true,
+                                       initials_class: "text-[9px]" %>
         <span class="truncate"><%= source.name %></span>
       </button>
     </li>

@@ -49,7 +49,7 @@
           <label for="item-gift-enchantment" class="sr-only"><%= t(".magic") %></label>
           <%= select_tag :enchantment, options_for_select(enchantment_options(game_room.game_table, enchantments)),
                          include_blank: t(".no_magic"), id: "item-gift-enchantment",
-                         class: "#{SimpleFormFieldClasses::INPUT} #{CollectionSelectInput::SELECT_CLASSES}",
+                         class: WindowControlsHelper::SELECT_CLASSES,
                          data: { item_gift_target: "enchantment" } %>
           <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
         </div>
@@ -58,10 +58,10 @@
       <%# How many, between − and + inside the field, a box beside the button (QuantitySteppersHelper) %>
       <% input = form.number_field(:quantity, value: 1, min: GameTables::ItemGiftsController::QUANTITIES.min,
                                               max: GameTables::ItemGiftsController::QUANTITIES.max, id: "item-gift-quantity",
-                                              class: QuantitySteppersHelper::QUANTITY_INPUT_CLASSES,
+                                              class: QuantitySteppersHelper::WINDOW_QUANTITY_INPUT_CLASSES,
                                               data: { number_stepper_target: "input" }) %>
-      <%= render "shared/quantity_stepper", input: input, label: t(".quantity"), shape: :box %>
-      <%= form.button t(".give"), class: "#{button_classes(:primary)} min-w-24 flex-1" %>
+      <%= render "shared/quantity_stepper", input: input, label: t(".quantity"), shape: :box, size: :window %>
+      <%= form.button t(".give"), class: "#{button_classes(:primary, size: :window)} min-w-24 flex-1" %>
     </div>
   <% end %>
 </dialog>

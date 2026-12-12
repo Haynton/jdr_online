@@ -3,7 +3,7 @@
     of its panel (decision of 1 December, Anthony's choice after outlines in gold: the one action of the panel); the
     actions of « Ma fiche », several in one panel, in the secondary one. label:, path:, variant: (:secondary by
     default) %>
-<%= link_to path, class: button_classes(local_assigns.fetch(:variant, :secondary), full_width: true),
+<%= link_to path, class: button_classes(local_assigns.fetch(:variant, :secondary), size: :window, full_width: true),
                   data: character_sheet_dialog_link_data do %>
   <%= render "shared/icons/pencil" %>
   <%= label %>

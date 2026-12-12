@@ -27,7 +27,7 @@
   <% if players.any? { |group| group.initiative.nil? } %>
     <footer class="flex border-t border-line px-3 py-2.5">
       <%= button_to t(".roll_for_them"), game_table_players_initiatives_path(game_table),
-                    form_class: "flex-1", class: button_classes(:secondary, size: :compact, full_width: true) %>
+                    form_class: "flex-1", class: button_classes(:secondary, size: :window, full_width: true) %>
     </footer>
   <% end %>
 </section>
