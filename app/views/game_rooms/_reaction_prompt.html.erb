@@ -17,7 +17,7 @@
       <% choices.each do |choice| %>
         <div class="flex flex-col gap-1.5">
           <%= button_to path, params: { spell: choice.spell["key"], slot: choice.slot }, form_class: "w-full",
-                              class: button_classes(:primary, full_width: true) do %>
+                              class: button_classes(:primary, size: :window, full_width: true) do %>
             <%= t(".cast", spell: choice.spell["name"]) %>
           <% end %>
           <p class="text-xs text-muted"><%= reaction_cost_text(choice, action_label) %></p>
@@ -28,7 +28,7 @@
         <div class="flex flex-col gap-1.5">
           <% weapons.each do |weapon, index| %>
             <%= button_to path, params: { attack: index }, form_class: "w-full", title: weapon["name"],
-                                class: button_classes(:primary, full_width: true) do %>
+                                class: button_classes(:primary, size: :window, full_width: true) do %>
               <span class="min-w-0 truncate"><%= weapon["name"] %></span>
             <% end %>
           <% end %>
@@ -38,20 +38,20 @@
       <% if described_reaction_offered?(token) %>
         <%# In the player's own words, asked once opened: no script needed %>
         <details class="group flex flex-col">
-          <summary class="<%= button_classes(:secondary, full_width: true) %> list-none [&::-webkit-details-marker]:hidden">
+          <summary class="<%= button_classes(:secondary, size: :window, full_width: true) %> list-none [&::-webkit-details-marker]:hidden">
             <%= t(".described") %>
           </summary>
           <%= form_with url: path, class: "mt-2 flex flex-col gap-2" do %>
             <%= text_field_tag :text, nil, maxlength: GeneralActions::Take::TEXT_MAX_LENGTH, required: true,
-                              autocomplete: "off", class: SimpleFormFieldClasses::INPUT,
+                              autocomplete: "off", class: WindowControlsHelper::FIELD_CLASSES,
                               placeholder: t(".described_placeholder", name: token.displayed_name),
                               aria: { label: t(".described") } %>
-            <%= button_tag t(".described_submit"), class: button_classes(:primary, full_width: true) %>
+            <%= button_tag t(".described_submit"), class: button_classes(:primary, size: :window, full_width: true) %>
           <% end %>
         </details>
       <% end %>
       <%= button_to t(".ignore"), path, method: :delete, form_class: "w-full",
-                                        class: button_classes(:secondary, full_width: true) %>
+                                        class: button_classes(:secondary, size: :window, full_width: true) %>
     <% end %>
     <%= render "game_rooms/reaction_card", id: "reaction-prompt", kicker: action_label, title: reaction_title(line),
                                            detail: reaction_detail(line, token), answers: %>

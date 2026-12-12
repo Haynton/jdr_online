@@ -31,22 +31,24 @@
           <p id="initiative-prompt-intro" class="<%= GameRoomInitiativeHelper::TEXT_CLASSES %>" role="status">
             <span class="sr-only"><%= t(".total", total: rolled.total) %></span><%= t(".rolled") %>
           </p>
-          <button type="button" class="<%= button_classes(:primary, full_width: true) %>" data-action="roll-request-prompt#close"><%= t(".close") %></button>
+          <button type="button" class="<%= button_classes(:primary, size: :window, full_width: true) %>" data-action="roll-request-prompt#close"><%= t(".close") %></button>
         <% else %>
           <p id="initiative-prompt-intro" class="<%= GameRoomInitiativeHelper::TEXT_CLASSES %>"><%= initiative_prompt_intro(game_table) %></p>
           <%= button_to t(".roll", sides: rule["sides"]), game_table_player_initiative_path(game_table),
-                        form_class: "w-full", class: button_classes(:primary, full_width: true) %>
+                        form_class: "w-full", class: button_classes(:primary, size: :window, full_width: true) %>
           <% if game_table.manual_dice_rolls? %>
             <div class="w-full"><%= render "shared/divider", text: t(".or") %></div>
-            <%= simple_form_for :player_initiative, url: game_table_player_initiative_path(game_table), html: { class: "w-full text-left" } do |form| %>
-              <%= form.input :typed_die, as: :integer, label: t(".typed_die", sides: rule["sides"]), required: true,
-                                         input_html: { min: 1, max: rule["sides"], value: local_assigns[:typed_die],
-                                                       aria: { invalid: local_assigns[:error].present?,
-                                                               describedby: ("initiative-prompt-error" if local_assigns[:error]) } } %>
+            <%= form_with scope: :player_initiative, url: game_table_player_initiative_path(game_table),
+                          class: "flex w-full flex-col text-left" do |form| %>
+              <%= form.label :typed_die, t(".typed_die", sides: rule["sides"]), class: WindowControlsHelper::LEGEND_CLASSES %>
+              <%= form.number_field :typed_die, min: 1, max: rule["sides"], value: local_assigns[:typed_die], required: true,
+                                                class: WindowControlsHelper::FIELD_CLASSES,
+                                                aria: { invalid: local_assigns[:error].present?,
+                                                        describedby: ("initiative-prompt-error" if local_assigns[:error]) } %>
               <% if local_assigns[:error] %>
-                <p id="initiative-prompt-error" class="-mt-2 mb-4 text-sm text-error-ink first-letter:uppercase"><%= local_assigns[:error] %></p>
+                <p id="initiative-prompt-error" class="mt-1.5 text-xs text-error-ink first-letter:uppercase"><%= local_assigns[:error] %></p>
               <% end %>
-              <%= form.button :submit, t(".validate"), class: button_classes(:secondary, full_width: true) %>
+              <%= form.button t(".validate"), type: :submit, class: "#{button_classes(:secondary, size: :window, full_width: true)} mt-2" %>
             <% end %>
           <% end %>
         <% end %>

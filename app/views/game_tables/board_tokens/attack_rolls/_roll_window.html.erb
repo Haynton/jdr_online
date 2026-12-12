@@ -41,7 +41,7 @@
         <%= hidden_field_tag :from, "window", id: nil %>
         <%= hidden_field_tag :attack, attack_index, id: nil %>
         <%= hidden_field_tag :target, target&.token&.id, id: nil %>
-        <button type="submit" name="part" value="damage" class="<%= button_classes(:primary, full_width: true) %>"
+        <button type="submit" name="part" value="damage" class="<%= button_classes(:primary, size: :window, full_width: true) %>"
                 data-creature-attack-roll-target="next">
           <%= t(".roll_damage") %>
         </button>

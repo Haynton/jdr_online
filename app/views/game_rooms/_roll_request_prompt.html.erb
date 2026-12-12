@@ -68,10 +68,10 @@
               <%= t(".kept_by_game_master") %>
             <% end %>
           </p>
-          <button type="button" class="<%= button_classes(:primary, full_width: true) %>" data-action="roll-request-prompt#close"><%= t(".close") %></button>
+          <button type="button" class="<%= button_classes(:primary, size: :window, full_width: true) %>" data-action="roll-request-prompt#close"><%= t(".close") %></button>
         <% else %>
           <%= button_to game_table_roll_request_answer_path(request.game_table, answer), method: :patch,
-                        form_class: "w-full", class: button_classes(:primary, full_width: true) do %>
+                        form_class: "w-full", class: button_classes(:primary, size: :window, full_width: true) do %>
             <%= t(".roll", dice: "#{roll_answer_dice_count(answer)}d#{request.sides}") %>
           <% end %>
           <% if request.game_table.manual_dice_rolls? %>
@@ -82,10 +82,10 @@
                 <label class="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-ink">
                   <%= t(".typed_die", number: index + 1, sides: request.sides) %>
                   <input type="number" name="roll_request_answer[faces][]" min="1" max="<%= request.sides %>" required
-                         class="<%= SimpleFormFieldClasses::INPUT %>">
+                         class="<%= WindowControlsHelper::FIELD_CLASSES %>">
                 </label>
               <% end %>
-              <button type="submit" class="<%= button_classes(:secondary, size: :compact) %> shrink-0"><%= t(".validate") %></button>
+              <button type="submit" class="<%= button_classes(:secondary, size: :window) %> shrink-0"><%= t(".validate") %></button>
             <% end %>
           <% end %>
         <% end %>

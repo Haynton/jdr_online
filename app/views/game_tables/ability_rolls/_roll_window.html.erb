@@ -32,7 +32,7 @@
       <% end %>
     </ul>
     <p class="sr-only" role="status"><%= t(".results", results: results.map { |result| result["total"] }.to_sentence) %></p>
-    <button type="button" class="<%= button_classes(:primary, full_width: true) %>" data-action="ability-roll#closeWindow">
+    <button type="button" class="<%= button_classes(:primary, size: :window, full_width: true) %>" data-action="ability-roll#closeWindow">
       <%= t(".place") %>
     </button>
   </section>

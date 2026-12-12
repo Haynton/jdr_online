@@ -10,7 +10,7 @@
     <% creatures = lines.map { |line| line.event_params["creature"] } %>
     <% answers = capture do %>
       <% lines.each do |line| %>
-        <button type="button" class="<%= button_classes(:primary, full_width: true) %>"
+        <button type="button" class="<%= button_classes(:primary, size: :window, full_width: true) %>"
                 data-action="roll-request-prompt#stepAside act-window#answer"
                 data-act-window-creature-param="<%= line.event_params["creature_token_id"] %>"
                 <%= tag.attributes(data: spec_tag("make-react")) %>>
@@ -18,7 +18,7 @@
         </button>
       <% end %>
       <%= button_to t(".ignore"), game_table_creature_reactions_path(game_table), method: :delete,
-                                  form_class: "w-full", class: button_classes(:secondary, full_width: true) %>
+                                  form_class: "w-full", class: button_classes(:secondary, size: :window, full_width: true) %>
     <% end %>
     <%= render "game_rooms/reaction_card", id: "make-react", aside: "##{TurnAttacksHelper::DIALOG_ID}",
                                            kicker: make_react_action_label(lines.first),
