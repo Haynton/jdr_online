@@ -4,7 +4,7 @@
 # (input_html class min-h-..., with rows: the description of a template, 2 lines): both together, Tailwind would let
 # min-h-24 win, written later in its CSS
 class TextInput < SimpleForm::Inputs::TextInput
-  FIXED_HEIGHT_CLASSES = %w[h-10 py-1.5].freeze
+  FIXED_HEIGHT_CLASSES = %w[h-10 py-1.5 h-8 py-1].freeze
   TEXTAREA_CLASSES = "resize-y py-2 leading-relaxed".freeze
   DEFAULT_MINIMUM_HEIGHT = "min-h-24".freeze
 

@@ -28,6 +28,16 @@ module SimpleFormFieldClasses
     disabled:cursor-not-allowed disabled:opacity-50
   ].join(" ").freeze
 
+  # The same field in a window, a panel or a card of the room, 32 px like all its controls (WindowControlsHelper)
+  WINDOW_INPUT = %w[
+    block h-8 w-full min-w-0 rounded-lg border border-transparent bg-field px-3 py-1 text-[13px] text-ink
+    placeholder:text-muted hover:border-field-line
+    focus:border-ink focus:ring-3 focus:ring-ink/10 focus:outline-none
+    aria-invalid:border-error-ink aria-invalid:bg-error-bg aria-invalid:ring-1 aria-invalid:ring-error-ink
+    aria-invalid:hover:border-error-ink aria-invalid:focus:ring-3 aria-invalid:focus:ring-error-ink/30
+    disabled:cursor-not-allowed disabled:opacity-50
+  ].join(" ").freeze
+
   # Each field block is a group: once its field is invalid, the error message replaces the hint
   # ("12 caractères minimum" above "Est trop court (au moins 12 caractères)" said the same thing twice)
   FIELD_BLOCK = "group mb-4"
@@ -106,6 +116,19 @@ SimpleForm.setup do |config|
       box_and_label.use :input, class: SimpleFormFieldClasses::CHECKBOX
       box_and_label.use :label, class: SimpleFormFieldClasses::CHECKBOX_LABEL
     end
+    b.use :hint, wrap_with: { tag: :p, class: SimpleFormFieldClasses::HINT }
+    b.use :error, wrap_with: { tag: :p, class: SimpleFormFieldClasses::ERROR }
+  end
+
+  # A field of a window (simple_form_for … wrapper: :window): the field of 32 px of the window controls
+  config.wrappers :window, class: SimpleFormFieldClasses::FIELD_BLOCK do |b|
+    b.use :html5
+    b.use :placeholder
+    b.optional :maxlength
+    b.optional :min_max
+    b.optional :readonly
+    b.use :label, class: SimpleFormFieldClasses::LABEL
+    b.use :input, class: SimpleFormFieldClasses::WINDOW_INPUT
     b.use :hint, wrap_with: { tag: :p, class: SimpleFormFieldClasses::HINT }
     b.use :error, wrap_with: { tag: :p, class: SimpleFormFieldClasses::ERROR }
   end

@@ -41,7 +41,7 @@
     </div>
   </div>
   <div class="flex flex-wrap items-center gap-2">
-    <button type="button" hidden class="<%= button_classes(:secondary, size: :compact) %> gap-1.5"
+    <button type="button" hidden class="<%= button_classes(:secondary, size: sheet_button_size) %> gap-1.5"
             data-repeated-lines-target="addButton" data-action="repeated-lines#add">
       <%= render "shared/icons/plus" %>
       <%= t("character_sheets.fields.attacks.add") %>
@@ -50,13 +50,13 @@
       <div class="relative w-56">
         <%= select_tag "weapon_key", options_for_select(weapon_choices),
                        include_blank: t("character_sheets.fields.attacks.weapon_prompt"),
-                       id: "#{sheet_field_id(field)}_weapon", class: CharacterSheets::FieldsHelper::SELECT_CLASSES,
+                       id: "#{sheet_field_id(field)}_weapon", class: sheet_select_classes,
                        autofocus: params[:weapon_given].present?,
                        aria: { label: t("character_sheets.fields.attacks.weapon"),
                                describedby: "#{sheet_field_id(field)}_weapon_hint" } %>
         <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
       </div>
-      <%= button_tag type: "submit", name: "give_weapon", value: "1", class: "#{button_classes(:secondary, size: :compact)} gap-1.5",
+      <%= button_tag type: "submit", name: "give_weapon", value: "1", class: "#{button_classes(:secondary, size: sheet_button_size)} gap-1.5",
                      data: { keeps_dialog_open: true } do %>
         <%= render "shared/icons/plus" %>
         <%= t("character_sheets.fields.attacks.add_weapon") %>

@@ -14,7 +14,7 @@
     <% FieldTypes::Attacks::TEXT_PARTS.each do |part| %>
       <div class="min-w-0 <%= attack_part_classes(part) %>">
         <%= label_tag "#{line_id}_#{part}", t("character_sheets.fields.attacks.#{part}"), class: "mb-1 block text-xs font-medium text-muted" %>
-        <%= text_field_tag "#{line_name}[#{part}]", attack[part], id: "#{line_id}_#{part}", class: SimpleFormFieldClasses::INPUT,
+        <%= text_field_tag "#{line_name}[#{part}]", attack[part], id: "#{line_id}_#{part}", class: sheet_input_classes,
                            autocomplete: "off" %>
       </div>
     <% end %>
@@ -29,7 +29,7 @@
       <div class="min-w-0">
         <%= label_tag "#{line_id}_#{part}", t("character_sheets.fields.attacks.#{part}"), class: "mb-1 block truncate text-xs font-medium text-muted" %>
         <%= text_field_tag "#{line_name}[#{part}]", attack_distance_value(attack[part]), id: "#{line_id}_#{part}",
-                           class: SimpleFormFieldClasses::INPUT, autocomplete: "off", inputmode: "decimal" %>
+                           class: sheet_input_classes, autocomplete: "off", inputmode: "decimal" %>
       </div>
     <% end %>
     <% if damage_types.any? %>
@@ -38,7 +38,7 @@
         <div class="relative">
           <%= select_tag "#{line_name}[damage_type]", options_for_select(damage_types, attack["damage_type"]),
                          include_blank: t("character_sheets.fields.attacks.no_damage_type"), id: "#{line_id}_damage_type",
-                         class: CharacterSheets::FieldsHelper::SELECT_CLASSES %>
+                         class: sheet_select_classes %>
           <%= render "shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES %>
         </div>
       </div>

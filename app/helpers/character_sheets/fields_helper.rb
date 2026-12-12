@@ -108,17 +108,17 @@ module CharacterSheets
     def sheet_number_options(character, field)
       minimum, maximum = FieldTypes.of(field).bounds(field, character&.sheet.to_h)
       bounds = { min: minimum, max: maximum, step: field["step"] }.compact
-      sheet_control_options(character, field).merge(class: SimpleFormFieldClasses::INPUT, **bounds)
+      sheet_control_options(character, field).merge(class: sheet_input_classes, **bounds)
     end
 
     def sheet_text_field(character, field, options = nil)
-      options ||= sheet_control_options(character, field).merge(class: SimpleFormFieldClasses::INPUT)
+      options ||= sheet_control_options(character, field).merge(class: sheet_input_classes)
       text_field_tag(sheet_field_name(field), sheet_field_value(character, field), options.except(:min, :max))
     end
 
     def sheet_text_area(character, field)
       text_area_tag(sheet_field_name(field), sheet_field_value(character, field),
-                    sheet_control_options(character, field).merge(class: TEXTAREA_CLASSES, rows: 3))
+                    sheet_control_options(character, field).merge(class: sheet_textarea_classes, rows: 3))
     end
 
     # The chevron of CollectionSelectInput, over the native select
@@ -136,7 +136,7 @@ module CharacterSheets
         select_tag(sheet_field_name(field),
                    options_for_select(FieldTypes.of(field).sheet_list_choices(field, character.sheet),
                                       sheet_field_value(character, field)),
-                   sheet_control_options(character, field).merge(class: SELECT_CLASSES, include_blank: true,
+                   sheet_control_options(character, field).merge(class: sheet_select_classes, include_blank: true,
                                                                  data: sheet_choice_effects_data(field))) +
           render("shared/icons/chevron_down", css_class: CollectionSelectInput::CHEVRON_CLASSES)
       end

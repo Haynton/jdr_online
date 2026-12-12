@@ -24,8 +24,14 @@ module CharacterSheets
     # a round on the surface, over the border of the card
     DIAMOND_BUTTON_CLASSES = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full " \
                              "bg-surface text-muted hover:text-ink".freeze
+    # The same field in a window (the form of a creature): 32 px, as every control of a window
+    WINDOW_FIELD_CLASSES = FIELD_CLASSES.sub("h-10", "h-8").sub("text-sm", "text-[13px]").freeze
     # A step finer than half a unit (the weight of an item, to the gram) is for typing: "−" and "+" go by one
     FINE_STEP = 0.5
+
+    def number_field_classes
+      window_controls? ? WINDOW_FIELD_CLASSES : FIELD_CLASSES
+    end
 
     # Its help and its error are under the field, not in a note of a box: the field is described by them. classes: its
     # own look instead of the field's (the score in the diamond of an ability card,

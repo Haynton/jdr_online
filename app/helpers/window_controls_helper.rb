@@ -4,14 +4,8 @@
 # toggles. Only the pills of people (28 px) and of proposals (24 px) are round. All on the gallery /dev/components
 module WindowControlsHelper
   LEGEND_CLASSES = "mb-1.5 block text-[11px] font-semibold tracking-wider text-muted uppercase".freeze
-  # A text or a number typed in a window: the field of the pages (SimpleFormFieldClasses::INPUT), 32 px
-  FIELD_CLASSES = %w[
-    block h-8 w-full min-w-0 rounded-lg border border-transparent bg-field px-3 py-1 text-[13px] text-ink
-    placeholder:text-muted hover:border-field-line
-    focus:border-ink focus:ring-3 focus:ring-ink/10 focus:outline-none
-    aria-invalid:border-error-ink aria-invalid:bg-error-bg aria-invalid:ring-1 aria-invalid:ring-error-ink
-    disabled:cursor-not-allowed disabled:opacity-50
-  ].join(" ").freeze
+  # A text or a number typed in a window: the field of the pages at 32 px (the wrapper :window of Simple Form)
+  FIELD_CLASSES = SimpleFormFieldClasses::WINDOW_INPUT
   # A choice in a closed list, the field with the chevron of the pages (CollectionSelectInput::CHEVRON_CLASSES)
   SELECT_CLASSES = "#{FIELD_CLASSES} #{CollectionSelectInput::SELECT_CLASSES}".freeze
   # A choice among others (a radio button inside: Force, Normal...) or a toggle on its own (a check box: « Sans DD »),
